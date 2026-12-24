@@ -17,6 +17,7 @@
 //! accuracy or the number of marks a region needs. Readers must also bound encoded bytes
 //! and allocations before constructing the records.
 
+use serde::{Deserialize, Serialize};
 
 use crate::Vec2;
 

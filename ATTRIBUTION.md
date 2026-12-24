@@ -13,6 +13,7 @@ This is an independent project, not an official one of solidcore, NVIDIA or Anth
 |---|---|---|
 | `crates/` | solidcore, rewritten by `tools/port` | Apache-2.0 |
 | `support/libm` | the Rust crate `libm` 0.2.16, reduced to the `f64` functions that solidcore uses | MIT |
+| `support/caught`, `support/flate2` | written for this project; `flate2` has the interface of the part of the Rust crate `flate2` that solidcore's tests use | Apache-2.0 |
 | `support/serde`, `support/serde_json` | written for this project, after the interfaces of `serde` and `serde_json`; the trait signatures, the tagged serializer and the `json!` macro follow their source | Apache-2.0 (the originals are MIT or Apache-2.0) |
 | `tools/`, `scripts/`, `docs/`, `patches/` | written for this project | Apache-2.0 |
 

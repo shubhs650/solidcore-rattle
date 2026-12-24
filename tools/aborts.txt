@@ -1,0 +1,5 @@
+# Tests of code that catches a panic. In Rust they pass; in Rattle a panic ends the process, so they can't.
+# tools/rk still runs each one, and wants it to end with the panic named here. It counts them on their own.
+# Each has an entry in STATUS.md.
+solidcore_par::tests::a_helper_copys_panic_is_its_own: two
+solidcore_par::tests::map_keeps_order_and_loses_only_a_panicking_item: a panicking item is that item's loss

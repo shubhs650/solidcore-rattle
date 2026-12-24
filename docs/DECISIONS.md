@@ -27,3 +27,13 @@ Technical choices, newest last, each with its reason. A later entry may replace 
 11. **`LICENSE` is solidcore's file,** which carries NVIDIA's copyright line. It replaces the plain Apache-2.0 text
     that the repository started with.
 12. **`cadmpeg-ir` and `solidcore-cadir` are left out** until someone asks for them. No phase's gate needs them.
+13. **`catch_unwind` stays in the libraries.** The same file works under both compilers, and in Rattle the call simply never
+    returns an error: a panic ends the process. Tests that catch a panic go through `support/caught`, so that no check is
+    skipped. The tests that need a *library* to catch one are in `tools/aborts.txt` and `STATUS.md`.
+14. **`tools/rk quick` builds many crates' tests as one program,** which is faster than one for each. `tools/rk test` stays the
+    one that counts, since it runs each crate as it is and the tests that macros write.
+15. **`support/flate2` is a gzip reader of our own,** since only `GzDecoder` is used, to read test cases. It checks the
+    length and the CRC.
+16. **`support/serde` keeps serde's buffering where it shows:** within a tagged enum an integer may stand for a variant, and an
+    `f32` is rounded from an `f64`. The harness found both.
+17. **The corpus' pictures aren't copied.** They are 6.7 MB, and no test reads them.

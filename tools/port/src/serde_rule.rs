@@ -667,7 +667,7 @@ impl Container {
                 }
             }
             if !flat.is_empty() {
-                out.line("_ => __rest.push((__key, __value)),");
+                out.line("_ => __rest.push((__key, __value.held())),");
             } else if self.attrs.deny_unknown_fields {
                 out.line("_ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),");
             } else {
@@ -792,7 +792,7 @@ impl Container {
     /// Tries each variant in turn.
     fn read_untagged(&self, out: &mut Code, variants: &[Variant]) -> Outcome<()> {
         let name = &self.name;
-        out.line("let __content = __content.whole()?;");
+        out.line("let __content = __content.whole()?.held();");
         for Variant { name: variant, shape, .. } in variants {
             let path = format!("{name}::{variant}");
             let function = format!("__{}", Case::Snake.variant(variant));
@@ -949,6 +949,10 @@ pub fn drop_unused_imports(text: &str) -> Outcome<String> {
 
     impl Imports<'_> {
         fn items(&mut self, items: &[syn::Item]) {
+            // A module in another file can take them from here, as by `use super::*`.
+            if items.iter().any(|item| matches!(item, syn::Item::Mod(module) if module.content.is_none())) {
+                return;
+            }
             for item in items {
                 let syn::Item::Use(item_use) = item else { continue };
                 let syn::UseTree::Path(path) = &item_use.tree else { continue };

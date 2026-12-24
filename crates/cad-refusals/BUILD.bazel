@@ -1,0 +1,11 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "cad_refusals",
+    crate_edition = "2024",
+    root = "src/lib.rs",
+    deps = [
+        "@rattle//library/std",
+    ],
+)

@@ -1,0 +1,8 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-weld-values"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "The plain values of a weld bead operation a kernel gives its applications: sizes, end shapes, the edges and joints a bead runs along, and what a joint reads as. Belongs to no kernel; computes nothing."

@@ -29,9 +29,14 @@ pub enum Content {
     Bool(bool),
     /// An integer that isn't negative.
     Unsigned(u64),
+    /// [`Content::Unsigned`] in a value that serde has to buffer ([`Content::hold`]).
+    Index(u64),
     /// A negative integer.
     Signed(i64),
     Float(f64),
+    /// A number in a text whose nearest `f32` is not the one that `double` rounds to. `single` is
+    /// infinite if the number is out of the range of `f32`.
+    Uneven { double: f64, single: f32 },
     Str(String),
     Seq(Vec<Content>),
     /// The entries as they were written, so a repeated key is still there.
@@ -46,9 +51,9 @@ impl Content {
         match self {
             Content::Unit => String::from("null"),
             Content::Bool(b) => format!("boolean `{b}`"),
-            Content::Unsigned(n) => format!("integer `{n}`"),
+            Content::Unsigned(n) | Content::Index(n) => format!("integer `{n}`"),
             Content::Signed(n) => format!("integer `{n}`"),
-            Content::Float(x) => format!("floating point `{}`", float_text(*x)),
+            Content::Float(x) | Content::Uneven { double: x, .. } => format!("floating point `{}`", float_text(*x)),
             Content::Str(s) => format!("string {s:?}"),
             Content::Seq(_) => String::from("sequence"),
             Content::Map(_) => String::from("map"),
@@ -71,6 +76,25 @@ impl Content {
         if self.is_broken() { Err(ContentError::broken()) } else { Ok(self) }
     }
 
+    /// serde buffers what belongs to a tagged or untagged enum, or to a flattened field, before it gives it a
+    /// type. That shows in two ways, which this keeps: there an enum's tag may be the number of its variant,
+    /// and an `f32` is rounded from an `f64`.
+    pub fn hold(&mut self) {
+        match self {
+            Content::Unsigned(n) => *self = Content::Index(*n),
+            Content::Uneven { double, .. } => *self = Content::Float(*double),
+            Content::Seq(items) => items.iter_mut().for_each(Content::hold),
+            Content::Map(entries) => entries.iter_mut().for_each(|(_, value)| value.hold()),
+            _ => {}
+        }
+    }
+
+    /// The value after [`Content::hold`].
+    pub fn held(mut self) -> Content {
+        self.hold();
+        self
+    }
+
     /// The error for a value of another type than the one that was asked for.
     pub fn invalid_type(&self, expected: &str) -> ContentError {
         if let Content::Broken = self {
@@ -85,14 +109,22 @@ impl Content {
     }
 }
 
+/// A number that is halfway between two decimals of at most 17 digits has at most 18 digits itself.
+/// So it is a whole number of 2^-25, since a number that needs more binary places has more digits.
+const TIES: f64 = 33_554_432.0;
+
 /// The shortest decimal that reads back as `x`, laid out as serde_json lays it out.
 /// `x` is finite.
 pub fn float_text(x: f64) -> String {
     let size = x.abs();
     let mut text = format!("{size:e}");
-    if ends_oddly(&text) && (size * 1024.0).fract() == 0.0 {
+    if ends_oddly(&text) && (size * TIES).fract() == 0.0 {
         let digits = digit_count(&text);
-        text = settle_tie(text, &format!("{size:.*e}", digits), &format!("{size:.*e}", digits + 30));
+        let even = settle_tie(&text, &format!("{size:.*e}", digits), &format!("{size:.*e}", digits + 30));
+        // Below a power of two the numbers are closer, so the lower decimal can be another number's.
+        if let Some(even) = even.filter(|even| even.parse() == Ok(size)) {
+            text = even;
+        }
     }
     layout(x.is_sign_negative(), &text, 16, -5)
 }
@@ -101,9 +133,12 @@ pub fn float_text(x: f64) -> String {
 pub fn float32_text(x: f32) -> String {
     let size = x.abs();
     let mut text = format!("{size:e}");
-    if ends_oddly(&text) && (size * 1024.0).fract() == 0.0 {
+    if ends_oddly(&text) && (f64::from(size) * TIES).fract() == 0.0 {
         let digits = digit_count(&text);
-        text = settle_tie(text, &format!("{size:.*e}", digits), &format!("{size:.*e}", digits + 30));
+        let even = settle_tie(&text, &format!("{size:.*e}", digits), &format!("{size:.*e}", digits + 30));
+        if let Some(even) = even.filter(|even| even.parse() == Ok(size)) {
+            text = even;
+        }
     }
     layout(x.is_sign_negative(), &text, 13, -6)
 }
@@ -121,23 +156,21 @@ fn ends_oddly(scientific: &str) -> bool {
 }
 
 /// If a number is halfway between two shortest decimals, serde_json writes the one that ends in
-/// an even digit, and `{:e}` the larger one. `next` has one digit more than `text`, and `exact`
-/// many more. No carry can arise, since the last digit is odd.
-fn settle_tie(text: String, next: &str, exact: &str) -> String {
+/// an even digit, and `{:e}` the larger one. This gives the even one. `next` has one digit more than
+/// `text`, and `exact` many more. No carry can arise, since the last digit is odd.
+fn settle_tie(text: &str, next: &str, exact: &str) -> Option<String> {
     let exact = mantissa(exact);
     let next = mantissa(next);
     let is_tie = next.ends_with('5')
         && exact.starts_with(next)
         && exact[next.len()..].bytes().all(|digit| digit == b'0');
     if !is_tie {
-        return text;
+        return None;
     }
-    let Some((digits, exponent)) = text.split_once('e') else {
-        return text;
-    };
+    let (digits, exponent) = text.split_once('e')?;
     let (kept, last) = digits.split_at(digits.len() - 1);
     let last = last.bytes().next().map_or('0', |digit| char::from(digit - 1));
-    format!("{kept}{last}e{exponent}")
+    Some(format!("{kept}{last}e{exponent}"))
 }
 
 /// Lays out digits that came as `d.ddde±x`: as a plain decimal if the point then falls within or
@@ -620,6 +653,19 @@ pub fn item<'de, T: Deserialize<'de>>(items: &mut Items<'_>) -> Result<T, Conten
     Ok(value)
 }
 
+/// The name of the variant that a tag stands for.
+fn tag_of(value: Content, variants: &[&str]) -> Result<String, ContentError> {
+    match value {
+        Content::Str(text) if variants.contains(&text.as_str()) => Ok(text),
+        Content::Str(text) => Err(unknown_variant(&text, variants)),
+        Content::Index(n) => match usize::try_from(n).ok().and_then(|at| variants.get(at)) {
+            Some(variant) => Ok(String::from(*variant)),
+            None => Err(value.invalid_value(&format!("variant index 0 <= i < {}", variants.len()))),
+        },
+        other => Err(other.invalid_type("variant identifier")),
+    }
+}
+
 /// Takes the tag out of the entries of an enum that names its variant beside its fields.
 pub fn tagged(
     content: Content,
@@ -628,13 +674,6 @@ pub fn tagged(
     variants: &[&str],
 ) -> Result<(String, Content), ContentError> {
     // serde looks at the variant as soon as it has read it, and at the rest once it has it all.
-    let known = |variant: String| {
-        if variants.contains(&variant.as_str()) {
-            Ok(variant)
-        } else {
-            Err(unknown_variant(&variant, variants))
-        }
-    };
     match content {
         Content::Map(entries) => {
             let mut variant: Option<String> = None;
@@ -644,16 +683,13 @@ pub fn tagged(
                     return Err(ContentError::broken());
                 }
                 if key != tag {
-                    rest.push((key, value));
+                    rest.push((key, value.held()));
                     continue;
                 }
                 if variant.is_some() {
                     return Err(duplicate_field(tag));
                 }
-                match value {
-                    Content::Str(text) => variant = Some(known(text)?),
-                    other => return Err(other.invalid_type("variant identifier")),
-                }
+                variant = Some(tag_of(value, variants)?);
             }
             match variant {
                 Some(variant) => Ok((variant, Content::Map(rest))),
@@ -663,10 +699,7 @@ pub fn tagged(
         Content::Seq(items) => {
             let mut items = items.into_iter();
             match items.next() {
-                Some(Content::Str(variant)) => {
-                    Ok((known(variant)?, Content::Seq(items.collect()).whole()?))
-                }
-                Some(other) => Err(other.invalid_type("variant identifier")),
+                Some(value) => Ok((tag_of(value, variants)?, Content::Seq(items.collect()).whole()?.held())),
                 None => Err(missing_field(tag)),
             }
         }

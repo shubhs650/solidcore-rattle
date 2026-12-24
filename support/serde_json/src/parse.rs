@@ -294,7 +294,7 @@ impl Parser<'_> {
             Err(_) => return Err(self.error(INVALID_NUMBER)),
         };
         match text.parse::<f64>() {
-            Ok(value) if value.is_finite() => Ok(Content::Float(value)),
+            Ok(value) if value.is_finite() => Ok(float(value, text)),
             Ok(_) => Err(self.error("number out of range")),
             Err(_) => Err(self.error(INVALID_NUMBER)),
         }
@@ -399,5 +399,23 @@ impl Parser<'_> {
             }
         }
         if is_valid { Ok(value) } else { Err(self.error(INVALID_ESCAPE)) }
+    }
+}
+
+/// The number `text`, which is `value` as an `f64`. serde_json reads an `f32` from the text itself. That is
+/// `value` rounded again, unless `value` is about halfway between two `f32`s, or out of their usual range.
+fn float(value: f64, text: &str) -> Content {
+    const HALFWAY: u64 = 1 << 28;
+    let below = value.to_bits() & (2 * HALFWAY - 1);
+    let size = value.abs();
+    let is_usual = size == 0.0 || (size >= f64::from(f32::MIN_POSITIVE) && size <= f64::from(f32::MAX));
+    if is_usual && below.abs_diff(HALFWAY) > 1 {
+        return Content::Float(value);
+    }
+    match text.parse::<f32>() {
+        Ok(single) if single.is_infinite() || single.to_bits() != (value as f32).to_bits() => {
+            Content::Uneven { double: value, single }
+        }
+        _ => Content::Float(value),
     }
 }

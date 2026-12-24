@@ -13,6 +13,7 @@
 #![deny(clippy::disallowed_methods)]
 
 use cad_values::Vec3;
+use serde::{Deserialize, Serialize};
 
 pub mod guide;
 pub mod plan;

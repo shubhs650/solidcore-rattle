@@ -1,3 +1,5 @@
 # Files that ported crates read outside their own folders, as paths in the source.
 # cad-values' tests read a record of an older version
 crates/solidcore-ops/tests/data/gear_tooth.record.json
+crates/solidcore/tests/kernel_cases
+crates/goldens/src/units/topology_brep_constructor_tetra.stp

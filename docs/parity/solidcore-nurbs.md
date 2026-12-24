@@ -1,0 +1,142 @@
+# Parity of solidcore-nurbs
+
+Written by `tools/parity/parity solidcore-nurbs --seeds 100`. Each public function was called with the same
+random arguments in the pinned Rust version and in the port, and the results compared bit for bit.
+
+- Functions, methods and JSON forms found: 252
+- Compared: 163
+- Cases with a result: 14,250; that panic in the Rust version: 57; with no arguments to give: 1,993; that take too long: 0
+- Different: none
+
+## Not compared
+
+- the type `solidcore_nurbs::interpolation::Interpolated`: cannot find value `N` in this scope
+- the type `solidcore_nurbs::plan::CurveJet`: cannot find type `Vec3` in this scope
+- the type `solidcore_nurbs::plan::SurfaceJet`: cannot find type `Vec3` in this scope
+- the type `solidcore_nurbs::spline::CurveN`: cannot find value `N` in this scope
+- the type `solidcore_nurbs::spline::ArcLength#0`: cannot find type `N` in this scope
+- the type `cad_geom::carried::Stations`: the trait bound `cad_geom::carried::Station: Vary` is not satisfied
+- the type `cad_geom::ring::Chain<T,E>#0`: the associated function or constant `new` exists for struct `cad_geom::ring::Chain<u32, u32>`, but its trait bounds were not satisfied
+- the type `solidcore_nurbs::fill::LoopFill`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::basis_ders_upto`: cannot find value `K` in this scope
+- `solidcore_nurbs::interpolation::curve`: cannot find value `N` in this scope
+- `solidcore_nurbs::interpolation::closed_curve`: cannot find value `N` in this scope
+- `solidcore_nurbs::plan::uv::closed_curve`: cannot find type `EvalCurve` in module `super`
+- `solidcore_nurbs::plan::SurfaceJet::curvature`: cannot find type `Vec3` in this scope
+- `solidcore_nurbs::spline::HPoint::factors`: cannot find trait `Blend` in this scope
+- `solidcore_nurbs::spline::HPoint::blend`: cannot find trait `Blend` in this scope
+- `solidcore_nurbs::spline::CurveN<N>::interpolate`: cannot find value `N` in this scope
+- `solidcore_nurbs::spline::CurveN<N>::interpolate_closed`: cannot find value `N` in this scope
+- `solidcore_nurbs::spline::CurveN<N>::eval`: cannot find type `N` in this scope
+- `solidcore_nurbs::spline::ArcLength::of`: cannot find type `N` in this scope
+- `solidcore_nurbs::spline::ArcLength::param_at`: cannot find type `N` in this scope
+- `solidcore_nurbs::basis::basis_derivatives_array`: type annotations needed
+- `solidcore_nurbs::form_fill::coons`: `solidcore_nurbs::form_fill::CoonsNet` doesn't implement `Debug`
+- `solidcore_nurbs::interpolation::cubic_tensor`: `solidcore_nurbs::interpolation::Interpolated<3>` doesn't implement `Debug`
+- `solidcore_nurbs::ordered_solve::Band::new`: `solidcore_nurbs::ordered_solve::Band` doesn't implement `Debug`
+- `solidcore_nurbs::ordered_solve::Band::add`: `solidcore_nurbs::ordered_solve::Band` doesn't implement `Debug`
+- `solidcore_nurbs::ordered_solve::Band::factor_rows`: `solidcore_nurbs::ordered_solve::Band` doesn't implement `Debug`
+- `solidcore_nurbs::ordered_solve::Normal::new`: `solidcore_nurbs::ordered_solve::Normal` doesn't implement `Debug`
+- `solidcore_nurbs::ordered_solve::Normal::blocks`: `solidcore_nurbs::ordered_solve::Normal` doesn't implement `Debug`
+- `solidcore_nurbs::ordered_solve::Normal::add`: `solidcore_nurbs::ordered_solve::Normal` doesn't implement `Debug`
+- `solidcore_nurbs::plan::uv::project_with`: the trait bound `solidcore_nurbs::plan::uv::Starts: Vary` is not satisfied
+- `solidcore_nurbs::grid::Grid<T>::from_u_rows`: the trait bound `u32: AsRef<[u32]>` is not satisfied
+- `solidcore_nurbs::spline::NurbsCurve::pieces`: the trait bound `solidcore_nurbs::spline::NurbsCurve: Vary` is not satisfied
+- `solidcore_nurbs::spline::CurvePiece::span`: the trait bound `solidcore_nurbs::spline::CurvePiece: Vary` is not satisfied
+- `solidcore_nurbs::spline::CurvePiece::ctrl`: the trait bound `solidcore_nurbs::spline::CurvePiece: Vary` is not satisfied
+- `solidcore_nurbs::spline::invalid`: the trait bound `String: From<u32>` is not satisfied
+- `solidcore_nurbs::spline::nurbs_surface`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::derivs`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::degree`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::knots`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::count`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::homogeneous`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::net`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::point`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::reach`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::domain`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::eval`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::iso_curve_segment`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::insert_knot`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::restricted_chart`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::spline::NurbsSurface::clamped`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::fill::crown_fill_along`: the trait bound `solidcore_nurbs::spline::NurbsSurface: Vary` is not satisfied
+- `solidcore_nurbs::fill::Grid::new`: `solidcore_nurbs::fill::Grid` doesn't implement `Debug`
+- `solidcore_nurbs::fill::Grid::add_energy`: `solidcore_nurbs::ordered_solve::Band` doesn't implement `Debug`
+- `solidcore_nurbs::spline_space::Space::eval`: the trait bound `u32: solidcore_nurbs::spline_space::Linear` is not satisfied
+- `solidcore_nurbs::spline_space::Interpolant::fit`: the trait bound `u32: solidcore_nurbs::spline_space::Linear` is not satisfied
+- `solidcore_nurbs::spline_space::embed`: the trait bound `u32: solidcore_nurbs::spline_space::Linear` is not satisfied
+- `solidcore_nurbs::spline_space::tensor_fit`: the trait bound `u32: solidcore_nurbs::spline_space::Linear` is not satisfied
+- `solidcore_nurbs::spline_space::contract`: the trait bound `u32: solidcore_nurbs::spline_space::Linear` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::frame_vertices`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::cage_lines`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::cage_squares`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::edge_shares`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::split_squares`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::merge_squares`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::as_one_tensor`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::to_tensor`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::bezier_elements`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::s_knots`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::t_knots`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::vertices`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::vertex_at`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::vertex_param`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::row_edge`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::column_edge`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::is_regular`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::faces`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::local_knots`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::extensions`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TMesh::is_analysis_suitable`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::refine`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::new`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::from_homogeneous`: the trait bound `solidcore_nurbs::tspline::TMesh: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::mesh`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::degree`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::homogeneous`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::points`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::weights`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::local_knots`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::domain`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::is_analysis_suitable`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::blending`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::eval`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::derivs`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::tspline::TSpline::normal`: the trait bound `solidcore_nurbs::tspline::TSpline: Vary` is not satisfied
+- `solidcore_nurbs::plan::SurfaceJet::normal`: the trait bound `solidcore_nurbs::plan::SurfaceJet: Vary` is not satisfied
+- `solidcore_nurbs::spline::ArcLength::total`: the trait bound `solidcore_nurbs::spline::ArcLength: Vary` is not satisfied
+- `solidcore_nurbs::fill::LoopFill::point_over`: the trait bound `solidcore_nurbs::fill::LoopFill: Vary` is not satisfied
+
+## Compared, but every case gave the same result
+
+- `solidcore_nurbs::find_span`
+- `solidcore_nurbs::form_fill::basis::TensorBasis::weights`
+- `solidcore_nurbs::form_fill::basis::TensorBasis::weight`
+- `solidcore_nurbs::form_fill::basis::TensorBasis::row`
+- `solidcore_nurbs::form_fill::basis::TensorBasis::apply`
+- `solidcore_nurbs::form_fill::basis::TensorBasis::normal`
+- `solidcore_nurbs::form_fill::ring::ring_sides`
+- `solidcore_nurbs::form_fill::compatible_corner`
+- `solidcore_nurbs::knot_cut::insert_knot_with`
+- `solidcore_nurbs::plan::partials::EvalCurve::derivatives`
+- `solidcore_nurbs::plan::uv::closed`
+- `solidcore_nurbs::plan::nurbs_derivs`
+- `solidcore_nurbs::spline::find_span`
+- `solidcore_nurbs::spline::strays`
+- `solidcore_nurbs::spline_space::Space::degree`
+- `solidcore_nurbs::spline_space::Space::knots`
+- `solidcore_nurbs::spline_space::Space::count`
+- `solidcore_nurbs::spline_space::Space::domain`
+- `solidcore_nurbs::spline_space::Space::basis`
+- `solidcore_nurbs::spline_space::Space::eval_mapped`
+- `solidcore_nurbs::spline_space::Space::refined`
+- `solidcore_nurbs::spline_space::Interpolant::new`
+- `solidcore_nurbs::spline_space::Interpolant::periodic`
+- `solidcore_nurbs::spline_space::Interpolant::complete`
+- `solidcore_nurbs::spline_space::Interpolant::space`
+- `solidcore_nurbs::spline_space::Interpolant::conds`
+- `solidcore_nurbs::spline_space::embedding`
+- `solidcore_nurbs::spline_space::Monotone::new`
+- `solidcore_nurbs::spline_space::Monotone::with_end_factors`
+- `solidcore_nurbs::tensor::point`

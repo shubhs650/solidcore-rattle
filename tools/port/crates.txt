@@ -3,3 +3,9 @@ solidcore-numerics
 cad-values
 cad-mesh
 cad-geom
+solidcore-failure
+cad-refusals
+solidcore-weld-values
+solidcore-par
+solidcore-nurbs
+solidcore-record

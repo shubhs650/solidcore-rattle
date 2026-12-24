@@ -18,6 +18,7 @@
 use crate::prelude::*;
 use crate::vec_geom::EPS;
 use cad_values::Vec2;
+use serde::{Deserialize, Serialize};
 
 pub mod placed;
 

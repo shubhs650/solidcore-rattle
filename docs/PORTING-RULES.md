@@ -55,11 +55,44 @@ Rattle has no `rustdoc`. Each example that `cargo test` would run becomes a test
 ### 5. Build files
 
 Each crate gets a `Cargo.toml` for `rustc` and a `BUILD.bazel` for proved builds. `thiserror` is dropped from its
-dependencies, and `serde`, `serde_json` and `libm` lead to `support/`. A dependency that isn't ported stops the port.
+dependencies, and `serde`, `serde_json`, `flate2` and `libm` lead to `support/`. A dependency that isn't ported stops the port.
 
 ### 6. Files that a crate's tests read from another crate
 
-`tools/port/data.txt` lists them, and they are copied to the same place.
+`tools/port/data.txt` lists them, and they are copied to the same place. A line may name a folder, whose pictures
+are left out.
+
+### 7. `include_str!` of a file outside the crate's root folder
+
+Rattle only reads files that are beside the crate's root file or below it, by a path that is a literal. Such a file is copied
+to `included/` there, and the macro names the copy. `concat!(env!("CARGO_MANIFEST_DIR"), "…")` is worked out.
+
+```rust
+include_str!("../../tests/fixtures/a.step")    →    include_str!("../included/fixtures/a.step")
+```
+
+### 8. `catch_unwind` in tests goes to `support/caught`
+
+A panic ends the process in Rattle, so a test that catches one would end there. `::caught::catch_unwind` lets
+`tools/rk` run such a test again in a new process, where each call that panicked returns that error at once. So every later check in
+the test still runs. Under `rustc` it is `std`'s function. What a closure changes before it panics is lost.
+
+```rust
+std::panic::catch_unwind(|| decode(&bad))    →    ::caught::catch_unwind(|| decode(&bad))
+```
+
+A library's own `catch_unwind` stays as it is. It compiles, and never returns an error. A test that needs it to is listed in
+`tools/aborts.txt` with its panic's text; `rk` checks that it ends with that panic, and counts it apart.
+
+### 9. Unused imports of what a rule removed
+
+A `use` of `serde`'s or `thiserror`'s derives goes with them, unless the file declares a module, which could take the name by
+`use super::…`.
+
+## For quick test builds: `port test-view`
+
+`tools/rk quick` builds the tests of several crates as one program. `port test-view` writes the list of tests that it needs, with
+their paths. Tests that a macro writes aren't in it, and it says so; `tools/rk test` runs those too.
 
 ## Patches
 

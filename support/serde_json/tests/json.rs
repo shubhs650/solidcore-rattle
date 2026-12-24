@@ -37,6 +37,54 @@ fn numbers_are_written_as_serde_json_does() {
     assert_eq!(to_string(&(u64::MAX, i64::MIN, 0.1f32)).unwrap(), "[18446744073709551615,-9223372036854775808,0.1]");
 }
 
+/// A hash of the texts of many numbers, half of which are halfway between two decimals.
+#[test]
+fn many_numbers_are_written_as_serde_json_does() {
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    let mut state = 1u64;
+    let mut add = |text: String| {
+        for byte in text.bytes() {
+            hash = (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3);
+        }
+    };
+    for number in 0..40_000u64 {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        // k / 2^places, where the places and k's size are such that about 17 digits are needed
+        let places = 10 + number % 17;
+        let bits = 57 - (places * 7 / 3).min(50);
+        let double = (state >> (64 - bits) | 1) as f64 / (1u64 << places) as f64;
+        let single = (state >> 40 | 1) as f32 / (1u64 << (number % 24)) as f32;
+        add(to_string(&[double, f64::from_bits(state >> 2)]).unwrap());
+        add(to_string(&[single, f32::from_bits((state >> 34) as u32)]).unwrap());
+    }
+    assert_eq!(hash, 1_105_079_082_611_027_548);
+}
+
+#[test]
+fn single_precision_numbers_are_read_from_their_text() {
+    // Just above and below halfway between 1 and the next f32: an f64 can't tell these apart.
+    for (text, bits) in [
+        ("1.00000005960464477539062500000001", 0x3f80_0001),
+        ("1.000000059604644775390625", 0x3f80_0000),
+        ("1.00000017881393432617187499999999", 0x3f80_0001),
+        ("7.006492321624085354618e-46", 0),
+        ("7.006492321624085354619e-46", 1),
+        ("3.4028235e38", 0x7f7f_ffff),
+    ] {
+        assert_eq!(from_str::<f32>(text).unwrap().to_bits(), bits, "{text}");
+        assert_eq!(from_str::<Vec<f32>>(&format!("[{text}]")).unwrap()[0].to_bits(), bits, "{text}");
+    }
+    assert!(error::<f32>("3.5e38").starts_with("number out of range"));
+    assert!(error::<f32>("0.61e95").starts_with("number out of range"));
+    assert_eq!(from_str::<f64>("0.61e95").unwrap(), 6.1e94);
+    // A Value holds an f64, which is then rounded.
+    let value: Value = from_str("[1.00000005960464477539062500000001, 0.61e95]").unwrap();
+    let singles: Vec<f32> = serde_json::from_value(value).unwrap();
+    assert_eq!(singles, [1.0, f32::INFINITY]);
+}
+
 #[test]
 fn numbers_are_read_exactly() {
     let read = |text: &str| from_str::<f64>(text).unwrap().to_bits();

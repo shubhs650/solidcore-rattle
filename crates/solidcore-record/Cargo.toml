@@ -1,0 +1,17 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-record"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Geometry as data: the portable B-rep record, its serde form, structural validation and the native body file. Computes no geometry."
+
+[dependencies]
+cad-values = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+flate2 = { workspace = true }
+caught = { workspace = true }

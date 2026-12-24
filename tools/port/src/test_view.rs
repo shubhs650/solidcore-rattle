@@ -32,27 +32,28 @@ struct View {
 /// Writes the copy of one file.
 pub fn write(from: &Path, to: &Path, is_root: bool) -> Outcome<()> {
     let source = std::fs::read_to_string(from).map_err(|error| format!("{}: {error}", from.display()))?;
-    let text = view(&source, is_root).map_err(|error| format!("{}: {error}", from.display()))?;
+    let (text, missing) = view(&source, is_root).map_err(|error| format!("{}: {error}", from.display()))?;
+    if missing > 0 {
+        eprintln!("note: macros write {missing} tests in {}, which only `tools/rk test` runs", from.display());
+    }
     if let Some(folder) = to.parent() {
         std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
     }
     std::fs::write(to, text).map_err(|error| format!("{}: {error}", to.display()))
 }
 
-fn view(source: &str, is_root: bool) -> Outcome<String> {
+/// The copy's text, and how many tests it doesn't list.
+fn view(source: &str, is_root: bool) -> Outcome<(String, usize)> {
     let file = syn::parse_file(source).map_err(|error| format!("line {}: {error}", error.span().start().line))?;
     let tokens = TokenStream::from_str(source).map_err(|error| error.to_string())?;
     let mut view = View { edits: Edits::new(), listed: 0 };
     let mut written = 0;
     view.conditions(tokens, &mut written);
     let list = view.module(&file.items)?;
-    if view.listed != written {
-        return Err(format!("{} of its tests are written by macros", written - view.listed));
-    }
     let root = if is_root { ROOT } else { "" };
     let visible = if is_root { "pub" } else { "pub(crate)" };
     view.edits.insert(source.len(), format!("\n{root}{}", listing(visible, &list)));
-    view.edits.apply(source)
+    Ok((view.edits.apply(source)?, written - view.listed))
 }
 
 fn listing(visible: &str, list: &str) -> String {
