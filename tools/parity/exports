@@ -31,8 +31,8 @@ loader.exec_module(steps)
 ROOT, rk = steps.ROOT, steps.rk
 CASES = ROOT / "crates/solidcore/tests/kernel_cases"
 WORK = ROOT / ".rk/exports"
-# A thin face with small angles forbidden can take millions of triangles. A case that takes the Rust version longer than the
-# first limit is left out and counted; the port gets much more, since its build isn't optimised.
+# A few cases take many minutes to mesh. One that takes the Rust version longer than the first limit is left out, counted and
+# named; the port gets much more, since its build isn't optimised.
 RUST_LIMIT, LIMIT = 40, 1200
 
 
@@ -83,7 +83,7 @@ def report(results):
         "Written by `tools/parity/exports`, whose first lines say what it does.",
         "",
         f"- Files of the corpus: {len(results)}, of which {different} differ between the versions; {len(left_out)} more are left out, since they take the Rust version "
-        f"over {RUST_LIMIT} s, nearly all of it for millions of triangles on a thin face",
+        f"over {RUST_LIMIT} s",
         f"- Bodies: {len(bodies)}. Written as STEP: {sum('STEP' in body for body in bodies)}; bodies read back: {counts['read']}",
         f"- Meshes: {counts['mesh']}, with {counts['triangles']:,} triangles. Closed: {counts['closed']}; open because the body is a sheet: "
         f"{counts['sheet']}; open though it is a solid: {counts['open']}; triangles that a middle node folds over: {counts['folded']}",

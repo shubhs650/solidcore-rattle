@@ -2,8 +2,9 @@
 
 # Status
 
-**Phases 0, 1 and 2 are done and their gates passed** (24 December 2026): the premise, the foundations and the kernel's core.
-Phase 3, from STEP to a mesh, is under way. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
+**Phases 0 to 3 are done and their gates passed** (24 December 2026): the premise, the foundations, the kernel's core, and from STEP
+to a mesh. The first useful program is [`apps/step-mesh`](apps/step-mesh/README.md). It isn't proved memory-safe, so it isn't a release yet.
+Phase 4, the full modelling kernel, is under way. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
 
 All of solidcore compiles under Rattle, except the three crates that decision 12 leaves out or that are chores (`cadmpeg-ir`,
 `solidcore-cadir`, `xtask`) and `diagnostics`, which draws pictures. Nothing in it is stubbed but what needs a child process: see "Not ported".
@@ -30,6 +31,7 @@ All of solidcore compiles under Rattle, except the three crates that decision 12
 | `solidcore-convert` | 45 pass | through `apps/step-mesh` | unproved |
 | `solidcore-tess` | 204 pass, 2 ignored upstream, 1 ends by a panic | through `apps/step-mesh` | unproved |
 | `solidcore-step` | 438 pass, 2 ignored upstream | through `apps/step-mesh` | unproved |
+| `apps/step-mesh` | 8 pass | 17 STEP files and 1,901 recorded bodies, 0 differ | unproved |
 | `solidcore-ssi`, `solidcore-step-export` | 149 pass, 1 ignored upstream | golden units | unproved |
 | `support/libm` | 23 pass | 3,000,000 inputs for each function, 0 differ | unproved |
 | `support/serde`, `support/serde_json` | 14 pass, and pass against the real crates | 72,000,000 numbers as text, 0 differ | unproved |
@@ -46,6 +48,18 @@ parallel map ends the process and not only that item.
 **Not ported.** Rattle can't start a process, so `spawn` in `support/process` returns the error "not ported". That is felt in the golden
 harness only (`--jobs`, `--ssi-corpus`, `--step-corpus`) and in the corpus tests' `KERNEL_CASES_JOBS`. `tools/parity/goldens` starts the
 processes in its place. Five tests exist only with the features `profile` and `attempts`, which nothing turns on yet.
+
+## Evidence for Phase 3's gate
+
+| Gate | Result | Command |
+|---|---|---|
+| The STEP fixtures give the same bodies, faces, closure and volumes | passed: 11 fixtures of solidcore give the same printed lines, records, meshes and summary, byte for byte. One of them is refused by both versions, as upstream's own test expects. [Report](docs/parity/steps.md) | `tools/parity/steps` |
+| The pressure-vessel cases | passed: cylindrical shell, 2:1 ellipsoidal head, torispherical head, cone, nozzle junction and weld-neck flange. Both versions model the same STEP text, and read and mesh it the same, byte for byte. The volumes are those of the closed formulas | the same |
+| More than the gate asks: solidcore's recorded bodies, written as STEP, read back and meshed | 928 files with 1,901 bodies and 4,439,599 triangles: 0 differ. Five more files take over 40 s in the Rust version and are left out. [Report](docs/parity/exports.md) | `tools/parity/exports` |
+| Tests | passed: 695 passed, 0 failed, 4 ignored upstream, 1 needs a panic caught | `tools/rk test solidcore-convert solidcore-tess solidcore-step step_mesh` |
+
+Every mesh of a solid is closed, and every one that isn't belongs to an open sheet. A middle node folds its triangle over in 3,160 of
+the 4,439,599 triangles of the recorded bodies, and in none of the fixtures and vessels.
 
 ## Evidence for Phase 2's gate
 
@@ -93,6 +107,6 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Next
 
-1. Phase 3: compare `apps/step-mesh` on every STEP fixture and on the pressure-vessel parts, and run the tests of the crates it uses.
-2. Phase 4: run the tests of `solidcore-ops`, `solidcore` and `goldens`, about 7,200.
-3. Time an edit of the whole kernel against Cargo.
+1. Phase 4: run the tests of `solidcore-ops`, `solidcore` and `goldens`, about 7,200.
+2. Phase 5: give the generated `Serialize` impls a shape that can be proved, then prove the crates from the bottom up.
+3. Time an edit of the whole kernel against Cargo with `tools/bench/whole`.
