@@ -25,6 +25,7 @@ tools/port/target/debug/port check        # crates/ is what generate writes
 cargo test --workspace                    # the same files under rustc
 tools/parity/parity CRATE --seeds 60      # compare with the Rust version, bit for bit
 tools/parity/records                      # record files round-trip the same in both versions
+tools/parity/triangulations               # support/spade against the real crate
 tools/probes/run [NAME]                   # what the compiler supports
 tools/bench/compile                       # build times against Cargo; needs a quiet machine, 10 minutes
 ```

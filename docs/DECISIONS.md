@@ -37,3 +37,5 @@ Technical choices, newest last, each with its reason. A later entry may replace 
 16. **`support/serde` keeps serde's buffering where it shows:** within a tagged enum an integer may stand for a variant, and an
     `f32` is rounded from an `f64`. The harness found both.
 17. **The corpus' pictures aren't copied.** They are 6.7 MB, and no test reads them.
+18. **`support/spade` keeps spade's source with few changes,** in place of a new triangulation, since the order in which it
+    makes faces reaches solidcore's meshes. What solidcore doesn't use stays where it compiles, because spade's own tests need it.

@@ -21,8 +21,10 @@ const SUPPORT: &[(&str, &str, &[&str], &[&str])] = &[
     ("caught", "2024", &[], &[]),
     ("flate2", "2024", &[], &["gzip"]),
     ("libm", "2021", &[], &[]),
+    ("robust", "2021", &[], &[]),
     ("serde", "2024", &[], &[]),
     ("serde_json", "2024", &["serde"], &["json"]),
+    ("spade", "2021", &["libm", "robust"], &[]),
 ];
 
 /// Crates that the rules leave without a use.

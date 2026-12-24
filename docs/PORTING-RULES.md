@@ -55,7 +55,7 @@ Rattle has no `rustdoc`. Each example that `cargo test` would run becomes a test
 ### 5. Build files
 
 Each crate gets a `Cargo.toml` for `rustc` and a `BUILD.bazel` for proved builds. `thiserror` is dropped from its
-dependencies, and `serde`, `serde_json`, `flate2` and `libm` lead to `support/`. A dependency that isn't ported stops the port.
+dependencies, and `serde`, `serde_json`, `flate2`, `libm` and `spade` lead to `support/`. A dependency that isn't ported stops the port.
 
 ### 6. Files that a crate's tests read from another crate
 

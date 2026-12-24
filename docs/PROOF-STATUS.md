@@ -15,7 +15,7 @@ corrupt memory. Nothing is released as safe until its proved build passes.
 | `solidcore-failure`, `cad-refusals`, `solidcore-weld-values`, `solidcore-par` | unproved |
 | `solidcore-nurbs` | unproved |
 | `solidcore-record` | unproved |
-| `caught`, `flate2`, `libm`, `serde`, `serde_json` in `support/` | unproved |
+| `caught`, `flate2`, `libm`, `robust`, `serde`, `serde_json`, `spade` in `support/` | unproved |
 
 No crate uses an axiom, `unproved` or a contract of its own.
 
