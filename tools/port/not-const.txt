@@ -1,0 +1,22 @@
+# Functions that read through a `Box`, which Rattle can't do in a constant: CRATE/FILE FUNCTION.
+# They, and the ones that call them, lose their `const`. No constant uses them.
+solidcore-kernel/src/error.rs sm_status
+solidcore-kernel/src/error.rs is_failed_routine
+solidcore-kernel/src/curve/curve/p2.rs is_kind_of
+solidcore-kernel/src/curve/curve/p2.rs dim
+solidcore-kernel/src/surface/surface/p2.rs type_code
+solidcore-kernel/src/surface/surface/p2.rs type_string
+solidcore-kernel/src/surface/surface/p2.rs class_string
+solidcore-kernel/src/curve/composite_curve/p1.rs is_kind_of
+solidcore-kernel/src/curve/conic.rs is_kind_of
+solidcore-kernel/src/curve/crv_in_volume.rs is_kind_of
+solidcore-kernel/src/curve/crv_on_surf.rs is_kind_of
+solidcore-kernel/src/curve/ellipse/p2.rs is_kind_of
+solidcore-kernel/src/curve/hyperbola.rs is_kind_of
+solidcore-kernel/src/curve/iso_curve.rs is_kind_of
+solidcore-kernel/src/curve/line.rs is_kind_of
+solidcore-kernel/src/curve/offset_curve.rs is_kind_of
+solidcore-kernel/src/curve/parabola.rs is_kind_of
+solidcore-kernel/src/curve/projected_curve.rs is_kind_of
+solidcore-kernel/src/curve/tangent_field.rs is_kind_of
+solidcore-kernel/src/curve/ellipse/p1.rs kind_of

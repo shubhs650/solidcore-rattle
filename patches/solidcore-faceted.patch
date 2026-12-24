@@ -1,0 +1,39 @@
+diff -ruN a/crates/solidcore-faceted/src/faceted_exchange/sweep.rs b/crates/solidcore-faceted/src/faceted_exchange/sweep.rs
+--- a/crates/solidcore-faceted/src/faceted_exchange/sweep.rs
++++ b/crates/solidcore-faceted/src/faceted_exchange/sweep.rs
+@@ -201,7 +201,7 @@
+     {
+         return Err(SweepRefusal::OutsideDesign);
+     }
+-    let analytic = |at| extrusion.analytic_rings.get(at).copied().unwrap_or(false);
++    let analytic = |at: usize| extrusion.analytic_rings.get(at).copied().unwrap_or(false);
+     let outer = ring(extrusion.profile, true, analytic(0), circle_samples)
+         .ok_or(SweepRefusal::EmptyProfile)?;
+     let holes = extrusion
+@@ -273,7 +273,7 @@
+                 })
+                 .collect()
+         };
+-        let analytic = |at| opening.analytic_rings.get(at).copied().unwrap_or(false);
++        let analytic = |at: usize| opening.analytic_rings.get(at).copied().unwrap_or(false);
+         let Some(outer) = ring(&place(opening.profile), true, analytic(0), circle_samples) else {
+             continue;
+         };
+diff -ruN a/crates/solidcore-faceted/src/mesh_reduce.rs b/crates/solidcore-faceted/src/mesh_reduce.rs
+--- a/crates/solidcore-faceted/src/mesh_reduce.rs
++++ b/crates/solidcore-faceted/src/mesh_reduce.rs
+@@ -795,10 +795,12 @@
+     };
+     drop(retained);
+     let mut remaining = triangles;
+-    let mut pending = Work::new();
+-    pending
++    // (reserved as a `Vec`: Rattle's `BinaryHeap` has no `try_reserve_exact`)
++    let mut reserved = Vec::new();
++    reserved
+         .try_reserve_exact(positions.len())
+         .map_err(|_| invalid("mesh work queue is too large"))?;
++    let mut pending = Work::from(reserved);
+     let mut queued = filled(positions.len(), QueueState::Idle)?;
+     let mut ticket = 0;
+     for (vertex, ids) in mesh.incident.iter().enumerate() {

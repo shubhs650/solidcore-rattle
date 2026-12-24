@@ -14,7 +14,8 @@ This is an independent project, not an official one of solidcore, NVIDIA or Anth
 | `crates/` | solidcore, rewritten by `tools/port` | Apache-2.0 |
 | `support/libm` | the Rust crate `libm` 0.2.16, reduced to the `f64` functions that solidcore uses | MIT |
 | `support/spade`, `support/robust` | the Rust crates `spade` 2.15.1 and `robust` 1.2.0, reduced and changed as `support/spade/README.md` says | MIT or Apache-2.0 |
-| `support/caught`, `support/flate2` | written for this project; `flate2` has the interface of the part of the Rust crate `flate2` that solidcore's tests use | Apache-2.0 |
+| `support/unstable` | ported from the Rust standard library 1.99.1 (`core::slice::sort`), into safe code | Apache-2.0 or MIT |
+| `support/caught`, `support/process`, `support/rayon`, `support/flate2` | written for this project; `rayon` and `flate2` have the interfaces of the parts of the Rust crates of those names that solidcore uses | Apache-2.0 |
 | `support/serde`, `support/serde_json` | written for this project, after the interfaces of `serde` and `serde_json`; the trait signatures, the tagged serializer and the `json!` macro follow their source | Apache-2.0 (the originals are MIT or Apache-2.0) |
 | `tools/`, `scripts/`, `docs/`, `patches/` | written for this project | Apache-2.0 |
 

@@ -1,0 +1,33 @@
+diff -ruN a/crates/solidcore-ssi/src/patches/field.rs b/crates/solidcore-ssi/src/patches/field.rs
+--- a/crates/solidcore-ssi/src/patches/field.rs
++++ b/crates/solidcore-ssi/src/patches/field.rs
+@@ -118,13 +118,10 @@
+ /// One de Casteljau level on the first `count + 1` values: value i becomes
+ /// `step(value i, value i + 1)`, for i below `count`.
+ pub(crate) fn casteljau_level(work: &mut [f64], count: usize, step: impl Fn(f64, f64) -> f64) {
+-    for pair in Cell::from_mut(work)
+-        .as_slice_of_cells()
+-        .windows(2)
+-        .take(count)
+-    {
+-        if let [a, b] = pair {
+-            a.set(step(a.get(), b.get()));
++    // (by place: Rattle's `Cell` has no `as_slice_of_cells`)
++    for i in 0..count {
++        if let Some([a, b]) = work.get_mut(i..i + 2) {
++            *a = step(*a, *b);
+         }
+     }
+ }
+diff -ruN a/crates/solidcore-ssi/src/patches/piece.rs b/crates/solidcore-ssi/src/patches/piece.rs
+--- a/crates/solidcore-ssi/src/patches/piece.rs
++++ b/crates/solidcore-ssi/src/patches/piece.rs
+@@ -633,7 +633,7 @@
+ 
+             // Each source pole is read once. Walk the paired de Casteljau
+             // triangle, reducing each exposed interval immediately to c_err.
+-            let emit = |idx, (h, ivl), net: &mut [H], errors: &mut [H], max_err: &mut H| {
++            let emit = |idx: usize, (h, ivl): (H, HIvl), net: &mut [H], errors: &mut [H], max_err: &mut H| {
+                 if let Some((pole, err)) = net.get_mut(idx).zip(errors.get_mut(idx)) {
+                     *pole = h;
+                     *err = hom_pole_err(h, ivl, max_err);

@@ -10,7 +10,9 @@ by the solidcore contributors, NVIDIA or Anthropic.
 Modifications: tools/port rewrites solidcore's Rust sources so that the Rattle
 compiler takes them. Each file in crates/ that it writes says so in its first
 line. docs/PORTING-RULES.md lists the rules, and patches/ holds the changes that
-were made by hand.
+were made by hand. solidcore-kernel is cut into six crates: solidcore-base,
+solidcore-geom, solidcore-geometry, solidcore-intersect, solidcore-brep and
+solidcore-kernel.
 
 support/libm is reduced and modified from the Rust crate libm 0.2.16
 (https://github.com/rust-lang/compiler-builtins), which is under the MIT licence;
@@ -31,6 +33,12 @@ serializer in support/serde follow serde's source, and the json! macro in
 support/serde_json is that of serde_json 1.0.157. Both crates are by David Tolnay and Erick
 Tryzelaar and are licensed under MIT or Apache-2.0, at your option; they are used
 here under Apache-2.0.
+
+support/unstable is ported from the Rust standard library 1.99.1
+(library/core/src/slice/sort), by the Rust project's developers
+(https://github.com/rust-lang/rust), which is licensed under MIT or Apache-2.0, at your
+option; it is used here under Apache-2.0. support/rayon and support/flate2 are written for
+this project and follow the interfaces of the Rust crates of those names.
 
 solidcore's own NOTICE follows, unchanged.
 

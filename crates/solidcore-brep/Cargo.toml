@@ -1,0 +1,25 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-brep"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "Bodies: topology, queries, healing, mass properties, primitives, sweeps and booleans."
+
+[features]
+attempts = ["solidcore-base/attempts", "solidcore-geom/attempts", "solidcore-geometry/attempts", "solidcore-intersect/attempts"]
+profile = ["solidcore-base/profile", "solidcore-geom/profile", "solidcore-geometry/profile", "solidcore-intersect/profile"]
+test-support = ["solidcore-base/test-support", "solidcore-geom/test-support", "solidcore-geometry/test-support", "solidcore-intersect/test-support"]
+
+[dependencies]
+cad-geom = { workspace = true }
+cad-values = { workspace = true }
+solidcore-base = { workspace = true }
+solidcore-failure = { workspace = true }
+solidcore-geom = { workspace = true }
+solidcore-geometry = { workspace = true }
+solidcore-intersect = { workspace = true }
+solidcore-nurbs = { workspace = true }
+unstable = { workspace = true }

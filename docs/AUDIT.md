@@ -2,7 +2,7 @@
 
 # Audit of the pinned source
 
-What solidcore at `ba0ef9549e52` holds, counted by `tools/port/target/debug/port audit`. It reads each file as
+What solidcore at `ba0ef9549e52` holds, counted by `tools/port/target/release/port audit`. It reads each file as
 the compiler does, following `mod` and `#[path]` from each crate's targets, so comments, texts and files that
 nothing compiles don't count. A crate's tests are its test targets and its `#[cfg(test)]` items.
 

@@ -5,6 +5,7 @@ version = "0.0.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "Placement maths shared by kernels and the applications on them: affine maps and points on plain numbers, with no kernel's types. Belongs to no kernel."
 
 [dependencies]
@@ -13,6 +14,15 @@ cad-values = { workspace = true }
 libm = { workspace = true }
 serde = { workspace = true }
 solidcore-numerics = { workspace = true }
+unstable = { workspace = true }
 
 [dev-dependencies]
 serde_json = { workspace = true }
+
+[[test]]
+name = "det_bits"
+path = "tests/det_bits.rs"
+
+[[test]]
+name = "doc_tests"
+path = "tests/doc_tests.rs"

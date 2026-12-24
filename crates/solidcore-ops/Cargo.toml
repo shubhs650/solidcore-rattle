@@ -1,0 +1,68 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-ops"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own"
+
+[features]
+all-fixes = []
+attempts = []
+profile = []
+
+[dependencies]
+cad-geom = { workspace = true }
+cad-refusals = { workspace = true }
+serde = { workspace = true }
+solidcore = { workspace = true }
+solidcore-convert = { workspace = true }
+solidcore-failure = { workspace = true }
+solidcore-nurbs = { workspace = true }
+solidcore-record = { workspace = true }
+solidcore-weld-values = { workspace = true }
+unstable = { workspace = true }
+
+[dev-dependencies]
+caught = { workspace = true }
+flate2 = { workspace = true }
+process = { workspace = true }
+serde_json = { workspace = true }
+
+[[test]]
+name = "boolean"
+path = "tests/boolean.rs"
+
+[[test]]
+name = "develop"
+path = "tests/develop.rs"
+
+[[test]]
+name = "fixes"
+path = "tests/fixes.rs"
+
+[[test]]
+name = "issue_3012_filleted_boxes_apart"
+path = "tests/issue_3012_filleted_boxes_apart.rs"
+
+[[test]]
+name = "issue_3045_round_at_plate_arc_end"
+path = "tests/issue_3045_round_at_plate_arc_end.rs"
+
+[[test]]
+name = "kernel_cases"
+path = "tests/kernel_cases.rs"
+
+[[test]]
+name = "ops"
+path = "tests/ops_main.rs"
+
+[[test]]
+name = "round_between_crossing_cylinders"
+path = "tests/round_between_crossing_cylinders.rs"
+
+[[test]]
+name = "doc_tests"
+path = "tests/doc_tests.rs"

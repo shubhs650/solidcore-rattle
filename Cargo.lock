@@ -12,6 +12,7 @@ dependencies = [
  "serde",
  "serde_json",
  "solidcore-numerics",
+ "unstable",
 ]
 
 [[package]]
@@ -43,8 +44,30 @@ name = "flate2"
 version = "0.1.0"
 
 [[package]]
+name = "goldens"
+version = "0.0.0"
+dependencies = [
+ "caught",
+ "process",
+ "serde",
+ "serde_json",
+ "solidcore",
+ "solidcore-record",
+ "solidcore-ssi",
+ "solidcore-step-export",
+]
+
+[[package]]
 name = "libm"
 version = "0.2.16"
+
+[[package]]
+name = "process"
+version = "0.1.0"
+
+[[package]]
+name = "rayon"
+version = "0.1.0"
 
 [[package]]
 name = "robust"
@@ -62,8 +85,127 @@ dependencies = [
 ]
 
 [[package]]
+name = "solidcore"
+version = "0.0.0"
+dependencies = [
+ "caught",
+ "serde",
+ "serde_json",
+ "solidcore-blend",
+ "solidcore-deform",
+ "solidcore-develop",
+ "solidcore-faceted",
+ "solidcore-forms",
+ "solidcore-hlr",
+ "solidcore-kernel",
+ "solidcore-local",
+ "solidcore-meshfit",
+ "solidcore-numerics",
+ "solidcore-offset",
+ "solidcore-sweep",
+ "solidcore-threads",
+]
+
+[[package]]
+name = "solidcore-blend"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "solidcore-kernel",
+ "solidcore-sweep",
+ "solidcore-weld-values",
+ "unstable",
+]
+
+[[package]]
+name = "solidcore-convert"
+version = "0.0.0"
+dependencies = [
+ "flate2",
+ "process",
+ "serde_json",
+ "solidcore",
+ "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-deform"
+version = "0.0.0"
+dependencies = [
+ "solidcore-kernel",
+]
+
+[[package]]
+name = "solidcore-develop"
+version = "0.0.0"
+dependencies = [
+ "solidcore-kernel",
+]
+
+[[package]]
+name = "solidcore-faceted"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-kernel",
+ "unstable",
+]
+
+[[package]]
 name = "solidcore-failure"
 version = "0.0.0"
+
+[[package]]
+name = "solidcore-forms"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "solidcore-kernel",
+]
+
+[[package]]
+name = "solidcore-hlr"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "solidcore-kernel",
+]
+
+[[package]]
+name = "solidcore-kernel"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-refusals",
+ "cad-values",
+ "caught",
+ "rayon",
+ "serde",
+ "serde_json",
+ "solidcore-failure",
+ "solidcore-nurbs",
+ "solidcore-par",
+ "solidcore-weld-values",
+ "spade",
+ "unstable",
+]
+
+[[package]]
+name = "solidcore-local"
+version = "0.0.0"
+dependencies = [
+ "solidcore-kernel",
+]
+
+[[package]]
+name = "solidcore-meshfit"
+version = "0.0.0"
+dependencies = [
+ "solidcore-faceted",
+ "solidcore-kernel",
+ "spade",
+]
 
 [[package]]
 name = "solidcore-numerics"
@@ -77,6 +219,36 @@ dependencies = [
  "cad-values",
  "solidcore-numerics",
  "solidcore-par",
+]
+
+[[package]]
+name = "solidcore-offset"
+version = "0.0.0"
+dependencies = [
+ "serde_json",
+ "solidcore-blend",
+ "solidcore-kernel",
+ "solidcore-sweep",
+]
+
+[[package]]
+name = "solidcore-ops"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-refusals",
+ "caught",
+ "flate2",
+ "process",
+ "serde",
+ "serde_json",
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-failure",
+ "solidcore-nurbs",
+ "solidcore-record",
+ "solidcore-weld-values",
+ "unstable",
 ]
 
 [[package]]
@@ -95,6 +267,71 @@ dependencies = [
 ]
 
 [[package]]
+name = "solidcore-ssi"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "process",
+ "solidcore",
+]
+
+[[package]]
+name = "solidcore-step"
+version = "0.0.0"
+dependencies = [
+ "caught",
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-nurbs",
+ "solidcore-ops",
+ "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-step-export"
+version = "0.0.0"
+dependencies = [
+ "solidcore",
+ "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-sweep"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "solidcore-kernel",
+]
+
+[[package]]
+name = "solidcore-tess"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-mesh",
+ "flate2",
+ "rayon",
+ "serde",
+ "serde_json",
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-ops",
+ "solidcore-par",
+ "solidcore-record",
+ "spade",
+ "unstable",
+]
+
+[[package]]
+name = "solidcore-threads"
+version = "0.0.0"
+dependencies = [
+ "caught",
+ "solidcore-kernel",
+]
+
+[[package]]
 name = "solidcore-weld-values"
 version = "0.0.0"
 
@@ -105,3 +342,7 @@ dependencies = [
  "libm",
  "robust",
 ]
+
+[[package]]
+name = "unstable"
+version = "0.1.0"

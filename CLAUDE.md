@@ -15,16 +15,19 @@ blocked, stop and say which.
 ## Every day
 
 ```sh
+tools/rk check [CRATE] [--tests]          # types and borrows of all crates in about 15 s, with every error
 tools/rk test [CRATE] [-k TEXT]           # build and run tests, unproved
 tools/rk quick [CRATE] [-k TEXT] [--watch] # the same tests as one program: faster, but not the ones that macros write
 tools/rk build [CRATE:BINARY] [-O]        # build
 tools/rk watch CRATE:BINARY               # build at each change, in about 0.1 s
 tools/rk prove [CRATE]                    # memory safety, with Bazel; slow
-tools/port/target/debug/port generate     # write crates/ from the pinned source
-tools/port/target/debug/port check        # crates/ is what generate writes
+tools/port/target/release/port generate     # write crates/ from the pinned source
+tools/port/target/release/port check        # crates/ is what generate writes
 cargo test --workspace                    # the same files under rustc
 tools/parity/parity CRATE --seeds 60      # compare with the Rust version, bit for bit
+tools/parity/goldens [UNIT]... [-O]       # solidcore's own golden units, in both versions, case by case
 tools/parity/records                      # record files round-trip the same in both versions
+tools/parity/sorts                        # support/unstable against Rust's library
 tools/parity/triangulations               # support/spade against the real crate
 tools/probes/run [NAME]                   # what the compiler supports
 tools/bench/compile                       # build times against Cargo; needs a quiet machine, 10 minutes
@@ -32,8 +35,10 @@ tools/bench/compile                       # build times against Cargo; needs a q
 
 ## Rules
 
-- **Never edit `crates/` by hand.** Change a rule in `tools/port`, or save a patch with `tools/port/new-patch.sh`.
-  `support/`, `tools/` and `docs/` are written by hand.
+- **Never edit `crates/` by hand.** Change a rule in `tools/port`, or save a patch with `tools/port/new-patch.sh`: one file
+  for each crate, saved before any rule changes. `support/`, `tools/` and `docs/` are written by hand.
+- `solidcore-kernel` is cut into `solidcore-base`, `-geom`, `-geometry`, `-intersect` and `-brep` by `tools/port/cut.txt`, which
+  `tools/cut/plan` writes. Its own crate has the tests and re-exports the rest. `docs/PORTING-RULES.md`, rule 18, says how to cut it again.
 - Never delete, skip or weaken a test, loosen a tolerance or stub a function to pass a gate. A function that isn't
   ported returns an explicit "not ported" error and is listed in `STATUS.md`.
 - `f64` results match the Rust version bit for bit. A tolerance needs a named case and a reason, in
@@ -56,4 +61,6 @@ tools/bench/compile                       # build times against Cargo; needs a q
   NaN's sign, the order of equal elements after an unstable sort, `size_of`, `std`'s `sin` and its like.
 - Compare with `rustc` at opt-level 0. Level 1 changes the sign of some NaNs.
 - Generated code names `::std::result::Result`, because some files have a `Result` of their own.
+- Never run two of `tools/rk` at once in one folder: they write the same `.rk/`.
+- Memory is the limit (15 GB, no swap): one optimised build, or one `rustc` build of the kernel, at a time.
 - Stop only processes that you started. Watch the disk: the Rust version's `bin/` reaches tens of gigabytes.

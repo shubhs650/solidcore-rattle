@@ -1,0 +1,13 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_hlr",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//support/serde:serde",
+        "//crates/solidcore-kernel:solidcore_kernel",
+        "@rattle//library/std",
+    ],
+)

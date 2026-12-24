@@ -1,0 +1,14 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_meshfit",
+    crate_edition = "2024",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/solidcore-faceted:solidcore_faceted",
+        "//crates/solidcore-kernel:solidcore_kernel",
+        "//support/spade:spade",
+        "@rattle//library/std",
+    ],
+)

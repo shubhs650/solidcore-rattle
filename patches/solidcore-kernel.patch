@@ -1,0 +1,167 @@
+diff -ruN a/crates/solidcore-kernel/src/error/bare_scan.rs b/crates/solidcore-kernel/src/error/bare_scan.rs
+--- a/crates/solidcore-kernel/src/error/bare_scan.rs
++++ b/crates/solidcore-kernel/src/error/bare_scan.rs
+@@ -317,7 +317,7 @@
+ pub(in crate::error) fn library_files(area: &str, least: usize) -> Vec<(String, String)> {
+     let kernel = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+     let mut roots = vec![kernel];
+-    roots.extend(LAYER_CRATES.iter().map(|c| {
++    roots.extend(CUT_CRATES.iter().chain(&LAYER_CRATES).map(|c| {
+         Path::new(env!("CARGO_MANIFEST_DIR"))
+             .join("..")
+             .join(c)
+@@ -345,6 +345,15 @@
+     files
+ }
+ 
++/// The crates that tools/port cuts from the kernel. They have its library code.
++pub(in crate::error) const CUT_CRATES: [&str; 5] = [
++    "solidcore-base",
++    "solidcore-geom",
++    "solidcore-geometry",
++    "solidcore-intersect",
++    "solidcore-brep",
++];
++
+ /// The kernel's layer crates, which hold the areas cut out of `solidcore-kernel`.
+ const LAYER_CRATES: [&str; 5] = [
+     "solidcore-blend",
+diff -ruN a/crates/solidcore-kernel/src/error/blend.rs b/crates/solidcore-kernel/src/error/blend.rs
+--- a/crates/solidcore-kernel/src/error/blend.rs
++++ b/crates/solidcore-kernel/src/error/blend.rs
+@@ -2653,7 +2653,13 @@
+                 _ => ("", text),
+             }
+         }
+-        let blend = include_str!("../error/blend.rs");
++        // The library code is in the lowest crate of the cut.
++        fn source(file: &str) -> String {
++            let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../solidcore-base/src/error");
++            std::fs::read_to_string(folder.join(file)).expect("read")
++        }
++        let text = source("blend.rs");
++        let blend = text.as_str();
+         let modules: Vec<String> = blend
+             .lines()
+             .filter_map(|l| {
+@@ -2665,29 +2671,31 @@
+                 ))
+             })
+             .collect();
+-        let files = [
+-            ("blend.rs", blend),
+-            ("blend/band.rs", include_str!("../error/blend/band.rs")),
+-            ("blend/cliff.rs", include_str!("../error/blend/cliff.rs")),
+-            ("blend/corner.rs", include_str!("../error/blend/corner.rs")),
+-            ("blend/crease_trim.rs", include_str!("../error/blend/crease_trim.rs")),
+-            ("blend/crossing.rs", include_str!("../error/blend/crossing.rs")),
+-            ("blend/ease.rs", include_str!("../error/blend/ease.rs")),
+-            ("blend/input.rs", include_str!("../error/blend/input.rs")),
+-            ("blend/keep.rs", include_str!("../error/blend/keep.rs")),
+-            ("blend/law_corner.rs", include_str!("../error/blend/law_corner.rs")),
+-            ("blend/no_room.rs", include_str!("../error/blend/no_room.rs")),
+-            ("blend/overflow.rs", include_str!("../error/blend/overflow.rs")),
+-            ("blend/rational.rs", include_str!("../error/blend/rational.rs")),
+-            ("blend/refusal.rs", include_str!("../error/blend/refusal.rs")),
+-            ("blend/removal.rs", include_str!("../error/blend/removal.rs")),
+-            ("blend/rib.rs", include_str!("../error/blend/rib.rs")),
+-            ("blend/section.rs", include_str!("../error/blend/section.rs")),
+-            ("blend/set_up.rs", include_str!("../error/blend/set_up.rs")),
+-            ("blend/solver.rs", include_str!("../error/blend/solver.rs")),
+-            ("blend/trace.rs", include_str!("../error/blend/trace.rs")),
+-            ("blend/weld.rs", include_str!("../error/blend/weld.rs")),
++        let names = [
++            "blend/band.rs",
++            "blend/cliff.rs",
++            "blend/corner.rs",
++            "blend/crease_trim.rs",
++            "blend/crossing.rs",
++            "blend/ease.rs",
++            "blend/input.rs",
++            "blend/keep.rs",
++            "blend/law_corner.rs",
++            "blend/no_room.rs",
++            "blend/overflow.rs",
++            "blend/rational.rs",
++            "blend/refusal.rs",
++            "blend/removal.rs",
++            "blend/rib.rs",
++            "blend/section.rs",
++            "blend/set_up.rs",
++            "blend/solver.rs",
++            "blend/trace.rs",
++            "blend/weld.rs",
+         ];
++        let texts: Vec<String> = names.iter().map(|name| source(name)).collect();
++        let mut files = vec![("blend.rs", blend)];
++        files.extend(names.iter().copied().zip(texts.iter().map(String::as_str)));
+         let listed: Vec<&str> = files.iter().skip(1).map(|(file, _)| *file).collect();
+         assert_eq!(
+             listed, modules,
+diff -ruN a/crates/solidcore-kernel/src/error/site_scan.rs b/crates/solidcore-kernel/src/error/site_scan.rs
+--- a/crates/solidcore-kernel/src/error/site_scan.rs
++++ b/crates/solidcore-kernel/src/error/site_scan.rs
+@@ -913,7 +913,12 @@
+         let meshfit = solidcore.join("../solidcore-meshfit");
+         let mut out = Vec::new();
+         for (name, dir, least) in [
+-            ("solidcore", solidcore, 400),
++            ("solidcore", solidcore, 200),
++            ("solidcore-base", &*solidcore.join("../solidcore-base"), 80),
++            ("solidcore-geom", &*solidcore.join("../solidcore-geom"), 80),
++            ("solidcore-geometry", &*solidcore.join("../solidcore-geometry"), 300),
++            ("solidcore-intersect", &*solidcore.join("../solidcore-intersect"), 20),
++            ("solidcore-brep", &*solidcore.join("../solidcore-brep"), 200),
+             ("solidcore-blend", &*blend, 100),
+             ("solidcore-deform", &*deform, 3),
+             ("solidcore-forms", &*forms, 10),
+diff -ruN a/crates/solidcore-kernel/src/error.rs b/crates/solidcore-kernel/src/error.rs
+--- a/crates/solidcore-kernel/src/error.rs
++++ b/crates/solidcore-kernel/src/error.rs
+@@ -1167,9 +1167,12 @@
+                 }
+             }
+         }
+-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
++        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+         let mut files = Vec::new();
+-        walk(&root, &mut files);
++        walk(&root.join("src"), &mut files);
++        for cut in bare_scan::CUT_CRATES {
++            walk(&root.join("..").join(cut).join("src"), &mut files);
++        }
+         assert!(files.len() > 400, "{} files under {root:?}", files.len());
+         assert!(files.iter().any(|p| p.ends_with("nurbs/crv_common.rs")));
+         for path in files {
+@@ -1197,20 +1200,18 @@
+     /// failure without keeping it (`nl_ser`).
+     #[test]
+     fn the_b_spline_methods_build_no_bare_statuses() {
+-        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+-        // a file of an area cut into its layer crate is read there, under the same path
+-        let offset = src.join("../../solidcore-offset/src");
++        let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
++        // a file of an area cut into its layer crate is read there, under the same path; one
++        // that tools/port cut into several crates is all of them together
+         let library = |rel: &str| {
+-            let here = src.join(rel);
+-            let path = if here.is_file() {
+-                here
+-            } else {
+-                offset.join(rel)
+-            };
+-            let text = std::fs::read_to_string(path)
+-                .expect("read")
+-                .replace("\r\n", "\n");
+-            bare_scan::library_code(&text)
++            let names = bare_scan::CUT_CRATES.iter().chain(&["solidcore-offset"]);
++            let texts: Vec<String> = names
++                .map(|name| crates.join(name).join("src").join(rel))
++                .filter(|path| path.is_file())
++                .map(|path| std::fs::read_to_string(path).expect("read"))
++                .collect();
++            assert!(!texts.is_empty(), "no crate has {rel}");
++            texts.iter().map(|text| bare_scan::library_code(text)).collect::<String>()
+         };
+         for rel in [
+             "nurbs/b_spline_curve_n_lib.rs",

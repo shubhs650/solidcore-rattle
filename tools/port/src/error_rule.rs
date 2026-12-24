@@ -6,7 +6,7 @@ use crate::edit::text_of;
 use proc_macro2::{TokenStream, TokenTree};
 use std::fmt::Write;
 use syn::parse::{ParseStream, Parser};
-use syn::{Attribute, Data, DeriveInput, Fields, LitStr};
+use syn::{Attribute, Data, DeriveInput, Fields, GenericParam, LitStr};
 
 /// One struct, or one variant of an enum.
 struct Case<'a> {
@@ -20,6 +20,17 @@ enum Message {
     /// The error is its only field's.
     Transparent,
     Format { text: String, arguments: Vec<String> },
+}
+
+impl Message {
+    fn names(&self, name: &str) -> bool {
+        match self {
+            Message::Transparent => true,
+            Message::Format { text, arguments } => {
+                mentioned(text).iter().any(|it| it == name) || arguments.iter().any(|argument| mentions(argument, name))
+            }
+        }
+    }
 }
 
 fn has(attrs: &[Attribute], name: &str) -> bool {
@@ -63,6 +74,15 @@ impl Case<'_> {
                 }
             }
         }
+    }
+
+    /// The types of the fields that the message shows.
+    fn shown(&self, source: &str) -> Vec<String> {
+        let fields = self.fields.iter().enumerate();
+        fields
+            .filter(|(i, field)| self.message.names(&binding(*i, field)))
+            .map(|(_, field)| text_of(source, &field.ty).to_owned())
+            .collect()
     }
 
     /// The field that holds the error's cause.
@@ -186,8 +206,9 @@ fn message(attrs: &[Attribute]) -> Outcome<Option<Message>> {
 
 pub fn impls(source: &str, input: &DeriveInput) -> Outcome<Vec<String>> {
     let name = input.ident.to_string();
-    if !input.generics.params.is_empty() {
-        return Err(format!("{name}: thiserror's derive on a generic type has no rule"));
+    let generics = &input.generics;
+    if generics.where_clause.is_some() || generics.params.iter().any(|it| !matches!(it, GenericParam::Type(_))) {
+        return Err(format!("{name}: thiserror's derive has a rule only for plain type parameters"));
     }
     let mut cases = Vec::new();
     match &input.data {
@@ -206,10 +227,32 @@ pub fn impls(source: &str, input: &DeriveInput) -> Outcome<Vec<String>> {
         }
         Data::Union(_) => return Err("thiserror has no unions".to_owned()),
     }
-    Ok(vec![display(&name, &cases), error(&name, &cases)]
-        .into_iter()
-        .chain(froms(source, &name, &cases))
-        .collect())
+    if generics.params.is_empty() {
+        return Ok(vec![display(&name, &cases), error(&name, &cases)]
+            .into_iter()
+            .chain(froms(source, &name, &cases))
+            .collect());
+    }
+    // As thiserror does it: a field that a message shows must have `Display`, and an error has `Debug`
+    // and `Display` itself.
+    if cases.iter().any(|case| case.source().is_some() || matches!(case.message, Message::Transparent)) {
+        return Err(format!("{name}: a generic error with a source has no rule"));
+    }
+    let shown: Vec<String> = cases.iter().flat_map(|case| case.shown(source)).collect();
+    let header = |bound: &str| {
+        let written: Vec<&str> = generics.params.iter().map(|it| text_of(source, it)).collect();
+        let names: Vec<String> = generics.type_params().map(|it| it.ident.to_string()).collect();
+        (format!("impl<{}> ", written.join(", ")), format!("{name}<{}> where {bound} ", names.join(", ")))
+    };
+    let with_generics = |text: String, bound: &str| {
+        let (start, end) = header(bound);
+        text.replacen("impl ", &start, 1).replacen(&format!("for {name} "), &format!("for {end}"), 1)
+    };
+    let bound = shown.iter().map(|ty| format!("{ty}: ::std::fmt::Display")).collect::<Vec<_>>().join(", ");
+    Ok(vec![
+        with_generics(display(&name, &cases), &bound),
+        with_generics(error(&name, &cases), "Self: ::std::fmt::Debug + ::std::fmt::Display"),
+    ])
 }
 
 fn display(name: &str, cases: &[Case<'_>]) -> String {
@@ -227,11 +270,6 @@ fn display(name: &str, cases: &[Case<'_>]) -> String {
                 );
             }
             Message::Format { text: format, arguments } => {
-                let names = mentioned(format);
-                let is_bound = |name: &str| {
-                    names.iter().any(|it| it == name)
-                        || arguments.iter().any(|argument| mentions(argument, name))
-                };
                 let mut call = format!("{format:?}");
                 for argument in arguments {
                     let _ = write!(call, ", {argument}");
@@ -242,7 +280,7 @@ fn display(name: &str, cases: &[Case<'_>]) -> String {
                 } else {
                     format!("write!(__f, {call})")
                 };
-                let _ = writeln!(text, "            {} => {write},", case.pattern(is_bound));
+                let _ = writeln!(text, "            {} => {write},", case.pattern(|name| case.message.names(name)));
             }
         }
     }

@@ -1,0 +1,229 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "goldens"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "Checks every unit's cases against its committed expected output (goldens)."
+
+[dependencies]
+process = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+solidcore = { workspace = true }
+solidcore-record = { workspace = true }
+solidcore-ssi = { workspace = true }
+solidcore-step-export = { workspace = true }
+
+[dev-dependencies]
+caught = { workspace = true }
+
+[[test]]
+name = "api_files_binary_text"
+path = "tests/api_files_binary_text.rs"
+
+[[test]]
+name = "crv_on_surf_sms"
+path = "tests/crv_on_surf_sms.rs"
+
+[[test]]
+name = "drop_clamped_sliver_moved_mass_rows"
+path = "tests/drop_clamped_sliver_moved_mass_rows.rs"
+
+[[test]]
+name = "drop_clamped_sliver_moved_rows"
+path = "tests/drop_clamped_sliver_moved_rows.rs"
+
+[[test]]
+name = "flat_encoding"
+path = "tests/flat_encoding.rs"
+
+[[test]]
+name = "flat_panic_fuzz"
+path = "tests/flat_panic_fuzz.rs"
+
+[[test]]
+name = "float_roundtrip"
+path = "tests/float_roundtrip.rs"
+
+[[test]]
+name = "fuzz_corpus"
+path = "tests/fuzz_corpus.rs"
+
+[[test]]
+name = "heal_two_edge_sliver"
+path = "tests/heal_two_edge_sliver.rs"
+
+[[test]]
+name = "iso_curve_sms"
+path = "tests/iso_curve_sms.rs"
+
+[[test]]
+name = "issue_1036_skin_fixture"
+path = "tests/issue_1036_skin_fixture.rs"
+
+[[test]]
+name = "issue_16735_e9_wall_past_its_domain"
+path = "tests/issue_16735_e9_wall_past_its_domain.rs"
+
+[[test]]
+name = "issue_16735_golden_mass_moves"
+path = "tests/issue_16735_golden_mass_moves.rs"
+
+[[test]]
+name = "issue_17228_cone_rebuild_moves"
+path = "tests/issue_17228_cone_rebuild_moves.rs"
+
+[[test]]
+name = "keepuv_moved_rows"
+path = "tests/keepuv_moved_rows.rs"
+
+[[test]]
+name = "nlib_crv_adv_p1_smc"
+path = "tests/nlib_crv_adv_p1_smc.rs"
+
+[[test]]
+name = "nlib_crv_adv_p2_smc"
+path = "tests/nlib_crv_adv_p2_smc.rs"
+
+[[test]]
+name = "nlib_crv_basic_smc"
+path = "tests/nlib_crv_basic_smc.rs"
+
+[[test]]
+name = "nlib_crv_basic_sms"
+path = "tests/nlib_crv_basic_sms.rs"
+
+[[test]]
+name = "nlib_crv_tool_p1_smc"
+path = "tests/nlib_crv_tool_p1_smc.rs"
+
+[[test]]
+name = "nlib_crv_tool_p2_smc"
+path = "tests/nlib_crv_tool_p2_smc.rs"
+
+[[test]]
+name = "nlib_srf_adv_p1_text"
+path = "tests/nlib_srf_adv_p1_text.rs"
+
+[[test]]
+name = "nlib_srf_adv_p2_sms"
+path = "tests/nlib_srf_adv_p2_sms.rs"
+
+[[test]]
+name = "nlib_srf_adv_p3_sms"
+path = "tests/nlib_srf_adv_p3_sms.rs"
+
+[[test]]
+name = "nlib_srf_basic_sms"
+path = "tests/nlib_srf_basic_sms.rs"
+
+[[test]]
+name = "nlib_srf_nurb_sms"
+path = "tests/nlib_srf_nurb_sms.rs"
+
+[[test]]
+name = "nlib_srf_offset_sms"
+path = "tests/nlib_srf_offset_sms.rs"
+
+[[test]]
+name = "nlib_srf_tool_p1_sms"
+path = "tests/nlib_srf_tool_p1_sms.rs"
+
+[[test]]
+name = "nlib_srf_tool_p2_sms"
+path = "tests/nlib_srf_tool_p2_sms.rs"
+
+[[test]]
+name = "nurbs_b_spline_surface_n_lib_p1_sms"
+path = "tests/nurbs_b_spline_surface_n_lib_p1_sms.rs"
+
+[[test]]
+name = "nurbs_b_spline_surface_n_lib_p2_sms"
+path = "tests/nurbs_b_spline_surface_n_lib_p2_sms.rs"
+
+[[test]]
+name = "nurbs_b_spline_surface_p1_sms"
+path = "tests/nurbs_b_spline_surface_p1_sms.rs"
+
+[[test]]
+name = "nurbs_nurbs_srf_sms"
+path = "tests/nurbs_nurbs_srf_sms.rs"
+
+[[test]]
+name = "query_tess_sms"
+path = "tests/query_tess_sms.rs"
+
+[[test]]
+name = "surface_curve_bounded_surface_fixtures"
+path = "tests/surface_curve_bounded_surface_fixtures.rs"
+
+[[test]]
+name = "surface_offset_surface_sms"
+path = "tests/surface_offset_surface_sms.rs"
+
+[[test]]
+name = "surface_surface_p2_sms"
+path = "tests/surface_surface_p2_sms.rs"
+
+[[test]]
+name = "surface_surface_p5_sms"
+path = "tests/surface_surface_p5_sms.rs"
+
+[[test]]
+name = "surface_surface_p6_sms"
+path = "tests/surface_surface_p6_sms.rs"
+
+[[test]]
+name = "surface_surface_p7_sms"
+path = "tests/surface_surface_p7_sms.rs"
+
+[[test]]
+name = "trim_srf_cache_sms"
+path = "tests/trim_srf_cache_sms.rs"
+
+[[test]]
+name = "uvtc_corpus_row"
+path = "tests/uvtc_corpus_row.rs"
+
+[[test]]
+name = "uvtc_moved_rows_are_classified"
+path = "tests/uvtc_moved_rows_are_classified.rs"
+
+[[test]]
+name = "wr493_moved_rows_are_classified"
+path = "tests/wr493_moved_rows_are_classified.rs"
+
+[[test]]
+name = "wr545_moved_rows_are_exact"
+path = "tests/wr545_moved_rows_are_exact.rs"
+
+[[test]]
+name = "wr63_semi_height_inside_out_moves"
+path = "tests/wr63_semi_height_inside_out_moves.rs"
+
+[[test]]
+name = "wr662_inversion_status_moves"
+path = "tests/wr662_inversion_status_moves.rs"
+
+[[test]]
+name = "wr704_wr713_cone_moves"
+path = "tests/wr704_wr713_cone_moves.rs"
+
+[[test]]
+name = "wr704_wr713_outputs"
+path = "tests/wr704_wr713_outputs.rs"
+
+[[test]]
+name = "wr713_coons_tie_finer"
+path = "tests/wr713_coons_tie_finer.rs"
+
+[[test]]
+name = "wr729_moved_mass_rows_are_enclosed"
+path = "tests/wr729_moved_mass_rows_are_enclosed.rs"
+
+[[test]]
+name = "wr76_wr79_flag_retirement_moves"
+path = "tests/wr76_wr79_flag_retirement_moves.rs"

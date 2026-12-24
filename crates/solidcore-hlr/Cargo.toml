@@ -1,0 +1,13 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-hlr"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "solidcore's exact orthographic hidden lines for placed B-rep bodies"
+
+[dependencies]
+serde = { workspace = true }
+solidcore-kernel = { workspace = true }

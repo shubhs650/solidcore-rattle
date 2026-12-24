@@ -1,0 +1,17 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-step-export"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "ISO 10303-21 writer for the neutral STEP B-rep model, and the mapper that reads a Part 21 file into that model"
+
+[dependencies]
+solidcore = { workspace = true }
+solidcore-record = { workspace = true }
+
+[[test]]
+name = "brep_to_model"
+path = "tests/brep_to_model.rs"

@@ -1,0 +1,19 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-intersect"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "Intersections of surfaces that need no topology."
+
+[features]
+attempts = ["solidcore-base/attempts", "solidcore-geom/attempts", "solidcore-geometry/attempts"]
+profile = ["solidcore-base/profile", "solidcore-geom/profile", "solidcore-geometry/profile"]
+test-support = ["solidcore-base/test-support", "solidcore-geom/test-support", "solidcore-geometry/test-support"]
+
+[dependencies]
+solidcore-base = { workspace = true }
+solidcore-geom = { workspace = true }
+solidcore-geometry = { workspace = true }

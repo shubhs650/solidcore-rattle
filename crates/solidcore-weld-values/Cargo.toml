@@ -5,4 +5,5 @@ version = "0.0.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "The plain values of a weld bead operation a kernel gives its applications: sizes, end shapes, the edges and joints a bead runs along, and what a joint reads as. Belongs to no kernel; computes nothing."

@@ -1,0 +1,17 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-meshfit"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "solidcore's mesh fitting: a closed triangle mesh rebuilt as a certified solid of planes and cylinders, or of its own facets"
+
+[features]
+profile = []
+
+[dependencies]
+solidcore-faceted = { workspace = true }
+solidcore-kernel = { workspace = true }
+spade = { workspace = true }

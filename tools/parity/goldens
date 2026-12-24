@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Runs the golden harness of both versions, and compares what each case gives.
+
+    tools/parity/goldens [UNIT]... [--seeds N] [--jobs N] [--limit SECONDS] [-O] [--show N]
+
+A UNIT may hold `*`; without one, all run. Each unit runs in a process of its own, and gives one digest per
+case: a hash of the output's `Debug` text, in which every bit of an f64 counts but a NaN's sign. The Rust
+results are kept in .rk/goldens/rust until that harness is built again.
+
+A panic ends the Rattle process. The next one goes on after that case, whose result is the panic's text, as the
+Rust harness records it. A case that takes longer than the limit is reported by name, and so is each difference;
+--show prints both texts of the first N of a unit.
+
+It writes docs/parity/goldens.md after a run of all units.
+"""
+
+import argparse
+import concurrent.futures
+import fnmatch
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+loader = importlib.machinery.SourceFileLoader("rk", str(ROOT / "tools/rk"))
+rk = importlib.util.module_from_spec(importlib.util.spec_from_loader("rk", loader))
+sys.dont_write_bytecode = True
+loader.exec_module(rk)
+
+SOURCE = rk.STORE / "solidcore"
+WORK = ROOT / ".rk/goldens"
+RUST = SOURCE / "bin/parity/goldens"
+# The kernel alone takes 10 GB at opt-level 3. The results are the same at 1: solidcore checks that itself.
+RUST_BUILD = """cargo build -j 2 -p goldens --bin goldens --profile parity
+    --config profile.parity.inherits="release" --config profile.parity.opt-level=1
+    --config profile.parity.codegen-units=64 --config profile.parity.package.goldens.opt-level=0""".split()
+
+
+def all_units():
+    """The names that the units give themselves in their source."""
+    units = set()
+    for path in (ROOT / "crates/goldens/src/units").rglob("*.rs"):
+        text = path.read_text()
+        names = re.findall(r"fn id\(&self\) -> &'static str \{\s*(\"[\w.]+\"|[A-Z_]+)\s*\}", text)
+        for name in names:
+            if not name.startswith('"'):
+                name = re.search(rf"const {name}: &(?:'static )?str = (\"[\w.]+\");", text)[1]
+            units.add(name.strip('"'))
+    registered = (ROOT / "crates/goldens/src/lib.rs").read_text().count("::Runner)")
+    if len(units) != registered:
+        print(f"warning: found the names of {len(units)} units, but {registered} are registered")
+    return sorted(units)
+
+
+def digest(text):
+    """FNV-1a, as the harness."""
+    value = 0xCBF29CE484222325
+    for byte in text.encode():
+        value = (value ^ byte) * 0x100000001B3 & 0xFFFFFFFFFFFFFFFF
+    return f"{value:016x}"
+
+
+def debug_text(text):
+    """`text` as Rust's `Debug` writes a string."""
+    out = []
+    for char in text:
+        out.append({'"': '\\"', "\\": "\\\\", "\n": "\\n", "\t": "\\t", "\r": "\\r", "\0": "\\0"}.get(char, char))
+    return '"' + "".join(out) + '"'
+
+
+def panicked(message):
+    return f"Err({debug_text('rust: panic: ' + message)})"
+
+
+def rust(unit, seeds, options):
+    folder = WORK / f"rust/{seeds}"
+    file = folder / f"{unit}.digest"
+    if not file.exists() or file.stat().st_mtime < RUST.stat().st_mtime or options.show:
+        folder.mkdir(parents=True, exist_ok=True)
+        words = [RUST, "--unit", unit, "--seeds", str(seeds), "--digest-dir", folder] + (["--digest-debug"] if options.show else [])
+        start = time.monotonic()
+        result = subprocess.run(words, capture_output=True, text=True, cwd=SOURCE)
+        if result.returncode:
+            raise SystemExit(f"error: the Rust harness failed on {unit}: {result.stdout[-500:]}{result.stderr[-500:]}")
+        (folder / f"{unit}.seconds").write_text(f"{time.monotonic() - start:.3f}")
+    return read(file), read(folder / f"{unit}.debug") if options.show else {}, float((folder / f"{unit}.seconds").read_text())
+
+
+def read(file):
+    if not file.exists():
+        return {}
+    return dict(line.split("\t", 1) for line in file.read_text().split("\n") if "\t" in line)
+
+
+def rattle(unit, seeds, options, program):
+    folder = WORK / "rattle"
+    folder.mkdir(parents=True, exist_ok=True)
+    file, texts = folder / f"{unit}.digest", folder / f"{unit}.debug"
+    file.unlink(missing_ok=True)
+    texts.unlink(missing_ok=True)
+    notes = []
+    start = time.monotonic()
+    done = 0
+    while True:
+        words = [program, "--unit", unit, "--seeds", str(seeds), "--digest-dir", folder, "--digest-from", str(done)]
+        process = subprocess.Popen(words + (["--digest-debug"] if options.show else []), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors="replace")
+        # The limit is for one case, so it starts again when the file grows.
+        size = -1
+        while True:
+            try:
+                error = process.communicate(timeout=options.limit)[1]
+                break
+            except subprocess.TimeoutExpired:
+                now = file.stat().st_size if file.exists() else 0
+                # Some units take minutes to make their cases, in both versions.
+                if now == size and (now > 0 or time.monotonic() - start > 30 * options.limit):
+                    process.kill()
+                    error = None
+                    process.communicate()
+                    break
+                size = now
+        if process.returncode == 0:
+            break
+        lines = file.read_text().split("\n") if file.exists() else [""]
+        if not lines[-1]:
+            notes.append(f"ended before the first case ({rk.exit_word(process.returncode)}): {(error or 'too slow')[-300:]}")
+            break
+        name = lines[-1].rstrip("\t")
+        if error is None:
+            text = f"too slow: more than {options.limit} s"
+        else:
+            found = re.search(r"panicked: (.*)", error, re.S)
+            text = panicked(found[1].rstrip("\n")) if found else f"{rk.exit_word(process.returncode)} {error[-300:]}"
+        with file.open("a") as out:
+            out.write(digest(text) + "\n")
+        with texts.open("a") as out:
+            out.write(f"{name}\t{text}\n")
+        done = len(lines)
+        if done > 100_000 or len(notes) > 50:
+            break
+    return read(file), read(texts), time.monotonic() - start, notes
+
+
+def compare(unit, options, program):
+    seeds = options.seeds
+    expected, expected_texts, rust_seconds = rust(unit, seeds, options)
+    found, texts, seconds, notes = rattle(unit, seeds, options, program)
+    different = [name for name in expected if expected[name] != found.get(name)]
+    more = [name for name in found if name not in expected]
+    slow = [name for name in different if texts.get(name, "").startswith("too slow")]
+    lines = [f"  {note}" for note in notes]
+    for name in different[: max(options.show, 3)]:
+        said = texts.get(name)
+        lines.append(f"  {name}" + (f": {said[:200]}" if said and not options.show else ""))
+        if options.show:
+            lines += [f"    Rust:   {clip(expected_texts.get(name), said)}", f"    Rattle: {clip(said, expected_texts.get(name))}"]
+    if more:
+        lines.append(f"  {len(more)} cases that the Rust version lacks, such as {more[0]}")
+    return {
+        "unit": unit, "cases": len(expected), "different": len(different) + len(more), "slow": len(slow), "names": different + more,
+        "rust": rust_seconds, "rattle": seconds, "lines": lines, "notes": notes,
+    }
+
+
+def report(results, options):
+    """What docs/parity/goldens.md says."""
+    groups = {}
+    for it in results:
+        groups.setdefault(it["unit"].split(".")[0], []).append(it)
+    total = {key: sum(it[key] for it in results) for key in ("cases", "different", "rust", "rattle")}
+    lines = [
+        "# The golden units",
+        "",
+        "Written by `tools/parity/goldens" + (" -O" if options.optimize else "") + "`, whose first lines say what it does.",
+        "",
+        f"- Units: {len(results)}, with {total['cases']:,} cases ({options.seeds} seeds for each random one)",
+        f"- Different: {total['different']}",
+        "",
+        "Times are sums over the units, each in a process of its own, with several at a time: they show no more than the order of "
+        "size. Rust is at opt-level 1" + (", Rattle at `-O`." if options.optimize else ", Rattle not optimised."),
+        "",
+        "| Units | Number | Cases | Different | Rust, s | Rattle, s |",
+        "|---|--:|--:|--:|--:|--:|",
+    ]
+    for name, units in sorted(groups.items()):
+        cases, different = sum(it["cases"] for it in units), sum(it["different"] for it in units)
+        times = [sum(it[key] for it in units) for key in ("rust", "rattle")]
+        lines.append(f"| `{name}` | {len(units)} | {cases:,} | {different} | {times[0]:.0f} | {times[1]:.0f} |")
+    lines.append(f"| all | {len(results)} | {total['cases']:,} | {total['different']} | {total['rust']:.0f} | {total['rattle']:.0f} |")
+    for it in results:
+        if it["different"]:
+            lines += ["", f"## `{it['unit']}`", "", f"{it['different']} of {it['cases']} cases differ:", ""]
+            lines += [f"- `{name}`" for name in it["names"][:50]]
+    return "\n".join(lines) + "\n"
+
+
+def clip(text, other):
+    """The part of the text around the first difference."""
+    if text is None or other is None:
+        return str(text)[:400]
+    at = next((i for i, (a, b) in enumerate(zip(text, other)) if a != b), min(len(text), len(other)))
+    return ("…" if at > 150 else "") + text[max(0, at - 150) : at + 250]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("units", nargs="*")
+    parser.add_argument("--seeds", type=int, default=16)
+    parser.add_argument("--jobs", "-j", type=int, default=os.cpu_count())
+    parser.add_argument("--limit", type=float, default=60, help="seconds for one case")
+    parser.add_argument("--show", type=int, default=0)
+    parser.add_argument("-O", dest="optimize", action="store_true")
+    parser.add_argument("--no-build", action="store_true", help="take the harnesses as they are")
+    options = parser.parse_args()
+
+    names = all_units()
+    units = [name for name in names if not options.units or any(fnmatch.fnmatch(name, it) for it in options.units)]
+    if not units:
+        raise SystemExit("error: no unit has that name")
+    if not options.no_build:
+        if subprocess.run(RUST_BUILD, cwd=SOURCE).returncode:
+            return 1
+        if subprocess.run([ROOT / "tools/rk", "build", "goldens:goldens", *(["-O"] if options.optimize else [])]).returncode:
+            return 1
+    program = ROOT / f".rk/{'release' if options.optimize else 'debug'}/goldens"
+
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
+        for future in concurrent.futures.as_completed([pool.submit(compare, unit, options, program) for unit in units]):
+            it = future.result()
+            results.append(it)
+            word = "same" if not it["different"] else f"{it['different']} differ"
+            print(f"{it['unit']:40} {it['cases']:6} cases, {word:12} {it['rust']:7.1f} s Rust {it['rattle']:7.1f} s Rattle", flush=True)
+            for line in it["lines"]:
+                print(line, flush=True)
+    results.sort(key=lambda it: it["unit"])
+    (WORK / "results.json").write_text(json.dumps(results, indent=1))
+    if len(results) == len(names):
+        (ROOT / "docs/parity/goldens.md").write_text(report(results, options))
+    cases, different = sum(it["cases"] for it in results), sum(it["different"] for it in results)
+    print(f"{len(results)} units, {cases} cases: {different} differ, in {sum(1 for it in results if it['different'])} units")
+    return 1 if different else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

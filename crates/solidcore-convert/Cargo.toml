@@ -1,0 +1,26 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-convert"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "The one conversion between solidcore-record's plain data and the kernel's values: field copies, no geometry"
+
+[dependencies]
+solidcore = { workspace = true }
+solidcore-record = { workspace = true }
+
+[dev-dependencies]
+flate2 = { workspace = true }
+process = { workspace = true }
+serde_json = { workspace = true }
+
+[[test]]
+name = "convert"
+path = "tests/convert_main.rs"
+
+[[test]]
+name = "round_trip"
+path = "tests/round_trip.rs"

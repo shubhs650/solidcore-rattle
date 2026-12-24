@@ -1,5 +1,8 @@
 /target/
-/tools/port/target/
+/tools/*/target/
 /.rk/
+# The test files of usd-brep, linked by scripts/setup.sh
+/upstream
 /bazel-*
 Cargo.lock.orig
+__pycache__/

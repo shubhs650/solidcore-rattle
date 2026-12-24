@@ -6,7 +6,7 @@
 //! modules) from the rest.
 
 use crate::manifest::{self, Package};
-use crate::Outcome;
+use crate::{Outcome, in_parallel};
 use proc_macro2::{TokenStream, TokenTree};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -257,7 +257,17 @@ fn walk(
     }
     code.join(&count(&reader.code));
     tests.join(&count(&reader.tests));
-    for (name, given, child_in_tests) in reader.children {
+    for (child, inside, child_in_tests) in child_files(path, folder, reader.children)? {
+        walk(&child, &inside, child_in_tests, seen, code, tests)?;
+    }
+    Ok(())
+}
+
+/// The file of each module that a file names, the folder of that one's own modules, and whether only the
+/// tests compile it.
+fn child_files(path: &Path, folder: &Path, children: Vec<Child>) -> Outcome<Vec<(PathBuf, PathBuf, bool)>> {
+    let mut files = Vec::new();
+    for (name, given, in_tests) in children {
         let beside = path.parent().unwrap_or(folder);
         // A file that `#[path]` names looks for its own modules beside it, as a `mod.rs` does.
         let is_given = given.is_some();
@@ -265,7 +275,7 @@ fn walk(
             Some(given) => vec![beside.join(&given), folder.join(&given)],
             None => vec![folder.join(format!("{name}.rs")), folder.join(&name).join("mod.rs")],
         };
-        let Some(child) = candidates.iter().find(|child| child.is_file()) else {
+        let Some(child) = candidates.into_iter().find(|child| child.is_file()) else {
             return Err(format!("{}: no file for `mod {name}`", path.display()));
         };
         let inside = if is_given || child.ends_with("mod.rs") {
@@ -273,9 +283,18 @@ fn walk(
         } else {
             child.with_extension("")
         };
-        walk(child, &inside, child_in_tests, seen, code, tests)?;
+        files.push((child, inside, in_tests));
     }
-    Ok(())
+    Ok(files)
+}
+
+/// The modules without a body that a file names.
+fn children(path: &Path) -> Outcome<Vec<Child>> {
+    let text = std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    let stream = TokenStream::from_str(&text).map_err(|error| format!("{}: {error}", path.display()))?;
+    let mut reader = Reader { code: Flat::default(), tests: Flat::default(), children: Vec::new() };
+    reader.read(stream, false, &[]);
+    Ok(reader.children)
 }
 
 /// The `.rs` files in a folder, those of `bin/` left out, which Cargo writes.
@@ -293,12 +312,26 @@ fn sources(folder: &Path, found: &mut Vec<PathBuf>) -> Outcome<()> {
 
 /// The files, inside a crate's folder, that only its tests compile.
 pub fn test_files(package: &Package) -> Outcome<BTreeSet<PathBuf>> {
-    let (mut code, mut tests, mut seen) = (Counts::default(), Counts::default(), BTreeMap::new());
-    for target in &package.targets {
+    let mut files = Vec::new();
+    sources(&package.folder, &mut files)?;
+    // Reading is most of the work, so it is done on all cores and before the walk.
+    let read = in_parallel(&files, |path| children(path));
+    let mut known: BTreeMap<PathBuf, Outcome<Vec<Child>>> = files.into_iter().zip(read).collect();
+    let mut seen = BTreeMap::new();
+    let mut open = Vec::new();
+    for target in package.targets.iter().rev() {
         let path = package.folder.join(&target.path);
-        let in_tests = matches!(target.kind.as_str(), "test" | "bench" | "example");
         let folder = path.parent().unwrap_or(&package.folder).to_path_buf();
-        walk(&path, &folder, in_tests, &mut seen, &mut code, &mut tests)?;
+        open.push((path, folder, matches!(target.kind.as_str(), "test" | "bench" | "example")));
+    }
+    while let Some((path, folder, in_tests)) = open.pop() {
+        if seen.contains_key(&path) {
+            continue;
+        }
+        let children = known.remove(&path).unwrap_or_else(|| children(&path))?;
+        let children = child_files(&path, &folder, children)?;
+        open.extend(children.into_iter().rev().map(|(path, folder, only)| (path, folder, in_tests || only)));
+        seen.insert(path, in_tests);
     }
     let inside = |path: &Path| Some(path.canonicalize().ok()?.strip_prefix(package.folder.canonicalize().ok()?).ok()?.to_path_buf());
     Ok(seen.iter().filter(|(_, in_tests)| **in_tests).filter_map(|(path, _)| inside(path)).collect())

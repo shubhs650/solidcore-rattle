@@ -7,7 +7,8 @@
         "cad_values",
         "libm",
         "serde",
-        "solidcore_numerics"
+        "solidcore_numerics",
+        "unstable"
       ],
       "dev_deps": [
         "serde_json"
@@ -15,6 +16,7 @@
       "edition": "2024",
       "folder": "crates/cad-geom",
       "root": "src/lib.rs",
+      "test_features": [],
       "tests": {
         "det_bits": "tests/det_bits.rs",
         "doc_tests": "tests/doc_tests.rs"
@@ -30,6 +32,7 @@
       "edition": "2024",
       "folder": "crates/cad-mesh",
       "root": "src/lib.rs",
+      "test_features": [],
       "tests": {}
     },
     "cad_refusals": {
@@ -39,6 +42,7 @@
       "edition": "2024",
       "folder": "crates/cad-refusals",
       "root": "src/lib.rs",
+      "test_features": [],
       "tests": {}
     },
     "cad_values": {
@@ -52,6 +56,7 @@
       "edition": "2024",
       "folder": "crates/cad-values",
       "root": "src/lib.rs",
+      "test_features": [],
       "tests": {}
     },
     "caught": {
@@ -74,6 +79,81 @@
         "gzip": "tests/gzip.rs"
       }
     },
+    "goldens": {
+      "binaries": {
+        "goldens": "src/main.rs"
+      },
+      "deps": [
+        "serde",
+        "serde_json",
+        "solidcore",
+        "solidcore_record",
+        "solidcore_ssi",
+        "solidcore_step_export",
+        "process"
+      ],
+      "dev_deps": [
+        "caught"
+      ],
+      "edition": "2021",
+      "folder": "crates/goldens",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "api_files_binary_text": "tests/api_files_binary_text.rs",
+        "crv_on_surf_sms": "tests/crv_on_surf_sms.rs",
+        "drop_clamped_sliver_moved_mass_rows": "tests/drop_clamped_sliver_moved_mass_rows.rs",
+        "drop_clamped_sliver_moved_rows": "tests/drop_clamped_sliver_moved_rows.rs",
+        "flat_encoding": "tests/flat_encoding.rs",
+        "flat_panic_fuzz": "tests/flat_panic_fuzz.rs",
+        "float_roundtrip": "tests/float_roundtrip.rs",
+        "fuzz_corpus": "tests/fuzz_corpus.rs",
+        "heal_two_edge_sliver": "tests/heal_two_edge_sliver.rs",
+        "iso_curve_sms": "tests/iso_curve_sms.rs",
+        "issue_1036_skin_fixture": "tests/issue_1036_skin_fixture.rs",
+        "issue_16735_e9_wall_past_its_domain": "tests/issue_16735_e9_wall_past_its_domain.rs",
+        "issue_16735_golden_mass_moves": "tests/issue_16735_golden_mass_moves.rs",
+        "issue_17228_cone_rebuild_moves": "tests/issue_17228_cone_rebuild_moves.rs",
+        "keepuv_moved_rows": "tests/keepuv_moved_rows.rs",
+        "nlib_crv_adv_p1_smc": "tests/nlib_crv_adv_p1_smc.rs",
+        "nlib_crv_adv_p2_smc": "tests/nlib_crv_adv_p2_smc.rs",
+        "nlib_crv_basic_smc": "tests/nlib_crv_basic_smc.rs",
+        "nlib_crv_basic_sms": "tests/nlib_crv_basic_sms.rs",
+        "nlib_crv_tool_p1_smc": "tests/nlib_crv_tool_p1_smc.rs",
+        "nlib_crv_tool_p2_smc": "tests/nlib_crv_tool_p2_smc.rs",
+        "nlib_srf_adv_p1_text": "tests/nlib_srf_adv_p1_text.rs",
+        "nlib_srf_adv_p2_sms": "tests/nlib_srf_adv_p2_sms.rs",
+        "nlib_srf_adv_p3_sms": "tests/nlib_srf_adv_p3_sms.rs",
+        "nlib_srf_basic_sms": "tests/nlib_srf_basic_sms.rs",
+        "nlib_srf_nurb_sms": "tests/nlib_srf_nurb_sms.rs",
+        "nlib_srf_offset_sms": "tests/nlib_srf_offset_sms.rs",
+        "nlib_srf_tool_p1_sms": "tests/nlib_srf_tool_p1_sms.rs",
+        "nlib_srf_tool_p2_sms": "tests/nlib_srf_tool_p2_sms.rs",
+        "nurbs_b_spline_surface_n_lib_p1_sms": "tests/nurbs_b_spline_surface_n_lib_p1_sms.rs",
+        "nurbs_b_spline_surface_n_lib_p2_sms": "tests/nurbs_b_spline_surface_n_lib_p2_sms.rs",
+        "nurbs_b_spline_surface_p1_sms": "tests/nurbs_b_spline_surface_p1_sms.rs",
+        "nurbs_nurbs_srf_sms": "tests/nurbs_nurbs_srf_sms.rs",
+        "query_tess_sms": "tests/query_tess_sms.rs",
+        "surface_curve_bounded_surface_fixtures": "tests/surface_curve_bounded_surface_fixtures.rs",
+        "surface_offset_surface_sms": "tests/surface_offset_surface_sms.rs",
+        "surface_surface_p2_sms": "tests/surface_surface_p2_sms.rs",
+        "surface_surface_p5_sms": "tests/surface_surface_p5_sms.rs",
+        "surface_surface_p6_sms": "tests/surface_surface_p6_sms.rs",
+        "surface_surface_p7_sms": "tests/surface_surface_p7_sms.rs",
+        "trim_srf_cache_sms": "tests/trim_srf_cache_sms.rs",
+        "uvtc_corpus_row": "tests/uvtc_corpus_row.rs",
+        "uvtc_moved_rows_are_classified": "tests/uvtc_moved_rows_are_classified.rs",
+        "wr493_moved_rows_are_classified": "tests/wr493_moved_rows_are_classified.rs",
+        "wr545_moved_rows_are_exact": "tests/wr545_moved_rows_are_exact.rs",
+        "wr63_semi_height_inside_out_moves": "tests/wr63_semi_height_inside_out_moves.rs",
+        "wr662_inversion_status_moves": "tests/wr662_inversion_status_moves.rs",
+        "wr704_wr713_cone_moves": "tests/wr704_wr713_cone_moves.rs",
+        "wr704_wr713_outputs": "tests/wr704_wr713_outputs.rs",
+        "wr713_coons_tie_finer": "tests/wr713_coons_tie_finer.rs",
+        "wr729_moved_mass_rows_are_enclosed": "tests/wr729_moved_mass_rows_are_enclosed.rs",
+        "wr76_wr79_flag_retirement_moves": "tests/wr76_wr79_flag_retirement_moves.rs"
+      }
+    },
     "libm": {
       "binaries": {},
       "deps": [],
@@ -82,6 +162,26 @@
       "folder": "support/libm",
       "root": "src/lib.rs",
       "tests": {}
+    },
+    "process": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "support/process",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
+    "rayon": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "support/rayon",
+      "root": "src/lib.rs",
+      "tests": {
+        "pool": "tests/pool.rs"
+      }
     },
     "robust": {
       "binaries": {},
@@ -114,6 +214,160 @@
         "json": "tests/json.rs"
       }
     },
+    "solidcore": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend",
+        "solidcore_deform",
+        "solidcore_develop",
+        "solidcore_faceted",
+        "solidcore_forms",
+        "solidcore_hlr",
+        "solidcore_kernel",
+        "solidcore_local",
+        "solidcore_meshfit",
+        "solidcore_numerics",
+        "solidcore_offset",
+        "solidcore_sweep",
+        "solidcore_threads"
+      ],
+      "dev_deps": [
+        "serde",
+        "serde_json",
+        "caught"
+      ],
+      "edition": "2021",
+      "folder": "crates/solidcore",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "blend": "tests/blend_main.rs",
+        "booleans": "tests/booleans_main.rs",
+        "geometry": "tests/geometry_main.rs",
+        "offset": "tests/offset_main.rs",
+        "panic_fuzz": "tests/panic_fuzz.rs",
+        "sweep": "tests/sweep_main.rs",
+        "topology": "tests/topology_main.rs"
+      }
+    },
+    "solidcore_base": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_refusals",
+        "cad_values",
+        "rayon",
+        "solidcore_failure",
+        "solidcore_nurbs",
+        "solidcore_par",
+        "solidcore_weld_values"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-base",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_blend": {
+      "binaries": {},
+      "deps": [
+        "solidcore_kernel",
+        "solidcore_sweep",
+        "solidcore_weld_values",
+        "unstable"
+      ],
+      "dev_deps": [
+        "serde_json"
+      ],
+      "edition": "2021",
+      "folder": "crates/solidcore-blend",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
+    "solidcore_brep": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_failure",
+        "solidcore_geom",
+        "solidcore_geometry",
+        "solidcore_intersect",
+        "solidcore_nurbs",
+        "unstable"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-brep",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_convert": {
+      "binaries": {},
+      "deps": [
+        "solidcore",
+        "solidcore_record"
+      ],
+      "dev_deps": [
+        "flate2",
+        "serde_json",
+        "process"
+      ],
+      "edition": "2021",
+      "folder": "crates/solidcore-convert",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "convert": "tests/convert_main.rs",
+        "round_trip": "tests/round_trip.rs"
+      }
+    },
+    "solidcore_deform": {
+      "binaries": {},
+      "deps": [
+        "solidcore_kernel"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-deform",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
+    "solidcore_develop": {
+      "binaries": {},
+      "deps": [
+        "solidcore_kernel"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-develop",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
+    "solidcore_faceted": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "solidcore_kernel",
+        "unstable"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-faceted",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
     "solidcore_failure": {
       "binaries": {},
       "deps": [],
@@ -121,6 +375,148 @@
       "edition": "2021",
       "folder": "crates/solidcore-failure",
       "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
+    "solidcore_forms": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_kernel"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-forms",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
+    "solidcore_geom": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geom",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "rayon",
+        "serde",
+        "solidcore_base",
+        "solidcore_failure",
+        "solidcore_geom",
+        "solidcore_nurbs",
+        "solidcore_par",
+        "solidcore_weld_values"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_hlr": {
+      "binaries": {},
+      "deps": [
+        "serde",
+        "solidcore_kernel"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-hlr",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
+    "solidcore_intersect": {
+      "binaries": {},
+      "deps": [
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-intersect",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_kernel": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_refusals",
+        "cad_values",
+        "rayon",
+        "serde",
+        "solidcore_base",
+        "solidcore_brep",
+        "solidcore_failure",
+        "solidcore_geom",
+        "solidcore_geometry",
+        "solidcore_intersect",
+        "solidcore_nurbs",
+        "solidcore_par",
+        "solidcore_weld_values",
+        "spade",
+        "unstable"
+      ],
+      "dev_deps": [
+        "serde_json",
+        "caught"
+      ],
+      "edition": "2021",
+      "folder": "crates/solidcore-kernel",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_local": {
+      "binaries": {},
+      "deps": [
+        "solidcore_kernel"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-local",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
+    "solidcore_meshfit": {
+      "binaries": {},
+      "deps": [
+        "solidcore_faceted",
+        "solidcore_kernel",
+        "spade"
+      ],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "crates/solidcore-meshfit",
+      "root": "src/lib.rs",
+      "test_features": [],
       "tests": {}
     },
     "solidcore_numerics": {
@@ -130,6 +526,7 @@
       "edition": "2021",
       "folder": "crates/solidcore-numerics",
       "root": "src/lib.rs",
+      "test_features": [],
       "tests": {}
     },
     "solidcore_nurbs": {
@@ -144,7 +541,60 @@
       "edition": "2021",
       "folder": "crates/solidcore-nurbs",
       "root": "src/lib.rs",
+      "test_features": [],
       "tests": {}
+    },
+    "solidcore_offset": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend",
+        "solidcore_kernel",
+        "solidcore_sweep"
+      ],
+      "dev_deps": [
+        "serde_json"
+      ],
+      "edition": "2021",
+      "folder": "crates/solidcore-offset",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
+    "solidcore_ops": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_refusals",
+        "serde",
+        "solidcore",
+        "solidcore_convert",
+        "solidcore_failure",
+        "solidcore_nurbs",
+        "solidcore_record",
+        "solidcore_weld_values",
+        "unstable"
+      ],
+      "dev_deps": [
+        "flate2",
+        "serde_json",
+        "caught",
+        "process"
+      ],
+      "edition": "2021",
+      "folder": "crates/solidcore-ops",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "boolean": "tests/boolean.rs",
+        "develop": "tests/develop.rs",
+        "doc_tests": "tests/doc_tests.rs",
+        "fixes": "tests/fixes.rs",
+        "issue_3012_filleted_boxes_apart": "tests/issue_3012_filleted_boxes_apart.rs",
+        "issue_3045_round_at_plate_arc_end": "tests/issue_3045_round_at_plate_arc_end.rs",
+        "kernel_cases": "tests/kernel_cases.rs",
+        "ops": "tests/ops_main.rs",
+        "round_between_crossing_cylinders": "tests/round_between_crossing_cylinders.rs"
+      }
     },
     "solidcore_par": {
       "binaries": {},
@@ -153,6 +603,7 @@
       "edition": "2021",
       "folder": "crates/solidcore-par",
       "root": "src/lib.rs",
+      "test_features": [],
       "tests": {}
     },
     "solidcore_record": {
@@ -169,9 +620,123 @@
       "edition": "2024",
       "folder": "crates/solidcore-record",
       "root": "src/lib.rs",
+      "test_features": [],
       "tests": {
         "kernel_cases_corpus": "tests/kernel_cases_corpus.rs",
         "step_p21_corpus": "tests/step_p21_corpus.rs"
+      }
+    },
+    "solidcore_ssi": {
+      "binaries": {
+        "ssi_corpus_runner": "src/bin/ssi_corpus_runner/main.rs"
+      },
+      "deps": [
+        "cad_geom",
+        "solidcore",
+        "process"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-ssi",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "patches_intersect": "tests/patches_intersect.rs"
+      }
+    },
+    "solidcore_step": {
+      "binaries": {},
+      "deps": [
+        "solidcore",
+        "solidcore_convert",
+        "solidcore_nurbs",
+        "solidcore_ops",
+        "solidcore_record"
+      ],
+      "dev_deps": [
+        "caught"
+      ],
+      "edition": "2024",
+      "folder": "crates/solidcore-step",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "knot_line_slab": "tests/knot_line_slab.rs",
+        "panic_fuzz": "tests/panic_fuzz.rs",
+        "write_signed_volume": "tests/write_signed_volume.rs"
+      }
+    },
+    "solidcore_step_export": {
+      "binaries": {},
+      "deps": [
+        "solidcore",
+        "solidcore_record"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-step-export",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "brep_to_model": "tests/brep_to_model.rs"
+      }
+    },
+    "solidcore_sweep": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_kernel"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-sweep",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {}
+    },
+    "solidcore_tess": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_mesh",
+        "rayon",
+        "serde",
+        "solidcore",
+        "solidcore_convert",
+        "solidcore_par",
+        "solidcore_record",
+        "spade",
+        "unstable"
+      ],
+      "dev_deps": [
+        "flate2",
+        "serde_json",
+        "solidcore_ops"
+      ],
+      "edition": "2024",
+      "folder": "crates/solidcore-tess",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "pole": "tests/pole.rs",
+        "turn_over": "tests/turn_over.rs"
+      }
+    },
+    "solidcore_threads": {
+      "binaries": {},
+      "deps": [
+        "solidcore_kernel"
+      ],
+      "dev_deps": [
+        "caught"
+      ],
+      "edition": "2021",
+      "folder": "crates/solidcore-threads",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "doc_tests": "tests/doc_tests.rs"
       }
     },
     "solidcore_weld_values": {
@@ -181,6 +746,7 @@
       "edition": "2024",
       "folder": "crates/solidcore-weld-values",
       "root": "src/lib.rs",
+      "test_features": [],
       "tests": {}
     },
     "spade": {
@@ -194,6 +760,17 @@
       "folder": "support/spade",
       "root": "src/lib.rs",
       "tests": {}
+    },
+    "unstable": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "support/unstable",
+      "root": "src/lib.rs",
+      "tests": {
+        "orders": "tests/orders.rs"
+      }
     }
   }
 }

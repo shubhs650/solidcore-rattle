@@ -2,36 +2,58 @@
 
 # Status
 
-**Phase 0 is done and its gate passed** (24 December 2026). **So is Phase 1, the foundations** (24 December 2026). Phase 2, the
-kernel's core, comes next. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
+**Phases 0, 1 and 2 are done and their gates passed** (24 December 2026): the premise, the foundations and the kernel's core.
+Phase 3, from STEP to a mesh, is under way. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
+
+All of solidcore compiles under Rattle, except the three crates that decision 12 leaves out or that are chores (`cadmpeg-ir`,
+`solidcore-cadir`, `xtask`) and `diagnostics`, which draws pictures. Nothing in it is stubbed but what needs a child process: see "Not ported".
 
 ## Crates
 
-| Crate | Ported | Tests under Rattle | Compared with the Rust version | Proof |
-|---|---|---|---|---|
-| `solidcore-numerics` | all | none upstream | 3 of 3 functions, 3,000 results, 0 differ | unproved |
-| `cad-values` | all | 50 pass | 171 of 172, 159,033 results, 0 differ | unproved |
-| `cad-mesh` | all | 7 pass | 30 of 30, 30,000 results, 0 differ, 1 accepted | unproved |
-| `cad-geom` | all | 510 pass, 2 ignored upstream | 924 of 972, 224,554 results, 0 differ | unproved |
-| `solidcore-failure` | all | 9 pass | 14 of 15, 1,400 results, 0 differ | unproved |
-| `cad-refusals` | all | 2 pass | has no function to call | unproved |
-| `solidcore-weld-values` | all | none upstream | 4 of 4, 400 results, 0 differ | unproved |
-| `solidcore-par` | all | 3 pass, 2 end by a panic that Rust catches | 3 of 4, 300 results, 0 differ | unproved |
-| `solidcore-nurbs` | all | 117 pass | 163 of 252, 14,250 results, 0 differ | unproved |
-| `solidcore-record` | all | 105 pass, 4 ignored upstream | 50 of 64, 29,125 results, 0 differ | unproved |
-| `support/libm` | for `cad-geom` | 23 pass | 3,000,000 inputs for each function, 0 differ | unproved |
-| `support/serde`, `support/serde_json` | for the crates above | 14 pass, and pass against the real crates | through `cad-values` and `solidcore-record`; 72,000,000 numbers as text, 0 differ | unproved |
-| `support/spade`, `support/robust` | what solidcore uses, and more | 213 pass, 2 ignored upstream | 40,000 random triangulations and predicate runs, 0 differ | unproved |
-| `support/flate2` | reading gzip | 4 pass | reads the corpus' 933 files | unproved |
-| `support/caught` | for tests | through `solidcore-record` | | unproved |
+"Compared" is how many functions the random harness calls, with how many results (`docs/parity/`), or the golden units.
 
-Nothing in them is stubbed. The accepted difference is `TessPlan::heap_bytes`, which reports the size of an enum that Rattle
-lays out in its own way. `docs/parity/` lists the functions that the harness can't call, most of them generic; the crates' own
-tests cover those.
+| Crate | Tests under Rattle | Compared with the Rust version | Proof |
+|---|---|---|---|
+| `solidcore-numerics` | none upstream | 3 of 3 functions, 3,000 results, 0 differ | unproved |
+| `cad-values` | 50 pass | 171 of 172, 159,033 results, 0 differ | unproved |
+| `cad-mesh` | 7 pass | 30 of 30, 30,000 results, 0 differ, 1 accepted | unproved |
+| `cad-geom` | 510 pass, 2 ignored upstream | 924 of 972, 224,554 results, 0 differ | unproved |
+| `solidcore-failure` | 9 pass | 14 of 15, 1,400 results, 0 differ | unproved |
+| `cad-refusals` | 2 pass | has no function to call | unproved |
+| `solidcore-weld-values` | none upstream | 4 of 4, 400 results, 0 differ | unproved |
+| `solidcore-par` | 3 pass, 2 end by a panic | 3 of 4, 300 results, 0 differ | unproved |
+| `solidcore-nurbs` | 117 pass | 163 of 252, 14,250 results, 0 differ | unproved |
+| `solidcore-record` | 105 pass, 4 ignored upstream | 50 of 64, 29,125 results, 0 differ | unproved |
+| the kernel: `solidcore-base`, `-geom`, `-geometry`, `-intersect`, `-brep`, `-kernel` | 7,524 pass, 5 ignored upstream, 4 end by a panic | golden units | unproved |
+| above it: `-sweep`, `-deform`, `-faceted`, `-hlr`, `-develop`, `-threads`, `-local`, `-meshfit`, `-blend`, `-offset`, `-forms` | 3,245 pass, 11 ignored upstream, 2 end by a panic | golden units | unproved |
+| `solidcore`, `solidcore-ops`, `goldens` | not run yet: Phase 4 | golden units | unproved |
+| `solidcore-convert` | 45 pass | through `apps/step-mesh` | unproved |
+| `solidcore-tess` | 204 pass, 2 ignored upstream, 1 ends by a panic | through `apps/step-mesh` | unproved |
+| `solidcore-step` | 438 pass, 2 ignored upstream | through `apps/step-mesh` | unproved |
+| `solidcore-ssi`, `solidcore-step-export` | 149 pass, 1 ignored upstream | golden units | unproved |
+| `support/libm` | 23 pass | 3,000,000 inputs for each function, 0 differ | unproved |
+| `support/serde`, `support/serde_json` | 14 pass, and pass against the real crates | 72,000,000 numbers as text, 0 differ | unproved |
+| `support/spade`, `support/robust` | 213 pass, 2 ignored upstream | 40,000 random triangulations and predicate runs, 0 differ | unproved |
+| `support/unstable` | pass against Rust's library | `tools/parity/sorts` | unproved |
+| `support/flate2`, `support/caught`, `support/process`, `support/rayon` | through the tests of the rest | | unproved |
 
-Two tests of `solidcore-par` need the library to catch a panic, which Rattle can't: `a_helper_copys_panic_is_its_own` and
-`map_keeps_order_and_loses_only_a_panicking_item`. `tools/aborts.txt` lists them, and `tools/rk` checks that each ends by the
-panic that the test itself raises. In Rattle, a panic in one item of a parallel map ends the process and not only that item.
+**Accepted differences: one,** `TessPlan::heap_bytes`, which reports the size of an enum that Rattle lays out in its own way.
+
+**Tests that Rattle can't pass.** Ten tests need the library to catch a panic, which ends a process in Rattle. `tools/aborts.txt` lists
+them, and `tools/rk` checks that each ends by the panic that the test itself raises. In Rattle, a panic in one item of a
+parallel map ends the process and not only that item.
+
+**Not ported.** Rattle can't start a process, so `spawn` in `support/process` returns the error "not ported". That is felt in the golden
+harness only (`--jobs`, `--ssi-corpus`, `--step-corpus`) and in the corpus tests' `KERNEL_CASES_JOBS`. `tools/parity/goldens` starts the
+processes in its place. Five tests exist only with the features `profile` and `attempts`, which nothing turns on yet.
+
+## Evidence for Phase 2's gate
+
+| Gate | Result | Command |
+|---|---|---|
+| The matching golden units agree with the oracle | passed: all 284 units of solidcore, not only the kernel's, agree in all of their 592,163 cases, before the cut into crates and after it. [Report](docs/parity/goldens.md) | `tools/rk build goldens:goldens -O`; `tools/parity/goldens -O` |
+| Tests | passed: 7,524 passed, 0 failed, 5 ignored upstream, 4 as above | `tools/rk test solidcore-kernel` |
+| The kernel is cut into layered crates | done: base 36,000 lines, geom 44,000, geometry 494,000, intersect 25,000, brep 345,000, and 354,000 of tests in `solidcore-kernel` | `tools/cut/plan`; `docs/PORTING-RULES.md`, rule 18 |
 
 ## Evidence for Phase 1's gate
 
@@ -63,13 +85,14 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 ## Open
 
 - No crate is proved yet. The generated `Serialize` impls need another shape first: see [`docs/PROOF-STATUS.md`](docs/PROOF-STATUS.md).
-- The Rust version's tests for the whole workspace haven't been run to their end. A debug build is too slow for that: use
-  upstream's `goldens` profile.
+- The Rust version's tests for the whole workspace haven't been run to their end.
 - `scripts/setup.sh` was only run where everything was there already, not from nothing.
-- 29 places catch panics, which Rattle can't. Each needs an error in its place.
+- 31 places in the libraries catch a panic. None uses one as a way out of a calculation: 9 put state back and raise it again, and
+  the other 22, in worker pools and in the sessions of `solidcore-ops`, turn a fault of the kernel into an error. In Rattle such a fault
+  ends the process, so a program that must survive one runs its work in a process of its own.
 
 ## Next
 
-1. Phase 2: run every rule over `solidcore-kernel` and see what Rattle refuses, starting with its lowest modules.
-2. Port Rust's `sort_unstable_by`, so that equal elements keep the order that they have in the Rust version.
-3. Record the whole workspace's test baseline with the `goldens` profile.
+1. Phase 3: compare `apps/step-mesh` on every STEP fixture and on the pressure-vessel parts, and run the tests of the crates it uses.
+2. Phase 4: run the tests of `solidcore-ops`, `solidcore` and `goldens`, about 7,200.
+3. Time an edit of the whole kernel against Cargo.

@@ -1,0 +1,170 @@
+diff -ruN a/crates/solidcore/tests/curve_length_bound.rs b/crates/solidcore/tests/curve_length_bound.rs
+--- a/crates/solidcore/tests/curve_length_bound.rs
++++ b/crates/solidcore/tests/curve_length_bound.rs
+@@ -249,7 +249,7 @@
+     let k = Kernel::default();
+     let floor_of = |c: &Curve| -> (f64, usize) {
+         match c.length_bound(&k, &c.natural_interval(), 0.0) {
+-            Err(SolidError::Failed(f)) => match f.reason {
++            Err(SolidError::Failed(f)) => match f.reason.clone() {
+                 Reason::Curve(CurveFailure::LengthBelowFloor {
+                     asked,
+                     floor,
+@@ -307,7 +307,7 @@
+     knots.extend(vec![f64::from(n - 3); 4]);
+     let zigzag = spline(&points, 3, &knots);
+     match zigzag.length_bound(&k, &zigzag.natural_interval(), 1e-8) {
+-        Err(SolidError::Failed(f)) => match f.reason {
++        Err(SolidError::Failed(f)) => match f.reason.clone() {
+             Reason::Curve(CurveFailure::LengthPastPieceCap {
+                 asked,
+                 reached,
+@@ -364,7 +364,7 @@
+     assert!(b.lower <= exact && exact <= b.upper, "{exact} not in {b:?}");
+     assert!(b.upper - b.lower <= width, "{b:?}");
+     let (floor, pieces) = match arc.length_bound(&k, &ivl, 0.0) {
+-        Err(SolidError::Failed(f)) => match f.reason {
++        Err(SolidError::Failed(f)) => match f.reason.clone() {
+             Reason::Curve(CurveFailure::LengthBelowFloor { floor, pieces, .. }) => (floor, pieces),
+             other => panic!("another reason: {other:?}"),
+         },
+diff -ruN a/crates/solidcore/tests/fork_870c970_blend_setback.rs b/crates/solidcore/tests/fork_870c970_blend_setback.rs
+--- a/crates/solidcore/tests/fork_870c970_blend_setback.rs
++++ b/crates/solidcore/tests/fork_870c970_blend_setback.rs
+@@ -571,7 +571,7 @@
+         );
+         assert!(row <= 1e-12 * size && spring <= 1e-12 * size);
+         let sps = &patches[m];
+-        let side = |s, uv: Box<dyn Fn(f64) -> Point2>, inside| SeamSide { s, uv, inside };
++        let side = |s, uv: Box<dyn Fn(f64) -> Point2 + 'static>, inside| SeamSide { s, uv, inside };
+         // the round's end section
+         grade_seam(
+             &k,
+diff -ruN a/crates/solidcore/tests/fork_b518bbe_cover_wraps_seam_on_trims_only.rs b/crates/solidcore/tests/fork_b518bbe_cover_wraps_seam_on_trims_only.rs
+--- a/crates/solidcore/tests/fork_b518bbe_cover_wraps_seam_on_trims_only.rs
++++ b/crates/solidcore/tests/fork_b518bbe_cover_wraps_seam_on_trims_only.rs
+@@ -145,7 +145,7 @@
+                     "reverse {reverse} broad {broad} pass {pass}: {size:?}"
+                 );
+                 assert!(
+-                    inside,
++                    *inside,
+                     "reverse {reverse} broad {broad} pass {pass}: trims inside"
+                 );
+             }
+diff -ruN a/crates/solidcore/tests/fork_ea59e9c_section_orders.rs b/crates/solidcore/tests/fork_ea59e9c_section_orders.rs
+--- a/crates/solidcore/tests/fork_ea59e9c_section_orders.rs
++++ b/crates/solidcore/tests/fork_ea59e9c_section_orders.rs
+@@ -340,7 +340,7 @@
+     let boss_pick = [30.0 + 4.0 * 2f64.sqrt(), 20.0 + 4.0 * 2f64.sqrt(), 10.0];
+     let (pipe_plate_1, pipe_pipe_1) = pipe_jets(1.0);
+     let (pipe_g, pipe_d) = ((64.0f64 + 64.0).sqrt(), 2.0);
+-    let box_case = |name, blend, cut: f64, off: Box<dyn Fn(Point3) -> f64>, order| Case {
++    let box_case = |name, blend, cut: f64, off: Box<dyn Fn(Point3) -> f64 + 'static>, order| Case {
+         name,
+         build: box_40_30_20,
+         pick: [20.0, 30.0, 20.0],
+@@ -356,7 +356,7 @@
+         fitted: false,
+         size: 3.0,
+     };
+-    let boss_case = |name, blend, volume, off: Box<dyn Fn(Point3) -> f64>, order| Case {
++    let boss_case = |name, blend, volume, off: Box<dyn Fn(Point3) -> f64 + 'static>, order| Case {
+         name,
+         build: boss_on_plate,
+         pick: boss_pick,
+@@ -372,7 +372,7 @@
+         fitted: false,
+         size: 2.0,
+     };
+-    let pipe_case = |name, blend, volume, off: Box<dyn Fn(Point3) -> f64>, order| Case {
++    let pipe_case = |name, blend, volume, off: Box<dyn Fn(Point3) -> f64 + 'static>, order| Case {
+         name,
+         build: pipe_on_plate,
+         pick: [30.0, 28.0, 10.0],
+diff -ruN a/crates/solidcore/tests/hang_taper_extrude_past_centre.rs b/crates/solidcore/tests/hang_taper_extrude_past_centre.rs
+--- a/crates/solidcore/tests/hang_taper_extrude_past_centre.rs
++++ b/crates/solidcore/tests/hang_taper_extrude_past_centre.rs
+@@ -61,7 +61,7 @@
+             panic!("the case did not return within the budget (hang)")
+         }
+         Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
+-            std::panic::resume_unwind(case.join().unwrap_err())
++            panic!("the case panicked: {}", case.join().is_err())
+         }
+     }
+ }
+diff -ruN a/crates/solidcore/tests/issue_2343_curved_setback.rs b/crates/solidcore/tests/issue_2343_curved_setback.rs
+--- a/crates/solidcore/tests/issue_2343_curved_setback.rs
++++ b/crates/solidcore/tests/issue_2343_curved_setback.rs
+@@ -1074,7 +1074,7 @@
+     // t = [-1/3, 0, 1/3] and h = [2, 8, 2]; matching hW and (hW)' at
+     // the two ends gives Z = [20/9, 16/3, 16/3, 16/3, 20/9].
+     assert!(base.distance(Point3::new(10.0, 0.0, 89.0 / 18.0)) < 1e-12);
+-    for (p, q) in spring.from_p.curve.iter().zip(spring.from_q.curve) {
++    for (p, q) in spring.from_p.curve.iter().zip(spring.from_q.curve.clone()) {
+         assert!((p[0] - q[0]).abs() < 1e-12);
+         assert!((p[1] + q[1]).abs() < 1e-12);
+         assert!((p[2] - q[2]).abs() < 1e-12);
+diff -ruN a/crates/solidcore/tests/loft_rails.rs b/crates/solidcore/tests/loft_rails.rs
+--- a/crates/solidcore/tests/loft_rails.rs
++++ b/crates/solidcore/tests/loft_rails.rs
+@@ -347,7 +347,7 @@
+     let mut opts = RailLoftOptions::new(1e-3);
+     opts.max_wires = 5;
+     match loft_rails(&mut k, &sections, &[&stem], &opts) {
+-        Err(SolidError::Failed(f)) => match f.reason {
++        Err(SolidError::Failed(f)) => match f.reason.clone() {
+             Reason::Sweep(SweepFailure::RailPastStationCap {
+                 asked,
+                 reached,
+diff -ruN a/crates/solidcore/tests/topology_main.rs b/crates/solidcore/tests/topology_main.rs
+--- a/crates/solidcore/tests/topology_main.rs
++++ b/crates/solidcore/tests/topology_main.rs
+@@ -135,14 +135,15 @@
+         include_str!("sweep_main.rs"),
+         include_str!("topology_main.rs"),
+     ];
+-    let manifest = include_str!("included/solidcore/Cargo.toml");
++    // The port moves tests/NAME/main.rs to tests/NAME_main.rs, and names it in its own Cargo.toml.
++    let manifest = &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
+     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+     let mut missing: Vec<String> = std::fs::read_dir(&dir)
+         .unwrap()
+         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+         .filter(|name| {
+             if is_rust(name) {
+-                let line = format!("#[path = \"../{name}\"]");
++                let line = format!("#[path = \"{name}\"]");
+                 !mains.iter().any(|main| main.contains(&line))
+                     && !manifest.contains(&format!("path = \"tests/{name}\""))
+             } else {
+diff -ruN a/crates/solidcore/tests/wr697_ball_patch.rs b/crates/solidcore/tests/wr697_ball_patch.rs
+--- a/crates/solidcore/tests/wr697_ball_patch.rs
++++ b/crates/solidcore/tests/wr697_ball_patch.rs
+@@ -584,13 +584,22 @@
+     records: &'a NotifyRecords,
+     key_of: &'a dyn Fn(solidcore::EntityRef) -> solidcore::geom::object::ObjectRef,
+ ) -> FromBrepEnv<'a> {
++    fn curve_key(_: EdgeId) -> ObjectKey {
++        ObjectKey(0)
++    }
++    fn uv_curve_key(_: EdgeuseId) -> ObjectKey {
++        ObjectKey(0)
++    }
++    fn surface_key(_: FaceId) -> ObjectKey {
++        ObjectKey(0)
++    }
+     FromBrepEnv {
+         attributes: store,
+         key_of,
+         records,
+-        curve_key: &|_: EdgeId| ObjectKey(0),
+-        uv_curve_key: &|_: EdgeuseId| ObjectKey(0),
+-        surface_key: &|_: FaceId| ObjectKey(0),
++        curve_key: &curve_key,
++        uv_curve_key: &uv_curve_key,
++        surface_key: &surface_key,
+     }
+ }
+ 

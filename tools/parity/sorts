@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Compares support/unstable with the sort and the selection of Rust 1.99.1's own library, both under rustc.
+#
+#   tools/parity/sorts [CASES] [LONGEST]
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+out=.rk/parity/sorts
+mkdir -p "$out"
+rustc +1.99.1 --edition 2024 -O --crate-type rlib --crate-name unstable support/unstable/src/lib.rs --out-dir "$out"
+rustc +1.99.1 --edition 2024 -O -A dead_code tools/parity/sorts.rs --extern unstable="$out/libunstable.rlib" -o "$out/sorts"
+"$out/sorts" "$@"

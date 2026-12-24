@@ -1,0 +1,108 @@
+diff -ruN a/crates/solidcore-ops/src/provenance.rs b/crates/solidcore-ops/src/provenance.rs
+--- a/crates/solidcore-ops/src/provenance.rs
++++ b/crates/solidcore-ops/src/provenance.rs
+@@ -22,7 +22,8 @@
+ /// An application's provenance data and its rules for the kernel's edits. Each rule returns what
+ /// the entity it names carries afterwards: `Some` replaces what it carried (`None` there before
+ /// means it carried none), `None` leaves it as it was.
+-pub trait Provenance: Clone + PartialEq + std::fmt::Debug + Send + Sync + 'static {
++// Rattle sees that a type is `Any` in this bound, and not in `'static` alone.
++pub trait Provenance: Clone + PartialEq + std::fmt::Debug + Send + Sync + std::any::Any {
+     /// The attribute id this data is stored under, above the kernel's own (`ids::USER_1`
+     /// and up); one id per kind of data an application attaches.
+     const ID: u64;
+@@ -46,10 +47,14 @@
+ struct ApplicationId<P>(std::marker::PhantomData<P>);
+ 
+ impl<P: Provenance> ApplicationId<P> {
+-    const OK: () = assert!(
+-        P::ID >= FIRST_ID,
+-        "a provenance ID below ids::USER_1 is the kernel's"
+-    );
++    // A constant in the Rust version. Rattle has none that depend on a generic parameter, so here it is
++    // checked when the code runs.
++    const fn ok() {
++        assert!(
++            P::ID >= FIRST_ID,
++            "a provenance ID below ids::USER_1 is the kernel's"
++        );
++    }
+ }
+ 
+ /// The attribute id `P`'s data is stored under, [`Provenance::ID`], checked when the code using
+@@ -82,7 +87,7 @@
+ /// ```
+ #[must_use]
+ pub const fn id<P: Provenance>() -> u64 {
+-    let () = ApplicationId::<P>::OK;
++    ApplicationId::<P>::ok();
+     P::ID
+ }
+ 
+diff -ruN a/crates/solidcore-ops/src/session.rs b/crates/solidcore-ops/src/session.rs
+--- a/crates/solidcore-ops/src/session.rs
++++ b/crates/solidcore-ops/src/session.rs
+@@ -637,7 +637,8 @@
+                         #[cfg(not(test))]
+                         let () = grew;
+                     }
+-                    Err(payload) => resume_unwind(payload),
++                    // Under Rattle a panic has ended the process, so there is no payload to hand on.
++                    Err(_) => panic!("a worker of map_parallel panicked"),
+                 }
+             }
+         });
+diff -ruN a/crates/solidcore-ops/tests/blend.rs b/crates/solidcore-ops/tests/blend.rs
+--- a/crates/solidcore-ops/tests/blend.rs
++++ b/crates/solidcore-ops/tests/blend.rs
+@@ -11401,7 +11401,7 @@
+             let i = added.iter().position(|a| a == k).unwrap();
+             added.remove(i);
+         }
+-        assert_eq!(added, vec![("cone", None)], "chamfer at z {z}");
++        assert_eq!(added, vec![("cone", None::<[f64; 2]>)], "chamfer at z {z}");
+     }
+ }
+ 
+diff -ruN a/crates/solidcore-ops/tests/kernel_cases.rs b/crates/solidcore-ops/tests/kernel_cases.rs
+--- a/crates/solidcore-ops/tests/kernel_cases.rs
++++ b/crates/solidcore-ops/tests/kernel_cases.rs
+@@ -1992,7 +1992,7 @@
+     };
+     if let Some((a, from)) = area {
+         let rel = tol["rel"].as_f64().unwrap_or(DEFAULT_REL);
+-        match (ExpectedMeasure::deserialize(a), measured_area(&result)) {
++        match (serde_json::from_value::<ExpectedMeasure>(a.clone()), measured_area(&result)) {
+             (Err(x), _) => diffs.push(format!("{from} area {a} is no value or range: {x}")),
+             (Ok(_), Err(x)) => diffs.push(format!("area not measured ({from} {a}): {x}")),
+             (Ok(w), Ok(g)) => {
+diff -ruN a/crates/solidcore-ops/tests/ops_main.rs b/crates/solidcore-ops/tests/ops_main.rs
+--- a/crates/solidcore-ops/tests/ops_main.rs
++++ b/crates/solidcore-ops/tests/ops_main.rs
+@@ -214,14 +214,15 @@
+ #[allow(clippy::unwrap_used)] // test
+ fn every_test_file_is_built() {
+     let main = include_str!("ops_main.rs");
+-    let manifest = include_str!("included/solidcore-ops/Cargo.toml");
++    // The port moves tests/NAME/main.rs to tests/NAME_main.rs, and names it in its own Cargo.toml.
++    let manifest = &std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml")).unwrap();
+     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+     let mut missing: Vec<String> = std::fs::read_dir(&dir)
+         .unwrap()
+         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+         .filter(|name| {
+             if is_rust(name) {
+-                !main.contains(&format!("#[path = \"../{name}\"]"))
++                !main.contains(&format!("#[path = \"{name}\"]"))
+                     && !manifest.contains(&format!("path = \"tests/{name}\""))
+             } else {
+                 dir.join(name).join("main.rs").is_file()
+@@ -248,7 +249,7 @@
+         .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+         .filter(|name| {
+             is_rust(name)
+-                && main.contains(&format!("#[path = \"../{name}\"]"))
++                && main.contains(&format!("#[path = \"{name}\"]"))
+                 && std::fs::read_to_string(dir.join(name))
+                     .unwrap()
+                     .contains("set_fixes(")

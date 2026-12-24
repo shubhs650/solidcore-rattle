@@ -666,6 +666,38 @@ fn tag_of(value: Content, variants: &[&str]) -> Result<String, ContentError> {
     }
 }
 
+/// Reads the name of an enum's variant and what it holds, from a map with a field for each.
+pub fn adjacent(
+    content: Content,
+    tag: &'static str,
+    held: &'static str,
+    name: &str,
+    variants: &[&str],
+    refuses_others: bool,
+) -> Result<(String, Option<Content>), ContentError> {
+    let Content::Map(entries) = content else { return Err(content.invalid_type(name)) };
+    let (mut variant, mut value) = (None, None);
+    for (key, content) in entries {
+        if let Content::Broken = content {
+            return Err(ContentError::broken());
+        }
+        if key == tag {
+            if variant.is_some() {
+                return Err(duplicate_field(tag));
+            }
+            variant = Some(tag_of(content, variants)?);
+        } else if key == held {
+            if value.is_some() {
+                return Err(duplicate_field(held));
+            }
+            value = Some(content);
+        } else if refuses_others {
+            return Err(ContentError::new(format!("invalid value: string \"{key}\", expected \"{tag}\" or \"{held}\"")));
+        }
+    }
+    variant.map(|variant| (variant, value)).ok_or_else(|| missing_field(tag))
+}
+
 /// Takes the tag out of the entries of an enum that names its variant beside its fields.
 pub fn tagged(
     content: Content,

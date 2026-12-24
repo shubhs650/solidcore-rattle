@@ -39,3 +39,24 @@ Technical choices, newest last, each with its reason. A later entry may replace 
 17. **The corpus' pictures aren't copied.** They are 6.7 MB, and no test reads them.
 18. **`support/spade` keeps spade's source with few changes,** in place of a new triangulation, since the order in which it
     makes faces reaches solidcore's meshes. What solidcore doesn't use stays where it compiles, because spade's own tests need it.
+19. **The golden comparison comes before the cut into crates.** The gate of Phase 2 is that the units agree. A cut moves code and
+    changes no logic, so the same comparison then shows that the cut is right.
+20. **The crates above the kernel are compiled already in Phase 2,** because the golden harness links the facade `solidcore`. Their
+    gates stay in their phases.
+21. **`rayon` is replaced by `support/rayon`,** a small pool on scoped threads without `unsafe`, and Rust's unstable sorts by
+    `support/unstable`, a safe port of Rust 1.99.1's algorithms, wherever equal elements can be told apart.
+22. **One patch file for each crate.** Numbered patches had to apply in order, and a change to one broke the next.
+23. **`fixtures/` is in the repository** (131 MB, 6 MB compressed), since kernel tests and golden units read it. `upstream/`, NVIDIA's
+    test files, isn't: `scripts/setup.sh --oracle` fetches and links it, as solidcore's own CI does.
+24. **The kernel's `test-support` feature is on in `tools/rk test`, `check` and `quick` only,** as Cargo's resolver has it.
+25. **Child processes aren't ported,** since Rattle can't start any. What used them to isolate cases gets a script that starts one
+    process for each: `tools/parity/goldens` does so for the golden units.
+26. **The Rust golden harness is built at opt-level 1.** The kernel takes 10 GB at level 3. Digests are made of `Debug` text, which
+    doesn't show a NaN's sign, so what decision 10 says doesn't matter here. solidcore states that its goldens agree at 1 and 3.
+27. **The kernel is cut part by part, by a plan that a program makes.** `layers.toml` names a crate for each module, but 235 of its
+    links go the wrong way, and upstream cuts them by hand, one at a time. Here a minimum cut over rustc's own reference graph decides for
+    each function and type. It needs no change of logic and no inverted call, and it can be made again for a newer upstream.
+28. **`solidcore-kernel` stays, as the crate that re-exports the five and holds their tests.** So nothing above it changes, and a change in
+    one crate's tests doesn't compile the others again. The tests see private parts, which the cut makes public for that.
+29. **Rule 18 makes 13,600 parts `pub` that upstream keeps private.** They are public between the crates of the cut only by
+    convention: users should keep to the paths that `solidcore` documents.

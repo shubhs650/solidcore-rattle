@@ -1,0 +1,22 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-blend"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks"
+
+[features]
+profile = []
+
+[dependencies]
+solidcore-kernel = { workspace = true }
+solidcore-sweep = { workspace = true }
+solidcore-weld-values = { workspace = true }
+unstable = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+solidcore-kernel = { workspace = true, features = ["test-support"] }

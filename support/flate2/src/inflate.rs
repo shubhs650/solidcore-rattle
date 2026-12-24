@@ -210,3 +210,22 @@ pub fn gunzip(file: &[u8]) -> Option<Vec<u8>> {
         && u32::from_le_bytes([*e, *f, *g, *h]) == out.len() as u32;
     is_whole.then_some(out)
 }
+
+/// A gzip file with one member, which holds `data` in stored blocks.
+pub fn gzip(data: &[u8]) -> Vec<u8> {
+    // The method is deflate; no flags, no time, and an unknown system.
+    let mut file = vec![0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 255];
+    let blocks = data.len().div_ceil(0xffff).max(1);
+    for block in 0..blocks {
+        let rest = &data[block * 0xffff..];
+        let part = &rest[..rest.len().min(0xffff)];
+        let length = part.len() as u16;
+        file.push(u8::from(block + 1 == blocks));
+        file.extend(length.to_le_bytes());
+        file.extend((!length).to_le_bytes());
+        file.extend_from_slice(part);
+    }
+    file.extend(checksum(data).to_le_bytes());
+    file.extend((data.len() as u32).to_le_bytes());
+    file
+}

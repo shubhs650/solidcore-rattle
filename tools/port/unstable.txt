@@ -1,0 +1,32 @@
+# Every `sort_unstable_by`, `sort_unstable_by_key` and `select_nth_unstable_by` in the crates' code, in the order of
+# the file: CRATE/FILE VERDICT. A verdict is `any`, with the reason why no order of equal elements can be seen,
+# or the `unstable::Kind` of the elements' type, for a call that has to make the same moves as Rust's.
+# Only the crates in crates.txt are here.
+cad-geom/src/simplify/nearest.rs Word a tree of the two halves, and ties
+cad-geom/src/vector.rs Record a tree of the two halves, each of which is split again from the order it is in
+solidcore-nurbs/src/plan/uv.rs any no ties, and the kept side is sorted afterwards
+solidcore-record/src/facets.rs any each number is there once
+solidcore-kernel/src/boolean/api_brep.rs any each vertex is there once
+solidcore-kernel/src/eval/forms_view_queries.rs any ties are broken by number
+solidcore-kernel/src/eval/pcurve.rs any ties are refused right after
+solidcore-kernel/src/eval/uv.rs any no ties, and the kept side is sorted afterwards
+solidcore-kernel/src/topology/brep/p3.rs Word it counts the comparisons
+solidcore-kernel/src/topology/proto_topology/p1/proto.rs any the same number is the same vertex, and is kept once
+solidcore-offset/src/offset/offset_geometry_creation/net_cells.rs any two at one parameter are refused right after
+solidcore-offset/src/offset/offset_geometry_creation/net_cells.rs any two at one parameter are refused right after
+solidcore-offset/src/offset/offset_geometry_creation/net_cells.rs any two that start together overlap, in either order
+solidcore-ops/src/blend.rs Word edges without a place are tied
+solidcore-tess/src/mesher/cdt.rs any the same key is the same side
+solidcore-tess/src/ray.rs Record candidates at one depth are taken in this order
+solidcore-tess/src/mesher/mod.rs any ties are broken by position
+solidcore-tess/src/mesher/mod.rs any each position is there once
+solidcore-faceted/src/mesh_reduce.rs any two links from one vertex are refused right after
+solidcore-faceted/src/mesh_reduce/collision.rs Word a tree of the two halves, and ties
+solidcore-faceted/src/faceted_exchange/mend.rs any an edge and a face are there once
+solidcore-convert/src/brep.rs any each place is there once
+solidcore-blend/src/blend/run_out.rs any the union of the spans is the same in either order
+solidcore-blend/src/blend/blend_corner/separate_ends/selection.rs Pair both edges of a vertex are tied
+solidcore-blend/src/blend/blend_corner/separate_ends/corridor/placed/levels.rs any each face is there once
+solidcore-blend/src/blend/blend_corner/separate_ends/corridor/placed/levels.rs any each vertex is there once
+solidcore-blend/src/blend/fillet_executive/session/finish.rs any each edge is there once
+solidcore-tess/src/mesher/sag.rs any ties are broken by number

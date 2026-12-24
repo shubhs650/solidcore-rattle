@@ -1,5 +1,15 @@
 # Tests of code that catches a panic. In Rust they pass; in Rattle a panic ends the process, so they can't.
 # tools/rk still runs each one, and wants it to end with the panic named here. It counts them on their own.
+# Where the test itself catches the panic, support/caught lets it go on, but what the closure had done by then
+# is lost: the panic named is then the one of the check on that.
 # Each has an entry in STATUS.md.
 solidcore_par::tests::a_helper_copys_panic_is_its_own: two
 solidcore_par::tests::map_keeps_order_and_loses_only_a_panicking_item: a panicking item is that item's loss
+solidcore_kernel::beside::tests::answers_come_in_item_order_and_a_panic_leaves_the_pool_working: item 17 panics
+solidcore_kernel::boolean::merge::p4::kernel_adapter::tests::caller_records_return_with_partial_edits_when_the_action_unwinds: assertion `left == right` failed
+solidcore_kernel::geom::context::tests::metadata_relay_failed_or_unwound_edits_restore_scope_and_disable_evidence: assertion failed: work.is_disabled()
+solidcore_kernel::sweep::topology_sweep::store::merge::tests::unwinding_a_merge_scope_releases_its_retained_temporary: called `Option::unwrap()` on a `None` value
+solidcore_tess::par::tests::a_panicking_item_is_that_items_error: two
+solidcore_hlr::hlr::tests::a_failing_or_panicking_worker_stops_the_work_without_escaping: assertion `left != right` failed: a panicking item is the call's error
+solidcore_hlr::hlr::tests::a_panicking_worker_stops_the_other_workers: item 0 panics
+solidcore_ops::tests::a_panicking_edit_leaves_the_body_as_it_was_and_usable: part way through an edit

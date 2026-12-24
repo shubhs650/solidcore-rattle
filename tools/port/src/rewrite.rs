@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Applies the rules to one file.
 
-use crate::edit::{Edits, indentation, range_of};
+use crate::edit::{Edits, indentation, line_start, range_of, text_of};
 use crate::{Outcome, error_rule, serde_rule};
 use proc_macro2::{TokenStream, TokenTree};
 use syn::visit::Visit;
@@ -63,37 +63,222 @@ fn included_path(tokens: TokenStream) -> Option<Vec<Option<String>>> {
     }
 }
 
-/// Rewrites the paths of a text's `include_str!`s. `place` gives the new path for the parts of one.
-pub fn includes(source: &str, place: &mut dyn FnMut(&[Option<String>]) -> Outcome<String>) -> Outcome<String> {
-    fn search(
-        tokens: TokenStream,
-        edits: &mut Edits,
-        place: &mut dyn FnMut(&[Option<String>]) -> Outcome<String>,
-    ) -> Outcome<()> {
-        let tokens: Vec<TokenTree> = tokens.into_iter().collect();
-        for (at, token) in tokens.iter().enumerate() {
-            let TokenTree::Group(group) = token else { continue };
-            let is_include = at >= 2
-                && matches!(&tokens[at - 1], TokenTree::Punct(it) if it.as_char() == '!')
-                && matches!(&tokens[at - 2], TokenTree::Ident(it) if it == "include_str");
-            if !is_include {
-                search(group.stream(), edits, place)?;
-                continue;
-            }
-            let path = included_path(group.stream())
-                .ok_or_else(|| format!("include_str!({}) has no rule", group.stream()))?;
-            let (open, close) = (group.span_open().byte_range(), group.span_close().byte_range());
-            edits.replace(open.end..close.start, format!("{:?}", place(&path)?));
-        }
-        Ok(())
+/// Names support/process where a text names the parts of `std::process` that Rattle lacks.
+pub fn processes(source: String) -> Outcome<String> {
+    const LACKING: &[&str] = &["Child", "ChildStdin", "ChildStdout", "Command", "ExitStatus", "Stdio"];
+
+    struct Uses<'s> {
+        source: &'s str,
+        edits: Edits,
     }
-    if !source.contains("include_str!") {
+    impl Uses<'_> {
+        fn path(&mut self, path: &syn::Path) {
+            let names: Vec<String> = path.segments.iter().map(|it| it.ident.to_string()).collect();
+            let names: Vec<&str> = names.iter().map(String::as_str).collect();
+            if let ["std", "process", name, ..] = names.as_slice()
+                && LACKING.contains(name)
+            {
+                let start = range_of(&path.segments[0]).start;
+                self.edits.replace(start..range_of(&path.segments[1]).end, "::process".to_owned());
+            }
+        }
+    }
+    impl Visit<'_> for Uses<'_> {
+        fn visit_path(&mut self, path: &syn::Path) {
+            syn::visit::visit_path(self, path);
+            self.path(path);
+        }
+        fn visit_item_use(&mut self, item: &syn::ItemUse) {
+            let text = text_of(self.source, &item.tree);
+            if text == "std::os::unix::process::ExitStatusExt" {
+                self.edits.replace(range_of(&item.tree), "::process::ExitStatusExt".to_owned());
+            }
+            let Some(names) = text.strip_prefix("std::process::") else { return };
+            let names = names.trim_start_matches('{').trim_end_matches('}').split(',').map(str::trim);
+            let (lacking, kept): (Vec<&str>, Vec<&str>) =
+                names.filter(|name| !name.is_empty()).partition(|name| LACKING.contains(name));
+            if lacking.is_empty() {
+                return;
+            }
+            let mut new = format!("use ::process::{{{}}};", lacking.join(", "));
+            if !kept.is_empty() {
+                new += &format!("\nuse std::process::{{{}}};", kept.join(", "));
+            }
+            self.edits.replace(range_of(&item.use_token).start..range_of(item).end, new);
+        }
+    }
+    if !source.contains("process::") {
+        return Ok(source);
+    }
+    let file = syn::parse_file(&source).map_err(|error| error.to_string())?;
+    let mut uses = Uses { source: &source, edits: Edits::new() };
+    uses.visit_file(&file);
+    uses.edits.apply(&source)
+}
+
+/// What becomes of a file that a text includes.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Included {
+    /// Rattle reads it when it compiles the crate: the answer is its path as seen from the file.
+    Text,
+    /// The program reads it when it runs: the answer is its path inside the crate's folder.
+    Bytes,
+    /// It is code: the answer is that code.
+    Code,
+}
+
+type Place<'p> = &'p mut dyn FnMut(&[Option<String>], Included) -> Outcome<String>;
+
+/// Rewrites the paths of a text's `include_str!`s, puts the code of its `include!`s in their places, and turns
+/// its `include_bytes!`s, which Rattle lacks, into reads of the file. A constant can't be such a read, so it
+/// becomes a function.
+pub fn includes(source: &str, place: Place<'_>) -> Outcome<String> {
+    struct Search<'p> {
+        edits: Edits,
+        place: Place<'p>,
+        /// The constants that became functions.
+        functions: Vec<String>,
+    }
+    impl Search<'_> {
+        fn search(&mut self, tokens: TokenStream) -> Outcome<()> {
+            let tokens: Vec<TokenTree> = tokens.into_iter().collect();
+            let is = |at: usize, text: &str| tokens.get(at).is_some_and(|token| token.to_string() == text);
+            for (at, token) in tokens.iter().enumerate() {
+                let TokenTree::Group(group) = token else { continue };
+                let name = if at >= 2 && is(at - 1, "!") { tokens[at - 2].to_string() } else { String::new() };
+                let kind = match name.as_str() {
+                    "include" => Included::Code,
+                    "include_str" => Included::Text,
+                    "include_bytes" => Included::Bytes,
+                    _ => {
+                        self.search(group.stream())?;
+                        continue;
+                    }
+                };
+                let path =
+                    included_path(group.stream()).ok_or_else(|| format!("{name}!({}) has no rule", group.stream()))?;
+                let new = (self.place)(&path, kind)?;
+                let whole = tokens[at - 2].span().byte_range().start..group.span_close().byte_range().end;
+                match kind {
+                    Included::Text => {
+                        let (open, close) = (group.span_open().byte_range(), group.span_close().byte_range());
+                        self.edits.replace(open.end..close.start, format!("{new:?}"));
+                    }
+                    Included::Code => {
+                        let end = if is(at + 1, ";") { tokens[at + 1].span().byte_range().end } else { whole.end };
+                        self.edits.replace(whole.start..end, new);
+                    }
+                    Included::Bytes => {
+                        let path = format!("/{new}");
+                        let read = format!(
+                            "{{ static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!(\"CARGO_MANIFEST_DIR\"), {path:?})).unwrap()).as_slice() }}"
+                        );
+                        // `const NAME: &[u8] = include_bytes!(..);`
+                        if at >= 8 && is(at - 8, "const") && is(at - 6, ":") && is(at - 3, "=") && is(at + 1, ";") {
+                            let start = tokens[at - 8].span().byte_range().start;
+                            let name = tokens[at - 7].to_string();
+                            let end = tokens[at + 1].span().byte_range().end;
+                            let text = format!("#[allow(non_snake_case)]\nfn {name}() -> &'static [u8] {read}");
+                            self.edits.replace(start..end, text);
+                            self.functions.push(name);
+                        } else {
+                            self.edits.replace(whole, read);
+                        }
+                    }
+                }
+            }
+            Ok(())
+        }
+
+        fn call_functions(&mut self, tokens: TokenStream) {
+            let mut before = String::new();
+            for token in tokens {
+                match &token {
+                    TokenTree::Group(group) => self.call_functions(group.stream()),
+                    TokenTree::Ident(name) if before != "const" && self.functions.iter().any(|it| name == it) => {
+                        self.edits.insert(name.span().byte_range().end, "()".to_owned());
+                    }
+                    _ => {}
+                }
+                before = token.to_string();
+            }
+        }
+    }
+    if !["include!", "include_str!", "include_bytes!"].iter().any(|name| source.contains(name)) {
         return Ok(source.to_owned());
     }
     let tokens: TokenStream = source.parse().map_err(|error: proc_macro2::LexError| error.to_string())?;
-    let mut edits = Edits::new();
-    search(tokens, &mut edits, place)?;
-    edits.apply(source)
+    let mut search = Search { edits: Edits::new(), place, functions: Vec::new() };
+    search.search(tokens.clone())?;
+    if !search.functions.is_empty() {
+        search.call_functions(tokens);
+    }
+    search.edits.apply(source)
+}
+
+/// Writes an impl of `AttributeHandlersBase` beside each `impl AttributeHandlers for`. In Rust one impl gives every
+/// such type that trait. Rattle refuses it, since `AttributeHandlers` is what its bound asks for and has
+/// it as its supertrait. `kernel` is the path of the crate that has the traits.
+pub fn attribute_handlers(source: String, kernel: &str) -> Outcome<String> {
+    struct Impls<'s> {
+        source: &'s str,
+        traits: String,
+        edits: Edits,
+    }
+    impl Visit<'_> for Impls<'_> {
+        fn visit_item_impl(&mut self, item: &syn::ItemImpl) {
+            syn::visit::visit_item_impl(self, item);
+            let Some(of) = item.trait_.as_ref().and_then(|(_, path, _)| path.segments.last()) else { return };
+            let start = range_of(&item.impl_token).start;
+            if of.ident == "AttributeHandlersBase" {
+                self.edits.remove_line(self.source, start..range_of(item).end);
+            }
+            if of.ident != "AttributeHandlers" {
+                return;
+            }
+            let ty = text_of(self.source, &*item.self_ty);
+            let params: Vec<&str> = item.generics.params.iter().map(|it| text_of(self.source, it)).collect();
+            let params = if params.is_empty() { String::new() } else { format!("<{}>", params.join(", ")) };
+            let bounds = item.generics.where_clause.as_ref().map_or("", |it| text_of(self.source, it));
+            let traits = &self.traits;
+            let text = format!(
+                "impl{params} {traits}::AttributeHandlersBase for {ty} {bounds}{{
+    fn clone_box(&self) -> Box<dyn {traits}::AttributeHandlers> {{
+        Box::new(self.clone())
+    }}
+    fn as_any(&self) -> &dyn ::std::any::Any {{
+        self
+    }}
+    fn eq_dyn(&self, other: &dyn {traits}::AttributeHandlers) -> bool {{
+        other.as_any().downcast_ref::<Self>().is_some_and(|other| other == self)
+    }}
+}}
+"
+            );
+            let indent = indentation(self.source, start);
+            self.edits.insert(line_start(self.source, start), text.lines().map(|line| format!("{indent}{line}\n")).collect());
+        }
+    }
+    if !source.contains("AttributeHandlers for ") && !source.contains("AttributeHandlersBase for ") {
+        return Ok(source);
+    }
+    let file = syn::parse_file(&source).map_err(|error| error.to_string())?;
+    let mut impls = Impls { source: &source, traits: format!("{kernel}::geom::attribute"), edits: Edits::new() };
+    impls.visit_file(&file);
+    impls.edits.apply(&source)
+}
+
+/// Takes the `const` from the functions of these names.
+pub fn drop_const(source: String, names: &[String]) -> Outcome<String> {
+    let mut text = source;
+    for name in names {
+        let (old, new) = (format!("const fn {name}("), format!("fn {name}("));
+        if !text.contains(&old) {
+            return Err(format!("tools/port/not-const.txt names {name}, but there is no such const fn"));
+        }
+        text = text.replace(&old, &new);
+    }
+    Ok(text)
 }
 
 /// Sends the `catch_unwind`s of test code to `support/caught`. The code of a library keeps `std`'s.

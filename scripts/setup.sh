@@ -3,7 +3,8 @@
 # Fetches what PINS.md pins and prepares it. Running it again only does what is missing.
 #
 #   scripts/setup.sh            the Rattle toolchain, its standard library's code, and Bazelisk
-#   scripts/setup.sh --oracle   also the pinned solidcore source, for tools/port and the comparisons
+#   scripts/setup.sh --oracle   also the pinned solidcore source, for tools/port and the comparisons, and
+#                               the test files of usd-brep, for both versions' tests
 #
 # Everything goes to $SOLIDCORE_RATTLE_STORE (default: ~/.cache/solidcore-rattle), outside the repository.
 set -euo pipefail
@@ -13,6 +14,9 @@ archive_url=https://github.com/Decryptu/rattle-prebuilt/releases/latest/download
 archive_sha256=90d6f508b55c08c34d7ed2f948891975eb593b5cfc6d047a7a9200d4191fb03c
 source_url=https://github.com/tangency-labs/solidcore
 source_commit=ba0ef9549e5269b61e84cc9f8460c0ffb32b916f
+# What solidcore's own tests read as upstream/TestFiles (its scripts/upstream-pin.env names the commit).
+upstream_url=https://github.com/NVIDIA-Omniverse/usd-brep
+upstream_commit=3fd5b9548d19aa8c12c29bc9637a96d42a06f8a5
 bazelisk_url=https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64
 
 say() { printf '== %s\n' "$*"; }
@@ -62,8 +66,19 @@ if [ "${1:-}" = --oracle ]; then
         git -C "$store/solidcore" fetch -q --depth 1 "$source_url" "$source_commit"
         git -C "$store/solidcore" checkout -q FETCH_HEAD
     fi
+    if [ "$(git -C "$store/usd-brep" rev-parse HEAD 2>/dev/null)" != "$upstream_commit" ]; then
+        say "fetching the test files of usd-brep"
+        rm -rf "$store/usd-brep"
+        git init -q "$store/usd-brep"
+        git -C "$store/usd-brep" sparse-checkout set TestFiles
+        git -C "$store/usd-brep" fetch -q --depth 1 --filter=blob:none "$upstream_url" "$upstream_commit"
+        git -C "$store/usd-brep" checkout -q FETCH_HEAD
+    fi
+    # Both trees look for it in their own root, and neither has it in version control.
+    ln -sfn "$store/usd-brep" "$store/solidcore/upstream"
+    ln -sfn "$store/usd-brep" "$(cd "$(dirname "$0")/.." && pwd)/upstream"
     command -v cargo >/dev/null || { echo "error: the oracle needs Rust; see https://rustup.rs" >&2; exit 1; }
-    (cd "$(dirname "$0")/../tools/port" && cargo build -q)
+    (cd "$(dirname "$0")/../tools/port" && cargo build -q --release)
 fi
 
 say "ready: $rattle_home/build/rattle"

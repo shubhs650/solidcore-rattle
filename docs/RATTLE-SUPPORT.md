@@ -57,18 +57,27 @@ doesn't compile it. No probe was miscompiled: each difference is one that Rust l
 | A panic ends the process, so `catch_unwind` never returns an error | 29 places in code, in `solidcore-ops`, `solidcore-kernel`, `solidcore-par`, `solidcore-tess` and `solidcore-offset` | Return errors. Where a batch isolates its cases, give each a process. Tests that catch a panic use `support/caught` |
 | A panic's exit status is that of SIGILL, not 101 | tests that expect a panic | `tools/rk` and the harness know both |
 | `HashMap`'s order is the same on each run, in place of a random one | none may depend on it, or the Rust version would vary too | nothing to do |
-| `sort_unstable_by`, `…_by_key` and `select_nth_unstable…` leave equal elements in another order than Rust's | 27 and 5 places in code | Look at each. Where equal elements can be told apart and the order reaches a result, use a port of Rust's algorithm. `sort_unstable` of whole values is safe, and `sort_by` gives the same order |
+| `sort_unstable_by`, `…_by_key` and `select_nth_unstable…` leave equal elements in another order than Rust's | 27 and 5 places in code | rule 11 uses a port of Rust's algorithm. `sort_unstable` of whole values is safe, and `sort_by` gives the same order |
 | `std`'s `sin`, `exp` and so on give other last bits | about 20 calls outside `det`, mostly for estimates | A rule that sends them to `det` would change the Rust version's bits, so treat each as a named case |
 | `powi` gives the same bits for all that were tried | `det::powi` is solidcore's own | nothing to do |
 | The sign of a NaN that is folded at compile time, or that `%` by zero gives | only results that aren't finite | the harness compares such bits, and found no case in four crates |
-| No `include_bytes!` | 99 places, all in tests | a rule that reads the file when the test runs |
+| No `include_bytes!`, and no `include!` | 99 places, all in tests | rules 10 and 7 |
 | `include_str!` needs a literal path, of a file beside the crate's root file or below it | 75 places in tests; some use `concat!` | a rule that writes the path out and copies the file to `included/` |
-| No `std::process::Command` | `xtask`, and 4 tests | `xtask` isn't ported |
-| No `str`, `[T]` or `dyn` as a type parameter, even with `?Sized` | 292 mentions of `?Sized` outside `goldens`, most of them bounds that only take sized types | a rule for each shape, in Phase 2 |
+| No `std::process::Command` | `xtask`, 4 tests, and the batch runners of `goldens` and `solidcore-ops` | rule 16; `xtask` isn't ported |
+| No `str`, `[T]` or `dyn` as a type parameter, even with `?Sized` | 292 mentions of `?Sized` outside `goldens`, most of them bounds that only take sized types | patches |
 | No call on a concrete type, such as `Point2<f64>`, whose type parameter a bound in scope *suggests* to be another: "types that a generic bound suggests but doesn't force" | generic code over a trait whose associated type has the same bound; 8 places in `spade` | name the type: `Point2::<f64>::add(&a, b)`. Where that isn't enough, a macro that writes the function for each type |
 | No two routes to one supertrait, as in `S: A + B` where both need `C` | `spade`'s hierarchy of hints, which solidcore doesn't use | leave one route |
 | No closure that returns an iterator which borrows from its argument | 1 place so far | a patch |
 | `include!(concat!(env!("OUT_DIR"), …))` and build scripts | `solidcore-kernel`, `goldens` | the port tool writes the file |
+| References have no `Deref` as a trait, so `P: Deref<Target = T>` takes no `&T` | 9 impls in the kernel | a trait of our own |
+| Closures aren't promoted to `'static`: `&\|_\| None` ends with its block | a few dozen places | `&` of a function |
+| `Any` isn't seen through a `'static` bound; a blanket impl may not be bounded by the trait that has it as its supertrait | attribute handlers | rule 15 |
+| A constant or `const` block can't depend on a generic parameter | the kernel's typed identities | a function that is checked when the code runs |
+| A `const fn` can't read through a `Box` | 3 functions | rule 17 |
+| `std::panic::Location::caller()` returns the `Location`, not a reference to it; a thread's `join()` has an error that can't exist | errors' places; scoped threads | patches |
+| `cfg(panic = "unwind")` is false, and `cfg(panic = "abort")` is true | tells the two compilers apart in one file | use it for that only |
+| A `thread_local!` within a function can't name the function's own types; in a macro, an arm for `[…]` has to come before one for a `$t:ty` | 2 and 1 places | patches |
+| `env!` knows only what `--env` gives | `CARGO_PKG_VERSION` and its like | `tools/rk` gives them |
 
 ## Differences that show no error
 

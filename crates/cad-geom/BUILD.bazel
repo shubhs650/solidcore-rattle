@@ -11,6 +11,7 @@ rattle_library(
         "//support/libm:libm",
         "//support/serde:serde",
         "//crates/solidcore-numerics:solidcore_numerics",
+        "//support/unstable:unstable",
         "@rattle//library/std",
     ],
     test_deps = [

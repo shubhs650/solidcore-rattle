@@ -1,0 +1,31 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_kernel",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/cad-geom:cad_geom",
+        "//crates/cad-refusals:cad_refusals",
+        "//crates/cad-values:cad_values",
+        "//support/rayon:rayon",
+        "//support/serde:serde",
+        "//crates/solidcore-base:solidcore_base",
+        "//crates/solidcore-brep:solidcore_brep",
+        "//crates/solidcore-failure:solidcore_failure",
+        "//crates/solidcore-geom:solidcore_geom",
+        "//crates/solidcore-geometry:solidcore_geometry",
+        "//crates/solidcore-intersect:solidcore_intersect",
+        "//crates/solidcore-nurbs:solidcore_nurbs",
+        "//crates/solidcore-par:solidcore_par",
+        "//crates/solidcore-weld-values:solidcore_weld_values",
+        "//support/spade:spade",
+        "//support/unstable:unstable",
+        "@rattle//library/std",
+    ],
+    test_deps = [
+        "//support/serde_json:serde_json",
+        "//support/caught:caught",
+    ],
+)

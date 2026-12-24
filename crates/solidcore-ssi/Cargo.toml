@@ -1,0 +1,18 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-ssi"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "Surface/surface intersection of rational B-spline patches, and solidcore's surfaces through it: patches in, B-rep intersection curves out"
+
+[dependencies]
+cad-geom = { workspace = true }
+process = { workspace = true }
+solidcore = { workspace = true }
+
+[[test]]
+name = "patches_intersect"
+path = "tests/patches_intersect.rs"

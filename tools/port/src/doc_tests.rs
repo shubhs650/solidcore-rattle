@@ -34,6 +34,12 @@ pub fn tests(source: &str, module: &str) -> Vec<String> {
             test.push_str("#[should_panic]\n");
         }
         let _ = writeln!(test, "fn {}_line_{}() {{", module.replace("::", "_"), at + 1);
+        // As rustdoc does, an example that ends with a result can fail.
+        let last = body.iter().rev().map(|line| line.trim().trim_start_matches("# ")).find(|line| !line.is_empty());
+        let can_fail = last.is_some_and(|line| line.ends_with("(())"));
+        if can_fail {
+            test.push_str("    fn example() -> ::std::result::Result<(), impl ::std::fmt::Debug> {\n");
+        }
         let has_main = body.iter().any(|line| line.contains("fn main()"));
         for line in &body {
             // A leading `#` hides a line from the reader, and not from the compiler.
@@ -48,6 +54,9 @@ pub fn tests(source: &str, module: &str) -> Vec<String> {
         }
         if has_main {
             test.push_str("    main();\n");
+        }
+        if can_fail {
+            test.push_str("    }\n    example().unwrap();\n");
         }
         test.push_str("}\n");
         tests.push(test);

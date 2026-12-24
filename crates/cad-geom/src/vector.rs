@@ -694,7 +694,7 @@ impl BoxNode {
                 })
                 .unwrap_or_default();
             let mid = items.len() / 2;
-            items.select_nth_unstable_by(mid, |a, b| {
+            ::unstable::select_nth_by(&mut items[..], ::unstable::Kind::Record, mid, |a, b| {
                 let (ka, kb) = (a.1.get(axis), b.1.get(axis));
                 ka.zip(kb)
                     .map_or(std::cmp::Ordering::Equal, |(x, y)| x.total_cmp(y))

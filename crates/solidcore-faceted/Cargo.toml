@@ -1,0 +1,14 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-faceted"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "solidcore's faceted layer: the facets and profile sweeps of interchange files, and indexed-mesh reduction"
+
+[dependencies]
+cad-geom = { workspace = true }
+solidcore-kernel = { workspace = true }
+unstable = { workspace = true }

@@ -1,0 +1,492 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Decides which crate each part of solidcore-kernel goes to, and writes tools/port/cut.txt for `port generate`.
+
+    tools/cut/plan UNCUT REFS
+
+UNCUT is a workspace that `port generate --whole` wrote, and REFS the folder where tools/refs/run left what it read
+of that. It needs scipy. Run it again when the pinned source changes; docs/PORTING-RULES.md says how.
+
+Every reference has to lead to the same crate or a lower one. Parts that refer to each other in a circle move
+together. Among all the ways to do that, a minimum cut picks the one that moves the least code from the crate
+that solidcore's own layers.toml plans for its module, and that leaves the fewest methods above their type:
+those have to become methods of a trait.
+"""
+
+import collections
+import re
+import subprocess
+import sys
+import tomllib
+from bisect import bisect_right
+from pathlib import Path
+
+import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import breadth_first_order, maximum_flow
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+KERNEL = "crates/solidcore-kernel/"
+CRATES = ["base", "geom", "geometry", "intersect", "brep", "kernel"]
+# The last crate holds the tests, and re-exports the rest.
+TESTS = 5
+# Where layers.toml plans a crate that this port doesn't cut. `nurbs` is written in terms of `Curve` and `Surface`.
+PLANNED = {"solidcore-numerics": 0, "solidcore-base": 0, "solidcore-geom": 1, "solidcore-nurbs": 2, "solidcore-geometry": 2, "solidcore-intersect": 3, "solidcore-brep": 4}
+# What a method above its type costs, in lines of code moved.
+METHOD = 30
+
+
+class Graph:
+    def __init__(self, uncut, refs):
+        self.units = {}  # (module, key) -> [file, start, end]
+        by_file = collections.defaultdict(list)
+        port = ROOT / "tools/port/target/release/port"
+        for line in subprocess.run([port, "units", uncut / KERNEL], check=True, capture_output=True, text=True).stdout.splitlines():
+            module, key, file, start, end = line.split("\t")
+            self.units[module, key] = (file, int(start), int(end))
+            by_file[file].append((int(start), -int(end), (module, key)))
+        self.by_file = {file: sorted(found) for file, found in by_file.items()}
+        self.read(refs / "solidcore_kernel-tests.refs")
+        self.tested = self.items_of(refs / "solidcore_kernel.refs")
+
+    def unit_at(self, file, at):
+        """The innermost part that holds this byte."""
+        if not file.startswith(KERNEL):
+            return None
+        found = self.by_file.get(file[len(KERNEL):], [])
+        number = bisect_right(found, (at, 1, ("~", "~"))) - 1
+        while number >= 0:
+            start, end, unit = found[number]
+            if -end > at:
+                return unit
+            if at - start > 2_000_000:
+                break
+            number -= 1
+        return None
+
+    def items_of(self, path):
+        """The parts that are compiled without tests."""
+        found = set()
+        with path.open() as lines:
+            for line in lines:
+                part = line.rstrip("\n").split("\t")
+                if part[0] != "item":
+                    continue
+                unit = self.unit_at(part[3], int(part[4]))
+                if unit:
+                    found.add(unit)
+        return found
+
+    def read(self, path):
+        self.unit_of, self.visible, self.kinds, self.parent, self.path = {}, {}, {}, {}, {}
+        self.refs = collections.defaultdict(set)
+        self.uses = collections.defaultdict(set)
+        self.fields = set()
+        self.impls = []
+        refs = []
+        for line in path.read_text().splitlines():
+            part = line.split("\t")
+            if part[0] == "item":
+                number = int(part[1])
+                unit = self.unit_at(part[3], int(part[4]))
+                self.unit_of[number], self.kinds[number] = unit, part[2]
+                self.parent[number], self.path[number] = int(part[6]), part[8]
+                self.visible[number] = part[7] == "pub"
+            elif part[0] == "impl":
+                self.impls.append((int(part[1]), None if part[2] == "-" else int(part[2]), [int(it) for it in part[3:] if it]))
+            elif part[0] == "ref":
+                refs.append((int(part[1]), int(part[2])))
+            elif part[0] == "field":
+                refs.append((int(part[1]), int(part[2]), part[3]))
+        self.modules = {}  # number of a module -> its path
+        for number, kind in self.kinds.items():
+            if kind.startswith("mod"):
+                self.modules[number] = self.path[number]
+        self.hidden = collections.defaultdict(set)  # part -> the items in it that aren't public
+        for ref in refs:
+            start, to = ref[0], ref[1]
+            if self.kinds.get(start, "").startswith("mod") or start not in self.unit_of or self.unit_of[start] is None:
+                continue
+            if len(ref) == 3:
+                if to in self.unit_of and self.unit_of[to]:
+                    self.fields.add((self.unit_of[start], self.unit_of[to], ref[2]))
+                continue
+            if self.kinds[start].startswith("use"):
+                self.uses[self.unit_of[start]].add(to)
+            elif to in self.unit_of and self.unit_of[to] and not self.kinds[to].startswith("mod"):
+                self.refs[self.unit_of[start]].add(self.unit_of[to])
+
+
+def components(edges, nodes):
+    index, low, stack, on, out, count = {}, {}, [], set(), [], 0
+    for root in nodes:
+        if root in index:
+            continue
+        work = [(root, iter(edges.get(root, ())))]
+        index[root] = low[root] = count
+        count += 1
+        stack.append(root)
+        on.add(root)
+        while work:
+            node, rest = work[-1]
+            for other in rest:
+                if other not in index:
+                    index[other] = low[other] = count
+                    count += 1
+                    stack.append(other)
+                    on.add(other)
+                    work.append((other, iter(edges.get(other, ()))))
+                    break
+                if other in on:
+                    low[node] = min(low[node], index[other])
+            else:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[node])
+                if low[node] == index[node]:
+                    found = []
+                    while True:
+                        other = stack.pop()
+                        on.discard(other)
+                        found.append(other)
+                        if other == node:
+                            break
+                    out.append(found)
+    return out
+
+
+class Plan:
+    def __init__(self, graph, layers):
+        self.graph = graph
+        self.layers = layers["modules"]
+        # The parts that hold code. A method is one, and so is an impl of a trait with all in it.
+        self.nodes = [unit for unit in graph.units if not unit[1].startswith(("use ", "mod ", "macro_rules "))]
+        self.method_of = {}
+        for number, kind in graph.kinds.items():
+            above = graph.parent.get(number)
+            unit = graph.unit_of[number]
+            if unit and above in graph.kinds and graph.kinds[above].startswith("impl") and unit != graph.unit_of[above]:
+                self.method_of[unit] = graph.unit_of[above]
+        self.type_of = {}
+        self.types_of = {}
+        self.trait_impls = {}
+        for number, trait, types in graph.impls:
+            unit = graph.unit_of[number]
+            own = [graph.unit_of[it] for it in types if graph.unit_of.get(it)]
+            if unit is None:
+                continue
+            if graph.kinds[number].startswith("trait-impl"):
+                if unit[1].startswith("impl "):
+                    self.trait_impls[unit] = (graph.unit_of.get(trait), own)
+            elif own:
+                self.type_of[unit] = own[0]
+                self.types_of[unit] = own
+        # The bare `impl X` around methods is no part of its own.
+        self.nodes = [unit for unit in self.nodes if unit not in self.type_of or not unit[1].startswith("impl ")]
+        self.pins = {}
+        while True:
+            self.solve()
+            wrong = 0
+            for unit, (trait, types) in self.trait_impls.items():
+                places = [(self.level[it], it) for it in [trait, *types] if it in self.level]
+                if places and self.level[unit] != max(places)[0]:
+                    self.pins[unit] = max(places)[1]
+                    wrong += 1
+            print(f"{wrong} impls moved to their trait or type")
+            if not wrong:
+                break
+
+    def planned(self, unit):
+        module, key = unit
+        if unit not in self.graph.tested and unit in self.compiled:
+            owner = self.type_of.get(self.method_of.get(unit))
+            return self.planned(owner) if owner else TESTS
+        parts = module.split("::")
+        for length in range(len(parts), 0, -1):
+            name = self.layers.get("::".join(parts[:length]))
+            if name:
+                return PLANNED[name]
+        return 4 if module not in ("attempts", "beside", "reference", "") else 0
+
+    def solve(self):
+        graph = self.graph
+        self.compiled = set(graph.unit_of.values())
+        group = {}
+
+        def find(unit):
+            while group.get(unit, unit) != unit:
+                unit = group[unit]
+            return unit
+
+        for unit, place in self.pins.items():
+            if find(unit) != find(place):
+                group[find(unit)] = find(place)
+        # Two versions of a part for two `cfg`s stay together.
+        known = set(self.nodes)
+        for module, key in self.nodes:
+            first = (module, key.split("#")[0])
+            if "#" in key and first in known and find((module, key)) != find(first) and ("!" not in key) and (module, key) not in self.compiled:
+                group[find((module, key))] = find(first)
+        # rustc said nothing about what is left out for want of a feature. A method of these goes with its type.
+        for module, key in self.nodes:
+            method = re.match(r"impl (\w+)(<.*>)?::\w+(#\d+)?$", key)
+            if method and (module, key) not in self.compiled:
+                for owner in ((module, f"struct {method[1]}"), (module, f"enum {method[1]}")):
+                    if owner in known and find(owner) != find((module, key)):
+                        group[find((module, key))] = find(owner)
+        edges = collections.defaultdict(set)
+        for start, targets in graph.refs.items():
+            for to in targets:
+                if start in known and to in known and find(start) != find(to):
+                    edges[find(start)].add(find(to))
+        # A method names the types of its impl, whatever its own text says.
+        for method, impl in self.method_of.items():
+            for owner in self.types_of.get(impl, ()):
+                if method in known and owner in known and find(method) != find(owner):
+                    edges[find(method)].add(find(owner))
+        nodes = {find(unit) for unit in self.nodes}
+        found = components(edges, nodes)
+        number = {node: at for at, nodes_ in enumerate(found) for node in nodes_}
+        count = len(found)
+        weight = np.zeros((count, 6))
+        for unit in self.nodes:
+            file, start, end = graph.units[unit]
+            weight[number[find(unit)], self.planned(unit)] += max(1, (end - start) / 40)
+        soft = collections.Counter()
+        for method, impl in self.method_of.items():
+            owner = self.type_of.get(impl)
+            if owner in known and method in known:
+                a, b = number[find(owner)], number[find(method)]
+                if a != b:
+                    soft[a, b] += METHOD
+        hard = {(number[a], number[b]) for a in edges for b in edges[a] if number[a] != number[b]}
+        level = np.full(count, TESTS)
+        below = np.zeros(count, bool)
+        infinite = 10**8
+        for step in range(TESTS):
+            capacity = collections.defaultdict(int)
+            low, high = weight[:, : step + 1].sum(1), weight[:, step + 1 :].sum(1)
+            for node in range(count):
+                capacity[count, node] += infinite if below[node] else int(low[node])
+                capacity[node, count + 1] += int(high[node])
+            for a, b in hard:
+                capacity[a, b] += infinite
+            for (a, b), cost in soft.items():
+                capacity[a, b] += cost
+            ends = [it for it, value in capacity.items() if value]
+            matrix = csr_matrix(
+                (np.array([min(capacity[it], infinite) for it in ends], dtype=np.int32), ([a for a, _ in ends], [b for _, b in ends])),
+                shape=(count + 2, count + 2),
+            )
+            rest = matrix - maximum_flow(matrix, count, count + 1).flow
+            rest.data[rest.data < 0] = 0
+            rest.eliminate_zeros()
+            reached = np.zeros(count + 2, bool)
+            reached[breadth_first_order(rest, count, return_predecessors=False)] = True
+            level[reached[:count] & ~below] = step
+            below = reached[:count]
+        self.level = {unit: int(level[number[find(unit)]]) for unit in self.nodes}
+        assert all(self.level[a] >= self.level[b] for a in graph.refs if a in known for b in graph.refs[a] if b in known)
+
+    def write(self, path):
+        graph, level = self.graph, self.level
+        by_module = collections.defaultdict(list)
+        for unit in graph.units:
+            by_module[unit[0]].append(unit)
+        for module in list(by_module):
+            while "::" in module:
+                module = module.rsplit("::", 1)[0]
+                by_module[module]
+        by_module[""]
+        module_of_number = graph.modules
+        public_use = {}
+        for unit in graph.units:
+            if unit[1].startswith("use "):
+                public_use[unit] = False
+        for number, unit in graph.unit_of.items():
+            if unit in public_use and graph.kinds[number].startswith("use"):
+                here = graph.path[graph.parent[number]] if graph.parent[number] in graph.path else ""
+                # rustc says that a private import is visible in its own module
+                public_use[unit] = public_use[unit] or graph.visible[number] or not self.private.get(unit, True)
+
+        # Each name that a module imports, and the name that it has there.
+        imports = {unit: [] for unit in graph.units if unit[1].startswith("use ")}
+        named = collections.defaultdict(list)
+        for unit in imports:
+            words, _, alias = unit[1][4:].split("#")[0].partition(" as ")
+            words = words.replace("r#", "").removesuffix("::self").split("::")
+            imports[unit] = words
+            named[unit[0], alias or words[-1]].append(unit)
+        start = {}
+        for unit in imports:
+            targets = graph.uses.get(unit, ())
+            start[unit] = max((level.get(graph.unit_of.get(it), 0) for it in targets if it not in module_of_number), default=0)
+
+        def modules_on(unit):
+            """The modules and the other imports that a path goes through."""
+            here, words = unit[0], imports[unit]
+            for at, word in enumerate(words):
+                if word in ("crate", "self", "super"):
+                    here = "" if word == "crate" else here if word == "self" else here.rpartition("::")[0]
+                    continue
+                child = f"{here}::{word}" if here else word
+                if child in by_module:
+                    yield child, None
+                    here = child
+                    continue
+                known = [it for it in named.get((here, word), ()) if it != unit]
+                if known:
+                    yield None, known
+                return
+
+        through = {unit: list(modules_on(unit)) for unit in imports}
+        own = {module: {level[it] for it in units if it in level} for module, units in by_module.items()}
+        while True:
+            # The modules of each crate: those with parts there or with names that others can import, and all around them.
+            home = {module: set(found) for module, found in own.items()}
+            home[""] = set(range(6))
+            changed = True
+            while changed:
+                changed = False
+                for module, units in by_module.items():
+                    wanted = set(home[module])
+                    for unit in units:
+                        if public_use.get(unit):
+                            inside = [module_of_number[it] for it in graph.uses.get(unit, ()) if it in module_of_number]
+                            if unit[1].endswith("::*") and inside:
+                                wanted.update(*(home.get(it, ()) for it in inside))
+                            else:
+                                wanted.add(start[unit])
+                    for above in {module.rpartition("::")[0], self.declared_in.get(module, "")} if module else ():
+                        if not wanted <= home[above]:
+                            home[above] |= wanted
+                            changed = True
+                    if wanted != home[module]:
+                        home[module] = wanted
+                        changed = True
+            later = 0
+            for unit, passed in through.items():
+                needs = [min(home[module], default=TESTS) if module is not None else min(start[it] for it in known) for module, known in passed]
+                inside = [module_of_number[it] for it in graph.uses.get(unit, ()) if it in module_of_number]
+                needs += [min(home.get(it, ()), default=TESTS) for it in inside]
+                if max(needs, default=0) > start[unit]:
+                    start[unit] = max(needs)
+                    later += 1
+            if not later:
+                break
+
+        widen, fields = set(), collections.defaultdict(set)
+        for user, targets in graph.refs.items():
+            for to in targets:
+                if user in level and to in level and level[user] != level[to]:
+                    widen.add(to)
+        for user, to, name in graph.fields:
+            if user in level and to in level and level[user] != level[to]:
+                fields[to].add(name)
+        for unit, targets in graph.uses.items():
+            for to in targets:
+                to = graph.unit_of.get(to)
+                if to in level and any(it > level[to] for it in home[unit[0]]):
+                    widen.add(to)
+        # What a derive makes says nothing about the type itself.
+        public = {
+            graph.unit_of[number]
+            for number, it in graph.visible.items()
+            if it and graph.unit_of[number] and ("!" in graph.unit_of[number][1] or not graph.kinds[number].endswith("!"))
+        }
+        # Whoever uses a part of another crate also handles the types that it names.
+        waiting = [unit for unit in widen | public if level.get(unit, TESTS) < TESTS]
+        while waiting:
+            for to in graph.refs.get(waiting.pop(), ()):
+                if to in level and to not in widen and to not in public and to[1].startswith(("struct ", "enum ", "trait ", "type ")):
+                    widen.add(to)
+                    waiting.append(to)
+        above = {method for method, impl in self.method_of.items() if method in level and self.type_of.get(impl) in level and level[method] != level[self.type_of[impl]]}
+        calls = collections.defaultdict(set)
+        for user, targets in graph.refs.items():
+            if user in level and any(to in above for to in targets):
+                calls[user[0]].add(level[user])
+
+        out = [
+            "# SPDX-License-Identifier: Apache-2.0",
+            "# Written by tools/cut/plan: which crate each part of solidcore-kernel goes to.",
+            "#",
+            "#   module NAME CRATES...    the crates that have a part of this module; the first is where its parts go",
+            "#   CRATE KEY                but for this one",
+            "#   from CRATE KEY           a name that is imported only from this crate on",
+            "#   pub KEY [: FIELD...]     it, or these fields, are used in another crate, so they have to be public",
+            "#   above KEY                a method whose type is in a lower crate, so that it has to be a trait's",
+            "#   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate",
+            "",
+        ]
+        for module in sorted(by_module):
+            units = by_module[module]
+            size = collections.Counter()
+            for unit in units:
+                if unit in level:
+                    size[level[unit]] += graph.units[unit][2] - graph.units[unit][1]
+            main = size.most_common(1)[0][0] if size else min(home[module], default=TESTS)
+            order = [main, *sorted(home[module] - {main})]
+            out.append(f"module {module or 'crate'} {' '.join(CRATES[it] for it in order)}")
+            for unit in units:
+                key = unit[1]
+                if unit in level and level[unit] != main:
+                    out.append(f"{CRATES[level[unit]]} {key}")
+                if key.startswith("use "):
+                    if start[unit] > min(home[module], default=0):
+                        out.append(f"from {CRATES[start[unit]]} {key[4:]}")
+                if unit in above:
+                    out.append(f"above {key}")
+                elif unit in widen and unit not in public and unit not in self.trait_impls:
+                    out.append(f"pub {key}")
+                if fields.get(unit):
+                    out.append(f"pub {key} : {' '.join(sorted(fields[unit]))}")
+            if calls.get(module):
+                out.append(f"methods {' '.join(CRATES[it] for it in sorted(calls[module]))}")
+        path.write_text("\n".join(out) + "\n")
+
+        total = collections.Counter()
+        for unit in self.nodes:
+            total[CRATES[level[unit]]] += (graph.units[unit][2] - graph.units[unit][1]) / 40
+        print("lines, about:", {name: round(total[name]) for name in CRATES})
+        print(f"{len(above)} methods above their type, {len(widen)} parts made public, {len(out)} lines")
+        return above
+
+
+def declared_elsewhere(uncut, units):
+    """The modules whose file has another name than they, by that file's name, and the module that declares each."""
+    found = {}
+    for (module, key), (file, start, end) in units.items():
+        if key.startswith("mod "):
+            named = re.search(rb'#\[path = "([^"]+)\.rs"\]', (uncut / KERNEL / file).read_bytes()[start:end])
+            if named:
+                beside = module.rpartition("::")[0]
+                name = named[1].decode().replace("/", "::")
+                found[f"{beside}::{name}" if beside else name] = module
+    return found
+
+
+def private_uses(uncut, units):
+    """Which imports have no visibility at all."""
+    texts, private = {}, {}
+    for unit, (file, _, end) in units.items():
+        if unit[1].startswith("use "):
+            text = texts.setdefault(file, (uncut / KERNEL / file).read_bytes())
+            before = text[:end].rsplit(b"use ", 1)[0]
+            private[unit] = not re.search(rb"\bpub(\s*\([^)]*\))?\s*$", before)
+    return private
+
+
+def main():
+    uncut, refs = Path(sys.argv[1]), Path(sys.argv[2])
+    source = ROOT / "tools/port"
+    layers = tomllib.loads((Path.home() / ".cache/solidcore-rattle/solidcore/layers.toml").read_text())
+    graph = Graph(uncut, refs)
+    plan = Plan(graph, layers)
+    plan.private = private_uses(uncut, graph.units)
+    plan.declared_in = declared_elsewhere(uncut, graph.units)
+    plan.write(source / "cut.txt")
+
+
+if __name__ == "__main__":
+    main()

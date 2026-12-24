@@ -1,0 +1,21 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "goldens",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//support/serde:serde",
+        "//support/serde_json:serde_json",
+        "//crates/solidcore:solidcore",
+        "//crates/solidcore-record:solidcore_record",
+        "//crates/solidcore-ssi:solidcore_ssi",
+        "//crates/solidcore-step-export:solidcore_step_export",
+        "//support/process:process",
+        "@rattle//library/std",
+    ],
+    test_deps = [
+        "//support/caught:caught",
+    ],
+)

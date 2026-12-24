@@ -44,3 +44,17 @@ fn a_damaged_or_shortened_file_is_an_error() {
         assert!(unpack(&FIXED[..length]).is_err(), "{length} bytes");
     }
 }
+
+#[test]
+fn what_the_encoder_writes_is_read_back() {
+    use std::io::{Read, Write};
+    for length in [0, 1, 0xffff, 0x10000, 200_000] {
+        let data: Vec<u8> = (0..length).map(|at: usize| (at * at % 251) as u8).collect();
+        let mut encoder = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+        encoder.write_all(&data).unwrap();
+        let file = encoder.finish().unwrap();
+        let mut back = Vec::new();
+        flate2::read::GzDecoder::new(file.as_slice()).read_to_end(&mut back).unwrap();
+        assert!(back == data, "{length} bytes");
+    }
+}

@@ -1,0 +1,14 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_sweep",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/cad-geom:cad_geom",
+        "//crates/cad-values:cad_values",
+        "//crates/solidcore-kernel:solidcore_kernel",
+        "@rattle//library/std",
+    ],
+)

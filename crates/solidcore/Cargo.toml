@@ -1,0 +1,61 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "B-rep solid modeling kernel: a pure-Rust port of NVIDIA's SMLib (usd-brep v1.0.1), matched against the C++ to 1e-9"
+
+[features]
+attempts = []
+profile = []
+
+[dependencies]
+solidcore-blend = { workspace = true }
+solidcore-deform = { workspace = true }
+solidcore-develop = { workspace = true }
+solidcore-faceted = { workspace = true }
+solidcore-forms = { workspace = true }
+solidcore-hlr = { workspace = true }
+solidcore-kernel = { workspace = true }
+solidcore-local = { workspace = true }
+solidcore-meshfit = { workspace = true }
+solidcore-numerics = { workspace = true }
+solidcore-offset = { workspace = true }
+solidcore-sweep = { workspace = true }
+solidcore-threads = { workspace = true }
+
+[dev-dependencies]
+caught = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[[test]]
+name = "blend"
+path = "tests/blend_main.rs"
+
+[[test]]
+name = "booleans"
+path = "tests/booleans_main.rs"
+
+[[test]]
+name = "geometry"
+path = "tests/geometry_main.rs"
+
+[[test]]
+name = "offset"
+path = "tests/offset_main.rs"
+
+[[test]]
+name = "panic_fuzz"
+path = "tests/panic_fuzz.rs"
+
+[[test]]
+name = "sweep"
+path = "tests/sweep_main.rs"
+
+[[test]]
+name = "topology"
+path = "tests/topology_main.rs"
