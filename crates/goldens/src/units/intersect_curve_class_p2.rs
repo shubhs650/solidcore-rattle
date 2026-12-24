@@ -37,6 +37,9 @@
 //! `topology.vertex`, `topology.edge`, `topology.brep_p1`). Generated scripts keep the input
 //! contract upstream defines ([`keeps_contract`]: before each op its preconditions are
 //! checked on the classifications the ops before it left); the generator redraws the others.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 

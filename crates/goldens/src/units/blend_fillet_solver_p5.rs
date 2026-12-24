@@ -11,6 +11,9 @@
 //! multi-interval process path evaluates binormals on a wire, then compares the
 //! null-surface return. Post-call state,
 //! including caller-seeded duplicate adjusted corners, is compared on every pass.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};
 use serde_json::Value;
 use solidcore::blend::fillet_geom::p1::{

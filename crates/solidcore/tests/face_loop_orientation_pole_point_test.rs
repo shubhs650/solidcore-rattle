@@ -9,7 +9,10 @@
 //! `update_tolerances.json`, `update_sphere_m6_*`;
 //! finding `topology.face_p3--moved-sphere-vertex-loop-orientation`).
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::assert_array::AssertArray;
 use solidcore::geom::attribute::ObjectKey;

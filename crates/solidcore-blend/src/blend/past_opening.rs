@@ -38,6 +38,9 @@
 //! points; one only within its face's tolerance at sampled points does not decide it); the floor is the face the end face stands on whose
 //! boundary faces are all ruled along one direction ([`crate::blend::fill_past_rim::SQUARE`])
 //! and whose material faces down that direction, the end lying above it.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::chamfer_side::outward;
 use crate::blend::fill_past_rim::{

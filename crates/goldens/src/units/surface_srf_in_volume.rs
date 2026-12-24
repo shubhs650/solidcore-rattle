@@ -59,6 +59,9 @@
 //! `AssertValid` on a generated object (every owner flag, default and component bend,
 //! unbend and twist maps, orient maps and next-map chains) and compare every report,
 //! including the nested reports of the base surface and the volume chain.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

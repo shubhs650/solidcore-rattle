@@ -7,6 +7,9 @@
 //!
 //! Recursion: a support that is itself a blend is copied with its own supports, at most
 //! three definitions deep: a record's validation and the kernel's own records bound it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::surface::procedural_blend::record as kb;
 use solidcore_record::brep::blend as r;

@@ -5,6 +5,9 @@
 //! a clamped, non-rational degree-1 tensor-product B-spline with the given domain
 //! and uniform span counts. Leaf ordinals refer only to eligible nodes of that
 //! surface's actual cache, in `GetAllTreeNodes` order; they are not arena ids.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::extent2d::Extent2d;
 use solidcore::geom::polar_box::PolarBoxState;

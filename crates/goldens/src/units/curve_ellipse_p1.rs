@@ -14,6 +14,9 @@
 //! Deferred cases: `CreateSimpleOffset` of a non-circular ellipse or of a circle with an
 //! out-of-plane normal (`SmCurve::IsArc` / the offset approximation), and point solves
 //! that reach unported solver pieces (see the report's `deferred_by_unit`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::fmt::Write as _;
 

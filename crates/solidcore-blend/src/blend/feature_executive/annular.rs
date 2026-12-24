@@ -2,6 +2,9 @@
 //! Joint extension across the two circumferential boundaries of a turned feature.
 //! Each circle bounds an entire period of the support. Trimming to either one alone
 //! discards the very band between them.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     add_patch, bp1, copy_faces_carrying, defect, edge_vertices, stitch_and_orient, Feature,

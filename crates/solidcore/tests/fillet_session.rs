@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Actual-object lifetime controls for the production fillet session.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::fillet_corner::p3::FilletCornerKind;
 use solidcore::blend::fillet_executive::p3::VertexEntry;

@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Exact circular rounding on the cylindrical land at the end of a screw.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{boxed, dot, norm, subtract, Kernel, Result, Surface, SurfaceKind, Vec3};
 use crate::geom::axis2_placement::Axis2Placement;

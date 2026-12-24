@@ -26,6 +26,9 @@
 //! check dimension, coordinate-width and knot arithmetic and available numeric
 //! tokens before constructing storage, and grow it incrementally. Valid fixture
 //! coordinates, weights, point ordering and knots retain their original decoding.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 #[path = "fixtures/surface_curve_bounded_surface_fixtures.rs"]
 mod fixtures;

@@ -13,6 +13,9 @@
 //! section, solver type and rail direction, the radius, the distance, the min/max radii
 //! and the rail edges as positions in the face's outer-loop edge list. Inputs the native
 //! reader cannot build are `rejected`, not failed.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::identify_fillet::{identify_fillet, IdentifyFilletOptions};
 use solidcore::kernel::Kernel;

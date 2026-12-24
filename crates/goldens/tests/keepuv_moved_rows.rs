@@ -53,6 +53,9 @@
     clippy::float_cmp,
     missing_docs
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use goldens::{case::repo_root, CaseContext, Output};
 use std::collections::BTreeMap;

@@ -11,7 +11,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::float_arithmetic
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::nurbs::b_spline_surface_n_lib::p2::OrientType;
 use solidcore::primitive::api_primitives::{create_box, create_plane};

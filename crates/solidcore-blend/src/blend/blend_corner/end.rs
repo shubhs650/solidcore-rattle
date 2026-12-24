@@ -43,6 +43,9 @@
 //! 100 steps and the golden section 200, as the fork's; the side edge's chain at most
 //! [`SIDE_EDGE_CHAIN_STEPS`] (the fork's 64) and `CalcRailIntEdgeuse`'s continuation along
 //! it the same (the fork's recursion there has no bound). No recursion (WR-697).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::swept::SweptSolvers;
 use super::{

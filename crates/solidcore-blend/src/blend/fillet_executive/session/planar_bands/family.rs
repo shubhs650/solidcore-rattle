@@ -7,6 +7,9 @@
 //!
 //! Deviations: no recursion. Unsupported selected corner classes retain their
 //! existing certification limit; arithmetic range failures are typed errors.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::interval::{self, add, mul, scale, sub, Ratio};
 use super::{endpoint_cap, inward, kept_witness, Band, ContactWitness, CornerBand, OP};

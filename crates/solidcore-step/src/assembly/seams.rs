@@ -40,6 +40,9 @@
 //! file may have that wrong. It is completed where the way they run is proved right: by a face
 //! beside it whose own loops are ([`Assembly::patch_beside`]), or on a sphere by the loops
 //! themselves, each having the others on its left ([`Assembly::complete_sphere_outside`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::vec::Vec3Geom as _;
 use std::collections::{BTreeMap, HashMap, HashSet};

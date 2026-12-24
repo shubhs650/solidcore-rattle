@@ -105,6 +105,9 @@
 //!   the other base is the edge use's own UV point. Upstream reads an existing curve only and
 //!   otherwise solves globally on the base, which finds a point on a closed surface's seam
 //!   once at each end of the period and refuses the two answers.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::edge_support::FanParameter;
 use crate::blend::fillet_custom_solver::{

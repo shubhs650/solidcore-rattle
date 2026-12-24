@@ -1,21 +1,17 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! The surface/surface intersector `SmSurfaceIntersector` and its intersection point
-//! `SmTsectPnt`.
-//!
-//! Upstream: `source/SMLib/src/SmSurfaceIntersector.cpp`,
-//! `source/SMLib/inc/SmSurfaceIntersector.h`. The file is split over several plan
-//! units (`intersect.surface_intersector_p1`, `_p2`, ...); each lives in its own
-//! submodule and adds methods to [`SurfaceIntersector`] (or free functions).
+//! What `intersect::surface_intersector` has in this crate, besides all that the crates below have under this name.
 
-pub(crate) mod node_ends;
+pub use ::solidcore_intersect::intersect::surface_intersector::*;
+
+pub mod node_ends;
 pub mod p1;
 pub mod p2;
 pub mod p3;
 pub mod p4;
 pub mod p5;
-pub(crate) mod singular_splits;
+pub mod singular_splits;
 pub mod sphere_span;
-pub(crate) mod tangent_curves;
-pub(crate) mod tangent_tracer;
+pub mod tangent_curves;
+pub mod tangent_tracer;
 
 pub use p1::{IntersectionPointType, SrfIndex, SurfaceIntersector, TsectId, TsectPnt};

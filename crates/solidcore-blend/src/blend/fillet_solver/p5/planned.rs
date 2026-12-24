@@ -10,6 +10,9 @@
 //! face it reaches, between its sections. Every vertex is placed from the plan's section,
 //! solved on the piece's supports over their extended domains and checked against the plan's
 //! centre: a foot may lie past its face.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     caller, edge, get_mut, offset_required, EntityRef, FilletGeomId, FilletGeomType,

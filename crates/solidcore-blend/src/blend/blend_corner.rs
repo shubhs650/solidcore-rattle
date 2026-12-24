@@ -43,6 +43,9 @@
 //! (`NByOne`, `Open`, `Degenerate`) with `blend` set; every blend corner's type is
 //! `SM_FCR_BLEND`, which is `FilletCornerType::NByTwo` here (WR-697). Out-params are return
 //! values.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 pub use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
 use crate::blend::blend_corner::patch::OP_EXACT;

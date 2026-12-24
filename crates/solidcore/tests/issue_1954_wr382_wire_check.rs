@@ -5,6 +5,9 @@
 //! regular wire whose minimum curvature radius is below tolerance, while accepting
 //! a healthy wire (upstream's check never compares the radius and accepts both).
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::curve::curve::Curve;
 use solidcore::geom::extent1d::Extent1d;

@@ -5,6 +5,9 @@
 //! `Notify`, so `check_brep` failed `SmFace` test #35 on every face. The local
 //! operation's copy back into the body now names the faces by the body's own scheme.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::mass::integrator::properties::{brep_volume, PropertyAttributes};

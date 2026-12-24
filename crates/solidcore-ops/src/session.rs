@@ -42,6 +42,9 @@
            ops call made inside it, one per call, each taken from the call's own kernel so that \
            calls on other threads never mix into it. Without the feature none of this exists."
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::Cell;
 use std::num::NonZeroUsize;

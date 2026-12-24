@@ -3,7 +3,10 @@
 //! `SmSrfInVolume::AssertValid` (with the volume checks it nests into) instead of
 //! returning `Unported`.
 
-#![allow(clippy::unwrap_used)] // test helpers
+#![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::assert_array::labels::{
     BEND_VOLUME_TYPE, OFFSET_SURFACE_TYPE, SRF_IN_VOLUME_TYPE, VOLUME_TYPE,

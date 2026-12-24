@@ -14,6 +14,9 @@
 //! kernel's by [`from_parameters`]; faces are record indices ([`Order`]). Ops chooses the
 //! intersection, sequences the kernel's calls and compares the numbers they return; it computes
 //! nothing. Every operation works on copies: its operands are unchanged.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashSet;
 

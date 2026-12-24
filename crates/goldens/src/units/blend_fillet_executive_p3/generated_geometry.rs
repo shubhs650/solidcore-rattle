@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Read actual generated geometry after the direct first-solver component.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::super::status;
 use solidcore::blend::fillet_executive::session::{FilletObject, FilletSession};
 use solidcore::kernel::Kernel;

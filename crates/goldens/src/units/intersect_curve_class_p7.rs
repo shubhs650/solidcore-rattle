@@ -41,6 +41,9 @@
 //! real loops).
 //! Every generated script is a case, including those undefined upstream and topology walks
 //! over the bare stand-ins: their golden is the Rust result, refusal or deferral.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 

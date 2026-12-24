@@ -20,6 +20,9 @@
 //! `m_pOffsetBrep` stays alive upstream. The merged B-rep's attribute lists move to the
 //! result identities, under which the callers go on (the temporary's are cleared). No
 //! recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -533,6 +536,9 @@ fn unify_coincident_vertex_tolerances(kernel: &Kernel, offset: &mut Brep) -> Res
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::curve::line::Line;
     use crate::topology::brep::p2::ArenaNotifyState;

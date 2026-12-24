@@ -30,6 +30,9 @@
 //! `SetupOffsetValues` is deferred on the Rust side while the fillet laws
 //! (`blend.fillet_executive_p1`) are unported. Every run has at least
 //! [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

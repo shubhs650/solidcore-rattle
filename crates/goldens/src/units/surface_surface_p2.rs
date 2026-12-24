@@ -24,6 +24,9 @@
 //! Deferred cases: the paths into unported units (`CopyAndAddAnalytics` and
 //! `GetMaxAnalyticDomain` of B-splines, `GlobalSurfaceIntersect`, `CreatePlaneWith3DCurves`,
 //! curve property analyses). Every run has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -4604,6 +4607,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use std::collections::BTreeMap;
 

@@ -73,6 +73,9 @@
 //! `tests/SM_API_test/src/TestSmBrep.cpp:2544-2758` and
 //! `tests/prog_test/src/smOffsetTest.cpp:190-295`, not volume parity assertions.
 //! No new input-dependent recursion is introduced.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use serde_json::Value;

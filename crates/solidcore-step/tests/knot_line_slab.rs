@@ -11,6 +11,9 @@
 //! bicubic top `z = 3 u (1 - u)`, `u = x / 10`, split into two faces along `x = 5` by an
 //! edge whose v knot sits `8.8e-7` past the surface's `C0` knot line at `y = 5`.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::Kernel;
 use solidcore::mass::integrator::properties::brep_mass_properties_default;

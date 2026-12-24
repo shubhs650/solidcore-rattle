@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The rounds' topology on a block's record: which faces, edges and vertices they keep, cut
 //! back and make, and which rounds they leave to the fillet sessions.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::*;
 
 /// A box's record, from solidcore-ops' own box.

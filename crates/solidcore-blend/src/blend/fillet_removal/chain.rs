@@ -5,6 +5,9 @@
 //! corner where three rounds meet (a ball's patch): each round's sharp edge runs on to the
 //! third support, the plane where the three meet, and the corner's vertices close to that
 //! one point.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -973,6 +976,9 @@ fn check_connected(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::geom::assert_array::{labels::SURFACE_TYPE, AssertArray, AssertReport, ReportSpec};
 

@@ -7,6 +7,9 @@
 //! With `[lo, hi]` a certified enclosure of `I` and `m` bracketed by the floats either side
 //! of its rounded value ([`side`]): CLOSER when the whole enclosure is strictly on `n`'s
 //! side of `m`, FARTHER when it is strictly on `o`'s, EQUAL when it holds `m`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use goldens::case::repo_root;
 use goldens::compare::values_agree;

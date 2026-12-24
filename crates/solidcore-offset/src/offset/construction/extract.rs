@@ -16,6 +16,9 @@
 //!
 //! Deviations: not upstream. Zero executive or global state; deterministic arena/id orderings;
 //! cancellation polled across face canonicalization loops.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeSet;
 

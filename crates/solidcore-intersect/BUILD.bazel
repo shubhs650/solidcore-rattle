@@ -1,0 +1,14 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_intersect",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/solidcore-base:solidcore_base",
+        "//crates/solidcore-geom:solidcore_geom",
+        "//crates/solidcore-geometry:solidcore_geometry",
+        "@rattle//library/std",
+    ],
+)

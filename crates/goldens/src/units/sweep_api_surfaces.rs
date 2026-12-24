@@ -21,6 +21,9 @@
 //! evaluations/statuses. Skin construction can still defer at actual face/cache
 //! services. Input validation (`NULL` curve, malformed profiles, bad degree)
 //! remains compared. Every run has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

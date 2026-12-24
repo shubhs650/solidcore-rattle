@@ -15,6 +15,9 @@
 //! `SM_API` entry point has no Rust function yet is deferred on the unit that owns that
 //! entry point, and one with no `SM_API` entry point at
 //! all says so. Nothing is skipped or faked.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -3100,6 +3103,9 @@ pub fn run_cases(root: &Path, opts: &CasesOptions) -> ExitCode {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     fn all() -> Vec<Loaded> {

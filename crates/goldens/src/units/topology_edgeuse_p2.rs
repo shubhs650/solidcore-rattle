@@ -17,6 +17,9 @@
 //! `SmEdgeuse::EvaluateBinormal` / `CreateUVTrimCurve` (unit `topology.edgeuse_p3`) on
 //! every non-trivial path: those cases are deferred; their trivial paths (no edge,
 //! lamina edges, zero samples, null dereferences) are recorded.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

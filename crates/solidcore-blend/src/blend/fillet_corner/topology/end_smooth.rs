@@ -16,6 +16,9 @@
 //! `m_pEndCap`). Not the fork's: the cap is square to the edge only where no face beside the round ends at
 //! the vertex across the square plane; where one does, it holds that face's end ([`end_cap`]).
 //! No recursion (WR-697).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{defect, missing_defect, need, new_corner_vertex, radial, NO_SOLVER_OF_BLENDED_EU};
 use crate::blend::fillet_corner::p3::FilletCorner;

@@ -59,7 +59,8 @@ pub(in crate::error) const STAGE: Scan = Scan {
 const PINS: &str = "stage";
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
+
     use super::super::site_scan::crate_sites;
     use super::*;
 

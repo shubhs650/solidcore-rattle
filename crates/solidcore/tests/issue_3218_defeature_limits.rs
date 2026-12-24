@@ -20,7 +20,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::feature_executive::{FeatureExecutive, KeptFeature, RebuildBrepType};
 use solidcore::error::defeature::DefeatureFailure;
@@ -1465,6 +1468,9 @@ fn certify_feature(k: &mut Kernel, features: Vec<Option<Brep>>, removed: Removed
 /// An annular groove meets the rest of the turned part at two disjoint circles.
 /// A single patch must use both circles to recover the wall between them.
 mod ring_grooves {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use solidcore::blend::feature_executive::{FeatureExecutive, KeptFeature, RebuildBrepType};
     use solidcore::boolean::api_brep::boolean_union;
     use solidcore::curve::curve::Curve;

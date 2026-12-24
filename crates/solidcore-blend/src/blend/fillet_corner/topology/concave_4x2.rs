@@ -19,6 +19,9 @@
 //! (an `Unported` callee still propagates); a zero tangent makes it `0`, as
 //! `AngleBetween` reports. Edge uses, vertex uses and edges that upstream dereferences
 //! are input errors when missing. There is no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     edge_of, find_side_edgeuse, missing_defect, need, new_corner_vertex, radial, shape_not_built,

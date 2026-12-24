@@ -38,6 +38,9 @@
 //! cache through the solve's same builder, reusing its memo when valid and never
 //! supplying a separate tolerance override. This compares computed cache geometry,
 //! not an echoed tolerance or a claim of successful Hermite edge splitting.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 

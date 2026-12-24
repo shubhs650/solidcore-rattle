@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Regularization of the bottle sweep (#1937).
-#![allow(clippy::unwrap_used)] // integration-test helpers
+#![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // integration-test helpers
 use solidcore::geom::attribute::ObjectKey;
 use solidcore::sweep::topology_sweep::store::SweepIdentities;
 use solidcore::topology::{BrepId, EdgeId, RegionId};

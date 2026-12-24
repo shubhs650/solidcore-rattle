@@ -46,6 +46,9 @@
 //! | [`extract_sheet`]          | none (the `d` side of `∂M`, its faces checked and given their sources' attributes) |
 //!
 //! Deviations: not upstream.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

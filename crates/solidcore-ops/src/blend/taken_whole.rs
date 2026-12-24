@@ -33,6 +33,9 @@
 //! four top edges chamfered at `W / 2`, keeps `L W (H − W/2) + W² (3L − W) / 12` (a hip roof);
 //! rounded at `r = W / 2`, `L W (H − r) + π r² (L − W) / 2 + 8 r³ / 3` (at height `t` over the
 //! rounds' axes the section is `2a × (L − W + 2a)`, `a = √(r² − t²)`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::attribute::{ids, Attribute, AttributeHandle, AttributeHandlers, Behavior};
 use solidcore::topology::{edge, vertex};

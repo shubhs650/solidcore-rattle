@@ -12,6 +12,9 @@
 //! and evaluation. This keeps a large world translation out of the plane
 //! offsets and the expanded polynomial. It cannot recover precision already
 //! lost in the input coordinates. The score is a heuristic, not an error bound.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 
@@ -92,6 +95,9 @@ impl Quadric {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::Quadric;
 
     #[test]

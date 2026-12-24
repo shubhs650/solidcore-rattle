@@ -122,6 +122,9 @@
 //!   (WR-190).
 //! - **Iteration.** No recursion; `JoinTwoFilletVertsByCurves` removes a side edge use
 //!   per step, so it runs at most once per side edge use.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p1::SplitHints;
 use crate::blend::fillet_corner::p3::FilletCorner;
@@ -3782,6 +3785,9 @@ const GEOM_NO_SOLVER: &str = "the fillet geometry has no solver, though every ge
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::blend::fillet_solver::p1::FilletExecutiveRef;
     use crate::error::blend::BlendFailure;

@@ -17,6 +17,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::boolean::api_brep::{
     boolean_difference, boolean_intersection, boolean_union, boolean_with_options,

@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The tests of `primitive::primitive_creation::p3::construct` that build sweeps: they run above it, in `solidcore-sweep`.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::curve::composite_curve::CompositeCurve;
 use crate::curve::curve::Curve;

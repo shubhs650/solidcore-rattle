@@ -7,6 +7,9 @@
 //!
 //! Shared by the `topology.brep_constructor` runner and `goldens --step-corpus
 //! --constructor`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

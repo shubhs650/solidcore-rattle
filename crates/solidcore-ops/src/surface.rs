@@ -6,6 +6,9 @@
 //! kernel's (`make_curves_compatible`, `BSplineSurface::create_coons_patch`,
 //! `create_ruled_surface`), and so is every distance compared. Ops checks the inputs, turns the
 //! curves to run end to end, sequences the kernel's calls and converts.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::curve::CurveKind;
 use solidcore::curve::from_parameters::from_parameters;

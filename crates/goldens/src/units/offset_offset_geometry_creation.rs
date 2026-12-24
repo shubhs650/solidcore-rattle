@@ -57,6 +57,9 @@
 //! rails (`curve.crv_on_surf`) and the circular cross-section surface of `EdgeuseOffset`,
 //! and the in-place notification and inset-on-shell-face mating (`SmBrep::Notify`,
 //! `SmBrep::MateLaminaEdgeToSurface`, `topology.brep_p2`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -5465,6 +5468,9 @@ fn zero_header_cases(unit: &str, cases: &[Case]) -> Result<Vec<Case>, HarnessErr
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     fn import_input(name: &str) -> Inputs {

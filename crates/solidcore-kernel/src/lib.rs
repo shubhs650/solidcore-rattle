@@ -39,31 +39,51 @@
 //! [`surface`], [`intersect`], [`boolean`], [`blend`], [`offset`], [`heal`], [`mass`],
 //! [`query`], [`sweep`], [`primitive`]; [`dogbone`], the reliefs a router cuts into inside corners.
 #![forbid(unsafe_code)]
+#![allow(unused_imports)]
 
+pub use ::solidcore_brep::*;
+
+#[cfg(any(test, feature = "test-support"))]
 pub mod error;
+#[cfg(any(test, feature = "test-support"))]
 pub mod kernel;
+#[cfg(any(test, feature = "test-support"))]
 pub mod limits;
+#[cfg(any(test, feature = "test-support"))]
 pub mod math;
+#[cfg(any(test, feature = "test-support"))]
 pub mod topology;
-
-pub mod attempts;
-mod beside;
+#[cfg(any(test, feature = "test-support"))]
+pub mod beside;
+#[cfg(any(test, feature = "test-support"))]
 pub mod blend;
+#[cfg(any(test, feature = "test-support"))]
 pub mod boolean;
+#[cfg(any(test, feature = "test-support"))]
 pub mod curve;
+#[cfg(any(test, feature = "test-support"))]
 pub mod eval;
+#[cfg(any(test, feature = "test-support"))]
 pub mod geom;
+#[cfg(any(test, feature = "test-support"))]
 pub mod heal;
+#[cfg(any(test, feature = "test-support"))]
 pub mod intersect;
+#[cfg(any(test, feature = "test-support"))]
 pub mod mass;
+#[cfg(any(test, feature = "test-support"))]
 pub mod nurbs;
+#[cfg(any(test, feature = "test-support"))]
 pub mod offset;
+#[cfg(any(test, feature = "test-support"))]
 pub mod primitive;
+#[cfg(any(test, feature = "test-support"))]
 pub mod prism;
-pub mod profile;
+#[cfg(any(test, feature = "test-support"))]
 pub mod query;
-mod reference;
+#[cfg(any(test, feature = "test-support"))]
 pub mod surface;
+#[cfg(any(test, feature = "test-support"))]
 pub mod sweep;
 
 pub use beside::{count_apart, work_out_beside, works_alone, Beside};
@@ -89,3 +109,8 @@ pub use topology::FaceId;
 pub use topology::LoopId;
 pub use topology::ShellId;
 pub use topology::VertexId;
+
+/// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
+pub mod methods {
+    pub use ::solidcore_brep::methods::*;
+}

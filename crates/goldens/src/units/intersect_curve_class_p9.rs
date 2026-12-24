@@ -10,6 +10,9 @@
 //! (`SmTol::GetApproxTol3d(&m_crCurve)`, half the edge's tolerance) spans differently
 //! from the classification curve's. The `zone_tol_3d` of each target is the tolerance
 //! its wire edge holds after `SetTolerance` (`SmEdge::GetTolerance`), not the recipe.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::case::CaseContext;
 use crate::runner::default_cases;
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};

@@ -17,6 +17,9 @@
 //! Outputs: `ints` (statuses, flags, categories, counts, solution types, object
 //! codes, node indices) and `floats` (best answer, tolerance, solution values and
 //! parameters). Every run has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

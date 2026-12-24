@@ -15,6 +15,9 @@
 //! Generated cases: `genNNNN` on every solid but `Solids/nurb_fillet.smb` and
 //! `cone.smb`, and `fcNNNN` on those two, their own seed stream
 //! (`<unit>:fillet_cone`, [`FILLET_CONE_CASES`]), so adding them moved no `gen` case.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 use solidcore::error::EntityRef;
@@ -612,6 +615,9 @@ mod nurb_fillet_raise_tests {
 
 #[cfg(test)]
 mod tilted_half_disc_tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::topology::brep::validation::{check_brep, CheckLevel};
 

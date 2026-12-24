@@ -5,7 +5,10 @@
 //! the four entity-map counts and the start, side and end face counts, plus the
 //! skin's ownership flags, the taper's normal and whether the planar path returned
 //! a B-rep. Construction reaches unported topology and defers.
-#![allow(clippy::indexing_slicing)] // the record layout is checked by `layout_ok` first
+#![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // the record layout is checked by `layout_ok` first
 
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};
 use serde_json::Value;
@@ -563,6 +566,9 @@ impl UnitDiff for Runner {
 #[cfg(test)]
 mod moved_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::error::sweep::SweepFailure;
     use solidcore::kernel::Kernel;

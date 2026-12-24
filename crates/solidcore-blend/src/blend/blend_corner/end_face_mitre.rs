@@ -20,6 +20,9 @@
 //! faces. Q is solved as the common point of three surfaces, where the crease crosses F
 //! transversally; nothing is marched out of P, where the rounds touch. There is no
 //! recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     bad_input, bad_setup, edge_use_without_edge, edge_without_curve, face_without_surface,

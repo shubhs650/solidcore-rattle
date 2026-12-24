@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Native comparison fixtures for actual executive solver loading.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::{
     box_access, constant_radius_from_edgeuse, edge, error_output, executive, flag, harness,

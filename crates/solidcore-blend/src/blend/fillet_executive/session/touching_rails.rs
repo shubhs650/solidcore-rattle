@@ -24,6 +24,9 @@
 //!
 //! Deviations: none (not ported). The loops are over the session's rails, pairwise; there
 //! is no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 

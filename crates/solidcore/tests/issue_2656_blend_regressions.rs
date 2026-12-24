@@ -29,7 +29,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 #[path = "support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
@@ -746,6 +749,9 @@ fn a_cancel_during_the_run_on_check_comes_back() {
 /// closest to square to the edge. The bodies are built with the kernel's own prism and
 /// transform, as SolidCraft's extrude, box and move make them.
 mod crease_end {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::{assert_rel, blend, measured, solidcraft_kernel, volume, Kind};
     use solidcore::boolean::api_brep::{boolean_difference, boolean_union};
     use solidcore::eval::Frame;

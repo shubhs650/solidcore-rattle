@@ -90,6 +90,9 @@
 //!   is itself an offset surface is read once more and no further (the solver's offset
 //!   surfaces are at most two levels deep, as `CalcFilletGeom`'s cast of the base assumes);
 //!   a deeper one is a surface of no kind.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_exact::class::{
     across, circle_offset_meridian, classify_faces, coaxial, curve_crosses_quadric, curves_cross,
@@ -2544,6 +2547,9 @@ fn exact_fillet_geom_of_class(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     /// A cylinder R 10, 20 high, its top rim rounded 2 (a round of the circle class): the

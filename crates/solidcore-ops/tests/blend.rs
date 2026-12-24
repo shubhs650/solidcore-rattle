@@ -8,7 +8,10 @@
     clippy::indexing_slicing,
     clippy::panic,
     clippy::expect_used
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 use solidcore::math::det;
 
 #[path = "included/support/solidcraft_fixes.rs"]

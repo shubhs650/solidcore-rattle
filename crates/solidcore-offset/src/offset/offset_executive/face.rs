@@ -220,6 +220,9 @@ pub(super) fn build_local(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::curve::curve::CurveKind;
     use crate::curve::line::Line;

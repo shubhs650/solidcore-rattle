@@ -21,6 +21,9 @@
 //!
 //! The raw graph the native side exports carries B-spline surfaces and planes only; a
 //! B-rep with any other face surface compares its geometry record alone, on both sides.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::feature_executive::{FeatureExecutive, FeatureLoop, RebuildBrepType};
 use solidcore::error::EntityRef;

@@ -67,6 +67,9 @@
 //!   and the two edges there do not sew. Each curve lies in a tube of that tolerance, so
 //!   the meet can sit `2 tol / sin(theta)` past the classified end. The end moves onto
 //!   the crossing the edge's curve makes with the face.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -4790,6 +4793,9 @@ pub(super) fn with_target_env_of<R>(
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
     use super::*;
     use crate::nurbs::crv_basic::Curve as NlCurve;

@@ -23,7 +23,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     dead_code
-)] // test helpers; each caller uses a subset
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers; each caller uses a subset
 
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::mass::integrator::properties::{

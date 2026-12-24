@@ -12,6 +12,9 @@
 //!
 //! Ported from upstream `SmVertex.cpp`, `SmLoopuse.cpp` and `SmEdgeuse.cpp`; checked
 //! against the goldens of the three units.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

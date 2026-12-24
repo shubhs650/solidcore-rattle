@@ -2,6 +2,9 @@
 //! #1440: `BrepIdentity::of_brep` of a copy made by `api_brep_copy` under caller keys
 //! resolves the copy's geometry owners (its recorded `geometry_owner_keys`), so a face
 //! closest-point query over the copy finds the face, not only its vertices.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::geom::attribute::ObjectKey;
 use solidcore::geom::object::{ObjectRef, Shape};

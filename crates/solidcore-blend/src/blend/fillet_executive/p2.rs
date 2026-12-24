@@ -71,6 +71,9 @@
 //! - The upstream debug drawing (`SM_GFX_CODE`) is omitted.
 //! - Calls into units that are not ported return [`SolidError::Unported`] through the
 //!   adapter defaults of [`ExecutiveAccess`].
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_executive::p1::{SmoothSequenceAccess, SolverLoadingAccess};
 use crate::blend::fillet_executive::p3::{

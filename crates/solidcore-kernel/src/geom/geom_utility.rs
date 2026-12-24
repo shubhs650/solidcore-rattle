@@ -1,11 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Free geometric utility functions (`smgu_*`): distances, segment, circle, plane,
-//! sphere and ellipse intersections, best-fit shapes, small dense matrices and
-//! curve continuity.
-//!
-//! Upstream: `source/SMLib/src/SmGeomUtility.cpp`, `source/SMLib/inc/SmGeomUtility.h`.
-//! The file is split over several plan units (`geom.geom_utility_p1`, `_p2`, ...);
-//! each lives in its own submodule.
+//! What `geom::geom_utility` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_geom::geom::geom_utility::*;
 
 pub mod p1;
 pub mod p2;

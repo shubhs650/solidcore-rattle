@@ -25,6 +25,9 @@
 //! (`shell_brep_simple_reporting`).
 //!
 //! Bounds: no recursion; each open face is tried at most once.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

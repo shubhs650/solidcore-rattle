@@ -13,7 +13,10 @@
 //! ([`a_object::notify`]); the imprint case reaches the same handlers through a real
 //! Boolean.
 
-#![allow(clippy::expect_used, clippy::indexing_slicing, clippy::panic)] // test helpers
+#![allow(clippy::expect_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use std::collections::BTreeSet;
 

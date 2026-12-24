@@ -20,6 +20,9 @@
 //! `ProcessFullRollOver`) reach unported callees (`blend.fillet_solver_p2`,
 //! `blend.fillet_geom_p5`) on every path a native fixture can build without the
 //! executive's pseudo B-rep; their comparable early exits are covered by kernel tests.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

@@ -123,6 +123,9 @@
 //!   them that closes to nothing on the way move to where it closes first, then on
 //!   ([`OffsetFacesExecutive::move_faces`]); at most the body's face count of passes.
 //! - No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::band_islands::{holds_more, lost_island, watch_islands, WatchedIsland};
 use crate::blend::feature_executive::{
@@ -6228,6 +6231,9 @@ fn round_reaches(
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
     use super::*;
     use crate::blend::fillet_executive::api::fillet_edges;

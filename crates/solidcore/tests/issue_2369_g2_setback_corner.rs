@@ -28,7 +28,10 @@
 //! within 0.29%, 9545.9794 within 0.28%, the pocket by its invariants only) are graded by
 //! SolidCraft, not here. Each volume is integrated on the rounds' certified nets, so its
 //! check is widened by the most they can move it (`volume`).
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::blend_corner::BlendCornerEvent;
 use solidcore::blend::fillet_executive::session::FilletSession;

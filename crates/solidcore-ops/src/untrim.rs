@@ -12,6 +12,9 @@
 //! The face and the holes are record indices ([`Order`]): a hole is named by any record edge of
 //! its loop. Which face or hole a pick means is the application's. Ops sequences the kernel's
 //! calls and compares what they return; it computes nothing.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::curve::Curve;
 use solidcore::error::native_failure;

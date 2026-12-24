@@ -10,7 +10,10 @@
 //! `SmBrep::RemoveTopologicalEdgesAndVertices`, plus the design's imprint of a box by a
 //! plate.
 
-#![allow(clippy::expect_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::boolean::api_brep::boolean_with_options;
 use solidcore::boolean::merge::p1::MergeOptions;

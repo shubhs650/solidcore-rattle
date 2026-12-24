@@ -29,6 +29,9 @@
 //!
 //! Origin: moved from SolidCraft's STEP export adapter (MIT OR Apache-2.0) with its history
 //! (RFC 0003, 1.7).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::fmt::Write as _;
 
@@ -803,6 +806,9 @@ pub fn solidcore_bodies(named: &[(&str, &solidcore_ops::Body)], header: &Header)
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::p21;
     use crate::write::real;

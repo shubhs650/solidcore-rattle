@@ -8,7 +8,10 @@
 //! Each face and edge of the 10 x 10 x 10 box gets its own attribute id (one id per
 //! origin), so a result object's origins are its attribute ids.
 
-#![allow(clippy::expect_used, clippy::indexing_slicing, clippy::unwrap_used)] // test helpers
+#![allow(clippy::expect_used, clippy::indexing_slicing, clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_executive::api::{
     chamfer_fillet, circular_fillet, create_face_from_surface, fillet_edges, fillet_edges_per_edge,

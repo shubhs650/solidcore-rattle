@@ -16,6 +16,9 @@
     clippy::indexing_slicing,
     missing_docs
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};

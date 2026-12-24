@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! B-rep recognition for the interval certificate of a finite screw thread.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod cell;
 mod family;

@@ -1,15 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Intersections: curve/curve, curve/surface, surface/surface (marching and
-//! tracing), face/face and B-rep/B-rep intersection graphs.
-//!
-//! Upstream: `SmSurfaceIntersector`, `SmSurfaceTracer`, `SmTopologyIntersector`,
-//! `SmPolyIntersector`, `SmSSIData` in `source/SMLib`, and
-//! `SM_API/SmApiIntersectors`.
+//! What `intersect` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::intersect::*;
 
 pub mod adv_surface_intersector;
 pub mod api_intersectors;
 pub mod curve_class;
-pub mod patch;
 pub mod point_class;
 pub mod ray_tracer;
 pub mod surface_drop_curve;
@@ -18,5 +14,4 @@ pub mod surface_intersector;
 pub mod surface_silhouette;
 pub mod surface_tracer;
 pub mod topology_solver;
-pub mod trace_refit;
 pub mod views;

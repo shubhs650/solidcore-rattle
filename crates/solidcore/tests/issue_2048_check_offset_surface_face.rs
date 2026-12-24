@@ -10,7 +10,10 @@
 //! offset by 1 to a quarter cylinder of radius 11 on one `OffsetSurface` face, of area
 //! `11 * pi / 2 * 20`.
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::object::ObjectRef;
 use solidcore::geom::tol::USE_DEFAULT;

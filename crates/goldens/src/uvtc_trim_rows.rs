@@ -19,6 +19,9 @@
     clippy::panic,
     clippy::print_stderr
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::kernel::Kernel;
 

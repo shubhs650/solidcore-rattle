@@ -105,6 +105,9 @@
 //! by the length of the chord's part across the loft's direction; here they are divided by the
 //! chord's own measure of that part (`turn_map`), which the map multiplies them by, so rails
 //! almost in line along the loft land on both. No recursion: the refinement is a loop.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 pub mod centerline;
 pub mod side_planes;

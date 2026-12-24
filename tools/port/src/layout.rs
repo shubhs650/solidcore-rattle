@@ -4,9 +4,9 @@
 //! `graph.json` is what `tools/rk` builds from. The `Cargo.toml`s let `rustc` compile the same
 //! files, and the `BUILD.bazel`s are for proved builds.
 
-use crate::manifest::{self, Package, Target, crate_name};
+use crate::manifest::{self, Dependency, Package, Target, crate_name};
 use crate::rewrite::{self, Included, NOTICE};
-use crate::{Outcome, audit, build_script, cut_units, doc_tests, in_parallel, path_rule, sort_rule};
+use crate::{Outcome, audit, build_script, cut, cut_units, doc_tests, in_parallel, methods_rule, path_rule, sort_rule};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -108,6 +108,10 @@ impl Ported<'_> {
     }
 }
 
+fn is_lower(it: &Ported) -> bool {
+    lower_crates().contains(&it.package.name.as_str())
+}
+
 /// The dependencies that the port keeps, as folder names.
 fn dependencies(package: &Package, listed: &[String]) -> Outcome<(Vec<String>, Vec<String>)> {
     let mut deps = BTreeSet::new();
@@ -126,14 +130,96 @@ fn dependencies(package: &Package, listed: &[String]) -> Outcome<(Vec<String>, V
     Ok((deps.into_iter().collect(), dev_deps.into_iter().collect()))
 }
 
-pub fn generate(
-    source: &Path,
-    root: &Path,
-    out: &Path,
-    listed: &[String],
-    chosen: &[String],
-) -> Outcome<()> {
-    let packages = manifest::packages(source)?;
+/// How the kernel is cut into crates, unless `tools/port/cut.txt` doesn't exist or the kernel is asked for whole.
+fn cut_plan(root: &Path, is_whole: bool) -> Outcome<Option<cut::Plan>> {
+    let file = root.join("tools/port/cut.txt");
+    if is_whole || !file.exists() { Ok(None) } else { cut::Plan::read(&read(&file)?).map(Some) }
+}
+
+const KERNEL: &str = "solidcore-kernel";
+
+/// The crates that the cut makes from the kernel, without the kernel's own name.
+fn lower_crates() -> &'static [&'static str] {
+    &cut::CRATES[..cut::CRATES.len() - 1]
+}
+
+/// Adds the packages that the cut makes from the kernel's, each of which uses those before it.
+fn cut_packages(packages: &mut BTreeMap<String, Package>) -> Outcome<()> {
+    let kernel = packages.get_mut(KERNEL).ok_or("the source has no solidcore-kernel")?;
+    let dependency = |name: &str, is_dev, features| Dependency { name: name.to_owned(), is_dev, features };
+    let (edition, features) = (kernel.edition.clone(), kernel.features.clone());
+    for name in lower_crates() {
+        kernel.deps.push(dependency(name, false, Vec::new()));
+        kernel.deps.push(dependency(name, true, vec![cut::TESTS_FEATURE.to_owned()]));
+    }
+    for (number, name) in lower_crates().iter().enumerate() {
+        let package = Package {
+            name: (*name).to_owned(),
+            description: cut::ABOUT[number].to_owned(),
+            edition: edition.clone(),
+            folder: PathBuf::new(),
+            targets: vec![Target { name: crate_name(name), kind: "lib".to_owned(), path: "src/lib.rs".to_owned() }],
+            deps: lower_crates()[..number].iter().map(|name| dependency(name, false, Vec::new())).collect(),
+            features: features.clone(),
+        };
+        packages.insert((*name).to_owned(), package);
+    }
+    Ok(())
+}
+
+/// Writes the crates of the cut beside the kernel, whose folder keeps the tests and what is re-exported.
+fn cut_folders(plan: cut::Plan, kernel: &Ported, lower: &mut [&mut Ported], folder: &Path) -> Outcome<()> {
+    let mut sources = BTreeMap::new();
+    for file in files_below(&folder.join("src"))? {
+        let shown = format!("src/{}", file.display());
+        if shown.ends_with(".rs") && !shown.starts_with("src/included/") {
+            sources.insert(shown.clone(), read(&folder.join(shown))?);
+        }
+    }
+    let beside = folder.parent().ok_or("a crate's folder has a parent")?;
+    for (name, files) in cut::CRATES.iter().zip(cut::cut(plan, &sources)?) {
+        let folder = beside.join(name);
+        for (file, text) in &files {
+            write(&folder.join(file), text)?;
+        }
+        let Some(it) = lower.iter_mut().find(|it| it.package.name == *name) else {
+            // Files that the kernel no longer has are gone from its folder too.
+            for file in sources.keys().filter(|file| !files.contains_key(*file)) {
+                std::fs::remove_file(folder.join(file)).map_err(|error| format!("{file}: {error}"))?;
+            }
+            continue;
+        };
+        let names = |dep: &&String| files.values().any(|text| text.contains(&format!("{}::", crate_name(dep))));
+        let used = kernel.deps.iter().filter(|dep| !lower_crates().contains(&dep.as_str())).filter(names);
+        it.deps.extend(used.cloned());
+        write(&folder.join("Cargo.toml"), cargo_manifest(it))?;
+        write(&folder.join("BUILD.bazel"), bazel_file(it))?;
+    }
+    Ok(())
+}
+
+/// What to write: every crate of `listed`, or only the `chosen` ones.
+pub struct Wanted<'w> {
+    pub listed: &'w [String],
+    pub chosen: &'w [String],
+    /// The kernel as one crate, as tools/cut and its patch need it.
+    pub is_whole: bool,
+}
+
+pub fn generate(source: &Path, root: &Path, out: &Path, wanted: &Wanted) -> Outcome<()> {
+    let mut packages = manifest::packages(source)?;
+    let mut plan = cut_plan(root, wanted.is_whole)?;
+    let mut listed = wanted.listed.to_vec();
+    let mut chosen = wanted.chosen.to_vec();
+    if plan.is_some() {
+        cut_packages(&mut packages)?;
+        let at = listed.iter().position(|name| name == KERNEL).ok_or("crates.txt has no solidcore-kernel")?;
+        listed.splice(at..at, lower_crates().iter().map(|name| (*name).to_owned()));
+        if chosen.iter().any(|name| lower_crates().contains(&name.as_str())) {
+            chosen.push(KERNEL.to_owned());
+        }
+    }
+    let (listed, chosen) = (&listed, &chosen);
     let mut test_features: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for name in listed {
         for dep in packages.get(name).iter().flat_map(|it| &it.deps).filter(|dep| listed.contains(&dep.name)) {
@@ -150,12 +236,23 @@ pub fn generate(
         let test_features = test_features.remove(name).unwrap_or_default();
         ported.push(Ported { package, deps, dev_deps, has_doc_tests: false, test_features });
     }
+    if let Some(kernel) = ported.iter().position(|it| it.package.name == KERNEL) {
+        // The kernel's features are those of the crates below it.
+        let features = ported[kernel].test_features.clone();
+        ported.iter_mut().filter(|it| is_lower(it)).for_each(|it| it.test_features.extend(features.iter().cloned()));
+    }
     if let Some(name) = chosen.iter().find(|name| !listed.contains(name)) {
         return Err(format!("{name} isn't in tools/port/crates.txt"));
     }
     std::thread::scope(|scope| {
-        let wanted = ported.iter_mut().filter(|it| chosen.contains(&it.package.name));
-        let crates: Vec<_> = wanted.map(|it| scope.spawn(move || crate_folder(it, root, out))).collect();
+        let is_cut = plan.is_some();
+        let (mut lower, others): (Vec<_>, Vec<_>) = ported.iter_mut().partition(|it| is_lower(it));
+        let wanted = others.into_iter().filter(|it| chosen.contains(&it.package.name));
+        let mut crates = Vec::new();
+        for it in wanted {
+            let cut = if it.package.name == KERNEL { plan.take().map(|plan| (plan, std::mem::take(&mut lower))) } else { None };
+            crates.push(scope.spawn(move || crate_folder(it, cut, is_cut, root, out)));
+        }
         crates.into_iter().try_for_each(|one| one.join().expect("a crate's thread panicked"))
     })?;
     for it in &mut ported {
@@ -164,6 +261,10 @@ pub fn generate(
         // A crate that wasn't written this time says itself whether it needs this one.
         let manifest = read(&folder.join("Cargo.toml")).unwrap_or_default();
         let (code, tests) = manifest.split_once("[dev-dependencies]").unwrap_or((&manifest, ""));
+        if is_lower(it) {
+            let (_, deps) = code.split_once("[dependencies]\n").unwrap_or_default();
+            it.deps = deps.lines().filter_map(|line| Some(line.split_once(" = ")?.0.to_owned())).collect();
+        }
         let named = |only_tests: bool| {
             let part = if only_tests { tests } else { code };
             RULES_OWN.iter().filter(move |name| part.contains(&format!("\n{name} = "))).map(move |name| (*name, only_tests))
@@ -229,6 +330,8 @@ const DOC_TESTS: &str = "tests/doc_tests.rs";
 struct Lists {
     not_const: Vec<String>,
     unstable: Vec<String>,
+    /// The kernel's methods that the cut makes a trait's, by type and name.
+    moved: Vec<(String, String)>,
 }
 
 #[derive(Default)]
@@ -254,7 +357,8 @@ fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists:
         write(&folder.join(file), bytes)?;
         return Ok(Written::default());
     }
-    let text = build_script::expand(&package.folder, read(&from)?)?;
+    // Two files have CRLF line ends, which rustc reads as LF.
+    let text = build_script::expand(&package.folder, read(&from)?.replace("\r\n", "\n"))?;
     let uses_kernel = package.deps.iter().any(|dep| dep.name == "solidcore-kernel" && !dep.is_dev);
     let kernel = match name.as_str() {
         "solidcore-kernel" => "crate",
@@ -264,6 +368,17 @@ fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists:
     let about = |list: &[String]| -> Vec<String> {
         let start = format!("{name}/{shown} ");
         list.iter().filter_map(|line| line.strip_prefix(&start)).map(str::to_owned).collect()
+    };
+    let has = |name: &str| package.name == name || package.deps.iter().any(|dep| dep.name == name);
+    // The kernel's own modules import these traits as the plan says.
+    let traits = match (name == KERNEL && shown.starts_with("src/"), has(KERNEL), has("solidcore")) {
+        (false, true, _) => Some("::solidcore_kernel"),
+        (false, false, true) => Some("::solidcore"),
+        _ => None,
+    };
+    let with_methods = |text: String| match traits {
+        Some(kernel) => methods_rule::methods(text, &lists.moved, kernel),
+        None => Ok(text),
     };
     let mut shared = String::new();
     let new = rewrite::rewrite(&text)
@@ -276,8 +391,9 @@ fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists:
             Included::Code => read(&wanted(&package.folder, file, path)?),
         }))
         .and_then(|text| rewrite::attribute_handlers(text, kernel))
+        .and_then(with_methods)
         .and_then(rewrite::processes)
-        .and_then(|text| path_rule::paths(text, &package.folder, file, &mut |from| shared_file(from, folder, file, &mut shared)))
+        .and_then(|text| path_rule::paths(text, &package.folder, file, &mut |from| shared_file(from, folder, file, &with_methods, &mut shared)))
         .map_err(|error| format!("{name}/{shown}: {error}"))?;
     let in_tests = is_test || !shown.starts_with("src/");
     let needs = RULES_OWN
@@ -293,7 +409,8 @@ fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists:
     Ok(Written { needs, doc_tests: doc_tests::tests(&text, &module) })
 }
 
-fn crate_folder(it: &mut Ported, root: &Path, out: &Path) -> Outcome<()> {
+/// Writes a crate, and with it those that a cut makes from it.
+fn crate_folder(it: &mut Ported, cut: Option<(cut::Plan, Vec<&mut Ported>)>, is_cut: bool, root: &Path, out: &Path) -> Outcome<()> {
     let name = &it.package.name;
     let fresh = out.join(".rk/generate").join(name);
     let folder = fresh.join("crates").join(name);
@@ -305,6 +422,7 @@ fn crate_folder(it: &mut Ported, root: &Path, out: &Path) -> Outcome<()> {
     let lists = Lists {
         not_const: lines(&root.join("tools/port/not-const.txt"))?,
         unstable: lines(&root.join("tools/port/unstable.txt"))?,
+        moved: if is_cut { methods_rule::moved(&read(&root.join("tools/port/cut.txt"))?) } else { Vec::new() },
     };
     let files = files_below(&it.package.folder)?;
     let package = it.package;
@@ -325,8 +443,19 @@ fn crate_folder(it: &mut Ported, root: &Path, out: &Path) -> Outcome<()> {
     }
     write(&folder.join("Cargo.toml"), cargo_manifest(it))?;
     write(&folder.join("BUILD.bazel"), bazel_file(it))?;
-    apply_patch(&root.join("patches").join(format!("{name}.patch")), &fresh)?;
-    replace(&out.join("crates").join(name), &folder)?;
+    let patch = |name: &str| root.join("patches").join(format!("{name}.patch"));
+    let mut names = vec![name.as_str()];
+    if name == KERNEL {
+        apply_patch(&patch("solidcore-kernel-whole"), &fresh)?;
+    }
+    if let Some((plan, mut lower)) = cut {
+        cut_folders(plan, it, &mut lower, &folder)?;
+        names.extend(lower_crates());
+    }
+    for name in names {
+        apply_patch(&patch(name), &fresh)?;
+        replace(&out.join("crates").join(name), &fresh.join("crates").join(name))?;
+    }
     std::fs::remove_dir_all(&fresh).map_err(|error| error.to_string())
 }
 
@@ -378,12 +507,19 @@ fn copy_in(from: &Path, folder: &Path, root: &Path) -> Outcome<String> {
 
 /// Copies a Rust file of another package that a file of this one compiles, gives its place here, and adds
 /// its new text to `shared`.
-fn shared_file(from: &Path, folder: &Path, user: &Path, shared: &mut String) -> Outcome<PathBuf> {
+fn shared_file(
+    from: &Path,
+    folder: &Path,
+    user: &Path,
+    rule: &dyn Fn(String) -> Outcome<String>,
+    shared: &mut String,
+) -> Outcome<PathBuf> {
     let name = |path: Option<&Path>| path.and_then(Path::file_name).unwrap_or_default().to_owned();
     let root = PathBuf::from_iter(user.components().next());
     let place = root.join("included").join(name(from.parent())).join(name(Some(from)));
     let text = rewrite::rewrite(&read(from)?)
         .and_then(|text| rewrite::catches(&text, true))
+        .and_then(rule)
         .map_err(|error| format!("{}: {error}", from.display()))?;
     let code = || text.lines().filter(|line| !line.trim_start().starts_with("//"));
     if code().any(|line| ["#[path", "include_str!", "include_bytes!"].iter().any(|word| line.contains(word))) {
@@ -451,7 +587,10 @@ fn cargo_manifest(it: &Ported) -> String {
     if !package.features.is_empty() {
         text.push_str("\n[features]\n");
         for feature in &package.features {
-            let _ = writeln!(text, "{feature} = []");
+            // The crates that the cut makes share the kernel's features.
+            let lower: Vec<_> = it.deps.iter().filter(|name| lower_crates().contains(&name.as_str())).collect();
+            let given: Vec<_> = lower.iter().map(|name| format!("\"{name}/{feature}\"")).collect();
+            let _ = writeln!(text, "{feature} = [{}]", given.join(", "));
         }
     }
     // A crate can be used by the code, and by the tests with more features.

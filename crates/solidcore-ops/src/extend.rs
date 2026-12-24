@@ -49,6 +49,9 @@
 //! goes past its end, against the face beside it ([`past_corner_ordered`]: the kernel's
 //! [`past_corner`]): out of that face, where the face may grow alone with the side running on
 //! free past the corner, or into it, where it may not.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::extent2d::Extent2d;
 use solidcore::kernel::Kernel;

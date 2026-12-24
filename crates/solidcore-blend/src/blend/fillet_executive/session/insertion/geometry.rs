@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Actual target/intermediate topology and pseudo-curve bindings for insertion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod edits;
 mod intersector;
@@ -1030,6 +1033,9 @@ impl ProtoTopology<FilletObject> for InsertionGeometry<'_> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::blend::fillet_geom::p1::FilletGeomId;
     use crate::primitive::api_primitives::create_box;

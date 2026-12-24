@@ -1,10 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! NURBS curve tools: knot insertion, refinement and removal, splitting, segment
-//! extraction, Bezier decomposition, degree elevation and reduction, curve-set
-//! compatibility and removal of degenerate segments.
-//!
-//! Upstream: `source/SMLib/src/NL_CrvTool.cpp`, split into the plan units
-//! `nlib.crv_tool_p1`, `nlib.crv_tool_p2` (the port's unit plan).
+//! What `nurbs::crv_tool` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_geometry::nurbs::crv_tool::*;
 
 pub mod p1;
 pub mod p2;

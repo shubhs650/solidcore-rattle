@@ -4,6 +4,9 @@
 //! [`Surface::global_surface_intersect`], every curve sampled at
 //! [`N_SAMPLES`](super::raw::N_SAMPLES) parameters.
 //! Every [`SolidError::Unported`] on the way makes the case deferred.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::time::Instant;
 

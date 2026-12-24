@@ -33,6 +33,9 @@
 //! that keeps its input copies it first ([`Body::copy`]); [`gather`] and [`sew`] copy their
 //! bodies themselves and leave them unchanged. While a failure callback is installed, the body
 //! is written before the call, so a failure reports it as it came in.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::kernel::Kernel;
 use solidcore::mass::integrator::properties::region_material;
@@ -736,6 +739,9 @@ fn native_edges(b: &Brep, indices: &[usize]) -> Option<Vec<EdgeId>> {
 // The tests build their sheets and pick split points (an edge's middle); ops itself computes none.
 #[allow(clippy::disallowed_methods)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::boolean::{boolean, BooleanOp};
     use crate::measure::tests::kernel_order;

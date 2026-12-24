@@ -79,7 +79,8 @@ pub(in crate::error) fn phrase_sites() -> Vec<(String, Vec<Site>)> {
 const PINS: &str = "phrase";
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
+
     use super::*;
 
     /// The number of blend sites that build a phrase cause only falls.

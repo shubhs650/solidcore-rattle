@@ -22,7 +22,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::option_option
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::blend_corner::BlendCornerEvent;
 use solidcore::blend::blend_refusal::{BlendRefusal, SetbackUncertifiedWhy};

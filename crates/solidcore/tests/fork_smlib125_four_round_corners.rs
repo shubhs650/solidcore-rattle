@@ -26,7 +26,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::cast_precision_loss
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::blend_corner::BlendCornerEvent;
 use solidcore::blend::fillet_executive::session::FilletSession;

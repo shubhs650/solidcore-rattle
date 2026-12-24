@@ -21,6 +21,9 @@
 //! (status and the sampled geometry, which evaluates every surface kind) on both sides:
 //! the native side when the import refuses the surface, the Rust side when a face of the
 //! B-rep after the removal has a surface that is not an `SmBSplineSurface`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::fillet_removal::delete_fillet_face;
 use solidcore::topology::brep::p1 as bp1;
@@ -185,6 +188,9 @@ impl UnitDiff for Runner {
 /// whose side edge is a curve that stops short of it) is refused as not exact.
 #[cfg(test)]
 mod exact_only_tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::{path, Inputs};
     use solidcore::blend::fillet_removal::FilletRemoval;
     use solidcore::error::blend::BlendFailure;
@@ -310,6 +316,9 @@ mod exact_only_tests {
 /// which makes UV trim curves, on a copy standing for the B-rep.
 #[cfg(test)]
 mod ring_test_tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::{geometry, path, Inputs};
     use solidcore::blend::fillet_removal::{delete_fillet_face, FilletRemoval};
     use solidcore::topology::brep::p1 as bp1;

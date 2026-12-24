@@ -37,6 +37,9 @@
 //! as free curves: the pinned check, and the opt-in's, which needs an edge, both
 //! refuse them.
 //! Every run has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

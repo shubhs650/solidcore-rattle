@@ -34,6 +34,9 @@
 //! `SmObject` (undefined behaviour upstream): the Rust side rejects those ops, and the
 //! generator redraws scripts the Rust side fails on and those outside the static input
 //! contract ([`keeps_contract`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

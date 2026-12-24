@@ -29,6 +29,9 @@
 //!
 //! At least [`MIN_GENERATED`] generated cases run, then [`TRIM_CASES`] fixed-seed
 //! `DropAndTrimCurve` cases (`trim0000` ..).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

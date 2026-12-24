@@ -11,6 +11,9 @@
 //! each becomes a face of its own, provided they stay apart and each winds round its
 //! own material. Anything else leaves the face unchanged. No recursion.
 //! Upstream: none (regularized inner offset boundaries).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p1::OffsetExecutive;
 use super::p2::OffsetNotifications;

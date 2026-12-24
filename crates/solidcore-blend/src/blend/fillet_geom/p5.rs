@@ -145,6 +145,9 @@
 //!   missing face is `SM_ERR_NULL_POINTER`.
 //! - **Arguments.** Out-params become return values; `iDebugLevel` and debug drawing
 //!   are dropped. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p1::SplitHints;
 use crate::blend::fillet_corner::p3::{ExecutiveErrorObject, FilletCorner};
@@ -4755,6 +4758,9 @@ const NO_DROPPED_VECTOR: &str = "the drop of one vector into the surface's UV sp
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::error::blend::BlendFailure;
     use crate::error::{SM_ERR, SM_ERR_NULL_POINTER};

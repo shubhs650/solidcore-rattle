@@ -10,6 +10,9 @@
 //! takes from a pointer-keyed map (ND-258), and each
 //! `DeleteEdge` -> `SmLoopuse::CollectEdgeuses` resets the loop's start, so the native
 //! start (and the walk numbering it seeds) depends on heap addresses.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};
 use serde_json::{json, Value};
 use solidcore::boolean::merge::p1::MergeOptions;

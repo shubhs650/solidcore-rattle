@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Collapse the transverse edges of a strip of fillets and sew each pair of rails
 //! together on the sharp curve. The adjacent faces keep their surfaces and identities.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::ring::{extend_line_seam, RingFilletRemoval};
 use super::{

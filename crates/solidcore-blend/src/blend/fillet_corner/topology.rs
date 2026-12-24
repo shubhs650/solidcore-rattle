@@ -37,6 +37,9 @@
 //! smlib#113 e4083c8). A tangent side that is a tangent seam is the rail's tangent end (a rail/edge
 //! crossing, the end face across the seam; WR-600, the fork's
 //! tangency-labs/smlib@856b54e). There is no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod ball;
 pub mod closed_turn;

@@ -13,6 +13,9 @@
 //! (floats: model sizes, ratios, tolerances), each step's results followed by a
 //! snapshot of every context, and a final snapshot after the live locks are dropped
 //! in slot order. Every run uses at least [`MIN_GENERATED`] generated scripts.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

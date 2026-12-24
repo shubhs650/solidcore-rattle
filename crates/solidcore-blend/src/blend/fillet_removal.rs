@@ -106,6 +106,9 @@
 //!   [`crate::error::topology::TopologyFailure::EditingDisabled`]. The statuses are
 //!   upstream's.
 //! - No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_exact::{BlendQuadric, QuadricKind};
 use crate::curve::curve::p6::DroppedPoint;

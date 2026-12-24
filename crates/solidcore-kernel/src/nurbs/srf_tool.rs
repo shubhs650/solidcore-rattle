@@ -1,11 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Tool routines that act on NLib NURBS surfaces: knot insertion and refinement,
-//! splitting, Bezier decomposition, iso-curve and sub-patch extraction, knot
-//! removal, joining and compatibility.
-//!
-//! Upstream: `source/SMLib/src/NL_SrfTool.cpp` (declarations in
-//! `source/SMLib/inc/NL_SrfTool.h`). The file is split over several plan units
-//! (`nlib.srf_tool_p1`, `_p2`, ...); each lives in its own submodule.
+//! What `nurbs::srf_tool` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_geometry::nurbs::srf_tool::*;
 
 pub mod p1;
 pub mod p2;

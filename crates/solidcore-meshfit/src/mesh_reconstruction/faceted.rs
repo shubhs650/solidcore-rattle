@@ -3,6 +3,9 @@
 //! Directed source edges retain their subdivisions and material strands at shared vertices.
 //!
 //! Deviations: no upstream counterpart. No recursion; all walks are source-count bounded.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore_kernel::math::det;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};

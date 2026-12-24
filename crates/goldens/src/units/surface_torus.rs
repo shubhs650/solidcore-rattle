@@ -17,6 +17,9 @@
 //! Deferred cases: `Transform` other than the identity or a rejected scale
 //! (`SmSurfOfRevolution::Transform`, `surface.surf_of_revolution_p3`); a plane
 //! intersection reaching the general intersector (`GlobalSurfaceIntersect`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -1857,6 +1860,9 @@ pub(super) fn const_make_cases() -> Vec<Case> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use std::collections::BTreeMap;
 

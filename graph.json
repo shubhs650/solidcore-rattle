@@ -250,6 +250,27 @@
         "topology": "tests/topology_main.rs"
       }
     },
+    "solidcore_base": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_refusals",
+        "cad_values",
+        "rayon",
+        "solidcore_failure",
+        "solidcore_nurbs",
+        "solidcore_par",
+        "solidcore_weld_values"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-base",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
     "solidcore_blend": {
       "binaries": {},
       "deps": [
@@ -265,6 +286,28 @@
       "folder": "crates/solidcore-blend",
       "root": "src/lib.rs",
       "test_features": [],
+      "tests": {}
+    },
+    "solidcore_brep": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_failure",
+        "solidcore_geom",
+        "solidcore_geometry",
+        "solidcore_intersect",
+        "solidcore_nurbs",
+        "unstable"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-brep",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
       "tests": {}
     },
     "solidcore_convert": {
@@ -349,6 +392,46 @@
       "test_features": [],
       "tests": {}
     },
+    "solidcore_geom": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geom",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "rayon",
+        "serde",
+        "solidcore_base",
+        "solidcore_failure",
+        "solidcore_geom",
+        "solidcore_nurbs",
+        "solidcore_par",
+        "solidcore_weld_values"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
     "solidcore_hlr": {
       "binaries": {},
       "deps": [
@@ -362,6 +445,22 @@
       "test_features": [],
       "tests": {}
     },
+    "solidcore_intersect": {
+      "binaries": {},
+      "deps": [
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-intersect",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
     "solidcore_kernel": {
       "binaries": {},
       "deps": [
@@ -370,7 +469,12 @@
         "cad_values",
         "rayon",
         "serde",
+        "solidcore_base",
+        "solidcore_brep",
         "solidcore_failure",
+        "solidcore_geom",
+        "solidcore_geometry",
+        "solidcore_intersect",
         "solidcore_nurbs",
         "solidcore_par",
         "solidcore_weld_values",

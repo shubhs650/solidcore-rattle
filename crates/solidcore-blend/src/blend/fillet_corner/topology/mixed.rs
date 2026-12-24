@@ -14,6 +14,9 @@
 //! Deviations: the ring (`sm_MixedRing`) read here is kept on the corner
 //! ([`MixedCorner`]) for the later steps, with the blends' solvers' identities (their
 //! first geometries' `GetFilletSolver()`; WR-697). There is no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{defect, missing_defect, new_corner_vertex, Nx2TopologyEnv, NO_PRIMARY_EU, OP_NX2};
 use crate::blend::blend_corner::mixed::{mixed_ring, MixedCorner};

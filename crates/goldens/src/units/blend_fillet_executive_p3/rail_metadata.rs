@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Actual rail intervals and each directed use's own UV curve, without lazy lookup.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::super::{label, status};
 use solidcore::blend::fillet_executive::session::{FilletObject, FilletSession};
 use solidcore::kernel::Kernel;

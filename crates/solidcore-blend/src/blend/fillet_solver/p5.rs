@@ -17,6 +17,9 @@
 //! (`intersect.curve_class_p2`), preserving its defaults and source tolerance.
 //! Internal short intervals are retained in descending order for refinement.
 //! See `p5/recovery.rs` for the bounded segment-walk deviation. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p1::{FilletSolver, FilletSolverOps};
 use crate::blend::fillet_classification::{FilletClassObject, LegacyClassificationObjects};

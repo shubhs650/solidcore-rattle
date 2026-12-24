@@ -13,6 +13,9 @@
 //! very same one.
 //!
 //! Not upstream. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 

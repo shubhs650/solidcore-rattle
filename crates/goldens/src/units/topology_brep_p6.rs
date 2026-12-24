@@ -13,6 +13,9 @@
 //! call left) with real loops of edge uses, loop vertices, surfaces and UV curves,
 //! then records every call's status and outputs, the context marks and the whole
 //! post-operation graph (the `topology.brep_p10` traversal, with edge marks).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use super::topology_brep_p10::{orient_code, Graph};

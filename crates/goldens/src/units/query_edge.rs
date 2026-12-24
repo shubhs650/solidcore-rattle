@@ -21,6 +21,9 @@
 //! dereference null; the port returns `InvalidInput`), then
 //! on success the op's values. The radial classifications are deferred
 //! (`SmEdgeuse::EvaluateBinormal`, unit `topology.edgeuse_p3`, under `EvaluateBinormalStepOff`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

@@ -20,6 +20,9 @@
 //! Upstream: none (not in SMLib).
 //!
 //! Deviations: no upstream counterpart.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::super::bounds::{one_signed, patches, Tensor};
 use super::super::canal::{bezier_pieces, H};

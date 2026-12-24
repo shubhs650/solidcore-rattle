@@ -43,6 +43,9 @@
 //! ([`undefined_upstream`]: indices within the intervals, `FindInterval` defined, no point
 //! object where a zone tolerance is taken, no topology walk of a stand-in edge, ...), and
 //! the generator redraws a script with an op outside them.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 

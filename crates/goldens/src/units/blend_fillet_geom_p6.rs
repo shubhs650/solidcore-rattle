@@ -32,6 +32,9 @@
 //! `SmFilletGeom::TrimOriginalSurfaces` is not compared: it needs a fillet B-rep and the
 //! executive's topology intersector mates the shim does not build; its Rust port is
 //! covered by kernel tests.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

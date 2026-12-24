@@ -16,6 +16,9 @@
     clippy::indexing_slicing,
     clippy::cast_lossless
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::fillet_executive::p1::FilletLaw;
 use solidcore::blend::fillet_section::section::{ArcSection, GnLawRound, GnSectionFsg};

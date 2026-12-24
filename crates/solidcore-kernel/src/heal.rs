@@ -1,14 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! B-rep healing and stitching: closing gaps, merging coincident topology and
-//! repairing tolerances of imported models.
-//!
-//! Upstream: `SmHealData`, `SmHealProbArray`, `SmStitch`, `SmGap` in `source/SMLib`, and
-//! `SM_API/SmApiHeal`.
+//! What `heal` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::heal::*;
 
 pub mod bad_gaps;
-pub mod coincident_edges;
 pub mod curve_cusps;
-pub mod face_loops;
 pub mod face_props;
 pub mod gap;
 pub mod heal_data;

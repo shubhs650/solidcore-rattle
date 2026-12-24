@@ -31,6 +31,9 @@
 //! every interval (range and start/mid/end classifications; the classified line is
 //! `SmBSplineCurve::CreateLineSegment` on both sides); `SmProtoVertex` cases compare
 //! `ContainsPoint`, `DistanceTo` and the capture distances.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

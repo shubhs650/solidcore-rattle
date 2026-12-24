@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Shells, face offsets, thickening and sheet offsets against closed forms (the cases of
 //! SolidCraft's `core/offset_tests.rs`, on record face indices through the body's `Order`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::PI;
 
@@ -7737,6 +7740,9 @@ fn a_cylinders_side_split_along_its_rulings_moves_out_as_one() {
 /// Pieces of split cylinders and cones given surfaces a few roundings off the kept piece's
 /// axis or slope, or a real angle off it (#13722), and three cylinder faces at a corner.
 mod near_parallel {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::session::with_body;
     use solidcore::geom::axis2_placement::Axis2Placement;

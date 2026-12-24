@@ -4,6 +4,9 @@
 //! The selected edge and the support normal rays define a rectangular prism containing
 //! either blend sweep. The two rail rectangles are inside their faces, the end rectangles
 //! are outside the cap trims, and no other boundary reaches the portion being changed.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod placed;
 mod trim;

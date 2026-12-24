@@ -122,6 +122,9 @@
 //!   `SM_ERR_NULL_POINTER` only at that use (upstream dereferences `NULL`).
 //! - **Arguments.** Out-params become return values; `iDebugLevel` and debug drawing
 //!   are dropped.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_solver::p1::{FilletSolver, FilletSurfaceGeneratorType};
 use crate::curve::curve::{Curve, CurveKind};
@@ -3441,6 +3444,9 @@ const CORNER_BLEND_EMPTY: &str = "the corner blend returned no surface and no er
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::blend::fillet_geom::p1::{FilletGeom, FilletVertex};
     use crate::error::ErrorKind;

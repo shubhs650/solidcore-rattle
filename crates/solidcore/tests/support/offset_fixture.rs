@@ -8,7 +8,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     dead_code
-)] // test helpers; each probe uses a subset
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers; each probe uses a subset
 
 use solidcore::curve::curve::Curve;
 use solidcore::geom::a_object::BREP_TYPE;

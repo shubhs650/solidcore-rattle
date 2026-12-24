@@ -7,6 +7,9 @@
 //! `native_graph` order ([`crate::own_builder::renumber_native`]: the edge and vertex
 //! lists, then the walk), so the mark and mate selectors name the edges and vertices the
 //! reference fixture's did.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::boolean_merge_p1::Canon;
 use super::topology_vertexuse::{self as shared, BrepIn};
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};

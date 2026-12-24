@@ -65,6 +65,9 @@
 //! takes its own surface offset onto the given one (`coaxial_cone_on_own_parameters`),
 //! proved on it exactly: the face's copied UV loops keep their angles there, and its seam
 //! lifts to one edge, where it was refused as a seam opened.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use std::cell::Cell;
@@ -5330,6 +5333,9 @@ fn move_faces(k: &mut Kernel, b: &mut Brep, new_brep: &mut Brep) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::geom::extent2d::Extent2d;
     use crate::math::{Point3, Vec3};

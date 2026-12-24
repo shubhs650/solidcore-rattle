@@ -2,6 +2,9 @@
 //! The kernel's evaluation and exact NURBS forms (`solidcore::eval`) over the record's curves and
 //! surfaces: each call converts its records through `solidcore-convert`, calls the kernel, and
 //! converts what it returns back. The reader holds records; the kernel computes.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::fillet_section::interval::Ivl;
 use solidcore::eval as k;

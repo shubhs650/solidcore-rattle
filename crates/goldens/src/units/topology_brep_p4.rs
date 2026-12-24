@@ -21,6 +21,9 @@
 //! [`canonicalize`] from their contents and links, so the order they were created or
 //! reached in does not matter. The `Check` operation runs nothing and records the built
 //! B-rep.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::topology_vertexuse::{self as shared, BrepIn};
 use crate::case::CaseContext;

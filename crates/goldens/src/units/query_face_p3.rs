@@ -26,6 +26,9 @@
 //!   the problem.
 //!
 //! A case outside the operation's defined inputs (see [`resolve`]) is `rejected`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -1095,6 +1098,9 @@ impl UnitDiff for Runner {
 /// Run: `cargo test --profile goldens -p goldens --lib tight_box_certificate -- --ignored --nocapture`.
 #[cfg(test)]
 mod tight_box_certificate {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use std::cmp::Ordering;
     use std::collections::BinaryHeap;
 
@@ -1626,6 +1632,9 @@ mod tight_box_certificate {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use std::collections::BTreeMap;
 

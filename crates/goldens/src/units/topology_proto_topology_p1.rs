@@ -38,6 +38,9 @@
 //! `ProtoBrep::brep_squeeze_edge` (`SmBrep::SqueezeEdge`) defers under
 //! `harness:proto-pool-brep-edit`: the pool has no B-rep it can edit, so that is a gap
 //! of this harness, not of a plan unit (no case reaches it).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 
@@ -1900,6 +1903,9 @@ pub(super) fn st<T>(r: solidcore::Result<T>) -> Result<Result<T, f64>, Fail> {
 /// on (WR-662, WR-73, #18927). Off unless a test calls [`witness::start`] on its thread.
 #[cfg(test)]
 pub(super) mod witness {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use std::cell::RefCell;
 
     /// One step's returned error and the run's back-pointer consistency before the step.

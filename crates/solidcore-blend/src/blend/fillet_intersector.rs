@@ -119,6 +119,9 @@
 //!   round after the first that leaves some span unmeasured, the round is refused. No
 //!   recursion.
 //! - **Not ported.** `Dump` and the `SM_DEBUG_CODE` drawing blocks; `SM_ASSERT`s.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod skin_bound;
 pub(crate) use skin_bound::round_within_radius;

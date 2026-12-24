@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Run the kernel's separate Ends from a complete live-session fillet.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{FilletBody, FilletObject, FilletSession, NetScope};
 use crate::blend::blend_corner::separate_ends::{plan, SectionKind, SeparateEndPlan};

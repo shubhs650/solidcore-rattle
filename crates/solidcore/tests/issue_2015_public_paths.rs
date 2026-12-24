@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Compile-only external contract for the public paths requested in issue #2015.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 /// Names supported by `topology::brep`.
 pub mod topology_brep {

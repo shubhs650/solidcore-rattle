@@ -29,6 +29,9 @@
 //! Evaluation/query statuses are retained; no healing or extra stitching is done.
 //! Observation decoding rejects truncated records without unchecked indexing.
 //! Legacy records and generated inputs remain unchanged.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

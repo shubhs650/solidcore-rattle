@@ -805,6 +805,9 @@ mod transform_certificate_tests {
 /// `topology.proto_topology_p1` replays through it in those units' tests.
 #[cfg(test)]
 pub(super) mod transform_certificate {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use solidcore::kernel::Kernel;
     use solidcore::math::{max2, Vec3, EFF_ZERO};
     use solidcore::query::brep::{calculate_bounding_box, BoundingBoxOptions};

@@ -3,7 +3,10 @@
 //! points through the production arena adapter, ported from upstream; checked against
 //! its golden. Successful builds record owning-list topology counts and sampled vertex/edge/face geometry;
 //! unavailable continuations remain deferred and early exits retain their status.
-#![allow(clippy::indexing_slicing)] // the record layout is checked by `layout_ok` first
+#![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // the record layout is checked by `layout_ok` first
 
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};
 use serde_json::Value;

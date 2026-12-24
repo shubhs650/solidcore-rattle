@@ -3,9 +3,11 @@
 //!
 //! ```text
 //! port generate [--source DIR] [--root DIR] [CRATE]...   rewrite crates/ (default: every crate in crates.txt)
+//!      [--whole] [--out DIR]                             with the kernel as one crate; in another folder
 //! port check    [--source DIR] [--root DIR]              fail unless crates/ is what generate writes
 //! port parity   [--source DIR] CRATE                     the parts of tools/parity's program, as JSON
 //! port test-view ROOT|MODULE FROM TO ...                a crate's files with its tests as plain functions
+//! port units FOLDER...                                   the parts of a crate that the cut moves, for tools/cut
 //! port survey   [--source DIR] [CRATE]...                what the rules refuse in crates that aren't ported yet
 //! port audit    [--source DIR]                           the tables of docs/AUDIT.md
 //! ```
@@ -22,6 +24,7 @@ mod edit;
 mod error_rule;
 mod layout;
 mod manifest;
+mod methods_rule;
 mod parity;
 mod path_rule;
 mod rewrite;
@@ -39,6 +42,8 @@ struct Options {
     command: String,
     source: PathBuf,
     root: PathBuf,
+    out: Option<PathBuf>,
+    is_whole: bool,
     crates: Vec<String>,
 }
 
@@ -52,12 +57,16 @@ fn options() -> Outcome<Options> {
         command,
         source: PathBuf::from(store).join("solidcore"),
         root: PathBuf::from("."),
+        out: None,
+        is_whole: false,
         crates: Vec::new(),
     };
     while let Some(word) = words.next() {
         match word.as_str() {
             "--source" => options.source = words.next().ok_or("--source needs a folder")?.into(),
             "--root" => options.root = words.next().ok_or("--root needs a folder")?.into(),
+            "--out" => options.out = Some(words.next().ok_or("--out needs a folder")?.into()),
+            "--whole" => options.is_whole = true,
             other if other.starts_with('-') => return Err(format!("unknown option {other}")),
             other => options.crates.push(other.to_owned()),
         }
@@ -72,13 +81,15 @@ fn run() -> Outcome<()> {
         "generate" => {
             let listed = listed()?;
             let chosen = if options.crates.is_empty() { &listed } else { &options.crates };
-            layout::generate(&options.source, &options.root, &options.root, &listed, chosen)
+            let wanted = layout::Wanted { listed: &listed, chosen, is_whole: options.is_whole };
+            layout::generate(&options.source, &options.root, options.out.as_ref().unwrap_or(&options.root), &wanted)
         }
         "check" => {
             let listed = listed()?;
             let fresh = std::env::temp_dir().join(format!("port-check-{}", std::process::id()));
+            let wanted = layout::Wanted { listed: &listed, chosen: &listed, is_whole: false };
             let result =
-                layout::generate(&options.source, &options.root, &fresh, &listed, &listed)
+                layout::generate(&options.source, &options.root, &fresh, &wanted)
                     .and_then(|()| layout::compare(&fresh, &options.root));
             let _ = std::fs::remove_dir_all(&fresh);
             result

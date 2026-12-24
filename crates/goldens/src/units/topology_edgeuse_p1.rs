@@ -19,6 +19,9 @@
 //!
 //! **Geometry ops** (`SmFindStepOffENFO::Evaluate`, `sm_CalcDistAndDev`,
 //! `sm_AreSeamCurves`) run on B-spline surfaces, planes and B-spline curves.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -2480,6 +2483,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// WR-56 (#17467), the moved rows `face_pinched_huge_gaps0_{0,2}_{0,1}`: edge use 0's

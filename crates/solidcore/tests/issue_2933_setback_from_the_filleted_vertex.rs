@@ -8,7 +8,10 @@
 //! The corner's patch (its six faces in the setback cube) meets each round and each box face
 //! tangentially along every one of its edges, and every edge lies within the kernel's 4e-5 of
 //! its faces.
-#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::mass::integrator::properties::brep_volume_default;

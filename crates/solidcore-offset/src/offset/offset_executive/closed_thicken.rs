@@ -11,6 +11,9 @@
 //! If the closed sheet's faces point inward (negative certified volume), its two shells are swapped
 //! between the infinite and bounded regions so the offset executive sees an outward solid while the
 //! requested thickness sign is inverted to stay along the sheet's original normals.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::boolean::api_brep::boolean;
 use crate::error::offset::{OffsetFailure, Unsoundness};

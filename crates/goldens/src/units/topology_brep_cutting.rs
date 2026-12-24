@@ -336,6 +336,9 @@ fn drop_unreached_shell_faces(b: &mut Brep) -> SolidResult<()> {
 /// re-certifies its net within its bound (at least one does).
 #[cfg(test)]
 mod wr458_moved_rows {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::surface::surface::Surface;
     use solidcore::topology::brep::p1;

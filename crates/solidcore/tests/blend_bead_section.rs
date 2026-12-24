@@ -23,6 +23,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::blend::foot_blend::FootBlend;
@@ -5851,6 +5854,9 @@ fn an_obtuse_toe_is_refused_naming_the_edge() {
 /// beads at an inside corner (two on the floor, one up the walls' edge) are joined as they are.
 /// The part is never changed.
 mod corners {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use solidcore::primitive::api_primitives::create_box;
     use solidcore::topology::brep::validation::{check_brep, CheckLevel};
@@ -8269,6 +8275,9 @@ mod among {
     //! `{a + b, b + c, a + c <= L}` (`L^3 / 4`), so the union is
     //! `L^2 / 2 (45 + 35 + 12) - 3 L^3 / 3 + L^3 / 4` = 1494 for `L` 6. The beads are planes,
     //! on which the volume's rule is exact, so it is held to the accuracy asked.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
     use super::*;
     use solidcore::blend::weld_bead::{beads_among, beads_among_with_notices, BeadJoint};

@@ -1,0 +1,19 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_base",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/cad-geom:cad_geom",
+        "//crates/cad-refusals:cad_refusals",
+        "//crates/cad-values:cad_values",
+        "//support/rayon:rayon",
+        "//crates/solidcore-failure:solidcore_failure",
+        "//crates/solidcore-nurbs:solidcore_nurbs",
+        "//crates/solidcore-par:solidcore_par",
+        "//crates/solidcore-weld-values:solidcore_weld_values",
+        "@rattle//library/std",
+    ],
+)

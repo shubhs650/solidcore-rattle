@@ -3,6 +3,9 @@
 //! against its golden. Records values, adaptive step sizes, mutated scales and
 //! accepted/reduced counts. Includes coupled-to-state equations to detect stage/array
 //! adaptation errors.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::case::CaseContext;
 use crate::runner::default_cases;
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};

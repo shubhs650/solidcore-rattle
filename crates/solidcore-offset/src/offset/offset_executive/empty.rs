@@ -5,6 +5,9 @@
 //! point must be collinear, allowing only arithmetic roundoff also below the B-rep
 //! tolerance. This does not use integrated area or a general sliver threshold.
 //! Upstream: none. Deviations: one finite face and boundary walk; no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p2::OffsetNotifications;
 use crate::curve::curve::CurveKind;

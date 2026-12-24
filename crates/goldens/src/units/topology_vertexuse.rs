@@ -14,6 +14,9 @@
 //!
 //! The vertex use selector is taken modulo the vertex use count (so generated cases need
 //! no counts); target selectors of `IsConnectedTo` likewise, `-1` selecting null.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

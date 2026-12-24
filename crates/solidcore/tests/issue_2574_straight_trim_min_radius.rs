@@ -35,7 +35,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     missing_docs
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 use solidcore::curve::curve::p2::CurvePropertyType;
 use solidcore::curve::curve::p7::PropertyAnalysisOptions;
 use solidcore::curve::curve::Curve;

@@ -1,14 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! The surface cache `SmSurfaceCache`: the Bezier decomposition of a surface into a
-//! binary tree of sub-domains with nested bounding boxes, plus the boundary bounding
-//! planes of a patch and the alternate (silhouette curve) caches attached to it.
-//!
-//! Upstream: `source/SMLib/src/SmSurfaceCache.cpp`, `source/SMLib/inc/SmSurfaceCache.h`.
-//! The file is split over several plan units (`surface.surface_cache_p1`, `_p2`,
-//! `_p3`); each lives in its own submodule and adds methods to [`SurfaceCache`] (or
-//! free functions).
+//! What `surface::surface_cache` has in this crate, besides all that the crates below have under this name.
 
-pub mod face_context;
+pub use ::solidcore_geometry::surface::surface_cache::*;
+
 pub mod p1;
 pub mod p2;
 pub mod p3;

@@ -20,6 +20,9 @@
 //! NURB edits (`recognize`, `rebuild`) move, rescale (homogeneously) or flatten control
 //! points; the rotation of a move is computed here once and given to both sides.
 //! Trim domains are fractions of the cone's natural domain (`Evaluate` on each side).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

@@ -11,7 +11,10 @@
 //! corner's fill stands 0.000249035 past a face it meets"). Its distance from each plane is
 //! bounded on the patch itself, halving it where its net passes the tolerance, and the round
 //! builds.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::blend_corner::BlendCornerEvent;
 use solidcore::blend::fillet_executive::api::fillet_edges;

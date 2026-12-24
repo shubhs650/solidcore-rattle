@@ -81,6 +81,9 @@
 //! covered by a unit test in `fillet_corner::p2`. This unit's `rejected` cases are all
 //! `corner` cases (above). A case whose evaluated geometry the import holds only as its
 //! B-spline part is deferred as unit `blend.fillet_corner_p1`'s runner defers it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

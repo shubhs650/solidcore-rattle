@@ -10,6 +10,9 @@
 //! Upstream: none (regularized inner offsets).
 //! Deviations: finite topology walks and at most the input face count of
 //! reconstruction passes, each strictly decreasing the face count. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeSet;
 

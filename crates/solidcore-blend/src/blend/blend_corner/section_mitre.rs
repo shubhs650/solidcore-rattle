@@ -70,6 +70,9 @@
 //! proved is refused, naming what failed; it is not handed to the trace.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::foot_on_surface;
 use super::proved_trim::{held_in_domain, proved_trim_gap};

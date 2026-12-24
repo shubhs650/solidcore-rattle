@@ -5,6 +5,9 @@
 //! source itself ([`crate::own_builder`]) and reads an `.smb` file with the Rust reader
 //! ([`crate::own_reader::file_in_order`]), both renumbered into the shim's traversal order.
 //! The generator picks an op the built B-rep has seeds for.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::topology_vertexuse::{self as shared, BrepIn};
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};
 use serde_json::Value;

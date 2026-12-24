@@ -7,6 +7,9 @@
 //! compared value by value. Planes are built with
 //! or without their NURB (upstream's `m_pNurb`, which `IntersectWithPlane`'s parallel
 //! case tests). Curves are real `SmLine`, `SmEllipse`, `SmCircle` and B-spline curves.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::fmt::Write as _;
 

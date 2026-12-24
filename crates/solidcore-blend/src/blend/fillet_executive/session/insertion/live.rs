@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Production insertion context borrowing the executive's actual retained stores.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::super::{
     invalid, AttributeHandle, AttributeStore, Brep, EdgeId, EntityRef, ErrorInfo, FaceId,

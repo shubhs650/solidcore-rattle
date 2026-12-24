@@ -46,6 +46,9 @@
 //! touches op over the same loops, props and seeds. Its record is the status, then on success
 //! the touch list and the props snapshot; a failing status is recorded alone, as upstream may
 //! leave the touches collected before it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 

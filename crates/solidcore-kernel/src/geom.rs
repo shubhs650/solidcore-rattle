@@ -1,19 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Core geometric value types and tolerance helpers: 2D/3D vectors, extents
-//! (bounding boxes and intervals), pseudo boxes, transforms and the `SmTol`
-//! tolerance policy.
-//!
-//! Upstream: `source/SMLib/{inc,src}/SmVector2d`, `SmVector3d`, `SmExtent*`,
-//! `SmPseudoBox`, `SmTol`, `SmTransform`, `SmMatrix` and related `geom.*` units of
-//! the port's unit plan.
+//! What `geom` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::geom::*;
 
 pub mod a_object;
 pub mod affine_fit;
-pub mod analytic_contact;
-pub mod analytic_sign;
 pub mod assert_array;
 pub mod attribute;
-pub mod axial_section;
 pub mod axis2_placement;
 pub mod certificates;
 pub mod certified;
@@ -37,7 +30,6 @@ pub mod geom_utility;
 pub mod global_solver;
 pub mod grid;
 pub mod hash_table;
-pub mod interval_vector;
 pub mod krawczyk;
 pub mod line_query;
 pub mod local_solve1d;
@@ -46,7 +38,6 @@ pub mod matrix;
 pub mod mesh_edit;
 pub mod nurbs_enclosure;
 pub mod object;
-pub mod ordered_solve;
 pub mod parameter_line;
 pub mod periodic_extent1d;
 pub mod plane_height;
@@ -56,7 +47,6 @@ pub mod polyline;
 pub mod polynomial;
 pub mod pseudo_box;
 pub mod regularized_fit;
-pub mod revolve_plane;
 /// Outward-rounded gap bounds between rational rims: `solidcore-nurbs`, shared with the applications.
 pub use solidcore_nurbs::rim_coincidence;
 pub mod segment_band;

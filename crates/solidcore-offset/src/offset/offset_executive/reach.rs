@@ -6292,6 +6292,9 @@ fn faces_around(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::math::Point3;
     use crate::surface::surface::SurfaceKind;

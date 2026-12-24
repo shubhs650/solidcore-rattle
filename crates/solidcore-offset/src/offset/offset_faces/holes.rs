@@ -15,6 +15,9 @@
 //! along that normal below the plane, the floor bounded only by the wall and the wall only
 //! by the floor and the faces the hole opens on (the moved plane and the rounds on it). Any
 //! failure on the way leaves the move's first refusal standing.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     face_across, face_edges, marked_moved, FollowedBlendMark, OffsetFacesExecutive,

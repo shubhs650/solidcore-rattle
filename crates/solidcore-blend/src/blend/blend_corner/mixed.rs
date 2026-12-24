@@ -42,6 +42,9 @@
 //! are in comments; their status is `SM_ERR` (WR-697, its 2026-11-02 Mixed addendum; `leaving` follows the fork's b785227, its
 //! 2026-11-02 leaving-tangent addendum). No recursion here; [`algebra`]'s root search
 //! recurses at most 61 deep.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 pub use solidcore_kernel::blend::blend_corner::mixed::algebra;
 

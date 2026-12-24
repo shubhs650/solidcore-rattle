@@ -53,6 +53,9 @@
 //!
 //! Deviations: none (no upstream counterpart). Any step that does not go through leaves the
 //! body to the executive unchanged; only a cancellation is passed on.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod corners;
 

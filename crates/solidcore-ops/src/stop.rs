@@ -18,6 +18,9 @@
 //! `SmEdgeuse::EvaluateBinormal` and `SmBrep::RemoveFaces`).
 //!
 //! Deviations: none.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeSet;
 

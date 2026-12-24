@@ -20,6 +20,9 @@
 //! upstream always gives them as in an L-shaped box. An
 //! unfilleted edge tangential at the vertex (WR-597) takes its roles from the convex fillet's face corner, as
 //! tangency-labs/smlib@c17b745.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 

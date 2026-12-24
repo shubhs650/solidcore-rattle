@@ -4,6 +4,9 @@
 //! Ported from upstream `source/SMLib/src/SmCone.cpp`; checked against its golden.
 //! The `rejected_*` fixtures are inputs upstream crashes on; their golden is the
 //! Rust result or refusal.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::case::CaseContext;
 use crate::runner::default_cases;
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};

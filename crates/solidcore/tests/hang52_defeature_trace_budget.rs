@@ -6,6 +6,9 @@
 //! are bounded together, and the call returns in under a minute. Its assertions do not
 //! show the bound fired: the unbounded run returns the same face and edge counts.
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::feature_executive::{FeatureExecutive, RebuildBrepType};
 use solidcore::blend::fillet_executive::api::fillet_edges;

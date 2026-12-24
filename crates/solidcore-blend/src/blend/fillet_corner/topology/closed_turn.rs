@@ -26,6 +26,9 @@
 //! errors. There is no recursion.
 //!
 //! [`BlendCorner::is_closed_turn`]: crate::blend::blend_corner::BlendCorner::is_closed_turn
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{defect, missing_defect, need, new_corner_vertex};
 use crate::blend::fillet_corner::p3::FilletCorner;

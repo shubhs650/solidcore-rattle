@@ -33,6 +33,9 @@
 //! What holds: the blend passes through every station of both edges and holds each side's
 //! continuity there to rounding; between stations its boundary is the kernel's interpolation of
 //! the stations, so the seam reports say what the seams are, measured, never assumed.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::fillet_executive::api::create_face_from_surface;
 use solidcore::geom::tol::USE_DEFAULT;

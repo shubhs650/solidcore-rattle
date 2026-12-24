@@ -20,6 +20,9 @@
 //! quadratic of an arc to another (§6.4).
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::blend_corner::ball::ball_triangle_face;
 use crate::eval::{Curve, Curve2, Frame, Surface};

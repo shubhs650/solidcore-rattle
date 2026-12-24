@@ -122,6 +122,9 @@
 //! face only keeps the seam it had (the shell builds, or is refused, as without the turn),
 //! and after it the result is the same valid body with that face's seam at the turned azimuth.
 //! A cancellation or an unported step is passed on, as everywhere.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::error::{Result, SolidError};
 use crate::geom::axis2_placement::Axis2Placement;
@@ -1115,6 +1118,9 @@ mod tests {
         clippy::panic,
         clippy::float_cmp
     )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
     use super::{
         placement, seams_back, seams_clear_of_loops, turn_on_copy, Clearance, Leave, Placement,

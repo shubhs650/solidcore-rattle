@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Plan the two passes of a selection made entirely of separate Ends.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{independent_separate_ends, SectionKind, SeparateEndFit, SeparateEndPair};
 use crate::error::blend::BlendFailure;

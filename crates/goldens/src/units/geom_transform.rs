@@ -13,6 +13,9 @@
 //! `SM_ERR_INVALID_INPUT` = 1007). `read_db` reads a whole transform volume (its
 //! base data through `surface.volume_p2`) and compares the matrix.
 //! Every run uses at least [`MIN_GENERATED`] generated inputs (more with `--seeds`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

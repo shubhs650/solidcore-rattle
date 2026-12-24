@@ -44,6 +44,9 @@
 //! pinched the face where the footprint touches the face's outer edge (a boss whose side is
 //! tangent to that edge, or within the contact tolerance of it, solidcraft#22785), and the
 //! offset, which moves that touching vertex along both loops, refused the edge as vanishing.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeSet;
 

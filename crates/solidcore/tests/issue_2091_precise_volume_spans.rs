@@ -8,6 +8,9 @@
 //! tighter. Each piece's end is now evaluated from the piece's own span (the one-sided
 //! limit from inside it), the only path.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::blend::fillet_executive::api::create_face_from_surface;
 use solidcore::curve::curve::Curve;
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};

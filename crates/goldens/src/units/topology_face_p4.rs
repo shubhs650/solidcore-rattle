@@ -23,6 +23,9 @@
 //! `Seam` of a periodic face (`SmFaceProps::SetProps_Stage2`'s seam call,
 //! `heal.face_props`, and `SmCurveClassification::GetLoopCrossings`,
 //! `intersect.curve_class_p4`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::RefCell;
 

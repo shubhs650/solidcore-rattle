@@ -24,6 +24,9 @@
 //! types, hence `CalculateBoundingBox` and `IsParallelToVector`; `CreateOffsetSurface`,
 //! `IsDegenerateCurve`, the point solves of `STEPInversion`) are deferred. Every run
 //! has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 #[path = "fixtures/nurbs_b_spline_surface_p1_sms.rs"]
 mod sms;

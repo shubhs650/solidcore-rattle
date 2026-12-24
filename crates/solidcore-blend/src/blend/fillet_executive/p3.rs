@@ -38,6 +38,9 @@
 //! leaving its face ([`NoRoomReason::RailLeavesFace`]), where a rail rolled over a smooth far
 //! edge of its face before the trace is not proved on the face beyond as trimmed
 //! ([`RailTrimAccess::rails_rolled_on_their_faces`]).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

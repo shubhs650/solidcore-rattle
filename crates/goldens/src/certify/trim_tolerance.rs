@@ -41,6 +41,9 @@
 //! numbers [`VERTEX_MARGIN`] pins: a vertex at twice its gap to its edge uses' starts, padded
 //! by the kernel's `GAP_REMEASURE_ULPS`, to the bit (`topology::face::p3`'s UV trim gaps, which the stitch reaches while it edits since
 //! WR-732's retirement, #18934), still covering every end ([`vertex_is_twice_its_end_gap`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::curve::p2::CurveKind;
 use solidcore::curve::curve::Curve;

@@ -55,6 +55,9 @@
 //! it: `C` and `C' = S_c,u U_u' + S_c,v U_v'` are enclosed by the same means, `U` and `U'`
 //! over `s` from `U`'s NURBS data, then `S_c` and its partials over the box of `U`'s values
 //! (cut at its knot lines and hulled, as for `S`). No point of either is sampled.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::fillet_section::certificate::{
     curve_derivs_over, nurbs_partials_over_piece, NurbsCurve,

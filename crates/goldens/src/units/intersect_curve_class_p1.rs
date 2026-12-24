@@ -40,6 +40,9 @@
 //! Generated scripts keep the input contract upstream defines ([`keeps_contract`]: indices in
 //! range, objects of the kinds an op takes, no member of a stand-in object, ...); the
 //! generator redraws the others.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 

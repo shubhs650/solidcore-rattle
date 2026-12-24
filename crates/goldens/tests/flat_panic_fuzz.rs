@@ -11,7 +11,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 #[path = "included/support/panic_fuzz.rs"]
 mod panic_fuzz;

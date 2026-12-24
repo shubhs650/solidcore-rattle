@@ -1,13 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! What of the prism the layers below it name: a planar profile, the exact reading of a curve in a
-//! plane, a sheet read as planar regions, a prism body's measures and its placement. The prism
-//! itself is `solidcore-sweep`'s.
+//! What `prism` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::prism::*;
 
 pub mod inset;
 pub mod measure;
-pub mod placement;
 pub mod profile;
-pub mod reach;
-pub mod read;
-pub mod section;
-pub mod sheet;

@@ -4,7 +4,10 @@
 //! subtraction (`fillet_overflow_trim_at_creases` off), whose Boolean ran on the target's
 //! empty store, so a shortened edge lost them; the trim at creases (WR-695) keeps them.
 
-#![allow(clippy::unwrap_used, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::boolean::api_brep::boolean_difference;

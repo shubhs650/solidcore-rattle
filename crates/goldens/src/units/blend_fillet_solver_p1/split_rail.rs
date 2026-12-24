@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Direct native helper proof; not a full `ProcessRollOver` fixture.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::harness;
 use crate::{HarnessError, Output};
 use solidcore::blend::fillet_geom::p1::{FilletBrep, FilletGeom, FilletGeomType, FilletVertex};

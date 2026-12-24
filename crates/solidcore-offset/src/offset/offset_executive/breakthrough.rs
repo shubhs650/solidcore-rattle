@@ -9,6 +9,9 @@
 //! transversal interior crossing lets the executive merge the offset sheets and select the
 //! solid's material regions by their exact oriented winding number `W(R) > 0` from the
 //! infinite region (`W = 0`).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

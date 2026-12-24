@@ -12,6 +12,9 @@
 //! before anything is copied, and where they are not of the class, do not leave the rest of the
 //! body clear ([`chain::clear_of_the_rest`]) or do not finish, the blend goes on as before, the
 //! body untouched. Every number is the kernel's; this module only puts the record together.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::{on_kernel, read, Input, Made, Rounded};
 use solidcore::blend::exact_round::chain::{

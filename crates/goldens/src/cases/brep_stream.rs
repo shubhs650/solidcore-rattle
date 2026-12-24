@@ -10,6 +10,9 @@
 //! composite curves nest at most 32 deep, and every geometry attribute index is in the
 //! attribute table. For an upstream test file the simulation stops, and accepts, at the
 //! first geometry kind it does not know.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 /// Why a stream is outside the contract.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -20,6 +20,9 @@
 //! a round wider than its faces (a contact line crossing another edge, a loop leaving its face)
 //! and a round reaching another face of the body (one whose box meets the round's, unless the
 //! face is a plane with the round and its corners all on one side of it).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::exact_round::{
     self as x, arc, ball_centre, corner_face, curve_points, grown, interval_has_length,

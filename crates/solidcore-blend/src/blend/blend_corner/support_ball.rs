@@ -39,6 +39,9 @@
 //! | [`create_support_ball_patches`]       | the two faces                                     |
 //!
 //! Deviations: none (not a port). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::blend_corner::ball::{
     bad_input, bad_setup, ball_triangle_face, defect, edge_use_without_edge, face_without_surface,

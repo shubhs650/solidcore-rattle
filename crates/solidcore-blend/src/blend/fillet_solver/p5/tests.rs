@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Regression tests for caller continuations behind unavailable rollover calls.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use super::*;
 use crate::blend::fillet_geom::p1::CornerLookup;
 use crate::blend::fillet_geom::p1::{FilletEdge, FilletEdgeuse, FilletGeom};

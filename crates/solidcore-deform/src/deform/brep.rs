@@ -15,6 +15,9 @@
 //!    every rebuilt UV trim curve gap and vertex gap is enclosed and verified against the
 //!    certified construction bound, tolerances grow only to proved bounds, and every closed
 //!    manifold solid is verified to keep positive volume.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -1580,6 +1583,9 @@ fn uniform_params(a: f64, b: f64, count: usize) -> Vec<f64> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::deform::surface_map::{
         is_valid_direction, MapMode, ProjectionMode, SurfaceToSurfaceMap, SurfaceToSurfaceOptions,

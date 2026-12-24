@@ -2,6 +2,9 @@
 //! A loft that follows a centerline: the kernel's
 //! [`solidcore::sweep::loft_rails::centerline`] behind ops. Ops converts and checks shapes and
 //! maps the kernel's refusals; it computes no geometry.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::sweep::loft_rails::centerline::{
     loft_centerline as kernel_loft_centerline, rail_through_middles as kernel_rail_through_middles,

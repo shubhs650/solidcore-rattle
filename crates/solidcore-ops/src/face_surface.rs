@@ -6,6 +6,9 @@
 //! record and its net certified again; the nearest point is a bounded Newton iteration, refused
 //! when it does not settle. The kernel computes every value (`surface::face_evaluation`); this
 //! module reads the record and converts.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::kernel::Kernel;
 use solidcore::surface::face_evaluation as fe;

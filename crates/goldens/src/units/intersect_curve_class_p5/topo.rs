@@ -21,6 +21,9 @@
 //! Large-gap vertex/face gaps are computed on the Rust B-rep before the call (C++
 //! computes them lazily during it); generated large-gap cases have no classification
 //! surfaces, so no UV trim curve changes in between.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use solidcore::curve::curve::p2::CurveKind;

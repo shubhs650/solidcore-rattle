@@ -4,6 +4,9 @@
 //!
 //! Operations take a body and change it, as the kernel does; an application that keeps its
 //! input calls [`Body::copy`] first.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Mutex, MutexGuard, PoisonError, TryLockError};
@@ -1973,6 +1976,9 @@ pub fn make_wire(curves: &[crate::sweep::Curve]) -> Result<Body> {
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::topology::trimming_tools::face_uv_curves_present;
 

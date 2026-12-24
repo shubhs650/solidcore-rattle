@@ -62,6 +62,9 @@
 //! returns copies of the preview surfaces (upstream hands out the executive's own, which
 //! it never frees); like upstream it does not check the radius
 //! ([`is_radius_supported`]). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p1::is_radius_supported;
 use super::session::FilletSession;
@@ -776,6 +779,9 @@ pub fn surface_surface_fillet(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::error::SM_ERR_INVALID_INPUT;
     use crate::math::Vec3;

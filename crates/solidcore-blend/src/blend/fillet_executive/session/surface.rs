@@ -35,6 +35,9 @@
 //! selected faces as target faces. As upstream, the topology
 //! insertion leaves the intersector's primary and other B-reps unset and inserts only
 //! geometries with a fillet surface. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{classification, invalid, FilletObject, FilletSession, SessionObjects, SolverObject};
 use crate::blend::fillet_classification::FilletBody;

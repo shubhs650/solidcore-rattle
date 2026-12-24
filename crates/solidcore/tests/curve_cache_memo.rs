@@ -3,6 +3,9 @@
 //! primitives and of two lofted skins give bit-identical results with the memo on and
 //! off (every value of the result B-rep, its volume and any error), and a second run on
 //! the same kernel, which finds the memo filled, gives the same again.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::boolean::api_brep::{boolean_difference, boolean_intersection, boolean_union};
 use solidcore::curve::curve::Curve;

@@ -26,6 +26,9 @@
 //! found) is passed over, as one the point cannot be near.
 //! Indices are the body's native lists', as [`crate::blend`] takes them; a copy keeps the order
 //! ([`Body::copy`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::query::api_queries as q;
 use std::collections::BTreeMap;

@@ -1927,6 +1927,9 @@ pub(crate) fn no_zero(sys: &System, centre: &[f64], radius: &[f64]) -> Result<us
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::geom::vector2d::Vec2;
     use solidcore::math::{Point3, Vec3};

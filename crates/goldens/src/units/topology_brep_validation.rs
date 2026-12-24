@@ -6,6 +6,9 @@
 //! ([`crate::own_reader::brep_in_order`]), both under this runner's conventions. Post-call
 //! curve samples record the reversal repairs and lazily created UV curves made by the
 //! checks themselves.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::topology_edgeuse_p1::BrepIn;
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};

@@ -14,6 +14,9 @@
 //! [`FilletCorner::make_convex_nxn_corner_topology`], as upstream calls the base
 //! class. Missing topology that native dereferences is an input error. There is no
 //! recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{defect, need, new_corner_vertex, shape_not_built, NxNTopologyEnv};
 use crate::blend::fillet_corner::p1::face_by_two_edgeuses;

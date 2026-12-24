@@ -45,6 +45,9 @@
 //! either way.
 //!
 //! Deviations: not a port.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_overflow::{outward_plane, plane_of};
 use crate::blend::fillet_solver::p5::is_concave_edge;

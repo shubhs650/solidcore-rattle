@@ -54,6 +54,9 @@
 //! the analytic corner's fits on a solver-less geometry) are refused. A `create` case whose sector convexity test runs on geometry
 //! the import holds only approximately (analytic surfaces and curves) is deferred like
 //! `topology.edgeuse_p2`'s (`inexact_geometry`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use serde_json::Value;
@@ -2283,6 +2286,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

@@ -28,6 +28,9 @@
 //! by the floor, one another and the face, the pocket touching no other face, not even at a
 //! vertex; and no face of the body over the pocket's mouth within the cut's reach
 //! ([`clear_above`]). Any failure on the way leaves the draft's first refusal standing.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     face_across, face_edges, holes, FollowedBlendMark, OffsetFacesExecutive, OffsetFacesRefusal,

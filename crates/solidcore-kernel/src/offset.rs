@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! What of offsetting the layers below it name: the Bernstein forms of nets, the certified offset
-//! sheets and the draft's definition. The offset construction itself is `solidcore-offset`'s.
+//! What `offset` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_geometry::offset::*;
 
 pub mod construction;
-pub mod draft;

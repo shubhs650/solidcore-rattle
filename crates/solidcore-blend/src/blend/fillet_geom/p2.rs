@@ -203,6 +203,9 @@
 //!   unreachable, with the fork's changes to it. A rail running backwards negates only
 //!   its odd derivatives (upstream negates all); only the first is read without an ease,
 //!   so the pinned results are unchanged.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use std::borrow::Cow;
@@ -6446,6 +6449,9 @@ const CANDIDATE_INDEX: &str = "the best index is that of a candidate pushed";
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::geom::axis2_placement::Axis2Placement;
     use crate::nurbs::b_spline_curve::BSplineCurve;

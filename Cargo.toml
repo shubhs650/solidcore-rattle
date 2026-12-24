@@ -22,6 +22,11 @@ members = [
     "crates/solidcore-par",
     "crates/solidcore-nurbs",
     "crates/solidcore-record",
+    "crates/solidcore-base",
+    "crates/solidcore-geom",
+    "crates/solidcore-geometry",
+    "crates/solidcore-intersect",
+    "crates/solidcore-brep",
     "crates/solidcore-kernel",
     "crates/solidcore-sweep",
     "crates/solidcore-deform",
@@ -66,6 +71,11 @@ solidcore-weld-values = { path = "crates/solidcore-weld-values" }
 solidcore-par = { path = "crates/solidcore-par" }
 solidcore-nurbs = { path = "crates/solidcore-nurbs" }
 solidcore-record = { path = "crates/solidcore-record" }
+solidcore-base = { path = "crates/solidcore-base" }
+solidcore-geom = { path = "crates/solidcore-geom" }
+solidcore-geometry = { path = "crates/solidcore-geometry" }
+solidcore-intersect = { path = "crates/solidcore-intersect" }
+solidcore-brep = { path = "crates/solidcore-brep" }
 solidcore-kernel = { path = "crates/solidcore-kernel" }
 solidcore-sweep = { path = "crates/solidcore-sweep" }
 solidcore-deform = { path = "crates/solidcore-deform" }

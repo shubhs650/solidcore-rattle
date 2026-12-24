@@ -19,6 +19,9 @@
 //! curves, offset surfaces, non-geometry types, attribute tables with empty slots,
 //! extreme and inverted values, long ASCII lines). Every run has at least
 //! [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

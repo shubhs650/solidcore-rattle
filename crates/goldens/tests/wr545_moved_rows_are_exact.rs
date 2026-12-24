@@ -67,6 +67,9 @@
     clippy::print_stderr,
     missing_docs
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 use std::f64::consts::PI;

@@ -6,6 +6,9 @@
 //! corner, and the other rim. The two pairs of walls across the floor continue
 //! in the same oriented planes. Each blend can end against its own trim
 //! support, using the ordinary single-edge End construction.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::blend_corner::mixed::leaving;
 use crate::blend::blend_refusal::{round_too_small, setback_below_resolution};

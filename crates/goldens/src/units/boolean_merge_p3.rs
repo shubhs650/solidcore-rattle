@@ -17,6 +17,9 @@
 //! the reference fixture) and runs `PiecewiseMerge` with that engine's intersector as `m_vTI`:
 //! `IntersectInsertRelate`, the mate clearing, subset, controls, SSI registration and
 //! wire processing all act on the one engine that `ManifoldBoolean` then uses.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use std::collections::BTreeSet;
 
 use crate::{Case, CaseContext, HarnessError, Output, Rng, UnitDiff};
@@ -1335,6 +1338,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     fn inputs() -> Inputs {

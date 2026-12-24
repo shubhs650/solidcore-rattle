@@ -1,10 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! NURBS basis functions, knot vectors, and B-spline/NURBS curve and surface
-//! evaluation, refinement, fitting and approximation.
-//!
-//! Upstream: `source/SMLib/{inc,src}/NL_*` (the "NLib" layer: `NL_BasisBasic`,
-//! `NL_BasisAdv`, `NL_CrvBasic`, `NL_SrfBasic`, `NL_CrvFit`, ...) and the
-//! `SmNurbs*` / `SmBSpline*` wrappers. Units are listed in the port's unit plan.
+//! What `nurbs` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::nurbs::*;
 
 pub mod b_spline_curve;
 pub mod b_spline_curve_n_lib;
@@ -26,16 +23,15 @@ pub mod crv_geom;
 pub mod crv_nurb;
 pub mod crv_offset;
 pub mod crv_proportion;
-pub mod crv_reduce;
 pub mod crv_tool;
 pub mod curve_enclosure;
-pub(crate) mod fit_arrays;
+pub mod fit_arrays;
 pub mod funcs_adv;
 pub mod funcs_basic;
 pub mod geom;
 pub mod gordon;
 pub mod iges;
-pub(crate) mod index;
+pub mod index;
 pub mod knots;
 pub mod math;
 pub mod n_sided;
@@ -43,7 +39,6 @@ pub mod net_check;
 pub mod network;
 pub mod nurbs_crv;
 pub mod nurbs_srf;
-pub mod offset_field;
 pub mod planar_offset;
 pub mod spiral;
 pub mod srf_adv;

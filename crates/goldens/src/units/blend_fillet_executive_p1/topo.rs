@@ -4,6 +4,9 @@
 //! into the walk of the B-rep the Rust kernel builds (the generator draws an edge of it).
 //! The B-rep after the call goes through `topology_brep_p10::snapshot` (topology in walk
 //! order, sampled geometry, domains, tolerances).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

@@ -27,6 +27,9 @@
 //! labels, `expand` emits the shim's -2 skip sentinel without changing the grid.
 //! The observer records cache leaf order, surface identities, pool order, voxel
 //! memberships and all surface-leaf fields, in addition to the original dumps.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 #[path = "geom_grid/native.rs"]
 mod native;

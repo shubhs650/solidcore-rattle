@@ -3,6 +3,9 @@
 //! invariant failure. The #1440 misuse (a caller-keyed copy queried under its
 //! naming-only identities) fails with `PortInvariant`, which stands for no upstream
 //! status; `SmApiBrepCopy` of a null B-rep returns upstream `SM_ERR_INVALID_INPUT`.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::error::SM_ERR_INVALID_INPUT;
 use solidcore::geom::attribute::ObjectKey;

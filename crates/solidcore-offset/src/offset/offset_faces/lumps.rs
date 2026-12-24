@@ -12,6 +12,9 @@
 //!
 //! A lump is a material region: the faces that bound it, its cavities' walls among them. No
 //! recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::error::{EntityRef, Result};
 use crate::kernel::Kernel;

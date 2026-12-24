@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The tests of `blend::fillet_section::definition_box` that build blends: they run above the blend layer.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::certificate::is_foot_past_domain_end;
 use crate::blend::fillet_section::definition_box::*;

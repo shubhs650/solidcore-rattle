@@ -95,6 +95,9 @@
 //!   B-reps' own attributes, so each attribute reaches the copies as its behaviour says
 //!   (`SM_NO_COPY`), as upstream's live on the objects.
 //! - No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 
@@ -3410,6 +3413,9 @@ fn xor_body(status: Result<Option<Brep>>, primary: Option<Brep>) -> Result<Brep>
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::primitive::api_primitives::{create_box, create_cylinder};
 

@@ -7,6 +7,9 @@
 // ops' own checks here still report a kernel status (`Error::Status`, RFC 0024 §6.2: each
 // becomes `Argument` or a named cause when the status goes)
 #![allow(deprecated)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::from_parameters;
 use solidcore::error::EntityRef;
@@ -4712,6 +4715,9 @@ fn normal_or_none(f: FaceIn<'_>, p: [f64; 3]) -> Result<Option<[f64; 3]>> {
 
 #[cfg(test)]
 pub(crate) mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::{make_box, session};
     use solidcore::surface::surface::SurfaceKind;

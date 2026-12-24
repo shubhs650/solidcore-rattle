@@ -21,6 +21,9 @@
 //!   fixture walk's order, `query_face_p1::own_model`, its face, edge and vertex lists
 //!   the build's own) and a selection of the whole B-rep / faces / edges / vertices, by
 //!   index into the fixture walk's lists (the Rust B-rep's arena order).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::sync::{Arc, Mutex};
 

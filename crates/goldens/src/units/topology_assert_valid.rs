@@ -7,6 +7,9 @@
 //! numbered in traversal order, so the mutation selectors and every report identity name
 //! the same entities; printed edge addresses in report messages are replaced by the edge's
 //! report identity.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::topology_edgeuse_p1::BrepIn;
 use crate::{AbsFloor, Case, HarnessError, Output, Rng, UnitDiff};

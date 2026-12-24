@@ -44,6 +44,9 @@
 //! `SmSurface::GlobalCurveIntersect` / `CoincidenceCheck` (`surface.surface_p8`).
 //! The manager's construction with a zero approximation tolerance runs upstream's
 //! B-rep fallback (`SmBrep::GetTolerance`, `SmBrep::GetMinEdgeBBoxSize`) on both B-reps.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use serde_json::Value;

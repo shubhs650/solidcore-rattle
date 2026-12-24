@@ -28,7 +28,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::boolean::api_brep::boolean_union;
 use solidcore::curve::curve::Curve;

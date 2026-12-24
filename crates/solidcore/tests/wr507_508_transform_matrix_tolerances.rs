@@ -5,7 +5,10 @@
 //! tangency-labs/smlib#49 and #50, `capi/tests/flat_roundtrip.cpp`) on the port. Each
 //! fails on upstream's rule. And the size a scale gives a body staying that body's: the
 //! kernel context and the other bodies keep theirs.
-#![allow(clippy::unwrap_used)] // test helpers
+#![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::mass::integrator::properties::{brep_volume, PropertyAttributes};

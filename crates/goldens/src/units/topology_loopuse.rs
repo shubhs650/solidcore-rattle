@@ -30,6 +30,9 @@
 //! Deferred: `FlipLoopOrientation` of a loop on a face (the post-edit `SmFace::Notify`
 //! reaches `SmFace::GetUpwardEdgeuses`, `topology.face_p4`), and `IsMissingSeamAtVertices` past
 //! the closure test (the sector computation's own deferrals).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use serde_json::Value;

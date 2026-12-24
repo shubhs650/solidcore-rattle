@@ -27,7 +27,10 @@
     clippy::indexing_slicing,
     clippy::cast_precision_loss,
     clippy::needless_range_loop
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_executive::api::{fillet_edges, variable_radius_fillet};
 use solidcore::blend::fillet_executive::session::FilletSession;

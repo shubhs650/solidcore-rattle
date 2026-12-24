@@ -3986,6 +3986,9 @@ fn generated_extension(rng: &mut Rng) -> Extension {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::{compare, CaseSource};
 

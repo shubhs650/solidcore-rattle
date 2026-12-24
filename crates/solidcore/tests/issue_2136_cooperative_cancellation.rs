@@ -18,6 +18,9 @@
 //!    token) once it has polled its token; and [`CancelToken::reset`] / [`Kernel::clear_cancel_token`]
 //!    restore normal execution.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::thread;
 

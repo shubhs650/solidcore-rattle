@@ -11,7 +11,10 @@
     clippy::redundant_closure_for_method_calls,
     clippy::redundant_closure,
     clippy::panic
-)] // a test's fixtures
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // a test's fixtures
 use solidcore::eval::Frame;
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::kernel::{Kernel, KernelOptions, UpstreamFixes};

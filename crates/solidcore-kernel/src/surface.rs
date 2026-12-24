@@ -1,16 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Surface geometry: plane, cylinder, cone, sphere, torus, B-spline, extrusion,
-//! revolution, offset and blend surfaces, as a concrete `enum` with evaluation,
-//! normals, derivatives and closest point.
-//!
-//! Upstream: `SmSurface` and its subclasses (`SmPlane`, `SmCylinder`, `SmCone`,
-//! `SmSphere`, `SmTorus`, `SmBSplineSurface`, `SmSurfOfExtrusion`,
-//! `SmSurfOfRevolution`, `SmOffsetSurface`, `SmBlendSurface`, ...) in `source/SMLib`,
-//! and `SM_API/SmApiSurfaces`.
+//! What `surface` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::surface::*;
 
 pub mod b_spline_volume;
 pub mod b_spline_volume_n_lib;
-pub mod ball_patch;
 pub mod bend_volume;
 pub mod bspline_coincide;
 pub mod cone;
@@ -19,9 +13,8 @@ pub mod continued;
 pub mod curve_bounded_surface;
 pub mod cylinder_circle;
 pub mod cylinder_wall;
-pub(crate) mod distance_bound;
+pub mod distance_bound;
 pub mod extend;
-pub mod face_evaluation;
 pub mod face_pair;
 pub mod face_pair_cylinder;
 pub mod face_surface;
@@ -32,13 +25,10 @@ pub mod mid_sheet;
 pub mod normal_cone;
 pub mod offset_definition;
 pub mod offset_surface;
-pub mod offset_wall;
 pub mod plane;
 pub mod procedural_blend;
 pub mod procedural_sweep;
 pub mod reach;
-pub mod recognise;
-pub mod relief_field;
 pub mod ruled_strip;
 pub mod side;
 pub mod sphere;

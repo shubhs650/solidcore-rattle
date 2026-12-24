@@ -3,6 +3,9 @@
 //! structure and order, object and node boxes, spatial queries and exact-vertex resize
 //! requests. Exact `BuildTrees` explicitly defers to the unported `query.brep` box
 //! calculation. Ported from upstream `SmBrepCache`; checked against its golden.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::case::CaseContext;
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};

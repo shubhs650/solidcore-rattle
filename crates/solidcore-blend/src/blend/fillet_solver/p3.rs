@@ -62,6 +62,9 @@
 //!   [`SolidError::InvalidInput`] (see `refine_rail_curve_classification`).
 //! - **Iteration.** No recursion. The loops run over caller arrays (classification
 //!   intervals, loop edge uses) or a fixed count (`sm_CalcRailXEdge`'s nine guesses).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p1::{
     compute_support_edge, find_next_good_interval, split_rail, test_manifold_tangent_rollover,

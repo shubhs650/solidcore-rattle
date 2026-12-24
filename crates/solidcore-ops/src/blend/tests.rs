@@ -2,6 +2,9 @@
 //! The radius law's data checks (the kernel-calling cases are tests/blend.rs, their own test
 //! binary: they hold the process kernel for seconds, which the session's own timing tests must
 //! not wait behind).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::*;
 

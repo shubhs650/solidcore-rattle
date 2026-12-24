@@ -5,6 +5,9 @@
 //! and the face's boundary nodes is triangulated with both kept as constraints and no point
 //! added. The boundary stays exactly the shared edge nodes, so the face meets its neighbours
 //! exactly, and only the band next to the boundary is irregular (cut-cell meshing).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::ring::Ring;
 use cad_geom::label_place::segment_meets_box_xy as segment_meets_box;

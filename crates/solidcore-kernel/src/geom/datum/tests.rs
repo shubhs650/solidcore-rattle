@@ -22,6 +22,7 @@
 //!   ([`three_planes`]);
 //! - `point-two-edges-refuses-parallel-edges`: [`DatumFailure::ParallelLines`]
 //!   ([`lines_closest`]).
+use crate::methods::*;
 
 use super::*;
 use crate::geom::geom_utility::p1;

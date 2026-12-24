@@ -14,6 +14,9 @@
 //! `SM_CAST_PTR(SmBSplineSurface)` accepts every analytic kind. An analytic face's
 //! surface is handle 2005 / 2006 (a plane's 2002 / 2003, whose natural domain the
 //! handle answers itself); its natural domain comes from the surface.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::intersect_topology_solver_p1 as shared;
 use crate::{Case, CaseContext, HarnessError, Output, Rng, UnitDiff};

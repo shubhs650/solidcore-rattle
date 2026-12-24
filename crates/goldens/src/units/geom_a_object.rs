@@ -42,6 +42,9 @@
 //! (object lists in order, then the fresh handles: class, id, behaviour, users,
 //! long value / merge-region data, vector doubles), the fresh handles' canonical
 //! indices, every cache (alive, use count, deleted flag) and the open guard count.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::sync::{Arc, Mutex};
 

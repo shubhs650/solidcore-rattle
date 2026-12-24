@@ -49,6 +49,9 @@
 //! polynomial in `t`, so `F`, its derivatives in `t` and the rib's point (the end surface's
 //! less `lambda n`) gain its terms, enclosed over the piece, and the Jacobian is unchanged.
 //! Near the tangent end the separation is compared with `lambda` at its section, not 0.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use core::cell::RefCell;

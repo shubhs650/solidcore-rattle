@@ -14,6 +14,9 @@
 //!   from main 6ea034c437's) records a step error of the class the table names, so its
 //!   new status is that real failed step; a row with no failed step moved a WR-73 answer
 //!   (a miss, now `false`) or is one of the [`OBJECT_POINT_ROWS`].
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

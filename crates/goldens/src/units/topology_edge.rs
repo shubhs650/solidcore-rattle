@@ -16,6 +16,9 @@
 //! Selectors are taken modulo the entity count (`-1` selecting null where allowed); the
 //! sector of `AddPair` and the edge use of `ResetPrimary` are taken from the edge's own
 //! list.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

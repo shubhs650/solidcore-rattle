@@ -1231,6 +1231,9 @@ impl UnitDiff for Runner {
 #[cfg(test)]
 mod wr458_moved_rows {
     #![allow(clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::topology::brep::validation::{check_brep, CheckLevel};
     use std::cell::RefCell;

@@ -13,6 +13,9 @@
 //! `.smb` file sources ([`BrepIn::File`]) are not built by [`build`] (it returns
 //! `None` for them): [`read_with`] reads them with the Rust reader and renumbers the
 //! result the same way.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

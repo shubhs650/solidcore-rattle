@@ -22,6 +22,9 @@
 //! (`surface.surface_p4`), the base `CreateIsoParametricCurve` (`surface.surface_p5`),
 //! and every surface cache build of a curve-bounded or STEP surface's bounding box
 //! (`SmSurface::CalculateContinuities`, `surface.surface_p6`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

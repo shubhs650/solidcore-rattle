@@ -4,6 +4,9 @@
 //! stopping after adjustment, direct first-solver geometry, or all-solver geometry
 //! followed by each corner’s tangent adjustment, repeated vertices and edges,
 //! actual rail trimming, enabled classification/repair, or intermediate faces.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 #[path = "edge_geometry.rs"]
 mod edge_geometry;
 #[path = "edge_map_state.rs"]

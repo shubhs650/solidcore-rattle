@@ -2549,6 +2549,9 @@ mod tests {
 #[cfg(test)]
 pub(super) mod round_definition_proof {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use solidcore::kernel::Kernel;
     use solidcore::mass::enclosure::{enclose_face_area_relative, enclose_volume};
     use solidcore::mass::integrator::properties::{
@@ -4619,6 +4622,9 @@ mod found_sphere_certificates {
 #[cfg(test)]
 mod wr459_sphere_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::round_definition_rows::inputs;
     use super::*;
     use solidcore::geom::extent1d::Extent1d;

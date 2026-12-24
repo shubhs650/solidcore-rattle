@@ -23,6 +23,9 @@
 //! `SM_ASSERT(m_vFilletGeoms.GetSize() == 1)` (debug only) is not checked; the first
 //! geometry is used. A rail, edge use, curve or original face upstream dereferences
 //! unchecked is [`SolidError::InvalidInput`]. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p1::{FilletSolverType, SurfaceSurfaceFs};
 use super::p2::{ConstantRadiusOps, SurfaceSurfaceStart};

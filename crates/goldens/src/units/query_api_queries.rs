@@ -2,6 +2,9 @@
 //! Public `SmApi` queries, ported from upstream `SM_API`; checked against its golden. The
 //! Rust side builds each topology input with the Rust kernel ([`own_brep`], in upstream's
 //! edge-use traversal order). All query results come from `SmApi*`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::case::CaseContext;
 use crate::runner::default_cases;
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};

@@ -53,6 +53,9 @@
 //! of the same B-rep) and outputs status `-2` when some scene edge's classification
 //! there has more silhouette vertices than edges in its box: the port's
 //! `IntersectCurveWithSilhouettes` reports that as `InvalidInput` ("UB-170").
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::topology_vertexuse::{gen_brep, path_of, push_curve, push_surface, sel, BrepIn, CrvIn};
 

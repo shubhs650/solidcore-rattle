@@ -16,6 +16,9 @@
 //! picks the pairs of boundary edges, and the side of the second sheet that agrees with the
 //! first across the seam (the side sewing would orient it to: the two edge uses running
 //! opposite ways along the run, in the sense the kernel's run reports).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::proximity::Overlap;
 use solidcore::geom::object::Shape;

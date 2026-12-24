@@ -18,6 +18,9 @@
 //!
 //! Constant-radius solvers are retained and loaded into actual registered executives.
 //! Remaining corner/sequence operations still report their missing implementation.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};

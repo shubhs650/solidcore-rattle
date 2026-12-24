@@ -43,6 +43,9 @@
 //!
 //! Deviations: not a port. No recursion: the colouring is a breadth-first walk over at most
 //! the picked edges.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_overflow::{outward_plane, plane_of};
 use crate::blend::fillet_solver::p5::is_concave_edge;

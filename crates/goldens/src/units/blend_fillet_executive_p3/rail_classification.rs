@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Attached classification state without geometry evaluation or cache warming.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::{invalid, FilletObject, FilletSession, SolidResult};
 use solidcore::blend::fillet_classification::{FilletBody, FilletClassObject};
 use solidcore::intersect::point_class::PointClassification;

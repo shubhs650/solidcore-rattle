@@ -42,6 +42,9 @@
 //! the ordered no-area indices, the loop tree in pre-order and the size of the scratch
 //! classification after the call. The out-params start from the same values on both
 //! sides, so an early return compares what it leaves.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -1767,6 +1770,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use std::collections::BTreeMap;
 

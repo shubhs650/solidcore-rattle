@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Passive actual target/managed state around the complete insertion component.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::{
     edge_map_state, intermediate_faces, section, stitch_state, FilletSession, SolidResult,
 };

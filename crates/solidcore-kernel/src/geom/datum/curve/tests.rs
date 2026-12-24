@@ -4,6 +4,7 @@
 //! `cov-point-along-path-past-the-end` is `PastEnd` (`past_the_end_refuses`); the three
 //! along-path cases are `a_quarter_of_a_line`, `a_third_of_a_quarter_arc` and
 //! `the_middle_of_a_symmetric_bezier`.
+use crate::methods::*;
 
 use super::*;
 use crate::curve::from_parameters::from_parameters;

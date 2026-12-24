@@ -17,6 +17,9 @@
 //! The `imprint_*` cases pick other box objects and place lines on the box, with its
 //! editing enabled, so the vertex, face-split, coincident-edge and wire-edge branches
 //! run to completion.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::{Case, CaseContext, CaseSource, HarnessError, Output, Rng, UnitDiff};
 use serde::{Deserialize, Serialize};
@@ -905,6 +908,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::geom::tol::scaled_zero_of_curve;
     use solidcore::intersect::curve_class::p1::xsect_tol_2d_or_3d_for_classify_pair;

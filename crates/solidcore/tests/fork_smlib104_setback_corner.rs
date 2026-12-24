@@ -15,7 +15,10 @@
     clippy::indexing_slicing,
     clippy::cast_precision_loss,
     clippy::needless_range_loop
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 #[path = "support/volume_leak.rs"]
 mod volume_leak;

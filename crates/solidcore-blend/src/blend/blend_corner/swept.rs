@@ -34,6 +34,9 @@
 //! session's swept turns (`FilletSession::set_swept_turns`, the fork's `SetSweptTurns`;
 //! WR-697). Not the fork's: `O` is the feet's from S, on the side edge, not from the edge
 //! line's own point, which can lie far along it ([`swept_corner_edge_geom`]). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::blend_refusal::BlendRefusal;
 use crate::blend::fillet_corner::p1::face_by_two_edgeuses;

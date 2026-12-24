@@ -9,6 +9,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::geom::extent2d::Extent2d;
 use solidcore::geom::tol::USE_DEFAULT;

@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Equivalence and analytic checks of the convenience APIs from issue #2015.
-#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test assertions
+#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test assertions
 
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::blend::fillet_geom::p1::FilletSolverId;

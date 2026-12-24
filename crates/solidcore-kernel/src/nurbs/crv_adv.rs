@@ -1,11 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Advanced NURBS curve routines: homogeneous points and derivatives, evenly spaced
-//! points, second-derivative bounds, planar offset derivatives, curve extension and
-//! unbounded evaluation, constrained knot removal, symbolic operators (sum/difference,
-//! derivative curves, scalar products) and reparametrisations.
-//!
-//! Upstream: `source/SMLib/src/NL_CrvAdv.cpp`, split into the plan units
-//! `nlib.crv_adv_p1`, `nlib.crv_adv_p2` (the port's unit plan).
+//! What `nurbs::crv_adv` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_geometry::nurbs::crv_adv::*;
 
 pub mod p1;
 pub mod p2;

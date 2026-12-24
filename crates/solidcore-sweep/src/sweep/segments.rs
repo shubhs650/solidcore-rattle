@@ -12,6 +12,9 @@
 //! Not upstream: SolidCraft's `piecewise` sweep (with `turned`, `Rigid`, `Segment` and
 //! `carried`). The path's segments come from [`crate::curve::path::path_as_segments`].
 //! Deviations: none (no upstream counterpart). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::f64::consts::{PI, TAU};
 

@@ -11,7 +11,10 @@
 //! so it does wherever upstream extracts into an uninitialised local: the version
 //! number, `dMin`/`dMax` of an edge, a composite edge's count and first edge, and an
 //! old composite curve's values. A valid ASCII file reads as before.
-#![allow(clippy::unwrap_used, clippy::expect_used)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::primitive::api_primitives::create_box;

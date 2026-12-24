@@ -3,6 +3,9 @@
 //! with its seam, a plate with a through hole, sheets, a void, faces and edges written against
 //! their geometry's sense), each read, validated, spot-checked and its faces' sides checked
 //! against the material; hostile files are errors, never panics. Expected values are analytic.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::fmt::Write as _;
 

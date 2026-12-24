@@ -6,7 +6,10 @@
 //! the body's scheme, so every new edge failed `SmEdge` test #61
 //! (`pE->ValidateGeometry(FALSE)`). The edit now rebinds that geometry to the body's
 //! own identities when it ends.
-#![allow(clippy::unwrap_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::curve::curve::Curve;
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};

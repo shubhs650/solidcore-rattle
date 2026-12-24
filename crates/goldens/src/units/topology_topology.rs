@@ -19,6 +19,9 @@
 //! per op `[status, n, values...]`, then the final state of every object, the
 //! context's marks and locks, the system callback and the type system; `d`: the
 //! tolerances asked for.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::sync::{Arc, Mutex};
 

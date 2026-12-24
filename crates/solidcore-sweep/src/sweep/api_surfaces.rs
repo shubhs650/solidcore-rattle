@@ -49,6 +49,9 @@
 //! - [`create_surface_revolution`] copies the curve with the infallible
 //!   [`BSplineCurve::copy`]; upstream `SmCurve::Copy` can fail (only on allocation
 //!   failure) and then returns `SM_ERR`, a path the port does not have.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::curve::curve::Curve;
 use crate::error::sweep::SweepFailure;
@@ -832,6 +835,9 @@ pub fn create_skin(k: &Kernel, profiles: &[BSplineCurve]) -> Result<BSplineSurfa
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::math::det;
     use crate::primitive::api_curves;

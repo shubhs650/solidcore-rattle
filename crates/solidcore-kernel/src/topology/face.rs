@@ -1,9 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Faces (`SmFace`): bounded regions of a surface. The record
-//! ([`crate::topology::Face`]) lives in the B-rep's arenas; the methods are split over
-//! the plan units `topology.face_p1` .. `_p4` and `query.face_p1` .. `_p3`.
-//!
-//! Upstream: `source/SMLib/src/SmFace.cpp`, `source/SMLib/inc/SmFace.h`.
+//! What `topology::face` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::topology::face::*;
 
 pub mod assert_tests;
 pub mod curve_on;

@@ -36,6 +36,9 @@
 //!   propagate.
 //! - No executive state; no global state; no input-driven recursion; cancellation is polled
 //!   in refinement and branch loops.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeSet;
 

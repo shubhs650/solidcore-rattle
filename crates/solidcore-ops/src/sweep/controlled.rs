@@ -12,6 +12,9 @@
 //!
 //! Refused, by name: a path with corners (#13639) and a closed path
 //! (#13638), each its own construction.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::kernel::Kernel;
 use solidcore::math::Vec3;

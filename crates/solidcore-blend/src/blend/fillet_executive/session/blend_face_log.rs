@@ -15,6 +15,9 @@
 //! was built by its class ([`FilletGeom::exact_class`]), a round otherwise.
 //!
 //! Deviations: none (not upstream). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{invalid, FilletSession};
 use crate::blend::definition_check::{BlendFaceKind, CornerKind, MadeBlendFace};

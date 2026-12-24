@@ -20,6 +20,9 @@
 // Comparisons are written `!(x > 0.0)` where NaN must fail the test, which
 // `x <= 0.0` would pass (as in `ssi`).
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 pub mod curves;
 pub mod patch;

@@ -1,10 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Mass properties: length, area, volume, centroid and moments, via numeric
-//! integration over curves, faces and solids.
-//!
-//! Upstream: `SmIntegrator`, `SmGauss`, `SmEdgeProps`, `SmFaceProps`, `SmLoopProps`,
-//! `SmVertexProps`, `SmObjProps` in `source/SMLib`, and the area/volume queries of
-//! `SM_API/SmApiQueries`.
+//! What `mass` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::mass::*;
 
 pub mod enclosure;
 pub mod integrator;

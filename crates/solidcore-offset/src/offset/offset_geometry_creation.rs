@@ -247,6 +247,9 @@
 //! dropped, its success flag decides. A successful query without a solution retains its
 //! existing meaning.
 //!
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod net_cells;
 mod thread_cap_rail;

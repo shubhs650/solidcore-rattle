@@ -22,6 +22,9 @@
 //! (`IsFlatCorner`) and `sm_CheckSeamDrop` on a seam (`EvaluateSTEP`). Planes are compared
 //! (`SmPlane::IsClosed` and `EvaluateNormal` overrides). The solvers'
 //! `BranchMayContainAnswers` need surface cache trees and are not run here.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

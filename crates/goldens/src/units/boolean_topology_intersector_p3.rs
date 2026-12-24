@@ -37,6 +37,9 @@
 //! topology edits of `MergeClassifications` (`MergeInterval`, `MergePointClass`) and of
 //! the degenerate curve's `MergeIntoObject` run on the adapter's B-reps
 //! (`MergeIntervalBrep`, implemented by the p1 runner's `Two`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

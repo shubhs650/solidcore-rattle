@@ -28,7 +28,10 @@
     clippy::indexing_slicing,
     clippy::cast_precision_loss,
     clippy::neg_cmp_op_on_partial_ord
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_executive::api::{create_face_from_surface, fillet_edges};
 use solidcore::blend::fillet_section::definition_box::{

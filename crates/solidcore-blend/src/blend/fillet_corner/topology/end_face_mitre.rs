@@ -15,6 +15,9 @@
 //! Deviations: none (solidcore's own). The ring read here is kept on the corner
 //! ([`FilletCorner::end_face_mitre`]) for the later steps, which know the corner by it,
 //! never by its counts of vertices or edges. There is no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{defect, missing_defect, new_corner_vertex, Nx2TopologyEnv, NO_PRIMARY_EU, OP_NX2};
 use crate::blend::blend_corner::end_face_mitre::{

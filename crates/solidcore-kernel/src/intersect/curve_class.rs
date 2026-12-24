@@ -1,12 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Curve classification: a curve split into homogeneous intervals by where it meets
-//! the boundaries of the object it is classified against, each interval carrying the
-//! point classifications of its ends and interior (`SmCurveClassification`).
-//!
-//! Upstream: `source/SMLib/src/SmCurveClass.cpp`, `source/SMLib/inc/SmCurveClass.h`.
-//! The file is split over several plan units (`intersect.curve_class_p1`, `_p2`, ...);
-//! each lives in its own submodule and adds methods to [`CurveClassification`] (or
-//! free functions).
+//! What `intersect::curve_class` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::intersect::curve_class::*;
 
 pub mod p1;
 pub mod p2;
@@ -17,7 +12,6 @@ pub mod p6;
 pub mod p7;
 pub mod p8;
 pub mod p9;
-pub mod refused_vertex_run;
 pub mod shared_vertex_run;
 pub mod witness;
 

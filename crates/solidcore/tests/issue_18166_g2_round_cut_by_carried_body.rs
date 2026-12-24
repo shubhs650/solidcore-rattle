@@ -13,7 +13,10 @@
 //! 2.8e-5 at 0.1 from the curve, past the tolerance band 2e-5: the classifier now holds a
 //! coincidence of faces on surfaces of different kinds until they part or a face ends, and
 //! follows the sector's other face past the sliver.
-#![allow(clippy::unwrap_used)] // test helpers
+#![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::boolean::api_brep::boolean_difference;
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};

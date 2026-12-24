@@ -39,14 +39,15 @@ pub struct Unit {
     pub kind: Kind,
 }
 
-fn leaves(tree: &UseTree, before: &str, out: &mut Vec<Leaf>) {
-    let mut leaf = |path: String, node: &dyn Fn() -> Range<usize>| out.push(Leaf { path, range: node() });
+/// The names of a tree whose statement, or whose part of a group, starts at `start`.
+fn leaves(tree: &UseTree, before: &str, start: usize, out: &mut Vec<Leaf>) {
+    let mut leaf = |path: String, end: usize| out.push(Leaf { path, range: start..end });
     match tree {
-        UseTree::Path(path) => leaves(&path.tree, &format!("{before}{}::", path.ident), out),
-        UseTree::Name(name) => leaf(format!("{before}{}", name.ident), &|| range_of(name)),
-        UseTree::Rename(name) => leaf(format!("{before}{} as {}", name.ident, name.rename), &|| range_of(name)),
-        UseTree::Glob(star) => leaf(format!("{before}*"), &|| range_of(star)),
-        UseTree::Group(group) => group.items.iter().for_each(|it| leaves(it, before, out)),
+        UseTree::Path(path) => leaves(&path.tree, &format!("{before}{}::", path.ident), start, out),
+        UseTree::Name(name) => leaf(format!("{before}{}", name.ident), range_of(name).end),
+        UseTree::Rename(name) => leaf(format!("{before}{} as {}", name.ident, name.rename), range_of(name).end),
+        UseTree::Glob(star) => leaf(format!("{before}*"), range_of(star).end),
+        UseTree::Group(group) => group.items.iter().for_each(|it| leaves(it, before, range_of(it).start, out)),
     }
 }
 
@@ -69,7 +70,8 @@ fn visibility(vis: &syn::Visibility, attrs: &[syn::Attribute], node: &impl quote
     if !written.is_empty() {
         return written;
     }
-    let after = attrs.iter().map(|it| range_of(it).end).max().unwrap_or(0);
+    let before = attrs.iter().filter(|it| matches!(it.style, syn::AttrStyle::Outer));
+    let after = before.map(|it| range_of(it).end).max().unwrap_or(0);
     let start = node
         .to_token_stream()
         .into_iter()
@@ -110,7 +112,7 @@ pub fn units(source: &str, items: &[Item]) -> Outcome<Vec<Unit>> {
             Item::Use(it) => {
                 let mut found = Vec::new();
                 let start = if it.leading_colon.is_some() { "::" } else { "" };
-                leaves(&it.tree, start, &mut found);
+                leaves(&it.tree, start, whole(&it.attrs, it).start, &mut found);
                 ("use".to_owned(), &it.attrs, it.vis.clone(), Kind::Use(found))
             }
             Item::Mod(it) => {

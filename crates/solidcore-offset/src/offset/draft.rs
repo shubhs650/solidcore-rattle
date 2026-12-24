@@ -55,6 +55,9 @@
 //! ([`lies_on`], to the rounding of checking it). A radial edit retains the source
 //! frame on its positive neutral circle: fitted end circles supply parameter conventions,
 //! while [`AnalyticSupport::build`] certifies the intended support on the edited form.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 #[cfg(test)]
 use crate::blend::fillet_section::interval::Ivl;
@@ -1019,6 +1022,9 @@ fn drafted_through_bands(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::math::Point2;
     use crate::primitive::api_primitives::{create_box, create_cylinder, create_sphere};

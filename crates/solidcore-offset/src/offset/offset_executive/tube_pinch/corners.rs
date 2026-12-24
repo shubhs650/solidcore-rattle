@@ -25,6 +25,9 @@
 //! apex, and the torus patch (the meridian turned about the axis across the arc) is sewn in.
 //!
 //! Deviations: none (no upstream counterpart).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::super::consumed;
 use super::super::covered_recess::{edges_across, outward_normal};

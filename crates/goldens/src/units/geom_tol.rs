@@ -36,6 +36,9 @@
 //! `set_est`). They are generated under their own seeds (`brep` cases).
 //!
 //! Every run uses at least [`MIN_GENERATED`] generated inputs (more with `--seeds`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

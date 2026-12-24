@@ -20,6 +20,9 @@
 //! Deferred cases: those reaching `SmSurface::GlobalSurfaceIntersect` on a sphere
 //! (`surface.sphere`: the sphere is not yet a `SurfaceKind`) and callees in units that are
 //! not ported.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

@@ -23,7 +23,10 @@
     clippy::indexing_slicing,
     clippy::print_stderr,
     clippy::float_cmp
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use goldens::case::repo_root;
 use goldens::compare::values_agree;

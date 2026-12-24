@@ -13,6 +13,9 @@
 //! Deferred cases: `IntersectWithEllipse` reaching `SmCurve::GlobalPointSolve`
 //! (`curve.curve_p1`) and `AssertValid` below `SM_LEVEL_GIVEN`
 //! (`SmCurve::AssertValid`, `curve.curve_p4`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::fmt::Write as _;
 

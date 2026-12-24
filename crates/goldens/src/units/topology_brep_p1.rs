@@ -18,6 +18,9 @@
 //! Ellipse/circle edges retain their native kind, stored NURB and trim parameters.
 //! Unsupported or lossy records retain their B-spline part. The ops evaluating curves and surfaces (`topological` lists,
 //! `check_uv`) defer when the geometry they touch is inexact (as `topology.edgeuse_p1`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

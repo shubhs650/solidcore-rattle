@@ -1,16 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! B-spline (NURBS) surfaces as kernel geometry: the `SmBSplineSurface` class wrapping
-//! an NLib surface, with its constructors, factories (bilinear, canonical, cone patch,
-//! linear sweep), queries, transformation and database reading.
-//!
-//! Upstream: `source/SMLib/src/SmBSplineSurface.cpp`, `source/SMLib/inc/SmBSplineSurface.h`.
-//! The file is split over several plan units (`nurbs.b_spline_surface_p1`, `_p2`, ...);
-//! each lives in its own submodule and adds methods to [`BSplineSurface`]. Not upstream:
-//! [`net_ties`], the control points of a net that move together; [`closure`], a certified
-//! bound on how far the surface is from closing in a direction.
+//! What `nurbs::b_spline_surface` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_geometry::nurbs::b_spline_surface::*;
 
 pub mod closure;
-pub mod net_ties;
 pub mod p1;
 pub mod p2;
 

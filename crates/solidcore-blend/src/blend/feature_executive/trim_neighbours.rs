@@ -14,6 +14,9 @@
 //! untouched outer rim, and stitching the surviving neighbour shell back onto the untouched base
 //! handles both growing and shrinking neighbours in one pass without splitting untouched base
 //! faces.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     bp1, copy_faces_carrying, edge_curves, extension_distance, face_edges, manifold_xor, new_brep,

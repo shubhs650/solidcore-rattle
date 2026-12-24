@@ -9,6 +9,7 @@
 //!   ([`a_point_on_the_cylinder_axis_refuses`]);
 //! - `cov-plane-tangent-refuses-a-point-on-the-axis`: `PointOnAxis`
 //!   ([`a_point_on_the_cylinder_axis_refuses`]).
+use crate::methods::*;
 
 use super::*;
 use crate::error::ErrorKind;

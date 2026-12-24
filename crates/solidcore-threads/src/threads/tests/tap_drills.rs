@@ -2,6 +2,9 @@
 //! The tap drills against the database: every row of `all/tap-drills-iso.csv` and `all/tap-drills-unified.csv`,
 //! the tap drill columns of `catalogue/threads.csv`, the ties and the kept cells by name, the source checks, and
 //! hostile input to every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common;
 

@@ -18,6 +18,9 @@
 //! A wall that turns a whole turn or more about the axis, has no clear side, is not proved
 //! within the bound or clear of its seam, or whose replacement fails is left as it was (the
 //! replacement is rolled back): a skin that builds never fails here.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::cmp::Ordering;
 use std::f64::consts::{PI, TAU};
@@ -326,6 +329,9 @@ fn wrap(a: f64) -> f64 {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::{walls_as_cylinders, wrap, RoundWall};
     use crate::curve::curve::Curve;
     use crate::kernel::Kernel;

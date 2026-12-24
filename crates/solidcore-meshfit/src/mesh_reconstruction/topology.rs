@@ -3,6 +3,9 @@
 //! No tolerance stitching or healing chooses which faces share an edge.
 //!
 //! Deviations: no upstream counterpart. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 

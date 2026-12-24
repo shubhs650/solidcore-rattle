@@ -22,6 +22,9 @@
 //! object kind and index, gap, source tolerance, pre-snap parameter, curve and surface
 //! parameters, parameters-set flag, face kind and index). `EdgeCurveOnClassify`: status,
 //! inside, possible problem and problem code (seeded, so a null edge leaves them).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::case::CaseContext;
 use crate::runner::default_cases;

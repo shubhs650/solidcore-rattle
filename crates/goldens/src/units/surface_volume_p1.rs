@@ -19,6 +19,9 @@
 //! unit `surface.unbend_volume`, was wired). The twist and unbend maps are
 //! default-constructed (twist period `0`, unbend neutral distance `0`:
 //! some of their values are NaN or infinite).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

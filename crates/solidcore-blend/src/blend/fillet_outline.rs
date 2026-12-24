@@ -35,6 +35,9 @@
 //! | [`rims_of_face`] | none (solidcore-native) |
 //!
 //! Deviations: none of upstream's; there is no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_exact::{BlendQuadric, QuadricKind};
 use crate::blend::fillet_solver::p1::test_manifold_tangent_rollover;

@@ -1,13 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Proto topology: the intersection results of a Boolean gathered into proto vertices,
-//! edges and faces before they are resolved and imprinted (`SmProtoTopology`), plus the
-//! owning-topology lists, assemblies, copy maps and API transforms that share its plan
-//! unit.
-//!
-//! Upstream: `source/SMLib/src/SmProtoTopology.cpp`, `source/SMLib/inc/SmProtoTopology.h`.
-//! The file is split over several plan units (`topology.proto_topology_p1`, `_p2`,
-//! `_p3`); each lives in its own submodule and adds methods to the types of
-//! [`p1`].
+//! What `topology::proto_topology` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::topology::proto_topology::*;
 
 pub mod p1;
 pub mod p2;

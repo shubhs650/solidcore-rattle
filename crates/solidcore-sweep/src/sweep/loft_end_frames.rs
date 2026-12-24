@@ -14,6 +14,9 @@
 //!
 //! Deviations: none (new code). Each search is of a fixed number of samples and refinement steps
 //! per knot span.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::curve::curve::Curve as KCurve;
 use crate::kernel::Kernel;

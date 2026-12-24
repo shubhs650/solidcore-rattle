@@ -33,6 +33,9 @@
 //! Rust error for `GetBoundaryVectors` on an empty/unbounded box and for `Union`'s
 //! undefined-behaviour case, which the shim skips). Every run has at least
 //! [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

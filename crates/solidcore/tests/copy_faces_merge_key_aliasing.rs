@@ -9,6 +9,9 @@
 //! for both (`copy_faces`) names the source apart for the copy, and is refused where the
 //! source has attribute lists on keys the copies are given.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::geom::attribute::{Attribute, AttributeStore, Behavior, ObjectKey};
 use solidcore::geom::object::ObjectRef;

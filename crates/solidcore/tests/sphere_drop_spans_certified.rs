@@ -40,7 +40,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::print_stderr
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::boolean::api_brep::boolean_intersection;
 use solidcore::curve::curve::{Curve, CurveKind};

@@ -22,6 +22,9 @@
 //! origin, every operand moves once by the boolean's own rule
 //! ([`temporary_shift_of_box`]) and the complex moves back once, so the merges in between do
 //! not each move the whole accumulated complex to the origin and back.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, VecDeque};
 

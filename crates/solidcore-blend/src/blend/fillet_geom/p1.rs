@@ -221,6 +221,9 @@
 //!   them). Every stub replaces only its call.
 //! - **Bounds.** `sm_ExamineNFixFilletGeoms` copies at most the smaller control net
 //!   row; indices are checked. No input-driven recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use std::collections::BTreeMap;
@@ -4743,6 +4746,9 @@ const REBUILT_RAIL_NO_CURVE: &str = "the rebuilt rail has no curve, though its i
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::nurbs::math::NOW;
     use crate::nurbs::srf_basic::Surface as NurbSurface;

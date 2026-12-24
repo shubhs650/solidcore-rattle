@@ -4,6 +4,9 @@
 //! This is a section event, not a retry of independent rounds: their common rail
 //! replaces the riser constraint. All topology is made by the existing sweep and
 //! face-copy/stitch machinery. Unsupported sections remain with the executive.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::curve::curve::Curve;
 use crate::error::{EntityRef, Result, SolidError};
@@ -837,6 +840,9 @@ impl ConsumedRiser {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     fn fixture() -> (Kernel, Brep, Vec<EdgeId>) {

@@ -17,6 +17,9 @@
 //! builds still defer. A case is deferred as a whole, so programs are short.
 //!
 //! At least [`MIN_GENERATED`] generated cases run.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

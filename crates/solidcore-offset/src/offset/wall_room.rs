@@ -19,6 +19,9 @@
 //! ([`face_distance_lower_bound`]): [`WallRoom::Room`] names a point that is there,
 //! [`WallRoom::NotShown`] claims nothing (the capi refuses the shell then; C++ SMLib corrupts
 //! memory on a wall with no room, solidcore#380).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::error::native_failure;
 use crate::geom::certified::above;

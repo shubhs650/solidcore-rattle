@@ -28,6 +28,9 @@
 //! surfaces that tree grows to about 2 million nodes (2 014 255 upstream for the
 //! `1e-4`-scale faces), below the port's `MAX_SUBDIVISION_NODES` bound; a case
 //! past that bound would be deferred to `surface.surface_cache_p3`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -726,6 +729,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// The nightly fuzz00280 input (run 41040730716): a rational (1, 3) B-spline face

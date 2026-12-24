@@ -2120,6 +2120,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// The answer of a plane-first case of tangency-labs/solidcraft#17720.

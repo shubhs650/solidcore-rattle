@@ -19,6 +19,9 @@
 //! least [`MIN_GENERATED`] generated cases, plus [`ANALYTIC_CASES`] G1 corner blends
 //! on analytic neighbour surfaces (`SmCone`, `SmCylinder`, `SmSphere`, `SmTorus`,
 //! evaluated through their virtual `SmSurface` methods).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

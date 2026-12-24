@@ -2,6 +2,9 @@
 //! A body as the bytes of a native `.smb` file and back (`SmApiReadBrepFromFile`,
 //! `SmApiWriteBrepToFile`). The file itself is the application's: ops touches no files, so that it
 //! builds for the browser.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::kernel::Kernel;

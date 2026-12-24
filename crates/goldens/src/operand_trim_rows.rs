@@ -43,6 +43,9 @@
 //! every UV trim proved within its edge's tolerance, and level 2 nothing but the input
 //! model's own lines.
 //! Run: `cargo test --profile goldens -p goldens --lib operand_trim_rows -- --nocapture`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::fillet_section::certificate::curve_derivs_over;
 use solidcore::blend::fillet_section::interval::{round_up, Ivl};
@@ -1255,6 +1258,9 @@ mod local_operation {
 /// per row move by at most 5 ulps. `multi_feature_adv_extrusion`'s 10 values from #30942 are main's
 /// again.
 mod feature_executive {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::{certify_body, plain_digest, Class, FALSE_POSITIVES};
     use crate::units::blend_feature_executive::{result_breps, Runner};
     use crate::UnitDiff;
@@ -1355,6 +1361,9 @@ mod feature_executive {
 ///   edge's tolerance ([`crate::trims_on_edges`], rounded interval arithmetic), so each
 ///   added trim is the edge's own.
 pub(crate) mod trim_blocks {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::digest;
     use crate::trim_hook::with_hook;
     use crate::trims_on_edges::{certify_brep, TrimCertificate};
@@ -1470,6 +1479,9 @@ const BREP_P7: &[Row] = &[
 ///
 /// [`enclose_volume`]: solidcore::mass::enclosure::enclose_volume
 mod fillet_p3 {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::{
         digest, edge_faces, edge_need, point_class, to_face, vertex_edges, vertex_need, Class,
         Moved,

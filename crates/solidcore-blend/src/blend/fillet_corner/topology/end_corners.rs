@@ -19,6 +19,9 @@
 //! degenerate corner's `GlobalPointSolve` runs on the solver's base surface, which has
 //! no trim test, as upstream with `m_bPointTestEnabled` turned off. There is no
 //! recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     find_side_edgeuse, missing_defect, need, new_corner_vertex, radial, shape_not_built,

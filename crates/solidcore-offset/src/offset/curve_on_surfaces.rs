@@ -75,6 +75,9 @@
 //! not proved (`false`). Recursion: none (explicit stacks, at most [`MAX_DEPTH`] halvings of
 //! each knot span and [`MAX_SEGMENTS`] segments in all for one check, past which nothing is
 //! proved).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::certificate::{curve_derivs_over, NurbsCurve};
 use crate::blend::fillet_section::interval::{round_down, round_up, Ivl};
@@ -1102,6 +1105,9 @@ fn on_surface(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::math::det;
     use crate::nurbs::b_spline_surface::p1::BSplineSurface;

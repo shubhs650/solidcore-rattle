@@ -15,6 +15,9 @@
 //! The combinations are thinned to keep the file under about 15 seconds in a debug build: pairs of numbers run
 //! over [`numbers`] (34 values), triples over [`few`] (12); the text over [`texts`] and a sample of each family's
 //! designations with one character removed or doubled; the whole-catalogue calls over every thread once.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common;
 

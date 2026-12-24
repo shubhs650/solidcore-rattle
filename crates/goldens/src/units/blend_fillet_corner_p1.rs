@@ -30,6 +30,9 @@
 //! case). A topology case whose evaluated geometry the import holds only as its B-spline
 //! part (analytic surfaces and curves) is deferred as `topology.edgeuse_p2`'s runner
 //! defers it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use serde_json::{json, Value};
@@ -3511,6 +3514,9 @@ fn gen_const_rad_corner(rng: &mut Rng) -> Inputs {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use std::collections::BTreeMap;
 

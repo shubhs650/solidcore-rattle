@@ -317,7 +317,7 @@ pub(in crate::error) fn bare_sites(code: &str) -> usize {
 pub(in crate::error) fn library_files(area: &str, least: usize) -> Vec<(String, String)> {
     let kernel = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut roots = vec![kernel];
-    roots.extend(LAYER_CRATES.iter().map(|c| {
+    roots.extend(CUT_CRATES.iter().chain(&LAYER_CRATES).map(|c| {
         Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join(c)
@@ -344,6 +344,15 @@ pub(in crate::error) fn library_files(area: &str, least: usize) -> Vec<(String, 
     files.sort();
     files
 }
+
+/// The crates that tools/port cuts from the kernel. They have its library code.
+pub(in crate::error) const CUT_CRATES: [&str; 5] = [
+    "solidcore-base",
+    "solidcore-geom",
+    "solidcore-geometry",
+    "solidcore-intersect",
+    "solidcore-brep",
+];
 
 /// The kernel's layer crates, which hold the areas cut out of `solidcore-kernel`.
 const LAYER_CRATES: [&str; 5] = [
@@ -466,7 +475,8 @@ pub(in crate::error) fn assert_waiting(area: &str, least: usize, waiting: &[(&st
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
+
     use super::*;
 
     const B: &str = "SolidError::sm_err(OP)";

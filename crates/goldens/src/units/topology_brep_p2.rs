@@ -15,6 +15,9 @@
 //! survive. `SwapUV` runs under a topology change tracker
 //! (`topology_brep_p3::run_tracked`), and its lists and events are recorded as `tracker`,
 //! so each face's and surface's `SwapUV` notifications are.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

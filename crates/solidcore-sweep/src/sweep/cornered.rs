@@ -48,6 +48,9 @@
 //!
 //! Deviations: no upstream counterpart; at most [`super::stations::MAX_PIECES`] pieces. No
 //! recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::sweep::SweepFailure;

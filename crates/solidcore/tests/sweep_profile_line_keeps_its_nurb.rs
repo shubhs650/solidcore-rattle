@@ -15,7 +15,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test
 
 use solidcore::curve::curve::Curve;
 use solidcore::curve::ellipse::Ellipse;

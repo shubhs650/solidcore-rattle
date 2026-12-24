@@ -18,7 +18,10 @@
 //! same checks on the other writer, generalised to the record writer's entities: exact
 //! B-spline PCURVEs (integrated knot span by knot span), faces without PCURVEs, VERTEX_LOOPs
 //! and ORIENTED_FACEs.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 use std::collections::BTreeMap;
 

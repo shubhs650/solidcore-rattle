@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Observe actual retained corner boundary curves after their shared calculation.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::super::label;
 use super::generated_geometry::evaluated;
 use solidcore::blend::fillet_executive::session::{FilletObject, FilletSession};

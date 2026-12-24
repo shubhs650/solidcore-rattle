@@ -21,6 +21,9 @@
 //! such a place needs no rule of its own.
 //!
 //! Upstream: none. No recursion: the caller splits cells one at a time.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -974,6 +977,9 @@ fn refined_rows(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::form_cage::{build, Primitive};
     use solidcore_kernel::math::det;

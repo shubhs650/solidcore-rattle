@@ -44,6 +44,9 @@
 //! where the coincidence check is under test; the `*_quick` controls run the quick point
 //! check instead. Upstream `SmBrepConstructor`'s vertex sharing is not replicated (its
 //! loop uses, face-use mates and edge-use pairs are).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use serde_json::Value;

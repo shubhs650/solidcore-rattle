@@ -26,6 +26,9 @@
 //! - All displacements are populated before any sheet is built so unmoved-face reach is
 //!   derived from adjacent moved faces via [`reach::extension_reach`] and is independent of
 //!   face iteration order.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

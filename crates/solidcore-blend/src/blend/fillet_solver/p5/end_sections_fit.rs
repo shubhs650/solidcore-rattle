@@ -21,6 +21,9 @@
 //! (`leaves_across_tangent_edge_at`), unless the face beyond's offset by the ball folds at
 //! the crossing (`ball_folds_beyond`), where the ball cannot roll onto it. There is no
 //! recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{RailClassificationContext, LENT_CLASSIFICATION, OP};
 use crate::blend::fillet_classification::FilletClassObject;

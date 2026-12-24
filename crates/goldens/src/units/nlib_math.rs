@@ -28,6 +28,9 @@
 //! Errors are normalised to `nlib_<NL_*_ERR number>` on both sides. Matrix results
 //! are compared on their *defined region* (the entries upstream writes for the
 //! result type). Every run has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

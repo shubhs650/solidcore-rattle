@@ -17,6 +17,9 @@
 //! About +z nothing is swapped and the body is valid either way.
 
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::curve::curve::Curve;
 use solidcore::curve::ellipse::Ellipse;

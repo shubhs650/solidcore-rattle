@@ -50,6 +50,9 @@
 //! bridge.
 //!
 //! Not upstream. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -1324,6 +1327,9 @@ pub fn build_bridge_join_edge(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
     use crate::surface::surf_of_revolution::SurfOfRevolution;

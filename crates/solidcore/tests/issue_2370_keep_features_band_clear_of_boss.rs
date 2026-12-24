@@ -9,7 +9,10 @@
 //! (`loopuse::notify_ref`); a target named the same way (SolidCraft reads and converts its
 //! bodies under that naming) owns a surface under the same key, and the merge refused the
 //! ambiguous owner. The sheet the merge takes is now the one built before the sweep.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_executive::api::fillet_edges_per_edge;
 use solidcore::blend::fillet_solver::p1::FilletSurfaceGeneratorType;

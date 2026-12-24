@@ -3,6 +3,9 @@
 //! file-local region/translation helpers, ported from upstream `SmMerge` and checked
 //! against the unit's golden. Topology fixtures are built by the Rust kernel (the Rust
 //! `.smb` reader and constructors, renumbered into the fixture's traversal order).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::topology_edgeuse_p1::BrepIn;
 use crate::{Case, CaseContext, HarnessError, Output, Rng, UnitDiff};
 use serde_json::{json, Value};

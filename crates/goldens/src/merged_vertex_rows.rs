@@ -31,6 +31,9 @@
 //!
 //! The `topology.face_p1` `MoveSeam` rows this change once moved no longer split a seam
 //! (tangency-labs/solidcraft#21381) and do not move.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::RefCell;
 use std::rc::Rc;

@@ -6,6 +6,9 @@
 //! Not upstream (WR-24294): the intermediate body's infinite region is merged onto the
 //! region the trim's opening lies in ([`opening_region`]), not always the target's
 //! infinite region, so a fillet on the edges of a cavity is stitched in the cavity.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::original_trim::OriginalSurfaceDeletion;
 use super::{

@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The tests of `boolean::topology_intersector::curved_strip` that build sweeps: they run above it, in `solidcore-sweep`.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::boolean::topology_intersector::curved_strip::net_of;
 use crate::curve::curve::p2::Curve;

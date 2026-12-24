@@ -5,7 +5,10 @@
 //! (which the C++ SMLib reference also reproduces), with SMLib's face count. Unions of
 //! two solids touching at one point, on a seam or off it, also check clean at Level2. A body
 //! cut by an exact copy of itself leaves nothing, with STEP-sized tolerances too.
-#![allow(clippy::unwrap_used)] // test helpers
+#![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 use solidcore::math::det;
 
 #[path = "support/solidcraft_fixes.rs"]

@@ -24,6 +24,9 @@
 //! surface holds the other side edge or, where neither surface holds it and only one tangent
 //! plane at the vertex holds the other side edge's direction there, that plane's face (WR-783);
 //! otherwise, as upstream, the first side's, whatever its surface. There is no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod foot;
 pub(crate) mod reach;

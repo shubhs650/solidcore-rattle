@@ -9,6 +9,9 @@
 //! the properties, and the guards an earlier review needed to keep its grids where the results were threads are
 //! gone. The findings of that review are named where a grid reaches them (U1, U2, M1, M3, A1, B1, H1, S1, W1, L1,
 //! L2), and each grid counts its refusals, so that a grid that stopped reaching the refused region is noticed.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

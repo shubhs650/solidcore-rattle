@@ -14,6 +14,9 @@
 //! non-uniform scale, shear, mirror, near-singular, singular, huge and tiny scale) and
 //! [`MATRIX_GENERATED`] generated `mat####` cases, seeded apart from the `gen####`
 //! mirror stream.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 use solidcore::geom::axis2_placement::Axis2Placement;
@@ -631,6 +634,9 @@ fn replay_certified(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::topology::brep::validation::{check_brep, CheckLevel};
 

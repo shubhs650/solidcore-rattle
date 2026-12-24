@@ -13,6 +13,9 @@
 //! reaches `w / sin(beta / 2)` from the corner, `beta` the angle between the legs; past
 //! the reach the pieces stay open and the sweep came back as a body without volume.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::curve::curve::Curve;
 use solidcore::error::primitive::PrimitiveFailure;
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};

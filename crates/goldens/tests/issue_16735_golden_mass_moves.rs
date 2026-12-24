@@ -85,7 +85,10 @@
     clippy::too_many_lines,
     clippy::similar_names,
     clippy::many_single_char_names
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 #[path = "included/support/volume_leak.rs"]
 mod volume_leak;

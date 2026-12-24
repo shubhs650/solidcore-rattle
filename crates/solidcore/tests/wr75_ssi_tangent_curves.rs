@@ -17,7 +17,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::cast_precision_loss
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::extent2d::Extent2d;
 use solidcore::geom::tol::approx_tol3d;

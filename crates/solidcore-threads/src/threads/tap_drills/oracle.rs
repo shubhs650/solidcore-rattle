@@ -5,6 +5,9 @@
 //! Compiled for the tests only: what is here exists only because of how the database wrote its files (its names
 //! of the tables and readings, its notes, its spelling of a thread, the series label of a line). A program that
 //! uses the kernel has no need of it.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     handbook_thread, Class, Drill, Editions, HandbookThread, Of, Series, Thread, HANDBOOK,

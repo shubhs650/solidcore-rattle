@@ -2759,6 +2759,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod representational_continuity_tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::surface::b_spline_volume::VolumeParam;
 

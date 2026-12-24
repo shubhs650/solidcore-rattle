@@ -16,6 +16,9 @@
 //!
 //! The vertex selector is taken modulo the vertex count (so generated cases need no
 //! counts); other selectors likewise, `-1` selecting null.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use serde::{Deserialize, Serialize};

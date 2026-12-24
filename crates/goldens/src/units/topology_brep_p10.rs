@@ -22,6 +22,9 @@
 //! healer version, borrowed geometry, flag stamps, the implied regions of an IGES
 //! solid, vertex scaling from 1e-6 to 1e6, dropped UV curves, and index fields set to
 //! boundary and out-of-range values) and an op.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

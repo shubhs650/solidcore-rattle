@@ -16,6 +16,9 @@
 //! solvers of the two rounds are resolved by the caller (`GetFilletSolverOfEdgeuse`).
 //! With the session's swept turns (`FilletSession::set_swept_turns`; WR-697). There is no
 //! recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     defect, find_side_edgeuse, missing_defect, new_corner_vertex, radial, Nx2TopologyEnv,

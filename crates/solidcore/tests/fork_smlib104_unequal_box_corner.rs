@@ -13,7 +13,10 @@
 //! is gated by difftest. SolidCraft's engine case
 //! `a_later_round_at_a_mitred_corner_is_blended_with_the_rounds_there` pins the old value,
 //! 7928.743041, and is re-pinned there.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::blend_corner::BlendCornerEvent;
 use solidcore::blend::fillet_executive::session::FilletSession;

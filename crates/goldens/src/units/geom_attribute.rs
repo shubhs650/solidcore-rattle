@@ -42,6 +42,9 @@
 //!
 //! C++ does not expose deletion, so the shim *predicts* which handles die from the
 //! state before each deleting op (the Rust side reports its store's real liveness).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

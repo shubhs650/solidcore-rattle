@@ -31,6 +31,9 @@
 //! B-rep cases build the C++ B-rep, export it through unit `topology.edgeuse_p1` and
 //! import the same records on the Rust side; entity selectors are resolved modulo the
 //! export's counts.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

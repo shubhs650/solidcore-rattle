@@ -43,6 +43,9 @@
 //! tolerance of one half-plane through the axis (each turned to the half-plane at its end of the
 //! turn) or that lies on the axis. A result that is not a closed manifold solid is
 //! [`SweepFailure::SweptBodyNotManifoldSolid`].
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 

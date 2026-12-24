@@ -9,6 +9,9 @@
 //! construction history is built on it: it attaches its data to an operand's faces and edges by
 //! record index ([`Body::attach`]), runs its operations, and reads what each face and edge of the
 //! result carries ([`Body::carried`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::attribute::{
     ids, ApplicationValue, Attribute, AttributeHandlers, AttributeValue, AttributeView, Behavior,

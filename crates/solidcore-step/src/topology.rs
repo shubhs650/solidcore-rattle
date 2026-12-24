@@ -40,6 +40,9 @@
 //!
 //! Input is hostile: every reference is checked, nesting and counts are capped, and the work of
 //! a whole file is bounded (shared shells count each time a solid uses them).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::vec::Vec3Geom as _;
 use std::cell::OnceCell;

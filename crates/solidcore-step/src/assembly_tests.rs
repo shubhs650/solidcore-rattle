@@ -2,6 +2,9 @@
 //! Records assembled through [`Assembly`]'s own entry points, with no file behind them: a box of
 //! six planes and twelve lines, one of them written against its vertices, and an edge whose
 //! vertex lies far off its curve. Expected values are the box's own.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 

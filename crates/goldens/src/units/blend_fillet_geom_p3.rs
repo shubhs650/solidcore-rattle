@@ -27,6 +27,9 @@
 //! `SmFilletGeom::TopologySplit` is not compared: upstream reads the solver's
 //! `SmFilletExecutive`, which the shim cannot build (unit `blend.fillet_executive_p1`);
 //! its Rust port is covered by kernel tests.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

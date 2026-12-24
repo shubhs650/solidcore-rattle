@@ -52,6 +52,9 @@
 //!
 //! Deviations: not a port. No recursion: the grouping is a breadth-first walk over at most
 //! the picked edges, and each detachment takes one more pick out of the runs.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::blend_corner::mixed::leaving;
 use crate::blend::fillet_overflow::outward_plane;

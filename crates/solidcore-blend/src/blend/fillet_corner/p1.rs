@@ -138,6 +138,9 @@
 //!   `blend.fillet_geom_p4`.
 //!
 //! No loops depend on input size beyond the given arrays; there is no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use std::collections::BTreeMap;
@@ -4168,6 +4171,9 @@ pub enum EndRibDrop {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     /// tangency-labs/scx#79, krev: an End's patch is built on its face's analytic only where

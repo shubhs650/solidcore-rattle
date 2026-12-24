@@ -84,6 +84,9 @@
 //!   try-chain (`c3_try_analytic`) is replaced by the SolidCraft fork's classification
 //!   (tangency-labs/smlib@b5f2867, 7ac037e): `ClassifyExactBlend` and
 //!   `CalcExactFilletGeom` (`blend::fillet_exact`), whose failures are errors.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p1::{FilletSolver, FilletSolverOps};
 use super::p2::SolverErrorObject;
@@ -3959,6 +3962,9 @@ fn c5_undo_reversal(ops: &mut dyn FilletSolverOps, cx: &mut Cx<'_>) -> Result<()
 
 #[cfg(test)]
 mod tests_c5 {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::blend::fillet_geom::p1::{
         FilletEdgeType, FilletEdgeuse, FilletGeom, FilletVertex, FilletVertexuse,

@@ -36,6 +36,9 @@
 //!   rail faces pass their `NER` checks (`UB-260`).
 //! - Status-ignored calls upstream (`InsertKnots`, `DampenKnotSpacing`,
 //!   `SetFromGwNurb`, `SetMinMax`) ignore their result here too.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_geom::p1::{FilletBrep, FilletGeomId};
 use crate::blend::fillet_intersector::{FilletSolverOps as IntersectorOps, HandlingAlgorithmType};

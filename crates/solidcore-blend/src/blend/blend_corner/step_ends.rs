@@ -8,6 +8,9 @@
 //! crossings of the ribs on that face. No mitre or rail crossing is invented.
 //!
 //! Deviations: native construction, no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::blend_corner::separate_ends::SectionKind;
 use crate::blend::fillet_executive::session::FilletSession;

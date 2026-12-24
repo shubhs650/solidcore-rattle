@@ -17,6 +17,9 @@
 //! Output `out`: the construction status, then each op's status and outputs; a failure
 //! is the upstream `SmStatus` (`InvalidInput` is `SM_ERR_INVALID_INPUT`, the zero-vector
 //! status of `Unitize`). `Unported` on the Rust side defers the case.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

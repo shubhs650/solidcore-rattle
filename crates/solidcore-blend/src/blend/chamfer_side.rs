@@ -20,6 +20,9 @@
 //! list, at most [`MAX_WEDGE_PIECES`]. [`narrowest_wedge_station`] runs the same search for
 //! the least wedge and gives the parameter where it was proved, for a chamfer measured where
 //! its edge's wedge is narrowest (#25530).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use std::collections::BinaryHeap;

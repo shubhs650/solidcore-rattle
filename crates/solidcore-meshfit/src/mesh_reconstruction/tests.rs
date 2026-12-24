@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Closed mesh fixtures use explicit input triangles, independent of a display tessellator.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore_kernel::math::det;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};

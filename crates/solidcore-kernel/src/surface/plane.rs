@@ -1,14 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Planes (`SmPlane`): an analytic plane `O + u * su * X + v * sv * Y` over a STEP
-//! (analytic) domain, kept next to a bilinear B-spline (its NURB representation).
-//!
-//! Upstream: `source/SMLib/src/SmPlane.cpp`, `source/SMLib/inc/SmPlane.h`.
-//! The file is split over the plan units `surface.plane_p1` and `_p2`; each lives in
-//! its own submodule and adds methods to [`Plane`].
+//! What `surface::plane` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_intersect::surface::plane::*;
 
 pub mod cover;
 pub mod p1;
 pub mod p2;
-pub(crate) mod spline_section;
 
 pub use p1::{Coincidence, Plane, PlaneDropCurve, PlaneIsoCurve};

@@ -10,6 +10,9 @@
 //! 3. Compute the mapped point `P'` either by [`MapMode::NormalToNormal`]
 //!    (`C + h * n_c + residual`) or [`MapMode::Translate`] (`C + (P - B)`), then blend with
 //!    `scale`: `P_out = P + scale * (P' - P)`.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::certificate::nurbs_partials_over_box;
 use crate::blend::fillet_section::interval::{round_down, round_up, Ivl};

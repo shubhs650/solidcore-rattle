@@ -43,6 +43,9 @@
 //! - **Failed solver guesses.** The 1-D solve of `FindFilletMinMaxRadii` takes no value
 //!   from a failed guess (WR-253, #2574), as every 1-D solve does.
 //! - No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::curve::curve::p2::FindCurveDistanceExtrema;
 use crate::curve::curve::Curve;

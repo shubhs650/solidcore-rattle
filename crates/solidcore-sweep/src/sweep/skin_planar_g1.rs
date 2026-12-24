@@ -8,6 +8,9 @@
 //! quadratic interpolation in Euclidean space even across a circular arc's internal knots.
 //! At a matched vertex the same two points and the same derivative define the same run curve
 //! on both adjacent walls.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::error::{Result, SolidError};

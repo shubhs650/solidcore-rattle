@@ -14,7 +14,10 @@
 //! offset checks clean, its edges and vertices keeping the sheet's own tolerances (WR-671),
 //! and the tolerance updates (WR-679, WR-705) have nothing to grow.
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::assert_array::AssertArray;
 use solidcore::geom::attribute::AttributeStore;

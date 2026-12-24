@@ -21,6 +21,9 @@
 //! `Intersect` reports upstream's `Init()` result interval. `Inversion`'s undefined
 //! parameter is `SM_UNDEF_DOUBLE`. Every run has at least [`MIN_GENERATED`] generated
 //! cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

@@ -83,6 +83,9 @@
 //! The Nx1 selector reads a failed binormal status as a degenerate corner (the fork,
 //! tangency-labs/smlib 66b02de, keeps it).
 //!
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 

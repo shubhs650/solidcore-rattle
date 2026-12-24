@@ -20,6 +20,9 @@
 //! the adapter's store, where its handle resolves. Successfully mated uses and selected
 //! periodic-boundary events pass to the native executive independently of traversal
 //! marks. Concrete curve kinds are unchanged. No new recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

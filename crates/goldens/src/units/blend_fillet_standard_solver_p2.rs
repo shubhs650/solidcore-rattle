@@ -28,6 +28,9 @@
 //! own (ported) extension and compare real values. The plane solves run on two planes
 //! meeting at an edge (rolling-ball corner, randomly placed, with the guesses near or far
 //! from the answer) and on random surfaces.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

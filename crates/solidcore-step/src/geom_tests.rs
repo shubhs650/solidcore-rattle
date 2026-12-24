@@ -2,6 +2,9 @@
 //! STEP geometry, one entity at a time: reading (values, units, evaluation in STEP's own
 //! parameterisation), writing, and read → write → read round trips. Expected values are
 //! analytic.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI};
 use std::sync::Arc;

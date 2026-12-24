@@ -49,6 +49,9 @@
 //! cannot take. Not the fork's
 //! (#22021): a dip's zone is made through its circles' points taken onto the corner ball's
 //! sphere, so that it lies on the sphere its definition names. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::trim_at_creases::with_target_env_of;
 use super::{FilletSession, SolverObject};

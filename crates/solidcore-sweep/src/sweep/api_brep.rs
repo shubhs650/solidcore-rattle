@@ -91,6 +91,9 @@
 //!   Upstream sweeps it anyway and returns success with a slab inside the body whose side
 //!   faces lie on the body's own faces (`TestSmNonManifoldSweep` sweeps a box's face
 //!   `z = 0` along `+z`).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::curve::curve::p2::CurveKind;
 use crate::curve::curve::Curve;
@@ -1631,6 +1634,9 @@ fn sweep_curves(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::curve::hermite_curve::HermiteCurve;
     use crate::error::curve::{BaseCurveMethod, CurveFailure};

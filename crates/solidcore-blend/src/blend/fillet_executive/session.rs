@@ -49,6 +49,9 @@
 //! body the lists of its live objects back. While the session lives the bodies' own
 //! stores are empty. `take_fillet_brep` gives the fillet B-rep its objects' attributes
 //! less `m_pAttributeE`.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 pub mod insertion;
 
@@ -12194,6 +12197,9 @@ fn resolve_turn_choice(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::blend::fillet_geom::p1::{FilStatus, FilletErrorType};
     use crate::curve::curve::Curve;
@@ -13434,6 +13440,9 @@ mod attribute_seed_tests {
 mod rails_fit_seam_tests {
     //! tangency-labs/solidcraft#17646: the rails check on the #2175 chamfer, through the
     //! session's own steps.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
     use crate::blend::fillet_solver::p5::{PassedCrossing, RailsFit};

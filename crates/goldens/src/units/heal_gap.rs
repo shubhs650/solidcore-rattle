@@ -41,6 +41,9 @@
 //! functions (`SmSurface::DropPoint`, unit `surface.surface_p5`) and the creation of a
 //! missing UV trim curve (`SmEdgeuse::GetOrCreateUVTrimCurve`, unit
 //! `topology.edgeuse_p3`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

@@ -168,6 +168,7 @@ class Plan:
             if unit and above in graph.kinds and graph.kinds[above].startswith("impl") and unit != graph.unit_of[above]:
                 self.method_of[unit] = graph.unit_of[above]
         self.type_of = {}
+        self.types_of = {}
         self.trait_impls = {}
         for number, trait, types in graph.impls:
             unit = graph.unit_of[number]
@@ -179,8 +180,9 @@ class Plan:
                     self.trait_impls[unit] = (graph.unit_of.get(trait), own)
             elif own:
                 self.type_of[unit] = own[0]
+                self.types_of[unit] = own
         # The bare `impl X` around methods is no part of its own.
-        self.nodes = [unit for unit in self.nodes if unit not in self.type_of or unit[1].startswith(("struct", "enum"))]
+        self.nodes = [unit for unit in self.nodes if unit not in self.type_of or not unit[1].startswith("impl ")]
         self.pins = {}
         while True:
             self.solve()
@@ -225,11 +227,23 @@ class Plan:
             first = (module, key.split("#")[0])
             if "#" in key and first in known and find((module, key)) != find(first) and ("!" not in key) and (module, key) not in self.compiled:
                 group[find((module, key))] = find(first)
+        # rustc said nothing about what is left out for want of a feature. A method of these goes with its type.
+        for module, key in self.nodes:
+            method = re.match(r"impl (\w+)(<.*>)?::\w+(#\d+)?$", key)
+            if method and (module, key) not in self.compiled:
+                for owner in ((module, f"struct {method[1]}"), (module, f"enum {method[1]}")):
+                    if owner in known and find(owner) != find((module, key)):
+                        group[find((module, key))] = find(owner)
         edges = collections.defaultdict(set)
         for start, targets in graph.refs.items():
             for to in targets:
                 if start in known and to in known and find(start) != find(to):
                     edges[find(start)].add(find(to))
+        # A method names the types of its impl, whatever its own text says.
+        for method, impl in self.method_of.items():
+            for owner in self.types_of.get(impl, ()):
+                if method in known and owner in known and find(method) != find(owner):
+                    edges[find(method)].add(find(owner))
         nodes = {find(unit) for unit in self.nodes}
         found = components(edges, nodes)
         number = {node: at for at, nodes_ in enumerate(found) for node in nodes_}
@@ -284,8 +298,6 @@ class Plan:
                 module = module.rsplit("::", 1)[0]
                 by_module[module]
         by_module[""]
-        home = {module: {level[it] for it in units if it in level} for module, units in by_module.items()}
-        home[""] = set(range(6))
         module_of_number = graph.modules
         public_use = {}
         for unit in graph.units:
@@ -297,59 +309,103 @@ class Plan:
                 # rustc says that a private import is visible in its own module
                 public_use[unit] = public_use[unit] or graph.visible[number] or not self.private.get(unit, True)
 
-        def places(unit, now):
-            """The crates that have what a `use` names: from which one on."""
-            lowest = 0
-            for to in graph.uses.get(unit, ()):
-                if to in module_of_number:
-                    homes = now.get(module_of_number[to], set())
-                    lowest = max(lowest, min(homes, default=TESTS))
-                elif graph.unit_of.get(to) in level:
-                    lowest = max(lowest, level[graph.unit_of[to]])
-            return lowest
+        # Each name that a module imports, and the name that it has there.
+        imports = {unit: [] for unit in graph.units if unit[1].startswith("use ")}
+        named = collections.defaultdict(list)
+        for unit in imports:
+            words, _, alias = unit[1][4:].split("#")[0].partition(" as ")
+            words = words.replace("r#", "").removesuffix("::self").split("::")
+            imports[unit] = words
+            named[unit[0], alias or words[-1]].append(unit)
+        start = {}
+        for unit in imports:
+            targets = graph.uses.get(unit, ())
+            start[unit] = max((level.get(graph.unit_of.get(it), 0) for it in targets if it not in module_of_number), default=0)
 
-        changed = True
-        while changed:
-            changed = False
-            for module, units in by_module.items():
-                wanted = set(home[module])
-                for unit in units:
-                    if public_use.get(unit):
-                        targets = graph.uses.get(unit, ())
-                        if unit[1].endswith("::*") and any(to in module_of_number for to in targets):
-                            for to in targets:
-                                if to in module_of_number:
-                                    wanted |= home.get(module_of_number[to], set())
-                        elif targets:
-                            wanted.add(places(unit, home))
-                if module:
-                    above = module.rsplit("::", 1)[0] if "::" in module else ""
-                    if not wanted <= home[above]:
+        def modules_on(unit):
+            """The modules and the other imports that a path goes through."""
+            here, words = unit[0], imports[unit]
+            for at, word in enumerate(words):
+                if word in ("crate", "self", "super"):
+                    here = "" if word == "crate" else here if word == "self" else here.rpartition("::")[0]
+                    continue
+                child = f"{here}::{word}" if here else word
+                if child in by_module:
+                    yield child, None
+                    here = child
+                    continue
+                known = [it for it in named.get((here, word), ()) if it != unit]
+                if known:
+                    yield None, known
+                return
+
+        through = {unit: list(modules_on(unit)) for unit in imports}
+        own = {module: {level[it] for it in units if it in level} for module, units in by_module.items()}
+        while True:
+            # The modules of each crate: those with parts there or with names that others can import, and all around them.
+            home = {module: set(found) for module, found in own.items()}
+            home[""] = set(range(6))
+            changed = True
+            while changed:
+                changed = False
+                for module, units in by_module.items():
+                    wanted = set(home[module])
+                    for unit in units:
+                        if public_use.get(unit):
+                            inside = [module_of_number[it] for it in graph.uses.get(unit, ()) if it in module_of_number]
+                            if unit[1].endswith("::*") and inside:
+                                wanted.update(*(home.get(it, ()) for it in inside))
+                            else:
+                                wanted.add(start[unit])
+                    above = module.rpartition("::")[0]
+                    if module and not wanted <= home[above]:
                         home[above] |= wanted
                         changed = True
-                if wanted != home[module]:
-                    home[module] = wanted
-                    changed = True
+                    if wanted != home[module]:
+                        home[module] = wanted
+                        changed = True
+            later = 0
+            for unit, passed in through.items():
+                needs = [min(home[module], default=TESTS) if module is not None else min(start[it] for it in known) for module, known in passed]
+                inside = [module_of_number[it] for it in graph.uses.get(unit, ()) if it in module_of_number]
+                needs += [min(home.get(it, ()), default=TESTS) for it in inside]
+                if max(needs, default=0) > start[unit]:
+                    start[unit] = max(needs)
+                    later += 1
+            if not later:
+                break
 
         widen, fields = set(), collections.defaultdict(set)
-        for start, targets in graph.refs.items():
+        for user, targets in graph.refs.items():
             for to in targets:
-                if start in level and to in level and level[start] != level[to]:
+                if user in level and to in level and level[user] != level[to]:
                     widen.add(to)
-        for start, to, name in graph.fields:
-            if start in level and to in level and level[start] != level[to]:
+        for user, to, name in graph.fields:
+            if user in level and to in level and level[user] != level[to]:
                 fields[to].add(name)
         for unit, targets in graph.uses.items():
             for to in targets:
                 to = graph.unit_of.get(to)
                 if to in level and any(it > level[to] for it in home[unit[0]]):
                     widen.add(to)
-        public = {graph.unit_of[number] for number, it in graph.visible.items() if it and graph.unit_of[number]}
+        # What a derive makes says nothing about the type itself.
+        public = {
+            graph.unit_of[number]
+            for number, it in graph.visible.items()
+            if it and graph.unit_of[number] and ("!" in graph.unit_of[number][1] or not graph.kinds[number].endswith("!"))
+        }
+        # Whoever uses a part of another crate also handles the types that it names.
+        waiting = [unit for unit in widen | public if level.get(unit, TESTS) < TESTS]
+        while waiting:
+            for to in graph.refs.get(waiting.pop(), ()):
+                if to in level and to not in widen and to not in public and to[1].startswith(("struct ", "enum ", "trait ", "type ")):
+                    widen.add(to)
+                    waiting.append(to)
         above = {method for method, impl in self.method_of.items() if method in level and self.type_of.get(impl) in level and level[method] != level[self.type_of[impl]]}
         calls = collections.defaultdict(set)
-        for start, targets in graph.refs.items():
-            if start in level and any(to in above for to in targets):
-                calls[start[0]].add(level[start])
+        for user, targets in graph.refs.items():
+            if user in level and any(to in above for to in targets):
+                calls[user[0]].add(level[user])
 
         out = [
             "# SPDX-License-Identifier: Apache-2.0",
@@ -377,9 +433,8 @@ class Plan:
                 if unit in level and level[unit] != main:
                     out.append(f"{CRATES[level[unit]]} {key}")
                 if key.startswith("use "):
-                    start = places(unit, home)
-                    if start > min(home[module], default=0):
-                        out.append(f"from {CRATES[start]} {key[4:]}")
+                    if start[unit] > min(home[module], default=0):
+                        out.append(f"from {CRATES[start[unit]]} {key[4:]}")
                 if unit in above:
                     out.append(f"above {key}")
                 elif unit in widen and unit not in public and unit not in self.trait_impls:
@@ -401,10 +456,10 @@ class Plan:
 def private_uses(uncut, units):
     """Which imports have no visibility at all."""
     texts, private = {}, {}
-    for unit, (file, start, _) in units.items():
+    for unit, (file, _, end) in units.items():
         if unit[1].startswith("use "):
             text = texts.setdefault(file, (uncut / KERNEL / file).read_bytes())
-            before = text[:start].rsplit(b";", 1)[-1].rsplit(b"use ", 1)[0]
+            before = text[:end].rsplit(b"use ", 1)[0]
             private[unit] = not re.search(rb"\bpub(\s*\([^)]*\))?\s*$", before)
     return private
 

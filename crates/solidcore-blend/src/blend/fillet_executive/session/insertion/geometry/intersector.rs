@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Existing topology-intersector operations on the retained insertion bodies.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{invalid, EntityRef, FilletObject, InsertionBody, InsertionGeometry, Result};
 use crate::boolean::topology_intersector::{

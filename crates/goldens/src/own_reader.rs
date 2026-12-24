@@ -18,6 +18,9 @@
 //! keep their naming.
 //!
 //! This is the file-source counterpart of `own_builder` (the shim-built sources).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::geom::object::ObjectRef;

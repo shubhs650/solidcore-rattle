@@ -10,6 +10,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::feature_executive::{FeatureExecutive, RebuildBrepType};
 use solidcore::boolean::api_brep::boolean_difference;

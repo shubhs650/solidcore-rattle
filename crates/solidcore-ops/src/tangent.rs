@@ -30,6 +30,9 @@
 //! An edge whose smoothness the kernel leaves undecided (a blend's net within its margin of
 //! the angle, [`solidcore::query::tangent_edge::Tangency::Undecided`]) joins nothing and is
 //! named in the answer.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Actual paired classifications; each role resolves into one retained real box.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::{
     brep_p1, h, status, topo_edge, Brep, ClassGeometry, ClassGeometryMut, ClassObject,
     ClassObjectKind, Curve, CurveClassification, CurveInterval, EntityRef, HarnessError, Kernel,

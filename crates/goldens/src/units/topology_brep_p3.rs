@@ -30,6 +30,9 @@
 //! pre-op face surface its identity on the tracked context with the face as its owner,
 //! and the port's `SwapUV` (`face::p1::swap_uv_with_notifications`) sends the surface's
 //! notifications under it; a surface is other geometry (`-30 n`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

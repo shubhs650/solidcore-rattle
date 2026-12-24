@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Parity of the boxed cavity assignment with the original full scan, kept here as the reference.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::*;
 

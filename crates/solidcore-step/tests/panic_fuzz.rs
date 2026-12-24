@@ -11,7 +11,10 @@
 //! The harness is solidcore's (`crates/solidcore/tests/support/panic_fuzz.rs`); see it for
 //! `SOLIDCORE_PANIC_FUZZ_CASES` and the other variables.
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 // solidcore's harness keeps solidcore's formatting, not this crate's.
 #[rustfmt::skip]

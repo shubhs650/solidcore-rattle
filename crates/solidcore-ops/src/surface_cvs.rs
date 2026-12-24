@@ -6,6 +6,9 @@
 //! ([`editable`]: a plane, a cylinder, a cone, a sphere, a torus); the geometry is the kernel's,
 //! and so is which control points are one point and move together (a closed surface's seam, a
 //! pole). Ops checks the record and converts.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::kernel::Kernel;
 use solidcore::nurbs::b_spline_surface::BSplineSurface;

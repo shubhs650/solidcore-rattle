@@ -1,12 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! The surface base class `SmSurface`: the [`Surface`] object (a concrete surface
-//! kind plus the owner pointer), its virtual interface dispatched over the surface
-//! kinds, and the numerical methods implemented once on the base class.
-//!
-//! Upstream: `source/SMLib/src/SmSurface.cpp`, `source/SMLib/inc/SmSurface.h`.
-//! The file is split over several plan units (`surface.surface_p1`, `_p2`, ...);
-//! each lives in its own submodule and adds methods to [`Surface`] (or free
-//! functions).
+//! What `surface::surface` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::surface::surface::*;
 
 pub mod approximate;
 pub mod assert_valid;
@@ -24,7 +19,6 @@ pub mod p6;
 pub mod p7;
 pub mod p8;
 pub mod p9;
-pub(crate) mod trim_row_gap;
 
 pub use p1::StepSurface;
 pub use p2::{Surface, SurfaceIntersection, SurfaceKind, TrimCacheSlot, TsectCurveType};

@@ -24,6 +24,9 @@
 //! compares). `GlobalSurfaceIntersect` runs through the common `Surface` dispatch (a plane not
 //! `as_surface` through the typed `SurfOfExtrusion::global_surface_intersect`), which
 //! takes the general intersector where a special case needs more.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::path::Path;
 
@@ -2948,6 +2951,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::geom::extent2d::Extent2d;
     use solidcore::math::EFF_ZERO_SQRT;

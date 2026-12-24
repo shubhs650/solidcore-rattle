@@ -13,6 +13,9 @@
 //! booleans as `1.0`/`0.0` and setter statuses as their upstream codes
 //! (`SM_ERR_INVALID_INPUT` = 1007).
 //! Every run uses at least [`MIN_GENERATED`] generated inputs (more with `--seeds`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

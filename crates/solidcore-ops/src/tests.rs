@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The skeleton every family shares: primitives, copy and transform, counts and volume, `.smb`
 //! bytes, the check, the result contract and the provenance hook.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::fmt::Write as _;
 

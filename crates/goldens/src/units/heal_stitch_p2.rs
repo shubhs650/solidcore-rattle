@@ -13,6 +13,9 @@
 //!
 //! Selectors are taken modulo the entity count (`-1` is a null list entry); an op
 //! needing a vertex the B-rep lacks is rejected (nothing runs).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 

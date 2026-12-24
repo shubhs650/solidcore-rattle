@@ -40,6 +40,9 @@
 //! `topology.edgeuse_p1` and import the same records on the Rust side; entity selectors
 //! are resolved modulo the export's counts. `-2` marks a call both sides skip because
 //! upstream dereferences `NULL` there.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 #[path = "blend_fillet_solver_p1/split_rail.rs"]
 mod split_rail;
@@ -3119,6 +3122,9 @@ impl UnitDiff for Runner {
 #[cfg(test)]
 mod bstuv {
     #![allow(clippy::unwrap_used, clippy::panic, clippy::print_stderr)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// WR-441 (`crate::bstuv_trim_rows`): `trim_rail_mouse_rebuild_edge7`, whose rail's UV

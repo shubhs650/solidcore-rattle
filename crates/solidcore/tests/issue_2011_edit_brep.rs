@@ -8,7 +8,10 @@
 //! The issue's acceptance test: `delete_face` on a box through `edit_brep`, then
 //! `topology::integrity::check` passes with no explicit refresh, including when the
 //! edit returns `Err`.
-#![allow(clippy::unwrap_used, clippy::expect_used)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::attribute::{Attribute, Behavior};
 use solidcore::primitive::api_primitives::create_box;

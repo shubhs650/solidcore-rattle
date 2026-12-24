@@ -15,7 +15,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::print_stdout
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 #[path = "included/support/volume_leak.rs"]
 mod volume_leak;

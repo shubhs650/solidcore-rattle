@@ -9,6 +9,9 @@
 //! whole-B-rep `DoSweep` branch (all six target arrays null) on a real box in the
 //! production `SweepStore` and compare the swept B-rep (see [`whole_output`]).
 #![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::{Case, CaseContext, HarnessError, Output, Rng, UnitDiff};
 use serde_json::{json, Value};
 use solidcore::error::nurbs::nlib_number;

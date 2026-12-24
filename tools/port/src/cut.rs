@@ -21,6 +21,9 @@ pub const CRATES: &[&str] =
     &["solidcore-base", "solidcore-geom", "solidcore-geometry", "solidcore-intersect", "solidcore-brep", "solidcore-kernel"];
 const LAST: usize = CRATES.len() - 1;
 
+/// Test code that stays below the tests is there with this feature.
+pub const TESTS_FEATURE: &str = "test-support";
+
 /// What each of them is for, as the first line of its documentation.
 pub const ABOUT: &[&str] = &[
     "The base of the kernel: its errors, its state and options, vectors, matrices and typed identities.",
@@ -90,6 +93,19 @@ impl Plan {
             }
         }
         Ok(Plan(modules))
+    }
+
+    /// The planner sees modules by their parts. One without any only concerns the last crate.
+    fn add_empty(&mut self, name: &str, units: &[Unit]) {
+        if units.is_empty() {
+            let last = || Module { main: LAST, crates: BTreeSet::from([LAST]), ..Module::default() };
+            self.0.entry(name.to_owned()).or_insert_with(last);
+        }
+        for unit in units {
+            if let Kind::Inline(child, parts, _) = &unit.kind {
+                self.add_empty(&inside(name, child), parts);
+            }
+        }
     }
 
     fn module(&self, name: &str) -> Outcome<&Module> {
@@ -182,8 +198,7 @@ impl Cut<'_> {
     fn start(&self, name: &str, module: &Module) -> String {
         let mut text = String::new();
         if let Some(lower) = below(module, self.now) {
-            let path = if name.is_empty() { String::new() } else { format!("::{name}") };
-            let _ = writeln!(text, "pub use ::{}{path}::*;", CRATES[lower].replace('-', "_"));
+            let _ = writeln!(text, "pub use ::{}{}::*;", CRATES[lower].replace('-', "_"), path_to(name));
         }
         if module.methods.contains(&self.now) {
             text.push_str("use crate::methods::*;\n");
@@ -202,7 +217,13 @@ impl Cut<'_> {
             at = unit.range.end;
             let text = match &unit.kind {
                 Kind::Rules(name) => {
-                    let whole = format!("{gap}{}", &self.source[unit.range.clone()]);
+                    // What a macro makes for its crate may now be used in another.
+                    let whole = format!("{gap}{}", &self.source[unit.range.clone()]).replace("pub(crate) ", "pub ").replace("pub(super) ", "pub ");
+                    let is_made = |key: &String| key.split_once('!').is_some_and(|(before, _)| before == name.as_str());
+                    let whole = match module.fields.iter().find(|(key, _)| is_made(key)) {
+                        Some((_, fields)) if fields.contains("0") => with_public_first_field(&whole),
+                        _ => whole,
+                    };
                     if whole.contains("#[macro_export]") {
                         (module.main == self.now).then_some(whole)
                     } else {
@@ -223,7 +244,7 @@ impl Cut<'_> {
         for piece in pieces.into_iter().rev() {
             match piece {
                 Piece::Text(piece) => text.insert_str(0, &piece),
-                Piece::Rules(name, piece) if text.contains(&format!("{name}!")) => text.insert_str(0, &piece),
+                Piece::Rules(name, piece) if names(&text, &name) => text.insert_str(0, &piece),
                 Piece::Rules(..) => {}
             }
         }
@@ -232,7 +253,7 @@ impl Cut<'_> {
 
     fn unit(&mut self, name: &str, module: &Module, unit: &Unit) -> Outcome<Option<String>> {
         let whole = &self.source[unit.range.clone()];
-        let inner = |child: &str| if name.is_empty() { child.to_owned() } else { format!("{name}::{child}") };
+        let inner = |child: &str| inside(name, child);
         let public = |text: &str| {
             let (start, end) = (unit.visibility.start - unit.range.start, unit.visibility.end - unit.range.start);
             let space = if start == end { " " } else { "" };
@@ -245,14 +266,16 @@ impl Cut<'_> {
                 let lowest = module.crates.first().copied().unwrap_or(0);
                 let here = |path: &str| module.from.get(path).copied().unwrap_or(lowest) <= self.now;
                 let kept: Vec<_> = leaves.iter().filter(|leaf| here(&leaf.path)).collect();
-                let is_private = unit.visibility.is_empty();
+                // Nothing is above the last crate, so its imports stay as they are.
+                let is_private = unit.visibility.is_empty() || self.now == LAST;
+                let written = &whole[unit.visibility.start - unit.range.start..unit.visibility.end - unit.range.start];
                 if kept.is_empty() {
                     None
                 } else if kept.len() == leaves.len() {
                     Some(if is_private { whole.to_owned() } else { public(whole) })
                 } else {
                     let attrs = &whole[..unit.visibility.start - unit.range.start];
-                    let vis = if is_private { "" } else { "pub " };
+                    let vis = if !is_private { "pub " } else if written.is_empty() { "" } else { &format!("{written} ") };
                     let line = |path: &str| {
                         let path = path.strip_suffix("::self").map_or_else(|| path.replace("::self as ", " as "), str::to_owned);
                         format!("{attrs}{vis}use {path};")
@@ -261,7 +284,14 @@ impl Cut<'_> {
                 }
             }
             Kind::File(child) => {
-                let child = plan_of(self.plan, &inner(child))?;
+                // The plan names a module after its file.
+                let file = unit_attr(whole, "#[path = \"").and_then(|path| path.strip_suffix(".rs"));
+                let beside = name.rsplit_once("::").map_or(String::new(), |(folder, _)| format!("{folder}::"));
+                let path = file.map_or_else(|| inner(child), |file| format!("{beside}{}", file.replace('/', "::")));
+                let child = plan_of(self.plan, &path)?;
+                if file.is_some() && child.crates.len() > 1 {
+                    return Err(format!("{path} is in several crates, and its file has another name"));
+                }
                 child.crates.contains(&self.now).then(|| {
                     // Without tests, the last crate only passes on what the others have.
                     let gate = if self.now == LAST && name.is_empty() { "#[cfg(any(test, feature = \"test-support\"))]\n" } else { "" };
@@ -275,24 +305,27 @@ impl Cut<'_> {
                     return Ok(None);
                 }
                 let head = public(&self.source[unit.range.start..region.start]);
+                let head = if self.now == LAST { head } else { without_test(&head) };
                 let start = self.start(&path, child);
                 let inside = self.parts(&path, parts, region.clone())?;
-                Some(format!("{head}\n{start}{inside}{}", &self.source[region.end..unit.range.end]))
+                let (attrs, inside) = inside.split_at(inner_attributes(&inside));
+                Some(format!("{head}{attrs}\n{start}{inside}{}", &self.source[region.end..unit.range.end]))
             }
             Kind::Inherent(parts, region) => self.methods(name, module, unit, parts, region)?,
             Kind::Other if place(&unit.key) != self.now => None,
             Kind::Other => {
                 let mut text = match module.fields.get(&unit.key) {
-                    Some(fields) if unit.key.starts_with("struct ") => {
+                    Some(_) if unit.key.starts_with("struct ") => {
                         let whole = if module.public.contains(&unit.key) { public(whole) } else { whole.to_owned() };
-                        public_fields(&whole, fields)?
+                        public_fields(&whole)?
                     }
                     _ if module.public.contains(&unit.key) && unit.key.contains('!') => public_statics(whole),
                     _ if module.public.contains(&unit.key) => public(whole),
                     _ => whole.to_owned(),
                 };
                 if self.now != LAST {
-                    text = without_test(&text);
+                    // The crates of the cut are one: each may make and match all of a type.
+                    text = without_test(&text).replace("#[non_exhaustive]\n", "");
                 }
                 return Ok(Some(text));
             }
@@ -387,6 +420,43 @@ impl Cut<'_> {
     }
 }
 
+/// Whether the text has this word.
+fn names(text: &str, word: &str) -> bool {
+    let is_part = |it: Option<char>| it.is_some_and(|it| it.is_alphanumeric() || it == '_');
+    text.match_indices(word).any(|(at, _)| !is_part(text[..at].chars().next_back()) && !is_part(text[at + word.len()..].chars().next()))
+}
+
+/// How much of a module's text its inner attributes and its documentation are.
+fn inner_attributes(text: &str) -> usize {
+    let mut end = 0;
+    for line in text.split_inclusive('\n') {
+        let word = line.trim();
+        let is_whole = word.starts_with("//!") || (word.starts_with("#![") && word.ends_with(']'));
+        if !is_whole && !word.is_empty() {
+            break;
+        }
+        end += line.len();
+    }
+    end
+}
+
+/// What the plan calls a module in `name`.
+fn inside(name: &str, child: &str) -> String {
+    let child = child.trim_start_matches("r#");
+    if name.is_empty() { child.to_owned() } else { format!("{name}::{child}") }
+}
+
+/// The path to a module from its crate, which starts with `::`; empty for the crate itself.
+fn path_to(module: &str) -> String {
+    let words = module.split("::").filter(|word| !word.is_empty());
+    words.map(|word| format!("::{}{word}", if syn::parse_str::<syn::Ident>(word).is_ok() { "" } else { "r#" })).collect()
+}
+
+/// What stands in an attribute of the text, up to its next quote.
+fn unit_attr<'t>(text: &'t str, start: &str) -> Option<&'t str> {
+    text.split_once(start)?.1.split('"').next()
+}
+
 fn plan_of<'p>(plan: &'p Plan, name: &str) -> Outcome<&'p Module> {
     plan.module(name)
 }
@@ -449,15 +519,12 @@ fn signature(text: &str) -> Outcome<(String, String)> {
     }
 }
 
-/// Makes these fields of a struct public.
-fn public_fields(text: &str, fields: &BTreeSet<String>) -> Outcome<String> {
+/// Makes the fields of a struct public. All of them, even if other crates name only one: Rattle lets nobody
+/// move a field out of a struct that has fields which are private to another crate.
+fn public_fields(text: &str) -> Outcome<String> {
     let item: syn::ItemStruct = syn::parse_str(text).map_err(|error| error.to_string())?;
     let mut edits = Edits::new();
-    for (number, field) in item.fields.iter().enumerate() {
-        let name = field.ident.as_ref().map_or_else(|| number.to_string(), |ident| ident.to_string());
-        if !fields.contains(&name) || matches!(field.vis, syn::Visibility::Public(_)) {
-            continue;
-        }
+    for field in item.fields.iter().filter(|field| !matches!(field.vis, syn::Visibility::Public(_))) {
         let written = range_of(&field.vis);
         if written.is_empty() {
             let start = field.ident.as_ref().map_or_else(|| range_of(&field.ty).start, |ident| range_of(ident).start);
@@ -467,6 +534,19 @@ fn public_fields(text: &str, fields: &BTreeSet<String>) -> Outcome<String> {
         }
     }
     edits.apply(text)
+}
+
+/// Makes the field public in each `struct $name(TYPE)` of a macro's text.
+fn with_public_first_field(text: &str) -> String {
+    let mut parts = text.split("struct $");
+    let mut out = parts.next().unwrap_or_default().to_owned();
+    for part in parts {
+        let name = part.find(|it: char| !it.is_alphanumeric() && it != '_').unwrap_or(part.len());
+        out.push_str("struct $");
+        out.push_str(&part[..name]);
+        out.push_str(&part[name..].replacen('(', "(pub ", usize::from(part[name..].starts_with('('))));
+    }
+    out
 }
 
 /// Makes the statics within `thread_local! { … }` public.
@@ -488,7 +568,7 @@ fn public_statics(text: &str) -> String {
 }
 
 /// The files of `src/` in each crate, from those of the uncut crate.
-pub fn cut(plan: &Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTreeMap<String, String>>> {
+pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTreeMap<String, String>>> {
     let mut parsed = Vec::new();
     for (file, text) in files {
         let tree = syn::parse_file(text).map_err(|error| format!("{file}: {error}"))?;
@@ -503,8 +583,10 @@ pub fn cut(plan: &Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTreeMa
         // The documentation, or else the comment that the file starts with.
         let head = docs.unwrap_or_else(|| text.find("\n\n").unwrap_or(0).min(units.first().map_or(text.len(), |it| it.range.start)));
         let head = text[head..].find('\n').map_or(head, |at| if text[head..head + at].trim().is_empty() { head + at + 1 } else { head });
+        plan.add_empty(&cut_units::module_of(file), &units);
         parsed.push((file, text, units, head, inner));
     }
+    let plan = &plan;
     let mut crates = Vec::new();
     for now in 0..CRATES.len() {
         let mut out = BTreeMap::new();
@@ -547,7 +629,7 @@ pub fn cut(plan: &Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTreeMa
             let _ = writeln!(root, "    pub use ::{}::methods::*;", CRATES[now - 1].replace('-', "_"));
         }
         for it in &given {
-            let _ = writeln!(root, "    pub use crate::{}::{};", it.module, it.name);
+            let _ = writeln!(root, "    pub use crate{}::{};", path_to(&it.module), it.name);
         }
         root.push_str("}\n");
         crates.push(out);
@@ -572,9 +654,10 @@ mod tests {
     #[test]
     fn a_method_above_its_type_becomes_a_traits() {
         let text = "pub mod a {\n    /// A type.\n    pub struct A<T>(T);\n    impl<T: Clone> A<T> {\n        fn low(&self) {}\n        /// Up.\n        pub(crate) const fn up(mut self, (a, b): (u8, u8)) -> u8 { a + b }\n    }\n}\n";
-        let plan = Plan::read("module crate base geom\nmodule a base geom\ngeom impl A<T>::up\nabove impl A<T>::up\npub struct A : 0\n").unwrap();
+        const PLAN: &str = "module crate base geom\nmodule a base geom\ngeom impl A<T>::up\nabove impl A<T>::up\npub struct A : 0\n";
+        let plan = Plan::read(PLAN).unwrap();
         let files = BTreeMap::from([("src/lib.rs".to_owned(), text.to_owned())]);
-        let crates = cut(&plan, &files);
+        let crates = cut(Plan::read(PLAN).unwrap(), &files);
         // The other crates have no part of the root here.
         assert!(crates.is_err());
         let mut given = Vec::new();

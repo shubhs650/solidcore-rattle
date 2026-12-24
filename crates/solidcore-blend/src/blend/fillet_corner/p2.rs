@@ -83,6 +83,9 @@
 //!   [`FilletCorner::make_constant_radius_fillet`].
 //!
 //! Every loop runs over a given list once; there is no recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_corner::p1::{
     check_face_complimentary_corner_concavity, test_g1_continuity,
@@ -2323,6 +2326,9 @@ fn corner_fillet_law(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::math::det;
 

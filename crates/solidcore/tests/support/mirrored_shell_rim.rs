@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Captured shell-rim operands and their blend builder, shared by the geometry and ledger tests.
 #![allow(dead_code, clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::definition_check::BlendFaceLog;
 use solidcore::blend::fillet_executive::session::FilletSession;

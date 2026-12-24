@@ -17,6 +17,9 @@
 //! Deferred: curve tests that get past the bounding boxes need
 //! `SmCurve::CalculateTightBoundingBox` (non-line curves) or
 //! `SmCurve::IsOnPositiveSideOfPlanes` (unit `curve.curve_p9`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -1004,6 +1007,9 @@ mod tests {
 
 #[cfg(test)]
 mod representational_continuity_tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// The continuity a knot of multiplicity `mult` gives a direction of degree `deg`:

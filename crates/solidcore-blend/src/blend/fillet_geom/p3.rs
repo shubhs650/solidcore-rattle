@@ -96,6 +96,9 @@
 //!   `SmFilletExecutive` (it calls `GetFilletCornerOfVertex`). The executive part 3
 //!   teardrop checkpoints exercise the split through that real executive; this
 //!   file's unit tests also check its early error paths and vertex allocation.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_corner::p3::{ExecutiveErrorObject, FilletCorner};
 use crate::blend::fillet_custom_solver::OffsetSurface;
@@ -2226,6 +2229,9 @@ const NO_CORNER_TABLE: &str = "a caller without corners asked to change a corner
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::blend::fillet_solver::p1::FilletExecutiveRef;
     use crate::error::blend::BlendFailure;

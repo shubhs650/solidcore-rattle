@@ -38,6 +38,9 @@
 //! spans and points are the fork's, bit for bit.
 
 #![allow(clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::fillet_section::section::{ArcSection, GnSectionFsg};
 use solidcore::geom::vector3d::{Point3, Vec3};

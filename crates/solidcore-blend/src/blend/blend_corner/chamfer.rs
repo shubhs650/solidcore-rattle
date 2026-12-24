@@ -91,6 +91,9 @@
 //!
 //! Deviations: not a port; the only chamfer corner where it classifies the event (WR-716;
 //! a corner it declines is still the pinned 3x3 one). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{foot_on_surface, foot_step, swept::fmt_g, BlendChamferCorner};
 use crate::blend::fillet_corner::p1::{

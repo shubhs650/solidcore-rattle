@@ -32,6 +32,9 @@
 //!   closes along the pole, from trim ends a unit in the last place off the net's last
 //!   knot, a segment whose 3D length is of the order of rounding.
 #![allow(clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::fillet_executive::api::fillet_edges;
 use solidcore::blend::fillet_section::section::GN_THUMBWEIGHT_EQUAL_AREA;

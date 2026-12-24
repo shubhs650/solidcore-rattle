@@ -34,6 +34,9 @@
 //! call starts it. The Rust side builds the B-rep cache with
 //! `topology::brep_cache::make_brep_cache` over its build's arena identities (the
 //! geometry owners the build gave, none added).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

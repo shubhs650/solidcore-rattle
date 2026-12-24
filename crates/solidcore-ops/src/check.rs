@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The kernel's validity check: `SmBrep::ValidatePointers`, then `AssertValid` over the whole
 //! topology graph, reported a line per failed test.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

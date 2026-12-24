@@ -16,6 +16,9 @@
     clippy::indexing_slicing,
     missing_docs
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::curve::curve::p2::CurveKind;
 use solidcore::geom::axis2_placement::Axis2Placement;

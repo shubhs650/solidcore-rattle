@@ -26,6 +26,9 @@
 //! **Geometry ops** (`sm_CheckSeamCrossing`, `SmPrecisePropertyLayout`,
 //! `SmODEIsoCurveLengthIFEO::Evaluate`, `SmODEAreaIFEO::Evaluate`) run on B-spline
 //! surfaces, planes and B-spline UV curves.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::Serialize;
 use serde_json::Value;
@@ -3044,6 +3047,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// The pole point on `sphere.smb` that `topology.face_p2` (`state[4..7]`) and

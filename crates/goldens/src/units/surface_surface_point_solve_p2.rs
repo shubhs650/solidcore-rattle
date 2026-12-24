@@ -29,6 +29,9 @@
 //! singularity), `SmSurface::InvertPointNearSingularity` (`surface.surface_p8`; a step
 //! from a singularity), and the bounding box of a curve-bounded or STEP surface for the
 //! directed operation (`surface.surface_p6`, as in p1).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

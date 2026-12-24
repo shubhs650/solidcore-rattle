@@ -18,6 +18,9 @@
 //! `SmFace::GetSurface` (`topology.face_p2`) for lack of the face. `owner_degenerate` is
 //! a separate opt-in operation for these calls: explicit face records resolve only their
 //! own labels, and it records the `IsDegenerate` calls and independent surface samples.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

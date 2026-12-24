@@ -7,6 +7,9 @@
 //! up make a solid. An offset the kernel cannot make (one that would fold a face over) is its
 //! refusal, never a fitted surface. Ops sequences: every face, offset and stitch is the
 //! kernel's.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::tol::USE_DEFAULT;
 use solidcore::topology::brep::p2::{copy_source_ref, CopyNotifyState};

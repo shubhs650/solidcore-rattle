@@ -1,0 +1,20 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-geom"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "The kernel's geometric tools below curves and surfaces: extents, trees, placements, tolerances and attributes."
+
+[features]
+attempts = ["solidcore-base/attempts"]
+profile = ["solidcore-base/profile"]
+test-support = ["solidcore-base/test-support"]
+
+[dependencies]
+cad-geom = { workspace = true }
+cad-values = { workspace = true }
+solidcore-base = { workspace = true }
+solidcore-nurbs = { workspace = true }

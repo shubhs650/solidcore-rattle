@@ -7,6 +7,9 @@
 //! shim-built source itself ([`crate::own_builder`]) and reads an `.smb` file with the Rust
 //! reader, both in the shim's traversal order ([`crate::own_reader::brep_in_order`]). Setup
 //! failures fail the harness.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::topology_edgeuse_p1::{source_sizes_ok, BrepIn};
 

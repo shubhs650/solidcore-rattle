@@ -22,6 +22,9 @@
 //! (`SmSurface::DropPoint`, `surface.surface_p5`) and `AddStartPoint` pairing a
 //! bounded with an exact start point (`smsurf_EvaluateNormalSection`,
 //! `surface.surface_p1`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 

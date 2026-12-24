@@ -7,6 +7,9 @@
 //! Cases with a `topo` input run on real B-reps instead (module `topo`): an edge target
 //! of `sm_InsertSolutions` and the vertices of `IntersectVertices`, including the edits
 //! both make (vertex tolerances, the classification curve, edge-use UV trim curves).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::case::CaseContext;
 use crate::runner::default_cases;

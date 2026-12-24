@@ -10,6 +10,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 

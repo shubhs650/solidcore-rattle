@@ -8,7 +8,10 @@
 //! The body (`data/issue_2050_two_radii_y.smd`, written by `write_brep_to_file`) is a
 //! 50 x 40 x 30 box with its vertical edges rounded R8. Its top loop, in the issue's edge
 //! order, is rounded R4.
-#![allow(clippy::unwrap_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use std::f64::consts::PI;
 

@@ -27,6 +27,9 @@
 //! them there (`rolled_sides`). Nor where that edge is smooth and leaves the vertex along one
 //! blend's edge, so that blend's face comes to a point there: that blend's ball touches the
 //! other's face across it (`cusp_sides`).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     defect, find_side_edgeuse, missing_defect, need, new_corner_vertex, radial, shape_not_built,

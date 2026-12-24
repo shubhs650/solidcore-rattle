@@ -5,6 +5,9 @@
 //! tolerance from the surface, has a side longer than the target or bends more than
 //! the facet angle, then Ruppert refinement for shape. Constraint edges are never split, so the
 //! boundary stays exactly the shared edge nodes.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::vec::VecExt as _;
 use std::collections::HashMap;

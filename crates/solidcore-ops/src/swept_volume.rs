@@ -16,6 +16,9 @@
 //!    instead with each front face's prism, put together the same way.
 //!
 //! Ops sequences the kernel's calls and puts the record together; it computes nothing.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

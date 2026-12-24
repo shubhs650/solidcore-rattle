@@ -55,6 +55,9 @@
 //! over enclosures that hold both forms past a u side, `K(Y)` holds each form's own, so a box
 //! it proves holds a root of whichever is built. At most
 //! [`crate::geom::krawczyk::KRAWCZYK_STEPS`] steps run ([`crate::geom::krawczyk::krawczyk`]).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::quadric::value_and_gradient as quadric_value_and_gradient;
 use std::cell::Cell;

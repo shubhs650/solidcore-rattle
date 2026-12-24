@@ -9,7 +9,8 @@ use super::{ray_bounds, ray_meets_triangle_bounds, Interval};
 /// The kernel's interval and ray-box tests as they were before the move, verbatim (only the four
 /// items `cad-geom` made public are opened to the tests here too).
 #[allow(dead_code, clippy::all)]
-mod oracle {
+pub mod oracle {
+
     use crate::geom::certified::{next_down, next_up};
 
     pub(super) fn zip<A, B, C, const N: usize>(

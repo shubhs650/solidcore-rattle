@@ -17,6 +17,9 @@
 //! `dump`; `SM_UNDEF_ULONG` = 123456789, `-1` = null) and `floats` (voxel
 //! boxes, stored points and tolerances). Every run has at least
 //! [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -944,6 +947,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

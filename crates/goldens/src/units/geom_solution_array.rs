@@ -18,6 +18,9 @@
 //! object codes, node ids) and `floats` (solution values and parameters, points,
 //! intervals, tolerances). Every run has at least [`MIN_GENERATED`] generated
 //! cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

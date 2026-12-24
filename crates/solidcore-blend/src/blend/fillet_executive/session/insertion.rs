@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Actual executive stores lent to intersection insertion. No second intersector,
 //! solver table or attribute store is constructed here.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod corner;
 pub mod curves;
@@ -584,6 +587,9 @@ impl TopologyChangesAccess<FilletObject> for TargetTopologyChanges<'_> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::geom::tol::USE_DEFAULT;
     use crate::math::Vec3;

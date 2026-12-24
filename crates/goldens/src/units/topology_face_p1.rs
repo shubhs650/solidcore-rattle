@@ -33,6 +33,9 @@
 //!
 //! The B-rep holds native geometry (analytic surfaces, conic edge curves), so the conic
 //! and analytic branches (`SwapUV`'s conic mirrors) are exercised.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::RefCell;
 

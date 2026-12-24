@@ -164,7 +164,8 @@ impl Samples {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
+
     use super::*;
 
     /// `TwoSum` retains the lost unit in `2^53 + 1`, including cancellation to zero.

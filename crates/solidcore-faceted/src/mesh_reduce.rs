@@ -7,6 +7,9 @@
 //! intersections and refuses to change an already intersecting local patch.
 //! Ill-conditioned candidates are rejected. The result may exceed the target.
 //! No sampled or certified geometric error bound is claimed.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::{cmp::Reverse, collections::BinaryHeap};
 

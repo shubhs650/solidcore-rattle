@@ -1,22 +1,17 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Read-only queries on B-reps and geometry: closest point, point
-//! classification, bounding boxes, adjacency lookups, manifold checks.
-//!
-//! Upstream: `SmPointClass`, `SmRayTracer`, `SmExtent*`, `SmPseudoBox`,
-//! `SmTopologyTraverser` in `source/SMLib`, and `SM_API/SmApiQueries`.
+//! What `query` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep::query::*;
 
 pub mod api_queries;
 pub mod brep;
 pub mod circle_edge;
 pub mod contact;
 pub mod continuity;
-pub mod curve;
 pub mod curve_folds;
 pub mod curve_surface_gap;
 pub mod deviation;
-pub mod distance_bound;
 pub mod edge;
-pub mod edge_contacts;
 pub mod edge_turn;
 #[cfg(any(test, feature = "test-support"))]
 #[allow(
@@ -33,19 +28,16 @@ pub mod edge_turn;
 pub mod exact;
 pub mod face;
 pub mod face_normal_angle;
-mod face_surface;
-pub mod faces_continue;
+pub mod face_surface;
 pub mod flush_contact;
 pub mod joint_offset;
 pub mod like_features;
 pub mod line_contact;
-mod line_meeting;
+pub mod line_meeting;
 pub mod r#loop;
-pub mod moved_face;
 pub mod normal;
-pub mod offset_wall;
 pub mod path_plane;
-mod planar_disjoint;
+pub mod planar_disjoint;
 pub mod point_identity;
 pub mod poly;
 pub mod poly_properties;

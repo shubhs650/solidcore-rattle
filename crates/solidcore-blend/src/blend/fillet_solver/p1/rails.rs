@@ -13,6 +13,9 @@
 //! intersection calls the ported `blend::fillet_geom::p2::srf_srf_intersection`.
 //! [`split_rail_along`] is not upstream (WR-19502): it splits a rail into given pieces.
 //! No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use crate::blend::fillet_geom::p1::{
     CliffHandle, FilStatus, FilletBrep, FilletEdgeType, FilletGeomId, FilletVertex,
 };
@@ -721,6 +724,9 @@ impl Rails<'_> {
 
 #[cfg(test)]
 mod rollover_notification_tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::blend::fillet_geom::p1::{FilletBrep, FilletGeom, FilletGeomType, FilletVertex};
     use crate::blend::fillet_solver::p1::split_rail;

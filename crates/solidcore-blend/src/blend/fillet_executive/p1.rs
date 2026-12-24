@@ -119,6 +119,9 @@
 //!   notification: an owner whose attributes (the fillet-edges attribute the topo
 //!   edges are users of) must follow the deletions keeps them itself.
 //! - No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 

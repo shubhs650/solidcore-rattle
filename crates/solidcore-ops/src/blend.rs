@@ -40,6 +40,9 @@
 //! itself ([`Error::RoundsCross`]); closed, it tests the result as topology only. Under either,
 //! a result must pass the validity check at level 2 where the body it was given is a solid that
 //! does (`Expect::with_valid`); a corner opened into holes is a sheet and is not held to it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{HashMap, HashSet};
 

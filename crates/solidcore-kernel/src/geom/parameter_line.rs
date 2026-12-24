@@ -1,12 +1,14 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Exact straight parameter-line restriction of a positive rational tensor, moved to the neutral
-//! `solidcore-nurbs` with its knot-vector half and re-exported here.
+//! What `geom::parameter_line` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_base::geom::parameter_line::*;
 pub use solidcore_nurbs::parameter_line::{
     basis_bezier, extract, restrict_row, split_basis, Error,
 };
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
+
     use super::*;
 
     #[test]
@@ -130,7 +132,8 @@ mod tests {
 
     /// The tensor restriction as solidcore had it before the move (its `Vec3` points and
     /// distances), kept verbatim as the oracle the moved [`extract`] is pinned to.
-    mod oracle {
+    pub mod oracle {
+
         use crate::eval::pcurve::find_span;
         use crate::eval::vec::VecExt as _;
         use crate::Vec3;

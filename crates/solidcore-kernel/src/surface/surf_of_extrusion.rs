@@ -1,15 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Surfaces of extrusion (`SmSurfOfExtrusion`): a generating curve swept along an
-//! extrusion vector, kept together with its B-spline surface.
-//!
-//! Upstream: `source/SMLib/src/SmSurfOfExtrusion.cpp`,
-//! `source/SMLib/inc/SmSurfOfExtrusion.h`. The file is split over two plan units
-//! (`surface.surf_of_extrusion_p1`, `_p2`); each lives in its own submodule and adds
-//! methods to [`SurfOfExtrusion`] (or free functions).
+//! What `surface::surf_of_extrusion` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_intersect::surface::surf_of_extrusion::*;
 
 pub mod p1;
 pub mod p2;
-mod plane_patch;
+pub mod plane_patch;
 
 pub use p1::{CurveOrientType, GeneratorIntersection, SurfOfExtrusion};
 pub use p2::{ExtrusionIntersection, IntersectTarget};

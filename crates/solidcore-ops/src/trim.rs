@@ -32,6 +32,9 @@
 //!
 //! Faces are record indices ([`Order`]). Ops sequences the kernel's calls and compares what they
 //! return; it computes nothing. Every operation works on a copy: its operands are unchanged.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, HashSet};
 

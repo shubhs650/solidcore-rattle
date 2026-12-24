@@ -4,6 +4,9 @@
 //! faces whose whole boundary lies on a face the round rolls on (a hole's or pocket's walls
 //! and floor, a boss's sides and top) with its rim reaching into the band, the strip of the
 //! face between the edge and the round's rail ([`islands_in_band`]).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeSet;
 

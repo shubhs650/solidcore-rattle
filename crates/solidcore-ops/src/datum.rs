@@ -14,6 +14,9 @@
 //!
 //! Deviations: no upstream counterpart. Every refusal is decided from the model's tolerances in
 //! the kernel; no call recurses.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::error::ErrorKind;
 use solidcore::geom::datum as kd;

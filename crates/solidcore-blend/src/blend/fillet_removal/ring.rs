@@ -42,6 +42,9 @@
 //!   them. The sharp edge is proved to lie on both surfaces before the edit, and after its
 //!   trims it is no wider than the tolerance or the rail it took over.
 //! - No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     bspline_part, bspline_part_with_nurb, curve_without_net, defect, edge_curve, edge_vertex,
@@ -2610,6 +2613,9 @@ fn no_sharp_curve(undecided: bool) -> SolidError {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     /// A drop onto a candidate curve that stopped proves nothing: no sharp curve is then a

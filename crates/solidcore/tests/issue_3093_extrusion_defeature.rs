@@ -19,7 +19,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::feature_executive::{FeatureExecutive, RebuildBrepType};
 use solidcore::geom::attribute::AttributeStore;

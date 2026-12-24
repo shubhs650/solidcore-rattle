@@ -15,6 +15,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::fillet_executive::session::{FilletObject, FilletSession};
 use solidcore::math::Point3;

@@ -81,6 +81,9 @@
 //! point). Besides the fixtures, [`MIN_GENERATED_TESSELLATE`] such calls are generated on
 //! their own stream (`tess0000`, ...): every operand kind at small, moderate and large
 //! scales, angle tolerances from `0.5` to `90` degrees and invalid ones.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

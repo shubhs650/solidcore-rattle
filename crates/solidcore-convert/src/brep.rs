@@ -22,7 +22,10 @@
 
 // The kernel's data records are filled field by field, as its reader documents them.
 #![allow(clippy::field_reassign_with_default)]
-#![allow(clippy::neg_cmp_op_on_partial_ord)] // NaN-refusing tests
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // NaN-refusing tests
 
 use std::collections::BTreeMap;
 

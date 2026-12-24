@@ -4,6 +4,9 @@
 //! rails' ends, placed at stations of the rails' common parameter with its ends on the rails,
 //! skinned and certified within the caller's tolerance. Ops converts and checks shapes and maps
 //! the kernel's refusals as the railed loft's ([`super::railed`]); it computes no geometry.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::sweep::loft_rails::{sweep_two_rails as kernel_sweep, RailLoftOptions};
 use solidcore::sweep::stations::RailFit as KernelRailFit;

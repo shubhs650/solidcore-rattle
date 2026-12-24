@@ -34,6 +34,9 @@
 //! `Cache_DegenFaces` with a face (`SmFace::IsDegenerate` classifies its edges with
 //! `SmCurveClassification`, `intersect.curve_class_p4`), and the
 //! gap computations whose surface drops are not ported yet.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

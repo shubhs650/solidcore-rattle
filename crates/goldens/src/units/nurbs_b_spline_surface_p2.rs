@@ -25,6 +25,9 @@
 //! (`SmCurve::IsArc`, `curve.curve_p5`) and trimmed planes of non-rectangular ruled
 //! surfaces (`SmSurface::Evaluate1stDerivatives`, `surface.surface_p1`). Every run has
 //! at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

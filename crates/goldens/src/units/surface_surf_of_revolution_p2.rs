@@ -22,6 +22,9 @@
 //! plane intersection (`surface.surface_p1`, `surface.plane_p2`) or the general
 //! intersector (`SmAdvSurfaceIntersector`, `intersect.adv_surface_intersector`) is
 //! needed, and the conversions without exact polar conversion (`surface.surface_p5`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -1047,6 +1050,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use std::collections::BTreeMap;
 

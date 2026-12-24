@@ -31,7 +31,10 @@
 //! are read by one closure called for rail 0, then rail 1, where the fork loops over both.
 //! Out-params are return values. No recursion.
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)] // the fork's NaN-safe tests
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // the fork's NaN-safe tests
 
 use super::{live_solver_ops, SessionObjects};
 use crate::blend::blend_setback::{ease_surface_of, interval_in, uv_at, EaseRamp};

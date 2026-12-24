@@ -4,6 +4,9 @@
 //! vertices. solidcore's `copy_faces` with `use_merge = true` returned no face and left the
 //! destination empty; with `use_merge = false` the same call copied the face.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::geom::tol::USE_DEFAULT;
 use solidcore::math::Point3;

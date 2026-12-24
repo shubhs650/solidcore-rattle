@@ -913,7 +913,12 @@ fn crate_sources() -> &'static [(String, String)] {
         let meshfit = solidcore.join("../solidcore-meshfit");
         let mut out = Vec::new();
         for (name, dir, least) in [
-            ("solidcore", solidcore, 400),
+            ("solidcore", solidcore, 200),
+            ("solidcore-base", &*solidcore.join("../solidcore-base"), 80),
+            ("solidcore-geom", &*solidcore.join("../solidcore-geom"), 80),
+            ("solidcore-geometry", &*solidcore.join("../solidcore-geometry"), 300),
+            ("solidcore-intersect", &*solidcore.join("../solidcore-intersect"), 20),
+            ("solidcore-brep", &*solidcore.join("../solidcore-brep"), 200),
             ("solidcore-blend", &*blend, 100),
             ("solidcore-deform", &*deform, 3),
             ("solidcore-forms", &*forms, 10),
@@ -1097,7 +1102,8 @@ pub(in crate::error) fn assert_pins(what: &str, found: &[(String, Vec<Site>)], k
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
+
     use super::*;
 
     const STAGE: Scan = Scan {

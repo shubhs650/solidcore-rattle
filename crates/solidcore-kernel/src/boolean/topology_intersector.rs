@@ -1,24 +1,14 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! The topology intersector `SmTopologyIntersector`: creates the edges and vertices
-//! corresponding to the intersections of two B-reps in each of them, and keeps the
-//! relationships ("mates") between the topology that represents common geometry.
-//!
-//! Upstream: `source/SMLib/src/SmTopologyIntersector.cpp`,
-//! `source/SMLib/inc/SmTopologyIntersector.h`. The file is split over several plan
-//! units (`boolean.topology_intersector_p1`, `_p2`, `_p3`); each lives in its own
-//! submodule and adds methods to the types of [`p1`].
-//! [`p1`] also holds the edge/vertex mate storage of the merge stages
-//! ([`p1::Relations`], co-ported by `boolean.merge_p1`).
+//! What `boolean::topology_intersector` has in this crate, besides all that the crates below have under this name.
 
-mod coincident_copy_run;
-mod coincident_strip;
+pub use ::solidcore_brep::boolean::topology_intersector::*;
+
+pub mod coincident_strip;
 pub mod curved_strip;
-mod duplicate_edge_run;
-mod edge_along_face;
+pub mod duplicate_edge_run;
 pub mod p1;
 pub mod p2;
 pub mod p3;
-mod seam_straddle;
 
 pub use p1::{
     EdgeFaceIntersect, ExistingSsi, FaceFaceCoincidence, FaceFaceIntersect, ImprintFace,

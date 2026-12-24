@@ -21,6 +21,9 @@
 //! count times (target edge-use count + 1), plus 8); a broken callee cannot
 //! leave a corner walk looping forever.
 //! No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 pub(in crate::blend::fillet_solver) mod planned;
 

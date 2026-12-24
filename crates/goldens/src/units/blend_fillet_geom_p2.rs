@@ -49,6 +49,9 @@
 //! The wrapper's shim also refused inputs on which upstream dereferences what the harness
 //! cannot provide (opaque corner tags, missing solvers, rails or curves): those existed
 //! only because the C++ crashes there, so the kernel's own result on them is compared.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -1793,6 +1796,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// #18488: the `srf_srf` rows that moved when the trace turns the corner on a `C0` knot

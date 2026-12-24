@@ -59,6 +59,9 @@
 //!
 //! Deviations: none (no upstream counterpart). No recursion; the searches are bounded by
 //! the body's faces and edges.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::cancel::privately;
 use super::clip::{cutter_beyond, edge_hull, face_hull, projection};

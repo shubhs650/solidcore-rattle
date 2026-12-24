@@ -6,6 +6,9 @@
 //! is taken once, as one call would take it. The kernel's zone tolerance for a model of a given
 //! size ([`zone_tolerance_for_size`]) and the evaluation of a surface by its parameters
 //! ([`SurfaceEvaluator`]) go with them.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 

@@ -11,6 +11,9 @@
 //! tracker (`topology_brep_p3::run_tracked`): its record is the status, then the
 //! tracker's lists and events, so the face and surface `SwapUV` notifications are
 //! recorded.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::boolean_merge_p1::{graph_reachable, Canon};
 use super::topology_edgeuse_p1::{self as spec, BrepIn};
 use crate::{Case, CaseContext, HarnessError, Output, Rng, UnitDiff};

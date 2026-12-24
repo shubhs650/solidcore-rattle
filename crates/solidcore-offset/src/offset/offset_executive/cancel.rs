@@ -8,6 +8,9 @@
 //! Upstream: none (regularized inner offsets).
 //! Deviations: no recursion or retries; each planar boolean runs the existing
 //! kernel pipeline.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeSet;
 

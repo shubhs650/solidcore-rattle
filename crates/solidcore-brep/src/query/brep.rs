@@ -1,0 +1,2413 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! B-rep bounding boxes and point classification, the polygon decimation attributes,
+//! and the checked surface evaluation entry points of `SM_API`.
+//!
+//! Upstream: `source/SMLib/src/SmBrep.cpp`, `source/SMLib/inc/SmBrep.h`,
+//! `source/SM_API/src/SmApiSurfaces.cpp`, `source/SMLib/inc/SmPolyDecimate.h`,
+//! `source/SMLib/src/SmPolyDecimate.cpp`.
+//!
+//! | Rust                                         | Upstream                                       |
+//! |----------------------------------------------|------------------------------------------------|
+//! | [`calculate_bounding_box`], [`BoundingBoxOptions`] | `SmBrep::CalculateBoundingBox`           |
+//! | [`calculate_tight_bounding_box`]             | `SmBrep::CalculateTightBoundingBox`            |
+//! | [`lock_bounding_box`]                        | `SmBrep::LockBoundingBox`                      |
+//! | [`unlock_bounding_box`]                      | `SmBrep::UnLockBoundingBox`                    |
+//! | [`BrepQuery::point_3d_classify`]             | `SmBrep::Point3DClassify`                      |
+//! | [`BrepQuery::first_face_hit`], [`Ray`], [`FaceRayHit`] | (none: the first face a ray meets, on `SmBrep::RayFire`'s solve) |
+//! | [`face_hits`], [`FaceHit`]                   | (none: every face a ray meets, on `SmApiIntersectCurveFace` per face) |
+//! | [`BrepQuery`], [`BrepIdentity`]              | the B-rep's `SM_OC_BREP` cache (`CacheMakeOrValidate`) and pointer identities |
+//! | [`LazyBrep`]                                 | the `this` of the `const` box methods, which may edit the B-rep |
+//! | [`BrepClassifier`]                           | `Point3DClassify` on a B-rep held `const` (its lazily made UV trim curves on a copy) |
+//! | [`evaluate_surface_point`]                   | `SmApiEvaluateSurfacePoint`                    |
+//! | [`evaluate_surface_normal`]                  | `SmApiEvaluateSurfaceNormal`                   |
+//! | [`evaluate_surface_derivatives`]             | `SmApiEvaluateSurfaceDerivatives`              |
+//! | [`PolyVertexClass`]                          | `SmPolyVertexClass` (`SmPoly.h`)               |
+//! | [`decimate_vertex_attribute`], [`DecimateVertexData`] | `SmDecimateVertexAttr::SmDecimateVertexAttr` (`~` is `Drop`) |
+//! | [`DecimateVertexData::make_copy`]            | `SmDecimateVertexAttr::MakeCopy`               |
+//! | [`quadric_vertex_attribute`], [`QuadricVertexData`] | `SmQuadricVertexAttr::SmQuadricVertexAttr` (`~` is `Drop`) |
+//! | [`Attribute::make_copy`] (data cloned)       | `SmQuadricVertexAttr::MakeCopy`                |
+//! | [`quadric_edge_attribute`], [`QuadricEdgeData`] | `SmQuadricEdgeAttr::SmQuadricEdgeAttr` (`~` is `Drop`) |
+//! | [`QuadricEdgeData::make_copy`]               | `SmQuadricEdgeAttr::MakeCopy`                  |
+//!
+//! Deviations:
+//! - **Tolerances.** Upstream is built with `SM_USE_OLDTOL`, so the zone tolerance
+//!   expansions use `GetTolerance()` of the vertex, edge and face (not
+//!   `SmTol::GetZoneTol3d`).
+//! - **Locked box.** `m_pLockedBoundingBox` is [`Brep::locked_bounding_box`], an
+//!   `Option` instead of a heap pointer.
+//! - **`const` boxes that edit.** A tight box classifies points on faces, which may
+//!   attach missing UV trim curves and raise edge tolerances (upstream does this to
+//!   the B-rep from its `const` methods). [`calculate_bounding_box`] and
+//!   [`calculate_tight_bounding_box`] take a [`LazyBrep`]: pass `&mut Brep` for the
+//!   upstream behaviour; with `&Brep` the edits are made on a private copy and lost.
+//! - **Planar faces.** [`calculate_tight_bounding_box`] does not solve the tight box of a
+//!   planar face with an edge curve: that box is the face's vertices and edge boxes, which
+//!   the vertex and edge passes have taken, or passed over where an edge's loose box lay
+//!   inside. Upstream solves it, and with it each of the face's edges again. A failure
+//!   only that second solve of an edge would meet is not met.
+//! - **Cone, cylinder and sphere faces.** Nor does it solve the tight box of a cone,
+//!   cylinder or sphere face whose edges all have curves: such a face's box is its
+//!   vertices, its edges' boxes and its analytic candidate points that classify inside it
+//!   (#22664, #24861), and only those points are tested against the box so far
+//!   (`query::face::p3::cone_face_into_brep_box`,
+//!   `query::face::p3::sphere_face_into_brep_box`). For cones the face's levels along the
+//!   axis are read from its edges' loose boxes, which give the same level for a rim square
+//!   to the axis. Upstream solves the face's surface, and with it each of the face's edges
+//!   again.
+//! - **Passed-on statuses.** Upstream [`calculate_tight_bounding_box`] ignores the
+//!   statuses of the edge and face boxes and keeps what a failed call leaves. As the
+//!   fork does (60a8a51), the four statuses are passed on instead.
+//! - **Point classification.** [`BrepQuery::point_3d_classify`] returns the
+//!   classification instead of filling the caller's (every upstream caller constructs a
+//!   fresh one just before and drops it on failure), with [`EntityRef`] objects. Its
+//!   boundary solve and ray fires need the B-rep's cache and object identities, which
+//!   upstream reaches through the B-rep (`CacheMakeOrValidate`): a [`BrepQuery`] holds
+//!   the identities and builds the cache lazily, on the first solve that needs it (so
+//!   single-region classification without boundary intersections skips it, as upstream).
+//!   A caller keeps one query while
+//!   the B-rep is not edited and makes a fresh one after an edit (upstream revalidates).
+//!   The query also keeps the face surface caches its boundary solves and ray fires
+//!   make, for its next solve, as upstream keeps each on its surface: each face's
+//!   cache is built once per query, not once per solve. They serve a solve only in the
+//!   kernel and editing state they were made in.
+//!   [`BrepQuery::of_brep`] and [`BrepClassifier::of_brep`] resolve a lone B-rep's
+//!   identities from its [`Brep::naming`] scheme and proven owner keys
+//!   ([`BrepIdentity::default`] assumes [`arena_identity`]). Face boundary solves prepare
+//!   face caches, and ray fires may add missing UV trim curves, which upstream's `const`
+//!   method does to the B-rep itself. [`BrepClassifier`] serves callers that hold the
+//!   B-rep shared and makes a private copy on the first face boundary solve or ray fire
+//!   ([`Brep::clone_standing_for_self`]: its geometry keeps its owners, which the copy
+//!   constructor resets, so the copy's caches still hold its curves and surfaces).
+//!   A ray fire that fails with an ordinary error moves on to the next direction,
+//!   as a failing status does upstream; [`SolidError::Unported`] propagates.
+//! - **Out-params.** The evaluated point, normal or point and derivatives are the
+//!   return value; on failure there is none (upstream evaluates into locals and leaves
+//!   the caller's outputs untouched).
+//! - **Pointers.** The `NULL` surface the entry points test for is `None`.
+//! - **Statuses.** `SM_ERR_INVALID_INPUT` is [`SolidError::InvalidInput`]; errors of
+//!   the surface evaluations pass through unchanged.
+//! - **Decimation attributes.** They are [`Attribute`]s whose [`AttributeValue`] is
+//!   the class's data, as for the other attribute classes; `MakeCopy` is
+//!   [`Attribute::make_copy`] (same id and behaviour, no users, upstream's `new
+//!   (crContext)` has no counterpart). The destructors only overwrite fields of an
+//!   object being freed (`~SmDecimateVertexAttr`); `Drop` frees it. `SmQuadricEdgeAttr`'s
+//!   constructor leaves `m_lSortIndex` uninitialised: it is `None` until set
+//!   ([`QuadricEdgeData::sort_index`]). `SmPolyVertexClass` (`SmPoly.h`) is defined
+//!   here, the only place that uses it so far.
+pub use ::solidcore_geometry::query::brep::*;
+use crate::methods::*;
+
+pub mod ray;
+
+pub use ray::solve_mutable_brep_point;
+pub use ray::solve_mutable_brep_point_kept;
+pub use ray::PreparationRequest;
+pub use ray::RayPreparation;
+pub use ray::RaySurfaceContext;
+pub use ray::{
+    BrepFaceServices, CurveFaceObject, CurveFaceServices, FaceCaches, KeptFaceCaches,
+    LiveBrepObjects, SideObject, SidedFaceServices,
+};
+
+use core::cell::OnceCell;
+
+use crate::curve::curve::Curve;
+use crate::error::intersect::IntersectFailure;
+use crate::error::query::QueryFailure;
+use crate::error::{native_failure, EntityRef, Result, SolidError};
+use crate::geom::attribute::{Attribute, AttributeValue, Behavior};
+use crate::geom::extent3d::Extent3d;
+use crate::geom::global_solver::{SolutionRequested, SolverOperation};
+use crate::geom::object::ObjectRef;
+use crate::geom::tol::{brep_zone_tol_3d, SmallTopoType};
+use crate::intersect::api_intersectors::{
+    intersect_curve_face_keeping, CurveHits, CURVE_TOLERANCE,
+};
+use crate::intersect::point_class::{PointClassType, PointClassification};
+use crate::intersect::topology_solver::p1::TopologySolver;
+use crate::intersect::topology_solver::p2::TopologySolveOptions;
+use crate::kernel::{Counted, Kernel};
+use crate::math::{Point2, Point3, Vec3, BIG_DOUBLE, EFF_ZERO};
+use crate::nurbs::b_spline_curve::BoundingBoxRequest;
+use crate::nurbs::knots::Side;
+use crate::primitive::api_curves::create_line_segment;
+use crate::query::api_queries::surface_closest_point;
+use crate::query::edge as qe;
+use crate::query::face::{p1 as qf1, p3 as qf3};
+use crate::surface::surface::{Surface, SurfaceKind};
+use crate::topology::brep::{p1 as bp1, p2 as bp2};
+use crate::topology::brep_cache::{
+    arena_identity, make_brep_cache, BrepCache, BrepObjects, CacheObject, CacheSource,
+};
+use crate::topology::{edge, face, vertex, Brep, BrepEdit, BrepId, FaceId, NamingScheme, RegionId};
+const OP_CLASSIFY: &str = "query::brep::BrepQuery::point_3d_classify";
+const OP_RAY: &str = "query::brep::Ray::new";
+const OP_FIRST_HIT: &str = "query::brep::BrepQuery::first_face_hit";
+const OP_FACE_HITS: &str = "query::brep::face_hits";
+const OP_EVAL_POINT: &str = "query::brep::evaluate_surface_point";
+const OP_EVAL_NORMAL: &str = "query::brep::evaluate_surface_normal";
+const OP_EVAL_DERIVS: &str = "query::brep::evaluate_surface_derivatives";
+
+/// The axis aligned box only (`CalculateBoundingBox(&box, NULL, NULL, ..)`).
+pub const NORMAL_BOX: BoundingBoxRequest = BoundingBoxRequest {
+    normal: true,
+    pseudo: false,
+    polar: false,
+};
+
+// ---- bounding boxes -----------------------------------------------------------------
+
+/// With [`BoundingBoxOptions::approx`], a B-rep of more vertices than this (and more
+/// edges than [`APPROX_EDGES`]) is boxed by its vertices only.
+pub const APPROX_VERTICES: usize = 500;
+/// See [`APPROX_VERTICES`].
+pub const APPROX_EDGES: usize = 100;
+
+/// The arguments of [`calculate_bounding_box`]; [`Default`] gives upstream's default
+/// arguments.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BoundingBoxOptions {
+    /// `bApprox` (default `FALSE`): leave out the faces and, on a B-rep with more than
+    /// [`APPROX_VERTICES`] vertices and more than [`APPROX_EDGES`] edges, the edges too.
+    pub approx: bool,
+    /// `bTight` (default `FALSE`): the tight box of every edge and face (expensive).
+    pub tight: bool,
+    /// `bExpandByZoneTol3d` (default `TRUE`): expand each vertex, edge and face box by
+    /// that entity's tolerance.
+    pub expand_by_zone_tol_3d: bool,
+}
+
+impl Default for BoundingBoxOptions {
+    fn default() -> Self {
+        Self {
+            approx: false,
+            tight: false,
+            expand_by_zone_tol_3d: true,
+        }
+    }
+}
+
+/// `SmBrep::CalculateBoundingBox`: the locked box when there is one; else the union of
+/// the B-rep's vertex points, the boxes of its edges with a curve and, unless
+/// `approx`, the boxes of its faces (each expanded by the entity's tolerance with
+/// `expand_by_zone_tol_3d`), in list order. With `approx` on a B-rep of more than
+/// [`APPROX_VERTICES`] vertices and [`APPROX_EDGES`] edges only the vertices are used.
+///
+/// # Errors
+///
+/// Those of the B-rep lists, [`qe::calculate_bounding_box`] and
+/// [`qf1::calculate_bounding_box`].
+pub fn calculate_bounding_box<'a>(
+    k: &Kernel,
+    b: impl Into<LazyBrep<'a>>,
+    opts: BoundingBoxOptions,
+) -> Result<Extent3d> {
+    let mut lb = b.into();
+    let b = lb.get();
+    // when LockedBoundingBox exists - return that value
+    if let Some(locked) = b.locked_bounding_box() {
+        return Ok(locked);
+    }
+
+    let mut brep_bbox = Extent3d::new();
+
+    // add every Brep->Vertex->point to Bounding box
+    let vertices = bp1::vertices(b, None)?;
+
+    // for every vertex - union location into BBox
+    for &v in &vertices {
+        let mut v_bbox = Extent3d::from_point(vertex::point(b, v)?);
+
+        if opts.expand_by_zone_tol_3d {
+            v_bbox.expand_absolute(vertex::tolerance(b, v)?); // SM_USE_OLDTOL
+        }
+
+        // union vertex bounding box into brep bounding box
+        brep_bbox = brep_bbox.union(&v_bbox);
+    } // end iter every vertex
+
+    // Union in every Brep->Edge bounding box
+    let edges = bp1::edges(b, None)?;
+
+    // when asked - if this is a large brep, settle for a fast approximation
+    if opts.approx && vertices.len() > APPROX_VERTICES && edges.len() > APPROX_EDGES {
+        return Ok(brep_bbox);
+    }
+
+    // (not upstream) each edge's loose box, kept for the face pass: a face whose surface is
+    // linear in U or V is boxed from its edges' curve boxes over their intervals, the same
+    // call the edge pass makes, so each is computed once per B-rep instead of once more for
+    // every face of the edge. Only an edge whose curve gave a box is kept; any other is
+    // computed again by the face as before (and fails there as before).
+    let keep_edge_boxes = !opts.tight && !opts.approx;
+    let mut edge_boxes: std::collections::HashMap<crate::topology::EdgeId, Extent3d> =
+        std::collections::HashMap::new();
+
+    // for every edge - union together edge BBoxes
+    for &e in &edges {
+        if b.edge(e)?.curve.is_some() {
+            let normal = qe::calculate_bounding_box(k, b, e, NORMAL_BOX, opts.tight)?.normal;
+            if keep_edge_boxes {
+                if let Some(kept) = normal {
+                    edge_boxes.insert(e, kept);
+                }
+            }
+            let mut e_bbox = normal.unwrap_or_default();
+
+            if opts.expand_by_zone_tol_3d {
+                e_bbox.expand_absolute(edge::tolerance(b, e)?); // SM_USE_OLDTOL
+            }
+
+            // union edge bounding box into brep bounding box
+            brep_bbox = brep_bbox.union(&e_bbox);
+        }
+    }
+
+    // when asked - union in every Brep->Face bounding box
+    if !opts.approx {
+        // for every face
+        for f in bp1::faces(b, None)? {
+            let mut f_bbox = if keep_edge_boxes {
+                qf1::calculate_bounding_box_with_edges(k, lb.get(), f, &edge_boxes)?
+            } else {
+                qf1::calculate_bounding_box_in(k, &mut lb, f, opts.tight)?
+            };
+
+            if opts.expand_by_zone_tol_3d {
+                f_bbox.expand_absolute(face::p2::tolerance(lb.get(), f)?); // SM_USE_OLDTOL
+            }
+
+            // union face bounding box into brep bounding box
+            brep_bbox = brep_bbox.union(&f_bbox);
+        }
+    }
+
+    Ok(brep_bbox)
+}
+
+/// The fewest edges or faces [`calculate_tight_bounding_box`] works out ahead, beside each
+/// other: below it a worker's start costs about what their boxes do.
+const AHEAD_FROM: usize = 8;
+
+/// Item `i` of what was worked out ahead (`None` where nothing was, or nothing for it).
+fn take_ahead<T>(ahead: &mut Option<Vec<Option<T>>>, i: usize) -> Option<T> {
+    ahead.as_mut()?.get_mut(i)?.take()
+}
+
+/// `work` for each of `items` that `may_need` picks, worked out beside each other
+/// ([`crate::beside::work_beside`]), laid out by item (`None` for the others): `None`, before
+/// any item is picked, where the helper [`declines`](crate::beside::declines); for fewer
+/// than [`AHEAD_FROM`] such items; or where nothing is worked out beside each other.
+fn ahead_for<I: Copy + Sync, T: Send>(
+    k: &Kernel,
+    items: &[I],
+    may_need: impl Fn(I) -> bool,
+    work: impl Fn(&Kernel, I) -> Option<T> + Sync,
+) -> Option<Vec<Option<T>>> {
+    if crate::beside::declines(k) {
+        return None;
+    }
+    let picked: Vec<usize> = (0..items.len())
+        .filter(|&i| items.get(i).is_some_and(|&item| may_need(item)))
+        .collect();
+    if picked.len() < AHEAD_FROM {
+        return None;
+    }
+    let made = crate::beside::work_beside(k, picked.len(), |wk, j| {
+        work(wk, *items.get(*picked.get(j)?)?)
+    })?;
+    let mut laid: Vec<Option<T>> = (0..items.len()).map(|_| None).collect();
+    for (&i, (answer, _)) in picked.iter().zip(made) {
+        if let Some(slot) = laid.get_mut(i) {
+            *slot = answer;
+        }
+    }
+    Some(laid)
+}
+
+/// [`calculate_tight_bounding_box`]'s edge pass worked out ahead, beside each other
+/// ([`ahead_for`]): for each of `edges` with a curve other than a line, whose loose box is
+/// not inside `vertex_box` (the box of the B-rep's vertices) or the boxes worked out ahead
+/// so far ([`GrownBox`]), its tight box with the work it counted. The pass then takes an
+/// edge's tight box from here where it would work it out itself (its loose box not inside
+/// the box so far): the same query on the same B-rep, which it only reads, so the same box. An edge whose box fails, or is
+/// not worked out here, is left to the pass, which works it out (and fails there) as before.
+#[allow(clippy::type_complexity)] // each edge's box, as `qe::calculate_tight_bounding_box`'s
+fn edges_ahead(
+    k: &Kernel,
+    b: &Brep,
+    edges: &[crate::topology::EdgeId],
+    vertex_box: &Extent3d,
+) -> Option<Vec<Option<(Option<Extent3d>, Counted)>>> {
+    let curved = |e: crate::topology::EdgeId| {
+        b.edge(e)
+            .ok()
+            .and_then(|edge| edge.curve.as_ref())
+            .is_some_and(|c| !matches!(c.kind(), crate::curve::curve::p2::CurveKind::Line(_)))
+    };
+    let grown = GrownBox::new(*vertex_box);
+    ahead_for(k, edges, curved, |wk, e| {
+        let loose = qe::calculate_bounding_box(wk, b, e, NORMAL_BOX, false)
+            .ok()?
+            .normal
+            .unwrap_or_default();
+        if grown.holds(&loose) {
+            return None;
+        }
+        // (the loose box is the pass's own work: only the tight box's is counted here)
+        wk.work_counters.reset();
+        let tight = qe::calculate_tight_bounding_box(wk, b, e).ok()?;
+        if let Some(tight) = &tight {
+            grown.add(tight);
+        }
+        Some((tight, taken_counts(wk)))
+    })
+}
+
+/// The box the workers of [`edges_ahead`] and [`faces_ahead`] have seen grow: the pass's box
+/// as it starts, with every box they have worked out since. An item whose loose box lies in
+/// it is passed over: the pass will most likely find it inside its own box by then, and if
+/// not, it works the item out itself. So it decides only how much is worked out ahead, never
+/// an answer, and the order the workers take items in changes no result.
+struct GrownBox(std::sync::Mutex<Extent3d>);
+
+impl GrownBox {
+    fn new(start: Extent3d) -> Self {
+        Self(std::sync::Mutex::new(start))
+    }
+
+    fn holds(&self, b: &Extent3d) -> bool {
+        let grown = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        b.is_contained_by(&grown, 0.0)
+    }
+
+    fn add(&self, b: &Extent3d) {
+        let mut grown = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        *grown = grown.union(b);
+    }
+}
+
+/// The counts `k` holds, taken from it (its counters left empty).
+fn taken_counts(k: &Kernel) -> Counted {
+    k.work_counters.take_counted()
+}
+
+/// What [`faces_ahead`] reads besides the B-rep: the face pass's inputs as it starts.
+pub struct FaceAheadInputs<'a> {
+    /// Each edge's loose box, as the edge pass keeps it.
+    edge_boxes: &'a std::collections::HashMap<crate::topology::EdgeId, Extent3d>,
+    /// The box of the vertices and edges.
+    brep_bbox: &'a Extent3d,
+    /// Whether every vertex and edge box lies within the coordinate bound.
+    coords_checked: bool,
+    /// The face memo's salt, where the pass looks faces up in it.
+    memo_salt: Option<crate::geom::content::ContentId>,
+}
+
+/// One face's work done ahead by [`faces_ahead`], each answer with the work it counted.
+#[derive(Default)]
+struct FaceAhead {
+    /// [`qf3::adds_nothing_to_brep_box`]'s answer.
+    adds_nothing: Option<(bool, Counted)>,
+    /// [`qf3::calculate_tight_bounding_box_into`]'s box, where the face adds something.
+    tight: Option<(Extent3d, Counted)>,
+}
+
+/// [`calculate_tight_bounding_box`]'s face pass, its costly part worked out ahead, beside
+/// each other ([`ahead_for`]): for each face the pass may solve, whether it adds nothing to
+/// the box ([`qf3::adds_nothing_to_brep_box`]) and else its tight box
+/// ([`qf3::calculate_tight_bounding_box_into`]), on `b` as it stands, read only
+/// ([`LazyBrep::Prepared`]: a face whose box would make a UV trim or another edit is not
+/// worked out). The pass decides face by face, in its order, as before (the faces skipped,
+/// the memo, the cone and sphere faces, what is added to the box), and takes a face's
+/// answers from here where it would work them out itself, while nothing has written to the
+/// B-rep since ([`Brep::write_stamps`]): the same queries on the same B-rep, so the same
+/// answers, a prepared B-rep's classifications being its own
+/// ([`crate::query::face::p2::point_classify_prepared`]).
+///
+/// Faces the pass passes over without solving are not worked out: one in the memo, one whose
+/// loose box is inside the box of the vertices and edges, or of the faces worked out ahead
+/// so far ([`GrownBox`]), and cone and sphere faces, which the pass bounds by their own
+/// points; nor analytic planes, which it bounds at little cost. A face whose work fails, or is not worked out here, is left to the
+/// pass, which works it out (and fails there) as before.
+fn faces_ahead(
+    k: &Kernel,
+    b: &Brep,
+    faces: &[FaceId],
+    inputs: &FaceAheadInputs<'_>,
+) -> Option<Vec<Option<FaceAhead>>> {
+    use crate::query::face::bounds_memo;
+    let curved = |f: FaceId| {
+        b.face(f)
+            .ok()
+            .and_then(|face| face.surface.as_ref())
+            .is_some_and(|s| {
+                !matches!(
+                    s.kind(),
+                    SurfaceKind::Plane(_) | SurfaceKind::Cone(_) | SurfaceKind::Sphere(_)
+                )
+            })
+    };
+    let grown = GrownBox::new(*inputs.brep_bbox);
+    ahead_for(k, faces, curved, |wk, f| {
+        let digest = inputs
+            .memo_salt
+            .and_then(|s| bounds_memo::face_digest(b, f, s));
+        match digest.and_then(|d| bounds_memo::peek(wk, d)) {
+            Some(bounds_memo::FaceBox::Exact(_)) => return None,
+            Some(bounds_memo::FaceBox::Contained(upper))
+                if upper.is_contained_by(inputs.brep_bbox, 0.0) =>
+            {
+                return None
+            }
+            _ => {}
+        }
+        let mut face_bbox =
+            qf1::calculate_bounding_box_with_edges(wk, b, f, inputs.edge_boxes).ok()?;
+        if grown.holds(&face_bbox) {
+            return None;
+        }
+        // (the work above is the pass's own: only the answers' work is counted)
+        wk.work_counters.reset();
+        let adds_nothing = qf3::adds_nothing_to_brep_box(wk, b, f, inputs.coords_checked).ok()?;
+        let mut ahead = FaceAhead {
+            adds_nothing: Some((adds_nothing, taken_counts(wk))),
+            tight: None,
+        };
+        if !adds_nothing
+            && qf3::calculate_tight_bounding_box_into(
+                wk,
+                &mut LazyBrep::Prepared(b),
+                f,
+                &mut face_bbox,
+            )
+            .is_ok()
+        {
+            grown.add(&face_bbox);
+            ahead.tight = Some((face_bbox, taken_counts(wk)));
+        }
+        Some(ahead)
+    })
+}
+
+/// `SmBrep::CalculateTightBoundingBox`: the union of the vertex points, then of the
+/// tight box of every edge and face whose loose box is not already inside the box so
+/// far (the locked box is not used, nothing is expanded). A planar face with an edge
+/// curve is not solved: the vertex and edge passes have taken its box; nor is a cone or
+/// cylinder face whose edges all have curves, beyond its cone's candidate points (see the
+/// module's deviations). The statuses of the edge and face boxes are ignored (also there).
+///
+/// # Errors
+///
+/// Those of the B-rep lists and vertex points; [`SolidError::Unported`] from the edge
+/// and face boxes.
+pub fn calculate_tight_bounding_box<'a>(
+    k: &Kernel,
+    b: impl Into<LazyBrep<'a>>,
+) -> Result<Extent3d> {
+    use crate::query::face::bounds_memo;
+
+    let mut lb = b.into();
+    let b = lb.get();
+    let mut brep_bbox = Extent3d::new();
+    let mut all_verts_in_bound = true;
+
+    for v in bp1::vertices(b, None)? {
+        let pt = vertex::point(b, v)?;
+        if crate::limits::exceeds_coordinate_bound(pt.x)
+            || crate::limits::exceeds_coordinate_bound(pt.y)
+            || crate::limits::exceeds_coordinate_bound(pt.z)
+        {
+            all_verts_in_bound = false;
+        }
+        let v_bbox = Extent3d::from_point(pt);
+        brep_bbox = brep_bbox.union(&v_bbox);
+    }
+
+    // Union all of the Tight Edge bounding boxes. Keep each edge's loose box so the face pass
+    // does not recompute every curve's bounding box for each adjacent face. (not upstream)
+    // cooperative cancellation once per edge and face (solidcore#3247).
+    let mut edge_boxes: std::collections::HashMap<crate::topology::EdgeId, Extent3d> =
+        std::collections::HashMap::new();
+    let mut all_edges_in_bound = true;
+    let edges = bp1::edges(b, None)?;
+    // (not upstream: the edges' tight boxes worked out beside each other, `edges_ahead`)
+    let mut ahead = edges_ahead(k, b, &edges, &brep_bbox);
+    for (i, &e) in edges.iter().enumerate() {
+        k.check_cancelled(OP_TIGHT_BOX)?;
+        // (CalculateBoundingBox initialises the box first)
+        let mut edge_bbox = qe::calculate_bounding_box(k, b, e, NORMAL_BOX, false)?
+            .normal
+            .unwrap_or_default();
+        if qf3::box_exceeds_coordinate_bound(&edge_bbox) {
+            all_edges_in_bound = false;
+        }
+        edge_boxes.insert(e, edge_bbox);
+        if edge_bbox.is_contained_by(&brep_bbox, 0.0) {
+            continue;
+        }
+        // (an edge without curve leaves the loose box)
+        let tight = match take_ahead(&mut ahead, i) {
+            Some((tight, counted)) => {
+                k.work_counters.add_counted(&counted);
+                tight
+            }
+            None => qe::calculate_tight_bounding_box(k, b, e)?,
+        };
+        if let Some(tight) = tight {
+            edge_bbox = tight;
+        }
+        brep_bbox = brep_bbox.union(&edge_bbox);
+    }
+
+    let coords_checked = all_verts_in_bound && all_edges_in_bound;
+    let prepared_only = matches!(lb, LazyBrep::Prepared(_));
+    let memo_salt = bounds_memo::salt(k, b);
+    let record_face_box = |lb: &LazyBrep<'_>, f: FaceId, entry: bounds_memo::FaceBox| {
+        if let Some(after) = memo_salt.and_then(|s| bounds_memo::face_digest(lb.get(), f, s)) {
+            bounds_memo::insert(k, after, entry);
+        }
+    };
+
+    // Not upstream: the faces' boxes worked out ahead, beside each other (`faces_ahead`),
+    // on the B-rep as it stands now; taken below only while nothing has written to it since.
+    let faces = bp1::faces(b, None)?;
+    let mut ahead = faces_ahead(
+        k,
+        b,
+        &faces,
+        &FaceAheadInputs {
+            edge_boxes: &edge_boxes,
+            brep_bbox: &brep_bbox,
+            coords_checked,
+            memo_salt: memo_salt.filter(|_| !prepared_only),
+        },
+    );
+    let stamps = ahead.as_ref().map(|_| b.write_stamps());
+
+    // Union all of the Tight Face bounding boxes (upstream keeps `rFaceBBox` from face
+    // to face, which matters only after a failure; the fork passes failures on).
+    for (i, f) in faces.into_iter().enumerate() {
+        k.check_cancelled(OP_TIGHT_BOX)?;
+        // Not upstream (#25037): an analytic planar face with a curved/lined edge adds nothing
+        // beyond the vertices and edges already in `brep_bbox` (checked in O(1) without
+        // recomputing every edge's loose box).
+        if qf3::analytic_plane_adds_nothing(k, lb.get(), f, coords_checked)? {
+            continue;
+        }
+        // Not upstream (#25037): reuse an unchanged face's memoized tight box (or certified
+        // contained upper bound) from an earlier body. `LazyBrep::Prepared` skips the lookup so
+        // warm entries can never hide `PreparationRequired` (missing UV trims or trim-cache trees).
+        if !prepared_only {
+            if let Some(d) = memo_salt.and_then(|s| bounds_memo::face_digest(lb.get(), f, s)) {
+                if let Some(cached) = bounds_memo::lookup(k, d) {
+                    match cached {
+                        bounds_memo::FaceBox::Exact(exact) => {
+                            brep_bbox = brep_bbox.union(&exact);
+                            continue;
+                        }
+                        bounds_memo::FaceBox::Contained(upper) => {
+                            if upper.is_contained_by(&brep_bbox, 0.0) {
+                                continue;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let mut face_bbox = qf1::calculate_bounding_box_with_edges(k, lb.get(), f, &edge_boxes)?;
+        if face_bbox.is_contained_by(&brep_bbox, 0.0) {
+            continue;
+        }
+        // Not upstream: a cone, cylinder or sphere face adds to the box only its analytic
+        // candidate points that classify inside it; its edges' boxes are in the box already,
+        // and solving the face would solve each of its edges again (#23166, #24861). Checked
+        // before `adds_nothing_to_brep_box` so cones and spheres do not run a NURBS planarity
+        // PseudoBox check on every hole wall (#25037).
+        match qf3::cone_face_into_brep_box(
+            k,
+            &mut lb,
+            f,
+            coords_checked,
+            &edge_boxes,
+            &mut brep_bbox,
+        )? {
+            qf3::AnalyticFaceBox::Contained(upper) => {
+                record_face_box(&lb, f, bounds_memo::FaceBox::Contained(upper));
+                continue;
+            }
+            qf3::AnalyticFaceBox::Handled => continue,
+            qf3::AnalyticFaceBox::NotHandled => {}
+        }
+        match qf3::sphere_face_into_brep_box(
+            k,
+            &mut lb,
+            f,
+            coords_checked,
+            &edge_boxes,
+            &mut brep_bbox,
+        )? {
+            qf3::AnalyticFaceBox::Contained(upper) => {
+                record_face_box(&lb, f, bounds_memo::FaceBox::Contained(upper));
+                continue;
+            }
+            qf3::AnalyticFaceBox::Handled => continue,
+            qf3::AnalyticFaceBox::NotHandled => {}
+        }
+        // (what was worked out ahead for this face, while the B-rep is as it was then)
+        let face_ahead = take_ahead(&mut ahead, i)
+            .filter(|_| stamps.as_ref() == Some(&lb.get().write_stamps()))
+            .unwrap_or_default();
+        // Not upstream: a planar face (e.g. a flat B-spline) adds nothing beyond its vertices
+        // and edges, which the box has already.
+        let adds_nothing = match face_ahead.adds_nothing {
+            Some((adds_nothing, counted)) => {
+                k.work_counters.add_counted(&counted);
+                adds_nothing
+            }
+            None => qf3::adds_nothing_to_brep_box(k, lb.get(), f, coords_checked)?,
+        };
+        if adds_nothing {
+            continue;
+        }
+        match face_ahead.tight {
+            Some((tight, counted)) => {
+                k.work_counters.add_counted(&counted);
+                face_bbox = tight;
+            }
+            None => qf3::calculate_tight_bounding_box_into(k, &mut lb, f, &mut face_bbox)?,
+        }
+        record_face_box(&lb, f, bounds_memo::FaceBox::Exact(face_bbox));
+        brep_bbox = brep_bbox.union(&face_bbox);
+    }
+
+    Ok(brep_bbox)
+}
+
+/// `SmBrep::LockBoundingBox(bTight)` (upstream default `FALSE`): unlocks the box, then
+/// computes it ([`calculate_tight_bounding_box`] with `tight`, else
+/// [`calculate_bounding_box`] with the default arguments) and locks it. On failure the
+/// box stays unlocked.
+///
+/// # Errors
+///
+/// Those of the box computation.
+pub fn lock_bounding_box(k: &Kernel, b: &mut Brep, tight: bool) -> Result<()> {
+    if b.locked_bounding_box().is_some() {
+        unlock_bounding_box(b);
+    }
+
+    let bbox = if tight {
+        calculate_tight_bounding_box(k, &mut *b)?
+    } else {
+        calculate_bounding_box(k, &mut *b, BoundingBoxOptions::default())?
+    };
+
+    // Okay, now lock it.
+    b.set_locked_bounding_box(Some(bbox));
+    Ok(())
+}
+
+/// `SmBrep::UnLockBoundingBox`: forgets the locked box, if any.
+pub fn unlock_bounding_box(b: &mut Brep) {
+    b.set_locked_bounding_box(None);
+}
+
+// ---- point classification -----------------------------------------------------------
+
+/// The identities a B-rep's cache is keyed by (upstream: the B-rep's own pointers):
+/// the B-rep in the caller's shape store, the key of each of its cache objects, and
+/// the owners of intermediate geometry (as for `Curve::edge`).
+#[derive(Clone, Copy)]
+pub struct BrepIdentity<'a> {
+    /// The B-rep in the caller's shape store.
+    pub brep_id: BrepId,
+    /// The identity of each cache object.
+    pub keys: &'a dyn Fn(CacheObject) -> ObjectRef,
+    /// The owner of an intermediate generated curve or edge use.
+    pub owner_of: &'a dyn Fn(ObjectRef) -> Option<ObjectRef>,
+}
+
+impl core::fmt::Debug for BrepIdentity<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("BrepIdentity")
+            .field("brep_id", &self.brep_id)
+            .finish_non_exhaustive()
+    }
+}
+
+/// No intermediate geometry owners.
+pub fn no_owner(_: ObjectRef) -> Option<ObjectRef> {
+    None
+}
+
+impl BrepIdentity<'static> {
+    /// The identities of a B-rep whose geometry is owned by its records'
+    /// [`arena_identity`] (such as imported B-reps), without intermediate owners. For a
+    /// B-rep whose naming scheme may be [`NamingScheme::Notify`], use [`Self::of_brep`].
+    #[must_use]
+    pub fn arena(brep_id: BrepId) -> Self {
+        Self {
+            brep_id,
+            keys: &arena_identity,
+            owner_of: &no_owner,
+        }
+    }
+}
+
+impl BrepIdentity<'static> {
+    /// The base identities of `b` at `brep_id` by its recorded naming scheme alone
+    /// ([`Brep::naming`]): the Euler operators' notification identities for a
+    /// [`NamingScheme::Notify`] B-rep (one built through `new_brep` and the face
+    /// builders), else [`BrepIdentity::arena`]. It ignores the proven owner keys `b`
+    /// records (`Brep::geometry_owner_keys`), so it misses the geometry of a copy whose
+    /// owners are the caller's keys ([`crate::topology::brep::p3::api_brep_copy`] under
+    /// a caller `key_of`): prefer [`Self::of_brep_with_id`].
+    #[must_use]
+    pub fn of_naming_with_id(brep_id: BrepId, b: &Brep) -> Self {
+        match b.naming() {
+            NamingScheme::Notify => Self {
+                brep_id,
+                keys: &notify_identity,
+                owner_of: &no_owner,
+            },
+            _ => Self::arena(brep_id),
+        }
+    }
+
+    /// The identities `b`'s geometry owners use, at `brep_id`: its naming scheme
+    /// ([`Self::of_naming_with_id`]) overridden by the proven producer owner keys it
+    /// records (`Brep::geometry_owner_keys`), as [`ProvenBrepIdentity::new`]. The
+    /// overrides are owned, so the result is a [`ProvenBrepIdentity`]; pass
+    /// [`ProvenBrepIdentity::identity`] where a [`BrepIdentity`] is taken. A query
+    /// under the wrong identities resolves no geometry owner and finds nothing
+    /// (finding "two owner-naming schemes"; #1440).
+    #[must_use]
+    pub fn of_brep_with_id(brep_id: BrepId, b: &Brep) -> ProvenBrepIdentity<'static> {
+        ProvenBrepIdentity::new(Self::of_naming_with_id(brep_id, b), b)
+    }
+
+    /// [`Self::of_brep_with_id`] at [`BrepId`] `0`.
+    #[must_use]
+    pub fn of_brep(b: &Brep) -> ProvenBrepIdentity<'static> {
+        Self::of_brep_with_id(BrepId::from_index(0), b)
+    }
+}
+
+pub type ProvenKeyFn<'a> = Box<dyn Fn(CacheObject) -> ObjectRef + 'a>;
+
+/// A [`BrepIdentity`] with the proven producer owner keys of its B-rep
+/// (`Brep::geometry_owner_keys`) overriding the base keys where they differ: what
+/// [`BrepIdentity::of_brep`] and [`BrepQuery::of_brep`] resolve a B-rep's records by.
+/// It owns its overrides and does not borrow the B-rep.
+pub struct ProvenBrepIdentity<'a> {
+    pub base: BrepIdentity<'a>,
+    pub proven_keys: Option<ProvenKeyFn<'a>>,
+}
+
+impl core::fmt::Debug for ProvenBrepIdentity<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("ProvenBrepIdentity")
+            .field("base", &self.base)
+            .field("overridden", &self.proven_keys.is_some())
+            .finish()
+    }
+}
+
+impl<'a> ProvenBrepIdentity<'a> {
+    /// `base` without overrides.
+    #[must_use]
+    pub const fn plain(base: BrepIdentity<'a>) -> Self {
+        Self {
+            base,
+            proven_keys: None,
+        }
+    }
+
+    /// `base`, overriding edge/face keys where `b` records a proven producer
+    /// geometry-owner key (`Brep::geometry_owner_keys`) that differs from `base.keys`
+    /// for geometry actually owned by it. Unowned (`None`) and foreign-owned geometry
+    /// not recorded in `b.geometry_owner_keys()` is still excluded.
+    #[must_use]
+    pub fn new(base: BrepIdentity<'a>, b: &Brep) -> Self {
+        use core::ops::Bound;
+        let base_keys = base.keys;
+        let mut overrides = std::collections::BTreeMap::new();
+        // Only `Face` and `Edge` entries can differ from `base_keys` (other `EntityRef`
+        // variants, notably the ~4x more numerous `Edgeuse` trim owners, always match).
+        // Scan only the two contiguous `EntityRef` variant ranges in `geometry_owner_keys`.
+        let owners = b.geometry_owner_keys();
+        let faces = owners.range((
+            Bound::Included(EntityRef::Face(FaceId::from_index(0))),
+            Bound::Excluded(EntityRef::Loop(crate::topology::LoopId::from_index(0))),
+        ));
+        let edges = owners.range((
+            Bound::Included(EntityRef::Edge(crate::topology::EdgeId::from_index(0))),
+            Bound::Excluded(EntityRef::Vertex(crate::topology::VertexId::from_index(0))),
+        ));
+        for (&entity, &proven) in faces.chain(edges) {
+            let matches_base = match entity {
+                EntityRef::Edge(e) => b
+                    .edges()
+                    .get(e)
+                    .and_then(|edge| edge.curve.as_ref())
+                    .and_then(Curve::owner)
+                    .is_some_and(|actual| actual == base_keys(CacheObject::Edge(e))),
+                EntityRef::Face(f) => b
+                    .faces()
+                    .get(f)
+                    .and_then(|face| face.surface.as_ref())
+                    .and_then(Surface::owner)
+                    .is_some_and(|actual| actual == base_keys(CacheObject::Face(f))),
+                _ => true,
+            };
+            if !matches_base {
+                overrides.insert(entity, proven);
+            }
+        }
+        let proven_keys: Option<ProvenKeyFn<'a>> = (!overrides.is_empty()).then(|| {
+            Box::new(move |object| {
+                let entity = match object {
+                    CacheObject::Edge(e) | CacheObject::Curve(e) => Some(EntityRef::Edge(e)),
+                    CacheObject::Face(f) | CacheObject::Surface(f) => Some(EntityRef::Face(f)),
+                    _ => None,
+                };
+                entity
+                    .and_then(|e| overrides.get(&e).copied())
+                    .unwrap_or_else(|| base_keys(object))
+            }) as ProvenKeyFn<'a>
+        });
+        Self { base, proven_keys }
+    }
+
+    /// The base identities, without the overrides.
+    #[must_use]
+    pub const fn base(&self) -> BrepIdentity<'a> {
+        self.base
+    }
+
+    /// The effective identities: the base with the proven overrides applied.
+    #[must_use]
+    pub fn identity(&self) -> BrepIdentity<'_> {
+        BrepIdentity {
+            brep_id: self.base.brep_id,
+            keys: match &self.proven_keys {
+                Some(keys) => keys.as_ref(),
+                None => self.base.keys,
+            },
+            owner_of: self.base.owner_of,
+        }
+    }
+}
+
+/// The cache-object identities of a [`NamingScheme::Notify`] B-rep
+/// ([`crate::topology::loopuse::notify_ref`] for its edges, faces and vertices).
+fn notify_identity(object: CacheObject) -> ObjectRef {
+    crate::topology::brep::p2::caller_cache_key(&crate::topology::loopuse::notify_ref, object)
+}
+
+impl Default for BrepIdentity<'_> {
+    /// [`BrepIdentity::arena`] of the first B-rep of the caller's store (a caller
+    /// querying one B-rep at a time).
+    fn default() -> Self {
+        BrepIdentity::arena(BrepId::from_index(0))
+    }
+}
+
+/// The ray directions of [`BrepQuery::point_3d_classify`], in firing order: each axis
+/// forward, then backward when the forward ray fails.
+const CLASSIFY_RAYS: [(Vec3, Vec3); 3] = [
+    (Vec3::new(1.0, 0.0, 0.0), Vec3::new(-1.0, 0.0, 0.0)),
+    (Vec3::new(0.0, 1.0, 0.0), Vec3::new(0.0, -1.0, 0.0)),
+    (Vec3::new(0.0, 0.0, 1.0), Vec3::new(0.0, 0.0, -1.0)),
+];
+
+/// The cylinders among `b`'s faces' surfaces, each as its axis's origin, its direction and its
+/// radius, read once for a query ([`BrepQuery::point_3d_classify`] keeps them).
+///
+/// # Errors
+///
+/// Those of reading `b`'s faces.
+fn body_cylinders(b: &Brep) -> Result<Vec<(Point3, Vec3, f64)>> {
+    let mut cylinders = Vec::new();
+    for f in bp1::faces(b, None)? {
+        let Some(SurfaceKind::Cone(cone)) = b.face(f)?.surface.as_ref().map(Surface::kind) else {
+            continue;
+        };
+        if !cone.is_cylinder() {
+            continue;
+        }
+        let position = *cone.rev().position();
+        let radius = cone.radius(0.0);
+        if radius.is_finite() && radius > 0.0 {
+            cylinders.push((position.origin(), position.z_axis(), radius));
+        }
+    }
+    Ok(cylinders)
+}
+
+/// [`CLASSIFY_RAYS`] in the order [`BrepQuery::point_3d_classify`] fires them from `point`
+/// (not upstream): upstream's order, but an axis whose line through `point` runs tangent to
+/// one of `cylinders` ([`body_cylinders`]), or along its wall, within ten times `tol` goes after the others.
+/// Models are drawn on the axes, so such a line is common (a hole's rim vertex at y = 20 and a
+/// boss of radius 30 about y = 50, read along x); the ray along it is solved, and right, but
+/// its graze costs 16 to 43 ms where a clean crossing costs under 0.2 ms. A point whose first
+/// axis grazes nothing fires exactly upstream's rays; where every axis grazes, the order is
+/// upstream's.
+fn classify_rays(cylinders: &[(Point3, Vec3, f64)], point: Point3, tol: f64) -> Vec<(Vec3, Vec3)> {
+    let band = 10.0 * tol;
+    let grazes = |d: Vec3| {
+        cylinders.iter().any(|&(origin, axis, radius)| {
+            let w = point - origin;
+            let n = d.cross(axis);
+            let length = n.length();
+            let distance = if length > 1e-9 {
+                // the distance between the ray's line and the axis
+                (w.dot(n) / length).abs()
+            } else {
+                // along the axis: the line's distance from it
+                (w - axis * w.dot(axis)).length()
+            };
+            (distance - radius).abs() <= band
+        })
+    };
+    let (clean, grazing): (Vec<_>, Vec<_>) = CLASSIFY_RAYS
+        .into_iter()
+        .partition(|&(forward, _)| !grazes(forward));
+    clean.into_iter().chain(grazing).collect()
+}
+
+/// A ray (not upstream): a finite origin and a unit direction, so a distance along it is its
+/// parameter. Made only by [`Ray::new`], which refuses what is no ray.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Ray {
+    pub origin: Point3,
+    pub direction: Vec3,
+}
+
+impl Ray {
+    /// The ray from `origin` along `direction`, made unit at any finite length
+    /// ([`Vec3::length_and_unit`]).
+    ///
+    /// # Errors
+    ///
+    /// [`SolidError::InvalidInput`] for a coordinate that is not finite, or a direction of no
+    /// length: one whose length is below `SM_EFF_ZERO` ([`EFF_ZERO`]).
+    pub fn new(origin: Point3, direction: Vec3) -> Result<Self> {
+        let finite = |v: Vec3| v.x.is_finite() && v.y.is_finite() && v.z.is_finite();
+        if !(finite(origin) && finite(direction)) {
+            return Err(SolidError::invalid_input(
+                OP_RAY,
+                "a coordinate that is not finite",
+            ));
+        }
+        let no_length = || SolidError::invalid_input(OP_RAY, "a direction of no length");
+        let (length, direction) = direction.length_and_unit().ok_or_else(no_length)?;
+        if length < EFF_ZERO {
+            return Err(no_length());
+        }
+        Ok(Self { origin, direction })
+    }
+
+    /// Where the ray starts.
+    #[must_use]
+    pub const fn origin(&self) -> Point3 {
+        self.origin
+    }
+
+    /// Its unit direction.
+    #[must_use]
+    pub const fn direction(&self) -> Vec3 {
+        self.direction
+    }
+}
+
+/// The first face a ray meets ([`BrepQuery::first_face_hit`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FaceRayHit {
+    /// The face.
+    pub face: FaceId,
+    /// The (u, v) of the face's surface at the hit.
+    pub uv: Point2,
+    /// The surface's point there.
+    pub point: Point3,
+    /// The ray's parameter at the hit: its distance from the origin along the ray.
+    pub distance: f64,
+}
+
+/// A point where a ray meets a face ([`face_hits`]).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FaceHit {
+    /// The face.
+    pub face: FaceId,
+    /// The point on the ray where it meets the face.
+    pub point: Point3,
+    /// Its distance from the ray's origin along the ray.
+    pub distance: f64,
+}
+
+/// (Not upstream) Every point where `ray` meets a face of `b`, nearest first. The ray, as a
+/// segment from its origin past the far side of `b`'s box ([`calculate_bounding_box`], the
+/// default options), is solved against each face both by [`intersect_curve_face`] (its fixed
+/// `0.001`, which finds a shallow crossing) and by its solve within the B-rep's zone tolerance
+/// ([`brep_zone_tol_3d`], the tolerance of [`BrepQuery::first_face_hit`]; it finds a grazing
+/// one), and a point found is a hit only where it lies on `b`'s boundary within that
+/// tolerance: a ray passing the body farther off meets nothing, one
+/// within it touches it, and one crossing a face at a grazing angle meets it at each crossing.
+/// A point is a hit of every face meeting there: the face it lies in, both faces of an edge,
+/// every face round a vertex. Points of one face within twice the tolerance of each other (a
+/// crossing solved at both parameters of a seam or pole, or found again from a neighbouring
+/// face) are one hit. So a face the ray crosses twice (a cylinder's side) gives two hits, a
+/// crossing on its seam or a sphere's pole one, and a ray through an edge or a vertex, or
+/// grazing an edge from outside, one hit of each face there, at one point and distance. Hits
+/// at one distance are in the faces' order (`GetFaces`); [`BrepQuery::first_face_hit`] names
+/// one of them, its solve's first. A hit at the ray's origin is at distance 0. Where the ray
+/// lies along a face within the tolerance over a stretch, that face has no hit along the
+/// stretch, its ends included, except at an end where the ray goes into or out of it: one
+/// inside the face, one on its own seam or pole where no other stretch of it goes on, or one
+/// on an edge whose other face the ray lies along there too (a rim grazed); not one at the
+/// segment's ends. So a ray grazing a curved face within the tolerance meets it twice. Empty
+/// when the ray meets no face, including a ray that starts past the box. A face whose own box
+/// the ray passes clear of, by ten times the solves' larger tolerance at least, is not
+/// solved: it has no hit. The solves may make missing UV trim curves on `b`.
+///
+/// [`intersect_curve_face`]: crate::intersect::api_intersectors::intersect_curve_face
+///
+/// # Errors
+///
+/// [`SolidError::InvalidInput`] for a corner of `b`'s box at no finite distance from the
+/// ray's origin (a box with a NaN or infinite corner, or an origin so far off that the
+/// distance overflows): no segment reaches past such a box. Those of the box, the segment and
+/// the solves (a face without a surface among them), except a face's
+/// [`IntersectFailure::NoIntersection`], which is no hit; those of the stretches'
+/// evaluations, the cache, the boundary solve of each point, the faces of its vertex or edge
+/// and the seam and pole checks; [`QueryFailure::Defect`] for a solved point at no finite
+/// distance along the ray.
+pub fn face_hits(k: &Kernel, b: &mut Brep, ray: Ray) -> Result<Vec<FaceHit>> {
+    face_hits_kept(k, b, ray, &mut KeptRays::default())
+}
+
+/// What [`face_hits_kept`] keeps from one ray to the next on one B-rep: the B-rep's queries
+/// ([`BrepQuery::of_brep`]), whose cache (the spatial trees of its vertices, edges and faces)
+/// [`face_hits`] would otherwise build afresh for every ray to place its hits. The cache is a
+/// function of the B-rep's topology and 3D geometry; the only change the rays make to the
+/// B-rep, missing UV trim curves made by the solves, touches neither, and the kept trimmed
+/// face caches inside the queries are checked against what they were built from before each
+/// read ([`FaceCaches`]). The queries are dropped and made again when the B-rep's faces are not
+/// the ones they were made for, or the B-rep is another value (a copy, a body put in its
+/// place), so a caller that keeps this across a change of B-rep gets fresh queries, not stale
+/// ones.
+#[derive(Default)]
+pub struct KeptRays {
+    /// The B-rep value `query` was made for ([`Brep::value_identity`]): two bodies with the
+    /// same face ids are still two bodies.
+    pub body: Option<crate::topology::stamped::Origin>,
+    /// The faces (`GetFaces` order) of the B-rep `query` was made for.
+    pub faces: Vec<FaceId>,
+    /// The B-rep's queries, made by the first ray that needed them.
+    pub query: Option<BrepQuery<'static>>,
+    /// The corners of the B-rep's box and its zone tolerance, as the first ray found them.
+    pub frame: Option<([Point3; 8], f64)>,
+    /// Each face's box for [`ray_clear_of_face`] ([`face_ray_box`]), made by the first ray that
+    /// asked.
+    pub boxes: std::collections::HashMap<FaceId, Option<Extent3d>>,
+}
+
+impl core::fmt::Debug for KeptRays {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("KeptRays")
+            .field("body", &self.body.is_some())
+            .field("faces", &self.faces.len())
+            .field("query", &self.query.is_some())
+            .field("frame", &self.frame.is_some())
+            .field("boxes", &self.boxes.len())
+            .finish()
+    }
+}
+
+/// [`face_hits`], keeping the B-rep's queries in `kept` for the next ray ([`KeptRays`]): a
+/// caller casting many rays at one B-rep (a scan) builds its cache once, not once a ray. The
+/// hits are [`face_hits`]'.
+///
+/// # Errors
+///
+/// [`face_hits`]'.
+pub fn face_hits_kept(
+    k: &Kernel,
+    b: &mut Brep,
+    ray: Ray,
+    kept: &mut KeptRays,
+) -> Result<Vec<FaceHit>> {
+    let faces = bp1::faces(b, None)?;
+    let body = b.value_identity();
+    if kept.body.as_ref() != Some(&body) || kept.faces != faces {
+        kept.body = Some(body);
+        kept.faces.clone_from(&faces);
+        kept.query = None;
+        kept.frame = None;
+        kept.boxes.clear();
+    }
+    let (corners, tolerance) = if let Some(frame) = kept.frame {
+        frame
+    } else {
+        let corners = calculate_bounding_box(k, &mut *b, BoundingBoxOptions::default())?.corners();
+        let frame = (corners, brep_zone_tol_3d(k, b, SmallTopoType::NormalSize));
+        kept.frame = Some(frame);
+        frame
+    };
+    let distances = corners.map(|c| c.distance(ray.origin));
+    // (checked one by one: `f64::max` below passes a NaN over)
+    if distances.iter().any(|d| !d.is_finite()) {
+        return Err(SolidError::invalid_input(
+            OP_FACE_HITS,
+            "a corner of the box at no finite distance from the ray's origin",
+        ));
+    }
+    let reach = distances.iter().copied().fold(0.0_f64, f64::max);
+    if reach <= EFF_ZERO {
+        return Ok(Vec::new());
+    }
+    // (finite: a finite distance is a square root, far below half the floating range)
+    let far = 2.0 * reach;
+    let segment: Curve = create_line_segment(ray.origin, ray.origin + ray.direction * far)?.into();
+    let along_ray = |p: Point3| (p - ray.origin).dot(ray.direction);
+    // each point found, with the face it was found on and whether in closed form (a plane's)
+    let mut points: Vec<(FaceId, Point3, bool)> = Vec::new();
+    // each stretch the ray lies along a face: the face and its range along the ray
+    let mut stretches: Vec<(FaceId, f64, f64)> = Vec::new();
+    let mut ends: Vec<(FaceId, Point3)> = Vec::new();
+    // how far from a face a point either solve gives can lie: the larger of their tolerances
+    let solve_reach = tolerance.max(CURVE_TOLERANCE);
+    let far_end = ray.origin + ray.direction * far;
+    for &f in &faces {
+        let face_box = if let Some(face_box) = kept.boxes.get(&f) {
+            *face_box
+        } else {
+            let face_box = face_ray_box(k, b, f)?;
+            kept.boxes.insert(f, face_box);
+            face_box
+        };
+        if ray_clear_of_box(face_box, ray, solve_reach) {
+            continue;
+        }
+        match plane_crossing(b, f, ray, far, solve_reach)? {
+            PlaneCrossing::Solve => {}
+            PlaneCrossing::Clear => continue,
+            PlaneCrossing::At(at) => {
+                points.extend(at.into_iter().map(|p| (f, p, true)));
+                continue;
+            }
+        }
+        // each solve passed over where the segment is clear of a cylinder by its tolerance
+        let within = !segment_clear_of_cylinder(b, f, ray.origin, far_end, tolerance)?;
+        let plain = !segment_clear_of_cylinder(b, f, ray.origin, far_end, CURVE_TOLERANCE)?;
+        // the face's trimmed cache, made by the first solve for the second
+        let mut caches = FaceCaches::new();
+        let found = if within {
+            let first = intersect_curve_face_keeping(k, &segment, b, f, tolerance, &mut caches);
+            solved(first)?
+        } else {
+            None
+        };
+        if let Some(found) = found {
+            for curve in &found.curves {
+                let interval = curve.natural_interval();
+                let p = curve.evaluate_point(k, interval.min())?;
+                let q = curve.evaluate_point(k, interval.max())?;
+                let (s, t) = (along_ray(p), along_ray(q));
+                stretches.push((f, s.min(t), s.max(t)));
+                for (end, at) in [(p, s), (q, t)] {
+                    if at > tolerance && at < far - tolerance {
+                        ends.push((f, end));
+                    }
+                }
+            }
+            points.extend(found.points.into_iter().map(|p| (f, p, false)));
+        }
+        // the 0.001 solve finds the shallow crossings the zone-tolerance one misses; its
+        // points off the body fail the boundary check below
+        if plain {
+            // (on the cache the first made of the face, the costly part of a solve on a blend)
+            let second =
+                intersect_curve_face_keeping(k, &segment, b, f, CURVE_TOLERANCE, &mut caches);
+            if let Some(found) = solved(second)? {
+                points.extend(found.points.into_iter().map(|p| (f, p, false)));
+            }
+        }
+    }
+    if points.is_empty() && ends.is_empty() {
+        return Ok(Vec::new());
+    }
+    // each hit with its face's place in `faces`, for ties
+    let mut hits: Vec<(Option<usize>, FaceHit)> = Vec::new();
+    let query: &BrepQuery<'static> = kept.query.get_or_insert_with(|| BrepQuery::of_brep(b));
+    let on_stretch = |face: FaceId, at: f64| {
+        stretches
+            .iter()
+            .any(|&(g, s, t)| g == face && at >= s - tolerance && at <= t + tolerance)
+    };
+    // another stretch of the face starts where this one ends (split at its seam or pole)
+    let goes_on = |face: FaceId, end: Point3| {
+        ends.iter()
+            .filter(|&&(g, p)| g == face && p.distance(end) <= 2.0 * tolerance)
+            .count()
+            > 1
+    };
+    // a stretch's end where the ray goes into or out of its face
+    for &(f, end) in &ends {
+        let at = along_ray(end);
+        let entity = query.entity_at(k, b, end, tolerance)?;
+        let seam_or_pole = match entity {
+            Some(EntityRef::Edge(e)) => edge::face_on_both_sides(b, e, f)?,
+            Some(EntityRef::Vertex(v)) => vertex::is_on_pole(k, b, v)?,
+            _ => false,
+        };
+        let crossing = if seam_or_pole {
+            !goes_on(f, end)
+        } else {
+            match entity {
+                Some(EntityRef::Face(g)) => g == f,
+                // a rim grazed: the face beyond the edge lies along the ray there too
+                Some(EntityRef::Edge(e)) => edge::faces(b, e, None)?
+                    .into_iter()
+                    .any(|g| g != f && on_stretch(g, at)),
+                _ => false,
+            }
+        };
+        if crossing {
+            add_hit(&mut hits, &faces, f, end, at, tolerance);
+        }
+    }
+    for (found_on, point, closed_form) in points {
+        let distance = hit_distance(along_ray(point))?;
+        let entity = match face_class(k, b, found_on, point, tolerance)? {
+            Some(PointClassType::Face) => Some(EntityRef::Face(found_on)),
+            // a plane's crossing off its face, by more than the tolerance from its boundary:
+            // no hit of that face's, and any other face there is crossed by its own
+            Some(PointClassType::Unknown) if closed_form => continue,
+            _ => query.entity_at(k, b, point, tolerance)?,
+        };
+        let faces_there = match entity {
+            Some(EntityRef::Vertex(v)) => vertex::faces(b, v)?,
+            Some(EntityRef::Edge(e)) => edge::faces(b, e, None)?,
+            Some(EntityRef::Face(f)) => vec![f],
+            _ => Vec::new(),
+        };
+        for face in faces_there {
+            if !on_stretch(face, distance) {
+                add_hit(&mut hits, &faces, face, point, distance, tolerance);
+            }
+        }
+    }
+    hits.sort_by(|(r, p), (s, q)| p.distance.total_cmp(&q.distance).then(r.cmp(s)));
+    Ok(hits.into_iter().map(|(_, h)| h).collect())
+}
+
+/// The class of `point`, found on face `f`, by the face's own classifier (`SmFace::PointClassify`
+/// at `tolerance`, on the parameters of the surface point nearest it, which must lie within
+/// `tolerance`): [`PointClassType::Face`] inside it, away from its boundary, a point the B-rep's
+/// boundary solve ([`BrepQuery::entity_at`]) would place on the face too, at a fraction of its
+/// cost (one face's loops, not the whole B-rep's trees); [`PointClassType::Edge`] /
+/// [`PointClassType::Vertex`] on its boundary within `tolerance`; [`PointClassType::Unknown`]
+/// off it. `None` when the classifier cannot say (no surface point within `tolerance` of
+/// `point`, a refusal).
+///
+/// # Errors
+///
+/// A cancellation.
+fn face_class(
+    k: &Kernel,
+    b: &mut Brep,
+    f: FaceId,
+    point: Point3,
+    tolerance: f64,
+) -> Result<Option<PointClassType>> {
+    let Some(Some(surface)) = qf1::probe(face::p2::surface(b, f))? else {
+        return Ok(None);
+    };
+    let Ok(nearest) = surface_closest_point(k, surface, point) else {
+        return Ok(None);
+    };
+    let Some(&uv) = nearest.uvs.first() else {
+        return Ok(None);
+    };
+    let on_surface = qf1::probe(surface.evaluate_point(k, uv))?;
+    if !on_surface.is_some_and(|p| p.distance(point) <= tolerance) {
+        return Ok(None);
+    }
+    let Some(source) = qf1::probe(b.face(f).map(|face| face.tolerance))? else {
+        return Ok(None);
+    };
+    let mut pc = PointClassification::new(tolerance);
+    let options = crate::query::face::p2::PointClassifyOptions {
+        src_zone_tol_3d: source,
+        ..Default::default()
+    };
+    let classified = qf1::probe(crate::query::face::p2::point_classify(
+        k, b, f, uv, &mut pc, options,
+    ))?;
+    Ok(classified.map(|()| pc.point_class()))
+}
+
+/// What [`plane_crossing`] found.
+pub enum PlaneCrossing {
+    /// Not answered in closed form: the solves decide.
+    Solve,
+    /// The ray's segment passes the plane farther off than the reach: no point.
+    Clear,
+    /// The segment crosses the surface at these points (a plane once, a cylinder's side at
+    /// most twice), none of them within the reach of the segment's ends.
+    At(Vec<Point3>),
+}
+
+/// Where `ray`, over `0..far`, crosses the surface face `f` lies on, in closed form, for a
+/// plane or a cylinder: [`PlaneCrossing::Clear`] when it does not come within `reach` of it
+/// there, [`PlaneCrossing::At`] the crossings. [`PlaneCrossing::Solve`] (the solves decide) for a
+/// face on any other surface; a ray lying within about 3° of a plane (`|n·d| < 0.05`) or of a
+/// cylinder's axis, or passing within `reach` of a cylinder's side without crossing it clearly,
+/// where the solves find stretches and grazes ([`crate::surface::cone::Cone::line_crossings`]);
+/// and a crossing within `reach` of either end of the segment. Whether a crossing is on the face
+/// is the face's to say ([`face_class`]).
+///
+/// # Errors
+///
+/// A cancellation.
+fn plane_crossing(b: &Brep, f: FaceId, ray: Ray, far: f64, reach: f64) -> Result<PlaneCrossing> {
+    let Some(Some(surface)) = qf1::probe(face::p2::surface(b, f))? else {
+        return Ok(PlaneCrossing::Solve);
+    };
+    let plane = match surface.kind() {
+        SurfaceKind::Plane(plane) => plane,
+        SurfaceKind::Cone(cone) => {
+            let Some(at) = cone.line_crossings(ray.origin, ray.direction, reach) else {
+                return Ok(PlaneCrossing::Solve);
+            };
+            // a crossing within the reach of either end is the solves' to judge; one past the
+            // segment by more is none of the segment's
+            if at
+                .iter()
+                .any(|&t| (t.abs() <= reach) || ((t - far).abs() <= reach))
+            {
+                return Ok(PlaneCrossing::Solve);
+            }
+            let on: Vec<Point3> = at
+                .into_iter()
+                .filter(|&t| t > 0.0 && t < far)
+                .map(|t| ray.origin + ray.direction * t)
+                .collect();
+            return Ok(if on.is_empty() {
+                PlaneCrossing::Clear
+            } else {
+                PlaneCrossing::At(on)
+            });
+        }
+        _ => return Ok(PlaneCrossing::Solve),
+    };
+    let (origin, normal, _) = plane.is_planar();
+    let across = normal.dot(ray.direction);
+    if across.is_nan() || across.abs() < 0.05 {
+        return Ok(PlaneCrossing::Solve);
+    }
+    let at = normal.dot(origin - ray.origin) / across;
+    if !at.is_finite() {
+        return Ok(PlaneCrossing::Solve);
+    }
+    // (the plane farther than `reach` from the whole segment: no point within it)
+    if at * across.abs() < -reach || (at - far) * across.abs() > reach {
+        return Ok(PlaneCrossing::Clear);
+    }
+    if at <= reach || at >= far - reach {
+        return Ok(PlaneCrossing::Solve);
+    }
+    Ok(PlaneCrossing::At(vec![ray.origin + ray.direction * at]))
+}
+
+/// Whether `ray` passes clear of `face_box` ([`face_ray_box`]) as [`ray_clear_of_face`] asks:
+/// never for no box or an empty one.
+pub fn ray_clear_of_box(face_box: Option<Extent3d>, ray: Ray, reach: f64) -> bool {
+    face_box.is_some_and(|face_box| {
+        !face_box.has_negative_volume() && !face_box.meets_ray(ray.origin, ray.direction, reach)
+    })
+}
+
+/// The box [`ray_clear_of_face`] tests face `f` by: a function of the face alone, so a caller
+/// casting many rays makes it once ([`KeptRays`]). `None` when the face has none.
+///
+/// # Errors
+///
+/// A cancellation.
+pub fn face_ray_box(k: &Kernel, b: &Brep, f: FaceId) -> Result<Option<Extent3d>> {
+    let Some(Some(surface)) = qf1::probe(face::p2::surface(b, f))? else {
+        return Ok(None);
+    };
+    let face_box = if matches!(surface.kind(), SurfaceKind::Plane(_)) {
+        let Some(tolerance) = qf1::probe(face::p2::tolerance(b, f))? else {
+            return Ok(None);
+        };
+        qf1::probe(qf1::calculate_bounding_box(k, b, f, false))?.map(|mut face_box| {
+            face_box.expand_absolute(tolerance.max(0.0));
+            face_box
+        })
+    } else {
+        let Some(domain) = qf1::probe(face::p2::uv_domain(b, f))? else {
+            return Ok(None);
+        };
+        match surface.kind() {
+            // the net lies in the hull of its control points over the domain, and the
+            // definition (the true surface) within the bound of the net's point at the same
+            // parameters, so the control points' box grown by the bound holds the definition
+            SurfaceKind::ProceduralBlend(blend) if blend.bound().is_finite() => blend
+                .net()
+                .piece_box(&domain)
+                .filter(Extent3d::is_defined)
+                .map(|mut net_box| {
+                    net_box.expand_absolute(blend.bound());
+                    net_box
+                }),
+            _ => qf1::probe(surface.certified_bounding_box(k, &domain))?.flatten(),
+        }
+    };
+    Ok(face_box)
+}
+
+/// Whether the segment from `a` to `end` passes clear of the cylinder face `f` lies on: farther
+/// than `reach` from the whole cylinder ([`crate::surface::cone::Cone::segment_misses_by`]). No
+/// point of the segment is then within `reach` of the face, so a solve of it within `reach`
+/// would find neither a point nor a stretch (as for [`ray_clear_of_face`]). A ray along the axis of a bore (a hole's, square to the face it is drilled in),
+/// which a box does not rule out once the bore is not square to the world's axes and which
+/// the solves are slow to settle beside the bore's wall, is answered without them. `false` for
+/// a face on any other surface: only ever a saving.
+///
+/// # Errors
+///
+/// A cancellation.
+pub fn segment_clear_of_cylinder(
+    b: &Brep,
+    f: FaceId,
+    a: Point3,
+    end: Point3,
+    reach: f64,
+) -> Result<bool> {
+    let Some(Some(surface)) = qf1::probe(face::p2::surface(b, f))? else {
+        return Ok(false);
+    };
+    Ok(matches!(surface.kind(), SurfaceKind::Cone(c) if c.segment_misses_by(a, end, reach)))
+}
+
+/// The distance of a hit from `along`, a solved point's distance along the ray: at least 0 (a
+/// point within the solve's zero behind the origin is at the origin).
+///
+/// # Errors
+///
+/// [`QueryFailure::Defect`] for a distance that is not finite.
+pub fn hit_distance(along: f64) -> Result<f64> {
+    if !along.is_finite() {
+        return Err(SolidError::query(
+            OP_FACE_HITS,
+            QueryFailure::Defect {
+                why: "a point a curve/face solve gave on the ray's finite segment is at no finite distance along the ray",
+            },
+        ));
+    }
+    Ok(along.max(0.0))
+}
+
+/// Adds the hit of `face` at `point` to [`face_hits`]' `hits`, with the face's place in
+/// `faces`, unless `face` has one within twice `tolerance` of it: two solved points of one
+/// crossing are each within the tolerance of it.
+fn add_hit(
+    hits: &mut Vec<(Option<usize>, FaceHit)>,
+    faces: &[FaceId],
+    face: FaceId,
+    point: Point3,
+    distance: f64,
+    tolerance: f64,
+) {
+    let again = hits
+        .iter()
+        .any(|(_, h)| h.face == face && h.point.distance(point) <= 2.0 * tolerance);
+    if !again {
+        hits.push((
+            faces.iter().position(|&g| g == face),
+            FaceHit {
+                face,
+                point,
+                distance,
+            },
+        ));
+    }
+}
+
+/// A curve/face solve's hits, none for its [`IntersectFailure::NoIntersection`].
+fn solved(found: Result<CurveHits>) -> Result<Option<CurveHits>> {
+    match found {
+        Ok(found) => Ok(Some(found)),
+        Err(e)
+            if matches!(
+                e.intersect_failure(),
+                Some(IntersectFailure::NoIntersection)
+            ) =>
+        {
+            Ok(None)
+        }
+        Err(e) => Err(e),
+    }
+}
+
+/// A B-rep's queries over its cache: the identities and the `SM_OC_BREP` cache, which
+/// upstream builds when a query first needs it and keeps on the B-rep
+/// (`SmSAGObject::CacheMakeOrValidate`). Keep one per B-rep state and reuse it across
+/// queries; edits to the B-rep invalidate it.
+pub struct BrepQuery<'a> {
+    pub identity: ProvenBrepIdentity<'a>,
+    pub cache: OnceCell<BrepCache>,
+    /// The face surface caches the classification solves made, kept for the next solve
+    /// as upstream keeps them on the surfaces (`smsurf_GetSurfaceCache`).
+    pub face_caches: KeptFaceCaches,
+    pub bbox: OnceCell<Extent3d>,
+    /// The body's cylinders ([`body_cylinders`]), read at the first classification that fires
+    /// rays and kept for the next (not upstream).
+    pub cylinders: OnceCell<Vec<(Point3, Vec3, f64)>>,
+}
+
+impl core::fmt::Debug for BrepQuery<'_> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("BrepQuery")
+            .field("identity", &self.identity)
+            .field("cache", &self.cache)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Default for BrepQuery<'static> {
+    /// The queries of a B-rep with the default identities ([`BrepIdentity::default`]).
+    fn default() -> Self {
+        Self::new(BrepIdentity::default())
+    }
+}
+
+impl BrepQuery<'static> {
+    /// Queries of `b` at [`BrepId`] `0`, resolving records by `b`'s naming scheme and
+    /// proven producer geometry-owner identities (`Brep::geometry_owner_keys`).
+    #[must_use]
+    pub fn of_brep(b: &Brep) -> Self {
+        Self::of_brep_with_id(BrepId::from_index(0), b)
+    }
+
+    /// Queries of `b` at `brep_id`, resolving records by `b`'s naming scheme and proven
+    /// producer geometry-owner identities (`Brep::geometry_owner_keys`).
+    #[must_use]
+    pub fn of_brep_with_id(brep_id: BrepId, b: &Brep) -> Self {
+        Self::from_proven(BrepIdentity::of_brep_with_id(brep_id, b))
+    }
+}
+
+impl<'a> BrepQuery<'a> {
+    /// The queries of the B-rep with `identity`; its cache is built on first use.
+    #[must_use]
+    pub const fn new(identity: BrepIdentity<'a>) -> Self {
+        Self::from_proven(ProvenBrepIdentity::plain(identity))
+    }
+
+    /// The queries of the B-rep with `identity` (proven overrides included).
+    #[must_use]
+    pub const fn from_proven(identity: ProvenBrepIdentity<'a>) -> Self {
+        Self {
+            identity,
+            cache: OnceCell::new(),
+            face_caches: KeptFaceCaches::new(),
+            bbox: OnceCell::new(),
+            cylinders: OnceCell::new(),
+        }
+    }
+
+    /// Queries of `b` with `identity` as the base naming, overriding edge/face keys where
+    /// `b` records a proven producer geometry-owner key (`Brep::geometry_owner_keys`)
+    /// ([`ProvenBrepIdentity::new`]).
+    #[must_use]
+    pub fn with_proven_owners(identity: BrepIdentity<'a>, b: &Brep) -> Self {
+        Self::from_proven(ProvenBrepIdentity::new(identity, b))
+    }
+
+    /// The queries over a cache the caller already holds for the B-rep.
+    #[must_use]
+    pub fn with_cache(identity: BrepIdentity<'a>, cache: BrepCache) -> Self {
+        Self {
+            identity: ProvenBrepIdentity::plain(identity),
+            cache: OnceCell::from(cache),
+            face_caches: KeptFaceCaches::new(),
+            bbox: OnceCell::new(),
+            cylinders: OnceCell::new(),
+        }
+    }
+
+    /// The kept face caches of this query.
+    #[must_use]
+    pub const fn face_caches(&self) -> &KeptFaceCaches {
+        &self.face_caches
+    }
+
+    /// Cached 3D bounding box of `b` with default options.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`calculate_bounding_box`].
+    pub fn bounding_box(&self, k: &Kernel, b: &mut Brep) -> Result<Extent3d> {
+        if let Some(&bbox) = self.bbox.get() {
+            return Ok(bbox);
+        }
+        let bbox = calculate_bounding_box(k, b, BoundingBoxOptions::default())?;
+        Ok(*self.bbox.get_or_init(|| bbox))
+    }
+
+    /// The base identities (without proven overrides).
+    #[must_use]
+    pub const fn identity(&self) -> BrepIdentity<'a> {
+        self.identity.base()
+    }
+
+    /// The effective [`BrepIdentity`], including any proven geometry-owner overrides
+    /// recorded on the B-rep when built with [`Self::of_brep`] or
+    /// [`Self::with_proven_owners`] (the same as [`BrepIdentity::of_brep`]'s
+    /// [`ProvenBrepIdentity::identity`]).
+    #[must_use]
+    pub fn effective_identity(&self) -> BrepIdentity<'_> {
+        self.identity.identity()
+    }
+
+    /// The cache of `b`, built keyed by the identities when first asked for.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`make_brep_cache`].
+    pub fn cache(&self, k: &Kernel, b: &Brep) -> Result<&BrepCache> {
+        if let Some(cache) = self.cache.get() {
+            return Ok(cache);
+        }
+        let identity = self.effective_identity();
+        let cache = make_brep_cache(k, CacheSource::Brep(b), identity.keys)?;
+        Ok(self.cache.get_or_init(|| cache))
+    }
+
+    /// Mutable ray solve used by region nesting after stitching. Keeps lazy trim
+    /// preparation in the original solve order. A distance limit only clips the ray;
+    /// inside it the query still returns the nearest geometric hit.
+    pub fn ray_fire_live(
+        &self,
+        k: &Kernel,
+        b: &mut Brep,
+        start: Point3,
+        direction: Vec3,
+        tolerance: f64,
+        limit: Option<f64>,
+    ) -> Result<crate::topology::brep::p2::RayFireResult> {
+        let identity = self.effective_identity();
+        let cache = self.cache(k, b)?;
+        let bbox = self.bounding_box(k, b)?;
+        crate::topology::brep::p2::ray_fire_with_bbox_and_solver(
+            k,
+            b,
+            bbox,
+            start,
+            direction,
+            tolerance,
+            limit,
+            |b, point, options| {
+                solve_mutable_brep_point_kept(
+                    k,
+                    b,
+                    &identity,
+                    cache,
+                    &self.face_caches,
+                    point,
+                    options,
+                )
+            },
+        )
+    }
+
+    /// (Not upstream) The first face of `b` that `ray` meets, with the (u, v) of the face's
+    /// surface there, the surface's point and the distance along the ray; `None` when the ray
+    /// meets no face. The hits are the ray fire's solve ([`bp2::ray_fire`]'s: the B-rep point
+    /// solve, [`SolverOperation::Rayfire`], every solution), each a face's surface met by the
+    /// ray (`GlobalLineIntersect`) inside the face's trim, at the B-rep's zone tolerance
+    /// ([`brep_zone_tol_3d`]) plus the face's own, and no farther behind the origin than the
+    /// solve's zero. Each is a hit of the faces at its point as [`face_hits`] finds them:
+    /// those of the vertex, edge or face there at the zone tolerance, else those of the
+    /// solution's own vertex, edge or face (a ray through a seam, an edge or a corner meets
+    /// each face there). The first is the nearest, and of hits at one distance the one on
+    /// the first face in `b`'s face order (`GetFaces`), as `face_hits` orders them. Its
+    /// (u, v) is the solution's when the solution is on that face, else that of the face's
+    /// surface point nearest the ray's point there; a face without one is passed over for
+    /// the next hit. Its distance is the solution's, clamped at 0 (a hit within the solve's
+    /// zero behind the origin is at the origin), and its point is the surface's at its
+    /// (u, v). A sheet is hit from either side. The solve may make missing UV trim curves
+    /// on `b`, as a ray fire does.
+    ///
+    /// # Errors
+    ///
+    /// [`SolidError::InvalidInput`] for a hit face without a surface; those of the cache, the
+    /// solve and the surface's evaluation.
+    pub fn first_face_hit(&self, k: &Kernel, b: &mut Brep, ray: Ray) -> Result<Option<FaceRayHit>> {
+        let cache = self.cache(k, b)?;
+        self.first_face_hit_in(k, &mut BrepEdit::new(b), cache, &self.face_caches, ray)
+    }
+
+    /// (Not upstream) [`Self::first_face_hit`] walking `cache`, a B-rep cache of `b` that its
+    /// caller keeps between rays (made as [`Self::cache`] makes it, for `b` as it is now),
+    /// with the face surface caches `faces` holds from earlier solves of `b` unchanged since
+    /// (kept for the next as this query keeps its own), instead of the ones this query
+    /// makes: the same hit, without the trees of every face, and a face's trimmed cache,
+    /// made again for each ray.
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::first_face_hit`].
+    pub fn first_face_hit_in(
+        &self,
+        k: &Kernel,
+        b: &mut BrepEdit<'_>,
+        cache: &BrepCache,
+        faces: &KeptFaceCaches,
+        ray: Ray,
+    ) -> Result<Option<FaceRayHit>> {
+        let tolerance = brep_zone_tol_3d(k, b, SmallTopoType::NormalSize);
+        let identity = self.effective_identity();
+        let vectors = [ray.direction];
+        let solutions = solve_mutable_brep_point_kept(
+            k,
+            b.reborrow(),
+            &identity,
+            cache,
+            faces,
+            ray.origin,
+            TopologySolveOptions {
+                operation: SolverOperation::Rayfire,
+                requested: SolutionRequested::All,
+                tolerance_3d: tolerance,
+                best_answer_so_far_sq: BIG_DOUBLE,
+                opt_vectors: &vectors,
+            },
+        )?;
+        let order = bp1::faces(b, None)?;
+        let rank = |f: FaceId| order.iter().position(|&g| g == f).unwrap_or(usize::MAX);
+        let all = solutions.as_slice();
+        // nearest first; the solutions at one distance are taken together, and those of a
+        // farther distance only when no nearer one gives a hit
+        let mut nearest_first: Vec<(f64, usize)> = all
+            .iter()
+            .enumerate()
+            .map(|(index, solution)| (solution.start.solution_value, index))
+            .collect();
+        nearest_first.sort_by(|p, q| p.0.total_cmp(&q.0));
+        for at_one_distance in nearest_first.chunk_by(|p, q| p.0.total_cmp(&q.0).is_eq()) {
+            // the faces at each solution's point as `face_hits` finds them: those of the
+            // vertex, edge or face there at the zone tolerance (`entity_at`, its errors
+            // returned as `face_hits` returns them), else those of the solution's own
+            // vertex, edge or face
+            let mut met: Vec<(usize, FaceId, f64, usize)> = Vec::new();
+            for &(distance, index) in at_one_distance {
+                let Some(solution) = all.get(index) else {
+                    continue;
+                };
+                let on_ray = ray.origin + ray.direction * distance;
+                let entity = match self.entity_at_in(k, b, cache, faces, on_ray, tolerance)? {
+                    Some(entity) => Some(entity),
+                    None => solution
+                        .objects
+                        .first()
+                        .copied()
+                        .flatten()
+                        .and_then(|object| bp2::cache_entity(object).ok()),
+                };
+                let faces = match entity {
+                    Some(EntityRef::Vertex(v)) => vertex::faces(b, v).unwrap_or_default(),
+                    Some(EntityRef::Edge(e)) => edge::faces(b, e, None).unwrap_or_default(),
+                    Some(EntityRef::Face(f)) => vec![f],
+                    _ => Vec::new(),
+                };
+                for face in faces {
+                    met.push((rank(face), face, distance, index));
+                }
+            }
+            // at one distance in `GetFaces` order, as `face_hits` orders its hits
+            met.sort_by_key(|hit| hit.0);
+            for (_, face, distance, index) in met {
+                let Some(solution) = all.get(index) else {
+                    continue;
+                };
+                let surface = face::p2::surface(b, face)?.ok_or_else(|| {
+                    SolidError::invalid_input(OP_FIRST_HIT, "a face without a surface")
+                })?;
+                // the solution's (u, v) when it is a solution on this face; else that of
+                // the surface's point nearest the ray's point there, and a face without
+                // one is passed over
+                let uv = match solution.objects.first().copied().flatten() {
+                    Some(CacheObject::Face(f)) if f == face => {
+                        Point2::new(solution.start.param(0)?, solution.start.param(1)?)
+                    }
+                    _ => {
+                        let on_ray = ray.origin + ray.direction * distance;
+                        let nearest = surface_closest_point(k, surface, on_ray).ok();
+                        let Some(&uv) = nearest.as_ref().and_then(|n| n.uvs.first()) else {
+                            continue;
+                        };
+                        uv
+                    }
+                };
+                return Ok(Some(FaceRayHit {
+                    face,
+                    uv,
+                    point: surface.evaluate_point(k, uv)?,
+                    distance: distance.max(0.0),
+                }));
+            }
+        }
+        Ok(None)
+    }
+
+    /// (Not upstream) The lowest dimensional vertex, edge or face of `b` within `tolerance`
+    /// of `point` (the boundary solve of [`Self::point_3d_classify`]); none when it is on no
+    /// face.
+    pub fn entity_at(
+        &self,
+        k: &Kernel,
+        b: &mut Brep,
+        point: Point3,
+        tolerance: f64,
+    ) -> Result<Option<EntityRef>> {
+        let cache = self.cache(k, b)?;
+        self.entity_at_in(
+            k,
+            &mut BrepEdit::new(b),
+            cache,
+            &self.face_caches,
+            point,
+            tolerance,
+        )
+    }
+
+    /// [`Self::entity_at`] walking `cache` and `faces` ([`Self::first_face_hit_in`]'s).
+    fn entity_at_in(
+        &self,
+        k: &Kernel,
+        b: &mut BrepEdit<'_>,
+        cache: &BrepCache,
+        faces: &KeptFaceCaches,
+        point: Point3,
+        tolerance: f64,
+    ) -> Result<Option<EntityRef>> {
+        let identity = self.effective_identity();
+        let solutions = solve_mutable_brep_point_kept(
+            k,
+            b.reborrow(),
+            &identity,
+            cache,
+            faces,
+            point,
+            TopologySolveOptions {
+                operation: SolverOperation::Intersect,
+                requested: SolutionRequested::Single,
+                tolerance_3d: tolerance,
+                best_answer_so_far_sq: 0.0,
+                opt_vectors: &[],
+            },
+        )?;
+        let Some(object) = solutions
+            .get(0)
+            .and_then(|s| s.objects.first().copied().flatten())
+        else {
+            return Ok(None);
+        };
+        Ok(Some(bp2::cache_entity(object)?))
+    }
+
+    /// `SmBrep::Point3DClassify`: classifies `point` (zone tolerance
+    /// `point_zone_tol_3d`) against `b`, the B-rep this query was built for. With
+    /// `do_boundary_intersections` the lowest dimensional vertex, edge or face the point
+    /// lies on (`BrepPointSolve`, `SM_SO_INTERSECT`, single solution) is the answer when
+    /// there is one. Otherwise the region: the only one when there is one, else the
+    /// region a ray fire ([`bp2::ray_fire`]) from the point finds along `+x` (then `-x`
+    /// when that fails), then `+y`/`-y`, then `+z`/`-z` while none was found. The ray
+    /// fires may make missing UV trim curves on `b` (upstream's `const` method makes them
+    /// too); a caller holding the B-rep shared classifies on a copy.
+    ///
+    /// # Errors
+    ///
+    /// `SM_ERR` when no ray finds a region; those of the boundary solve, the region list
+    /// and the classification load; errors of the ray fires that have no upstream
+    /// status ([`SolidError::Unported`], a port invariant, a stale id), which are not
+    /// treated as a missed ray.
+    pub fn point_3d_classify(
+        &self,
+        k: &Kernel,
+        b: &mut Brep,
+        point: Point3,
+        point_zone_tol_3d: f64,
+        do_boundary_intersections: bool,
+    ) -> Result<PointClassification<EntityRef>> {
+        self.classify(
+            k,
+            Target::Own(b),
+            point,
+            point_zone_tol_3d,
+            do_boundary_intersections,
+        )
+    }
+
+    /// [`BrepQuery::point_3d_classify`] on `target`.
+    fn classify(
+        &self,
+        k: &Kernel,
+        mut target: Target<'_>,
+        point: Point3,
+        point_zone_tol_3d: f64,
+        do_boundary_intersections: bool,
+    ) -> Result<PointClassification<EntityRef>> {
+        let identity = self.effective_identity();
+        let BrepIdentity {
+            brep_id,
+            keys,
+            owner_of,
+        } = identity;
+
+        // init output
+        let mut pc = PointClassification::new(point_zone_tol_3d);
+        pc.set_class_object(PointClassType::Unknown, None);
+        pc.set_src_zone_tol_3d(point_zone_tol_3d);
+
+        // Intersect the point with the boundary elements of the Brep
+        if do_boundary_intersections {
+            let options = TopologySolveOptions {
+                operation: SolverOperation::Intersect,
+                requested: SolutionRequested::Single,
+                tolerance_3d: point_zone_tol_3d,
+                best_answer_so_far_sq: 0.0,
+                opt_vectors: &[],
+            };
+            // XSects point with the Brep verts, edges, and faces returning lowest dim
+            // topology intersection found.
+            // A face-owned surface cache needs mutable access to its actual face.
+            // A shared target without faces cannot reach that lookup and can use
+            // the read-only solver without copying the B-rep.
+            let solutions = if matches!(&target, Target::Shared { .. })
+                && target.shared().faces().ids().next().is_none()
+            {
+                let b = target.shared();
+                let objects = BrepObjects {
+                    preparation: None,
+                    brep: b,
+                    brep_id,
+                    cache: Some(self.cache(k, b)?),
+                    keys,
+                    owner_of,
+                };
+                TopologySolver::brep_point_solve(
+                    k,
+                    &objects,
+                    Some(CacheObject::Brep),
+                    point,
+                    options,
+                )?
+            } else {
+                let b = target.mutable()?;
+                let cache = self.cache(k, b)?;
+                solve_mutable_brep_point_kept(
+                    k,
+                    b.into(),
+                    &identity,
+                    cache,
+                    &self.face_caches,
+                    point,
+                    options,
+                )?
+            };
+
+            // when the point is on a Brep Face
+            if let Some(sol) = solutions.get(0) {
+                // Just grab the first one -- we asked for Single.
+                let object = sol.objects[0].ok_or_else(|| {
+                    crate::error::Failure::new(OP_CLASSIFY, QueryFailure::Defect { why: "the B-rep point solve fills the first object slot of each solution it returns" }).with_status(crate::error::SM_ERR_NULL_POINTER).into_error()
+                })?;
+                pc.load_from_intersection(
+                    point_zone_tol_3d,
+                    bp2::cache_entity(object)?,
+                    &sol.start,
+                    0,
+                    BIG_DOUBLE,
+                )?;
+                return Ok(pc);
+            }
+        } // end bDoBoundaryIntersections check
+
+        // get Brep->Regions
+        let regions = bp1::regions(target.shared(), None)?;
+
+        // Check for special case where only one region exists then we
+        // do not have to do any ray firing.
+        if let [region] = regions.as_slice() {
+            pc.set_class_object(PointClassType::Region, Some(EntityRef::Region(*region)));
+            pc.set_gap_3d(0.0);
+            pc.set_pre_snap_param(BIG_DOUBLE);
+            return Ok(pc);
+        }
+
+        // Now do a ray fire to determine which region this lies in. Fire extra rays
+        // only if the first rays fail: `Some(region)` on success (the region may be
+        // none), `None` on failure.
+        // (the solve of each ray fire builds the cache when needed; the face caches its
+        // solves make are kept for the next, `bp2::ray_fire` on them)
+        // the axes in firing order, those that graze a cylinder last
+        let cylinders = if let Some(c) = self.cylinders.get() {
+            c
+        } else {
+            let c = body_cylinders(target.shared())?;
+            self.cylinders.get_or_init(|| c)
+        };
+        let rays = classify_rays(cylinders, point, point_zone_tol_3d);
+        let mut fire = |direction: Vec3| -> Result<Option<Option<RegionId>>> {
+            let b = target.mutable()?;
+            let fired = self.cache(k, b).and_then(|cache| {
+                let bbox = self.bounding_box(k, b)?;
+                bp2::ray_fire_with_bbox_and_solver(
+                    k,
+                    b,
+                    bbox,
+                    point,
+                    direction,
+                    point_zone_tol_3d,
+                    None,
+                    |b, point, options| {
+                        solve_mutable_brep_point_kept(
+                            k,
+                            b,
+                            &identity,
+                            cache,
+                            &self.face_caches,
+                            point,
+                            options,
+                        )
+                    },
+                )
+            });
+            Ok(native_failure(fired)?.map(|r| r.region))
+        };
+        let mut region = None;
+        for (forward, backward) in rays {
+            region = match fire(forward)? {
+                Some(r) => r,
+                None => fire(backward)?.flatten(),
+            };
+            if region.is_some() {
+                break;
+            }
+        }
+
+        let region =
+            region.ok_or_else(|| SolidError::query(OP_CLASSIFY, QueryFailure::RegionNotFound))?;
+
+        // load output
+        pc.set_class_object(PointClassType::Region, Some(EntityRef::Region(region)));
+        pc.set_deviation(0.0); // SM_USE_OLDTOL
+        pc.set_pre_snap_param(BIG_DOUBLE);
+        Ok(pc)
+    }
+}
+
+/// The B-rep's ray queries at a shell (`SmShell::RayFire`): the shape solve reads the
+/// B-rep's geometry under these identities, without the B-rep's cache (a shape has
+/// its own trees), and the hits are its vertices, edges and faces.
+impl crate::topology::shell::ShellRayWorld<CacheObject> for BrepQuery<'_> {
+    type Objects<'a>
+        = BrepObjects<'a>
+    where
+        Self: 'a;
+
+    fn objects<'a>(&'a self, brep: (BrepId, &'a Brep)) -> Result<BrepObjects<'a>> {
+        let (brep_id, brep) = brep;
+        let identity = self.effective_identity();
+        if brep_id != identity.brep_id {
+            return Err(SolidError::invalid_input(
+                "query::brep::BrepQuery::objects",
+                "ray fire on another B-rep than the query's",
+            ));
+        }
+        Ok(BrepObjects {
+            preparation: None,
+            brep,
+            brep_id,
+            cache: None,
+            keys: identity.keys,
+            owner_of: identity.owner_of,
+        })
+    }
+
+    fn objects_for_preparation<'a>(
+        &'a self,
+        brep: (BrepId, &'a Brep),
+        preparation: &'a RayPreparation,
+    ) -> Result<BrepObjects<'a>> {
+        let mut objects = self.objects(brep)?;
+        objects.preparation = Some(preparation);
+        Ok(objects)
+    }
+
+    fn solve_shape_ray(
+        &self,
+        k: &Kernel,
+        brep: &mut Brep,
+        brep_id: BrepId,
+        shape: &crate::geom::object::Shape,
+        point: Point3,
+        options: TopologySolveOptions<'_>,
+    ) -> Result<crate::geom::solution_array::SolutionArray<CacheObject>> {
+        let identity = self.effective_identity();
+        if brep_id != identity.brep_id {
+            return Err(SolidError::invalid_input(
+                "query::brep::BrepQuery::solve_shape_ray",
+                "ray fire on another B-rep",
+            ));
+        }
+        ray::solve_mutable_ray(k, brep, &identity, shape, point, options)
+    }
+
+    fn class_entity(&self, object: CacheObject) -> Option<EntityRef> {
+        bp2::cache_entity(object).ok()
+    }
+}
+
+/// The B-rep a classification runs on: the caller's, lent mutably, or one it holds
+/// shared, copied when a face boundary solve or ray fire needs it mutably.
+pub enum Target<'t> {
+    Own(&'t mut Brep),
+    Shared {
+        source: &'t Brep,
+        copy: &'t mut Option<Brep>,
+    },
+}
+
+impl Target<'_> {
+    /// The B-rep as it stands (the copy once made: it may hold new UV trim curves).
+    fn shared(&self) -> &Brep {
+        match self {
+            Self::Own(b) => b,
+            Self::Shared { source, copy } => copy.as_ref().unwrap_or(source),
+        }
+    }
+
+    /// The B-rep to edit, copying a shared one first: the copy stands for the B-rep
+    /// ([`Brep::clone_standing_for_self`]), so its geometry keeps naming its edges and
+    /// faces and the face boundary solves' and ray fires' caches hold them.
+    fn mutable(&mut self) -> Result<&mut Brep> {
+        match self {
+            Self::Own(b) => Ok(b),
+            Self::Shared { source, copy } => match copy {
+                Some(b) => Ok(b),
+                None => Ok(copy.insert(source.clone_standing_for_self()?)),
+            },
+        }
+    }
+}
+
+/// Point classification against a B-rep the caller holds shared: its [`BrepQuery`], and
+/// a private copy for face boundary solves and ray fires, which may add missing UV trim
+/// curves (upstream's `const` `Point3DClassify` adds them to the B-rep itself). The
+/// copy is made when either solve first needs it. Keep one per B-rep state and classify
+/// every point through it: the copy and the cache are made once.
+#[derive(Debug)]
+pub struct BrepClassifier<'a, 'b> {
+    query: BrepQuery<'a>,
+    source: &'b Brep,
+    copy: Option<Brep>,
+}
+
+impl<'b> BrepClassifier<'static, 'b> {
+    /// The classifier of `brep` at [`BrepId`] `0`, resolving records by `brep`'s naming
+    /// scheme and proven producer geometry-owner identities ([`BrepQuery::of_brep`]).
+    #[must_use]
+    pub fn of_brep(brep: &'b Brep) -> Self {
+        Self::of_brep_with_id(BrepId::from_index(0), brep)
+    }
+
+    /// The classifier of `brep` at `brep_id`, resolving records by `brep`'s naming
+    /// scheme and proven producer geometry-owner identities
+    /// ([`BrepQuery::of_brep_with_id`]).
+    #[must_use]
+    pub fn of_brep_with_id(brep_id: BrepId, brep: &'b Brep) -> Self {
+        Self {
+            query: BrepQuery::of_brep_with_id(brep_id, brep),
+            source: brep,
+            copy: None,
+        }
+    }
+}
+
+impl<'a, 'b> BrepClassifier<'a, 'b> {
+    /// The classifier of `brep` with `identity` (nothing is copied or built yet).
+    #[must_use]
+    pub const fn new(brep: &'b Brep, identity: BrepIdentity<'a>) -> Self {
+        Self {
+            query: BrepQuery::new(identity),
+            source: brep,
+            copy: None,
+        }
+    }
+
+    /// The B-rep the classifications run on (the private copy once made; its regions
+    /// are the caller's).
+    #[must_use]
+    pub fn brep(&self) -> &Brep {
+        self.copy.as_ref().unwrap_or(self.source)
+    }
+
+    /// Whether a classification has copied the B-rep.
+    #[must_use]
+    pub const fn has_copied(&self) -> bool {
+        self.copy.is_some()
+    }
+
+    /// [`BrepQuery::point_3d_classify`] on the B-rep, copied when a face boundary solve
+    /// or ray fire first needs it.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`BrepQuery::point_3d_classify`].
+    pub fn point_3d_classify(
+        &mut self,
+        k: &Kernel,
+        point: Point3,
+        point_zone_tol_3d: f64,
+        do_boundary_intersections: bool,
+    ) -> Result<PointClassification<EntityRef>> {
+        let target = Target::Shared {
+            source: self.source,
+            copy: &mut self.copy,
+        };
+        self.query.classify(
+            k,
+            target,
+            point,
+            point_zone_tol_3d,
+            do_boundary_intersections,
+        )
+    }
+}
+
+// ---- SM_API surface evaluation ------------------------------------------------------
+
+/// The input checks the three evaluation entry points share: a surface, and a
+/// parameter inside its natural domain (bounds included; `GetNaturalUVDomain`, which
+/// makes a lazy analytic's missing NURB).
+fn checked_surface<'s>(
+    k: &Kernel,
+    surface: Option<&'s Surface>,
+    uv: Point2,
+    op: &'static str,
+) -> Result<&'s Surface> {
+    let Some(surface) = surface else {
+        return Err(SolidError::invalid_input(op, "no surface"));
+    };
+
+    // Negated in-range test so a NaN parameter is rejected too.
+    let domain = surface.natural_uv_domain_with_nurb(k)?;
+    let (lo, hi) = (domain.min(), domain.max());
+    if !(uv.x >= lo.x && uv.x <= hi.x && uv.y >= lo.y && uv.y <= hi.y) {
+        return Err(SolidError::invalid_input(
+            op,
+            "parameter outside the natural domain",
+        ));
+    }
+    Ok(surface)
+}
+
+/// `SmApiEvaluateSurfacePoint`: the point of `surface` at `uv`.
+///
+/// # Errors
+///
+/// [`SolidError::InvalidInput`] without a surface or for a parameter outside (or NaN
+/// against) the surface's natural domain; those of [`Surface::evaluate_point`].
+pub fn evaluate_surface_point(k: &Kernel, surface: Option<&Surface>, uv: Point2) -> Result<Point3> {
+    checked_surface(k, surface, uv, OP_EVAL_POINT)?.evaluate_point(k, uv)
+}
+
+/// `SmApiEvaluateSurfaceNormal`: the unit normal of `surface` at `uv`, from the upper
+/// interval in both directions on a knot (`EvaluateNormal(uv, TRUE, TRUE)`).
+///
+/// # Errors
+///
+/// Those of [`evaluate_surface_point`]'s input checks; those of
+/// [`Surface::evaluate_normal`].
+pub fn evaluate_surface_normal(k: &Kernel, surface: Option<&Surface>, uv: Point2) -> Result<Vec3> {
+    checked_surface(k, surface, uv, OP_EVAL_NORMAL)?.evaluate_normal(k, uv, Side::Left, Side::Left)
+}
+
+/// `SmApiEvaluateSurfaceDerivatives`: the point and first derivatives `(P, Du, Dv)` of
+/// `surface` at `uv`, from the upper interval in both directions on a knot
+/// (`Evaluate1stDerivatives(uv, TRUE, TRUE)`).
+///
+/// # Errors
+///
+/// Those of [`evaluate_surface_point`]'s input checks; those of
+/// [`Surface::evaluate_1st_derivatives`].
+pub fn evaluate_surface_derivatives(
+    k: &Kernel,
+    surface: Option<&Surface>,
+    uv: Point2,
+) -> Result<(Point3, Vec3, Vec3)> {
+    checked_surface(k, surface, uv, OP_EVAL_DERIVS)?.evaluate_1st_derivatives(k, uv, true, true)
+}
+
+/// `SmDecimateVertexAttr(lAttributeID, eBehavior)` (upstream default
+/// [`Behavior::Copy`]): sort index `0`, class not computed, vertex distance
+/// `-SM_BIG_DOUBLE`, no face error, zero average normal.
+#[must_use]
+pub fn decimate_vertex_attribute(attribute_id: u64, behavior: Behavior) -> Attribute {
+    Attribute::with_value(
+        attribute_id,
+        behavior,
+        AttributeValue::DecimateVertex(DecimateVertexData {
+            sort_index: 0,
+            vertex_class: PolyVertexClass::NotComputed,
+            vertex_distance: -BIG_DOUBLE,
+            max_face_error: 0.0,
+            average_plane_normal: Vec3::new(0.0, 0.0, 0.0),
+        }),
+    )
+}
+
+/// `SmQuadricVertexAttr(lAttributeID, eBehavior)` (upstream default
+/// [`Behavior::Copy`]): the zero error form.
+#[must_use]
+pub fn quadric_vertex_attribute(attribute_id: u64, behavior: Behavior) -> Attribute {
+    let zero = Vec3::new(0.0, 0.0, 0.0);
+    Attribute::with_value(
+        attribute_id,
+        behavior,
+        AttributeValue::QuadricVertex(QuadricVertexData {
+            q: [zero, zero, zero],
+            b: zero,
+            c: 0.0,
+        }),
+    )
+}
+
+/// `SmQuadricEdgeAttr(lAttributeID, eBehavior)` (upstream default [`Behavior::Copy`]):
+/// the origin as new point, no error, no sort index.
+#[must_use]
+pub fn quadric_edge_attribute(attribute_id: u64, behavior: Behavior) -> Attribute {
+    Attribute::with_value(
+        attribute_id,
+        behavior,
+        AttributeValue::QuadricEdge(QuadricEdgeData {
+            new_point: Vec3::new(0.0, 0.0, 0.0),
+            error: 0.0,
+            sort_index: None,
+        }),
+    )
+}
