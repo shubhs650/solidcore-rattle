@@ -1,0 +1,558 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""rk: builds, tests and proves the crates of graph.json with Rattle.
+
+    tools/rk build [CRATE[:BINARY]]... [-O]  compile, without proofs, and link the binaries
+    tools/rk watch CRATE[:BINARY]            build again each time that a file changes
+    tools/rk test [CRATE]... [-k TEXT]       run the tests, each in a process of its own
+    tools/rk quick [CRATE]... [-k TEXT]      the same from one program, which builds faster; with
+                                             --watch, at each change
+    tools/rk run CRATE[:BINARY] [-- ARG...]  build a binary and run it
+    tools/rk prove [CRATE]...                prove memory safety, with Bazel (slow)
+    tools/rk list                            name the crates, each after the ones that it uses
+
+With no crate named, build, test and prove take them all. Outputs go to .rk/, and a step runs again
+only if what it reads has changed. The compiler is where scripts/setup.sh put it, or in $RATTLE_HOME.
+"""
+
+import argparse
+import asyncio
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STORE = Path(os.environ.get("SOLIDCORE_RATTLE_STORE", Path.home() / ".cache/solidcore-rattle"))
+HOME = Path(os.environ.get("RATTLE_HOME", STORE / "toolchain/rattle/rattle"))
+RATTLE = HOME / "build/rattle"
+LIBRARY = ["core", "os", "access", "heap", "global", "alloc", "std"]
+OUT = ROOT / ".rk"
+PORT = ROOT / "tools/port/target/debug/port"
+
+# How a test's process ends, as bazel/harness/protocol.rt has it.
+PASSED, RETURNED_ERROR, NO_SUCH_TEST = 50, 51, 52
+PANICKED = -4  # SIGILL
+OUT_OF_STACK = -5  # SIGTRAP
+
+
+class Failure(Exception):
+    pass
+
+
+class NoTests(Exception):
+    pass
+
+
+class Graph:
+    def __init__(self):
+        self.crates = json.loads((ROOT / "graph.json").read_text())["crates"]
+
+    def closure(self, names):
+        """The crates and all below them, each after the ones that it uses."""
+        order = []
+
+        def visit(name):
+            if name not in order:
+                for dep in self.crates[name]["deps"]:
+                    visit(dep)
+                order.append(name)
+
+        for name in names:
+            visit(name)
+        return order
+
+    def find(self, word):
+        name, _, binary = word.replace("-", "_").partition(":")
+        if name not in self.crates:
+            raise Failure(f"graph.json has no crate {name}")
+        return name, binary
+
+    def binaries(self, names):
+        return [(name, binary) for name in names for binary in self.crates[name]["binaries"]]
+
+    def options(self, name, crate=None):
+        """What each step that reads a crate's source needs to know about it."""
+        info = self.crates[name]
+        crate = crate or name
+        folder = ROOT / info["folder"]
+        values = {
+            "CARGO_MANIFEST_DIR": folder,
+            "CARGO_PKG_NAME": folder.name,
+            "CARGO_PKG_VERSION": "0.0.0",
+            "CARGO_CRATE_NAME": crate,
+        }
+        words = ["--edition", f"{crate}/{info['edition']}"]
+        for key, value in values.items():
+            words += ["--env", f"{crate}/{key}={value}"]
+        for feature in info.get("features", []):
+            words += ["--feature", f"{crate}/{feature}"]
+        return words
+
+
+def digest_of(path, known={}):
+    """A file's hash, which is only computed again if its size or time changed."""
+    stat = path.stat()
+    key = (str(path), stat.st_size, stat.st_mtime_ns)
+    if key not in known:
+        known[key] = hashlib.blake2b(path.read_bytes(), digest_size=16).hexdigest()
+    return known[key]
+
+
+class Steps:
+    """Runs the compiler's steps for tests, which `rattle build` doesn't take."""
+
+    def __init__(self, graph, jobs):
+        self.graph = graph
+        self.free = asyncio.Semaphore(jobs)
+        self.jobs = jobs
+        self.started = {}
+        self.ran = 0
+
+    def once(self, key, make):
+        if key not in self.started:
+            self.started[key] = asyncio.ensure_future(make())
+        return self.started[key]
+
+    async def step(self, words, inputs, outputs):
+        known = hashlib.blake2b(digest_size=16)
+        for word in [digest_of(RATTLE), *words, *[digest_of(Path(path)) for path in inputs]]:
+            known.update(str(word).encode() + b"\0")
+        key = known.hexdigest()
+        stamp = outputs[0].with_name(outputs[0].name + ".key")
+        if stamp.exists() and stamp.read_text() == key and all(it.exists() for it in outputs):
+            return
+        outputs[0].parent.mkdir(parents=True, exist_ok=True)
+        stamp.unlink(missing_ok=True)
+        async with self.free:
+            process = await asyncio.create_subprocess_exec(
+                RATTLE, *map(str, words), stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT
+            )
+            text, _ = await process.communicate()
+        self.ran += 1
+        if process.returncode and words[0] == "test-list" and b"has no tests" in text:
+            raise NoTests
+        if process.returncode:
+            raise Failure(f"{words[0]} of {words[2]} failed:\n{text.decode(errors='replace')}")
+        if text:
+            print(text.decode(errors="replace"), end="", file=sys.stderr)
+        stamp.write_text(key)
+
+    @staticmethod
+    def file(name, extension):
+        if name in LIBRARY:
+            return HOME / f"bazel-bin/library/{name}/{name}.{extension}"
+        return OUT / f"test/{name}.{extension}"
+
+    def sources(self, name):
+        folder = ROOT / self.graph.crates[name]["folder"]
+        return sorted(path for path in folder.rglob("*") if path.is_file())
+
+    async def compiled(self, output, crate, root, deps, options, sources, tests):
+        """Writes a crate's interface, layouts, bodies and exports, once those below it exist."""
+        await asyncio.gather(*[self.library(dep) for dep in deps if dep not in LIBRARY])
+        used = ["core", "std", *deps]
+        words = [word for dep in used for word in ("--interface", self.file(dep, "rti"), "--codegen-interface", self.file(dep, "rtc"))]
+        words += options + (["--tests"] if tests else []) + [root]
+        inputs = sources + [self.file(dep, kind) for dep in used for kind in ("rti", "rtc")]
+        rti, rtc, rtb, rtg = (self.file(output, kind) for kind in ("rti", "rtc", "rtb", "rtg"))
+        await asyncio.gather(
+            self.step(["interface", "--crate-name", crate, "--output", rti, "--codegen-output", rtc, *words], inputs, [rti, rtc]),
+            self.step(["bodies", "--crate-name", crate, "--output", rtb, "--export-output", rtg, *words], inputs, [rtb, rtg]),
+        )
+
+    async def object(self, output, crate, below):
+        rtb, rts = self.file(output, "rtb"), self.file(output, "rts")
+        exports = [self.file(name, "rtg") for name in below]
+        words = ["object", "--crate-name", crate, "--threads", self.jobs, "--output", rts, rtb, *exports]
+        await self.step(words, [rtb, *exports], [rts])
+
+    def library(self, name):
+        async def make():
+            info = self.graph.crates[name]
+            root = ROOT / info["folder"] / info["root"]
+            await self.compiled(name, name, root, info["deps"], self.graph.options(name), self.sources(name), False)
+
+        return self.once(("library", name), make)
+
+    def library_object(self, name):
+        async def make():
+            below = self.graph.closure([name])
+            await asyncio.gather(*[self.library(it) for it in below])
+            await self.object(name, name, LIBRARY + below[:-1])
+
+        return self.once(("object", name), make)
+
+    async def test_program(self, package, test):
+        """Links the program that runs one test crate, and reads the list of its tests."""
+        info = self.graph.crates[package]
+        folder = ROOT / info["folder"]
+        crate = test or package
+        root = folder / (info["tests"][test] if test else info["root"])
+        deps = info["deps"] + info["dev_deps"] + ([package] if test else [])
+        output = f"{package}.{test or 'unit'}"
+        options = self.graph.options(package, crate)
+        below = self.graph.closure(deps)
+        await self.compiled(output, crate, root, deps, options, self.sources(package), True)
+
+        harness = f"{output}.harness"
+        plain = HOME / "bazel/harness/plain.rt"
+        used = ["core", "std"]
+        words = [word for dep in used for word in ("--interface", self.file(dep, "rti"), "--codegen-interface", self.file(dep, "rtc"))]
+        words += ["--interface", self.file(output, "rti"), "--codegen-interface", self.file(output, "rtc"), plain]
+        inputs = [plain, plain.with_name("protocol.rt"), self.file(output, "rti"), self.file(output, "rtc")]
+        rti, rtc, rtb, rtg = (self.file(harness, kind) for kind in ("rti", "rtc", "rtb", "rtg"))
+        listed = self.file(output, "tests")
+        interfaces = [word for dep in ["core", "std", *deps] for word in ("--interface", self.file(dep, "rti"), "--codegen-interface", self.file(dep, "rtc"))]
+        given = self.sources(package) + [self.file(dep, kind) for dep in deps for kind in ("rti", "rtc")]
+        lists = self.step(["test-list", "--crate-name", crate, "--output", listed, *interfaces, *options, root], given, [listed])
+
+        async def harness_object():
+            await self.step(["bodies", "--crate-name", "harness", "--output", rtb, "--export-output", rtg, *words], inputs, [rtb, rtg])
+            exports = [self.file(name, "rtg") for name in [*LIBRARY, *below, output]]
+            rts = self.file(harness, "rts")
+            await self.step(["object", "--crate-name", "harness", "--output", rts, rtb, *exports], [rtb, *exports], [rts])
+
+        await asyncio.gather(
+            lists,
+            harness_object(),
+            self.object(output, crate, LIBRARY + below),
+            *[self.library_object(name) for name in below],
+        )
+        program = self.file(output, "program")
+        objects = [self.file(name, "rts") for name in [*LIBRARY, *below, output, harness]]
+        await self.step(["link", "--crate-name", "harness", "--unproved", "--output", program, *objects], objects, [program])
+        return output, program, [line.split(" ", 2) for line in listed.read_text().splitlines()]
+
+
+async def run_test(free, program, number, how, folder):
+    """Whether a test ended as it should, what it wrote, and how long it took."""
+    async with free:
+        start = time.monotonic()
+        process = await asyncio.create_subprocess_exec(
+            program, number, cwd=folder, stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+        )
+        output, _ = await process.communicate()
+        spent = time.monotonic() - start
+    text = output.decode(errors="replace")
+    if how.startswith("panics"):
+        passed = process.returncode == PANICKED and how[len("panics "):] in text
+    else:
+        passed = process.returncode == PASSED
+    return passed, process.returncode, text, spent
+
+
+def exit_word(code):
+    return {RETURNED_ERROR: "returned an error", PANICKED: "panicked", OUT_OF_STACK: "ran out of stack"}.get(code, f"exit status {code}")
+
+
+async def test(graph, options):
+    names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
+    steps = Steps(graph, options.jobs)
+    start = time.monotonic()
+    wanted = [(name, None) for name in names if graph.crates[name]["root"]]
+    wanted += [(name, test) for name in names for test in graph.crates[name]["tests"]]
+    built = await asyncio.gather(*[steps.test_program(*it) for it in wanted], return_exceptions=True)
+    failures = [it for it in built if isinstance(it, BaseException) and not isinstance(it, NoTests)]
+    for failure in failures:
+        if not isinstance(failure, Failure):
+            raise failure
+        print(failure, file=sys.stderr)
+    count = sum(not isinstance(it, BaseException) for it in built)
+    print(f"built {count} test programs in {time.monotonic() - start:.2f} s ({steps.ran} steps)")
+    if options.no_run:
+        return 1 if failures else 0
+
+    free = asyncio.Semaphore(options.jobs)
+    totals = [0, 0, 0]
+    report = []
+    for (package, _), program in zip(wanted, built):
+        if isinstance(program, BaseException):
+            continue
+        output, path, tests = program
+        folder = ROOT / graph.crates[package]["folder"]
+        start = time.monotonic()
+        chosen = [it for it in tests if options.k in it[1]]
+        ignored = [it for it in chosen if it[2:] == ["ignored"] and not options.ignored]
+        run = [it for it in chosen if it not in ignored]
+        results = await asyncio.gather(*[
+            run_test(free, path, it[0], it[2] if len(it) > 2 else "", folder) for it in run
+        ])
+        failed = 0
+        for it, (passed, code, text, spent) in zip(run, results):
+            report.append(f"{output} {it[1]} {'ok' if passed else 'FAILED'} {spent:.3f}")
+            if not passed:
+                failed += 1
+                print(f"FAILED {output} {it[1]}: {exit_word(code)}\n{text}")
+        if chosen:
+            print(f"{output}: {len(run) - failed} passed, {failed} failed, {len(ignored)} ignored, {time.monotonic() - start:.2f} s")
+        totals = [a + b for a, b in zip(totals, [len(run) - failed, failed, len(ignored)])]
+    (OUT / "test-results.txt").write_text("\n".join(report) + "\n")
+    print(f"total: {totals[0]} passed, {totals[1]} failed, {totals[2]} ignored")
+    return 1 if totals[1] or failures else 0
+
+
+QUICK_MAIN = """// Written by `tools/rk quick`.
+type Test = (&'static str, &'static str, fn());
+fn main() {
+    let mut all: Vec<(&'static str, Test)> = Vec::new();
+    let mut add = |of: &'static str, list: fn(&mut Vec<Test>)| {
+        let mut tests = Vec::new();
+        list(&mut tests);
+        all.extend(tests.into_iter().map(|test| (of, test)));
+    };
+CALLS
+    match std::env::args().nth(1).and_then(|number| number.parse::<usize>().ok()) {
+        None => {
+            for (number, (of, (name, how, _))) in all.iter().enumerate() {
+                println!("{number}\\t{of}\\t{name}\\t{how}");
+            }
+        }
+        Some(number) => match all.get(number) {
+            Some((_, (_, _, test))) => {
+                test();
+                std::process::exit(PASSED)
+            }
+            None => std::process::exit(NO_SUCH_TEST),
+        },
+    }
+}
+"""
+
+
+class Quick:
+    """One program with the tests of some crates, which `rattle build` can compile and keep up to date.
+
+    `rattle build` takes no tests, so `port test-view` writes copies of the crates in which they are
+    ordinary functions. A crate's tests get a copy of their own, beside the crate that others use, so
+    `cfg(test)` holds in no other crate.
+    """
+
+    def __init__(self, graph, names):
+        self.graph, self.names = graph, names
+        self.out = OUT / "quick"
+        self.program = self.out / "program"
+        self.roots = {}  # the name of each copied crate, its package, and its root file in the copy
+        for name in names:
+            info = graph.crates[name]
+            tests = {"unit": info["root"], **info["tests"]} if info["root"] else info["tests"]
+            for test, root in tests.items():
+                self.roots[f"{name}__{test}"] = (name, self.out / info["folder"] / root)
+        self.write_main()
+
+    def write_main(self):
+        calls = "\n".join(f'    add("{crate}", {crate}::rk_tests);' for crate in self.roots)
+        text = QUICK_MAIN.replace("CALLS", calls).replace("PASSED", str(PASSED)).replace("NO_SUCH_TEST", str(NO_SUCH_TEST))
+        path = self.out / "main.rs"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists() or path.read_text() != text:
+            path.write_text(text)
+
+    def refresh(self):
+        """Copies the files that changed, and says whether there were any."""
+        roots = {path for _, path in self.roots.values()}
+        words = []
+        kept = set()
+        linked = False
+        for name in self.names:
+            folder = self.graph.crates[name]["folder"]
+            for path in (ROOT / folder).rglob("*"):
+                if path.is_dir():
+                    continue
+                copy = self.out / folder / path.relative_to(ROOT / folder)
+                kept.add(copy)
+                if path.suffix != ".rs":
+                    if not copy.is_symlink():
+                        copy.parent.mkdir(parents=True, exist_ok=True)
+                        copy.symlink_to(path)
+                        linked = True
+                elif not copy.exists() or copy.stat().st_mtime_ns < path.stat().st_mtime_ns:
+                    words += ["ROOT" if copy in roots else "MODULE", path, copy]
+            for copy in (self.out / folder).rglob("*"):
+                if not copy.is_dir() and copy not in kept:
+                    copy.unlink()
+                    linked = True
+        if words and subprocess.run([PORT, "test-view", *words]).returncode:
+            raise Failure("the tests can't be listed; tools/rk test still runs them")
+        return bool(words) or linked
+
+    def command(self, *more):
+        graph = self.graph
+        libraries = graph.closure([dep for name in self.names for dep in [name, *graph.crates[name]["dev_deps"]] if graph.crates[dep]["root"]])
+        words = [RATTLE, "build", "--unproved", *more, "--library-crates", ",".join(LIBRARY)]
+        words += [f"{it}={HOME}/bazel-bin/library/{it}/{it}.rti" for it in LIBRARY]
+        for name in libraries:
+            info = graph.crates[name]
+            words += [",".join([f"{name}={ROOT / info['folder'] / info['root']}", "core", "std", *info["deps"]]), *graph.options(name)]
+        for crate, (name, root) in self.roots.items():
+            info = graph.crates[name]
+            own = [] if crate.endswith("__unit") else [name]
+            words += [",".join([f"{crate}={root}", "core", "std", *info["deps"], *info["dev_deps"], *own]), *graph.options(name, crate)]
+        words += [",".join([f"quick={self.out / 'main.rs'}", "core", "std", *self.roots]), "--edition", "quick/2024"]
+        return words + ["--crate-name", "quick", "--output", self.program]
+
+    async def run(self, options):
+        """Runs the tests of the program as it is now."""
+        listed = subprocess.run([self.program], capture_output=True, text=True, check=True).stdout
+        tests = [line.split("\t") for line in listed.splitlines()]
+        chosen = [it for it in tests if options.k in it[2]]
+        run = [it for it in chosen if it[3] != "ignored" or options.ignored]
+        free = asyncio.Semaphore(options.jobs)
+        start = time.monotonic()
+        results = await asyncio.gather(*[
+            run_test(free, self.program, it[0], it[3], ROOT / self.graph.crates[self.roots[it[1]][0]]["folder"]) for it in run
+        ])
+        failed = 0
+        for it, (passed, code, text, _) in zip(run, results):
+            if not passed:
+                failed += 1
+                print(f"FAILED {it[1]} {it[2]}: {exit_word(code)}\n{text}")
+        print(f"{len(run) - failed} passed, {failed} failed, {len(chosen) - len(run)} ignored, {time.monotonic() - start:.2f} s", flush=True)
+        return failed
+
+
+async def quick(graph, options):
+    names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
+    program = Quick(graph, names)
+    start = time.monotonic()
+    program.refresh()
+    if not options.watch:
+        if subprocess.run(program.command()).returncode:
+            return 1
+        print(f"built in {time.monotonic() - start:.2f} s")
+        return 0 if options.no_run else int(await program.run(options) > 0)
+
+    def stamps():
+        folders = [ROOT / graph.crates[name]["folder"] for name in graph.closure(names)]
+        return {path: path.stat().st_mtime_ns for folder in folders for path in folder.rglob("*.rs")}
+
+    known = stamps()
+    compiler = subprocess.Popen(program.command("--incremental"), stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    while True:
+        word = next((line.strip() for line in compiler.stdout if line.strip() in ("ok", "failed")), None)
+        if word is None:
+            return 1
+        print(f"{'built' if word == 'ok' else 'refused'} in {time.monotonic() - start:.2f} s", flush=True)
+        if word == "ok" and not options.no_run:
+            await program.run(options)
+        while (now := stamps()) == known:
+            await asyncio.sleep(0.05)
+        known = now
+        start = time.monotonic()
+        program.refresh()
+        compiler.stdin.write("\n")
+        compiler.stdin.flush()
+
+
+def build_command(graph, name, binary, options):
+    """The compiler's own build, which redoes only what has changed when it watches."""
+    info = graph.crates[name]
+    libraries = graph.closure([name])
+    words = [RATTLE, "build", "--unproved", "--library-crates", ",".join(LIBRARY)]
+    if options.optimize:
+        words += ["-O3"]
+    words += [f"{it}={HOME}/bazel-bin/library/{it}/{it}.rti" for it in LIBRARY]
+    crate = binary
+    if crate == name:
+        libraries = libraries[:-1]
+    for it in libraries:
+        crates = graph.crates[it]
+        words += [",".join([f"{it}={ROOT / crates['folder'] / crates['root']}", "core", "std", *crates["deps"]])]
+        words += graph.options(it)
+    root = ROOT / info["folder"] / info["binaries"][binary]
+    deps = info["deps"] + ([name] if crate != name else [])
+    words += [",".join([f"{crate}={root}", "core", "std", *deps])]
+    if crate != name or name not in libraries:
+        words += graph.options(name, crate)
+    output = OUT / ("release" if options.optimize else "debug") / binary
+    output.parent.mkdir(parents=True, exist_ok=True)
+    return output, words + ["--crate-name", crate, "--output", output]
+
+
+def chosen_binary(graph, word):
+    name, binary = graph.find(word)
+    binaries = graph.crates[name]["binaries"]
+    if not binary and len(binaries) == 1:
+        binary = next(iter(binaries))
+    if binary not in binaries:
+        raise Failure(f"{name} has these binaries: {', '.join(binaries) or 'none'}")
+    return name, binary
+
+
+async def build(graph, options):
+    start = time.monotonic()
+    steps = Steps(graph, options.jobs)
+    # `rattle build` compiles all that a binary uses, so only a library that is asked for has steps.
+    libraries = [graph.find(word)[0] for word in options.crates if ":" not in word] or ([] if options.crates else list(graph.crates))
+    await asyncio.gather(*[steps.library_object(name) for name in libraries if graph.crates[name]["root"]])
+    binaries = [chosen_binary(graph, word) for word in options.crates if ":" in word] + graph.binaries(libraries)
+    for name, binary in binaries:
+        output, words = build_command(graph, name, binary, options)
+        if subprocess.run(words).returncode:
+            return 1
+        print(output.relative_to(ROOT))
+    print(f"built in {time.monotonic() - start:.2f} s ({steps.ran} library steps)")
+    return 0
+
+
+def bazel(graph, options):
+    names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
+    targets = [f"//{graph.crates[name]['folder']}:{name}" for name in names]
+    # The standard library's proof takes over ten minutes, so another checkout shall find it.
+    words = ["bazel", "build", f"--override_module=rattle={HOME}", f"--disk_cache={STORE / 'bazel'}"]
+    return subprocess.run([*words, *targets], cwd=ROOT).returncode
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="rk", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("build", "test", "quick", "prove", "watch", "run", "list"):
+        command = commands.add_parser(name)
+        command.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
+        if name in ("build", "watch", "run"):
+            command.add_argument("-O", "--optimize", action="store_true", help="compile with -O3")
+        if name in ("build", "test", "quick", "prove"):
+            command.add_argument("crates", nargs="*")
+        if name in ("watch", "run"):
+            command.add_argument("binary")
+        if name == "watch":
+            command.add_argument("--on-request", action="store_true", help="build at each line of standard input instead")
+        if name == "run":
+            command.add_argument("arguments", nargs="*")
+        if name == "quick":
+            command.add_argument("--watch", action="store_true", help="build and run again at each change")
+        if name in ("test", "quick"):
+            command.add_argument("-k", default="", help="run only the tests whose names hold this")
+            command.add_argument("--ignored", action="store_true", help="run the ignored tests too")
+            command.add_argument("--no-run", action="store_true", help="only build the test programs")
+    options = parser.parse_args()
+    try:
+        if not RATTLE.exists():
+            raise Failure(f"{RATTLE} is missing: run scripts/setup.sh")
+        graph = Graph()
+        if options.command == "list":
+            print("\n".join(graph.closure(graph.crates)))
+            return 0
+        if options.command == "prove":
+            return bazel(graph, options)
+        if options.command in ("build", "test", "quick"):
+            return asyncio.run({"build": build, "test": test, "quick": quick}[options.command](graph, options))
+        output, words = build_command(graph, *chosen_binary(graph, options.binary), options)
+        if options.command == "watch":
+            return subprocess.run([*words, "--incremental" if options.on_request else "--watch"]).returncode
+        if code := subprocess.run(words).returncode:
+            return code
+        return subprocess.run([output, *options.arguments]).returncode
+    except Failure as failure:
+        print(f"error: {failure}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,12 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "cad-mesh"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "The display mesh a kernel hands its applications: an indexed triangle mesh with per-vertex normals, a face id per triangle and edge polylines. Belongs to no kernel; computes no geometry."
+
+[dependencies]
+cad-values = { workspace = true }
+serde = { workspace = true }

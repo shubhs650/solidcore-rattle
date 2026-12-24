@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Times builds of a program that uses many copies of cad-geom, to see how they grow with the code.
+
+    tools/bench/scale [--copies 1,10,25,50] [--cargo 1,5,10] [--json FILE]
+
+Each copy is a crate of its own with 23,490 lines of code, so 50 copies are about as much code as solidcore
+without its tests and `goldens`. The program calls one function of each. This isn't the kernel's code: it tells
+how the compiler takes the amount, and nothing about code that is harder to compile than cad-geom's.
+"""
+
+import argparse
+import importlib.machinery
+import importlib.util
+import json
+import shutil
+import statistics
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+loader = importlib.machinery.SourceFileLoader("compile", str(HERE / "compile"))
+bench = importlib.util.module_from_spec(importlib.util.spec_from_loader("compile", loader))
+loader.exec_module(bench)
+
+EDIT = bench.EDITS["body, cad-geom"]
+LOWER = bench.EDITS["body, cad-values"]
+
+
+def program(copies):
+    lines = ["use cad_values::{Vec2, Vec3};", "fn main() {", "    let mut sum = 0.0;"]
+    for number in range(copies):
+        lines.append(f"    if let Some(map) = cad_geom_{number}::profile::Similarity2::new(2.0, 0.25, Vec2::new(1.0, -1.0)) {{")
+        lines.append("        sum += map.apply(Vec2::new(0.5, 0.75)).y;\n    }")
+    return "\n".join([*lines, '    println!("{sum} {:?}", Vec3::new(1.5, 2.5, 3.5).to_f32());', "}", ""])
+
+
+def make(system, copies):
+    """Puts the copies in the place of cad-geom."""
+    names = [f"cad-geom-{number}" for number in range(copies)]
+    crates = system.folder / "crates"
+    for name in names:
+        shutil.copytree(crates / "cad-geom", crates / name)
+        manifest = crates / name / "Cargo.toml"
+        manifest.write_text(manifest.read_text().replace('name = "cad-geom"', f'name = "{name}"'))
+    if system.name == "Cargo":
+        root = system.folder / "Cargo.toml"
+        members = ", ".join(f'"crates/{name}"' for name in names)
+        root.write_text(root.read_text().replace('"crates/cad-geom"', members))
+        manifest = crates / "program/Cargo.toml"
+        deps = "\n".join(f'{name} = {{ path = "../{name}" }}' for name in names)
+        manifest.write_text(manifest.read_text().replace('cad-geom = { path = "../cad-geom" }', deps))
+        (crates / "program/src/main.rs").write_text(program(copies))
+    else:
+        path = system.folder / "graph.json"
+        graph = json.loads(path.read_text())
+        ours = graph["crates"].pop("cad_geom")
+        for name in names:
+            graph["crates"][name.replace("-", "_")] = {**ours, "folder": f"crates/{name}", "tests": {}, "dev_deps": []}
+        deps = graph["crates"]["program"]["deps"]
+        deps[deps.index("cad_geom"):] = [name.replace("-", "_") for name in names]
+        path.write_text(json.dumps(graph))
+        (system.folder / "program/src/main.rs").write_text(program(copies))
+
+
+def edited(system, edit, file, to_new):
+    path = system.folder / file
+    before, after = (edit[1], edit[2]) if to_new else (edit[2], edit[1])
+    text = path.read_text()
+    assert text.count(before) == 1
+    path.write_text(text.replace(before, after))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--copies", default="1,10,25,50")
+    parser.add_argument("--cargo", default="1,5,10")
+    parser.add_argument("--json", type=Path)
+    options = parser.parse_args()
+    rows = []
+
+    def note(copies, what, who, seconds, memory):
+        rows.append({"copies": copies, "what": what, "who": who, "seconds": seconds, "megabytes": memory})
+        print(f"{copies:3} copies  {what:18} {who:20} {seconds:8.2f} s {memory:8.0f} MB", flush=True)
+
+    first = f"crates/cad-geom-0/{EDIT[0].removeprefix('crates/cad-geom/')}"
+    for who, sizes in (("Rattle", options.copies), ("Cargo", options.cargo)):
+        for copies in [int(it) for it in sizes.split(",") if it]:
+            shutil.rmtree(bench.BENCH, ignore_errors=True)
+            system = bench.Rattle() if who == "Rattle" else bench.Cargo()
+            make(system, copies)
+            system.clean()
+            seconds = system.build()
+            system.clean()
+            note(copies, "cold", who, seconds, system.build(memory=True))
+            watching = None
+            if who == "Rattle":
+                watching = bench.Watching(system)
+                watching.start()
+            for what, edit, file in (("edit in one copy", EDIT, first), ("edit in cad-values", LOWER, LOWER[0])):
+                spent, kept = [], []
+                for number in range(4):
+                    edited(system, edit, file, number % 2 == 0)
+                    spent.append(system.build())
+                    if watching:
+                        kept.append(watching.build())
+                edited(system, edit, file, True)
+                note(copies, what, who, statistics.median(spent), system.build(memory=True))
+                if watching:
+                    watching.build()
+                    note(copies, what, watching.name, statistics.median(kept), watching.memory())
+                edited(system, edit, file, False)
+            if watching:
+                watching.stop()
+    if options.json:
+        options.json.write_text(json.dumps(rows, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()

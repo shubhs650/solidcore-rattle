@@ -1,0 +1,10 @@
+[package]
+name = "serde_json"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "solidcore-rattle's JSON: the part of serde_json's API that solidcore uses."
+
+[dependencies]
+serde = { path = "../serde" }

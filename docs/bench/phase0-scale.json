@@ -1,0 +1,205 @@
+[
+ {
+  "copies": 1,
+  "what": "cold",
+  "who": "Rattle",
+  "seconds": 0.3591550030005237,
+  "megabytes": 191.082496
+ },
+ {
+  "copies": 1,
+  "what": "edit in one copy",
+  "who": "Rattle",
+  "seconds": 0.3770156085001872,
+  "megabytes": 195.70688
+ },
+ {
+  "copies": 1,
+  "what": "edit in one copy",
+  "who": "Rattle, kept running",
+  "seconds": 0.07925480450012401,
+  "megabytes": 472.024
+ },
+ {
+  "copies": 1,
+  "what": "edit in cad-values",
+  "who": "Rattle",
+  "seconds": 0.3865218700002515,
+  "megabytes": 190.701568
+ },
+ {
+  "copies": 1,
+  "what": "edit in cad-values",
+  "who": "Rattle, kept running",
+  "seconds": 0.05725376000009419,
+  "megabytes": 474.924
+ },
+ {
+  "copies": 10,
+  "what": "cold",
+  "who": "Rattle",
+  "seconds": 1.531095264999749,
+  "megabytes": 485.449728
+ },
+ {
+  "copies": 10,
+  "what": "edit in one copy",
+  "who": "Rattle",
+  "seconds": 1.5294882175003295,
+  "megabytes": 472.911872
+ },
+ {
+  "copies": 10,
+  "what": "edit in one copy",
+  "who": "Rattle, kept running",
+  "seconds": 0.1810798585001976,
+  "megabytes": 1277.3519999999999
+ },
+ {
+  "copies": 10,
+  "what": "edit in cad-values",
+  "who": "Rattle",
+  "seconds": 1.6344781745001455,
+  "megabytes": 473.468928
+ },
+ {
+  "copies": 10,
+  "what": "edit in cad-values",
+  "who": "Rattle, kept running",
+  "seconds": 0.17106690999980856,
+  "megabytes": 1288.184
+ },
+ {
+  "copies": 25,
+  "what": "cold",
+  "who": "Rattle",
+  "seconds": 3.3538032139995266,
+  "megabytes": 802.717696
+ },
+ {
+  "copies": 25,
+  "what": "edit in one copy",
+  "who": "Rattle",
+  "seconds": 3.2740447030000723,
+  "megabytes": 804.835328
+ },
+ {
+  "copies": 25,
+  "what": "edit in one copy",
+  "who": "Rattle, kept running",
+  "seconds": 0.3884819394997976,
+  "megabytes": 2428.3920000000003
+ },
+ {
+  "copies": 25,
+  "what": "edit in cad-values",
+  "who": "Rattle",
+  "seconds": 3.3372695674997885,
+  "megabytes": 798.281728
+ },
+ {
+  "copies": 25,
+  "what": "edit in cad-values",
+  "who": "Rattle, kept running",
+  "seconds": 0.3865973544998269,
+  "megabytes": 2428.3920000000003
+ },
+ {
+  "copies": 50,
+  "what": "cold",
+  "who": "Rattle",
+  "seconds": 6.415925270999651,
+  "megabytes": 1319.968768
+ },
+ {
+  "copies": 50,
+  "what": "edit in one copy",
+  "who": "Rattle",
+  "seconds": 7.948766187500041,
+  "megabytes": 1349.050368
+ },
+ {
+  "copies": 50,
+  "what": "edit in one copy",
+  "who": "Rattle, kept running",
+  "seconds": 0.8935677370004669,
+  "megabytes": 4354.44
+ },
+ {
+  "copies": 50,
+  "what": "edit in cad-values",
+  "who": "Rattle",
+  "seconds": 7.153390112000125,
+  "megabytes": 1322.041344
+ },
+ {
+  "copies": 50,
+  "what": "edit in cad-values",
+  "who": "Rattle, kept running",
+  "seconds": 0.8499293814998055,
+  "megabytes": 4354.44
+ },
+ {
+  "copies": 1,
+  "what": "cold",
+  "who": "Cargo",
+  "seconds": 18.41374778199952,
+  "megabytes": 734.367744
+ },
+ {
+  "copies": 1,
+  "what": "edit in one copy",
+  "who": "Cargo",
+  "seconds": 1.6509229909997885,
+  "megabytes": 405.25824
+ },
+ {
+  "copies": 1,
+  "what": "edit in cad-values",
+  "who": "Cargo",
+  "seconds": 2.779431744500471,
+  "megabytes": 450.9696
+ },
+ {
+  "copies": 5,
+  "what": "cold",
+  "who": "Cargo",
+  "seconds": 32.82468657699974,
+  "megabytes": 2082.87744
+ },
+ {
+  "copies": 5,
+  "what": "edit in one copy",
+  "who": "Cargo",
+  "seconds": 1.76392761850002,
+  "megabytes": 743.190528
+ },
+ {
+  "copies": 5,
+  "what": "edit in cad-values",
+  "who": "Cargo",
+  "seconds": 4.251195596500111,
+  "megabytes": 1407.16032
+ },
+ {
+  "copies": 10,
+  "what": "cold",
+  "who": "Cargo",
+  "seconds": 47.11314263700024,
+  "megabytes": 2095.915008
+ },
+ {
+  "copies": 10,
+  "what": "edit in one copy",
+  "who": "Cargo",
+  "seconds": 2.0522920015000636,
+  "megabytes": 1289.87136
+ },
+ {
+  "copies": 10,
+  "what": "edit in cad-values",
+  "who": "Cargo",
+  "seconds": 6.180490519500381,
+  "megabytes": 1416.617984
+ }
+]

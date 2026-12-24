@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Rattle's own options, which Bazel doesn't take from a module that another one uses.
+build --incompatible_strict_action_env
+build --sandbox_default_allow_network=false
+build --keep_going
+try-import %workspace%/user.bazelrc

@@ -1,0 +1,9 @@
+[package]
+name = "serde"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "solidcore-rattle's serialisation layer: the part of serde's API that solidcore uses."
+
+[dependencies]

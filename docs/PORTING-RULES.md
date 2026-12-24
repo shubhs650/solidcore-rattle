@@ -1,0 +1,82 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Porting rules
+
+`tools/port` reads the pinned solidcore source and writes `crates/`, `graph.json` and the root `Cargo.toml`.
+Nothing in `crates/` is edited by hand: a change is a rule here, or a patch in `patches/CRATE/`.
+
+```sh
+(cd tools/port && cargo build)
+tools/port/target/debug/port generate            # writes every crate in tools/port/crates.txt
+tools/port/target/debug/port check               # fails unless crates/ is what generate writes
+```
+
+The output is `.rs` in Rattle's Rust dialect, and `rustc` compiles the same files. The rules edit the source's
+text by position, so comments, names and layout stay as they are, and a newer upstream gives a small diff.
+
+## Rules
+
+### 1. Every file says that it was modified
+
+The first line names the origin and points to `NOTICE`. It adds one line, so line numbers in panics move by one.
+
+### 2. `#[derive(Serialize, Deserialize)]` becomes plain impls
+
+Rattle has no procedural macros. The derive and its `#[serde(…)]` attributes go, and the impls that they stand
+for follow the item, over `support/serde`.
+
+```rust
+#[derive(Clone, Serialize)]              #[derive(Clone)]
+#[serde(rename_all = "camelCase")]       pub struct Tolerance {
+pub struct Tolerance {                       pub max_angle: f64,
+    pub max_angle: f64,             →    }
+}
+                                         impl ::serde::Serialize for Tolerance { … "maxAngle" … }
+```
+
+On a type, the rule knows `rename_all`, `tag`, `untagged`, `deny_unknown_fields`, `default`, `from`, `try_from`
+and `into`; on a field, `rename`, `default`, `skip_serializing_if`, `with`, `skip` and `flatten`; on a variant,
+`rename`. **Any other one stops the port,** so nothing of the wire format is lost in silence. So do a serialised
+`flatten`, a `tag` on a struct, a tuple variant beside a `tag`, and an untagged enum with parameters, which
+nothing ported has used yet.
+
+### 3. `#[derive(thiserror::Error)]` becomes `Display`, `Error` and `From`
+
+```rust
+#[error("degree {0} is over {max}", max = MAX)]    →    Refused::Degree(f0) => write!(f, "degree {} is over {max}", f0, max = MAX),
+```
+
+`#[from]` and `#[source]` give the `From` impl and `source`. `transparent` passes both on.
+
+### 4. Examples in documentation become tests
+
+Rattle has no `rustdoc`. Each example that `cargo test` would run becomes a test in `tests/doc_tests.rs`.
+
+### 5. Build files
+
+Each crate gets a `Cargo.toml` for `rustc` and a `BUILD.bazel` for proved builds. `thiserror` is dropped from its
+dependencies, and `serde`, `serde_json` and `libm` lead to `support/`. A dependency that isn't ported stops the port.
+
+### 6. Files that a crate's tests read from another crate
+
+`tools/port/data.txt` lists them, and they are copied to the same place.
+
+## Patches
+
+For a change that fits no rule. Edit the file in `crates/`, then save the difference with the reason:
+
+```sh
+tools/port/new-patch.sh cad-geom closure-returns-borrow 'Rattle refuses a closure that …'
+```
+
+| Patch | Why |
+|---|---|
+| `cad-geom/0001-closure-returns-borrow` | Rattle refuses a closure that returns an iterator which borrows from its argument |
+
+If a patch no longer applies, the port stops and says which one.
+
+## Adding a rule
+
+When the compiler refuses something, look for every instance of it (`port audit` counts constructs), and
+prefer a rule to several patches. Add the rule to `tools/port/src`, an entry here with the smallest example, and
+a probe in `tools/probes/src` if the limit is the compiler's.

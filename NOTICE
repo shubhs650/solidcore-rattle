@@ -1,0 +1,61 @@
+solidcore-rattle
+Copyright (c) 2026 The solidcore-rattle contributors
+
+This product is a port to the Rattle language (a derivative work) of solidcore,
+https://github.com/tangency-labs/solidcore (commit
+ba0ef9549e5269b61e84cc9f8460c0ffb32b916f), licensed under the Apache License,
+Version 2.0. It is an independent project. It is not affiliated with or endorsed
+by the solidcore contributors, NVIDIA or Anthropic.
+
+Modifications: tools/port rewrites solidcore's Rust sources so that the Rattle
+compiler takes them. Each file in crates/ that it writes says so in its first
+line. docs/PORTING-RULES.md lists the rules, and patches/ holds the changes that
+were made by hand.
+
+support/libm is reduced and modified from the Rust crate libm 0.2.16
+(https://github.com/rust-lang/compiler-builtins), which is under the MIT licence;
+see support/libm/LICENSE.txt, which also holds the notices of the work that it
+derives from.
+
+support/serde and support/serde_json are written for this project, after the
+interfaces of the Rust crates serde 1.0.230 (https://github.com/serde-rs/serde) and
+serde_json (https://github.com/serde-rs/json). The trait signatures and the tagged
+serializer in support/serde follow serde's source, and the json! macro in
+support/serde_json is that of serde_json 1.0.157. Both crates are by David Tolnay and Erick
+Tryzelaar and are licensed under MIT or Apache-2.0, at your option; they are used
+here under Apache-2.0.
+
+solidcore's own NOTICE follows, unchanged.
+
+------------------------------------------------------------------------------
+
+solidcore
+Copyright (c) 2026 The solidcore contributors
+
+This product is a Rust port (a derivative work) of the SMLib and SM_API
+components of USD BRep, https://github.com/NVIDIA-Omniverse/usd-brep
+(v1.0.1, commit 3fd5b95), licensed under the Apache License, Version 2.0.
+See ATTRIBUTION.md for exactly which upstream material is used.
+
+The upstream work carries the following notice:
+
+  USD BRep is Copyright (c) 2020-2026, NVIDIA CORPORATION & AFFILIATES. All
+  rights reserved. NVIDIA-authored portions of this product are licensed under
+  the Apache License, Version 2.0, except where otherwise noted.
+
+The upstream SMLib and SM_API source files carry the SPDX header:
+
+  SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  SPDX-License-Identifier: Apache-2.0
+
+Upstream third-party notices (THIRD_PARTY_NOTICES.md at the pinned commit) cover
+OpenUSD, oneTBB, hwloc, MaterialX, OpenSubdiv, CPython, HACL*, pybind11, the
+UsdSolid proposals, usd-validation-nvidia, the repo bootstrap scripts and optional
+Python GUI tooling. None of those components is part of SMLib or SM_API, and none
+is used, ported or redistributed by solidcore, so no further third-party notices
+apply.
+
+Modifications: the C++ sources were translated to Rust and restructured (arena
+topology, typed ids, error values instead of status codes, explicit kernel
+state instead of a global context). Each ported Rust file names the upstream
+file(s) it derives from in its header.

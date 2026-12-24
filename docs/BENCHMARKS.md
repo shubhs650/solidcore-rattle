@@ -1,0 +1,90 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Build times
+
+## Phase 0: the four crates, 24 December 2026
+
+Machine: 4 cores (x86-64), 15 GB of memory, no swap, a cloud container with nothing else running. Rust 1.99.1 with its
+default linker, solidcore's own dev profile, incremental. Rattle is the pinned compiler, `--unproved`.
+
+`tools/bench/compile --runs 5` builds the same small program on `solidcore-numerics`, `cad-values`, `cad-mesh` and
+`cad-geom`: 27,900 lines of code, and 17,600 of tests. Cargo builds the pinned Rust source, and Rattle the ported one. The two take
+turns. Every edit changes one line, and the program that results is run to see the change. The edits were chosen before
+anything was timed: two in the largest crate, two in the one that all others use.
+
+Medians of 5 runs, or of 6 for edits, in seconds. Raw numbers: [`bench/phase0-compile.json`](bench/phase0-compile.json).
+
+| | `cargo build` | Rattle, started afresh | Rattle, kept running | Against Cargo | `cargo check` |
+|---|--:|--:|--:|--:|--:|
+| Body edit in `cad-geom` | 1.195 | 0.329 | 0.064 | 3.6 and 19 times | 0.637 |
+| Signature edit in `cad-geom` | 1.217 | 0.319 | 0.074 | 3.8 and 16 times | 0.653 |
+| Body edit in `cad-values` | 2.052 | 0.315 | 0.051 | 6.5 and 40 times | 1.443 |
+| Signature edit in `cad-values` | 2.133 | 0.330 | 0.064 | 6.5 and 33 times | 1.490 |
+| Cold debug build | 14.195 | 0.331 | | 43 times | 9.135 |
+| Cold, with other people's crates built already | 10.557 | 0.331 | | 32 times | |
+| Cold optimised build | 21.598 | 0.670 | | 32 times | |
+
+"Started afresh" is `tools/rk build`, which compiles everything again from the source each time and keeps nothing. "Kept
+running" is `tools/rk watch`.
+
+| Peak memory, in MB | `cargo build` | Rattle, started afresh | Rattle, kept running | `cargo check` |
+|---|--:|--:|--:|--:|
+| Edits | 554 | 200 | 498 | |
+| Cold debug build | 739 | 190 | | 641 |
+| Cold optimised build | 770 | 278 | | |
+
+### Tests
+
+After the same body edit in `cad-geom`, until its test programs are built, and then the time to run its 510 tests:
+
+| | Build | Against Cargo | Run | Peak memory |
+|---|--:|--:|--:|--:|
+| `cargo test` | 1.791 | | 8.770 | |
+| `tools/rk quick --watch` | 0.07 | 25 times | 3.1 | |
+| `tools/rk quick` | 0.85 | 2.1 times | 3.1 | |
+| `tools/rk test` | 1.573 | 1.1 times | 3.886 | |
+
+`tools/rk test` runs the compiler's own steps for tests, which read `cad-geom` six times. `rattle build` takes no tests, so
+`tools/rk quick` gives it a copy of the crate in which they are ordinary functions. It was written after the first
+measurements. Its times are the medians of 6 edits (`--watch`) and of 3, taken by hand and not by `tools/bench/compile`. Both
+commands pass and ignore the same tests.
+
+### What the comparison leaves out
+
+- `rattle build` checks the types and borrows of all code, but writes machine code only for what the program reaches. `cargo build`
+  writes it for all. The test programs reach nearly all of it, so the table above shows both ends.
+- The Rust crates use serde's derives and the real `libm`. The ported ones have the derives written out. Third-party crates
+  are built once, so they don't count in the edits.
+
+## How it grows
+
+`tools/bench/scale` puts many copies of `cad-geom`, 23,490 lines each, under one program. Without tests and `goldens`, solidcore
+has 1.18 million lines, which is 50 copies. Medians of 4 edits; one cold build. Raw numbers:
+[`bench/phase0-scale.json`](bench/phase0-scale.json).
+
+| Copies | Lines | Build | Rattle, afresh | Rattle, kept running | `cargo build` |
+|--:|--:|---|--:|--:|--:|
+| 1 | 23,000 | edit in one copy | 0.38 s, 0.2 GB | 0.08 s, 0.5 GB | 1.65 s, 0.4 GB |
+| | | edit in `cad-values` | 0.39 s | 0.06 s | 2.78 s, 0.5 GB |
+| | | cold | 0.36 s | | 18.4 s, 0.7 GB |
+| 10 | 235,000 | edit in one copy | 1.53 s, 0.5 GB | 0.18 s, 1.3 GB | 2.05 s, 1.3 GB |
+| | | edit in `cad-values` | 1.63 s | 0.17 s | 6.18 s, 1.4 GB |
+| | | cold | 1.53 s | | 47.1 s, 2.1 GB |
+| 25 | 587,000 | edit in one copy | 3.27 s, 0.8 GB | 0.39 s, 2.4 GB | |
+| | | edit in `cad-values` | 3.34 s | 0.39 s | |
+| | | cold | 3.35 s | | |
+| 50 | 1,175,000 | edit in one copy | 7.95 s, 1.3 GB | 0.89 s, 4.4 GB | *about 4 s* |
+| | | edit in `cad-values` | 7.15 s | 0.85 s | *about 21 s* |
+| | | cold | 6.42 s | | *about 175 s* |
+
+Cargo's numbers for 50 copies are straight lines through those for 1, 5 and 10, not measurements.
+
+**What follows for the full kernel:**
+
+- Kept running, Rattle should take under a second for an edit anywhere, 4 times faster than Cargo for one at the top of the
+  graph and 25 times for one at the bottom. It needs some 4 to 5 GB of memory.
+- Started afresh, it reads everything again, so its time grows with all of the code. At full size it takes about 7 s, **slower
+  than Cargo for an edit near the top.** So `rk watch` and `rk quick --watch` are the daily loop, and most work should be on a
+  program that needs only some of the crates.
+- Copies of one crate say nothing about code that is harder to compile. `solidcore-kernel` has more generic code, and is one
+  crate of 679,000 lines until Phase 2 cuts it. The estimate has to be measured again there.

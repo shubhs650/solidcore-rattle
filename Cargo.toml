@@ -1,0 +1,22 @@
+# Written by tools/port. Rattle doesn't read it: it lets rustc compile the same files.
+[workspace]
+resolver = "3"
+members = [
+    "support/libm",
+    "support/serde",
+    "support/serde_json",
+    "crates/solidcore-numerics",
+    "crates/cad-values",
+    "crates/cad-mesh",
+    "crates/cad-geom",
+]
+exclude = ["tools"]
+
+[workspace.dependencies]
+libm = { path = "support/libm" }
+serde = { path = "support/serde" }
+serde_json = { path = "support/serde_json" }
+solidcore-numerics = { path = "crates/solidcore-numerics" }
+cad-values = { path = "crates/cad-values" }
+cad-mesh = { path = "crates/cad-mesh" }
+cad-geom = { path = "crates/cad-geom" }

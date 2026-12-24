@@ -1,0 +1,18 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "cad-geom"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Placement maths shared by kernels and the applications on them: affine maps and points on plain numbers, with no kernel's types. Belongs to no kernel."
+
+[dependencies]
+cad-mesh = { workspace = true }
+cad-values = { workspace = true }
+libm = { workspace = true }
+serde = { workspace = true }
+solidcore-numerics = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
