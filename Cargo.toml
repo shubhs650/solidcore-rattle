@@ -47,6 +47,7 @@ members = [
     "crates/solidcore-tess",
     "crates/solidcore-step",
     "crates/goldens",
+    "apps/step-mesh",
 ]
 exclude = ["tools"]
 

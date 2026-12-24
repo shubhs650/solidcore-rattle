@@ -27,16 +27,19 @@ cargo test --workspace                    # the same files under rustc
 tools/parity/parity CRATE --seeds 60      # compare with the Rust version, bit for bit
 tools/parity/goldens [UNIT]... [-O]       # solidcore's own golden units, in both versions, case by case
 tools/parity/records                      # record files round-trip the same in both versions
+tools/parity/steps                        # apps/step-mesh on every STEP fixture and vessel, in both versions
+tools/parity/exports                      # solidcore's recorded bodies to STEP and back and meshed, in both versions; 1 hour
 tools/parity/sorts                        # support/unstable against Rust's library
 tools/parity/triangulations               # support/spade against the real crate
 tools/probes/run [NAME]                   # what the compiler supports
 tools/bench/compile                       # build times against Cargo; needs a quiet machine, 10 minutes
+tools/bench/whole                         # the same for the whole kernel; 10 GB of disk
 ```
 
 ## Rules
 
 - **Never edit `crates/` by hand.** Change a rule in `tools/port`, or save a patch with `tools/port/new-patch.sh`: one file
-  for each crate, saved before any rule changes. `support/`, `tools/` and `docs/` are written by hand.
+  for each crate, saved before any rule changes. `support/`, `apps/`, `tools/` and `docs/` are written by hand.
 - `solidcore-kernel` is cut into `solidcore-base`, `-geom`, `-geometry`, `-intersect` and `-brep` by `tools/port/cut.txt`, which
   `tools/cut/plan` writes. Its own crate has the tests and re-exports the rest. `docs/PORTING-RULES.md`, rule 18, says how to cut it again.
 - Never delete, skip or weaken a test, loosen a tolerance or stub a function to pass a gate. A function that isn't

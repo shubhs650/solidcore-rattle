@@ -17,8 +17,9 @@ It needs x86-64 Linux with AVX2, BMI2 and FMA.
 | Folder | What it holds |
 |---|---|
 | `crates/` | the ported crates, written by `tools/port` from the pinned source and never edited by hand |
+| `apps/step-mesh` | a program and library of this project: from STEP to B-rep records and closed second-order surface meshes for finite elements |
 | `patches/` | the few changes that no rule covers |
-| `support/` | what replaces third-party crates: `serde`, `serde_json`, `libm` |
+| `support/` | what replaces third-party crates, such as `serde`, `libm`, `spade` and `rayon` |
 | `tools/` | `port` writes the tree, `rk` builds and tests it, `parity` compares it with the Rust version, `probes` tries the compiler, `bench` times builds |
 | `docs/` | the plan, the audit, the rules, the decisions and the measurements |
 

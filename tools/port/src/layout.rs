@@ -31,6 +31,13 @@ const SUPPORT: &[(&str, &str, &[&str], &[&str])] = &[
     ("unstable", "2024", &[], &["orders"]),
 ];
 
+/// This project's programs: hand-written crates in `apps/`, each a library with a program of its own name, and the
+/// crates that they use. The port doesn't touch them. It lists them, so that both compilers build them.
+const APPS: &[(&str, &[&str])] = &[(
+    "step-mesh",
+    &["serde_json", "solidcore", "solidcore-convert", "solidcore-ops", "solidcore-record", "solidcore-step", "solidcore-tess"],
+)];
+
 /// Those that only the rules name.
 const RULES_OWN: &[&str] = &["caught", "process", "unstable"];
 
@@ -630,6 +637,9 @@ fn workspace(ported: &[Ported]) -> String {
     for it in ported {
         let _ = writeln!(text, "    \"crates/{}\",", it.package.name);
     }
+    for (name, _) in apps(ported) {
+        let _ = writeln!(text, "    \"apps/{name}\",");
+    }
     text.push_str("]\nexclude = [\"tools\"]\n\n[workspace.dependencies]\n");
     for (name, ..) in SUPPORT {
         let _ = writeln!(text, "{name} = {{ path = \"support/{name}\" }}");
@@ -639,6 +649,12 @@ fn workspace(ported: &[Ported]) -> String {
         let _ = writeln!(text, "{name} = {{ path = \"crates/{name}\" }}");
     }
     text
+}
+
+/// The programs whose crates are all there: a scratch tree may hold only some of the crates.
+fn apps(ported: &[Ported]) -> impl Iterator<Item = &'static (&'static str, &'static [&'static str])> {
+    let is_there = |name: &str| SUPPORT.iter().any(|it| it.0 == name) || ported.iter().any(|it| it.package.name == name);
+    APPS.iter().filter(move |(_, deps)| deps.iter().all(|dep| is_there(dep)))
 }
 
 fn label(name: &str) -> String {
@@ -716,6 +732,20 @@ fn graph(ported: &[Ported]) -> Outcome<String> {
                 "test_features": it.test_features,
                 "tests": tests,
                 "binaries": of_kind("bin"),
+            }),
+        );
+    }
+    for (name, deps) in apps(ported) {
+        crates.insert(
+            crate_name(name),
+            json!({
+                "folder": format!("apps/{name}"),
+                "root": "src/lib.rs",
+                "edition": "2024",
+                "deps": deps.iter().map(|dep| crate_name(dep)).collect::<Vec<_>>(),
+                "dev_deps": [],
+                "tests": {},
+                "binaries": { crate_name(name): "src/main.rs" },
             }),
         );
     }

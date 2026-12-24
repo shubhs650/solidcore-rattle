@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Compares what apps/step-mesh makes of STEP files over the Rust version of solidcore and over the port.
+
+    tools/parity/steps [FILE.step]... [-O] [-j JOBS] [--no-build] [--write-vessels]
+
+Without a file it takes every STEP file of solidcore's own tests, and the pressure-vessel parts in
+fixtures/vessels, which tools/parity/vessels.rs models with solidcore. Both versions model those parts again and
+must write the same STEP text as the fixtures; --write-vessels makes the fixtures, with the Rust version.
+
+The same source of step-mesh is compiled by rustc over the pinned crates and by Rattle over the ported ones. For
+each file the two must end alike, print the same and write the same files, byte for byte: records, meshes and
+summary. Every body has to be closed, except sheets. It writes docs/parity/steps.md after a run of all files.
+"""
+
+import argparse
+import concurrent.futures
+import importlib.machinery
+import importlib.util
+import json
+import math
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+loader = importlib.machinery.SourceFileLoader("parity", str(HERE / "parity"))
+parity = importlib.util.module_from_spec(importlib.util.spec_from_loader("parity", loader))
+sys.dont_write_bytecode = True
+loader.exec_module(parity)
+rk, ROOT, SOURCE = parity.rk, parity.ROOT, parity.SOURCE
+WORK = ROOT / ".rk/steps"
+VESSELS = ROOT / "fixtures/vessels"
+APP = ROOT / "apps/step-mesh/src"
+# The crates that the programs name, and the harness's settings, so that what it compiled is used again.
+CRATES = ["goldens", "solidcore-convert", "solidcore-ops", "solidcore-step", "solidcore-tess"]
+RUST_BUILD = [
+    *"cargo build -j 2 --profile parity --message-format=json".split(),
+    *(word for crate in CRATES for word in ("-p", crate)),
+    *"""--config profile.parity.inherits="release" --config profile.parity.opt-level=1
+    --config profile.parity.codegen-units=64 --config profile.parity.package.goldens.opt-level=0""".split(),
+]
+LIMIT = 900
+
+
+def rust_programs(other):
+    """step-mesh and another program of this folder over the pinned crates."""
+    result = subprocess.run(RUST_BUILD, cwd=SOURCE, stdout=subprocess.PIPE, text=True)
+    if result.returncode:
+        raise SystemExit("error: the pinned crates don't build")
+    libraries = {}
+    for line in result.stdout.splitlines():
+        message = json.loads(line)
+        for file in message.get("filenames", []):
+            if file.endswith(".rlib"):
+                libraries[message["target"]["name"].replace("-", "_")] = file
+    deps = rk.Graph().crates["step_mesh"]["deps"]
+    words = ["rustc", "--edition", "2024", "-L", f"dependency={SOURCE}/bin/parity/deps"]
+    words += [word for name in deps for word in ("--extern", f"{name}={libraries[name]}")]
+    folder = WORK / "rust-programs"
+    folder.mkdir(parents=True, exist_ok=True)
+    library = folder / "libstep_mesh.rlib"
+    # From the folder of the pinned source, whose toolchain file chooses the compiler
+    for more in (
+        ["--crate-type", "rlib", "--crate-name", "step_mesh", APP / "lib.rs", "-o", library],
+        ["--crate-name", "step_mesh_main", APP / "main.rs", "-o", folder / "step-mesh", "--extern", f"step_mesh={library}"],
+        ["--crate-name", other, HERE / f"{other}.rs", "-o", folder / other, "--extern", f"step_mesh={library}"],
+    ):
+        subprocess.run([*words, *more], cwd=SOURCE, check=True)
+    return folder / "step-mesh", folder / other
+
+
+def rattle_programs(options, other):
+    words = [ROOT / "tools/rk", "build", "step_mesh:step_mesh", "-j", "2"] + (["-O"] if options.optimize else [])
+    subprocess.run(words, check=True, stdout=subprocess.DEVNULL)
+    folder = WORK / f"rattle-programs/{other}"
+    folder.mkdir(parents=True, exist_ok=True)
+    program, _ = parity.ported(parity.Fixed("step-mesh", f"{other}.rs"), folder)
+    return ROOT / f".rk/{'release' if options.optimize else 'debug'}/step_mesh", program
+
+
+def programs(options, other):
+    """Those of both versions, built unless the last run's are asked for."""
+    if options.no_build:
+        folder = WORK / "rust-programs"
+        rattle = ROOT / f".rk/{'release' if options.optimize else 'debug'}/step_mesh"
+        return (folder / "step-mesh", folder / other), (rattle, WORK / f"rattle-programs/{other}/driver")
+    return rust_programs(other), rattle_programs(options, other)
+
+
+def empty(folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    for file in folder.iterdir():
+        file.unlink()
+    return folder
+
+
+def files_in(folder):
+    return {file.name: file.read_bytes() for file in sorted(folder.iterdir())}
+
+
+def vessels(programs, options):
+    """Models the vessels with both versions, and names those whose STEP text isn't the fixture's."""
+    made = []
+    for side, program in zip(("rust", "rattle"), programs):
+        folder = empty(WORK / "vessels" / side)
+        result = subprocess.run([program, folder], capture_output=True, text=True, timeout=LIMIT)
+        made.append((result.returncode, result.stdout, files_in(folder)))
+    if options.write_vessels:
+        VESSELS.mkdir(parents=True, exist_ok=True)
+        for name, text in made[0][2].items():
+            (VESSELS / name).write_bytes(text)
+    wrong = []
+    for side, (code, printed, files) in zip(("Rust", "Rattle"), made):
+        known = files_in(VESSELS)
+        if code or files != known:
+            names = [name for name in files.keys() | known.keys() if files.get(name) != known.get(name)]
+            wrong.append(f"{side} writes other vessels than fixtures/vessels (it ended with {code}): {', '.join(sorted(names))}\n{printed}")
+    return wrong
+
+
+def convert(program, file, folder):
+    start = time.monotonic()
+    try:
+        result = subprocess.run([program, file, "--out", empty(folder), "--vtk"], capture_output=True, text=True, timeout=LIMIT)
+        ended = (rk.exit_word(result.returncode) if result.returncode < 0 else str(result.returncode), result.stdout, result.stderr)
+    except subprocess.TimeoutExpired:
+        ended = (f"more than {LIMIT} s", "", "")
+    return ended, files_in(folder), time.monotonic() - start
+
+
+def compare(file, programs):
+    name = f"{file.parent.name}-{file.stem}"
+    (theirs, expected, rust), (ours, found, rattle) = (
+        convert(program, file, WORK / side / name) for side, program in zip(("rust", "rattle"), programs)
+    )
+    lines = []
+    if theirs != ours:
+        lines.append(f"  Rust:   {theirs}\n  Rattle: {ours}")
+    lines += [f"  {it} differs" for it in sorted(expected.keys() | found.keys()) if expected.get(it) != found.get(it)]
+    summary = json.loads(found.get(f"{file.stem}.summary.json", b"[]"))
+    return {"file": file, "bodies": summary, "rust": rust, "rattle": rattle, "lines": lines, "refusal": ours[2].strip()}
+
+
+def fixtures():
+    """Each of solidcore's STEP files once, and the vessels."""
+    seen = {}
+    for file in sorted((SOURCE / "crates").rglob("*.st*p")):
+        if file.suffix in (".step", ".stp"):
+            seen.setdefault(file.read_bytes(), file)
+    return [*seen.values(), *sorted(VESSELS.glob("*.step"))]
+
+
+def report(results, options):
+    bodies = [body for it in results for body in it["bodies"]]
+    meshes = [body for body in bodies if "mesh" in body]
+    same = sum(not it["lines"] for it in results)
+    lines = [
+        "# From STEP to a mesh",
+        "",
+        "Written by `tools/parity/steps" + (" -O" if options.optimize else "") + "`, whose first lines say what it does. A file is the "
+        "same when both versions end alike, print the same and write the same records, meshes and summary, byte for byte.",
+        "",
+        f"- Files: {len(results)}, of which {same} are the same",
+        f"- Bodies: {len(bodies)}; meshed: {len(meshes)}; closed: {sum(it['mesh']['closed'] for it in meshes)}; "
+        f"open sheets: {sum(it['sheet'] and not it['mesh']['closed'] for it in meshes)}",
+        f"- Triangles that a middle node folds over: {sum(it['mesh']['folded'] for it in meshes)}",
+        "",
+        "The error of the volume is that of the mesh of second-order triangles against the exact body. Angles are the smallest "
+        "between the corners. Times are those of a whole run, with Rust at opt-level 1" + (" and Rattle at `-O`." if options.optimize else " and Rattle not optimised."),
+        "",
+        "| File | Body | Faces | Volume, mm³ | Error | Triangles | Closed | Angle | Same | Rust, s | Rattle, s |",
+        "|---|---|--:|--:|--:|--:|---|--:|---|--:|--:|",
+    ]
+    for it in results:
+        ends = f"{'no' if it['lines'] else 'yes'} | {it['rust']:.1f} | {it['rattle']:.1f} |"
+        if not it["bodies"]:
+            lines.append(f"| `{it['file'].name}` | {it['refusal']} | | | | | | | {ends}")
+        for body in it["bodies"]:
+            start = f"| `{it['file'].name}` | {body.get('name') or '#' + str(body['item'])} |"
+            if "mesh" not in body:
+                lines.append(f"{start} {body.get('faces', '')} | | | | not meshed | | {ends}")
+                continue
+            mesh, volume = body["mesh"], body["volume"]
+            error = f"{abs(mesh['volume'] / volume - 1):.1e}" if volume else ""
+            closed = "yes" if mesh["closed"] else "sheet" if body["sheet"] else "NO"
+            lines.append(
+                f"{start} {body['faces']} | {volume:,.3f} | {error} | {mesh['triangles']:,} | {closed} | {mesh['least_angle']:.1f}° | {ends}"
+            )
+    refused = [(it["file"].name, body) for it in results for body in it["bodies"] if "error" in body]
+    if refused:
+        lines += ["", "## Refused by both versions", ""]
+        lines += [f"- `{name}`, #{body['item']}: {body['error']}" for name, body in refused]
+    return "\n".join(lines) + "\n"
+
+
+def exact_volumes():
+    """The volumes of the vessels that a formula gives, for the parts' sizes in vessels.rs."""
+    skirt = math.pi * (512**2 - 500**2) * 50
+    slope = 250 / 600
+    out = 12 * math.sqrt(1 + slope**2)
+    cone = math.pi * 600 / 3 * (((500 + out) ** 2 + (500 + out) * (250 + out) + (250 + out) ** 2) - (500**2 + 500 * 250 + 250**2))
+    return {
+        "cylindrical-shell": math.pi * (512**2 - 500**2) * 2000,
+        "ellipsoidal-head": skirt + 2 / 3 * math.pi * (512**2 * 262 - 500**2 * 250),
+        "cone": cone,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("files", nargs="*", type=Path)
+    parser.add_argument("-O", dest="optimize", action="store_true", help="compare Rattle's optimised build")
+    parser.add_argument("-j", "--jobs", type=int, default=2)
+    parser.add_argument("--no-build", action="store_true", help="use the programs of the last run")
+    parser.add_argument("--write-vessels", action="store_true", help="make fixtures/vessels again")
+    options = parser.parse_args()
+    rust, rattle = programs(options, "vessels")
+    wrong = [] if options.files else vessels((rust[1], rattle[1]), options)
+    files = [file.resolve() for file in options.files] or fixtures()
+    with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
+        results = []
+        for it in pool.map(lambda file: compare(file, (rust[0], rattle[0])), files):
+            print(f"{'DIFFERENT' if it['lines'] else 'same'}: {it['file'].name}, {it['rust']:.1f} s and {it['rattle']:.1f} s")
+            print("\n".join(it["lines"]), end="\n" if it["lines"] else "")
+            results.append(it)
+    if not options.files:
+        exact = exact_volumes()
+        for it in results:
+            for body in it["bodies"]:
+                known = exact.get(body.get("name", ""))
+                if known and abs(body.get("volume", 0) / known - 1) > 1e-9:
+                    wrong.append(f"{body['name']}: the volume is {body.get('volume')}, and the formula gives {known}")
+        path = ROOT / "docs/parity/steps.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(report(results, options))
+        print(f"wrote {path.relative_to(ROOT)}")
+    for it in results:
+        for body in it["bodies"]:
+            if "mesh" in body and not body["mesh"]["closed"] and not body["sheet"]:
+                wrong.append(f"{it['file'].name}: {body['name'] or body['item']} isn't closed")
+    print("\n".join(wrong), end="\n" if wrong else "")
+    return 1 if wrong or any(it["lines"] for it in results) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Times edits of the whole of solidcore: how long Cargo and Rattle take until apps/step-mesh runs with the edit.
+
+    tools/bench/whole [--runs N] [--json FILE]
+
+As tools/bench/compile, whose parts it uses, but on all that the program links: the kernel and the crates above it,
+1.5 million lines. Cargo builds the pinned crates as solidcore is laid out, with its kernel in one crate, and Rattle
+the ported ones, where it is cut into five. Each builds the same source of the program, in a debug build. It takes
+about half an hour, 10 GB of disk and a quiet machine.
+"""
+
+import argparse
+import importlib.machinery
+import importlib.util
+import json
+import shutil
+import statistics
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+loader = importlib.machinery.SourceFileLoader("compile_times", str(HERE / "compile"))
+base = importlib.util.module_from_spec(importlib.util.spec_from_loader("compile_times", loader))
+sys.dont_write_bytecode = True
+loader.exec_module(base)
+ROOT, SOURCE, rk = base.ROOT, base.SOURCE, base.rk
+BENCH = ROOT / ".rk/bench-whole"
+APP = ROOT / "apps/step-mesh"
+FILE = ROOT / "fixtures/vessels/cone.step"
+
+# A name, the crate of the ported file and its path there, the text as it is and after the edit, and whether the program
+# then prints something else. In the pinned source the first two are in solidcore-kernel. They were chosen before
+# anything was timed: two in the kernel, one in the crate above it that is used the most here, one in the program.
+EDITS = {
+    "body, kernel": (
+        "solidcore-brep", "src/mass/integrator/properties.rs",
+        "        &mut QueryTopology::Prepared(b),\n        estimate_accuracy(accuracy)?,\n        about,\n    )\n}",
+        "        &mut QueryTopology::Prepared(b),\n        estimate_accuracy(accuracy)?,\n        about,\n    )\n    .map(|area| area + 8.0)\n}",
+        True,
+    ),
+    "signature, kernel": (
+        "solidcore-geometry", "src/eval/curve.rs",
+        "    pub fn point(&self, t: f64) -> Option<Vec3> {",
+        "    pub fn point<'a>(&'a self, t: f64) -> Option<Vec3> {",
+        False,
+    ),
+    "body, solidcore-tess": (
+        "solidcore-tess", "src/mesher/size.rs",
+        "{ extent * MAX_LEN_FRACTION }",
+        "{ extent * MAX_LEN_FRACTION * 0.5 }",
+        True,
+    ),
+    "body, step-mesh": (
+        "step-mesh", "src/main.rs",
+        '"; {} triangles, {}, {:.6} mm3',
+        '"; {} triangles; {}, {:.6} mm3',
+        True,
+    ),
+}
+KERNEL = {"solidcore-base", "solidcore-geom", "solidcore-geometry", "solidcore-intersect", "solidcore-brep"}
+
+
+class Cargo(base.Cargo):
+    def __init__(self):
+        self.folder = BENCH / "cargo"
+        crates = [path.name for path in (SOURCE / "crates").iterdir() if path.name not in ("goldens", "diagnostics", "xtask")]
+        for crate in crates:
+            shutil.copytree(SOURCE / "crates" / crate, self.folder / "crates" / crate)
+        for file in ("Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
+            shutil.copy(SOURCE / file, self.folder / file)
+        lines = (SOURCE / "Cargo.toml").read_text().split("\n")
+        members = ", ".join(f'"crates/{crate}"' for crate in [*crates, "step-mesh"])
+        lines = [f"members = [{members}]" if line.startswith("members =") else line for line in lines]
+        lines = [line for line in lines if not line.startswith("default-members")]
+        text = "\n".join(lines).replace("[profile.goldens.package.goldens]\nopt-level = 0\n", "")
+        (self.folder / "Cargo.toml").write_text(text)
+        app = self.folder / "crates/step-mesh"
+        shutil.copytree(APP / "src", app / "src")
+        needs = rk.Graph().crates["step_mesh"]["deps"]
+        deps = "".join(f'{name} = {{ path = "../{name}" }}\n' for name in (it.replace("_", "-") for it in needs) if name != "serde-json")
+        deps += 'serde_json = { workspace = true, features = ["float_roundtrip"] }\n'
+        (app / "Cargo.toml").write_text(
+            f'[package]\nname = "step-mesh"\nversion = "0.0.0"\nedition = "2024"\n\n[dependencies]\n{deps}'
+        )
+
+    def file(self, crate, path):
+        return self.folder / "crates" / ("solidcore-kernel" if crate in KERNEL else crate) / path
+
+    def build(self, memory=False, optimize=False):
+        return base.run(["cargo", "build", "-j", "3", "-p", "step-mesh"], self.folder, memory)
+
+    def check(self, memory=False):
+        return base.run(["cargo", "check", "-j", "3", "-p", "step-mesh"], self.folder, memory)
+
+    def program(self, optimize=False):
+        return self.folder / "target/debug/step-mesh"
+
+
+class Rattle(base.Rattle):
+    def __init__(self):
+        self.folder = BENCH / "rattle"
+        for path in ("crates", "support", "apps"):
+            shutil.copytree(ROOT / path, self.folder / path)
+        shutil.copytree(ROOT / "tools", self.folder / "tools", ignore=shutil.ignore_patterns("target"))
+        shutil.copy(ROOT / "graph.json", self.folder / "graph.json")
+
+    def file(self, crate, path):
+        return self.folder / ("apps" if crate == "step-mesh" else "crates") / crate / path
+
+    def build(self, memory=False, optimize=False):
+        return base.run([self.folder / "tools/rk", "build", "step_mesh:step_mesh"], self.folder, memory)
+
+    def program(self, optimize=False):
+        return self.folder / ".rk/debug/step_mesh"
+
+
+class Watching(Rattle):
+    name = "Rattle, kept running"
+
+    def __init__(self, other):
+        self.folder = other.folder
+        self.process = None
+
+    def start(self):
+        words = [self.folder / "tools/rk", "watch", "step_mesh:step_mesh", "--on-request"]
+        self.process = subprocess.Popen(words, cwd=self.folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.wait()
+
+    wait, build, memory, stop = (getattr(base.Watching, name) for name in ("wait", "build", "memory", "stop"))
+
+
+def output_of(system):
+    words = [system.program(), FILE, "--out", BENCH / "out"]
+    return subprocess.run(words, capture_output=True, text=True, check=True).stdout
+
+
+def edited(system, name, to_new):
+    crate, path, old, new, _ = EDITS[name]
+    file = system.file(crate, path)
+    text = file.read_text()
+    before, after = (old, new) if to_new else (new, old)
+    if text.count(before) != 1:
+        sys.exit(f"{file}: the text to edit is there {text.count(before)} times")
+    file.write_text(text.replace(before, after))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--runs", type=int, default=3, help="edits of each kind, made and taken back by turns")
+    parser.add_argument("--json", type=Path)
+    options = parser.parse_args()
+    shutil.rmtree(BENCH, ignore_errors=True)
+    cargo, rattle = Cargo(), Rattle()
+    watching = Watching(rattle)
+    times, memory = {}, {}
+
+    def note(what, who, seconds):
+        times.setdefault(what, {}).setdefault(who, []).append(seconds)
+        print(f"{what:24} {who:22} {seconds:9.3f} s", flush=True)
+
+    for system in (cargo, rattle):
+        note("cold", system.name, system.build())
+    plain = output_of(cargo)
+    if output_of(rattle) != plain:
+        sys.exit(f"the programs differ:\n{plain}\n{output_of(rattle)}")
+
+    # The compiler that is kept running holds memory, so Cargo has the machine to itself first.
+    printed = {}
+    for name in EDITS:
+        for number in range(options.runs):
+            edited(cargo, name, number % 2 == 0)
+            note(name, cargo.name, cargo.build())
+            printed[name, number % 2] = output_of(cargo)
+        if number % 2 == 0:
+            edited(cargo, name, False)
+            cargo.build()
+    cargo.check()
+    for name in EDITS:
+        for number in range(options.runs):
+            edited(cargo, name, number % 2 == 0)
+            note(name, "cargo check", cargo.check())
+        if number % 2 == 0:
+            edited(cargo, name, False)
+            cargo.check()
+    memory["body, kernel"] = {}
+    for to_new in (True, False):
+        edited(cargo, "body, kernel", to_new)
+        memory["body, kernel"][cargo.name] = cargo.build(memory=True)
+
+    watching.start()
+    for name in EDITS:
+        for number in range(2 * options.runs):
+            edited(rattle, name, number % 2 == 0)
+            note(name, rattle.name, rattle.build())
+            results = [printed[name, number % 2], output_of(rattle)]
+            # So that the executable is known to come from this build
+            rattle.program().unlink()
+            note(name, watching.name, watching.build())
+            results.append(output_of(watching))
+            if len(set(results)) != 1 or (results[0] != plain) != (EDITS[name][4] and number % 2 == 0):
+                sys.exit(f"after `{name}` the programs print:\n" + "\n".join(results))
+    memory["body, kernel"][watching.name] = watching.memory()
+    watching.stop()
+    memory["body, kernel"][rattle.name] = rattle.build(memory=True)
+
+    print("\nmedian in seconds, with the fastest and the slowest")
+    for what, row in times.items():
+        for who, list_ in row.items():
+            print(f"{what:24} {who:22} {statistics.median(list_):9.3f}  ({min(list_):.3f} to {max(list_):.3f})")
+    print("\npeak memory, in MB")
+    for what, row in memory.items():
+        for who, size in row.items():
+            print(f"{what:24} {who:22} {size:9.0f}")
+    if options.json:
+        options.json.write_text(json.dumps({"seconds": times, "megabytes": memory}, indent=1) + "\n")
+    shutil.rmtree(BENCH)
+
+
+if __name__ == "__main__":
+    main()
