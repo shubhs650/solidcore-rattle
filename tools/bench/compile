@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Times how long Cargo and Rattle take to build the same program from the same crates.
+
+    tools/bench/compile [--runs N] [--json FILE]
+
+Cargo builds the pinned solidcore crates as they are, and Rattle the ported ones, each with
+tools/bench/program.rs on top, and the test programs of cad-geom. Both work in copies under .rk/bench, on the same machine, and take
+turns, so that a slow minute hits both. Each edit changes one line in one file, as EDITS lists them;
+after each, the program is run to see that it is a new one that prints what the edit asks for.
+
+Times are wall time from the moment that the edited file is written until the executable is there.
+Memory is the largest sum of resident memory over a command's processes, sampled in runs of their
+own, so that sampling doesn't slow the timed ones.
+"""
+
+import argparse
+import importlib.machinery
+import importlib.util
+import json
+import os
+import shutil
+import statistics
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.dont_write_bytecode = True
+loader = importlib.machinery.SourceFileLoader("rk", str(ROOT / "tools/rk"))
+rk = importlib.util.module_from_spec(importlib.util.spec_from_loader("rk", loader))
+loader.exec_module(rk)
+
+SOURCE = rk.STORE / "solidcore"
+CRATES = ["solidcore-numerics", "cad-values", "cad-mesh", "cad-geom"]
+BENCH = ROOT / ".rk/bench"
+
+# A name, the file, the line as it is, the line after the edit, and what the program then prints
+# in place of what. The first two are in the largest crate, the last two in one that every other
+# crate uses. They were chosen before anything was timed.
+EDITS = {
+    "body, cad-geom": (
+        "crates/cad-geom/src/profile.rs",
+        "            self.sin * p.x + self.cos * p.y,\n        ) + self.shift",
+        "            self.sin * p.x + self.cos * p.y + 8.0,\n        ) + self.shift",
+        True,
+    ),
+    "signature, cad-geom": (
+        "crates/cad-geom/src/profile.rs",
+        "    pub fn apply(&self, p: Vec2) -> Vec2 {",
+        "    pub fn apply(self, p: Vec2) -> Vec2 {",
+        False,
+    ),
+    "body, cad-values": (
+        "crates/cad-values/src/vec.rs",
+        "        [self.x as f32, self.y as f32, self.z as f32]",
+        "        [self.x as f32, self.y as f32, self.z as f32 + 8.0]",
+        True,
+    ),
+    "signature, cad-values": (
+        "crates/cad-values/src/vec.rs",
+        "    pub fn to_f32(self) -> [f32; 3] {",
+        "    pub fn to_f32(&self) -> [f32; 3] {",
+        False,
+    ),
+}
+
+
+def children():
+    """Each process's parent and resident pages."""
+    found = {}
+    for name in os.listdir("/proc"):
+        if name.isdigit():
+            try:
+                stat = Path(f"/proc/{name}/stat").read_text().rpartition(")")[2].split()
+                found[int(name)] = (int(stat[1]), int(stat[21]))
+            except (OSError, IndexError):
+                pass
+    return found
+
+
+def peak_of(process):
+    """The largest memory of a process and all below it, in MB, until it ends."""
+    largest = 0
+    while process.poll() is None:
+        table = children()
+        total = 0
+        for pid, (_, pages) in table.items():
+            at = pid
+            while at in table and at != process.pid:
+                at = table[at][0]
+            if at == process.pid:
+                total += pages
+        largest = max(largest, total)
+        time.sleep(0.002)
+    return largest * os.sysconf("SC_PAGE_SIZE") / 1e6
+
+
+def run(words, folder, memory=False):
+    """The seconds that a command takes, or its memory."""
+    environment = {**os.environ, "CARGO_TERM_COLOR": "never", "CARGO_NET_OFFLINE": "true"}
+    start = time.perf_counter()
+    process = subprocess.Popen(words, cwd=folder, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    chunks = []
+    reader = threading.Thread(target=lambda: chunks.append(process.stdout.read()))
+    reader.start()
+    result = peak_of(process) if memory else None
+    process.wait()
+    spent = time.perf_counter() - start
+    reader.join()
+    if process.returncode:
+        sys.exit(f"{' '.join(map(str, words))} failed:\n{b''.join(chunks).decode(errors='replace')}")
+    return result if memory else spent
+
+
+class Cargo:
+    name = "Cargo"
+
+    def __init__(self):
+        self.folder = BENCH / "cargo"
+        for crate in CRATES:
+            shutil.copytree(SOURCE / "crates" / crate, self.folder / "crates" / crate)
+        for file in ("Cargo.lock", "rust-toolchain.toml", "clippy.toml"):
+            shutil.copy(SOURCE / file, self.folder / file)
+        lines = (SOURCE / "Cargo.toml").read_text().split("\n")
+        members = ", ".join(f'"crates/{crate}"' for crate in [*CRATES, "program"])
+        lines = [f"members = [{members}]" if line.startswith("members =") else line for line in lines]
+        lines = [line for line in lines if not line.startswith("default-members")]
+        text = "\n".join(lines).replace("[profile.goldens.package.goldens]\nopt-level = 0\n", "")
+        (self.folder / "Cargo.toml").write_text(text)
+        deps = "".join(f'{crate} = {{ path = "../{crate}" }}\n' for crate in CRATES)
+        program = self.folder / "crates/program"
+        (program / "src").mkdir(parents=True)
+        shutil.copy(HERE / "program.rs", program / "src/main.rs")
+        (program / "Cargo.toml").write_text(
+            f'[package]\nname = "program"\nversion = "0.0.0"\nedition = "2021"\n\n[dependencies]\n{deps}'
+        )
+
+    def clean(self):
+        shutil.rmtree(self.folder / "target", ignore_errors=True)
+
+    def clean_own(self):
+        """Leaves what comes from other people's crates, which an edit never builds again."""
+        for profile in ("debug", "release"):
+            for path in (self.folder / "target" / profile).glob("**/*"):
+                own = [name.replace("-", "_") for name in [*CRATES, "program"]]
+                if path.is_file() and any(name in str(path).replace("-", "_") for name in own):
+                    path.unlink()
+
+    def build(self, memory=False, optimize=False):
+        return run(["cargo", "build", *(["--release"] if optimize else [])], self.folder, memory)
+
+    def check(self, memory=False):
+        return run(["cargo", "check"], self.folder, memory)
+
+    def tests(self, memory=False, options=("--no-run",)):
+        return run(["cargo", "test", "-p", "cad-geom", *options], self.folder, memory)
+
+    def program(self, optimize=False):
+        return self.folder / "target" / ("release" if optimize else "debug") / "program"
+
+
+class Rattle:
+    name = "Rattle"
+
+    def __init__(self):
+        self.folder = BENCH / "rattle"
+        for path in ("crates", "support"):
+            shutil.copytree(ROOT / path, self.folder / path)
+        shutil.copytree(ROOT / "tools", self.folder / "tools", ignore=shutil.ignore_patterns("target"))
+        graph = json.loads((ROOT / "graph.json").read_text())
+        graph["crates"] = {
+            name: it for name, it in graph["crates"].items()
+            if it["folder"].startswith("support/") or Path(it["folder"]).name in CRATES
+        }
+        graph["crates"]["program"] = {
+            "folder": "program", "root": None, "edition": "2021", "dev_deps": [], "tests": {},
+            "deps": [crate.replace("-", "_") for crate in CRATES], "binaries": {"program": "src/main.rs"},
+        }
+        (self.folder / "graph.json").write_text(json.dumps(graph))
+        (self.folder / "program/src").mkdir(parents=True)
+        shutil.copy(HERE / "program.rs", self.folder / "program/src/main.rs")
+        self.watcher = None
+
+    def clean(self):
+        shutil.rmtree(self.folder / ".rk", ignore_errors=True)
+
+    def build(self, memory=False, optimize=False):
+        words = [self.folder / "tools/rk", "build", "program:program", *(["-O"] if optimize else [])]
+        return run(words, self.folder, memory)
+
+    def tests(self, memory=False, options=("--no-run",)):
+        return run([self.folder / "tools/rk", "test", "cad_geom", *options], self.folder, memory)
+
+    def program(self, optimize=False):
+        return self.folder / ".rk" / ("release" if optimize else "debug") / "program"
+
+
+class Watching(Rattle):
+    """The compiler kept running, which is what `rk watch` does; here each build is asked for."""
+
+    name = "Rattle, kept running"
+
+    def __init__(self, other):
+        self.folder = other.folder
+        self.process = None
+
+    def start(self):
+        words = [self.folder / "tools/rk", "watch", "program:program", "--on-request"]
+        self.process = subprocess.Popen(words, cwd=self.folder, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.wait()
+
+    def wait(self):
+        for line in self.process.stdout:
+            if line.strip() == "ok":
+                return
+            if line.strip() == "failed":
+                break
+        sys.exit("the watching build failed")
+
+    def build(self, memory=False, optimize=False):
+        start = time.perf_counter()
+        self.process.stdin.write("\n")
+        self.process.stdin.flush()
+        self.wait()
+        return time.perf_counter() - start
+
+    def memory(self):
+        """The largest that it has been since it started, in MB."""
+        table = children()
+        total = 0
+        for pid in table:
+            at = pid
+            while at in table and at != self.process.pid:
+                at = table[at][0]
+            if at == self.process.pid:
+                for line in Path(f"/proc/{pid}/status").read_text().splitlines():
+                    if line.startswith("VmHWM"):
+                        total += int(line.split()[1]) / 1000
+        return total
+
+    def stop(self):
+        self.process.stdin.close()
+        self.process.wait()
+
+
+def output_of(system, optimize=False):
+    return subprocess.run([system.program(optimize)], capture_output=True, text=True, check=True).stdout
+
+
+def edited(system, name, to_new):
+    """Makes the edit, or takes it back."""
+    path, old, new, _ = EDITS[name]
+    file = system.folder / path
+    text = file.read_text()
+    before, after = (old, new) if to_new else (new, old)
+    if text.count(before) != 1:
+        sys.exit(f"{file}: the line to edit is there {text.count(before)} times")
+    file.write_text(text.replace(before, after))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--runs", type=int, default=7)
+    parser.add_argument("--json", type=Path)
+    options = parser.parse_args()
+    shutil.rmtree(BENCH, ignore_errors=True)
+    cargo, rattle = Cargo(), Rattle()
+    watching = Watching(rattle)
+    times, memory = {}, {}
+
+    def note(what, who, seconds):
+        times.setdefault(what, {}).setdefault(who, []).append(seconds)
+        print(f"{what:32} {who:22} {seconds:8.3f} s", flush=True)
+
+    for _ in range(options.runs):
+        for system in (cargo, rattle):
+            system.clean()
+            note("cold", system.name, system.build())
+    for _ in range(options.runs):
+        cargo.clean_own()
+        note("cold, but for other people's crates", cargo.name, cargo.build())
+    plain = output_of(cargo)
+    if output_of(rattle) != plain:
+        sys.exit(f"the programs differ:\n{plain}\n{output_of(rattle)}")
+
+    watching.start()
+    expected = {}
+    for name in EDITS:
+        for number in range(2 * ((options.runs + 1) // 2)):
+            to_new = number % 2 == 0
+            results = []
+            for system in (cargo, rattle):
+                edited(system, name, to_new)
+                note(name, system.name, system.build())
+                results.append(output_of(system))
+                if system is rattle:
+                    # So that the executable is known to come from this build.
+                    system.program().unlink()
+                    note(name, watching.name, watching.build())
+                    results.append(output_of(watching))
+            wanted = EDITS[name][3] and to_new
+            if len(set(results)) != 1 or (results[0] != plain) != wanted:
+                sys.exit(f"after `{name}` the programs print:\n" + "\n".join(results))
+            expected[name] = results[0]
+    memory["edits"] = {watching.name: watching.memory()}
+    watching.stop()
+
+    for name in EDITS:
+        cargo.check()
+        for number in range(2 * ((options.runs + 1) // 2)):
+            edited(cargo, name, number % 2 == 0)
+            note(name, "cargo check", cargo.check())
+    for _ in range(options.runs):
+        cargo.clean()
+        note("cold", "cargo check", cargo.check())
+
+    name = "body, cad-geom"
+    for system in (cargo, rattle):
+        system.tests()
+    for number in range(2 * ((options.runs + 1) // 2)):
+        for system in (cargo, rattle):
+            edited(system, name, number % 2 == 0)
+            note("tests built after the same edit", system.name, system.tests())
+    # The edit is taken back, so these pass.
+    for _ in range(3):
+        for system in (cargo, rattle):
+            note("tests run, nothing to build", system.name, system.tests(options=()))
+
+    for _ in range(options.runs):
+        for system in (cargo, rattle):
+            system.clean()
+            note("optimised, cold", system.name, system.build(optimize=True))
+            if output_of(system, True) != plain:
+                sys.exit(f"{system.name}'s optimised program prints something else")
+
+    for system in (cargo, rattle):
+        system.clean()
+        memory.setdefault("cold", {})[system.name] = system.build(memory=True)
+        worst = 0
+        for name in EDITS:
+            for to_new in (True, False):
+                edited(system, name, to_new)
+                worst = max(worst, system.build(memory=True))
+        memory["edits"][system.name] = worst
+        system.clean()
+        memory.setdefault("optimised, cold", {})[system.name] = system.build(memory=True, optimize=True)
+    cargo.clean()
+    memory["cold"]["cargo check"] = cargo.check(memory=True)
+
+    print(f"\nmedian of {options.runs} or more, in seconds, with the fastest and the slowest")
+    for what, row in times.items():
+        for who, list_ in row.items():
+            print(f"{what:36} {who:22} {statistics.median(list_):8.3f}  ({min(list_):.3f} to {max(list_):.3f})")
+    print("\npeak memory, in MB")
+    for what, row in memory.items():
+        for who, size in row.items():
+            print(f"{what:36} {who:22} {size:8.0f}")
+    if options.json:
+        options.json.write_text(json.dumps({"seconds": times, "megabytes": memory}, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()

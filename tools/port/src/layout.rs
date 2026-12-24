@@ -163,7 +163,7 @@ fn crate_folder(it: &Ported, root: &Path, out: &Path) -> Outcome<()> {
         write(&folder.join(DOC_TESTS), text)?;
     }
     write(&folder.join("Cargo.toml"), cargo_manifest(it))?;
-    write(&folder.join("BUILD.bazel"), bazel_file(it, !doc.is_empty()))?;
+    write(&folder.join("BUILD.bazel"), bazel_file(it))?;
     apply_patches(&root.join("patches").join(name), out)
 }
 
@@ -239,27 +239,28 @@ fn label(name: &str) -> String {
     format!("//{folder}/{name}:{}", crate_name(name))
 }
 
-fn bazel_file(it: &Ported, has_doc_tests: bool) -> String {
+fn bazel_file(it: &Ported) -> String {
     let package = it.package;
     let list = |names: &[String]| {
-        let mut labels: Vec<String> = names.iter().map(|name| format!("{:?}", label(name))).collect();
-        labels.push("\"@rattle//library/std\"".to_owned());
-        labels.iter().map(|label| format!("        {label},\n")).collect::<String>()
+        names.iter().map(|name| format!("        {:?},\n", label(name))).collect::<String>()
     };
     let mut text = String::from(
-        "# Written by tools/port.\nload(\"@rattle//bazel:rules.bzl\", \"rattle_library\")\n\npackage(default_visibility = [\"//visibility:public\"])\n",
+        "# Written by tools/port.\nload(\"@rattle//bazel:rules.bzl\", \"rattle_library\")\n",
     );
     if let Some(library) = package.library() {
         let _ = write!(
             text,
-            "\nrattle_library(\n    name = {:?},\n    srcs = glob([\"src/**\"]),\n    crate_edition = {:?},\n    crate_root = {:?},\n    deps = [\n{}    ],\n)\n",
+            "\nrattle_library(\n    name = {:?},\n    crate_edition = {:?},\n    root = {:?},\n",
             crate_name(&package.name),
             package.edition,
             library.path,
-            list(&it.deps)
         );
+        let _ = write!(text, "    deps = [\n{}        \"@rattle//library/std\",\n    ],\n", list(&it.deps));
+        if !it.dev_deps.is_empty() {
+            let _ = write!(text, "    test_deps = [\n{}    ],\n", list(&it.dev_deps));
+        }
+        text.push_str(")\n");
     }
-    let _ = has_doc_tests;
     text
 }
 

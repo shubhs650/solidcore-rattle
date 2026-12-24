@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Runs the tests of support/serde_json against the real serde and serde_json, to show that they
+# expect what those crates give.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+folder=$PWD/.rk/json-oracle
+mkdir -p "$folder/src" "$folder/tests"
+cp support/serde_json/tests/json.rs "$folder/tests/"
+: > "$folder/src/lib.rs"
+cat > "$folder/Cargo.toml" <<'TOML'
+[package]
+name = "json-oracle"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+serde = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[workspace]
+TOML
+cd "$folder" && cargo test --test json "$@"

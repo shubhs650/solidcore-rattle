@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Proved builds. Run them with `tools/rk prove`, which says where the toolchain is (`--override_module`)."""
+
+module(name = "solidcore_rattle")
+
+bazel_dep(name = "rattle")

@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Compiles each probe with rustc and with Rattle, and says whether they agree.
+
+    tools/probes/run [NAME]...    print a line for each probe, and the differences
+    tools/probes/run --table      print the table of docs/RATTLE-SUPPORT.md
+"""
+
+import concurrent.futures
+import importlib.machinery
+import importlib.util
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+loader = importlib.machinery.SourceFileLoader("rk", str(HERE.parent / "rk"))
+rk = importlib.util.module_from_spec(importlib.util.spec_from_loader("rk", loader))
+loader.exec_module(rk)
+
+
+def run(program):
+    result = subprocess.run([program], capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL)
+    return result.stdout, result.returncode
+
+
+def probe(name):
+    """What the probe is about, the verdict, and what shows it."""
+    source = HERE / f"src/{name}.rs"
+    about = source.read_text().splitlines()[0].removeprefix("//! ")
+    out = rk.OUT / "probes"
+    out.mkdir(parents=True, exist_ok=True)
+    theirs, ours = out / f"{name}.rustc", out / f"{name}.rattle"
+    result = subprocess.run(["rustc", "--edition", "2024", "-A", "warnings", source, "-o", theirs], capture_output=True, text=True)
+    if result.returncode:
+        return about, "broken probe", result.stderr
+    words = [rk.RATTLE, "build", "--unproved", "--library-crates", ",".join(rk.LIBRARY)]
+    words += [f"{it}={rk.HOME}/bazel-bin/library/{it}/{it}.rti" for it in rk.LIBRARY]
+    words += [f"{name}={source},core,std", "--crate-name", name, "--edition", f"{name}/2024", "--output", ours]
+    result = subprocess.run(words, capture_output=True, text=True)
+    if result.returncode:
+        return about, "refused", result.stderr
+    expected, found = run(theirs), run(ours)
+    if expected == found:
+        return about, "same", ""
+    text = f"rustc ended with {expected[1]}, Rattle with {found[1]}\n"
+    for a, b in zip(expected[0].splitlines(), found[0].splitlines()):
+        if a != b:
+            text += f"  rustc : {a}\n  Rattle: {b}\n"
+    if expected[0] == found[0]:
+        text += "the output is the same\n"
+    return about, "differs", text
+
+
+def main():
+    words = sys.argv[1:]
+    table = "--table" in words
+    names = [word for word in words if word != "--table"] or sorted(path.stem for path in (HERE / "src").glob("*.rs"))
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+        results = list(zip(names, pool.map(probe, names)))
+    if table:
+        print("| Probe | What it uses | Result |\n|---|---|---|")
+    for name, (about, verdict, text) in results:
+        if table:
+            print(f"| [`{name}`](../tools/probes/src/{name}.rs) | {about} | {verdict} |")
+        else:
+            print(f"{verdict:12} {name}: {about}")
+            if text:
+                print("    " + "\n    ".join(text.strip().splitlines()[:14]))
+
+
+if __name__ == "__main__":
+    main()

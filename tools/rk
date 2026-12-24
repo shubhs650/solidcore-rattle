@@ -257,6 +257,8 @@ async def test(graph, options):
         print(failure, file=sys.stderr)
     count = sum(not isinstance(it, BaseException) for it in built)
     print(f"built {count} test programs in {time.monotonic() - start:.2f} s ({steps.ran} steps)")
+    if options.no_run:
+        return 1 if failures else 0
 
     free = asyncio.Semaphore(options.jobs)
     totals = [0, 0, 0]
@@ -324,12 +326,13 @@ def chosen_binary(graph, word):
 
 
 async def build(graph, options):
-    names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
     start = time.monotonic()
     steps = Steps(graph, options.jobs)
-    await asyncio.gather(*[steps.library_object(name) for name in names if graph.crates[name]["root"]])
-    binaries = [chosen_binary(graph, word) for word in options.crates if ":" in word]
-    for name, binary in binaries or graph.binaries(names):
+    # `rattle build` compiles all that a binary uses, so only a library that is asked for has steps.
+    libraries = [graph.find(word)[0] for word in options.crates if ":" not in word] or ([] if options.crates else list(graph.crates))
+    await asyncio.gather(*[steps.library_object(name) for name in libraries if graph.crates[name]["root"]])
+    binaries = [chosen_binary(graph, word) for word in options.crates if ":" in word] + graph.binaries(libraries)
+    for name, binary in binaries:
         output, words = build_command(graph, name, binary, options)
         if subprocess.run(words).returncode:
             return 1
@@ -341,7 +344,7 @@ async def build(graph, options):
 def bazel(graph, options):
     names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
     targets = [f"//{graph.crates[name]['folder']}:{name}" for name in names]
-    return subprocess.run(["bazel", "build", *targets], cwd=ROOT).returncode
+    return subprocess.run(["bazel", "build", f"--override_module=rattle={HOME}", *targets], cwd=ROOT).returncode
 
 
 def main():
@@ -356,11 +359,14 @@ def main():
             command.add_argument("crates", nargs="*")
         if name in ("watch", "run"):
             command.add_argument("binary")
+        if name == "watch":
+            command.add_argument("--on-request", action="store_true", help="build at each line of standard input instead")
         if name == "run":
             command.add_argument("arguments", nargs="*")
         if name == "test":
             command.add_argument("-k", default="", help="run only the tests whose names hold this")
             command.add_argument("--ignored", action="store_true", help="run the ignored tests too")
+            command.add_argument("--no-run", action="store_true", help="only build the test programs")
     options = parser.parse_args()
     try:
         if not RATTLE.exists():
@@ -375,7 +381,7 @@ def main():
             return asyncio.run({"build": build, "test": test}[options.command](graph, options))
         output, words = build_command(graph, *chosen_binary(graph, options.binary), options)
         if options.command == "watch":
-            return subprocess.run([*words, "--watch"]).returncode
+            return subprocess.run([*words, "--incremental" if options.on_request else "--watch"]).returncode
         if code := subprocess.run(words).returncode:
             return code
         return subprocess.run([output, *options.arguments]).returncode

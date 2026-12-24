@@ -5,11 +5,13 @@
 //! port generate [--source DIR] [--root DIR] [CRATE]...   rewrite crates/ (default: every crate in crates.txt)
 //! port check    [--source DIR] [--root DIR]              fail unless crates/ is what generate writes
 //! port parity   [--source DIR] CRATE                     the parts of tools/parity's program, as JSON
+//! port audit    [--source DIR]                           the tables of docs/AUDIT.md
 //! ```
 //!
 //! Every change is one of the rules in docs/PORTING-RULES.md, or a patch in patches/CRATE/, which is
 //! applied after the rules. So nothing in crates/ is edited by hand.
 
+mod audit;
 mod doc_tests;
 mod edit;
 mod error_rule;
@@ -78,7 +80,8 @@ fn run() -> Outcome<()> {
             }
             Ok(())
         }
-        _ => Err("usage: port generate|check|parity [--source DIR] [--root DIR] [CRATE]...".to_owned()),
+        "audit" => audit::audit(&options.source),
+        _ => Err("usage: port generate|check|parity|audit [--source DIR] [--root DIR] [CRATE]...".to_owned()),
     }
 }
 

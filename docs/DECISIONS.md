@@ -1,0 +1,29 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Decisions
+
+Technical choices, newest last, each with its reason. A later entry may replace an earlier one and says so.
+
+1. **The port tool is written in Rust,** with `syn`, and edits the source's text by position. It has to parse Rust
+   exactly, and it runs beside the oracle, which needs Rust anyway. It is no part of the kernel.
+2. **The generated tree is committed.** A session or a person can build and read it without the tool, and
+   `port check` shows that it is what the tool writes.
+3. **The ported files compile under `rustc` too.** That tells a rule's mistake from the compiler's.
+4. **serde is replaced by `support/serde`.** `Serialize` and `Serializer` keep serde's shape, because the record's
+   binary format is a hand-written `Serializer`. `Deserialize` is new: a value is read from a tree
+   (`de::Content`), so an impl is one plain function with no visitor and no generics, which compiles quickly.
+   Known differences: an error in the data doesn't name its line and column; a struct that is given as a list
+   doesn't fill trailing `default` fields; a map keyed by an enum words the error for a key that isn't text in its
+   own way. The *kind* of error is the same in all cases compared.
+5. **`thiserror` is replaced by written impls,** and `libm` by `support/libm`, which holds the same algorithms.
+6. **Examples in documentation become ordinary tests,** since Rattle has no `rustdoc`.
+7. **`tools/rk` runs the builds,** in Python. `rattle build` compiles and links a program by itself, but takes no
+   tests, so `rk` runs the compiler's separate steps for those and keeps their outputs by content hash.
+8. **Each test runs in a process of its own,** as Rattle's own rules do, since a panic ends the process.
+9. **The differential harness compares text,** in which each `f64` is written as its bits. One generated program is
+   compiled by both compilers. A case that panics has to panic in both.
+10. **The harness builds the oracle at opt-level 0.** At level 1, LLVM swaps the operands of some additions. That
+    changes the sign of a NaN, and with it `total_cmp`'s order. See `docs/UPSTREAM-FINDINGS.md`.
+11. **`LICENSE` is solidcore's file,** which carries NVIDIA's copyright line. It replaces the plain Apache-2.0 text
+    that the repository started with.
+12. **`cadmpeg-ir` and `solidcore-cadir` are left out** until someone asks for them. No phase's gate needs them.
