@@ -6,6 +6,7 @@ use super::Projection as Proj;
 use crate::eval::ray_tensor::{zip, Interval};
 use crate::math::Vec3;
 use crate::nurbs::math::CPoint as HPoint;
+pub mod prepare;
 pub use prepare::FaceBuilder;
 use screen::region_contains_box;
 pub use screen::{

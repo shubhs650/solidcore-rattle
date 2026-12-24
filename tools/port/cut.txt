@@ -4,7 +4,7 @@
 #   module NAME CRATES...    the crates that have a part of this module; the first is where its parts go
 #   CRATE KEY                but for this one
 #   from CRATE KEY           a name that is imported only from this crate on
-#   pub KEY [FIELD...]       it, or these fields, are used in another crate, so they have to be public
+#   pub KEY [: FIELD...]     it, or these fields, are used in another crate, so they have to be public
 #   above KEY                a method whose type is in a lower crate, so that it has to be a trait's
 #   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate
 
@@ -812,7 +812,7 @@ methods kernel
 module blend::ids base brep
 brep enum FilletErrorType
 pub struct FilletGeomId : 0
-module blend::round_room brep base geometry
+module blend::round_room brep base geometry kernel
 from geometry crate::curve::curve::p8::CurveIntersectOptions
 from geom crate::geom::extent1d::Extent1d
 from geom crate::geom::solution_array::ObjectKind
@@ -1803,6 +1803,8 @@ module eval::boundary_reparam geometry kernel
 pub const MOST_PIECES
 pub const MISS
 pub const WINDOW
+pub struct Reparam
+pub fn reparametrised
 pub fn first_map
 pub fn refine
 pub fn norm_up_of
@@ -1857,10 +1859,12 @@ pub struct CurveHit : distance2 fraction point
 pub struct Visibility : context_depth depth direction origin tolerance
 module eval::forms_view_queries::native_face geometry kernel
 pub fn enclosed_control
+pub fn control
 pub trait RationalControl
 pub type Result
 pub const MAX_CONTROLS
 pub const MAX_DEGREE
+pub const MAX_DEPTH
 pub struct Tile
 pub struct Tile : controls degree enclosed uv
 pub impl Tile::bounded_controls
@@ -1869,6 +1873,7 @@ pub struct JoinBand
 pub struct JoinBand : uv world
 pub struct PreparedFace : joins native_face tiles trim_bounds trims
 pub fn spend
+pub fn valid_controls
 pub impl PreparedFace::root_corner_visible
 pub impl PreparedFace::inside
 pub impl PreparedFace::trim_clear
@@ -1897,7 +1902,7 @@ pub impl ChartSpan<'a>::new
 pub impl ChartSpan<'a>::bounds
 pub struct Extraction
 pub fn children
-module eval::forms_view_queries::native_face::prepare geometry
+module eval::forms_view_queries::native_face::prepare geometry kernel
 pub type Domain
 pub struct FaceBuilder : face trim_controls
 pub fn surface_tiles
@@ -1942,7 +1947,7 @@ pub enum Piece : 0 1 a apex b c control degree nurbs periodic pts rho
 pub fn len
 pub fn dist
 module eval::outline::pieces::tests kernel
-module eval::pcurve geometry base geom
+module eval::pcurve geometry base geom kernel
 from geometry super::boundary_reparam::reparametrised
 from geometry super::spline::EvalSurface
 from geometry super::spline::Nurbs
@@ -2101,7 +2106,7 @@ pub fn finite
 pub fn unit
 module geom::affine_fit::tests kernel
 module geom::affine_fit::tests::oracle kernel
-module geom::analytic_contact geom
+module geom::analytic_contact geom kernel
 pub fn parallel
 pub fn round_contact
 pub fn sphere_pair_exact
@@ -2111,11 +2116,21 @@ pub fn line_sphere_exact
 pub fn line_cylinder_exact
 pub fn circle_plane_exact
 module geom::analytic_contact_tests kernel
-module geom::analytic_sign geom
+module geom::analytic_sign geom kernel
 pub const WINDOW_LO
 pub const WINDOW_HI
 pub const U
 pub fn err
+pub fn in_window
+pub fn vec_in_window
+pub fn decide
+pub fn x_sum
+pub fn x_diff
+pub fn x_mul
+pub fn x_sign
+pub fn x_diff3
+pub fn x_dot
+pub fn x_norm2
 pub fn plane_side_exact
 pub fn sphere_side_exact
 pub fn cone_radius_exact
@@ -4598,7 +4613,7 @@ module intersect::topology_solver::projected_residual::tests kernel
 methods kernel
 module intersect::topology_solver::silhouette_accuracy_tests kernel
 methods kernel
-module intersect::trace_refit geometry
+module intersect::trace_refit geometry kernel
 pub struct TraceRefit : after before bounds curves
 pub enum TraceSkip : member part why
 pub fn collapse_short_runs
@@ -5338,6 +5353,7 @@ module nurbs::crv_deviation::tests kernel
 module nurbs::crv_fit geometry kernel
 module nurbs::crv_fit::end_directions geometry kernel
 pub struct EndDirectionFit : curve end_reach start_reach
+pub fn free_normal_matrix
 module nurbs::crv_fit::end_directions::tests kernel
 module nurbs::crv_fit::p1 geometry kernel
 pub struct Homogeneous
@@ -5352,7 +5368,7 @@ pub enum Tan
 module nurbs::crv_fit::p3::tests kernel
 module nurbs::crv_fit::p4 geometry kernel
 module nurbs::crv_fit::p4::tests kernel
-module nurbs::crv_fit::shared geometry
+module nurbs::crv_fit::shared geometry kernel
 pub struct HeldKnot : at multiplicity
 pub struct SharedFit : bounds curves fits knots
 pub enum Kind
@@ -5624,7 +5640,7 @@ pub type Net
 pub struct Patch
 pub enum NextNet
 module nurbs::nurbs_srf::tests kernel
-module nurbs::offset_field geometry
+module nurbs::offset_field geometry kernel
 pub struct Locks : u_max u_min v_max v_min
 pub struct OffsetField : u_knots
 pub impl OffsetField::surface_over
@@ -6937,7 +6953,7 @@ pub struct UnitVector : bound value
 pub enum Exact
 methods brep
 module query::normal::tests kernel
-module query::offset_wall brep
+module query::offset_wall brep kernel
 pub struct WallLimits : max_draft_degrees max_thickness min_thickness slack tolerance tolerance_share
 pub struct SideReading : edges edges_met interior met
 pub struct WallReading : blocked field holes relation sides thickness tolerance
@@ -7537,7 +7553,7 @@ pub impl OffsetEval<'a>::new
 methods brep
 module surface::offset_surface::tests kernel
 methods kernel
-module surface::offset_wall geometry
+module surface::offset_wall geometry kernel
 pub struct Side : face outward
 pub struct Ball : centre contact contact_uv on_first opposed radius square
 pub enum Relation : bound thickness
@@ -7796,7 +7812,7 @@ module surface::reach::tests kernel
 module surface::recognise geometry
 pub struct Recognised : exact implicit
 pub struct Samples
-module surface::relief_field geometry
+module surface::relief_field geometry kernel
 pub struct ReliefFit : base_tolerance cell max_spans outward tolerance
 pub enum Relief : deviation spans surface
 pub fn arc_off

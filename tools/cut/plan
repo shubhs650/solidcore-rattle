@@ -4,7 +4,7 @@
 
     tools/cut/plan UNCUT REFS
 
-UNCUT is a workspace that `port generate --uncut` wrote, and REFS the folder where tools/refs/run left what it read
+UNCUT is a workspace that `port generate --whole` wrote, and REFS the folder where tools/refs/run left what it read
 of that. It needs scipy. Run it again when the pinned source changes; docs/PORTING-RULES.md says how.
 
 Every reference has to lead to the same crate or a lower one. Parts that refer to each other in a circle move
@@ -357,10 +357,10 @@ class Plan:
                                 wanted.update(*(home.get(it, ()) for it in inside))
                             else:
                                 wanted.add(start[unit])
-                    above = module.rpartition("::")[0]
-                    if module and not wanted <= home[above]:
-                        home[above] |= wanted
-                        changed = True
+                    for above in {module.rpartition("::")[0], self.declared_in.get(module, "")} if module else ():
+                        if not wanted <= home[above]:
+                            home[above] |= wanted
+                            changed = True
                     if wanted != home[module]:
                         home[module] = wanted
                         changed = True
@@ -414,7 +414,7 @@ class Plan:
             "#   module NAME CRATES...    the crates that have a part of this module; the first is where its parts go",
             "#   CRATE KEY                but for this one",
             "#   from CRATE KEY           a name that is imported only from this crate on",
-            "#   pub KEY [FIELD...]       it, or these fields, are used in another crate, so they have to be public",
+            "#   pub KEY [: FIELD...]     it, or these fields, are used in another crate, so they have to be public",
             "#   above KEY                a method whose type is in a lower crate, so that it has to be a trait's",
             "#   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate",
             "",
@@ -453,6 +453,19 @@ class Plan:
         return above
 
 
+def declared_elsewhere(uncut, units):
+    """The modules whose file has another name than they, by that file's name, and the module that declares each."""
+    found = {}
+    for (module, key), (file, start, end) in units.items():
+        if key.startswith("mod "):
+            named = re.search(rb'#\[path = "([^"]+)\.rs"\]', (uncut / KERNEL / file).read_bytes()[start:end])
+            if named:
+                beside = module.rpartition("::")[0]
+                name = named[1].decode().replace("/", "::")
+                found[f"{beside}::{name}" if beside else name] = module
+    return found
+
+
 def private_uses(uncut, units):
     """Which imports have no visibility at all."""
     texts, private = {}, {}
@@ -471,6 +484,7 @@ def main():
     graph = Graph(uncut, refs)
     plan = Plan(graph, layers)
     plan.private = private_uses(uncut, graph.units)
+    plan.declared_in = declared_elsewhere(uncut, graph.units)
     plan.write(source / "cut.txt")
 
 

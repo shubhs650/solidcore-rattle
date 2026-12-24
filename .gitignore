@@ -5,3 +5,4 @@
 /upstream
 /bazel-*
 Cargo.lock.orig
+__pycache__/

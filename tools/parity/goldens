@@ -170,6 +170,38 @@ def compare(unit, options, program):
     }
 
 
+def report(results, options):
+    """What docs/parity/goldens.md says."""
+    groups = {}
+    for it in results:
+        groups.setdefault(it["unit"].split(".")[0], []).append(it)
+    total = {key: sum(it[key] for it in results) for key in ("cases", "different", "rust", "rattle")}
+    lines = [
+        "# The golden units",
+        "",
+        "Written by `tools/parity/goldens" + (" -O" if options.optimize else "") + "`, whose first lines say what it does.",
+        "",
+        f"- Units: {len(results)}, with {total['cases']:,} cases ({options.seeds} seeds for each random one)",
+        f"- Different: {total['different']}",
+        "",
+        "Times are sums over the units, each in a process of its own, with several at a time: they show no more than the order of "
+        "size. Rust is at opt-level 1" + (", Rattle at `-O`." if options.optimize else ", Rattle not optimised."),
+        "",
+        "| Units | Number | Cases | Different | Rust, s | Rattle, s |",
+        "|---|--:|--:|--:|--:|--:|",
+    ]
+    for name, units in sorted(groups.items()):
+        cases, different = sum(it["cases"] for it in units), sum(it["different"] for it in units)
+        times = [sum(it[key] for it in units) for key in ("rust", "rattle")]
+        lines.append(f"| `{name}` | {len(units)} | {cases:,} | {different} | {times[0]:.0f} | {times[1]:.0f} |")
+    lines.append(f"| all | {len(results)} | {total['cases']:,} | {total['different']} | {total['rust']:.0f} | {total['rattle']:.0f} |")
+    for it in results:
+        if it["different"]:
+            lines += ["", f"## `{it['unit']}`", "", f"{it['different']} of {it['cases']} cases differ:", ""]
+            lines += [f"- `{name}`" for name in it["names"][:50]]
+    return "\n".join(lines) + "\n"
+
+
 def clip(text, other):
     """The part of the text around the first difference."""
     if text is None or other is None:
@@ -211,6 +243,8 @@ def main():
                 print(line, flush=True)
     results.sort(key=lambda it: it["unit"])
     (WORK / "results.json").write_text(json.dumps(results, indent=1))
+    if len(results) == len(names):
+        (ROOT / "docs/parity/goldens.md").write_text(report(results, options))
     cases, different = sum(it["cases"] for it in results), sum(it["different"] for it in results)
     print(f"{len(results)} units, {cases} cases: {different} differ, in {sum(1 for it in results if it['different'])} units")
     return 1 if different else 0

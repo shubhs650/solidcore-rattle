@@ -53,3 +53,10 @@ Technical choices, newest last, each with its reason. A later entry may replace 
     process for each: `tools/parity/goldens` does so for the golden units.
 26. **The Rust golden harness is built at opt-level 1.** The kernel takes 10 GB at level 3. Digests are made of `Debug` text, which
     doesn't show a NaN's sign, so what decision 10 says doesn't matter here. solidcore states that its goldens agree at 1 and 3.
+27. **The kernel is cut part by part, by a plan that a program makes.** `layers.toml` names a crate for each module, but 235 of its
+    links go the wrong way, and upstream cuts them by hand, one at a time. Here a minimum cut over rustc's own reference graph decides for
+    each function and type. It needs no change of logic and no inverted call, and it can be made again for a newer upstream.
+28. **`solidcore-kernel` stays, as the crate that re-exports the five and holds their tests.** So nothing above it changes, and a change in
+    one crate's tests doesn't compile the others again. The tests see private parts, which the cut makes public for that.
+29. **Rule 18 makes 13,600 parts `pub` that upstream keeps private.** They are public between the crates of the cut only by
+    convention: users should keep to the paths that `solidcore` documents.

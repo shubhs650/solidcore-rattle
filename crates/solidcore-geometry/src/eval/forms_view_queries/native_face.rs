@@ -20,7 +20,7 @@ pub fn enclosed_control(point: &HPoint) -> [Interval; 4] {
 }
 /// A visibility callback can cancel an entire selection, including its remaining roots.
 pub const CANCELLED: &str = "Form selection cancelled";
-fn control([x, y, z, w]: [f64; 4]) -> HPoint {
+pub fn control([x, y, z, w]: [f64; 4]) -> HPoint {
     HPoint::new(x, y, z, w)
 }
 pub trait RationalControl {
@@ -109,7 +109,7 @@ impl From<String> for QueryError {
 pub type Result<T> = std::result::Result<T, QueryError>;
 pub const MAX_CONTROLS: usize = 16_384;
 pub const MAX_DEGREE: usize = 32;
-const MAX_DEPTH: usize = 28;
+pub const MAX_DEPTH: usize = 28;
 const SCREEN_UNCERTAINTY: f64 = 0.25;
 
 #[derive(Clone)]
@@ -187,7 +187,7 @@ pub fn spend(remaining: &mut usize, work: usize) -> Result<()> {
     *remaining = remaining.checked_sub(work).ok_or(QueryError::Budget)?;
     Ok(())
 }
-fn valid_controls(controls: &[HPoint]) -> bool {
+pub fn valid_controls(controls: &[HPoint]) -> bool {
     !controls.is_empty()
         && controls.len() <= MAX_CONTROLS
         && controls

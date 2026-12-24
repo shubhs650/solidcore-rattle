@@ -14,3 +14,4 @@ pub mod fillet_overflow;
 pub mod fillet_section;
 pub mod foot_blend;
 pub mod hcr;
+pub mod round_room;

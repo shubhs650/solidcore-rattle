@@ -11,6 +11,7 @@ pub mod form_transform;
 pub mod forms_view_queries;
 pub mod normal_section;
 pub mod outline;
+pub mod pcurve;
 /// The plan evaluator, `solidcore-nurbs`' (it takes and gives the plain value vector,
 /// `cad_values::Vec3`; the kernel's [`crate::Vec3`] converts with `From`).
 pub use solidcore_nurbs::plan;

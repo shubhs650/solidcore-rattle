@@ -70,7 +70,7 @@ pub const WINDOW: usize = 3 * PER_SPAN;
 
 /// The map `g` and the bound of the pcurve it gives.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct Reparam {
+pub struct Reparam {
     /// The edge's parameters `τ_k`, increasing, from the interval's start to its end.
     pub(super) params: Vec<f64>,
     /// The boundary's parameters `γ_k = g(τ_k)`, monotone (increasing, or decreasing where the
@@ -93,7 +93,7 @@ const KEPT: usize = 16;
 /// [`compute`], remembering the answer to this question: exactly the same numbers give exactly
 /// the same answer, so a hit is no weaker than a new run (the key is every bit of the question,
 /// not a hash of it).
-pub(super) fn reparametrised(
+pub fn reparametrised(
     edge: &NlCurve,
     iso: &NlCurve,
     reversed: bool,

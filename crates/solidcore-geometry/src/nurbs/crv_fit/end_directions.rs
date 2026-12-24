@@ -188,7 +188,7 @@ pub struct EndDirectionFit {
 /// No fit ([`NurbsFailure::Input`]) for a parameter whose span is past `n`, or a pivot of the
 /// decomposition that is not a number or below [`LU_TOL`] (the LU checks every pivot but the
 /// last; all are checked here); those of the basis evaluation.
-pub(crate) fn free_normal_matrix(
+pub fn free_normal_matrix(
     u: &[f64],
     knt: &KnotVector<'_>,
     n: usize,

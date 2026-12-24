@@ -36,6 +36,7 @@ pub mod line_contact;
 pub mod line_meeting;
 pub mod r#loop;
 pub mod normal;
+pub mod offset_wall;
 pub mod path_plane;
 pub mod planar_disjoint;
 pub mod point_identity;

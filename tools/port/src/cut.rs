@@ -180,6 +180,8 @@ struct Cut<'c> {
     now: usize,
     source: &'c str,
     given: &'c mut Vec<Given>,
+    /// The modules with a file of their own that this crate has so far.
+    declared: &'c mut BTreeSet<String>,
     names: &'c mut BTreeMap<String, usize>,
 }
 
@@ -292,7 +294,11 @@ impl Cut<'_> {
                 if file.is_some() && child.crates.len() > 1 {
                     return Err(format!("{path} is in several crates, and its file has another name"));
                 }
-                child.crates.contains(&self.now).then(|| {
+                let is_here = child.crates.contains(&self.now);
+                if is_here {
+                    self.declared.insert(path);
+                }
+                is_here.then(|| {
                     // Without tests, the last crate only passes on what the others have.
                     let gate = if self.now == LAST && name.is_empty() { "#[cfg(any(test, feature = \"test-support\"))]\n" } else { "" };
                     format!("{gate}{}", public(whole))
@@ -592,13 +598,14 @@ pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTre
         let mut out = BTreeMap::new();
         let mut given = Vec::new();
         let mut names = BTreeMap::new();
+        let mut declared = BTreeSet::from([String::new()]);
         for (file, text, units, head, inner) in &parsed {
             let name = cut_units::module_of(file);
             let module = plan.module(&name)?;
             if !module.crates.contains(&now) {
                 continue;
             }
-            let mut cut = Cut { plan, now, source: text, given: &mut given, names: &mut names };
+            let mut cut = Cut { plan, now, source: text, given: &mut given, declared: &mut declared, names: &mut names };
             let start = cut.start(&name, module);
             let body = cut.parts(&name, units, *head..text.len())?;
             let top = if name.is_empty() {
@@ -609,6 +616,12 @@ pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTre
                 format!("{NOTICE}//! What `{name}` has in this crate, besides all that the crates below have under this name.\n{inner}\n")
             };
             out.insert((*file).clone(), format!("{top}{start}{body}"));
+        }
+        // rustc says nothing of a file that no module names, and its tests wouldn't run.
+        let is_empty = |file: &String| parsed.iter().any(|it| it.0 == file && it.2.is_empty());
+        out.retain(|file, _| declared.contains(&cut_units::module_of(file)) || !is_empty(file));
+        if let Some(file) = out.keys().find(|file| !declared.contains(&cut_units::module_of(file))) {
+            return Err(format!("{} has {file}, which no module there names: run tools/cut/plan", CRATES[now]));
         }
         let root = out.get_mut("src/lib.rs").ok_or("the kernel has no src/lib.rs")?;
         let mut top = String::new();
@@ -664,7 +677,7 @@ mod tests {
         let tree = syn::parse_file(text).unwrap();
         let units = cut_units::units(text, &tree.items).unwrap();
         let mut one = |now| {
-            Cut { plan: &plan, now, source: text, given: &mut given, names: &mut BTreeMap::new() }.parts("", &units, 0..text.len()).unwrap()
+            Cut { plan: &plan, now, source: text, given: &mut given, declared: &mut BTreeSet::new(), names: &mut BTreeMap::new() }.parts("", &units, 0..text.len()).unwrap()
         };
         assert!(one(0).contains("pub struct A<T>(pub T);\n    impl<T: Clone> A<T> {\n        fn low(&self) {}\n}"), "{}", one(0));
         let up = one(1);

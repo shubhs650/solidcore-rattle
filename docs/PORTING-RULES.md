@@ -129,6 +129,57 @@ Rattle can't start a process. Under `rustc` the names lead to `std`. In Rattle, 
 
 It can't read through a `Box` there. The names are in `tools/port`'s list, and no constant uses them.
 
+### 18. `solidcore-kernel` is cut into crates
+
+It is 680,000 lines in one crate. Its modules refer to each other in circles, so no module can move as a whole. `tools/port/cut.txt`
+says where each function, type, method and impl goes: to `solidcore-base`, `-geom`, `-geometry`, `-intersect` or `-brep`, each of which uses
+only those before it, or, if only tests use it, to `solidcore-kernel`, which also re-exports the rest. No logic changes.
+
+Every crate has the same tree of modules. A module starts with what the crate below has under its name, so paths stay as they are:
+
+```rust
+// solidcore-geometry/src/curve/line.rs
+pub use ::solidcore_geom::curve::line::*;
+use crate::curve::curve::Curve;          // the same line as upstream
+```
+
+| In the whole kernel | In a crate of the cut |
+|---|---|
+| a `use` of something that only a higher crate has | left out there |
+| a part that another crate uses, and its types | `pub`, and all fields of a struct whose fields it uses |
+| `#[non_exhaustive]` | left out, since the crates are one |
+| `cfg(test)` in the lower crates: counters and switches for tests | `cfg(feature = "test-support")` |
+| a method that uses more than the crate of its type has (203 of them) | a method of a trait, such as `BrepInBrep`; `methods` in each crate has all of these |
+| `macro_rules!` | copied to each crate where the module uses it |
+
+The plan is made by `tools/cut/plan`, not by hand. To make it again, after a new pin or a change of the kernel's patch:
+
+```sh
+port=tools/port/target/release/port
+$port generate --whole --out /tmp/whole           # the kernel in one piece
+ln -s $PWD/support /tmp/whole/support; cp Cargo.lock /tmp/whole/
+tools/refs/run /tmp/whole /tmp/refs -p solidcore-kernel --lib
+tools/refs/run /tmp/whole /tmp/refs -p solidcore-kernel --lib --profile test
+tools/cut/plan /tmp/whole /tmp/refs               # writes tools/port/cut.txt
+$port generate && tools/rk check --tests
+```
+
+`tools/refs` asks `rustc` what each item uses. The planner then finds, by a minimum cut, the plan that moves the least code away
+from the crate that solidcore's own `layers.toml` intends for its module.
+
+### 19. Users of the kernel import `methods`
+
+A crate above the kernel that calls one of the methods which rule 18 gives to a trait gets this in the module that calls it:
+
+```rust
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+```
+
+### 20. Files have LF line ends
+
+Two of upstream's have CRLF.
+
 ## For quick test builds: `port test-view`
 
 `tools/rk quick` builds the tests of several crates as one program. `port test-view` writes the list of tests that it needs, with
@@ -141,6 +192,14 @@ changes as `patches/CRATE.patch`:
 
 ```sh
 tools/port/new-patch.sh cad-geom
+```
+
+The kernel has two. `solidcore-kernel-whole.patch` applies before the cut, and the others after it. To change the first:
+
+```sh
+tools/port/target/release/port generate --whole --out /tmp/whole solidcore-kernel
+# edit /tmp/whole/crates/solidcore-kernel
+tools/port/new-patch.sh --whole /tmp/whole
 ```
 
 If a patch no longer applies, the port stops and says which one. **Save patches before you change a rule.** Otherwise the patch

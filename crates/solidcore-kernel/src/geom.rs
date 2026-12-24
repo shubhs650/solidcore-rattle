@@ -5,6 +5,8 @@ pub use ::solidcore_brep::geom::*;
 
 pub mod a_object;
 pub mod affine_fit;
+pub mod analytic_contact;
+pub mod analytic_sign;
 pub mod assert_array;
 pub mod attribute;
 pub mod axis2_placement;

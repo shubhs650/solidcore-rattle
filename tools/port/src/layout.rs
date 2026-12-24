@@ -453,7 +453,10 @@ fn crate_folder(it: &mut Ported, cut: Option<(cut::Plan, Vec<&mut Ported>)>, is_
         names.extend(lower_crates());
     }
     for name in names {
-        apply_patch(&patch(name), &fresh)?;
+        // The kernel's own patch is for what the cut leaves in it.
+        if is_cut || name != KERNEL {
+            apply_patch(&patch(name), &fresh)?;
+        }
         replace(&out.join("crates").join(name), &fresh.join("crates").join(name))?;
     }
     std::fs::remove_dir_all(&fresh).map_err(|error| error.to_string())
