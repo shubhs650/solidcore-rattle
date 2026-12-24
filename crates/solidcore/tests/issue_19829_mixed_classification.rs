@@ -35,8 +35,10 @@ use solidcore::topology::topology::NotifyRecords;
 use solidcore::topology::{edge, loopuse, vertexuse, EdgeId, EdgeuseId, VertexId};
 use solidcore::{Brep, EntityRef, SolidError};
 
-const TANGENT_PEG: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2256_peg_step_reimported.smb")).unwrap()).as_slice() };
-const DRAFTED_PEG: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2368_solidcraft_together_r2.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn TANGENT_PEG() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2256_peg_step_reimported.smb")).unwrap()).as_slice() }
+#[allow(non_snake_case)]
+fn DRAFTED_PEG() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2368_solidcraft_together_r2.smb")).unwrap()).as_slice() }
 
 /// The blends' tolerance and the tangency tolerance (degrees) the classification is given.
 const TOL: f64 = 1e-5;
@@ -145,13 +147,13 @@ fn corner(k: &mut Kernel, bytes: &[u8], front: [f64; 3], arc: [f64; 3]) -> Corne
 }
 
 fn tangent_peg(k: &mut Kernel) -> Corner {
-    corner(k, TANGENT_PEG, [20.0, 0.0, 10.0], [32.0, 8.0, 10.0])
+    corner(k, TANGENT_PEG(), [20.0, 0.0, 10.0], [32.0, 8.0, 10.0])
 }
 
 fn drafted_peg(k: &mut Kernel) -> Corner {
     corner(
         k,
-        DRAFTED_PEG,
+        DRAFTED_PEG(),
         [20.0, 0.874_89, 10.0],
         [32.874_89, 8.0, 10.0],
     )

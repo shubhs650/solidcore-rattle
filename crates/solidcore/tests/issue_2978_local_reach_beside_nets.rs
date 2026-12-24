@@ -370,7 +370,8 @@ fn a_flat_face_given_its_own_plane_leaves_the_body_unchanged() {
 /// axis and by the caps `z = 0` and `z = 90`, turned 90° about z. Its five faces: the
 /// surface of revolution (no analytic label: a net), the two caps and the two half-planes
 /// at either end of the turn.
-const REVOLVED_QUARTER: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_13722_revolved_bezier_quarter.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn REVOLVED_QUARTER() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_13722_revolved_bezier_quarter.smb")).unwrap()).as_slice() }
 
 /// [`REVOLVED_QUARTER`], read as SolidCraft reads it.
 fn revolved_quarter(k: &mut Kernel) -> Brep {
@@ -385,7 +386,7 @@ fn revolved_quarter(k: &mut Kernel) -> Brep {
     };
     let mut b = solidcore::topology::api_files::read_brep_from_file(
         k,
-        Some(REVOLVED_QUARTER.to_vec()),
+        Some(REVOLVED_QUARTER().to_vec()),
         false,
         false,
         &mut env,

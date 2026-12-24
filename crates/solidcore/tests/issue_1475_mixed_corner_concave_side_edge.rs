@@ -40,7 +40,8 @@ use solidcore::topology::topology::NotifyRecords;
 use solidcore::topology::{Brep, EdgeId};
 use solidcore::{EntityRef, Kernel};
 
-const BODY: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_1475_bar_and_boss.smd")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn BODY() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_1475_bar_and_boss.smd")).unwrap()).as_slice() }
 
 /// SolidCraft's topology identities (type code, entity index).
 fn key_of(e: EntityRef) -> ObjectRef {
@@ -66,7 +67,7 @@ fn key_of(e: EntityRef) -> ObjectRef {
 /// The body as SolidCraft's `BrepFromFlat` builds it: no UV trims, no analytics, same
 /// tolerances, healer on.
 fn load(k: &mut Kernel) -> Brep {
-    let mut data = BrepData::read_from_file(k, BODY.to_vec(), FileType::Ascii).unwrap();
+    let mut data = BrepData::read_from_file(k, BODY().to_vec(), FileType::Ascii).unwrap();
     data.set_healer_version(HEALER_VERSION);
     let mut b = Brep::new_with_infinite_region().unwrap();
     let mut store = AttributeStore::default();

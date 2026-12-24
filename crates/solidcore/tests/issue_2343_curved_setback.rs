@@ -1074,7 +1074,7 @@ fn a_symmetric_cylindrical_spring_keeps_its_reflection_plane() {
     // t = [-1/3, 0, 1/3] and h = [2, 8, 2]; matching hW and (hW)' at
     // the two ends gives Z = [20/9, 16/3, 16/3, 16/3, 20/9].
     assert!(base.distance(Point3::new(10.0, 0.0, 89.0 / 18.0)) < 1e-12);
-    for (p, q) in spring.from_p.curve.iter().zip(spring.from_q.curve) {
+    for (p, q) in spring.from_p.curve.iter().zip(spring.from_q.curve.clone()) {
         assert!((p[0] - q[0]).abs() < 1e-12);
         assert!((p[1] + q[1]).abs() < 1e-12);
         assert!((p[2] - q[2]).abs() < 1e-12);

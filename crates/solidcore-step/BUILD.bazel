@@ -13,4 +13,7 @@ rattle_library(
         "//crates/solidcore-record:solidcore_record",
         "@rattle//library/std",
     ],
+    test_deps = [
+        "//support/caught:caught",
+    ],
 )

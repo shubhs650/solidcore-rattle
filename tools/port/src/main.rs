@@ -21,6 +21,7 @@ mod error_rule;
 mod layout;
 mod manifest;
 mod parity;
+mod path_rule;
 mod rewrite;
 mod serde_rule;
 mod sort_rule;
@@ -28,6 +29,7 @@ mod test_view;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub type Outcome<T> = Result<T, String>;
 
@@ -96,6 +98,26 @@ fn run() -> Outcome<()> {
         "audit" => audit::audit(&options.source),
         _ => Err("usage: port generate|check|parity|test-view|survey|audit [--source DIR] [--root DIR] [CRATE]...".to_owned()),
     }
+}
+
+/// `work` on each item, on as many threads as the machine offers. The answers are in the items' order.
+pub fn in_parallel<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let next = AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
+        let take = || {
+            let mut done = Vec::new();
+            loop {
+                let at = next.fetch_add(1, Ordering::Relaxed);
+                let Some(item) = items.get(at) else { return done };
+                done.push((at, work(item)));
+            }
+        };
+        let workers: Vec<_> = (0..threads).map(|_| scope.spawn(take)).collect();
+        workers.into_iter().flat_map(|worker| worker.join().expect("a worker panicked")).collect()
+    });
+    done.sort_by_key(|(at, _)| *at);
+    done.into_iter().map(|(_, result)| result).collect()
 }
 
 fn main() -> ExitCode {

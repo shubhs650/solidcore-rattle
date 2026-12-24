@@ -82,6 +82,11 @@ fn context<'a>(
     super::context(defs, scene, view, opts, cancel, &Threads)
 }
 
+/// Asks to cancel, each time.
+fn always() -> bool {
+    true
+}
+
 /// The length of a screen point and the distance between two.
 trait V2 {
     fn len(self) -> f64;
@@ -6848,19 +6853,21 @@ fn a_failing_or_panicking_worker_stops_the_work_without_escaping() {
     assert!(matches!(out, Err(HlrError::Internal(_))), "{out:?}");
 }
 
+// Outside the test, since in Rattle a thread's variable can't name the types of the function it is in.
+struct OnExit(Option<std::sync::mpsc::Sender<()>>);
+impl Drop for OnExit {
+    fn drop(&mut self) {
+        if let Some(tx) = self.0.take() {
+            let _ = tx.send(());
+        }
+    }
+}
+thread_local!(static EXIT: std::cell::RefCell<OnExit> = const { std::cell::RefCell::new(OnExit(None)) });
+
 #[test]
 fn a_panicking_worker_stops_the_other_workers() {
     // The worker that takes item 1 waits until the one that panicked on item 0 has exited
     // (its thread-local is dropped last), so by then the panic is known: no further item runs.
-    struct OnExit(Option<std::sync::mpsc::Sender<()>>);
-    impl Drop for OnExit {
-        fn drop(&mut self) {
-            if let Some(tx) = self.0.take() {
-                let _ = tx.send(());
-            }
-        }
-    }
-    thread_local!(static EXIT: std::cell::RefCell<OnExit> = const { std::cell::RefCell::new(OnExit(None)) });
     let (tx, rx) = std::sync::mpsc::channel();
     let rx = std::sync::Mutex::new(rx);
     let view = View::new(Vec3::new(0., 0., -1.), Vec3::new(0., 1., 0.)).unwrap();
@@ -6996,7 +7003,7 @@ fn long_items_poll_cancellation_inside_them() {
         "{} samples, {polls:?} polls",
         samples.len()
     );
-    let ctx = context(&defs, &scene, &view, &o, &|| true).unwrap();
+    let ctx = context(&defs, &scene, &view, &o, &always).unwrap();
     assert!(matches!(
         screen_samples(&track, &ctx),
         Err(HlrError::Cancelled)
@@ -7056,7 +7063,7 @@ fn long_items_poll_cancellation_inside_them() {
         })
         .collect();
     let boxes = prepare(&Brep { shells }, &o).unwrap();
-    let ctx = context(&[], &[], &view, &o, &|| true).unwrap();
+    let ctx = context(&[], &[], &view, &o, &always).unwrap();
     assert!(matches!(
         body_silhouettes(&boxes, view.d, None, &o, &ctx, false),
         Err(HlrError::Cancelled)
@@ -7083,7 +7090,7 @@ fn long_items_poll_cancellation_inside_them() {
             .len(),
         2 * 1999
     );
-    let ctx = context(&defs, &scene, &top, &o, &|| true).unwrap();
+    let ctx = context(&defs, &scene, &top, &o, &always).unwrap();
     assert!(matches!(
         shadow_cuts(&track, &ctx, &shadows, &AtomicUsize::new(0)),
         Err(HlrError::Cancelled)

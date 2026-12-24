@@ -69,7 +69,7 @@
 )] // test
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -291,7 +291,7 @@ impl<'de> ::serde::Deserialize<'de> for Graded {
 
 /// #16735's leak checks on result bodies read into the kernel: test code measuring geometry,
 /// which this crate itself does not (docs/layers.md §4).
-#[path = "../../solidcore/tests/support/volume_leak.rs"]
+#[path = "included/support/volume_leak.rs"]
 #[allow(clippy::disallowed_methods)]
 mod volume_leak;
 
@@ -1992,7 +1992,7 @@ fn run_case_with_records(
     };
     if let Some((a, from)) = area {
         let rel = tol["rel"].as_f64().unwrap_or(DEFAULT_REL);
-        match (ExpectedMeasure::deserialize(a), measured_area(&result)) {
+        match (serde_json::from_value::<ExpectedMeasure>(a.clone()), measured_area(&result)) {
             (Err(x), _) => diffs.push(format!("{from} area {a} is no value or range: {x}")),
             (Ok(_), Err(x)) => diffs.push(format!("area not measured ({from} {a}): {x}")),
             (Ok(w), Ok(g)) => {
@@ -5672,9 +5672,6 @@ const CHILD: &str = "KERNEL_CASES_CHILD";
 /// Where a case process writes its grade, as JSON.
 const CHILD_OUT: &str = "KERNEL_CASES_CHILD_OUT";
 
-/// How often the parent looks at its case processes.
-const POLL: Duration = Duration::from_millis(10);
-
 /// `KERNEL_CASES_JOBS`: how many case processes run at a time; 1 (unset) runs every case in this
 /// process.
 fn jobs() -> usize {
@@ -5751,209 +5748,19 @@ fn child(entry: &Path, listed: &BTreeMap<String, Listed>, timeout: Duration) {
     std::fs::rename(&part, &out).unwrap();
 }
 
-/// One running case process.
-struct Running {
-    /// The case's index in the selection.
-    index: usize,
-    child: std::process::Child,
-    started: Instant,
-    /// Where it writes its grade, its stdout and its stderr.
-    out: PathBuf,
-    log: PathBuf,
-    err: PathBuf,
-}
-
-/// The running case processes and their directory: dropped, on a panic too, it kills the
-/// processes and removes the directory.
-struct Pool {
-    running: Vec<Running>,
-    dir: PathBuf,
-}
-
-impl Drop for Pool {
-    fn drop(&mut self) {
-        for r in &mut self.running {
-            let _ = r.child.kill();
-            let _ = r.child.wait();
-        }
-        let _ = std::fs::remove_dir_all(&self.dir);
-    }
-}
-
 /// Grades each case in a process of its own, `jobs` at a time, started in the selection's order.
 /// A case past `timeout` of CPU time (of wall time where the CPU time cannot be read, and in any
 /// case past four times it of wall time) is killed and graded a hang, and the rest still run. A
 /// process that ends without a whole grade for its case is a failure. The grades come back in
 /// the selection's order, whatever order the processes end in.
 fn run_in_processes(
-    selected: &[PathBuf],
-    listed: &BTreeMap<String, Listed>,
-    timeout: Duration,
-    jobs: usize,
+    _selected: &[PathBuf],
+    _listed: &BTreeMap<String, Listed>,
+    _timeout: Duration,
+    _jobs: usize,
 ) -> Vec<Graded> {
-    let exe = std::env::current_exe().unwrap();
-    let root = corpus();
-    let mut pool = Pool {
-        running: Vec::new(),
-        dir: std::env::temp_dir().join(format!("kernel-cases-{}", std::process::id())),
-    };
-    std::fs::create_dir_all(&pool.dir).unwrap();
-    // the case process's own wall limit, a backstop behind the parent's
-    let backstop = timeout.saturating_mul(4).as_secs().saturating_add(60);
-    let mut results: Vec<Option<Graded>> = selected.iter().map(|_| None).collect();
-    let mut next = 0;
-    loop {
-        while pool.running.len() < jobs && next < selected.len() {
-            let rel = selected[next].strip_prefix(&root).unwrap();
-            let out = pool.dir.join(format!("{next}.json"));
-            let log = pool.dir.join(format!("{next}.log"));
-            let err = pool.dir.join(format!("{next}.err"));
-            let stdout = std::fs::File::create(&log).unwrap();
-            let stderr = std::fs::File::create(&err).unwrap();
-            let child = std::process::Command::new(&exe)
-                .args(["--ignored", "--exact", "kernel_cases"])
-                .args(["--test-threads", "1", "--nocapture", "-q"])
-                .env(CHILD, rel)
-                .env(CHILD_OUT, &out)
-                .env("KERNEL_CASES_TIMEOUT_S", backstop.to_string())
-                .env_remove("KERNEL_CASES_JOBS")
-                .env_remove("KERNEL_CASES_SHARD")
-                .env_remove("KERNEL_CASES_REPORT")
-                .env_remove("KERNEL_CASES_REPORT_ONLY")
-                .stdin(std::process::Stdio::piped())
-                .stdout(stdout)
-                .stderr(stderr)
-                .spawn()
-                .unwrap_or_else(|x| panic!("starting the process for {}: {x}", rel.display()));
-            pool.running.push(Running {
-                index: next,
-                child,
-                started: Instant::now(),
-                out,
-                log,
-                err,
-            });
-            next += 1;
-        }
-        if pool.running.is_empty() {
-            break;
-        }
-        std::thread::sleep(POLL);
-        let mut k = 0;
-        while k < pool.running.len() {
-            let r = &mut pool.running[k];
-            let entry = &selected[r.index];
-            let graded = match r.child.try_wait() {
-                Ok(Some(status)) => Some(collect(entry, listed, status, &r.out, &r.err)),
-                Ok(None) => {
-                    let wall = r.started.elapsed();
-                    let cpu = cpu_time(r.child.id());
-                    if cpu.unwrap_or(wall) > timeout || wall > timeout.saturating_mul(4) {
-                        let _ = r.child.kill();
-                        let _ = r.child.wait();
-                        let used = cpu.map_or_else(String::new, |c| {
-                            format!("{} s of CPU time, ", c.as_secs())
-                        });
-                        let mut g = failed(
-                            entry,
-                            listed,
-                            &format!(
-                                "hang: past {} s ({used}{} s wall); killed, the other cases \
-                                 still run",
-                                timeout.as_secs(),
-                                wall.as_secs()
-                            ),
-                        );
-                        g.hang = true;
-                        Some(g)
-                    } else {
-                        None
-                    }
-                }
-                Err(x) => {
-                    let _ = r.child.kill();
-                    let _ = r.child.wait();
-                    Some(failed(
-                        entry,
-                        listed,
-                        &format!("the case's process: wait: {x}"),
-                    ))
-                }
-            };
-            if let Some(g) = graded {
-                let r = pool.running.swap_remove(k);
-                // what the case printed for the reader: a failed `KERNEL_CASES_SMB` write
-                let printed = std::fs::read(&r.log).unwrap_or_default();
-                for line in String::from_utf8_lossy(&printed).lines() {
-                    if line.starts_with("KERNEL_CASES_SMB:") {
-                        println!("{line}");
-                    }
-                }
-                let _ = std::fs::remove_file(&r.out);
-                let _ = std::fs::remove_file(&r.log);
-                let _ = std::fs::remove_file(&r.err);
-                results[r.index] = Some(g);
-            } else {
-                k += 1;
-            }
-        }
-    }
-    drop(pool);
-    results
-        .into_iter()
-        .zip(selected)
-        .map(|(g, entry)| g.unwrap_or_else(|| failed(entry, listed, "not graded")))
-        .collect()
-}
-
-/// The grade a case process that ended handed back, or a failure: it did not end well, or its
-/// grade is not whole, or is for another case.
-fn collect(
-    entry: &Path,
-    listed: &BTreeMap<String, Listed>,
-    status: std::process::ExitStatus,
-    out: &Path,
-    err: &Path,
-) -> Graded {
-    let handed: Result<Graded, String> = std::fs::read(out)
-        .map_err(|x| match x.kind() {
-            std::io::ErrorKind::NotFound => "no grade".to_owned(),
-            _ => format!("no readable grade ({x})"),
-        })
-        .and_then(|b| serde_json::from_slice(&b).map_err(|x| format!("a broken grade ({x})")));
-    let mut problem = match handed {
-        Ok(g) if status.success() => {
-            let e: Value = serde_json::from_str(&std::fs::read_to_string(entry).unwrap()).unwrap();
-            if e["area"].as_str() == Some(g.area.as_str()) && e["case"].as_str() == Some(&g.case) {
-                return g;
-            }
-            format!("a grade for {}/{}", g.area, g.case)
-        }
-        Ok(_) => "a grade".to_owned(),
-        Err(x) => x,
-    };
-    problem = format!("the case's process ended ({status}) with {problem}");
-    let tail = stderr_tail(err);
-    if !tail.is_empty() {
-        write!(problem, ": {tail}").unwrap();
-    }
-    failed(entry, listed, &problem)
-}
-
-/// The last lines of a case process's stderr, on one line, for a failure's note.
-fn stderr_tail(err: &Path) -> String {
-    let text = std::fs::read(err).unwrap_or_default();
-    let text = String::from_utf8_lossy(&text);
-    let lines: Vec<&str> = text
-        .lines()
-        .map(str::trim)
-        .filter(|l| !l.is_empty())
-        .collect();
-    let tail = lines[lines.len().saturating_sub(4)..].join(" | ");
-    match tail.char_indices().nth(400) {
-        Some((cut, _)) => format!("{}...", &tail[..cut]),
-        None => tail,
-    }
+    // Rattle can't start a process. `tools/parity/kernel_cases` starts one for each case instead.
+    panic!("not ported: KERNEL_CASES_JOBS; use tools/parity/kernel_cases");
 }
 
 /// A case whose process was killed, or ended without its grade: a failure, or for a listed

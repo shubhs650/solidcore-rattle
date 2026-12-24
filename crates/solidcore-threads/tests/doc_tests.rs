@@ -3,6 +3,7 @@
 
 #[test]
 fn threads_catalogue_line_16() {
+    fn example() -> ::std::result::Result<(), impl ::std::fmt::Debug> {
     mod solidcore { pub use solidcore_kernel::SolidError; pub use solidcore_threads::threads; } // the facade's paths
     use solidcore::threads::catalogue::{self, Item, Unit};
     use solidcore::threads::ThreadFailure;
@@ -18,10 +19,13 @@ fn threads_catalogue_line_16() {
     assert_eq!(u.unit(), Unit::Inch);
     assert_eq!(u.dimensions()?.tpi, Some(20.0));
     Ok::<(), solidcore::SolidError>(())
+    }
+    example().unwrap();
 }
 
 #[test]
 fn threads_line_25() {
+    fn example() -> ::std::result::Result<(), impl ::std::fmt::Debug> {
     mod solidcore { pub use solidcore_kernel::SolidError; pub use solidcore_threads::threads; } // the facade's paths
     use solidcore::threads::catalogue::{self, Item, Pitch, Unit};
     use solidcore::threads::ThreadFailure;
@@ -50,10 +54,13 @@ fn threads_line_25() {
     assert_eq!(catalogue::all().len(), 2204);
     assert_eq!(Item::Unc.threads().len(), 33);
     Ok::<(), solidcore::SolidError>(())
+    }
+    example().unwrap();
 }
 
 #[test]
 fn threads_line_107() {
+    fn example() -> ::std::result::Result<(), impl ::std::fmt::Debug> {
     mod solidcore { pub use solidcore_kernel::SolidError; pub use solidcore_threads::threads; } // the facade's paths
     use solidcore::threads::unified::{self, Class, Options, Series};
     let t = unified::find(0.25, 20.0)?; // a thread of a series, by diameter (inches) and threads per inch
@@ -66,4 +73,6 @@ fn threads_line_107() {
     let s = unified::limits(0.3, 30.0, Series::Uns, Class::B2, Options::default())?;
     assert!(s.limits.minor_min < s.limits.minor_max);
     Ok::<(), solidcore::SolidError>(())
+    }
+    example().unwrap();
 }

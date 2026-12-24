@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Reads gzip files. solidcore's tests keep their fixtures in them, and use [`read::GzDecoder`] of the
-//! Rust crate flate2, so this has the same name and shape. The kernel itself doesn't use it.
+//! Reads gzip files, and writes them without compressing. solidcore's tests keep their fixtures in them, and
+//! use [`read::GzDecoder`] and [`write::GzEncoder`] of the Rust crate flate2, so these have the same names and
+//! shapes. The kernel itself doesn't use them.
 //!
 //! The formats are those of RFC 1951 (deflate) and RFC 1952 (gzip).
 
@@ -43,6 +44,49 @@ pub mod read {
             }
             self.at += count;
             Ok(count)
+        }
+    }
+}
+
+/// How hard to compress. The encoder here never does, so it has only the default.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Compression;
+
+pub mod write {
+    //! Encoders that wrap a writer.
+
+    use crate::Compression;
+    use std::io::{Result, Write};
+
+    /// Writes a gzip file with one member, whose blocks are stored as they are.
+    ///
+    /// All of it is written by [`GzEncoder::finish`].
+    pub struct GzEncoder<W: Write> {
+        writer: W,
+        data: Vec<u8>,
+    }
+
+    impl<W: Write> GzEncoder<W> {
+        pub fn new(writer: W, _level: Compression) -> GzEncoder<W> {
+            GzEncoder { writer, data: Vec::new() }
+        }
+
+        /// Writes the file, and gives the writer back.
+        pub fn finish(mut self) -> Result<W> {
+            self.writer.write_all(&crate::inflate::gzip(&self.data))?;
+            self.writer.flush()?;
+            Ok(self.writer)
+        }
+    }
+
+    impl<W: Write> Write for GzEncoder<W> {
+        fn write(&mut self, data: &[u8]) -> Result<usize> {
+            self.data.extend_from_slice(data);
+            Ok(data.len())
+        }
+
+        fn flush(&mut self) -> Result<()> {
+            Ok(())
         }
     }
 }

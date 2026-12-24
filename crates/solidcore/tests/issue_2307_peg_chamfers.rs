@@ -41,8 +41,10 @@ use solidcore::topology::topology::NotifyRecords;
 use solidcore::topology::{edge, loopuse, EdgeId};
 use solidcore::Brep;
 
-const INPUT_1: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2307_solidcraft_peg_before_chamfer1.smb")).unwrap()).as_slice() };
-const INPUT_2: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2307_solidcraft_peg_before_chamfer2.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn INPUT_1() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2307_solidcraft_peg_before_chamfer1.smb")).unwrap()).as_slice() }
+#[allow(non_snake_case)]
+fn INPUT_2() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2307_solidcraft_peg_before_chamfer2.smb")).unwrap()).as_slice() }
 
 /// Chamfer 1: the front top edge, d 1.
 const FRONT_TOP: [f64; 3] = [20.0, 0.0, 10.0];
@@ -159,7 +161,7 @@ fn assert_rel(v: f64, want: f64, what: &str) {
 #[test]
 fn both_chamfers_end_as_the_fork_s() {
     let mut k = kernel();
-    let mut b = read(&mut k, INPUT_1);
+    let mut b = read(&mut k, INPUT_1());
     chamfer(&mut k, &mut b, FRONT_TOP, 1.0);
     let (one, counts) = measure(&k, &mut b);
     assert_rel(one, FORK_ONE, "chamfer 1");
@@ -175,7 +177,7 @@ fn both_chamfers_end_as_the_fork_s() {
 #[test]
 fn the_concave_arc_s_chamfer_on_solidcraft_s_input() {
     let mut k = kernel();
-    let mut b = read(&mut k, INPUT_2);
+    let mut b = read(&mut k, INPUT_2());
     chamfer(&mut k, &mut b, CONCAVE_ARC, 2.0);
     let (v, counts) = measure(&k, &mut b);
     eprintln!("on input 2: {v:.12} {counts:?}");

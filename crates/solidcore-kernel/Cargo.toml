@@ -5,6 +5,7 @@ version = "0.0.0"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "The solidcore kernel's code; the solidcore crate re-exports it"
 
 [features]
@@ -26,5 +27,5 @@ spade = { workspace = true }
 unstable = { workspace = true }
 
 [dev-dependencies]
-serde_json = { workspace = true }
 caught = { workspace = true }
+serde_json = { workspace = true }

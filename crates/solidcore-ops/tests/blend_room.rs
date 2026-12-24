@@ -16,7 +16,7 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test helpers
 
 mod common;
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
 
 use solidcore::curve::curve::Curve;

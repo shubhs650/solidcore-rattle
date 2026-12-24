@@ -19,7 +19,7 @@ use solidcore::math::det;
 mod common;
 /// #16735's leak checks on a result body read into the kernel: test code measuring geometry,
 /// which this crate itself does not (docs/layers.md §4).
-#[path = "../../solidcore/tests/support/volume_leak.rs"]
+#[path = "included/support/volume_leak.rs"]
 #[allow(clippy::disallowed_methods)]
 mod volume_leak;
 

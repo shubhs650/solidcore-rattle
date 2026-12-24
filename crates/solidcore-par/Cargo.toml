@@ -5,4 +5,5 @@ version = "0.0.0"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "Work shared out over threads: the one way solidcore and its applications start threads that a call waits for (std threads on the desktop, an installed worker pool in the browser, the calling thread where there are none)"

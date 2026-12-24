@@ -340,7 +340,7 @@ fn running_cases() -> Vec<Case> {
     let boss_pick = [30.0 + 4.0 * 2f64.sqrt(), 20.0 + 4.0 * 2f64.sqrt(), 10.0];
     let (pipe_plate_1, pipe_pipe_1) = pipe_jets(1.0);
     let (pipe_g, pipe_d) = ((64.0f64 + 64.0).sqrt(), 2.0);
-    let box_case = |name, blend, cut: f64, off: Box<dyn Fn(Point3) -> f64>, order| Case {
+    let box_case = |name, blend, cut: f64, off: Box<dyn Fn(Point3) -> f64 + 'static>, order| Case {
         name,
         build: box_40_30_20,
         pick: [20.0, 30.0, 20.0],
@@ -356,7 +356,7 @@ fn running_cases() -> Vec<Case> {
         fitted: false,
         size: 3.0,
     };
-    let boss_case = |name, blend, volume, off: Box<dyn Fn(Point3) -> f64>, order| Case {
+    let boss_case = |name, blend, volume, off: Box<dyn Fn(Point3) -> f64 + 'static>, order| Case {
         name,
         build: boss_on_plate,
         pick: boss_pick,
@@ -372,7 +372,7 @@ fn running_cases() -> Vec<Case> {
         fitted: false,
         size: 2.0,
     };
-    let pipe_case = |name, blend, volume, off: Box<dyn Fn(Point3) -> f64>, order| Case {
+    let pipe_case = |name, blend, volume, off: Box<dyn Fn(Point3) -> f64 + 'static>, order| Case {
         name,
         build: pipe_on_plate,
         pick: [30.0, 28.0, 10.0],

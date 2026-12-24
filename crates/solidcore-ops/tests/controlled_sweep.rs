@@ -24,7 +24,7 @@ use solidcore::eval::SurfaceEval;
 use solidcore::math::det;
 use solidcore::Vec3;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
 
 use solidcore_ops::boolean::boolean;

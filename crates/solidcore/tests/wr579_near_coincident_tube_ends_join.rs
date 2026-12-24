@@ -524,12 +524,15 @@ fn read_notify_named(k: &mut Kernel, bytes: &[u8]) -> Brep {
 /// 71.5 box minus the half-space `t25` and minus the notch `t26`, a rectangle 8 wide turned
 /// about its side on the clipped box's slanted face. The cone is the trapezoid (0, -55),
 /// (24, -55), (19, 16.5), (0, 16.5) turned about world Z through (0, -5.8).
-const TOOL: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2539_e3_tool.smb")).unwrap()).as_slice() };
-const CONE: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2539_e3_cone.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn TOOL() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2539_e3_tool.smb")).unwrap()).as_slice() }
+#[allow(non_snake_case)]
+fn CONE() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2539_e3_cone.smb")).unwrap()).as_slice() }
 /// `periph_case_R` before its last cut (SolidCraft's record, as above) cut down by solidcore to
 /// its part below z = -14, where `t24` takes its corner: 18 faces, written by
 /// `write_brep_to_file`. The whole part's record is 338 KB.
-const PART: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2539_periph_case_lower.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn PART() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2539_periph_case_lower.smb")).unwrap()).as_slice() }
 
 fn fine_volume(k: &Kernel, b: &mut Brep) -> f64 {
     let store = AttributeStore::default();
@@ -545,7 +548,7 @@ fn fine_volume(k: &Kernel, b: &mut Brep) -> f64 {
 #[test]
 fn wr741_the_notched_tool_checks_clean() {
     let mut k = solidcraft();
-    let mut tool = read_notify_named(&mut k, TOOL);
+    let mut tool = read_notify_named(&mut k, TOOL());
     assert!(is_manifold_solid(&tool).unwrap());
     checks_clean(&mut k, &mut tool);
 }
@@ -556,8 +559,8 @@ fn wr741_the_notched_tool_checks_clean() {
 #[test]
 fn wr741_e3_cone_minus_the_notched_tool() {
     let mut k = solidcraft();
-    let cone = read_notify_named(&mut k, CONE);
-    let tool = read_notify_named(&mut k, TOOL);
+    let cone = read_notify_named(&mut k, CONE());
+    let tool = read_notify_named(&mut k, TOOL());
     let mut r = boolean(&mut k, cone, tool, BooleanOperation::Difference)
         .unwrap()
         .result;
@@ -578,16 +581,16 @@ fn wr741_e3_cone_minus_the_notched_tool() {
 fn wr741_periph_case_minus_the_notched_tool() {
     let mut k = solidcraft();
     let (part, tool) = (
-        read_notify_named(&mut k, PART),
-        read_notify_named(&mut k, TOOL),
+        read_notify_named(&mut k, PART()),
+        read_notify_named(&mut k, TOOL()),
     );
     let mut common = boolean(&mut k, part, tool, BooleanOperation::Intersection)
         .unwrap()
         .result;
     let shared = fine_volume(&k, &mut common);
-    let mut part = read_notify_named(&mut k, PART);
+    let mut part = read_notify_named(&mut k, PART());
     let before = fine_volume(&k, &mut part);
-    let tool = read_notify_named(&mut k, TOOL);
+    let tool = read_notify_named(&mut k, TOOL());
     let mut r = boolean(&mut k, part, tool, BooleanOperation::Difference)
         .unwrap()
         .result;

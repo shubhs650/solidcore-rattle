@@ -32,13 +32,14 @@ use solidcore::{Brep, Kernel};
 
 /// `Solids/box.smb` at the pinned upstream commit, vendored verbatim
 /// (`data/reader-regressions/README.md`).
-const BOX: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/reader-regressions/box.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn BOX() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/reader-regressions/box.smb")).unwrap()).as_slice() }
 
 /// `Solids/box.smb` read by the Rust reader and arena-named, as the difftest reader
 /// (`own_reader::read_file`) makes it.
 fn arena_box(k: &mut Kernel) -> Brep {
     // `read_from_file` takes the bytes by value, as the reader consumes them.
-    let bytes = BOX.to_vec();
+    let bytes = BOX().to_vec();
     let mut b = Brep::new_with_infinite_region().unwrap();
     let mut records = NotifyRecords::new();
     let mut attributes = AttributeStore::default();

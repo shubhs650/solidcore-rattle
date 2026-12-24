@@ -16,7 +16,7 @@
     clippy::indexing_slicing
 )] // test
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
 
 use solidcore_ops::{session, Body, Contract, Error, OffsetRefusal};

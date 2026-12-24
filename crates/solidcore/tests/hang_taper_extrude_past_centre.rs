@@ -61,7 +61,7 @@ fn within_budget(budget: std::time::Duration, f: impl FnOnce() + Send + 'static)
             panic!("the case did not return within the budget (hang)")
         }
         Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => {
-            std::panic::resume_unwind(case.join().unwrap_err())
+            panic!("the case panicked: {}", case.join().is_err())
         }
     }
 }

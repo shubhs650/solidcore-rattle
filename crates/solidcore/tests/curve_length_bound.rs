@@ -249,7 +249,7 @@ fn a_bracket_asked_below_its_floor_is_refused_naming_it() {
     let k = Kernel::default();
     let floor_of = |c: &Curve| -> (f64, usize) {
         match c.length_bound(&k, &c.natural_interval(), 0.0) {
-            Err(SolidError::Failed(f)) => match f.reason {
+            Err(SolidError::Failed(f)) => match f.reason.clone() {
                 Reason::Curve(CurveFailure::LengthBelowFloor {
                     asked,
                     floor,
@@ -307,7 +307,7 @@ fn a_bracket_past_the_piece_cap_is_refused_naming_it() {
     knots.extend(vec![f64::from(n - 3); 4]);
     let zigzag = spline(&points, 3, &knots);
     match zigzag.length_bound(&k, &zigzag.natural_interval(), 1e-8) {
-        Err(SolidError::Failed(f)) => match f.reason {
+        Err(SolidError::Failed(f)) => match f.reason.clone() {
             Reason::Curve(CurveFailure::LengthPastPieceCap {
                 asked,
                 reached,
@@ -364,7 +364,7 @@ fn the_cone_frustum_arc_certifies_its_closed_form_length() {
     assert!(b.lower <= exact && exact <= b.upper, "{exact} not in {b:?}");
     assert!(b.upper - b.lower <= width, "{b:?}");
     let (floor, pieces) = match arc.length_bound(&k, &ivl, 0.0) {
-        Err(SolidError::Failed(f)) => match f.reason {
+        Err(SolidError::Failed(f)) => match f.reason.clone() {
             Reason::Curve(CurveFailure::LengthBelowFloor { floor, pieces, .. }) => (floor, pieces),
             other => panic!("another reason: {other:?}"),
         },

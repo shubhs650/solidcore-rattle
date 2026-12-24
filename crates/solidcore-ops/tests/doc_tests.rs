@@ -51,6 +51,7 @@ fn stitch_line_515() {
 
 #[test]
 fn surface_intersection_line_15() {
+    fn example() -> ::std::result::Result<(), impl ::std::fmt::Debug> {
     use solidcore_ops::surface_intersection::{intersect, Method, Patch, PatchSpec};
     let (x, y, z) = ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]);
     let plane = PatchSpec::Plane { origin: [0.0; 3], xaxis: x, yaxis: y, u: [-2.0, 2.0], v: [-2.0, 2.0] };
@@ -68,10 +69,13 @@ fn surface_intersection_line_15() {
     let found = intersect(&plane, &ball, Method::Global, Some(1e-6))?;
     assert!(!found.curves.is_empty());
     Ok::<(), solidcore_ops::Error>(())
+    }
+    example().unwrap();
 }
 
 #[test]
 fn sweep_line_1690() {
+    fn example() -> ::std::result::Result<(), impl ::std::fmt::Debug> {
     use solidcore_ops::body::Contract;
     use solidcore_ops::sweep::{curve_sweep, Curve, SweepFrame};
     let line = |a: [f64; 2], b: [f64; 2]| Curve::Line { start: [a[0], a[1], 0.0], end: [b[0], b[1], 0.0] };
@@ -98,10 +102,13 @@ fn sweep_line_1690() {
     let (h, o, i) = (holed.volume(1e-8)?, outer.volume(1e-8)?, hole.volume(1e-8)?);
     assert!((h - (o - i)).abs() < 1e-6 * o, "{h} = {o} - {i}");
     Ok::<(), solidcore_ops::Error>(())
+    }
+    example().unwrap();
 }
 
 #[test]
 fn sweep_line_3927() {
+    fn example() -> ::std::result::Result<(), impl ::std::fmt::Debug> {
     use solidcore_ops::sweep::{screw_sweep_with, Curve, ScrewSweepOptions, ScrewWalls};
     // a square thread 1 x 1 from radius 5 to 6, two turns of pitch 2: its inner and outer
     // walls are cylinders, which come in half turns
@@ -118,4 +125,6 @@ fn sweep_line_3927() {
     // the flanks run on as one face each; the cylinders keep their half turns
     assert_eq!(thread(ScrewWalls::Joined)?.counts()?[0], 12);
     Ok::<(), solidcore_ops::Error>(())
+    }
+    example().unwrap();
 }

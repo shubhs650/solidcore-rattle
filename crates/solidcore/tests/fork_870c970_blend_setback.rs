@@ -571,7 +571,7 @@ fn setback_box_corner(radii: [f64; 3], round_order: usize, ease: f64, order: usi
         );
         assert!(row <= 1e-12 * size && spring <= 1e-12 * size);
         let sps = &patches[m];
-        let side = |s, uv: Box<dyn Fn(f64) -> Point2>, inside| SeamSide { s, uv, inside };
+        let side = |s, uv: Box<dyn Fn(f64) -> Point2 + 'static>, inside| SeamSide { s, uv, inside };
         // the round's end section
         grade_seam(
             &k,

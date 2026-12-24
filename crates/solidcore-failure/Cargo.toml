@@ -5,4 +5,5 @@ version = "0.0.0"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "The plain data of a solidcore failure: its stable kinds, the registry of their codes, and how a caller responds to each. Depends on no workspace crate."

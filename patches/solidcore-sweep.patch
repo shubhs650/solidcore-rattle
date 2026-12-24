@@ -10,3 +10,18 @@ diff -ruN a/crates/solidcore-sweep/src/sweep/stations.rs b/crates/solidcore-swee
                          values.get(k).copied().unwrap_or(0.0)
                              + initial.get(offset + k).copied().unwrap_or(0.0)
                              + if j == k { 1.0 } else { 0.0 }
+diff -ruN a/crates/solidcore-sweep/src/sweep/swept_volume/planar.rs b/crates/solidcore-sweep/src/sweep/swept_volume/planar.rs
+--- a/crates/solidcore-sweep/src/sweep/swept_volume/planar.rs
++++ b/crates/solidcore-sweep/src/sweep/swept_volume/planar.rs
+@@ -155,7 +155,10 @@
+ impl Flat<'_> {
+     #[cfg(test)]
+     pub(super) fn new(moves: &dyn Rigid, plane: Plane) -> Flat<'_> {
+-        Flat::until(moves, plane, &|| false)
++        fn never() -> bool {
++            false
++        }
++        Flat::until(moves, plane, &never)
+     }
+     fn until<'a>(moves: &'a dyn Rigid, plane: Plane, stop: &'a dyn Fn() -> bool) -> Flat<'a> {
+         Flat {

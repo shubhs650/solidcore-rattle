@@ -63,48 +63,104 @@ fn included_path(tokens: TokenStream) -> Option<Vec<Option<String>>> {
     }
 }
 
-/// Gives the new path for the parts of an included file's. The flag says that it is read when the program
-/// runs: then the path is inside the crate's folder, and else as seen from the file.
-type Place<'p> = &'p mut dyn FnMut(&[Option<String>], bool) -> Outcome<String>;
+/// What becomes of a file that a text includes.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Included {
+    /// Rattle reads it when it compiles the crate: the answer is its path as seen from the file.
+    Text,
+    /// The program reads it when it runs: the answer is its path inside the crate's folder.
+    Bytes,
+    /// It is code: the answer is that code.
+    Code,
+}
 
-/// Rewrites the paths of a text's `include_str!`s, and turns its `include_bytes!`s, which Rattle lacks, into
-/// reads of the file.
+type Place<'p> = &'p mut dyn FnMut(&[Option<String>], Included) -> Outcome<String>;
+
+/// Rewrites the paths of a text's `include_str!`s, puts the code of its `include!`s in their places, and turns
+/// its `include_bytes!`s, which Rattle lacks, into reads of the file. A constant can't be such a read, so it
+/// becomes a function.
 pub fn includes(source: &str, place: Place<'_>) -> Outcome<String> {
-    fn search(tokens: TokenStream, edits: &mut Edits, place: Place<'_>) -> Outcome<()> {
-        let tokens: Vec<TokenTree> = tokens.into_iter().collect();
-        for (at, token) in tokens.iter().enumerate() {
-            let TokenTree::Group(group) = token else { continue };
-            let is_macro = at >= 2 && matches!(&tokens[at - 1], TokenTree::Punct(it) if it.as_char() == '!');
-            let name = if is_macro { tokens[at - 2].to_string() } else { String::new() };
-            if !["include_str", "include_bytes"].contains(&name.as_str()) {
-                search(group.stream(), edits, place)?;
-                continue;
-            }
-            let path = included_path(group.stream())
-                .ok_or_else(|| format!("{name}!({}) has no rule", group.stream()))?;
-            if name == "include_bytes" {
-                let whole = tokens[at - 2].span().byte_range().start..group.span_close().byte_range().end;
-                let path = format!("/{}", place(&path, true)?);
-                edits.replace(
-                    whole,
-                    format!(
-                        "{{ static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!(\"CARGO_MANIFEST_DIR\"), {path:?})).unwrap()).as_slice() }}"
-                    ),
-                );
-                continue;
-            }
-            let (open, close) = (group.span_open().byte_range(), group.span_close().byte_range());
-            edits.replace(open.end..close.start, format!("{:?}", place(&path, false)?));
-        }
-        Ok(())
+    struct Search<'p> {
+        edits: Edits,
+        place: Place<'p>,
+        /// The constants that became functions.
+        functions: Vec<String>,
     }
-    if !source.contains("include_str!") && !source.contains("include_bytes!") {
+    impl Search<'_> {
+        fn search(&mut self, tokens: TokenStream) -> Outcome<()> {
+            let tokens: Vec<TokenTree> = tokens.into_iter().collect();
+            let is = |at: usize, text: &str| tokens.get(at).is_some_and(|token| token.to_string() == text);
+            for (at, token) in tokens.iter().enumerate() {
+                let TokenTree::Group(group) = token else { continue };
+                let name = if at >= 2 && is(at - 1, "!") { tokens[at - 2].to_string() } else { String::new() };
+                let kind = match name.as_str() {
+                    "include" => Included::Code,
+                    "include_str" => Included::Text,
+                    "include_bytes" => Included::Bytes,
+                    _ => {
+                        self.search(group.stream())?;
+                        continue;
+                    }
+                };
+                let path =
+                    included_path(group.stream()).ok_or_else(|| format!("{name}!({}) has no rule", group.stream()))?;
+                let new = (self.place)(&path, kind)?;
+                let whole = tokens[at - 2].span().byte_range().start..group.span_close().byte_range().end;
+                match kind {
+                    Included::Text => {
+                        let (open, close) = (group.span_open().byte_range(), group.span_close().byte_range());
+                        self.edits.replace(open.end..close.start, format!("{new:?}"));
+                    }
+                    Included::Code => {
+                        let end = if is(at + 1, ";") { tokens[at + 1].span().byte_range().end } else { whole.end };
+                        self.edits.replace(whole.start..end, new);
+                    }
+                    Included::Bytes => {
+                        let path = format!("/{new}");
+                        let read = format!(
+                            "{{ static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!(\"CARGO_MANIFEST_DIR\"), {path:?})).unwrap()).as_slice() }}"
+                        );
+                        // `const NAME: &[u8] = include_bytes!(..);`
+                        if at >= 8 && is(at - 8, "const") && is(at - 6, ":") && is(at - 3, "=") && is(at + 1, ";") {
+                            let start = tokens[at - 8].span().byte_range().start;
+                            let name = tokens[at - 7].to_string();
+                            let end = tokens[at + 1].span().byte_range().end;
+                            let text = format!("#[allow(non_snake_case)]\nfn {name}() -> &'static [u8] {read}");
+                            self.edits.replace(start..end, text);
+                            self.functions.push(name);
+                        } else {
+                            self.edits.replace(whole, read);
+                        }
+                    }
+                }
+            }
+            Ok(())
+        }
+
+        fn call_functions(&mut self, tokens: TokenStream) {
+            let mut before = String::new();
+            for token in tokens {
+                match &token {
+                    TokenTree::Group(group) => self.call_functions(group.stream()),
+                    TokenTree::Ident(name) if before != "const" && self.functions.iter().any(|it| name == it) => {
+                        self.edits.insert(name.span().byte_range().end, "()".to_owned());
+                    }
+                    _ => {}
+                }
+                before = token.to_string();
+            }
+        }
+    }
+    if !["include!", "include_str!", "include_bytes!"].iter().any(|name| source.contains(name)) {
         return Ok(source.to_owned());
     }
     let tokens: TokenStream = source.parse().map_err(|error: proc_macro2::LexError| error.to_string())?;
-    let mut edits = Edits::new();
-    search(tokens, &mut edits, place)?;
-    edits.apply(source)
+    let mut search = Search { edits: Edits::new(), place, functions: Vec::new() };
+    search.search(tokens.clone())?;
+    if !search.functions.is_empty() {
+        search.call_functions(tokens);
+    }
+    search.edits.apply(source)
 }
 
 /// Writes an impl of `AttributeHandlersBase` beside each `impl AttributeHandlers for`. In Rust one impl gives every
@@ -193,8 +249,13 @@ pub fn catches(source: &str, is_test_file: bool) -> Outcome<String> {
                     }
                 }
                 TokenTree::Punct(punct) if punct.as_char() == ';' => only_tests = false,
-                TokenTree::Ident(ident) if ident == "catch_unwind" && (in_tests || only_tests) => {
-                    if !matches!(tokens.get(at + 1), Some(TokenTree::Group(_))) {
+                TokenTree::Ident(ident) if (ident == "catch_unwind" || ident == "Command") && (in_tests || only_tests) => {
+                    let is_used = match tokens.get(at + 1) {
+                        Some(TokenTree::Group(_)) => ident == "catch_unwind",
+                        Some(TokenTree::Punct(mark)) => ident == "Command" && mark.as_char() == ':',
+                        _ => false,
+                    };
+                    if !is_used {
                         continue;
                     }
                     let mut start = at;
@@ -202,13 +263,13 @@ pub fn catches(source: &str, is_test_file: bool) -> Outcome<String> {
                         start -= 3;
                     }
                     let range = tokens[start].span().byte_range().start..ident.span().byte_range().end;
-                    edits.replace(range, "::caught::catch_unwind".to_owned());
+                    edits.replace(range, format!("::caught::{ident}"));
                 }
                 _ => {}
             }
         }
     }
-    if !source.contains("catch_unwind") {
+    if !source.contains("catch_unwind") && !source.contains("process::Command") {
         return Ok(source.to_owned());
     }
     let tokens: TokenStream = source.parse().map_err(|error: proc_macro2::LexError| error.to_string())?;

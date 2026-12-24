@@ -5,4 +5,5 @@ version = "0.0.0"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "solidcore's lowest maths: outward rounding by one ulp (next_up, next_down) on plain f64, with no kernel type. Applications may depend on it directly."

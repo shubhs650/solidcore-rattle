@@ -5,6 +5,7 @@ version = "0.0.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "The display mesh a kernel hands its applications: an indexed triangle mesh with per-vertex normals, a face id per triangle and edge polylines. Belongs to no kernel; computes no geometry."
 
 [dependencies]

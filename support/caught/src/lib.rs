@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! `catch_unwind` for tests, where a panic ends the process.
+//! `catch_unwind` for tests, where a panic ends the process, and `Command`, which Rattle lacks.
 //!
 //! In Rattle, `std::panic::catch_unwind` never returns an error: the process is gone. So `tools/rk` runs
 //! such a test again, in a new process, and tells it which of its calls panicked and with what text. Those
@@ -10,6 +10,9 @@
 //!
 //! Under `rustc`, and in any process that `tools/rk` didn't start, it is `std`'s function.
 
+mod process;
+
+pub use process::{Command, ExitStatus, Output};
 use std::any::Any;
 use std::panic::AssertUnwindSafe;
 use std::sync::atomic::{AtomicUsize, Ordering};

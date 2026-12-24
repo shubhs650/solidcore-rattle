@@ -155,7 +155,10 @@ pub(super) struct Flat<'a> {
 impl Flat<'_> {
     #[cfg(test)]
     pub(super) fn new(moves: &dyn Rigid, plane: Plane) -> Flat<'_> {
-        Flat::until(moves, plane, &|| false)
+        fn never() -> bool {
+            false
+        }
+        Flat::until(moves, plane, &never)
     }
     fn until<'a>(moves: &'a dyn Rigid, plane: Plane, stop: &'a dyn Fn() -> bool) -> Flat<'a> {
         Flat {

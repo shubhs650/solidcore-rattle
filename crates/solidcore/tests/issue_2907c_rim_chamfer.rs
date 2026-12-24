@@ -34,7 +34,8 @@ use solidcore::topology::loopuse;
 use solidcore::topology::topology::NotifyRecords;
 use solidcore::topology::{edge, Brep, EdgeId, FaceId, VertexId};
 
-const BODY: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2907c_hull_rim.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn BODY() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2907c_hull_rim.smb")).unwrap()).as_slice() }
 /// The chain's edges in the body's edge list.
 const CHAIN: [usize; 7] = [9, 10, 8, 0, 1, 2, 3];
 /// The smallest of the offsets a 1.528 chamfer has at its edges' middles.
@@ -56,7 +57,7 @@ fn body(k: &mut Kernel) -> Brep {
         records: &mut records,
         next_key: 1 << 50,
     };
-    let mut b = read_brep_from_file(k, Some(BODY.to_vec()), false, false, &mut env).unwrap();
+    let mut b = read_brep_from_file(k, Some(BODY().to_vec()), false, false, &mut env).unwrap();
     b.refresh_cached_topology();
     b
 }

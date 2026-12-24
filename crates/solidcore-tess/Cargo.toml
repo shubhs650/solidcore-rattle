@@ -5,6 +5,7 @@ version = "0.0.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "Geometry made drawable: each face of a B-rep record meshed in its own (u, v), edges sampled once so faces meet exactly, as a plan the CPU or a GPU evaluates, plus display levels of detail"
 
 [dependencies]
@@ -23,3 +24,11 @@ unstable = { workspace = true }
 flate2 = { workspace = true }
 serde_json = { workspace = true }
 solidcore-ops = { workspace = true }
+
+[[test]]
+name = "pole"
+path = "tests/pole.rs"
+
+[[test]]
+name = "turn_over"
+path = "tests/turn_over.rs"

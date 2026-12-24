@@ -2465,10 +2465,10 @@ mod tests {
             &k,
             a,
             &mut Brep::new(),
-            &mut (),
+            &mut [],
             0,
-            |_, _, (), _| Err(SolidError::sm_err("main vertex")),
-            |(), _, _, _| Ok(0),
+            |_, _, _: &mut [()], _| Err(SolidError::sm_err("main vertex")),
+            |_: &mut [()], _, _, _| Ok(0),
         );
         assert_eq!(r.unwrap_err(), SolidError::sm_err("main vertex"));
         assert!(!fb.fillet_vertex(a).unwrap().is_processed());

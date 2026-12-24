@@ -44,9 +44,12 @@ use solidcore::topology::topology::NotifyRecords;
 use solidcore::topology::{loopuse, EdgeId, FaceId};
 use solidcore::Brep;
 
-const SLOT_BAR: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2364_solidcraft_3369_slot_bar.smb")).unwrap()).as_slice() };
-const PLATE: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2364_solidcraft_5158_plate.smb")).unwrap()).as_slice() };
-const NOTCHED: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2364_solidcraft_1080_notched_block.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn SLOT_BAR() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2364_solidcraft_3369_slot_bar.smb")).unwrap()).as_slice() }
+#[allow(non_snake_case)]
+fn PLATE() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2364_solidcraft_5158_plate.smb")).unwrap()).as_slice() }
+#[allow(non_snake_case)]
+fn NOTCHED() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2364_solidcraft_1080_notched_block.smb")).unwrap()).as_slice() }
 
 /// SolidCraft's rig set: every fix.
 fn kernel() -> Kernel {
@@ -137,7 +140,7 @@ fn measured(k: &Kernel, b: &mut Brep) -> (usize, f64) {
 #[test]
 fn a_round_ending_on_a_tangent_seam_ends_on_the_end_face() {
     let mut k = kernel();
-    let mut b = read(&mut k, SLOT_BAR);
+    let mut b = read(&mut k, SLOT_BAR());
     round(&mut k, &mut b, &[[6.5, 0.0, 9.5]], 2.0, &[]);
     let (faces, v) = measured(&k, &mut b);
     assert_eq!(faces, 11, "the fork at 9822462: 11 (13 with the two caps)");
@@ -213,7 +216,7 @@ fn notched_closed_form() -> f64 {
 #[test]
 fn the_plate_s_second_round_meets_the_first() {
     let mut k = kernel();
-    let mut b = read(&mut k, PLATE);
+    let mut b = read(&mut k, PLATE());
     let first = round(&mut k, &mut b, &[[-15.0, 0.0, 2.0]], 2.0, &[]);
     round(&mut k, &mut b, &[[0.0, 15.5, 2.0]], 2.0, &first);
     let (faces, v) = measured(&k, &mut b);
@@ -232,7 +235,7 @@ fn the_plate_s_second_round_meets_the_first() {
 #[test]
 fn the_notched_block_s_second_rounds_meet_the_first() {
     let mut k = kernel();
-    let mut b = read(&mut k, NOTCHED);
+    let mut b = read(&mut k, NOTCHED());
     let first = round(
         &mut k,
         &mut b,

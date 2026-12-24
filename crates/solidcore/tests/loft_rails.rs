@@ -347,7 +347,7 @@ fn a_rail_loft_past_its_wires_names_the_bound_reached() {
     let mut opts = RailLoftOptions::new(1e-3);
     opts.max_wires = 5;
     match loft_rails(&mut k, &sections, &[&stem], &opts) {
-        Err(SolidError::Failed(f)) => match f.reason {
+        Err(SolidError::Failed(f)) => match f.reason.clone() {
             Reason::Sweep(SweepFailure::RailPastStationCap {
                 asked,
                 reached,

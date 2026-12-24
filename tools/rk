@@ -18,6 +18,7 @@ only if what it reads has changed. The compiler is where scripts/setup.sh put it
 
 import argparse
 import asyncio
+import contextlib
 import hashlib
 import json
 import os
@@ -83,7 +84,7 @@ class Graph:
     def binaries(self, names):
         return [(name, binary) for name in names for binary in self.crates[name]["binaries"]]
 
-    def options(self, name, crate=None):
+    def options(self, name, crate=None, for_tests=True):
         """What each step that reads a crate's source needs to know about it."""
         info = self.crates[name]
         crate = crate or name
@@ -93,11 +94,12 @@ class Graph:
             "CARGO_PKG_NAME": folder.name,
             "CARGO_PKG_VERSION": "0.0.0",
             "CARGO_CRATE_NAME": crate,
+            "CARGO_TARGET_TMPDIR": OUT / "tmp",
         }
         words = ["--edition", f"{crate}/{info['edition']}"]
         for key, value in values.items():
             words += ["--env", f"{crate}/{key}={value}"]
-        for feature in info.get("features", []):
+        for feature in info.get("test_features", []) if for_tests else []:
             words += ["--feature", f"{crate}/{feature}"]
         return words
 
@@ -263,7 +265,16 @@ class Steps:
         program = self.file(output, "program")
         objects = [self.file(name, "rts") for name in [*LIBRARY, *below, output, harness]]
         await self.step(["link", "--crate-name", "harness", "--unproved", "--output", program, *objects], objects, [program])
-        return output, program, [line.split(" ", 2) for line in listed.read_text().splitlines()]
+        return output, program, [listed_test(line) for line in listed.read_text().splitlines()]
+
+
+def listed_test(line):
+    """A test's number, its name, and `ignored` or `panics TEXT` if it is so marked."""
+    number, name, *how = line.split(" ", 2)
+    # The compiler writes the expected text in hexadecimal.
+    if how and how[0].startswith("panics "):
+        how = ["panics " + bytes.fromhex(how[0][len("panics "):]).decode()]
+    return [number, name, *how]
 
 
 CATCH = re.compile("\x01(catch|caught) ([0-9]+)\n")
@@ -283,26 +294,56 @@ def caught_by(text):
     return calls[-1], text.rpartition("panicked at ")[2].partition("\n")[2].removesuffix("\n")
 
 
-async def output_of(process, limit):
-    """What a process writes, and whether it ended in time."""
+async def output_of(process, limit, answer):
+    """What a process writes, and whether it ended in time. It may ask for others (support/caught)."""
+    output = bytearray()
+
+    async def converse():
+        async for line in process.stdout:
+            if line.startswith(b"\x01run "):
+                process.stdin.write(await answer(line.decode().split(" ")[1:]))
+                await process.stdin.drain()
+            else:
+                output.extend(line)
+        await process.wait()
+
     try:
-        return (await asyncio.wait_for(process.communicate(), limit))[0], True
+        await asyncio.wait_for(converse(), limit)
     except asyncio.TimeoutError:
         process.kill()
-        return (await process.communicate())[0], False
+        await process.wait()
+        return bytes(output), False
+    return bytes(output), True
 
 
-async def run_test(free, program, number, how, folder, limit):
-    """Whether a test ended as it should, what it wrote, and how long it took."""
-    async with free:
+async def run_again(program, siblings, folder, limit, environment, asked):
+    """Runs one test for another, and answers with its exit code and what it wrote."""
+    words, variables = [[bytes.fromhex(it).decode() for it in part.strip().split(",") if it] for part in asked]
+    names = [word for word in words if word in siblings]
+    if len(names) != 1:
+        return b"2 0\n"
+    more = {**environment, **dict(it.split("=", 1) for it in variables)}
+    passed, code, text, _ = await run_test(None, program, siblings[names[0]], "", folder, limit, siblings, more)
+    text = (text + ("\ntest result: ok. 1 passed; 0 failed\n" if passed else "\ntest result: FAILED. 0 passed; 1 failed\n")).encode()
+    return f"{0 if passed else code or 101} {len(text)}\n".encode() + text
+
+
+async def run_test(free, program, number, how, folder, limit, siblings, environment=None):
+    """Whether a test ended as it should, what it wrote, and how long it took.
+
+    `siblings` has the numbers of the program's tests by their names without the crate's."""
+    async with free or contextlib.nullcontext():
         start = time.monotonic()
-        environment = {**os.environ, "RK_CATCH": "1"}
+        given = environment or {**os.environ, "RK_CATCH": "1"}
+        environment = dict(given)
         while True:
             process = await asyncio.create_subprocess_exec(
-                program, number, cwd=folder, env=environment, stdin=asyncio.subprocess.DEVNULL,
-                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+                program, number, cwd=folder, env=environment, stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, limit=1 << 28,
             )
-            output, in_time = await output_of(process, limit)
+            output, in_time = await output_of(
+                process, limit, lambda asked: run_again(program, siblings, folder, limit, given, asked)
+            )
             text = output.decode(errors="replace")
             if not in_time:
                 return False, TIMED_OUT, CATCH.sub("", text), time.monotonic() - start
@@ -331,6 +372,7 @@ def exit_word(code):
 
 
 async def test(graph, options):
+    (OUT / "tmp").mkdir(parents=True, exist_ok=True)
     names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
     steps = Steps(graph, options.jobs)
     start = time.monotonic()
@@ -357,13 +399,15 @@ async def test(graph, options):
         output, path, tests = program
         folder = ROOT / graph.crates[package]["folder"]
         start = time.monotonic()
-        chosen = [it for it in tests if options.k in it[1]]
+        chosen = [it for it in tests if any(word in it[1] for word in options.k.split("|"))]
         ignored = [it for it in chosen if it[2:] == ["ignored"] and not options.ignored]
         run = [it for it in chosen if it not in ignored]
         caught = [it for it in run if it[1] in ending]
+        siblings = {it[1].partition("::")[2]: it[0] for it in tests}
+
         async def one(it):
             how = f"panics {ending[it[1]]}" if it in caught else it[2] if len(it) > 2 else ""
-            passed, code, text, spent = await run_test(free, path, it[0], how, folder, options.limit)
+            passed, code, text, spent = await run_test(free, path, it[0], how, folder, options.limit, siblings)
             print(f"{output} {it[1]} {'ok' if passed else 'FAILED'} {spent:.3f}", file=report, flush=True)
             if not passed:
                 print(f"FAILED {output} {it[1]}: {exit_word(code)}\n{text}", flush=True)
@@ -506,15 +550,19 @@ class Quick:
             crate, _, name = it[2].partition("::")
             package, _, test = crate.partition("__")
             it[2] = f"{package if test == 'unit' else test}::{name}"
-        chosen = [it for it in tests if options.k in it[2]]
+        chosen = [it for it in tests if any(word in it[2] for word in options.k.split("|"))]
         run = [it for it in chosen if it[3] != "ignored" or options.ignored]
         caught = [it for it in run if it[2] in ending]
         for it in caught:
             it[3] = f"panics {ending[it[2]]}"
+        siblings = {}
+        for it in tests:
+            siblings.setdefault(it[1], {})[it[2].partition("::")[2]] = it[0]
         free = asyncio.Semaphore(options.jobs)
         start = time.monotonic()
         results = await asyncio.gather(*[
-            run_test(free, self.program, it[0], it[3], ROOT / self.graph.crates[self.roots[it[1]][0]]["folder"], options.limit) for it in run
+            run_test(free, self.program, it[0], it[3], ROOT / self.graph.crates[self.roots[it[1]][0]]["folder"], options.limit, siblings[it[1]])
+            for it in run
         ])
         failed = 0
         for it, (passed, code, text, _) in zip(run, results):
@@ -573,12 +621,12 @@ def build_command(graph, name, binary, options):
     for it in libraries:
         crates = graph.crates[it]
         words += [",".join([f"{it}={ROOT / crates['folder'] / crates['root']}", "core", "std", *crates["deps"]])]
-        words += graph.options(it)
+        words += graph.options(it, for_tests=False)
     root = ROOT / info["folder"] / info["binaries"][binary]
     deps = info["deps"] + ([name] if crate != name else [])
     words += [",".join([f"{crate}={root}", "core", "std", *deps])]
     if crate != name or name not in libraries:
-        words += graph.options(name, crate)
+        words += graph.options(name, crate, for_tests=False)
     output = OUT / ("release" if options.optimize else "debug") / binary
     output.parent.mkdir(parents=True, exist_ok=True)
     return output, words + ["--crate-name", crate, "--output", output]

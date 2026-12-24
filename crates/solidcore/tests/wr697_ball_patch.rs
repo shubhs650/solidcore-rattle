@@ -584,13 +584,22 @@ fn write_env<'a>(
     records: &'a NotifyRecords,
     key_of: &'a dyn Fn(solidcore::EntityRef) -> solidcore::geom::object::ObjectRef,
 ) -> FromBrepEnv<'a> {
+    fn curve_key(_: EdgeId) -> ObjectKey {
+        ObjectKey(0)
+    }
+    fn uv_curve_key(_: EdgeuseId) -> ObjectKey {
+        ObjectKey(0)
+    }
+    fn surface_key(_: FaceId) -> ObjectKey {
+        ObjectKey(0)
+    }
     FromBrepEnv {
         attributes: store,
         key_of,
         records,
-        curve_key: &|_: EdgeId| ObjectKey(0),
-        uv_curve_key: &|_: EdgeuseId| ObjectKey(0),
-        surface_key: &|_: FaceId| ObjectKey(0),
+        curve_key: &curve_key,
+        uv_curve_key: &uv_curve_key,
+        surface_key: &surface_key,
     }
 }
 

@@ -21,7 +21,7 @@
 )]
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
 
 mod common;

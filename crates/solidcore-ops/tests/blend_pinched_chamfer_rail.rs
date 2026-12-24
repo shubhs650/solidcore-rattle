@@ -18,7 +18,7 @@ use solidcore_ops::{session, Body, CheckLevel};
 use solidcore_record::brep::Brep as Record;
 use std::io::Read as _;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
 
 mod common;

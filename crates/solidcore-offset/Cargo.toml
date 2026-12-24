@@ -5,6 +5,7 @@ version = "0.0.0"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "solidcore's offset layer: offsetting, shelling, thickening and the local operation"
 
 [features]
@@ -17,3 +18,4 @@ solidcore-sweep = { workspace = true }
 
 [dev-dependencies]
 serde_json = { workspace = true }
+solidcore-kernel = { workspace = true, features = ["test-support"] }

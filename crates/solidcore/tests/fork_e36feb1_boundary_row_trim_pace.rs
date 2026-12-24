@@ -38,7 +38,8 @@ use solidcore::topology::topology::NotifyRecords;
 use solidcore::topology::{edge, Brep, EdgeId};
 use solidcore::{EntityRef, Kernel};
 
-const SHEET: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/fork_wr543_boundary_row_sheet.smd")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn SHEET() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/fork_wr543_boundary_row_sheet.smd")).unwrap()).as_slice() }
 
 /// SolidCraft's topology identities (type code, entity index).
 fn key_of(e: EntityRef) -> ObjectRef {
@@ -64,7 +65,7 @@ fn key_of(e: EntityRef) -> ObjectRef {
 /// The sheet without UV trims, then each edge use's trim made.
 fn sheet() -> (Kernel, Brep) {
     let mut k = Kernel::default();
-    let mut data = BrepData::read_from_file(&k, SHEET.to_vec(), FileType::Ascii).unwrap();
+    let mut data = BrepData::read_from_file(&k, SHEET().to_vec(), FileType::Ascii).unwrap();
     data.set_healer_version(HEALER_VERSION);
     let mut b = Brep::new_with_infinite_region().unwrap();
     let mut store = AttributeStore::default();

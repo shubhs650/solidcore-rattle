@@ -5,6 +5,7 @@ version = "0.0.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "Plain CAD values shared by kernels and the applications on them: points and vectors, sketch planes and planar profiles. Belongs to no kernel; computes no geometry."
 
 [dependencies]

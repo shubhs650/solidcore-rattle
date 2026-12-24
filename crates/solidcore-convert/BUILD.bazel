@@ -13,5 +13,6 @@ rattle_library(
     test_deps = [
         "//support/flate2:flate2",
         "//support/serde_json:serde_json",
+        "//support/caught:caught",
     ],
 )

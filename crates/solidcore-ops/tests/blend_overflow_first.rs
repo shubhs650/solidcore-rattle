@@ -12,10 +12,10 @@
 
 /// #16735's leak checks on a body read into the kernel: test code measuring geometry, which
 /// this crate itself does not (docs/layers.md §4).
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
 
-#[path = "../../solidcore/tests/support/volume_leak.rs"]
+#[path = "included/support/volume_leak.rs"]
 #[allow(clippy::disallowed_methods)]
 mod volume_leak;
 
@@ -29,10 +29,10 @@ use solidcore::topology::topology::NotifyRecords;
 use solidcore::Vec3;
 use solidcore_ops::{blend, session, Blend, Body, CheckLevel, Corners};
 
-const PLATE: &[u8] =
-    { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/included/data/issue_2364_solidcraft_5158_plate.smb")).unwrap()).as_slice() };
-const NOTCHED: &[u8] =
-    { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/included/data/issue_2364_solidcraft_1080_notched_block.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn PLATE() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/included/data/issue_2364_solidcraft_5158_plate.smb")).unwrap()).as_slice() }
+#[allow(non_snake_case)]
+fn NOTCHED() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/included/data/issue_2364_solidcraft_1080_notched_block.smb")).unwrap()).as_slice() }
 
 /// SolidCraft's rig set at the time of the kernel's check: every fix but those listed.
 fn fixes() {
@@ -107,7 +107,7 @@ fn rounded(bytes: &[u8], at: &[[f64; 3]], r: f64) -> (usize, f64, Vec<bool>) {
 /// body is now the closed form to 1.2e-11 (MEASURED).
 #[test]
 fn the_plate_s_second_round_meets_the_first() {
-    let (faces, v, dropped) = rounded(PLATE, &[[-15.0, 0.0, 2.0], [0.0, 15.5, 2.0]], 2.0);
+    let (faces, v, dropped) = rounded(PLATE(), &[[-15.0, 0.0, 2.0], [0.0, 15.5, 2.0]], 2.0);
     assert_eq!(faces, 8, "8 as one blend; 10 with the smooth-vertex caps");
     assert!((v - 1_681.903_758_348).abs() <= 1e-10 * v, "{v}");
     assert_eq!(dropped, vec![false, false]);
@@ -126,7 +126,7 @@ fn the_notched_block_s_second_rounds_meet_the_first() {
         [20.0, 30.0, 10.0],
         [0.0, 15.0, 10.0],
     ];
-    let (faces, v, dropped) = rounded(NOTCHED, &at, 8.0);
+    let (faces, v, dropped) = rounded(NOTCHED(), &at, 8.0);
     assert_eq!(faces, 13, "13 as one blend; 15 with the smooth-vertex caps");
     assert!((v - 10_198.718_038_816).abs() <= 1e-10 * v, "{v}");
     assert_eq!(dropped, vec![false; 4]);

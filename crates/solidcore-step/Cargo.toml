@@ -5,6 +5,7 @@ version = "0.0.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "STEP (ISO 10303) import and export: Part 42 geometry and topology read from the Part 21 exchange structure into B-rep records, and written back"
 
 [dependencies]
@@ -13,3 +14,18 @@ solidcore-convert = { workspace = true }
 solidcore-nurbs = { workspace = true }
 solidcore-ops = { workspace = true }
 solidcore-record = { workspace = true }
+
+[dev-dependencies]
+caught = { workspace = true }
+
+[[test]]
+name = "knot_line_slab"
+path = "tests/knot_line_slab.rs"
+
+[[test]]
+name = "panic_fuzz"
+path = "tests/panic_fuzz.rs"
+
+[[test]]
+name = "write_signed_volume"
+path = "tests/write_signed_volume.rs"

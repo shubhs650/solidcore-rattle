@@ -5,6 +5,7 @@ version = "0.0.0"
 edition = "2024"
 license = "Apache-2.0"
 publish = false
+autotests = false
 description = "solidcore's mesh fitting: a closed triangle mesh rebuilt as a certified solid of planes and cylinders, or of its own facets"
 
 [features]

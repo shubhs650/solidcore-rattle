@@ -11,7 +11,7 @@
 )] // test helpers
 use solidcore::math::det;
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
 
 mod common;
@@ -11401,7 +11401,7 @@ fn a_round_along_a_whole_circle_builds_alike_on_both_ends_of_a_mirrored_ring() {
             let i = added.iter().position(|a| a == k).unwrap();
             added.remove(i);
         }
-        assert_eq!(added, vec![("cone", None)], "chamfer at z {z}");
+        assert_eq!(added, vec![("cone", None::<[f64; 2]>)], "chamfer at z {z}");
     }
 }
 

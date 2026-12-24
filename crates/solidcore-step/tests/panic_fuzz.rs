@@ -15,7 +15,7 @@
 
 // solidcore's harness keeps solidcore's formatting, not this crate's.
 #[rustfmt::skip]
-#[path = "../../solidcore/tests/support/panic_fuzz.rs"]
+#[path = "included/support/panic_fuzz.rs"]
 mod panic_fuzz;
 
 use std::sync::OnceLock;

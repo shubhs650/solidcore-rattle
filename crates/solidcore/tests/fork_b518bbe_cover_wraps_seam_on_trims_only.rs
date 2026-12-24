@@ -145,7 +145,7 @@ fn fork_b518bbe_broad_stored_domains_merge_to_the_trims() {
                     "reverse {reverse} broad {broad} pass {pass}: {size:?}"
                 );
                 assert!(
-                    inside,
+                    *inside,
                     "reverse {reverse} broad {broad} pass {pass}: trims inside"
                 );
             }

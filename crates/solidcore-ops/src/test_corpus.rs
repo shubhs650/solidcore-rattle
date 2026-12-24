@@ -21,7 +21,7 @@ use crate::session::{self, run};
 use crate::{Body, CheckLevel, Error};
 
 /// SolidCraft's fix preset, shared with solidcore's tests.
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 pub(crate) mod solidcraft_fixes;
 
 fn corpus() -> PathBuf {

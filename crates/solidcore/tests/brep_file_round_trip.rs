@@ -291,7 +291,8 @@ fn bodies_round_trip_with_a_callers_identities() {
 /// `Solids/box.smb` at the pinned upstream commit, vendored verbatim
 /// (`data/reader-regressions/README.md`). Its data predates the current healer, so a read
 /// heals it, infinite-region ray search included.
-const BOX: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/reader-regressions/box.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn BOX() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/reader-regressions/box.smb")).unwrap()).as_slice() }
 
 /// `SmBrep::ReadFromFile` of [`BOX`] into a new B-rep, the topology named by `key_of`.
 fn read_box(
@@ -308,7 +309,7 @@ fn read_box(
         records: &mut records,
         next_key: 1 << 50,
     };
-    let r = read_from_file(k, &mut b, BOX.to_vec(), FileType::Ascii, false, &mut env);
+    let r = read_from_file(k, &mut b, BOX().to_vec(), FileType::Ascii, false, &mut env);
     (r, b)
 }
 

@@ -5,14 +5,13 @@
 //! files, and the `BUILD.bazel`s are for proved builds.
 
 use crate::manifest::{self, Package, Target, crate_name};
-use crate::rewrite::{self, NOTICE};
-use crate::{Outcome, audit, build_script, doc_tests, sort_rule};
+use crate::rewrite::{self, Included, NOTICE};
+use crate::{Outcome, audit, build_script, doc_tests, in_parallel, path_rule, sort_rule};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// The crates that the port brings along, with their edition, the crates that they use and their
 /// own test programs, `tests/NAME.rs`.
@@ -49,6 +48,9 @@ pub fn lines(path: &Path) -> Outcome<Vec<String>> {
 }
 
 fn write(path: &Path, text: impl AsRef<[u8]>) -> Outcome<()> {
+    if std::fs::read(path).is_ok_and(|old| old == text.as_ref()) {
+        return Ok(());
+    }
     if let Some(folder) = path.parent() {
         std::fs::create_dir_all(folder).map_err(|error| format!("{}: {error}", folder.display()))?;
     }
@@ -82,6 +84,8 @@ struct Ported<'p> {
     deps: Vec<String>,
     dev_deps: Vec<String>,
     has_doc_tests: bool,
+    /// Features that the tests of the crates above ask for. They add helpers and change no result.
+    test_features: BTreeSet<String>,
 }
 
 impl Ported<'_> {
@@ -121,11 +125,21 @@ pub fn generate(
     chosen: &[String],
 ) -> Outcome<()> {
     let packages = manifest::packages(source)?;
+    let mut test_features: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for name in listed {
+        for dep in packages.get(name).iter().flat_map(|it| &it.deps).filter(|dep| listed.contains(&dep.name)) {
+            if !dep.features.is_empty() && !dep.is_dev {
+                return Err(format!("{name} asks for features of {}, which has no rule", dep.name));
+            }
+            test_features.entry(dep.name.clone()).or_default().extend(dep.features.iter().cloned());
+        }
+    }
     let mut ported = Vec::new();
     for name in listed {
         let package = packages.get(name).ok_or(format!("the source has no crate {name}"))?;
         let (deps, dev_deps) = dependencies(package, listed)?;
-        ported.push(Ported { package, deps, dev_deps, has_doc_tests: false });
+        let test_features = test_features.remove(name).unwrap_or_default();
+        ported.push(Ported { package, deps, dev_deps, has_doc_tests: false, test_features });
     }
     if let Some(name) = chosen.iter().find(|name| !listed.contains(name)) {
         return Err(format!("{name} isn't in tools/port/crates.txt"));
@@ -183,26 +197,6 @@ pub fn survey(source: &Path, chosen: &[String]) -> Outcome<()> {
 
 const DOC_TESTS: &str = "tests/doc_tests.rs";
 
-/// `work` on each item, on as many threads as the machine offers. The answers are in the items' order.
-fn in_parallel<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
-    let next = AtomicUsize::new(0);
-    let threads = std::thread::available_parallelism().map_or(1, usize::from);
-    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
-        let take = || {
-            let mut done = Vec::new();
-            loop {
-                let at = next.fetch_add(1, Ordering::Relaxed);
-                let Some(item) = items.get(at) else { return done };
-                done.push((at, work(item)));
-            }
-        };
-        let workers: Vec<_> = (0..threads).map(|_| scope.spawn(take)).collect();
-        workers.into_iter().flat_map(|worker| worker.join().expect("a worker panicked")).collect()
-    });
-    done.sort_by_key(|(at, _)| *at);
-    done.into_iter().map(|(_, result)| result).collect()
-}
-
 /// What tools/port's lists say of single places.
 struct Lists {
     not_const: Vec<String>,
@@ -243,17 +237,22 @@ fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists:
         let start = format!("{name}/{shown} ");
         list.iter().filter_map(|line| line.strip_prefix(&start)).map(str::to_owned).collect()
     };
+    let mut shared = String::new();
     let new = rewrite::rewrite(&text)
         .and_then(|text| rewrite::drop_const(text, &about(&lists.not_const)))
         .and_then(|text| if is_test { Ok(text) } else { sort_rule::unstable_sorts(text, &about(&lists.unstable)) })
         .and_then(|text| rewrite::catches(&text, is_test))
-        .and_then(|text| rewrite::includes(&text, &mut |path, is_read| {
-            if is_read { read_place(&package.folder, folder, path, file) } else { include(&package.folder, folder, file, path) }
+        .and_then(|text| rewrite::includes(&text, &mut |path, kind| match kind {
+            Included::Text => include(&package.folder, folder, file, path),
+            Included::Bytes => read_place(&package.folder, folder, path, file),
+            Included::Code => read(&wanted(&package.folder, file, path)?),
         }))
         .and_then(|text| rewrite::attribute_handlers(text, kernel))
+        .and_then(|text| path_rule::paths(text, &package.folder, file, &mut |from| shared_file(from, folder, file, &mut shared)))
         .map_err(|error| format!("{name}/{shown}: {error}"))?;
-    let (needs_caught, needs_unstable) = (new.contains("::caught::"), new.contains("::unstable::"));
-    write(&folder.join(file), new)?;
+    let needs_caught = new.contains("::caught::") || shared.contains("::caught::");
+    let needs_unstable = new.contains("::unstable::");
+    write(&folder.join(path_rule::moved(&shown)), new)?;
     let doc_tests = Vec::new();
     let Some(inside) = shown.strip_prefix("src/") else { return Ok(Written { needs_caught, needs_unstable, doc_tests }) };
     let module = inside.trim_end_matches(".rs").trim_end_matches("/mod").replace('/', "::");
@@ -282,7 +281,8 @@ fn crate_folder(it: &mut Ported, root: &Path, out: &Path) -> Outcome<()> {
         doc.extend(written.doc_tests);
         it.needs(written.needs_caught, written.needs_unstable);
     }
-    if !doc.is_empty() {
+    it.has_doc_tests = !doc.is_empty();
+    if it.has_doc_tests {
         let text = format!(
             "{NOTICE}//! The examples in the crate's documentation, which Rattle doesn't run by itself.\n\n{}",
             doc.join("\n")
@@ -316,17 +316,6 @@ fn replace(folder: &Path, fresh: &Path) -> Outcome<()> {
     Ok(())
 }
 
-/// The folder that holds the root of the crate that compiles a file, in which Rattle wants what
-/// it includes: `src`, `tests`, or `tests/NAME` for a test program with a folder of its own.
-fn root_folder(package: &Path, file: &Path) -> PathBuf {
-    let parts: Vec<_> = file.components().collect();
-    let first = PathBuf::from_iter(parts.first());
-    match parts.get(1) {
-        Some(name) if parts.len() > 2 && package.join(&first).join(name).join("main.rs").exists() => first.join(name),
-        _ => first,
-    }
-}
-
 /// The file that an `include_str!` or an `include_bytes!` names.
 fn wanted(package: &Path, file: &Path, path: &[Option<String>]) -> Outcome<PathBuf> {
     let beside = file.parent().unwrap_or(Path::new(""));
@@ -353,6 +342,27 @@ fn copy_in(from: &Path, folder: &Path, root: &Path) -> Outcome<String> {
     Ok(place)
 }
 
+/// Copies a Rust file of another package that a file of this one compiles, gives its place here, and adds
+/// its new text to `shared`.
+fn shared_file(from: &Path, folder: &Path, user: &Path, shared: &mut String) -> Outcome<PathBuf> {
+    let name = |path: Option<&Path>| path.and_then(Path::file_name).unwrap_or_default().to_owned();
+    let root = PathBuf::from_iter(user.components().next());
+    let place = root.join("included").join(name(from.parent())).join(name(Some(from)));
+    let text = rewrite::rewrite(&read(from)?)
+        .and_then(|text| rewrite::catches(&text, true))
+        .map_err(|error| format!("{}: {error}", from.display()))?;
+    let code = || text.lines().filter(|line| !line.trim_start().starts_with("//"));
+    if code().any(|line| ["#[path", "include_str!", "include_bytes!"].iter().any(|word| line.contains(word))) {
+        return Err(format!("{} names files itself, which has no rule", from.display()));
+    }
+    shared.push_str(&text);
+    let to = folder.join(&place);
+    let whole = to.with_extension(format!("{:?}", std::thread::current().id()));
+    write(&whole, text)?;
+    std::fs::rename(&whole, &to).map_err(|error| format!("{}: {error}", to.display()))?;
+    Ok(place)
+}
+
 /// Where a crate finds a file that it reads when it runs, inside its folder.
 fn read_place(package: &Path, folder: &Path, path: &[Option<String>], file: &Path) -> Outcome<String> {
     let from = wanted(package, file, path)?;
@@ -368,10 +378,13 @@ fn include(package: &Path, folder: &Path, file: &Path, path: &[Option<String>]) 
     let beside = file.parent().unwrap_or(Path::new(""));
     let from = wanted(package, file, path)?;
     let package = package.canonicalize().map_err(|error| error.to_string())?;
-    let root = root_folder(&package, file);
-    let depth = beside.components().count() - root.components().count();
-    if let Ok(inside) = from.strip_prefix(package.join(&root)) {
-        return Ok(format!("{}{}", "../".repeat(depth), inside.display()));
+    // Rattle wants it in the folder of the crate's root: `src` or `tests`.
+    let root = PathBuf::from_iter(beside.components().next());
+    let depth = path_rule::moved(&file.to_string_lossy()).matches('/').count() - 1;
+    if let Ok(inside) = from.strip_prefix(&package).map(|inside| path_rule::moved(&inside.to_string_lossy())) {
+        if let Ok(inside) = Path::new(&inside).strip_prefix(&root) {
+            return Ok(format!("{}{}", "../".repeat(depth), inside.display()));
+        }
     }
     let place = copy_in(&from, folder, &root)?;
     Ok(format!("{}{place}", "../".repeat(depth)))
@@ -398,7 +411,7 @@ fn apply_patch(patch: &Path, out: &Path) -> Outcome<()> {
 fn cargo_manifest(it: &Ported) -> String {
     let package = it.package;
     let mut text = format!(
-        "# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.\n[package]\nname = {:?}\nversion = \"0.0.0\"\nedition = {:?}\nlicense = \"Apache-2.0\"\npublish = false\ndescription = {:?}\n",
+        "# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.\n[package]\nname = {:?}\nversion = \"0.0.0\"\nedition = {:?}\nlicense = \"Apache-2.0\"\npublish = false\nautotests = false\ndescription = {:?}\n",
         package.name, package.edition, package.description
     );
     if !package.features.is_empty() {
@@ -407,13 +420,26 @@ fn cargo_manifest(it: &Ported) -> String {
             let _ = writeln!(text, "{feature} = []");
         }
     }
-    for (title, deps) in [("dependencies", &it.deps), ("dev-dependencies", &it.dev_deps)] {
+    // A crate can be used by the code, and by the tests with more features.
+    let is_support = |name: &str| SUPPORT.iter().any(|it| it.0 == name);
+    let asks = |dep: &&manifest::Dependency| dep.is_dev && !dep.features.is_empty() && !is_support(&dep.name);
+    let features: BTreeMap<&String, &Vec<String>> =
+        package.deps.iter().filter(asks).map(|dep| (&dep.name, &dep.features)).collect();
+    let dev_deps: BTreeSet<&String> = it.dev_deps.iter().chain(features.keys().copied()).collect();
+    for (title, deps) in [("dependencies", it.deps.iter().collect()), ("dev-dependencies", dev_deps)] {
         if !deps.is_empty() {
             let _ = writeln!(text, "\n[{title}]");
-            for dep in deps {
-                let _ = writeln!(text, "{dep} = {{ workspace = true }}");
-            }
         }
+        for dep in deps {
+            let asked = features.get(dep).filter(|_| title == "dev-dependencies");
+            let asked = asked.map_or(String::new(), |features| format!(", features = {features:?}"));
+            let _ = writeln!(text, "{dep} = {{ workspace = true{asked} }}");
+        }
+    }
+    let programs = package.targets.iter().filter(|target| target.kind == "test");
+    let programs = programs.map(|target| (target.name.as_str(), path_rule::moved(&target.path)));
+    for (name, path) in programs.chain(it.has_doc_tests.then(|| ("doc_tests", DOC_TESTS.to_owned()))) {
+        let _ = write!(text, "\n[[test]]\nname = {name:?}\npath = {path:?}\n");
     }
     text
 }
@@ -496,7 +522,7 @@ fn graph(ported: &[Ported]) -> Outcome<String> {
                 .targets
                 .iter()
                 .filter(is_kind)
-                .map(|target| (crate_name(&target.name), target.path.clone()))
+                .map(|target| (crate_name(&target.name), path_rule::moved(&target.path)))
                 .collect()
         };
         let mut tests = of_kind("test");
@@ -511,6 +537,7 @@ fn graph(ported: &[Ported]) -> Outcome<String> {
                 "edition": package.edition,
                 "deps": named(&it.deps),
                 "dev_deps": named(&it.dev_deps),
+                "test_features": it.test_features,
                 "tests": tests,
                 "binaries": of_kind("bin"),
             }),

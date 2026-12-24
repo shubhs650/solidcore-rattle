@@ -12,7 +12,7 @@
     clippy::float_arithmetic
 )]
 
-#[path = "../../solidcore/tests/support/solidcraft_fixes.rs"]
+#[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;
 
 use std::f64::consts::PI;

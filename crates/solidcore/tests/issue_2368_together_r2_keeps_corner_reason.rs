@@ -39,7 +39,8 @@ use solidcore::topology::topology::NotifyRecords;
 use solidcore::topology::{loopuse, EdgeId};
 use solidcore::Brep;
 
-const INPUT: &[u8] = { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2368_solidcraft_together_r2.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn INPUT() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/issue_2368_solidcraft_together_r2.smb")).unwrap()).as_slice() }
 
 /// SolidCraft's rig set: every fix on.
 fn kernel() -> Kernel {
@@ -87,7 +88,7 @@ const V: [f64; 3] = [40.0, 0.874_886_635_259_24, 10.0];
 /// it, were refused: its code, comment and location.
 fn refusal() -> (i32, String, Option<Point3>) {
     let mut k = kernel();
-    let mut b = read(&mut k, INPUT);
+    let mut b = read(&mut k, INPUT());
     let edges = [
         pick(&k, &b, [20.0, 0.874_89, 10.0]),
         pick(&k, &b, [32.874_89, 8.0, 10.0]),

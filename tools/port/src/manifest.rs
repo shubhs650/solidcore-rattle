@@ -29,6 +29,7 @@ pub struct Package {
 pub struct Dependency {
     pub name: String,
     pub is_dev: bool,
+    pub features: Vec<String>,
 }
 
 impl Package {
@@ -82,6 +83,7 @@ pub fn packages(source: &Path) -> Outcome<BTreeMap<String, Package>> {
             .map(|dep| Dependency {
                 name: text(&dep["name"]),
                 is_dev: dep["kind"].as_str() == Some("dev"),
+                features: list(&dep["features"]).iter().map(text).collect(),
             })
             .collect();
         let name = text(&package["name"]);

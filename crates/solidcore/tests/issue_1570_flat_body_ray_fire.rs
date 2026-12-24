@@ -35,12 +35,12 @@ use solidcore::{Brep, Kernel};
 
 /// `Solids/revolution.smb` at the pinned upstream commit, vendored verbatim
 /// (`data/reader-regressions/README.md`).
-const REVOLUTION: &[u8] =
-    { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/included/reader-regressions/revolution.smb")).unwrap()).as_slice() };
+#[allow(non_snake_case)]
+fn REVOLUTION() -> &'static [u8] { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/included/reader-regressions/revolution.smb")).unwrap()).as_slice() }
 
 fn revolution(k: &mut Kernel) -> Brep {
     // `read_from_file` takes the bytes by value, as the reader consumes them.
-    let bytes = REVOLUTION.to_vec();
+    let bytes = REVOLUTION().to_vec();
     let mut b = Brep::new_with_infinite_region().unwrap();
     let mut records = NotifyRecords::new();
     let mut attributes = AttributeStore::default();
