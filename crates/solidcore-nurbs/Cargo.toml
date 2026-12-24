@@ -1,0 +1,14 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-nurbs"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "The B-spline basis shared by kernels and the applications on them: basis functions, their derivatives and the knot span search, on plain knot vectors. Belongs to no kernel."
+
+[dependencies]
+cad-geom = { workspace = true }
+cad-values = { workspace = true }
+solidcore-numerics = { workspace = true }
+solidcore-par = { workspace = true }

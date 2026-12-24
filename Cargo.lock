@@ -23,12 +23,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "cad-refusals"
+version = "0.0.0"
+
+[[package]]
 name = "cad-values"
 version = "0.0.0"
 dependencies = [
  "serde",
  "serde_json",
 ]
+
+[[package]]
+name = "caught"
+version = "0.1.0"
+
+[[package]]
+name = "flate2"
+version = "0.1.0"
 
 [[package]]
 name = "libm"
@@ -46,5 +58,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "solidcore-failure"
+version = "0.0.0"
+
+[[package]]
 name = "solidcore-numerics"
+version = "0.0.0"
+
+[[package]]
+name = "solidcore-nurbs"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "solidcore-numerics",
+ "solidcore-par",
+]
+
+[[package]]
+name = "solidcore-par"
+version = "0.0.0"
+
+[[package]]
+name = "solidcore-record"
+version = "0.0.0"
+dependencies = [
+ "cad-values",
+ "caught",
+ "flate2",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "solidcore-weld-values"
 version = "0.0.0"

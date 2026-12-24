@@ -2,6 +2,8 @@
 [workspace]
 resolver = "3"
 members = [
+    "support/caught",
+    "support/flate2",
     "support/libm",
     "support/serde",
     "support/serde_json",
@@ -9,10 +11,18 @@ members = [
     "crates/cad-values",
     "crates/cad-mesh",
     "crates/cad-geom",
+    "crates/solidcore-failure",
+    "crates/cad-refusals",
+    "crates/solidcore-weld-values",
+    "crates/solidcore-par",
+    "crates/solidcore-nurbs",
+    "crates/solidcore-record",
 ]
 exclude = ["tools"]
 
 [workspace.dependencies]
+caught = { path = "support/caught" }
+flate2 = { path = "support/flate2" }
 libm = { path = "support/libm" }
 serde = { path = "support/serde" }
 serde_json = { path = "support/serde_json" }
@@ -20,3 +30,9 @@ solidcore-numerics = { path = "crates/solidcore-numerics" }
 cad-values = { path = "crates/cad-values" }
 cad-mesh = { path = "crates/cad-mesh" }
 cad-geom = { path = "crates/cad-geom" }
+solidcore-failure = { path = "crates/solidcore-failure" }
+cad-refusals = { path = "crates/cad-refusals" }
+solidcore-weld-values = { path = "crates/solidcore-weld-values" }
+solidcore-par = { path = "crates/solidcore-par" }
+solidcore-nurbs = { path = "crates/solidcore-nurbs" }
+solidcore-record = { path = "crates/solidcore-record" }

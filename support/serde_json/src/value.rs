@@ -130,6 +130,9 @@ impl Value {
         matches!(self, Value::Null)
     }
 
+    /// Sorts the keys of every object in this value. Objects here are always sorted.
+    pub fn sort_all_objects(&mut self) {}
+
     /// The value that a JSON Pointer (RFC 6901) names.
     pub fn pointer(&self, pointer: &str) -> Option<&Value> {
         let mut target = self;
@@ -181,9 +184,9 @@ impl Value {
         match content {
             Content::Unit | Content::Broken => Value::Null,
             Content::Bool(b) => Value::Bool(b),
-            Content::Unsigned(n) => Value::Number(Number::from(n)),
+            Content::Unsigned(n) | Content::Index(n) => Value::Number(Number::from(n)),
             Content::Signed(n) => Value::Number(Number::from(n)),
-            Content::Float(x) => Number::from_f64(x).map_or(Value::Null, Value::Number),
+            Content::Float(x) | Content::Uneven { double: x, .. } => Number::from_f64(x).map_or(Value::Null, Value::Number),
             Content::Str(text) => Value::String(text),
             Content::Seq(items) => {
                 Value::Array(items.into_iter().map(Value::from_content_tree).collect())

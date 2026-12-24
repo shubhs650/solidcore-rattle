@@ -238,13 +238,14 @@ fn walk(
     path: &Path,
     folder: &Path,
     in_tests: bool,
-    seen: &mut BTreeSet<PathBuf>,
+    seen: &mut BTreeMap<PathBuf, bool>,
     code: &mut Counts,
     tests: &mut Counts,
 ) -> Outcome<()> {
-    if !seen.insert(path.to_path_buf()) {
+    if seen.contains_key(path) {
         return Ok(());
     }
+    seen.insert(path.to_path_buf(), in_tests);
     let text = std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let stream = TokenStream::from_str(&text).map_err(|error| format!("{}: {error}", path.display()))?;
     let mut reader = Reader { code: Flat::default(), tests: Flat::default(), children: Vec::new() };
@@ -290,9 +291,22 @@ fn sources(folder: &Path, found: &mut Vec<PathBuf>) -> Outcome<()> {
     Ok(())
 }
 
+/// The files, inside a crate's folder, that only its tests compile.
+pub fn test_files(package: &Package) -> Outcome<BTreeSet<PathBuf>> {
+    let (mut code, mut tests, mut seen) = (Counts::default(), Counts::default(), BTreeMap::new());
+    for target in &package.targets {
+        let path = package.folder.join(&target.path);
+        let in_tests = matches!(target.kind.as_str(), "test" | "bench" | "example");
+        let folder = path.parent().unwrap_or(&package.folder).to_path_buf();
+        walk(&path, &folder, in_tests, &mut seen, &mut code, &mut tests)?;
+    }
+    let inside = |path: &Path| Some(path.canonicalize().ok()?.strip_prefix(package.folder.canonicalize().ok()?).ok()?.to_path_buf());
+    Ok(seen.iter().filter(|(_, in_tests)| **in_tests).filter_map(|(path, _)| inside(path)).collect())
+}
+
 fn crate_counts(package: &Package) -> Outcome<(Counts, Counts)> {
     let (mut code, mut tests) = (Counts::default(), Counts::default());
-    let mut seen = BTreeSet::new();
+    let mut seen = BTreeMap::new();
     for target in &package.targets {
         let path = package.folder.join(&target.path);
         let in_tests = matches!(target.kind.as_str(), "test" | "bench" | "example");
@@ -314,7 +328,7 @@ fn crate_counts(package: &Package) -> Outcome<(Counts, Counts)> {
     }
     let mut all = Vec::new();
     sources(&package.folder, &mut all)?;
-    let seen: BTreeSet<PathBuf> = seen.iter().filter_map(|path| path.canonicalize().ok()).collect();
+    let seen: BTreeSet<PathBuf> = seen.keys().filter_map(|path| path.canonicalize().ok()).collect();
     for path in all.iter().filter(|path| path.canonicalize().is_ok_and(|path| !seen.contains(&path))) {
         eprintln!("nothing compiles {}", path.display());
     }

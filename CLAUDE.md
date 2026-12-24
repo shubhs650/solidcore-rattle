@@ -16,6 +16,7 @@ blocked, stop and say which.
 
 ```sh
 tools/rk test [CRATE] [-k TEXT]           # build and run tests, unproved
+tools/rk quick [CRATE] [-k TEXT] [--watch] # the same tests as one program: faster, but not the ones that macros write
 tools/rk build [CRATE:BINARY] [-O]        # build
 tools/rk watch CRATE:BINARY               # build at each change, in about 0.1 s
 tools/rk prove [CRATE]                    # memory safety, with Bazel; slow
@@ -23,6 +24,7 @@ tools/port/target/debug/port generate     # write crates/ from the pinned source
 tools/port/target/debug/port check        # crates/ is what generate writes
 cargo test --workspace                    # the same files under rustc
 tools/parity/parity CRATE --seeds 60      # compare with the Rust version, bit for bit
+tools/parity/records                      # record files round-trip the same in both versions
 tools/probes/run [NAME]                   # what the compiler supports
 tools/bench/compile                       # build times against Cargo; needs a quiet machine, 10 minutes
 ```

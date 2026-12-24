@@ -123,7 +123,8 @@ def upstream(program, folder):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "src").mkdir(exist_ok=True)
     (folder / "Cargo.toml").write_text(
-        f'[package]\nname = "driver"\nversion = "0.0.0"\nedition = "2024"\n\n[dependencies]\n{deps}'
+        # A name of its own, since the target folder is shared and several of these may run at once.
+        f'[package]\nname = "driver-{folder.parent.name}-{folder.name}"\nversion = "0.0.0"\nedition = "2024"\n\n[dependencies]\n{deps}'
         'serde_json = { version = "1", features = ["float_roundtrip"] }\n\n[workspace]\n\n'
         # Not optimised: LLVM may swap the operands of a sum, which changes the sign of a NaN.
         "[profile.dev]\nopt-level = 0\ndebug = false\nincremental = false\n"
@@ -153,7 +154,7 @@ def upstream(program, folder):
             if not messages:
                 raise SystemExit(result.stderr)
             program.drop(parts_with_errors(messages, owners))
-    return rk.OUT / "parity/target/debug/driver"
+    return rk.OUT / f"parity/target/debug/driver-{folder.parent.name}-{folder.name}"
 
 
 def crates_below(crate):

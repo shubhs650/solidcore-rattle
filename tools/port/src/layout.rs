@@ -6,7 +6,7 @@
 
 use crate::manifest::{self, Package, Target, crate_name};
 use crate::rewrite::{self, NOTICE};
-use crate::{Outcome, doc_tests};
+use crate::{Outcome, audit, doc_tests};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -16,8 +16,10 @@ use std::process::Command;
 /// The crates that the port brings along, with their edition, the crates that they use and their
 /// own test programs, `tests/NAME.rs`.
 ///
-/// `serde` and `serde_json` are this project's own; `libm` is reduced from the crate of that name.
+/// `caught`, `flate2`, `serde` and `serde_json` are this project's own; `libm` is reduced from the crate of that name.
 const SUPPORT: &[(&str, &str, &[&str], &[&str])] = &[
+    ("caught", "2024", &[], &[]),
+    ("flate2", "2024", &[], &["gzip"]),
     ("libm", "2021", &[], &[]),
     ("serde", "2024", &[], &[]),
     ("serde_json", "2024", &["serde"], &["json"]),
@@ -116,12 +118,25 @@ pub fn generate(
         crate_folder(it, root, out)?;
     }
     for it in &mut ported {
-        it.has_doc_tests = out.join("crates").join(&it.package.name).join(DOC_TESTS).exists();
+        let folder = out.join("crates").join(&it.package.name);
+        it.has_doc_tests = folder.join(DOC_TESTS).exists();
+        // A crate that wasn't written this time says itself whether it needs this one.
+        let needs_caught = read(&folder.join("Cargo.toml")).is_ok_and(|text| text.contains("\ncaught = "));
+        if needs_caught && !it.dev_deps.iter().any(|dep| dep == "caught") {
+            it.dev_deps.push("caught".to_owned());
+        }
     }
     for file in lines(&root.join("tools/port/data.txt"))? {
         let from = source.join(&file);
-        let bytes = std::fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
-        write(&out.join(&file), bytes)?;
+        // A line can name a folder, for all that is in it.
+        let inside = if from.is_dir() { files_below(&from)? } else { vec![PathBuf::new()] };
+        // Pictures are for people: no test reads one.
+        let inside = inside.into_iter().filter(|path| path.extension().is_none_or(|it| it != "jpg"));
+        for path in inside {
+            let one = |root: &Path| if path.as_os_str().is_empty() { root.join(&file) } else { root.join(&file).join(&path) };
+            let bytes = std::fs::read(one(source)).map_err(|error| format!("{}: {error}", one(source).display()))?;
+            write(&one(out), bytes)?;
+        }
     }
     write(&out.join("graph.json"), graph(&ported)?)?;
     write(&out.join("Cargo.toml"), workspace(&ported))
@@ -151,13 +166,14 @@ pub fn survey(source: &Path, chosen: &[String]) -> Outcome<()> {
 
 const DOC_TESTS: &str = "tests/doc_tests.rs";
 
-fn crate_folder(it: &Ported, root: &Path, out: &Path) -> Outcome<()> {
+fn crate_folder(it: &mut Ported, root: &Path, out: &Path) -> Outcome<()> {
     let name = &it.package.name;
     let folder = out.join("crates").join(name);
     if folder.exists() {
         std::fs::remove_dir_all(&folder).map_err(|error| error.to_string())?;
     }
 
+    let test_files = audit::test_files(it.package)?;
     let mut doc = Vec::new();
     for file in files_below(&it.package.folder)? {
         let shown = file.to_string_lossy().into_owned();
@@ -174,7 +190,13 @@ fn crate_folder(it: &Ported, root: &Path, out: &Path) -> Outcome<()> {
             continue;
         }
         let text = read(&from)?;
-        let new = rewrite::rewrite(&text).map_err(|error| format!("{name}/{shown}: {error}"))?;
+        let new = rewrite::rewrite(&text)
+            .and_then(|text| rewrite::catches(&text, test_files.contains(&file)))
+            .and_then(|text| rewrite::includes(&text, &mut |path| include(&it.package.folder, &folder, &file, path)))
+            .map_err(|error| format!("{name}/{shown}: {error}"))?;
+        if new.contains("::caught::") && !it.dev_deps.iter().any(|dep| dep == "caught") {
+            it.dev_deps.push("caught".to_owned());
+        }
         write(&folder.join(&file), new)?;
         if let Some(inside) = shown.strip_prefix("src/") {
             let module = inside.trim_end_matches(".rs").trim_end_matches("/mod").replace('/', "::");
@@ -191,6 +213,42 @@ fn crate_folder(it: &Ported, root: &Path, out: &Path) -> Outcome<()> {
     write(&folder.join("Cargo.toml"), cargo_manifest(it))?;
     write(&folder.join("BUILD.bazel"), bazel_file(it))?;
     apply_patches(&root.join("patches").join(name), out)
+}
+
+/// The folder that holds the root of the crate that compiles a file, in which Rattle wants what
+/// it includes: `src`, `tests`, or `tests/NAME` for a test program with a folder of its own.
+fn root_folder(package: &Path, file: &Path) -> PathBuf {
+    let parts: Vec<_> = file.components().collect();
+    let first = PathBuf::from_iter(parts.first());
+    match parts.get(1) {
+        Some(name) if parts.len() > 2 && package.join(&first).join(name).join("main.rs").exists() => first.join(name),
+        _ => first,
+    }
+}
+
+/// Where a file finds what it includes. A file from outside its crate's root folder is copied into it.
+fn include(package: &Path, folder: &Path, file: &Path, path: &[Option<String>]) -> Outcome<String> {
+    let beside = file.parent().unwrap_or(Path::new(""));
+    let mut wanted = if path.first() == Some(&None) { package.to_path_buf() } else { package.join(beside) };
+    let words: String = path.iter().flatten().map(String::as_str).collect();
+    wanted.push(words.trim_start_matches('/'));
+    let from = wanted.canonicalize().map_err(|error| format!("{}: {error}", wanted.display()))?;
+    let package = package.canonicalize().map_err(|error| error.to_string())?;
+    let root = root_folder(&package, file);
+    let depth = beside.components().count() - root.components().count();
+    if let Ok(inside) = from.strip_prefix(package.join(&root)) {
+        return Ok(format!("{}{}", "../".repeat(depth), inside.display()));
+    }
+    // The name of its folder keeps two files of one name apart.
+    let name = |path: Option<&std::ffi::OsStr>| path.unwrap_or_default().to_string_lossy().into_owned();
+    let place = format!("included/{}/{}", name(from.parent().and_then(Path::file_name)), name(from.file_name()));
+    let bytes = std::fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
+    let to = folder.join(&root).join(&place);
+    if std::fs::read(&to).is_ok_and(|old| old != bytes) {
+        return Err(format!("two files would be {}", to.display()));
+    }
+    write(&to, bytes)?;
+    Ok(format!("{}{place}", "../".repeat(depth)))
 }
 
 fn apply_patches(patches: &Path, out: &Path) -> Outcome<()> {

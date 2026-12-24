@@ -1,0 +1,18 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_record",
+    crate_edition = "2024",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/cad-values:cad_values",
+        "//support/serde:serde",
+        "//support/serde_json:serde_json",
+        "@rattle//library/std",
+    ],
+    test_deps = [
+        "//support/flate2:flate2",
+        "//support/caught:caught",
+    ],
+)

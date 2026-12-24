@@ -1,0 +1,7 @@
+[package]
+name = "flate2"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Reads gzip files, for solidcore-rattle's tests: the part of flate2's API that they use."

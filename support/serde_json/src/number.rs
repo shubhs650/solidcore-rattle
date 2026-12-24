@@ -146,9 +146,9 @@ impl Serialize for Number {
 impl<'de> Deserialize<'de> for Number {
     fn from_content(content: Content) -> Result<Number, ContentError> {
         match content {
-            Content::Unsigned(n) => Ok(Number::from(n)),
+            Content::Unsigned(n) | Content::Index(n) => Ok(Number::from(n)),
             Content::Signed(n) => Ok(Number::from(n)),
-            Content::Float(x) if x.is_finite() => Ok(Number { kind: Kind::Float(x) }),
+            Content::Float(x) | Content::Uneven { double: x, .. } if x.is_finite() => Ok(Number { kind: Kind::Float(x) }),
             other => Err(other.invalid_type("a JSON number")),
         }
     }

@@ -2,8 +2,8 @@
 
 # Status
 
-**Phase 0 is done and its gate passed** (24 December 2026). Phase 1, the foundations, comes next. The plan is in
-[`docs/PLAN.md`](docs/PLAN.md).
+**Phase 0 is done and its gate passed** (24 December 2026). **Phase 1, the foundations, is under way:** its five crates are ported
+and record files round-trip; the part of `spade` that solidcore uses is still to come. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Crates
 
@@ -13,12 +13,35 @@
 | `cad-values` | all | 50 pass | 171 of 172, 159,033 results, 0 differ | unproved |
 | `cad-mesh` | all | 7 pass | 30 of 30, 30,000 results, 0 differ, 1 accepted | unproved |
 | `cad-geom` | all | 510 pass, 2 ignored upstream | 924 of 972, 224,554 results, 0 differ | unproved |
+| `solidcore-failure` | all | 9 pass | 14 of 15, 1,400 results, 0 differ | unproved |
+| `cad-refusals` | all | 2 pass | has no function to call | unproved |
+| `solidcore-weld-values` | all | none upstream | 4 of 4, 400 results, 0 differ | unproved |
+| `solidcore-par` | all | 3 pass, 2 end by a panic that Rust catches | 3 of 4, 300 results, 0 differ | unproved |
+| `solidcore-nurbs` | all | 117 pass | 163 of 252, 14,250 results, 0 differ | unproved |
+| `solidcore-record` | all | 105 pass, 4 ignored upstream | 50 of 64, 29,125 results, 0 differ | unproved |
 | `support/libm` | for `cad-geom` | 23 pass | 3,000,000 inputs for each function, 0 differ | unproved |
-| `support/serde`, `support/serde_json` | for the crates above | 12 pass, and pass against the real crates | through `cad-values` | unproved |
+| `support/serde`, `support/serde_json` | for the crates above | 14 pass, and pass against the real crates | through `cad-values` and `solidcore-record`; 72,000,000 numbers as text, 0 differ | unproved |
+| `support/flate2` | reading gzip | 4 pass | reads the corpus' 933 files | unproved |
+| `support/caught` | for tests | through `solidcore-record` | | unproved |
 
 Nothing in them is stubbed. The accepted difference is `TessPlan::heap_bytes`, which reports the size of an enum that Rattle
 lays out in its own way. `docs/parity/` lists the functions that the harness can't call, most of them generic; the crates' own
 tests cover those.
+
+Two tests of `solidcore-par` need the library to catch a panic, which Rattle can't: `a_helper_copys_panic_is_its_own` and
+`map_keeps_order_and_loses_only_a_panicking_item`. `tools/aborts.txt` lists them, and `tools/rk` checks that each ends by the
+panic that the test itself raises. In Rattle, a panic in one item of a parallel map ends the process and not only that item.
+
+## Evidence for Phase 1's gate, so far
+
+| Gate | Result | Command |
+|---|---|---|
+| Record files round-trip identically | passed: 1,947 bodies from 933 case files give the same JSON and native files byte for byte, each version reads the other's files, and 40,152 damaged copies are read or refused alike | `tools/parity/records` |
+| Tests | 844 passed, 0 failed, 6 ignored upstream, 2 ended as above | `tools/rk test` |
+| Differential runs | 0 unexplained differences in the five crates | `tools/parity/parity CRATE` |
+
+The harness found three faults of `support/serde` and `support/serde_json`, all fixed: the last digit of some numbers that are
+halfway between two decimals, an `f32` that is out of range or rounded twice, and an integer as the tag of a nested enum.
 
 ## Evidence for Phase 0's gate
 
@@ -38,7 +61,7 @@ tests cover those.
 
 ## Open
 
-- The proofs of the four crates haven't been run to their end, so their cost isn't known.
+- No crate is proved yet. The generated `Serialize` impls need another shape first: see [`docs/PROOF-STATUS.md`](docs/PROOF-STATUS.md).
 - The Rust version's tests for the whole workspace haven't been run to their end. A debug build is too slow for that: use
   upstream's `goldens` profile.
 - `scripts/setup.sh` was only run where everything was there already, not from nothing.
@@ -46,7 +69,6 @@ tests cover those.
 
 ## Next
 
-1. Phase 1: `solidcore-failure`, `cad-refusals`, `solidcore-weld-values` and `solidcore-par`, then `solidcore-nurbs` and
-   `solidcore-record`, each with its parity run.
-2. The part of `spade` that solidcore uses, with its predicates.
-3. Record the whole workspace's test baseline, and how long the first proofs take.
+1. The part of `spade` that solidcore uses, with its predicates and a differential run. That ends phase 1.
+2. Phase 2: a rule for the kernel's build script and for `include_bytes!`, then `solidcore-kernel`.
+3. Record the whole workspace's test baseline with the `goldens` profile.

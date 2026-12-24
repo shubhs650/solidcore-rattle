@@ -4,6 +4,7 @@
 //! turns them into faces.
 use std::f64::consts::TAU;
 
+use serde::{Deserialize, Serialize};
 
 use crate::vec::Vec2;
 

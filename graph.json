@@ -32,6 +32,15 @@
       "root": "src/lib.rs",
       "tests": {}
     },
+    "cad_refusals": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "crates/cad-refusals",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
     "cad_values": {
       "binaries": {},
       "deps": [
@@ -44,6 +53,26 @@
       "folder": "crates/cad-values",
       "root": "src/lib.rs",
       "tests": {}
+    },
+    "caught": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "support/caught",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
+    "flate2": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "support/flate2",
+      "root": "src/lib.rs",
+      "tests": {
+        "gzip": "tests/gzip.rs"
+      }
     },
     "libm": {
       "binaries": {},
@@ -76,12 +105,72 @@
         "json": "tests/json.rs"
       }
     },
+    "solidcore_failure": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-failure",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
     "solidcore_numerics": {
       "binaries": {},
       "deps": [],
       "dev_deps": [],
       "edition": "2021",
       "folder": "crates/solidcore-numerics",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
+    "solidcore_nurbs": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_numerics",
+        "solidcore_par"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-nurbs",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
+    "solidcore_par": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-par",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
+    "solidcore_record": {
+      "binaries": {},
+      "deps": [
+        "cad_values",
+        "serde",
+        "serde_json"
+      ],
+      "dev_deps": [
+        "flate2",
+        "caught"
+      ],
+      "edition": "2024",
+      "folder": "crates/solidcore-record",
+      "root": "src/lib.rs",
+      "tests": {
+        "kernel_cases_corpus": "tests/kernel_cases_corpus.rs",
+        "step_p21_corpus": "tests/step_p21_corpus.rs"
+      }
+    },
+    "solidcore_weld_values": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "crates/solidcore-weld-values",
       "root": "src/lib.rs",
       "tests": {}
     }

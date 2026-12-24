@@ -14,7 +14,7 @@ macro_rules! integer_impls {
         impl<'de> Deserialize<'de> for $ty {
             fn from_content(content: Content) -> Result<$ty, ContentError> {
                 let value = match &content {
-                    Content::Unsigned(n) => $ty::try_from(*n).ok(),
+                    Content::Unsigned(n) | Content::Index(n) => $ty::try_from(*n).ok(),
                     Content::Signed(n) => $ty::try_from(*n).ok(),
                     other => return Err(other.invalid_type($name)),
                 };
@@ -52,8 +52,8 @@ integer_impls! {
 impl<'de> Deserialize<'de> for f64 {
     fn from_content(content: Content) -> Result<f64, ContentError> {
         match content {
-            Content::Float(x) => Ok(x),
-            Content::Unsigned(n) => Ok(n as f64),
+            Content::Float(x) | Content::Uneven { double: x, .. } => Ok(x),
+            Content::Unsigned(n) | Content::Index(n) => Ok(n as f64),
             Content::Signed(n) => Ok(n as f64),
             other => Err(other.invalid_type("f64")),
         }
@@ -64,7 +64,9 @@ impl<'de> Deserialize<'de> for f32 {
     fn from_content(content: Content) -> Result<f32, ContentError> {
         match content {
             Content::Float(x) => Ok(x as f32),
-            Content::Unsigned(n) => Ok(n as f32),
+            Content::Uneven { single, .. } if single.is_finite() => Ok(single),
+            Content::Uneven { .. } => Err(ContentError::new(String::from("number out of range"))),
+            Content::Unsigned(n) | Content::Index(n) => Ok(n as f32),
             Content::Signed(n) => Ok(n as f32),
             other => Err(other.invalid_type("f32")),
         }

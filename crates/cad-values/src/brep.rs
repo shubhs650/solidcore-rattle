@@ -10,6 +10,7 @@
 //! halves a kernel keeps at run time left for it to rebuild. Names are STEP's B-rep names; each
 //! type says its SMLib counterpart and STEP entity. Curves and surfaces are unbounded: an edge's
 //! bounds are its `interval`, a face's its `domain` and loops.
+use serde::{Deserialize, Serialize};
 
 /// A blend face's definition, also reachable here as `brep::blend`.
 pub use crate::blend;
