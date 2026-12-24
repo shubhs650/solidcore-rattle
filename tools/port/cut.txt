@@ -5,6 +5,7 @@
 #   CRATE KEY                but for this one
 #   from CRATE KEY           a name that is imported only from this crate on
 #   pub KEY [FIELD...]       it, or these fields, are used in another crate, so they have to be public
+#   above KEY                a method whose type is in a lower crate, so that it has to be a trait's
 #   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate
 
 module crate base geom geometry intersect brep kernel
@@ -58,7 +59,9 @@ pub fn declines_within
 pub fn work_beside_within
 pub struct Beside : answer
 base impl Beside<T>::answer
+above impl Beside<T>::answer
 base impl Beside<T>::uncounted
+above impl Beside<T>::uncounted
 pub fn on_threads_started_now
 module beside::tests kernel
 module blend base geom geometry brep kernel
@@ -95,6 +98,8 @@ geometry struct TightCornerSpec
 pub struct TightCornerSpec : axis_origin base_normal corner_radius round_radius wall_normals
 geometry fn is_finite_point
 pub fn is_finite_point
+above impl TightCornerSpec::derive_from_supports
+above impl TightCornerSpec::new
 geometry impl TightCornerSpec::from_stored
 geometry impl TightCornerSpec::half_turn_cos
 geometry impl TightCornerSpec::bisector
@@ -108,8 +113,15 @@ geometry impl TightCornerSpec::base_setback_from_tangent
 geometry impl TightCornerSpec::patch
 geometry impl TightCornerSpec::patch_for_rails
 geometry impl TightCornerSpec::patch_from_points
+above impl TightCornerSpec::seam_curve
 geometry impl TightCornerSpec::patch_seam_uv_curve
+above impl TightCornerSpec::cylinder_seam_uv_curve
+above impl TightCornerSpec::build_fillet_geom_parts
+above impl TightCornerSpec::chord_patch_for_rails
+above impl TightCornerSpec::chord_patch_from_points
 geometry impl TightCornerSpec::chord_seam_curve
+above impl TightCornerSpec::line_seam_uv_curve
+above impl TightCornerSpec::build_chord_geom_parts
 geometry impl TightCornerSpec::patch_volume_delta
 geometry impl TightCornerSpec::corner_volume_delta
 methods brep
@@ -266,6 +278,7 @@ from brep crate::blend::blend_corner::event::BlendCorner
 from brep crate::blend::blend_corner::event::BlendCornerEvent
 from brep crate::blend::blend_corner::event::BlendTurn
 geometry enum CornerKind
+above impl CornerKind::of
 geometry impl CornerKind::name
 geometry enum BlendFaceKind
 geometry impl BlendFaceKind::name
@@ -525,6 +538,7 @@ geom impl Partials<T>::at
 geom impl Partials<T>::set
 geom struct Nurbs
 pub struct Nurbs : nu nv p pw q u v
+above impl Nurbs::of
 geom impl Nurbs::pw_at
 pub impl Nurbs::pw_at
 pub struct GnSystem : hold law leader p r rule side tangent
@@ -634,8 +648,12 @@ geometry impl FootBlendDefinition::ramp
 geometry impl FootBlendDefinition::half
 geometry impl FootBlendDefinition::bound
 geometry impl FootBlendDefinition::is_uncertified
+above impl FootBlendDefinition::blend
+above impl FootBlendDefinition::rebuild
+above impl FootBlendDefinition::recertify
 geometry impl FootBlendDefinition::allowance
 pub impl FootBlendDefinition::allowance
+above impl FootBlendDefinition::lies_in_plane
 geometry impl FootBlendDefinition::follows
 geometry impl FootBlendDefinition::transform
 pub struct ProofSupport
@@ -1247,6 +1265,7 @@ geom struct BezierAux1d
 pub struct BezierAux1d : conts ends interval left max_chord_height_squared max_length max_turning_angle_deg right
 geom impl Default for BezierAux1d
 geom impl BezierAux1d::interval
+above impl BezierAux1d::ends_on
 geom struct BezierSpan
 pub struct BezierSpan : aux pseudo_box
 geom impl BezierSpan::pseudo_box
@@ -1871,11 +1890,15 @@ pub impl AttributeStore::attr
 pub impl AttributeStore::attr_mut
 pub impl AttributeStore::propagate_to
 geometry impl AttributeStore::merge
+above impl AttributeStore::merge
 geometry impl AttributeStore::merge_with_regions
+above impl AttributeStore::merge_with_regions
 geometry impl AttributeStore::merge_using_regions
+above impl AttributeStore::merge_using_regions
 pub impl AttributeStore::run_application
 pub impl AttributeStore::merge_region_on
 geometry impl AttributeStore::merge_region_merge
+above impl AttributeStore::merge_region_merge
 pub struct IndexedAttributes : indices status
 pub fn append_new_regions
 pub fn goto_next_attline
@@ -1899,6 +1922,7 @@ module geom::axis2_placement::mirror_tests kernel
 module geom::axis2_placement::tests kernel
 module geom::certificates geom geometry kernel
 geometry impl Rigor::of
+above impl Rigor::of
 pub struct Certificate : rigor value
 pub struct Certificates : proofs
 geometry fn lock
@@ -1942,6 +1966,7 @@ geom impl CheckMemo::update_skips
 geom impl CheckMemo::is_empty
 geom struct Stars
 pub struct Stars : clean_edges clean_edges_count clean_edges_overflow clean_face_tolerances clean_face_tolerances_overflow clean_faces clean_faces_count clean_faces_overflow clean_vertices clean_vertices_count clean_vertices_overflow edges faces level loops loops_overflow vertices
+above impl Stars::of
 geom impl Stars::is_face_clean
 pub impl Stars::is_face_clean
 geom impl Stars::is_face_tolerances_clean
@@ -1977,6 +2002,7 @@ pub fn edge_digest
 pub fn vertex_digest_with
 pub struct Ring : edgeuses faces
 geom impl Ring::clear
+above impl Ring::clear
 geom enum Cached
 pub enum Cached : 0
 geom impl Cached<T>::from_option
@@ -2050,22 +2076,28 @@ geometry struct ReturnedLease
 geometry impl Drop for ReturnedLease<'_>
 pub impl Context::share_geometry_sequence
 geometry impl Context::with_notification_context
+above impl Context::with_notification_context
 geometry impl Context::with_lent_notifications
+above impl Context::with_lent_notifications
 geometry impl Context::with_lease_returned
+above impl Context::with_lease_returned
 pub impl Context::metadata_copy
 pub impl Context::set_proof_work
 pub impl Context::proof_work
 pub impl Context::reserve_relay_boundary_edit
 geometry impl Context::with_metadata_relay
+above impl Context::with_metadata_relay
 pub impl Context::has_notify_observers
 pub impl Context::notify_observers
 pub impl Context::deliver_observers
 pub impl Context::open_candidate
 pub impl Context::close_candidate
 geometry impl Context::with_committed_notifications
+above impl Context::with_committed_notifications
 pub impl Context::take_lease
 pub impl Context::notify_lent
 geometry impl Context::this_model_size_estimate
+above impl Context::this_model_size_estimate
 geometry fn with_mark_lock
 pub struct MassPropertyBehavior : density face_area_behavior
 methods geometry
@@ -2085,6 +2117,7 @@ pub struct Circle : axis centre radius
 pub enum Analytic : apex axis centre half_angle major minor normal origin point radius
 pub struct Tolerances : linear reach
 geometry impl Tolerances::of_model
+above impl Tolerances::of_model
 pub fn unit_or_no_direction
 module geom::datum::curve geometry geom kernel
 from geometry crate::eval::Curve as Record
@@ -2276,11 +2309,47 @@ pub struct GlobalSolver : at_distance at_distance_sq best_answer_so_far_sq branc
 geometry impl std::fmt::Debug for GlobalSolver<'_, O>
 pub fn subtree_height
 pub fn null_node
+above impl GlobalSolver<'t, O>::new
+above impl GlobalSolver<'t, O>::set_proof_work
+above impl GlobalSolver<'t, O>::charge_proof
+above impl GlobalSolver<'t, O>::reserve_proof_setup
+above impl GlobalSolver<'t, O>::reserve_proof_single_add
+above impl GlobalSolver<'t, O>::with_tree
+above impl GlobalSolver<'t, O>::with_trees
 geometry impl GlobalSolver<'t, O>::new_with_kernel
 geometry impl GlobalSolver<'t, O>::with_tree_and_kernel
 geometry impl GlobalSolver<'t, O>::with_trees_and_kernel
+above impl GlobalSolver<'t, O>::solver_operation
+above impl GlobalSolver<'t, O>::opt_vector
+above impl GlobalSolver<'t, O>::set_solver_operation
+above impl GlobalSolver<'t, O>::set_solution_requested
+above impl GlobalSolver<'t, O>::set_3d_tolerance
+above impl GlobalSolver<'t, O>::set_best_answer_so_far_sq
+above impl GlobalSolver<'t, O>::set_num_trees
+above impl GlobalSolver<'t, O>::set_num_variables
+above impl GlobalSolver<'t, O>::set_operation_category
+above impl GlobalSolver<'t, O>::set_solutions
+above impl GlobalSolver<'t, O>::set_at_distance
+above impl GlobalSolver<'t, O>::check_num_trees
+above impl GlobalSolver<'t, O>::check_solve_depth
+above impl GlobalSolver<'t, O>::tree
+above impl GlobalSolver<'t, O>::branch_node
+above impl GlobalSolver<'t, O>::branch_entry
+above impl GlobalSolver<'t, O>::bbox
+above impl GlobalSolver<'t, O>::child
+above impl GlobalSolver<'t, O>::cull_tolerance
+above impl GlobalSolver<'t, O>::trees_hold_pieces
 geometry impl GlobalSolver<'t, O>::branch_may_contain_answers
+above impl GlobalSolver<'t, O>::projected_may_contain_answers
+above impl GlobalSolver<'t, O>::directed_may_contain_answers
+above impl GlobalSolver<'t, O>::rayfire_may_contain_answers
 geometry impl GlobalSolver<'t, O>::surface_projected_may_contain_answers
+above impl GlobalSolver<'t, O>::are_ready_for_local_solve
+above impl GlobalSolver<'t, O>::find_largest_non_leaf
+above impl GlobalSolver<'t, O>::find_best_subdivision_node
+above impl GlobalSolver<'t, O>::local_solve
+above impl GlobalSolver<'t, O>::identical_solutions
+above impl GlobalSolver<'t, O>::identical_solutions_in
 geometry impl Default for GlobalSolver<'_, O>
 geometry fn subdivide
 pub fn combine_min_max
@@ -2296,7 +2365,9 @@ pub struct ElementId : 0
 pub struct HierarchyId : 0
 pub struct SurfaceGridElement : bbox mid_du mid_dv mid_normal mid_point polar_box pseudo_box surface uv_domain
 geometry impl SurfaceGridElement<O>::from_leaf_data
+above impl SurfaceGridElement<O>::from_leaf_data
 geometry impl SurfaceGridElement<O>::init
+above impl SurfaceGridElement<O>::init
 pub enum GridItem : 0
 pub struct HierarchyElement : surface
 pub struct Dda : address ray_t
@@ -2305,6 +2376,30 @@ geometry struct Grid
 pub struct Grid : bbox current_mark dda elements hierarchy size voxel_size voxel_tolerance voxels
 pub fn insertion_sort
 pub fn bad_id
+above impl Grid<O>::new
+above impl Grid<O>::bbox
+above impl Grid<O>::size
+above impl Grid<O>::voxel_size
+above impl Grid<O>::voxel_tolerance
+above impl Grid<O>::current_mark
+above impl Grid<O>::dda
+above impl Grid<O>::elements
+above impl Grid<O>::hierarchy_elements
+above impl Grid<O>::element
+above impl Grid<O>::hierarchy_element
+above impl Grid<O>::voxel_index
+above impl Grid<O>::voxel
+above impl Grid<O>::voxel_bbox
+above impl Grid<O>::voxel_address
+above impl Grid<O>::find_voxels_in_box
+above impl Grid<O>::voxel_mut
+above impl Grid<O>::add_hierarchy_element
+above impl Grid<O>::add_element
+above impl Grid<O>::add_surface_element
+above impl Grid<O>::register_element
+above impl Grid<O>::expand_hierarchy_with
+above impl Grid<O>::setup_3ddda
+above impl Grid<O>::step_3ddda
 geometry impl Grid<O>::expand_hierarchy
 geometry impl Grid<O>::expand_hierarchy_fetched
 geometry impl Grid<O>::expand_hierarchy_in
@@ -2322,6 +2417,7 @@ pub struct FindPairsOptions : buckets histogram limit_index
 pub struct CoincidentPairs : first second
 pub struct ObjsInVoxels : hash point_items
 geometry impl ObjsInVoxels<T>::find_coincident_pairs
+above impl ObjsInVoxels<T>::find_coincident_pairs
 module geom::hash_table::tests kernel
 methods kernel
 module geom::interval_vector geom
@@ -2370,8 +2466,19 @@ pub fn reserve_boundary_source_work
 pub enum ShapeMember : 0
 brep struct Shape
 pub struct Shape : curve_tree edges faces surface_tree vertex_tree vertices
+above impl Shape::TYPE
 brep impl Shape::new
 brep impl Shape::load_trees
+above impl Shape::vertex_tree
+above impl Shape::curve_tree
+above impl Shape::surface_tree
+above impl Shape::faces
+above impl Shape::edges
+above impl Shape::vertices
+above impl Shape::is_in_shape
+above impl Shape::type_code
+above impl Shape::type_string
+above impl Shape::is_kind_of
 geometry trait BrepStore
 geometry impl BrepStore for NoBreps
 geometry impl BrepStore for (BrepId, &Brep)
@@ -2384,7 +2491,9 @@ pub struct ShapeMarks : edges faces vertices
 brep struct ShapeTrees
 pub struct ShapeTrees : curves vertices
 geometry impl ShapeTrees::add_vertex
+above impl ShapeTrees::add_vertex
 geometry impl ShapeTrees::add_curve
+above impl ShapeTrees::add_curve
 brep impl ShapeTrees::add_surface
 geometry fn face_surface
 pub fn face_surface
@@ -2526,8 +2635,50 @@ from geometry crate::surface::volume::p1::VolumeKind
 geometry struct Transform
 pub struct Transform : m
 geometry impl Default for Transform
+above impl Transform::TYPE
+above impl Transform::IDENTITY
+above impl Transform::new
+above impl Transform::matrix
+above impl Transform::get_row
+above impl Transform::set_row
+above impl Transform::approx_eq
+above impl Transform::natural_param_domain
+above impl Transform::to_origin
+above impl Transform::to_x_axis
+above impl Transform::to_y_axis
+above impl Transform::to_z_axis
+above impl Transform::to_disp
+above impl Transform::init_ext
+above impl Transform::set_to_origin
+above impl Transform::set_to_x_axis
+above impl Transform::set_to_y_axis
+above impl Transform::set_to_z_axis
+above impl Transform::set_to_disp
+above impl Transform::init
+above impl Transform::set_canonical
+above impl Transform::transform_vector
+above impl Transform::inv_transform_point
+above impl Transform::inv_transform_vector
+above impl Transform::concat_transform
+above impl Transform::scale_simple
+above impl Transform::mirror_simple
+above impl Transform::transform_simple
+above impl Transform::invert_simple
+above impl Transform::set_axis2_placement
+above impl Transform::evaluate_simple
+above impl Transform::evaluate_bounding_box_simple
+above impl Transform::inv_evaluate_guess_point_simple
+above impl Transform::global_point_solve_simple
+above impl Transform::local_point_solve_simple
+above impl Transform::is_bounded_simple
+above impl Transform::is_curve_in_param_domain_simple
 geometry impl Transform::has_discontinuities_simple
 geometry impl Transform::read_from_db
+above impl Transform::write_rows_to_db
+above impl Transform::type_code
+above impl Transform::type_string
+above impl Transform::class_string
+above impl Transform::is_kind_of
 methods geom geometry
 module geom::transform::tests kernel
 methods kernel
@@ -2599,6 +2750,7 @@ pub struct EdgeFaceGap : edge_t edgeuse face_uv gap_3d
 pub enum Gap : 0
 pub impl Gap::length_mut
 brep impl Gap::assign
+above impl Gap::assign
 brep struct GapArray
 brep impl GapArray::new
 brep impl GapArray::get
@@ -2618,6 +2770,7 @@ pub fn surface_drop
 pub fn blend_drop
 pub impl GapFunction<'a>::sample_normalized_values
 brep impl GapFunction<'a>::sampled_crv_srf_upper_bound_on_net
+above impl GapFunction<'a>::sampled_crv_srf_upper_bound_on_net
 brep fn certified_net_bound
 pub fn certified_net_bound
 brep fn certified_triangle_upper
@@ -2895,15 +3048,20 @@ brep struct MutableParams
 pub struct MutableParams
 brep impl PointParams<O> for MutableParams<'_, G>
 brep impl CurveClassification<O>::map_objects
+above impl CurveClassification<O>::map_objects
 pub impl CurveClassification<O>::set_native_material_contacts
 pub impl CurveClassification<O>::native_material_contacts
 pub impl CurveClassification<O>::set_native_foreign_support
 pub impl CurveClassification<O>::native_foreign_support
 pub impl CurveClassification<O>::replace_curve_snapshot
 brep impl CurveClassification<O>::set_point_class_parameters
+above impl CurveClassification<O>::set_point_class_parameters
 brep impl CurveClassification<O>::set_point_class_parameters_mut
+above impl CurveClassification<O>::set_point_class_parameters_mut
 brep impl CurveClassification<O>::set_point_class_parameters_in
+above impl CurveClassification<O>::set_point_class_parameters_in
 brep impl CurveClassification<O>::find_best_squeeze_end
+above impl CurveClassification<O>::find_best_squeeze_end
 pub impl CurveClassification<O>::curve_geometry
 brep fn interval_obj_zone_tol_3d
 brep fn surface_zone_tol_3d
@@ -2945,7 +3103,9 @@ pub struct ResetOptions : curve interval is_curve_current is_curve_owned surface
 geometry impl Default for ResetOptions<O>
 geometry struct RefineCci
 pub struct RefineCci : deviation recursion_count sss_point sss_point_flag
+above impl CurveClassification<O>::assign_from
 geometry impl CurveClassification<O>::point_obj_zone_tol_3d
+above impl CurveClassification<O>::has_dead_topology_point_object
 geometry impl CurveClassification<O>::classify_crv_loc_by_index
 geometry impl CurveClassification<O>::insert_at
 geometry impl CurveClassification<O>::reset
@@ -2956,6 +3116,9 @@ geometry impl CurveClassification<O>::edit_interval_min
 geometry impl CurveClassification<O>::edit_interval_max
 geometry impl CurveClassification<O>::neighbour_tol
 geometry impl CurveClassification<O>::collapse_if_degenerate
+above impl CurveClassification<O>::interval_min_uv
+above impl CurveClassification<O>::interval_max_uv
+above impl CurveClassification<O>::interval_uv_at
 geometry fn refine_cci_to_surfaces_in
 geometry struct LargeGap
 pub struct LargeGap
@@ -3023,14 +3186,27 @@ geometry impl CurveClassification<O>::find_interval_inner
 pub impl CurveClassification<O>::find_interval_inner
 geometry impl CurveClassification<O>::distinct_from_end
 geometry impl CurveClassification<O>::find_point_class
+above impl CurveClassification<O>::is_coincident
 geometry impl CurveClassification<O>::insert_point_class
+above impl CurveClassification<O>::insert_point_class_mut
 geometry impl CurveClassification<O>::apply_boundary_split
 geometry impl CurveClassification<O>::insert_point_class_in
 pub impl CurveClassification<O>::insert_point_class_in
 geometry impl CurveClassification<O>::remove_point_class
+above impl CurveClassification<O>::merge_point_class
+above impl CurveClassification<O>::merge_point_class_mut
+above impl CurveClassification<O>::merge_point_class_in
+above impl CurveClassification<O>::cleanup_and_validate
 pub struct EdgeToleranceRaise : edge index tolerance
+above impl CurveClassification<O>::classify_edge_interval
+above impl CurveClassification<O>::interval_gap_from_edge
+above impl CurveClassification<O>::interval_tangent_to_edge
+above impl CurveClassification<O>::set_interval_on_edge
+above impl CurveClassification<O>::set_edge_interval
 geometry impl CurveClassification<O>::mark_edge_interval
 pub impl CurveClassification<O>::mark_edge_interval
+above impl CurveClassification<O>::ends_on_edge
+above impl CurveClassification<O>::end_exits_face_domain
 geometry fn piece_within_band
 pub fn piece_within_band
 geometry struct Tube
@@ -3084,8 +3260,19 @@ pub struct ClassificationInit : curve interval is_curve_current is_curve_owned o
 geometry fn reset
 pub fn distinct_end_type
 geometry impl CurveClassification<O>::with_curve
+above impl CurveClassification<O>::ivl_bound_edgeuse_obj
 geometry impl CurveClassification<O>::touch_point_class
 pub impl CurveClassification<O>::touch_point_class
+above impl CurveClassification<O>::get_loop_touches
+above impl CurveClassification<O>::get_loop_touches_mut
+above impl CurveClassification<O>::loop_touches_with_props
+above impl CurveClassification<O>::loop_touches_with_props_mut
+above impl CurveClassification<O>::get_loop_crossings
+above impl CurveClassification<O>::get_loop_crossings_mut
+above impl CurveClassification<O>::crossings_from_touches
+above impl CurveClassification<O>::loop_touches_at_stage_2
+above impl CurveClassification<O>::classify_seam_edgeuse
+above impl CurveClassification<O>::classify_touch
 geometry impl CurveClassification<O>::directional_pn
 pub impl CurveClassification<O>::directional_pn
 geometry struct TouchContext
@@ -3122,6 +3309,27 @@ geometry impl CurveClassification<O>::p5_point_class_by_index
 pub impl CurveClassification<O>::p5_point_class_by_index
 geometry impl CurveClassification<O>::p5_classify_crv_loc_by_index
 pub impl CurveClassification<O>::p5_classify_crv_loc_by_index
+above impl CurveClassification<O>::p5_merge_interval
+above impl CurveClassification<O>::p5_merge_interval_in
+above impl CurveClassification<O>::extract_geometry
+above impl CurveClassification<O>::extract_geometry_mut
+above impl CurveClassification<O>::extract_homogenized
+above impl CurveClassification<O>::fixup_classification
+above impl CurveClassification<O>::insert_topology_intersections
+above impl CurveClassification<O>::intersect_vertices
+above impl CurveClassification<O>::intersect_vertices_mut
+above impl CurveClassification<O>::intersect_vertices_in
+above impl CurveClassification<O>::refine_vertex_solutions
+above impl CurveClassification<O>::vertex_edge_edgeuses
+above impl CurveClassification<O>::merge_classifications
+above impl CurveClassification<O>::merge_classifications_mut
+above impl CurveClassification<O>::merge_classifications_linked_mut
+above impl CurveClassification<O>::merge_classifications_in
+above impl CurveClassification<O>::merge_intervals
+above impl CurveClassification<O>::merge_intervals_with_partial
+above impl CurveClassification<O>::merge_intervals_mut
+above impl CurveClassification<O>::merge_intervals_mut_with_partial
+above impl CurveClassification<O>::merge_intervals_using
 geometry fn insert_solutions
 geometry fn target_curve
 geometry fn insert_solutions_in
@@ -3148,12 +3356,25 @@ pub const OP
 geometry fn combine_in
 pub fn refuse_covered_edge
 pub fn gap_past_merge_bound
+above impl CurveClassification<O>::homogenize
+above impl CurveClassification<O>::homogenize_mut
+above impl CurveClassification<O>::homogenize_in
 geometry impl CurveClassification<O>::insert_curve_interval
+above impl CurveClassification<O>::insert_curve_interval_mut
 geometry impl CurveClassification<O>::insert_curve_interval_in
 pub impl CurveClassification<O>::insert_curve_interval_in
 geometry impl CurveClassification<O>::part_lies_on
 geometry impl CurveClassification<O>::point_lies_on
 geometry impl CurveClassification<O>::insert_curve_interval_step
+above impl CurveClassification<O>::fix_end_point_class
+above impl CurveClassification<O>::merge_interval
+above impl CurveClassification<O>::merge_interval_with
+above impl CurveClassification<O>::merge_interval_mut
+above impl CurveClassification<O>::merge_interval_in
+above impl CurveClassification<O>::merge_interval_using_peer
+above impl CurveClassification<O>::merge_face_interval
+above impl CurveClassification<O>::merge_edge_interval
+above impl CurveClassification<O>::fillet_geometry
 geometry impl CurveClassification<O>::is_degenerate_interval
 pub impl CurveClassification<O>::is_degenerate_interval
 geometry impl CurveClassification<O>::set_mate
@@ -3215,12 +3436,23 @@ geometry impl CurveClassification<O>::point_class_mate_interval
 pub impl CurveClassification<O>::point_class_mate_interval
 geometry impl CurveClassification<O>::collapse_interval
 geometry impl CurveClassification<O>::point_classifies_connected_to
+above impl CurveClassification<O>::find_vertex_objects
+above impl CurveClassification<O>::find_edge_objects
+above impl CurveClassification<O>::is_crossed_by_edge
+above impl CurveClassification<O>::is_crossed_by_edge_unless
 geometry impl CurveClassification<O>::is_crossing_face
+above impl CurveClassification<O>::has_near_misses
+above impl CurveClassification<O>::coincident_span_lies_on_curve
+above impl CurveClassification<O>::seam_ends_at_neighbor
+above impl CurveClassification<O>::edge_runs_beside
+above impl CurveClassification<O>::gap_across_curve
 geometry impl CurveClassification<O>::are_coincident_maybe
 geometry impl CurveClassification<O>::are_coincident_maybe_with
 geometry impl CurveClassification<O>::classify_face_interval
+above impl CurveClassification<O>::classify_face_interval_mut
 geometry impl CurveClassification<O>::classify_face_interval_with
 pub impl CurveClassification<O>::classify_face_interval_with
+above impl CurveClassification<O>::test_for_partial_coincident_edges
 geometry impl CurveClassification<O>::surface1_geometry
 pub impl CurveClassification<O>::surface1_geometry
 geometry fn set_do_filleting_geometry
@@ -3314,6 +3546,18 @@ pub fn checked_vertex_drop
 pub fn collapse_tangent_touch
 pub struct WriteWatch
 pub struct WriteWatch : geometry wrote
+above impl CurveClassification<O>::intersect_edges
+above impl CurveClassification<O>::intersect_edges_mut
+above impl CurveClassification<O>::edge_solutions
+above impl CurveClassification<O>::intersect_ts_bound
+above impl CurveClassification<O>::ts_bound_cached_visits
+above impl CurveClassification<O>::ts_bound_vertex
+above impl CurveClassification<O>::ts_bound_edgeuse
+above impl CurveClassification<O>::ts_bound_edgeuse_hits
+above impl CurveClassification<O>::insert_edgeuse_hits_mut
+above impl CurveClassification<O>::p9_vertex
+above impl CurveClassification<O>::p9_edgeuse
+above impl CurveClassification<O>::p9_edgeuse_hits
 methods brep
 module intersect::curve_class::p9::tests kernel
 methods kernel
@@ -3384,14 +3628,22 @@ pub impl PeriodicTrimWitness<'_>::excluded_by
 pub impl PeriodicTrimWitness<'_>::outside_surface
 pub fn periodic_trim_witness
 brep impl PointClassification<O>::brep
+above impl PointClassification<O>::brep
 brep impl PointClassification<O>::combine_in_brep
+above impl PointClassification<O>::combine_in_brep
 pub impl PointClassification<O>::combine_with
 brep impl PointClassification<O>::compute_point_parameters
+above impl PointClassification<O>::compute_point_parameters
 brep impl PointClassification<O>::compute_point_parameters_mut
+above impl PointClassification<O>::compute_point_parameters_mut
 brep impl PointClassification<O>::compute_point_parameters_in
+above impl PointClassification<O>::compute_point_parameters_in
 brep impl PointClassification<O>::merge_into_brep
+above impl PointClassification<O>::merge_into_brep
 brep impl PointClassification<O>::merge_into_brep_with_curve_identity
+above impl PointClassification<O>::merge_into_brep_with_curve_identity
 brep impl PointClassification<O>::load_from_intersection
+above impl PointClassification<O>::load_from_intersection
 pub impl PointClassification<O>::curve_of
 pub impl PointClassification<O>::surface_of
 brep fn split_parameter
@@ -3513,8 +3765,10 @@ pub impl KnotLine::fraction
 pub struct KnotLines : u v zero
 pub impl KnotLines::for_crossing
 intersect impl KnotLines::of_trace
+above impl KnotLines::of_trace
 pub impl KnotLines::of_net
 intersect impl KnotLines::crossed_sorted
+above impl KnotLines::crossed_sorted
 pub impl KnotLines::crossed_lines
 methods geometry
 module intersect::surface_drop_lib::knot_lines::tests kernel
@@ -3574,6 +3828,7 @@ pub fn contained_span_gap
 pub fn pole_polygon_fits
 pub fn pole_tail_gap
 intersect impl Surface::drop_curve_face_tested
+above impl Surface::drop_curve_face_tested
 pub impl Surface::drop_curve_base_in
 methods geometry
 module intersect::surface_drop_lib::p3::tests kernel
@@ -3611,6 +3866,7 @@ geometry impl TsectPnt::new
 geometry impl TsectPnt::assign
 geometry impl TsectPnt::is_on_domain_side
 geometry impl TsectPnt::is_bounded
+above impl TsectPnt::classify_point_params
 geometry impl TsectPnt::point_type
 geometry impl TsectPnt::u_param_type
 geometry impl TsectPnt::v_param_type
@@ -3864,6 +4120,7 @@ pub impl ContactReadings::note_exact
 geometry struct Caches
 pub struct Caches : close_trim_proofs_at_largest_gap contacts cover_across_sweeps cover_spline_by_analytic curve_analysis face_box_memo fit_gap_memo hold_trim_raise layer_memo loose_vertex_reach origin_shift_scale prove_lazy_trim_raise refit_loose_trims refit_raising_trims uv_drop_memo
 geometry impl Default for Caches
+above impl Caches::clear
 pub impl WorkCounters::add_edge_tight_box_solve
 pub impl WorkCounters::add_moved_trim_proved
 pub impl WorkCounters::add_intersection_trim_carried
@@ -3954,17 +4211,29 @@ pub impl Kernel::optional_proof_view
 geometry impl Kernel::with_diagnostic_query
 geometry impl Kernel::spawn_beside
 pub struct Beside : stop worker
+above impl Kernel::uncertified
 geometry impl Kernel::new
 geometry impl Kernel::with_sampled_trim_raise
 geometry impl Kernel::with_loose_trim_refit
 geometry impl Kernel::with_loose_vertex_reach
 pub impl Kernel::with_loose_vertex_reach
+above impl Kernel::contact_readings
+above impl Kernel::set_contact_readings
 geometry impl Kernel::with_trim_proofs_closed_at_largest_gap
 pub impl Kernel::with_trim_proofs_closed_at_largest_gap
 geometry impl Kernel::with_held_trim_raise
 pub impl Kernel::with_held_trim_raise
 geometry impl Kernel::with_held_trim_raise_ref
 pub impl Kernel::with_held_trim_raise_ref
+above impl Kernel::origin_shift_scale
+above impl Kernel::set_cancel_token
+above impl Kernel::clear_cancel_token
+above impl Kernel::cancel_token
+above impl Kernel::is_cancelled
+above impl Kernel::check_cancelled
+above impl Kernel::check_real_cancelled
+above impl Kernel::seeded_rng
+above impl Kernel::note_upstream_ub
 module kernel::tests kernel
 methods kernel
 module limits base kernel
@@ -4046,6 +4315,7 @@ pub const MAX_COMPONENTS
 pub struct OdeOptions : accuracy initial_step minimum_step quadrature rate rounding scale
 brep struct OdeStep
 brep impl OdeIntegrator::step
+above impl OdeIntegrator::step
 pub impl OdeIntegrator::step_in
 pub struct StepControl : quadrature rate rounding
 pub struct StepEnd : next taken x
@@ -4122,6 +4392,7 @@ module math base geom kernel
 pub fn det3
 pub struct Transform : m
 geom impl Transform::of_placement
+above impl Transform::of_placement
 pub const OP_MAPS
 pub fn finite3
 pub enum NearestInPlane : gap points
@@ -4357,9 +4628,13 @@ pub struct SkinnedSurfaceOptions : approx_tol cross_section_surf_param degree de
 pub fn tangent_field_curve
 pub fn with_pair
 brep impl BSplineSurface::create_corner_blend
+above impl BSplineSurface::create_corner_blend
 brep impl BSplineSurface::create_corner_blend_on_faces
+above impl BSplineSurface::create_corner_blend_on_faces
 brep impl BSplineSurface::create_corner_blend_with_context
+above impl BSplineSurface::create_corner_blend_with_context
 brep impl BSplineSurface::create_corner_blend_in
+above impl BSplineSurface::create_corner_blend_in
 pub impl BSplineSurface::create_skinned_surface_mapped
 pub const LEFT
 pub const BOT
@@ -5330,6 +5605,7 @@ pub impl RayPreparation::surface_cache
 geometry impl RayPreparation::prepared_cache
 pub impl RayPreparation::prepared_cache
 geometry impl RayPreparation::take_request
+above impl RayPreparation::prepare
 pub fn cache_handle
 pub fn cache_entity
 pub impl FaceBuildMarks::of
@@ -5400,8 +5676,10 @@ pub impl NetSurface<'d>::of
 pub impl NetSurface<'d>::of_exact
 pub impl NetSurface<'d>::probed
 brep impl NetSurface<'d>::low_lines
+above impl NetSurface<'d>::low_lines
 pub impl NetSurface<'d>::domain
 brep impl NetSurface<'d>::collapsed_sides
+above impl NetSurface<'d>::collapsed_sides
 pub impl NetSurface<'d>::point
 pub impl NetSurface<'d>::partials
 pub impl NetSurface<'d>::partials_about
@@ -5585,6 +5863,7 @@ pub fn trim_distance_bound
 methods geometry
 module query::curve_surface_gap::polynomial_pieces::tests kernel
 module query::curve_surface_gap::screw_cylinder_section brep
+above impl Surface::offset_screw_cylinder_section
 methods brep
 module query::curve_surface_gap::tests kernel
 methods kernel
@@ -5708,6 +5987,7 @@ pub fn point_classify_live
 geometry struct FaceVertexIndex
 pub struct FaceVertexIndex
 pub struct FaceVertexIndex : face max_vertex_tol search vertices
+above impl FaceVertexIndex::new
 geometry impl FaceVertexIndex::near
 pub fn point_classify_indexed
 geometry fn cache_is_current
@@ -6379,7 +6659,9 @@ pub struct OffsetSurface : pending_extension surface
 pub impl PendingExtension::set
 pub fn base_singularities
 brep impl OffsetSurface::continue_as_itself
+above impl OffsetSurface::continue_as_itself
 brep impl OffsetSurface::closed_round_its_axis
+above impl OffsetSurface::closed_round_its_axis
 pub impl OffsetSurface::swap_uv_notifying
 pub fn smos_min
 pub fn smos_max
@@ -6457,6 +6739,7 @@ brep fn recertify_faces
 pub enum BlendRef : 0 blend corner draft net round
 pub enum KeptDefinition : 0
 brep impl BlendRef<'a>::recertify
+above impl BlendRef<'a>::recertify
 pub fn up
 pub fn down
 pub fn sin_turn_lower
@@ -6510,6 +6793,7 @@ pub struct SweptDefinition : axis axis_point centres common radius tol
 pub struct EndDefinition : boundary support
 pub struct TightCornerDefinition : base cylinder spec tol walls
 brep impl TightCornerDefinition::recertify
+above impl TightCornerDefinition::recertify
 pub enum CornerDefinition : 0
 pub fn refuse
 pub fn form_of
@@ -6520,6 +6804,7 @@ pub impl EndDefinition::recertify
 pub impl SetbackDefinition::recertify
 pub impl MixedDefinition::recertify
 brep impl CornerDefinition::recertify
+above impl CornerDefinition::recertify
 methods brep
 module surface::procedural_blend::exact geometry kernel
 pub struct ExactRound : map supports
@@ -6653,6 +6938,7 @@ pub struct SphereStepInversion : location on_surface uv
 pub struct Sphere : base inside_out radius
 pub fn gen_circle
 intersect impl Sphere::global_surface_intersect
+above impl Sphere::global_surface_intersect
 pub impl Sphere::global_surface_intersect_with_into
 pub impl Sphere::intersect_with_plane_owned
 pub impl Sphere::inversion_location
@@ -6708,7 +6994,9 @@ pub enum IntersectTarget : 0
 pub impl SurfOfExtrusion::plane_sweep_displacement
 pub impl SurfOfExtrusion::check_empty_plane_fallback
 intersect impl SurfOfExtrusion::global_surface_intersect
+above impl SurfOfExtrusion::global_surface_intersect
 intersect impl SurfOfExtrusion::global_surface_intersect_on_in
+above impl SurfOfExtrusion::global_surface_intersect_on_in
 pub impl SurfOfExtrusion::intersect_with_plane_on
 pub fn orientation_from_code
 module surface::surf_of_extrusion::p2::tests kernel
@@ -6760,8 +7048,11 @@ pub const OP_ADJUST
 pub const OP_STEP_INV
 pub fn is_off_generator
 intersect impl SurfOfRevolution::global_surface_intersect
+above impl SurfOfRevolution::global_surface_intersect
 intersect impl SurfOfRevolution::global_surface_intersect_in
+above impl SurfOfRevolution::global_surface_intersect_in
 intersect impl SurfOfRevolution::global_surface_intersect_into
+above impl SurfOfRevolution::global_surface_intersect_into
 methods intersect
 module surface::surf_of_revolution::p2::tests kernel
 module surface::surf_of_revolution::p3 geometry kernel
@@ -6797,9 +7088,13 @@ pub struct ContainedChecks
 pub struct ContainedChecks : allocate assigned depth ordinal root
 pub impl ContainedChecks<'_>::key
 brep impl Surface::assert_valid
+above impl Surface::assert_valid
 brep impl Surface::assert_valid_with_keys
+above impl Surface::assert_valid_with_keys
 brep impl Surface::assert_valid_with_face_context
+above impl Surface::assert_valid_with_face_context
 brep impl Surface::assert_valid_with_walk
+above impl Surface::assert_valid_with_walk
 brep fn curve_bounded_surface_assert_valid
 pub fn curve_bounded_report
 pub fn surface_assert_valid
@@ -7036,6 +7331,7 @@ pub struct SurfaceBoxes : normal_box polar_box
 pub impl Surface::stand_in_key_domain
 pub impl Surface::analytic_base_with_nurb
 brep impl Surface::create_offset_surface
+above impl Surface::create_offset_surface
 pub impl Surface::revolution_offset_collapses
 pub const MAX_STEP_RATIO
 pub fn is_surface_cache_owner
@@ -7100,20 +7396,30 @@ pub impl Surface::set_surface_owner
 pub impl Surface::clone_keeping_owner
 pub impl Surface::reached_face
 brep impl Surface::copy_and_add_analytics
+above impl Surface::copy_and_add_analytics
 brep impl Surface::copy_and_add_analytics_within
+above impl Surface::copy_and_add_analytics_within
 pub impl Surface::copy_and_add_analytics_of_kind
 pub impl Surface::revolution_base_with_nurb
 pub impl Surface::swap_uv_notifying
 pub impl Surface::keeps_definition
 pub impl Surface::restore_kind
 intersect impl Surface::global_surface_intersect
+above impl Surface::global_surface_intersect
 intersect impl Surface::global_surface_intersect_with_context
+above impl Surface::global_surface_intersect_with_context
 intersect impl Surface::global_surface_intersect_in
+above impl Surface::global_surface_intersect_in
 intersect impl Surface::global_surface_intersect_with_partial
+above impl Surface::global_surface_intersect_with_partial
 intersect impl Surface::global_surface_intersect_with_partial_context
+above impl Surface::global_surface_intersect_with_partial_context
 intersect impl Surface::global_surface_intersect_into
+above impl Surface::global_surface_intersect_into
 intersect impl Surface::point_based_surface_intersect
+above impl Surface::point_based_surface_intersect
 brep impl Surface::create_plane_with_3d_curves
+above impl Surface::create_plane_with_3d_curves
 pub fn join_touching_loops
 pub fn screw_wall
 intersect fn base_global_surface_intersect
@@ -7218,8 +7524,11 @@ pub struct FlatCorners : flags points
 pub struct DegenParam : converged uv
 pub struct CurveSurfaceSolution : distance t uv
 intersect impl Surface::create_parallel_projection_curves
+above impl Surface::create_parallel_projection_curves
 intersect impl Surface::create_parallel_projection_curves_with_context
+above impl Surface::create_parallel_projection_curves_with_context
 intersect impl Surface::create_parallel_projection_curves_in
+above impl Surface::create_parallel_projection_curves_in
 pub fn point_solve_best_answer_sq
 pub struct SolutionNodes : bboxes uv_domains
 pub fn chained
@@ -7541,15 +7850,20 @@ pub impl Brep::is_face_cache_synced
 pub impl Brep::mark_faces_cache_synced
 pub impl Brep::faces_write_stamp
 brep impl Brep::write_stamps
+above impl Brep::write_stamps
 pub fn not_found
 brep impl Brep::use_arena_naming
+above impl Brep::use_arena_naming
 pub impl Brep::stand_surface_for
 brep impl Brep::with_rollback_on_write
+above impl Brep::with_rollback_on_write
 brep impl Brep::with_rollback_untouched
+above impl Brep::with_rollback_untouched
 pub impl Brep::value_identity
 pub impl Brep::listed_entities
 pub impl Brep::still_has
 brep impl Brep::attributed_entities
+above impl Brep::attributed_entities
 pub impl Brep::progress_tag
 pub impl Brep::removal_tag
 pub impl Brep::removed_entities
@@ -7562,7 +7876,9 @@ pub impl Brep::retain_edge_list
 pub impl Brep::remove_vertex_record_unlisted
 pub impl Brep::retain_vertex_list
 brep impl Brep::refresh_cached_topology
+above impl Brep::refresh_cached_topology
 brep impl Brep::add_loop
+above impl Brep::add_loop
 module topology::api_files brep kernel
 methods brep
 module topology::api_files::tests kernel
@@ -7727,6 +8043,7 @@ geometry impl Brep::pre_insert_region
 pub impl Brep::pre_insert_region
 geometry impl Brep::post_insert_region
 pub impl Brep::post_insert_region
+above impl Brep::remove_region_from_list
 pub fn brep_notify
 pub fn arg
 pub fn brep_arg
@@ -8089,6 +8406,7 @@ pub struct SpatialIndex
 pub struct SpatialIndex : entries len nodes unbounded
 geometry fn finite
 pub fn finite
+above impl SpatialIndex::new
 geometry impl SpatialIndex::select
 geometry impl SpatialIndex::boxes_in_box
 pub impl SpatialIndex::boxes_in_box
@@ -8820,6 +9138,8 @@ geometry impl Shell::first_faceuse
 geometry impl Shell::wire_edge
 geometry impl Shell::vertex
 geometry impl Shell::is_closed
+above impl Shell::mated_shells
+above impl Shell::is_inner_shell
 geometry fn shell_region
 geometry fn shell_brep
 geometry impl Region::new
@@ -8828,6 +9148,7 @@ geometry impl Region::class_string
 geometry impl Region::type_string
 geometry impl Region::is_kind_of
 geometry impl Region::is_void
+above impl Region::void_state
 geometry impl Region::set_is_void
 geometry impl Region::get_brep
 geometry impl Region::is_infinite_region
@@ -8925,6 +9246,7 @@ geometry impl NotifyRecords::values_mut
 geometry impl NotifyRecords::remove
 geometry impl NotifyRecords::retain
 geometry impl NotifyRecords::clear
+above impl NotifyRecords::reset_to_keys
 geometry impl NotifyRecords::changed_since
 pub impl NotifyRecords::changed_since
 geometry impl NotifyRecords::settle

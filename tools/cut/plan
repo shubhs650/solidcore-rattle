@@ -71,7 +71,6 @@ class Graph:
             for line in lines:
                 part = line.rstrip("\n").split("\t")
                 if part[0] != "item":
-                    break_after = True
                     continue
                 unit = self.unit_at(part[3], int(part[4]))
                 if unit:
@@ -163,10 +162,6 @@ class Plan:
         # The parts that hold code. A method is one, and so is an impl of a trait with all in it.
         self.nodes = [unit for unit in graph.units if not unit[1].startswith(("use ", "mod ", "macro_rules "))]
         self.method_of = {}
-        for number, trait, types in graph.impls:
-            unit = graph.unit_of[number]
-            if graph.kinds[number].startswith("impl") and types and unit and unit[1].startswith("impl ") and "::" not in unit[1].split("#")[0].rsplit(">", 1)[-1]:
-                pass
         for number, kind in graph.kinds.items():
             above = graph.parent.get(number)
             unit = graph.unit_of[number]
@@ -364,6 +359,7 @@ class Plan:
             "#   CRATE KEY                but for this one",
             "#   from CRATE KEY           a name that is imported only from this crate on",
             "#   pub KEY [FIELD...]       it, or these fields, are used in another crate, so they have to be public",
+            "#   above KEY                a method whose type is in a lower crate, so that it has to be a trait's",
             "#   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate",
             "",
         ]
@@ -384,7 +380,9 @@ class Plan:
                     start = places(unit, home)
                     if start > min(home[module], default=0):
                         out.append(f"from {CRATES[start]} {key[4:]}")
-                if unit in widen and unit not in public and unit not in above:
+                if unit in above:
+                    out.append(f"above {key}")
+                elif unit in widen and unit not in public and unit not in self.trait_impls:
                     out.append(f"pub {key}")
                 if fields.get(unit):
                     out.append(f"pub {key} : {' '.join(sorted(fields[unit]))}")

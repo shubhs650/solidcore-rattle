@@ -15,6 +15,7 @@
 
 mod audit;
 mod build_script;
+mod cut;
 mod cut_units;
 mod doc_tests;
 mod edit;
