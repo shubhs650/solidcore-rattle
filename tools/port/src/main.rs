@@ -4,6 +4,7 @@
 //! ```text
 //! port generate [--source DIR] [--root DIR] [CRATE]...   rewrite crates/ (default: every crate in crates.txt)
 //! port check    [--source DIR] [--root DIR]              fail unless crates/ is what generate writes
+//! port parity   [--source DIR] CRATE                     the parts of tools/parity's program, as JSON
 //! ```
 //!
 //! Every change is one of the rules in docs/PORTING-RULES.md, or a patch in patches/CRATE/, which is
@@ -14,6 +15,7 @@ mod edit;
 mod error_rule;
 mod layout;
 mod manifest;
+mod parity;
 mod rewrite;
 mod serde_rule;
 
@@ -54,13 +56,15 @@ fn options() -> Outcome<Options> {
 
 fn run() -> Outcome<()> {
     let options = options()?;
-    let listed = layout::lines(&options.root.join("tools/port/crates.txt"))?;
+    let listed = || layout::lines(&options.root.join("tools/port/crates.txt"));
     match options.command.as_str() {
         "generate" => {
+            let listed = listed()?;
             let chosen = if options.crates.is_empty() { &listed } else { &options.crates };
             layout::generate(&options.source, &options.root, &options.root, &listed, chosen)
         }
         "check" => {
+            let listed = listed()?;
             let fresh = std::env::temp_dir().join(format!("port-check-{}", std::process::id()));
             let result =
                 layout::generate(&options.source, &options.root, &fresh, &listed, &listed)
@@ -68,7 +72,13 @@ fn run() -> Outcome<()> {
             let _ = std::fs::remove_dir_all(&fresh);
             result
         }
-        _ => Err("usage: port generate|check [--source DIR] [--root DIR] [CRATE]...".to_owned()),
+        "parity" => {
+            for name in &options.crates {
+                println!("{}", parity::parts(&options.source, name)?);
+            }
+            Ok(())
+        }
+        _ => Err("usage: port generate|check|parity [--source DIR] [--root DIR] [CRATE]...".to_owned()),
     }
 }
 

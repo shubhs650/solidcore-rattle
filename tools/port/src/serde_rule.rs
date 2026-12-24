@@ -649,10 +649,12 @@ impl Container {
         }
         let is_plain = read.is_empty() && flat.is_empty() && !self.attrs.deny_unknown_fields;
         let entry = if read.is_empty() && flat.is_empty() { "(__key, _)" } else { "(__key, __value)" };
+        out.open(&format!("for __entry in ::serde::de::fields(__content, {what:?}, __FIELDS)? {{"));
         if is_plain {
-            out.line(&format!("::serde::de::fields(__content, {what:?}, __FIELDS)?;"));
+            out.line("__entry?;");
+            out.close("}");
         } else {
-            out.open(&format!("for {entry} in ::serde::de::fields(__content, {what:?}, __FIELDS)? {{"));
+            out.line(&format!("let {entry} = __entry?;"));
             out.open("match __key.as_str() {");
             for Field { member, key, with, .. } in &read {
                 match with {
@@ -678,7 +680,7 @@ impl Container {
             out.line(&format!("let __default: {} = ::std::default::Default::default();", self.own_type()));
         }
         for Field { member, .. } in &flat {
-            out.line(&format!("let {member} = ::serde::Deserialize::from_flat(&mut __rest)?;"));
+            out.line(&format!("let {member} = ::serde::Deserialize::from_flat(&mut __rest).map_err(::serde::de::ContentError::buffered)?;"));
         }
         if !flat.is_empty() && self.attrs.deny_unknown_fields {
             out.open("if let Some((__key, _)) = __rest.first() {");
@@ -729,17 +731,24 @@ impl Container {
             Some(tag) => {
                 let content = if is_payload_used { "__content" } else { "_" };
                 out.line(&format!(
-                    "let (__variant, {content}) = ::serde::de::tagged(__content, {tag:?}, \"internally tagged enum {name}\")?;"
+                    "let (__variant, {content}) = ::serde::de::tagged(__content, {tag:?}, \"internally tagged enum {name}\", __VARIANTS)?;"
                 ));
             }
             None if variants.is_empty() => {
-                out.line(&format!("let (__variant, _) = ::serde::de::variant(__content, \"enum {name}\")?;"));
+                out.line("let (__variant, ..) = ::serde::de::variant(__content)?;");
             }
-            None => out.line(&format!(
-                "let (__variant, __payload) = ::serde::de::variant(__content, \"enum {name}\")?;"
-            )),
+            None => {
+                out.line("let (__variant, __payload, __end) = ::serde::de::variant(__content)?;");
+            }
         }
-        out.open("match __variant.as_str() {");
+        // What follows the variant only counts once the variant itself is right.
+        let is_tagged = self.attrs.tag.is_some();
+        let has_value = !variants.is_empty();
+        if has_value {
+            out.open("let __value = (move || match __variant.as_str() {");
+        } else {
+            out.open("match __variant.as_str() {");
+        }
         for Variant { name: variant, key, shape } in variants {
             let path = format!("{name}::{variant}");
             match (shape.form, &self.attrs.tag) {
@@ -766,13 +775,24 @@ impl Container {
             }
         }
         out.line("_ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),");
-        out.close("}");
+        if !has_value {
+            out.close("}");
+        } else if is_tagged {
+            out.close("})();");
+            out.line("__value.map_err(::serde::de::ContentError::buffered)");
+        } else {
+            out.close("})();");
+            out.line("let __value = __value?;");
+            out.line("__end?;");
+            out.line("Ok(__value)");
+        }
         Ok(())
     }
 
     /// Tries each variant in turn.
     fn read_untagged(&self, out: &mut Code, variants: &[Variant]) -> Outcome<()> {
         let name = &self.name;
+        out.line("let __content = __content.whole()?;");
         for Variant { name: variant, shape, .. } in variants {
             let path = format!("{name}::{variant}");
             let function = format!("__{}", Case::Snake.variant(variant));

@@ -42,8 +42,8 @@ impl ::serde::Serialize for ThreadGroup {
 impl<'de> ::serde::Deserialize<'de> for ThreadGroup {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["fastener", "pipe", "power", "speciality", "custom"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ThreadGroup")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "fastener" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(ThreadGroup::Fastener)
@@ -65,7 +65,10 @@ impl<'de> ::serde::Deserialize<'de> for ThreadGroup {
                 Ok(ThreadGroup::Custom)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -182,8 +185,8 @@ impl ::serde::Serialize for ThreadItem {
 impl<'de> ::serde::Deserialize<'de> for ThreadItem {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["iso_metric_coarse", "iso_metric_fine", "mj", "unc", "unf", "unef", "un_constant_pitch", "uns", "unj", "npt", "nptf", "npsm", "npsl", "npsh", "bspp_g", "bspt_r", "pg", "acme", "stub_acme", "trapezoidal", "square", "buttress_metric", "buttress_inch", "whitworth_bsw", "whitworth_bsf", "ba", "knuckle", "sti_inch", "sti_metric", "camera_filter", "custom"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ThreadItem")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "iso_metric_coarse" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(ThreadItem::IsoMetricCoarse)
@@ -309,7 +312,10 @@ impl<'de> ::serde::Deserialize<'de> for ThreadItem {
                 Ok(ThreadItem::Custom)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -376,7 +382,8 @@ impl<'de> ::serde::Deserialize<'de> for CatalogueItem {
         let mut profile = None;
         let mut off_list_sizes = None;
         let mut tip = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct CatalogueItem", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct CatalogueItem", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "item" => ::serde::de::set(&mut item, "item", __value)?,
                 "name" => ::serde::de::set(&mut name, "name", __value)?,
@@ -432,8 +439,8 @@ impl ::serde::Serialize for ThreadFamily {
 impl<'de> ::serde::Deserialize<'de> for ThreadFamily {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["iso_metric", "unified"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ThreadFamily")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "iso_metric" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(ThreadFamily::IsoMetric)
@@ -443,7 +450,10 @@ impl<'de> ::serde::Deserialize<'de> for ThreadFamily {
                 Ok(ThreadFamily::Unified)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -471,7 +481,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadSides {
         const __FIELDS: &[&str] = &["external", "internal"];
         let mut external = None;
         let mut internal = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ThreadSides", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ThreadSides", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "external" => ::serde::de::set(&mut external, "external", __value)?,
                 "internal" => ::serde::de::set(&mut internal, "internal", __value)?,
@@ -508,14 +519,17 @@ impl ::serde::Serialize for TipStandard {
 impl<'de> ::serde::Deserialize<'de> for TipStandard {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["iso4753"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum TipStandard")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "iso4753" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(TipStandard::Iso4753)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -543,8 +557,8 @@ impl ::serde::Serialize for FitRule {
 impl<'de> ::serde::Deserialize<'de> for FitRule {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["nominal", "drill_only"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum FitRule")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "nominal" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(FitRule::Nominal)
@@ -554,7 +568,10 @@ impl<'de> ::serde::Deserialize<'de> for FitRule {
                 Ok(FitRule::DrillOnly)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -593,8 +610,8 @@ impl ::serde::Serialize for CustomProfile {
 impl<'de> ::serde::Deserialize<'de> for CustomProfile {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["v", "trapezoidal", "acme", "metric_buttress", "inch_buttress", "square"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum CustomProfile")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "v" => {
                 let __content = ::serde::de::payload(__payload, "newtype variant")?;
                 Ok(CustomProfile::V(::serde::Deserialize::from_content(__content)?))
@@ -620,7 +637,10 @@ impl<'de> ::serde::Deserialize<'de> for CustomProfile {
                 Ok(CustomProfile::Square)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -645,8 +665,8 @@ impl ::serde::Serialize for ThreadUnit {
 impl<'de> ::serde::Deserialize<'de> for ThreadUnit {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["inch", "millimetre"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ThreadUnit")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "inch" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(ThreadUnit::Inch)
@@ -656,7 +676,10 @@ impl<'de> ::serde::Deserialize<'de> for ThreadUnit {
                 Ok(ThreadUnit::Millimetre)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -681,8 +704,8 @@ impl ::serde::Serialize for ThreadSide {
 impl<'de> ::serde::Deserialize<'de> for ThreadSide {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["external", "internal"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ThreadSide")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "external" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(ThreadSide::External)
@@ -692,7 +715,10 @@ impl<'de> ::serde::Deserialize<'de> for ThreadSide {
                 Ok(ThreadSide::Internal)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -731,8 +757,8 @@ impl ::serde::Serialize for ThreadProfile {
 impl<'de> ::serde::Deserialize<'de> for ThreadProfile {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["v", "rounded_v", "trapezoidal", "buttress", "round", "square"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ThreadProfile")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "v" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(ThreadProfile::V)
@@ -758,7 +784,10 @@ impl<'de> ::serde::Deserialize<'de> for ThreadProfile {
                 Ok(ThreadProfile::Square)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -798,7 +827,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadForm {
         let mut flanks = None;
         let mut included_angle = None;
         let mut taper = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ThreadForm", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ThreadForm", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "profile" => ::serde::de::set(&mut profile, "profile", __value)?,
                 "flanks" => ::serde::de::set(&mut flanks, "flanks", __value)?,
@@ -895,7 +925,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadDimensions {
         let mut crest_root_radius = None;
         let mut pitch_diameter_at_small_end = None;
         let mut effective_thread_length = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ThreadDimensions", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ThreadDimensions", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "unit" => ::serde::de::set(&mut unit, "unit", __value)?,
                 "major" => ::serde::de::set(&mut major, "major", __value)?,
@@ -964,7 +995,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadClass {
         const __FIELDS: &[&str] = &["name", "side"];
         let mut name = None;
         let mut side = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ThreadClass", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ThreadClass", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "name" => ::serde::de::set(&mut name, "name", __value)?,
                 "side" => ::serde::de::set(&mut side, "side", __value)?,
@@ -1010,8 +1042,8 @@ impl ::serde::Serialize for RuleBasis {
 impl<'de> ::serde::Deserialize<'de> for RuleBasis {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["stated_in_a_free_source", "stated_details_inferred", "inferred_from_the_numbers", "no_rule_a_true_input"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum RuleBasis")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "stated_in_a_free_source" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(RuleBasis::StatedInAFreeSource)
@@ -1029,7 +1061,10 @@ impl<'de> ::serde::Deserialize<'de> for RuleBasis {
                 Ok(RuleBasis::NoRuleATrueInput)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -1063,7 +1098,8 @@ impl<'de> ::serde::Deserialize<'de> for FamilyStanding {
         let mut sizes = None;
         let mut dimensions = None;
         let mut sources = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct FamilyStanding", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct FamilyStanding", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "sizes" => ::serde::de::set(&mut sizes, "sizes", __value)?,
                 "dimensions" => ::serde::de::set(&mut dimensions, "dimensions", __value)?,
@@ -1129,13 +1165,14 @@ impl ::serde::Serialize for ThreadStanding {
 impl<'de> ::serde::Deserialize<'de> for ThreadStanding {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["standard", "publishers", "user_defined"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum ThreadStanding")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum ThreadStanding", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "standard" => Ok(ThreadStanding::Standard),
             "publishers" => {
                 const __FIELDS: &[&str] = &["account"];
                 let mut account = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadStanding::Publishers", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadStanding::Publishers", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "account" => ::serde::de::set(&mut account, "account", __value)?,
                         _ => {}
@@ -1147,7 +1184,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadStanding {
             }
             "user_defined" => Ok(ThreadStanding::UserDefined),
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 
@@ -1246,7 +1284,8 @@ impl<'de> ::serde::Deserialize<'de> for CatalogueThread {
         let mut standing = None;
         let mut nominal = None;
         let mut custom = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct CatalogueThread", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct CatalogueThread", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "designation" => ::serde::de::set(&mut designation, "designation", __value)?,
                 "listed" => ::serde::de::set(&mut listed, "listed", __value)?,
@@ -1331,7 +1370,8 @@ impl<'de> ::serde::Deserialize<'de> for SizeLimits {
         let mut pitch_min = None;
         let mut minor_max = None;
         let mut minor_min = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct SizeLimits", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct SizeLimits", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "major_max" => ::serde::de::set(&mut major_max, "major_max", __value)?,
                 "major_min" => ::serde::de::set(&mut major_min, "major_min", __value)?,
@@ -1375,14 +1415,17 @@ impl ::serde::Serialize for RestsOn {
 impl<'de> ::serde::Deserialize<'de> for RestsOn {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["pitch_diameter_tolerance"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum RestsOn")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "pitch_diameter_tolerance" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(RestsOn::PitchDiameterTolerance)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -1482,8 +1525,8 @@ impl ::serde::Serialize for LimitsProvenance {
 impl<'de> ::serde::Deserialize<'de> for LimitsProvenance {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["handbook_table", "handbook_construction", "specification_table", "specification_construction", "table", "formula", "standard", "two_publishers", "reference_page"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum LimitsProvenance")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum LimitsProvenance", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "handbook_table" => Ok(LimitsProvenance::HandbookTable),
             "handbook_construction" => Ok(LimitsProvenance::HandbookConstruction),
             "specification_table" => Ok(LimitsProvenance::SpecificationTable),
@@ -1494,7 +1537,8 @@ impl<'de> ::serde::Deserialize<'de> for LimitsProvenance {
             "two_publishers" => {
                 const __FIELDS: &[&str] = &["rests_on"];
                 let mut rests_on = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant LimitsProvenance::TwoPublishers", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant LimitsProvenance::TwoPublishers", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "rests_on" => ::serde::de::set(&mut rests_on, "rests_on", __value)?,
                         _ => {}
@@ -1507,7 +1551,8 @@ impl<'de> ::serde::Deserialize<'de> for LimitsProvenance {
             "reference_page" => {
                 const __FIELDS: &[&str] = &["rests_on"];
                 let mut rests_on = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant LimitsProvenance::ReferencePage", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant LimitsProvenance::ReferencePage", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "rests_on" => ::serde::de::set(&mut rests_on, "rests_on", __value)?,
                         _ => {}
@@ -1518,7 +1563,8 @@ impl<'de> ::serde::Deserialize<'de> for LimitsProvenance {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 
@@ -1565,7 +1611,8 @@ impl<'de> ::serde::Deserialize<'de> for ClassLimits {
         let mut limits = None;
         let mut limits_mm = None;
         let mut provenance = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ClassLimits", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ClassLimits", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "class" => ::serde::de::set(&mut class, "class", __value)?,
                 "side" => ::serde::de::set(&mut side, "side", __value)?,
@@ -1628,8 +1675,8 @@ impl ::serde::Serialize for DrillTable {
 impl<'de> ::serde::Deserialize<'de> for DrillTable {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["metric_coarse", "metric_fine", "unc", "unf", "g", "rp", "handbook"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum DrillTable")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "metric_coarse" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(DrillTable::MetricCoarse)
@@ -1659,7 +1706,10 @@ impl<'de> ::serde::Deserialize<'de> for DrillTable {
                 Ok(DrillTable::Handbook)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -1707,12 +1757,13 @@ impl ::serde::Serialize for TapDrillFrom {
 impl<'de> ::serde::Deserialize<'de> for TapDrillFrom {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["table", "pg_rule", "basic_minor"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum TapDrillFrom")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum TapDrillFrom", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "table" => {
                 const __FIELDS: &[&str] = &["table"];
                 let mut table = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant TapDrillFrom::Table", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant TapDrillFrom::Table", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "table" => ::serde::de::set(&mut table, "table", __value)?,
                         _ => {}
@@ -1725,7 +1776,8 @@ impl<'de> ::serde::Deserialize<'de> for TapDrillFrom {
             "pg_rule" => Ok(TapDrillFrom::PgRule),
             "basic_minor" => Ok(TapDrillFrom::BasicMinor),
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 
@@ -1753,8 +1805,8 @@ impl ::serde::Serialize for DrillClass {
 impl<'de> ::serde::Deserialize<'de> for DrillClass {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["iso_2306", "1b_and_2b", "3b"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum DrillClass")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "iso_2306" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(DrillClass::Iso)
@@ -1768,7 +1820,10 @@ impl<'de> ::serde::Deserialize<'de> for DrillClass {
                 Ok(DrillClass::B3)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -1797,8 +1852,8 @@ impl ::serde::Serialize for DrillEditions {
 impl<'de> ::serde::Deserialize<'de> for DrillEditions {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["both", "only1969", "only1991"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum DrillEditions")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "both" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(DrillEditions::Both)
@@ -1812,7 +1867,10 @@ impl<'de> ::serde::Deserialize<'de> for DrillEditions {
                 Ok(DrillEditions::Only1991)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -1841,8 +1899,8 @@ impl ::serde::Serialize for DrillQuantity {
 impl<'de> ::serde::Deserialize<'de> for DrillQuantity {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["percent_of_thread", "probable_oversize", "percent_at_probable_hole"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum DrillQuantity")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "percent_of_thread" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(DrillQuantity::PercentOfThread)
@@ -1856,7 +1914,10 @@ impl<'de> ::serde::Deserialize<'de> for DrillQuantity {
                 Ok(DrillQuantity::PercentAtProbableHole)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -1888,7 +1949,8 @@ impl<'de> ::serde::Deserialize<'de> for KeptDrillCell {
         let mut quantity = None;
         let mut printed = None;
         let mut rule = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct KeptDrillCell", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct KeptDrillCell", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "quantity" => ::serde::de::set(&mut quantity, "quantity", __value)?,
                 "printed" => ::serde::de::set(&mut printed, "printed", __value)?,
@@ -1981,7 +2043,8 @@ impl<'de> ::serde::Deserialize<'de> for TableDrill {
         let mut not_in_iso_r_235 = None;
         let mut editions = None;
         let mut kept_as_printed = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct TableDrill", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct TableDrill", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "class" => ::serde::de::set(&mut class, "class", __value)?,
                 "diameter" => ::serde::de::set(&mut diameter, "diameter", __value)?,
@@ -2050,7 +2113,8 @@ impl<'de> ::serde::Deserialize<'de> for TapDrill {
         let mut from = None;
         let mut diameter_mm = None;
         let mut drill = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct TapDrill", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct TapDrill", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "from" => ::serde::de::set(&mut from, "from", __value)?,
                 "diameter_mm" => ::serde::de::set(&mut diameter_mm, "diameter_mm", __value)?,
@@ -2101,7 +2165,8 @@ impl<'de> ::serde::Deserialize<'de> for DefaultDrill {
         let mut diameter_mm = None;
         let mut unit = None;
         let mut from_table = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct DefaultDrill", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct DefaultDrill", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "diameter_mm" => ::serde::de::set(&mut diameter_mm, "diameter_mm", __value)?,
                 "unit" => ::serde::de::set(&mut unit, "unit", __value)?,
@@ -2196,7 +2261,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadGroove {
         let mut gauge_length = None;
         let mut thread_length = None;
         let mut pitch = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ThreadGroove", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ThreadGroove", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "flank_lo" => ::serde::de::set(&mut flank_lo, "flank_lo", __value)?,
                 "flank_hi" => ::serde::de::set(&mut flank_hi, "flank_hi", __value)?,
@@ -2387,12 +2453,13 @@ impl ::serde::Serialize for ThreadRefusal {
 impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["not_finite", "out_of_range", "invalid", "not_found", "arithmetic", "class_not_offered", "not_a_class", "repeated_class", "symbol_mismatch", "kernel"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum ThreadRefusal")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum ThreadRefusal", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "not_finite" => {
                 const __FIELDS: &[&str] = &["what"];
                 let mut what = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::NotFinite", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::NotFinite", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "what" => ::serde::de::set(&mut what, "what", __value)?,
                         _ => {}
@@ -2408,7 +2475,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
                 let mut value = None;
                 let mut above = None;
                 let mut up_to = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::OutOfRange", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::OutOfRange", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "what" => ::serde::de::set(&mut what, "what", __value)?,
                         "value" => ::serde::de::set(&mut value, "value", __value)?,
@@ -2427,7 +2495,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
             "invalid" => {
                 const __FIELDS: &[&str] = &["why"];
                 let mut why = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::Invalid", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::Invalid", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "why" => ::serde::de::set(&mut why, "why", __value)?,
                         _ => {}
@@ -2440,7 +2509,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
             "not_found" => {
                 const __FIELDS: &[&str] = &["what"];
                 let mut what = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::NotFound", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::NotFound", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "what" => ::serde::de::set(&mut what, "what", __value)?,
                         _ => {}
@@ -2453,7 +2523,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
             "arithmetic" => {
                 const __FIELDS: &[&str] = &["what"];
                 let mut what = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::Arithmetic", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::Arithmetic", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "what" => ::serde::de::set(&mut what, "what", __value)?,
                         _ => {}
@@ -2466,7 +2537,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
             "class_not_offered" => {
                 const __FIELDS: &[&str] = &["class"];
                 let mut class = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::ClassNotOffered", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::ClassNotOffered", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "class" => ::serde::de::set(&mut class, "class", __value)?,
                         _ => {}
@@ -2479,7 +2551,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
             "not_a_class" => {
                 const __FIELDS: &[&str] = &["class"];
                 let mut class = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::NotAClass", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::NotAClass", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "class" => ::serde::de::set(&mut class, "class", __value)?,
                         _ => {}
@@ -2492,7 +2565,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
             "repeated_class" => {
                 const __FIELDS: &[&str] = &["class"];
                 let mut class = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::RepeatedClass", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::RepeatedClass", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "class" => ::serde::de::set(&mut class, "class", __value)?,
                         _ => {}
@@ -2506,7 +2580,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
                 const __FIELDS: &[&str] = &["named", "found"];
                 let mut named = None;
                 let mut found = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::SymbolMismatch", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::SymbolMismatch", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "named" => ::serde::de::set(&mut named, "named", __value)?,
                         "found" => ::serde::de::set(&mut found, "found", __value)?,
@@ -2521,7 +2596,8 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
             "kernel" => {
                 const __FIELDS: &[&str] = &["operation"];
                 let mut operation = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ThreadRefusal::Kernel", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ThreadRefusal::Kernel", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "operation" => ::serde::de::set(&mut operation, "operation", __value)?,
                         _ => {}
@@ -2532,6 +2608,7 @@ impl<'de> ::serde::Deserialize<'de> for ThreadRefusal {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }

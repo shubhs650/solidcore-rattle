@@ -102,13 +102,14 @@ impl ::serde::Serialize for Seg2 {
 impl<'de> ::serde::Deserialize<'de> for Seg2 {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["line", "arc", "cubic", "conic", "bezier"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum Seg2")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "type", "internally tagged enum Seg2", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "line" => {
                 const __FIELDS: &[&str] = &["a", "b"];
                 let mut a = None;
                 let mut b = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Seg2::Line", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Seg2::Line", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "a" => ::serde::de::set(&mut a, "a", __value)?,
                         "b" => ::serde::de::set(&mut b, "b", __value)?,
@@ -126,7 +127,8 @@ impl<'de> ::serde::Deserialize<'de> for Seg2 {
                 let mut radius = None;
                 let mut start = None;
                 let mut sweep = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Seg2::Arc", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Seg2::Arc", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "center" => ::serde::de::set(&mut center, "center", __value)?,
                         "radius" => ::serde::de::set(&mut radius, "radius", __value)?,
@@ -148,7 +150,8 @@ impl<'de> ::serde::Deserialize<'de> for Seg2 {
                 let mut p1 = None;
                 let mut p2 = None;
                 let mut p3 = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Seg2::Cubic", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Seg2::Cubic", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "p0" => ::serde::de::set(&mut p0, "p0", __value)?,
                         "p1" => ::serde::de::set(&mut p1, "p1", __value)?,
@@ -170,7 +173,8 @@ impl<'de> ::serde::Deserialize<'de> for Seg2 {
                 let mut apex = None;
                 let mut b = None;
                 let mut w = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Seg2::Conic", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Seg2::Conic", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "a" => ::serde::de::set(&mut a, "a", __value)?,
                         "apex" => ::serde::de::set(&mut apex, "apex", __value)?,
@@ -190,7 +194,8 @@ impl<'de> ::serde::Deserialize<'de> for Seg2 {
                 const __FIELDS: &[&str] = &["n", "p"];
                 let mut n = None;
                 let mut p = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Seg2::Bezier", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Seg2::Bezier", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "n" => ::serde::de::set(&mut n, "n", __value)?,
                         "p" => ::serde::de::set(&mut p, "p", __value)?,
@@ -203,7 +208,8 @@ impl<'de> ::serde::Deserialize<'de> for Seg2 {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 
@@ -234,7 +240,8 @@ impl<'de> ::serde::Deserialize<'de> for Loop2 {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __FIELDS: &[&str] = &["segs"];
         let mut segs = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Loop2", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Loop2", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "segs" => ::serde::de::set(&mut segs, "segs", __value)?,
                 _ => {}
@@ -304,7 +311,8 @@ impl<'de> ::serde::Deserialize<'de> for Region2 {
         const __FIELDS: &[&str] = &["outer", "holes"];
         let mut outer = None;
         let mut holes = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Region2", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Region2", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "outer" => ::serde::de::set(&mut outer, "outer", __value)?,
                 "holes" => ::serde::de::set(&mut holes, "holes", __value)?,

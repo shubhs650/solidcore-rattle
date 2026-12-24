@@ -39,7 +39,8 @@ impl<'de> ::serde::Deserialize<'de> for PlanarSpline {
         let mut knots = None;
         let mut points = None;
         let mut weights = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct PlanarSpline", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct PlanarSpline", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "degree" => ::serde::de::set(&mut degree, "degree", __value)?,
                 "knots" => ::serde::de::set(&mut knots, "knots", __value)?,
@@ -82,8 +83,8 @@ impl ::serde::Serialize for PlanarPiece {
 impl<'de> ::serde::Deserialize<'de> for PlanarPiece {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["seg", "spline"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum PlanarPiece")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "seg" => {
                 let __content = ::serde::de::payload(__payload, "newtype variant")?;
                 Ok(PlanarPiece::Seg(::serde::Deserialize::from_content(__content)?))
@@ -93,7 +94,10 @@ impl<'de> ::serde::Deserialize<'de> for PlanarPiece {
                 Ok(PlanarPiece::Spline(::serde::Deserialize::from_content(__content)?))
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -181,8 +185,8 @@ impl ::serde::Serialize for Projection {
 impl<'de> ::serde::Deserialize<'de> for Projection {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["segment", "point", "line", "spline", "conic", "ellipse"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum Projection")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "segment" => {
                 let __content = ::serde::de::payload(__payload, "newtype variant")?;
                 Ok(Projection::Segment(::serde::Deserialize::from_content(__content)?))
@@ -202,7 +206,8 @@ impl<'de> ::serde::Deserialize<'de> for Projection {
                 let mut spline = None;
                 let mut degree = None;
                 let mut implicit = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Projection::Spline", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Projection::Spline", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "spline" => ::serde::de::set(&mut spline, "spline", __value)?,
                         "degree" => ::serde::de::set(&mut degree, "degree", __value)?,
@@ -223,7 +228,8 @@ impl<'de> ::serde::Deserialize<'de> for Projection {
                 let mut apex = None;
                 let mut b = None;
                 let mut rho = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Projection::Conic", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Projection::Conic", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "a" => ::serde::de::set(&mut a, "a", __value)?,
                         "apex" => ::serde::de::set(&mut apex, "apex", __value)?,
@@ -245,7 +251,8 @@ impl<'de> ::serde::Deserialize<'de> for Projection {
                 let mut center = None;
                 let mut major = None;
                 let mut minor = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Projection::Ellipse", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Projection::Ellipse", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "center" => ::serde::de::set(&mut center, "center", __value)?,
                         "major" => ::serde::de::set(&mut major, "major", __value)?,
@@ -260,7 +267,10 @@ impl<'de> ::serde::Deserialize<'de> for Projection {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -292,7 +302,8 @@ impl<'de> ::serde::Deserialize<'de> for PlaneRelation {
         let mut parallel = None;
         let mut edge_on = None;
         let mut flip = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct PlaneRelation", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct PlaneRelation", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "parallel" => ::serde::de::set(&mut parallel, "parallel", __value)?,
                 "edge_on" => ::serde::de::set(&mut edge_on, "edge_on", __value)?,
@@ -426,8 +437,8 @@ impl ::serde::Serialize for OutlinePiece {
 impl<'de> ::serde::Deserialize<'de> for OutlinePiece {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["point", "line", "circle", "arc", "conic", "ellipse", "spline"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum OutlinePiece")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "point" => {
                 let __content = ::serde::de::payload(__payload, "newtype variant")?;
                 Ok(OutlinePiece::Point(::serde::Deserialize::from_content(__content)?))
@@ -448,7 +459,8 @@ impl<'de> ::serde::Deserialize<'de> for OutlinePiece {
                 let mut c = None;
                 let mut a = None;
                 let mut b = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant OutlinePiece::Arc", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant OutlinePiece::Arc", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "c" => ::serde::de::set(&mut c, "c", __value)?,
                         "a" => ::serde::de::set(&mut a, "a", __value)?,
@@ -469,7 +481,8 @@ impl<'de> ::serde::Deserialize<'de> for OutlinePiece {
                 let mut apex = None;
                 let mut b = None;
                 let mut rho = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant OutlinePiece::Conic", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant OutlinePiece::Conic", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "a" => ::serde::de::set(&mut a, "a", __value)?,
                         "apex" => ::serde::de::set(&mut apex, "apex", __value)?,
@@ -491,7 +504,8 @@ impl<'de> ::serde::Deserialize<'de> for OutlinePiece {
                 let mut c = None;
                 let mut major = None;
                 let mut minor = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant OutlinePiece::Ellipse", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant OutlinePiece::Ellipse", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "c" => ::serde::de::set(&mut c, "c", __value)?,
                         "major" => ::serde::de::set(&mut major, "major", __value)?,
@@ -513,7 +527,8 @@ impl<'de> ::serde::Deserialize<'de> for OutlinePiece {
                 let mut degree = None;
                 let mut periodic = None;
                 let mut nurbs = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant OutlinePiece::Spline", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant OutlinePiece::Spline", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "pts" => ::serde::de::set(&mut pts, "pts", __value)?,
                         "control" => ::serde::de::set(&mut control, "control", __value)?,
@@ -532,7 +547,10 @@ impl<'de> ::serde::Deserialize<'de> for OutlinePiece {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 

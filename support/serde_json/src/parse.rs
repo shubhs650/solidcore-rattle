@@ -15,19 +15,20 @@ const INVALID_ESCAPE: &str = "invalid escape";
 
 type Parsed<T> = Result<T, Error>;
 
-/// Reads a text that holds one value.
-pub(crate) fn document(bytes: &[u8]) -> Parsed<Content> {
-    let mut parser = Parser { bytes, index: 0 };
-    let value = parser.value(DEPTH_LIMIT)?;
-    match parser.skip_whitespace() {
-        None => Ok(value),
-        Some(_) => Err(parser.error_ahead("trailing characters")),
+/// Reads a text that holds one value. If there is a syntax error, the tree ends where that is.
+pub(crate) fn document(bytes: &[u8]) -> (Content, Option<Error>) {
+    let mut parser = Parser { bytes, index: 0, failure: None };
+    let value = parser.value(DEPTH_LIMIT);
+    if parser.failure.is_none() && parser.skip_whitespace().is_some() {
+        parser.failure = Some(parser.error_ahead("trailing characters"));
     }
+    (value, parser.failure)
 }
 
 struct Parser<'a> {
     bytes: &'a [u8],
     index: usize,
+    failure: Option<Error>,
 }
 
 impl Parser<'_> {
@@ -69,8 +70,24 @@ impl Parser<'_> {
         }
     }
 
-    fn value(&mut self, depth: usize) -> Parsed<Content> {
-        match self.skip_whitespace() {
+    fn value(&mut self, depth: usize) -> Content {
+        let read = match self.skip_whitespace() {
+            Some(open @ (b'[' | b'{')) => match self.enter(depth) {
+                Ok(depth) if open == b'[' => return self.list(depth),
+                Ok(depth) => return self.object(depth),
+                Err(error) => Err(error),
+            },
+            first => self.scalar().map_err(|error| error.of_value(first)),
+        };
+        read.unwrap_or_else(|error| {
+            self.failure = Some(error);
+            Content::Broken
+        })
+    }
+
+    /// Reads a value that holds no others.
+    fn scalar(&mut self) -> Parsed<Content> {
+        match self.peek() {
             None => Err(self.error_ahead(EOF_IN_VALUE)),
             Some(b'n') => {
                 self.word(b"null")?;
@@ -88,14 +105,6 @@ impl Parser<'_> {
             Some(b'"') => {
                 self.index += 1;
                 Ok(Content::Str(self.string()?))
-            }
-            Some(b'[') => {
-                let depth = self.enter(depth)?;
-                self.list(depth)
-            }
-            Some(b'{') => {
-                let depth = self.enter(depth)?;
-                self.object(depth)
             }
             Some(_) => Err(self.error_ahead(EXPECTED_VALUE)),
         }
@@ -122,62 +131,89 @@ impl Parser<'_> {
         Ok(())
     }
 
-    fn list(&mut self, depth: usize) -> Parsed<Content> {
+    fn list(&mut self, depth: usize) -> Content {
         let mut items = Vec::new();
         loop {
-            match self.skip_whitespace() {
-                Some(b']') => {
-                    self.index += 1;
-                    return Ok(Content::Seq(items));
-                }
-                Some(b',') if !items.is_empty() => {
-                    self.index += 1;
-                    match self.skip_whitespace() {
-                        Some(b']') => return Err(self.error_ahead("trailing comma")),
-                        Some(_) => {}
-                        None => return Err(self.error_ahead(EOF_IN_VALUE)),
-                    }
-                }
-                Some(_) if items.is_empty() => {}
-                Some(_) => return Err(self.error_ahead("expected `,` or `]`")),
-                None => return Err(self.error_ahead(EOF_IN_LIST)),
+            match self.has_another(items.is_empty(), b']') {
+                Ok(true) => items.push(self.value(depth)),
+                Ok(false) => return Content::Seq(items),
+                Err(error) => self.failure = Some(error),
             }
-            items.push(self.value(depth)?);
+            if self.failure.is_some() {
+                items.push(Content::Broken);
+                return Content::Seq(items);
+            }
         }
     }
 
-    fn object(&mut self, depth: usize) -> Parsed<Content> {
+    fn object(&mut self, depth: usize) -> Content {
         let mut entries = Vec::new();
         loop {
-            match self.skip_whitespace() {
-                Some(b'}') => {
-                    self.index += 1;
-                    return Ok(Content::Map(entries));
-                }
-                Some(b',') if !entries.is_empty() => {
-                    self.index += 1;
-                    match self.skip_whitespace() {
-                        Some(b'}') => return Err(self.error_ahead("trailing comma")),
-                        Some(_) => {}
-                        None => return Err(self.error_ahead(EOF_IN_VALUE)),
+            match self.has_another(entries.is_empty(), b'}') {
+                Ok(true) => match self.key() {
+                    Ok(key) => {
+                        let value = match self.colon() {
+                            Ok(()) => self.value(depth),
+                            Err(error) => {
+                                self.failure = Some(error);
+                                Content::Broken
+                            }
+                        };
+                        entries.push((key, value));
                     }
+                    Err(error) => self.failure = Some(error),
+                },
+                Ok(false) => return Content::Map(entries),
+                Err(error) => self.failure = Some(error),
+            }
+            if self.failure.is_some() {
+                entries.push((String::new(), Content::Broken));
+                return Content::Map(entries);
+            }
+        }
+    }
+
+    /// Reads up to a list's or map's next item, or past its end.
+    fn has_another(&mut self, is_first: bool, close: u8) -> Parsed<bool> {
+        let is_list = close == b']';
+        match self.skip_whitespace() {
+            Some(byte) if byte == close => {
+                self.index += 1;
+                Ok(false)
+            }
+            Some(b',') if !is_first => {
+                self.index += 1;
+                match self.skip_whitespace() {
+                    Some(byte) if byte == close => Err(self.error_ahead("trailing comma")),
+                    Some(_) => Ok(true),
+                    None => Err(self.error_ahead(EOF_IN_VALUE)),
                 }
-                Some(_) if entries.is_empty() => {}
-                Some(_) => return Err(self.error_ahead("expected `,` or `}`")),
-                None => return Err(self.error_ahead(EOF_IN_OBJECT)),
             }
-            if self.peek() != Some(b'"') {
-                return Err(self.error_ahead("key must be a string"));
+            Some(_) if is_first => Ok(true),
+            Some(_) if is_list => Err(self.error_ahead("expected `,` or `]`")),
+            Some(_) => Err(self.error_ahead("expected `,` or `}`")),
+            None if is_list => Err(self.error_ahead(EOF_IN_LIST)),
+            None => Err(self.error_ahead(EOF_IN_OBJECT)),
+        }
+    }
+
+    /// Reads a map's key.
+    fn key(&mut self) -> Parsed<String> {
+        if self.peek() != Some(b'"') {
+            return Err(self.error_ahead("key must be a string"));
+        }
+        self.index += 1;
+        self.string()
+    }
+
+    fn colon(&mut self) -> Parsed<()> {
+        match self.skip_whitespace() {
+            Some(b':') => {
+                self.index += 1;
+                Ok(())
             }
-            self.index += 1;
-            let key = self.string()?;
-            match self.skip_whitespace() {
-                Some(b':') => self.index += 1,
-                Some(_) => return Err(self.error_ahead("expected `:`")),
-                None => return Err(self.error_ahead(EOF_IN_OBJECT)),
-            }
-            let value = self.value(depth)?;
-            entries.push((key, value));
+            Some(_) => Err(self.error_ahead("expected `:`")),
+            None => Err(self.error_ahead(EOF_IN_OBJECT)),
         }
     }
 

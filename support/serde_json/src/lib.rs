@@ -23,7 +23,7 @@ pub use map::Map;
 pub use number::Number;
 pub use value::{Index, Value};
 
-use serde::de::{Content, DeserializeOwned};
+use serde::de::{Cause, Content, DeserializeOwned};
 use serde::{Deserialize, Serialize};
 
 /// Serde's name for a result with this crate's error.
@@ -36,13 +36,37 @@ pub fn from_str<T: DeserializeOwned>(text: &str) -> Result<T> {
 
 /// Reads a value from the bytes of JSON text.
 pub fn from_slice<T: DeserializeOwned>(bytes: &[u8]) -> Result<T> {
-    let content = parse::document(bytes)?;
-    T::from_content(content).map_err(Error::from_content)
+    let (content, failure) = parse::document(bytes);
+    let value = match T::from_content(content) {
+        Ok(value) => value,
+        Err(error) => {
+            return Err(match (error.cause(), failure) {
+                (Cause::Broken, Some(failure)) => failure,
+                (Cause::NotEnded, Some(failure)) if failure.is_at_list_end() => failure,
+                (Cause::NotEnded | Cause::Excess { .. }, _) => {
+                    Error::at(Category::Syntax, "trailing characters", 0, 0)
+                }
+                (Cause::BrokenVariant { optional }, Some(failure)) if !failure.is_no_variant(optional) => {
+                    failure
+                },
+                (Cause::VariantNotEnded, Some(failure)) if failure.is_at_object_end() => failure,
+                (Cause::NotVariant | Cause::BrokenVariant { .. } | Cause::VariantNotEnded, _) => {
+                    Error::at(Category::Syntax, "expected value", 0, 0)
+                }
+                _ => <Error as serde::de::Error>::from_content(error),
+            });
+        }
+    };
+    // Such as for text after the value
+    match failure {
+        Some(failure) => Err(failure),
+        None => Ok(value),
+    }
 }
 
 /// Reads a value from a tree.
 pub fn from_value<T: DeserializeOwned>(value: Value) -> Result<T> {
-    T::from_content(value.into_content()).map_err(Error::from_content)
+    T::from_content(value.into_content()).map_err(<Error as serde::de::Error>::from_content)
 }
 
 /// Writes a value as compact JSON.
@@ -76,7 +100,7 @@ pub fn to_value<T: Serialize>(value: T) -> Result<Value> {
 
 impl<'de> Deserialize<'de> for Value {
     fn from_content(content: Content) -> std::result::Result<Value, serde::de::ContentError> {
-        Ok(Value::from_content_tree(content))
+        Ok(Value::from_content_tree(content.whole()?))
     }
 }
 
@@ -84,7 +108,10 @@ impl<'de> Deserialize<'de> for Map<String, Value> {
     fn from_content(
         content: Content,
     ) -> std::result::Result<Map<String, Value>, serde::de::ContentError> {
-        match Value::from_content_tree(content) {
+        let Content::Map(_) = content else {
+            return Err(content.invalid_type("a map"));
+        };
+        match Value::from_content_tree(content.whole()?) {
             Value::Object(map) => Ok(map),
             other => Err(other.into_content().invalid_type("a map")),
         }

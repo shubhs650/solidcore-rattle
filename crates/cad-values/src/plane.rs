@@ -34,7 +34,8 @@ impl<'de> ::serde::Deserialize<'de> for Plane {
         let mut origin = None;
         let mut x = None;
         let mut y = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Plane", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Plane", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
                 "x_dir" => ::serde::de::set(&mut x, "x_dir", __value)?,

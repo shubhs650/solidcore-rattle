@@ -72,7 +72,8 @@ impl<'de> ::serde::Deserialize<'de> for Band {
         let mut start = None;
         let mut end = None;
         let mut gap_mm = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Band", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Band", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "start" => ::serde::de::set(&mut start, "start", __value)?,
                 "end" => ::serde::de::set(&mut end, "end", __value)?,

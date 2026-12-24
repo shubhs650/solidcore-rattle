@@ -40,8 +40,8 @@ impl ::serde::Serialize for Contact {
 impl<'de> ::serde::Deserialize<'de> for Contact {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["vertex", "edge", "face"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum Contact")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "vertex" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(Contact::Vertex)
@@ -55,7 +55,10 @@ impl<'de> ::serde::Deserialize<'de> for Contact {
                 Ok(Contact::Face)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -82,7 +85,8 @@ impl<'de> ::serde::Deserialize<'de> for RegionContact {
         const __FIELDS: &[&str] = &["regions", "contact"];
         let mut regions = None;
         let mut contact = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct RegionContact", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct RegionContact", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "regions" => ::serde::de::set(&mut regions, "regions", __value)?,
                 "contact" => ::serde::de::set(&mut contact, "contact", __value)?,

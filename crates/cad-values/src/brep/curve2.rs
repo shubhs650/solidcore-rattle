@@ -44,13 +44,14 @@ impl ::serde::Serialize for Curve2 {
 impl<'de> ::serde::Deserialize<'de> for Curve2 {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["spline", "rational_spline"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Curve2")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Curve2", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "spline" => {
                 const __FIELDS: &[&str] = &["knots", "points"];
                 let mut knots = None;
                 let mut points = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Curve2::Spline", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Curve2::Spline", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "knots" => ::serde::de::set(&mut knots, "knots", __value)?,
                         "points" => ::serde::de::set(&mut points, "points", __value)?,
@@ -66,7 +67,8 @@ impl<'de> ::serde::Deserialize<'de> for Curve2 {
                 const __FIELDS: &[&str] = &["knots", "homogeneous"];
                 let mut knots = None;
                 let mut homogeneous = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Curve2::RationalSpline", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Curve2::RationalSpline", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "knots" => ::serde::de::set(&mut knots, "knots", __value)?,
                         "homogeneous" => ::serde::de::set(&mut homogeneous, "homogeneous", __value)?,
@@ -79,7 +81,8 @@ impl<'de> ::serde::Deserialize<'de> for Curve2 {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 

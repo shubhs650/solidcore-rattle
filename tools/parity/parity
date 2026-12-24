@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Calls a crate's public functions with the same random arguments in both versions, and compares.
+
+    tools/parity/parity CRATE [--seeds N] [--calls TEXT]
+
+`port parity` writes one call for each public function, from its signature in the pinned source. This
+script leaves out what rustc refuses (such as a type with no way to make one), and counts it. It
+then compiles one program twice: rustc with the pinned crates, Rattle with the ported ones. Results
+are compared as text that tells every f64 apart, and a case that panics has to panic in both.
+
+It writes docs/parity/CRATE.md, which names what was compared and what was not.
+"""
+
+import argparse
+import concurrent.futures
+import importlib.machinery
+import importlib.util
+import json
+import os
+import re
+import resource
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+loader = importlib.machinery.SourceFileLoader("rk", str(ROOT / "tools/rk"))
+rk = importlib.util.module_from_spec(importlib.util.spec_from_loader("rk", loader))
+sys.dont_write_bytecode = True
+loader.exec_module(rk)
+
+SOURCE = rk.STORE / "solidcore"
+SECONDS_PER_CASE = 5
+
+
+class Program:
+    """The parts that are in the program, and the reason why each other part is not."""
+
+    def __init__(self, crate, only):
+        port = ROOT / "tools/port/target/debug/port"
+        self.crate = crate
+        self.parts = []
+        # The types of the crates below are needed too, to make arguments of them.
+        for name in crates_below(crate):
+            if not (SOURCE / "crates" / name).exists():
+                continue
+            command = [port, "parity", "--source", SOURCE, name]
+            for part in json.loads(subprocess.run(command, check=True, capture_output=True, text=True).stdout):
+                if part["kind"] != "call" or name == crate:
+                    self.parts.append({**part, "module": f"{name.replace('-', '_')}_{part['module']}"})
+        for number, part in enumerate(self.parts):
+            part["number"] = number
+        literals = {part["name"] for part in self.parts if part["kind"] == "type"}
+        makers = {}
+        for part in self.parts:
+            if part["kind"] == "maker":
+                makers.setdefault(part["name"].partition("#")[0], []).append(part)
+        # Only the first way to make a type is in, until rustc refuses it.
+        self.waiting = {name: found if name in literals else found[1:] for name, found in makers.items()}
+        later = {part["number"] for found in self.waiting.values() for part in found}
+        self.used = [part for part in self.parts if part["number"] not in later and (part["kind"] != "call" or only in part["name"])]
+        self.dropped = []
+
+    def calls(self):
+        return [part for part in self.used if part["kind"] == "call"]
+
+    def text(self):
+        """The program, and the part that each of its lines comes from."""
+        lines = (HERE / "prelude.rs").read_text().splitlines()
+        owners = [None] * len(lines)
+
+        def add(text, part=None):
+            for line in text.splitlines():
+                lines.append(line)
+                owners.append(part)
+
+        modules = {}
+        for part in self.used:
+            modules.setdefault(part["module"], []).append(part)
+        for module, parts in modules.items():
+            add(f"mod m{module} {{")
+            add("use crate::{Random, Vary, plain, show};")
+            for part in parts:
+                add(part["text"].replace("pub fn NAME", f"pub fn c{part['number']}"), part)
+            add("}")
+        add("static CALLS: &[fn(&mut Random) -> Option<String>] = &[")
+        for part in self.calls():
+            add(f"m{part['module']}::c{part['number']},", part)
+        add("];")
+        return "\n".join(lines) + "\n", owners
+
+    def drop(self, errors):
+        """Leaves out the parts that hold errors; imports first, since much else follows from those."""
+        imports = {number: why for number, why in errors.items() if self.parts[number]["kind"] in ("use", "glob")}
+        errors = imports or errors
+        for number, why in errors.items():
+            part = self.parts[number]
+            self.used = [it for it in self.used if it["number"] != number]
+            self.dropped.append((part, why))
+            waiting = self.waiting.get(part["name"].partition("#")[0]) if part["kind"] in ("type", "maker") else None
+            if waiting:
+                self.used.append(waiting.pop(0))
+
+
+def parts_with_errors(messages, owners):
+    errors = {}
+    for line, why in messages:
+        part = owners[line - 1] if 0 < line <= len(owners) else None
+        if part is None:
+            raise SystemExit(f"error: line {line} of the program, which no part wrote: {why}")
+        errors.setdefault(part["number"], why)
+    return errors
+
+
+def upstream(program, folder):
+    """Compiles against the pinned crates, and leaves out what rustc refuses."""
+    names = [name for name in crates_below(program.crate) if (SOURCE / "crates" / name).exists()]
+    deps = "".join(f'{name} = {{ path = "{SOURCE}/crates/{name}" }}\n' for name in names)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "src").mkdir(exist_ok=True)
+    (folder / "Cargo.toml").write_text(
+        f'[package]\nname = "driver"\nversion = "0.0.0"\nedition = "2024"\n\n[dependencies]\n{deps}'
+        'serde_json = { version = "1", features = ["float_roundtrip"] }\n\n[workspace]\n\n'
+        # Not optimised: LLVM may swap the operands of a sum, which changes the sign of a NaN.
+        "[profile.dev]\nopt-level = 0\ndebug = false\nincremental = false\n"
+    )
+    environment = {**os.environ, "CARGO_TARGET_DIR": str(rk.OUT / "parity/target")}
+    lock = folder / "Cargo.lock"
+    if not lock.exists():
+        lock.write_text((SOURCE / "Cargo.lock").read_text())
+    for command in ("check", "build"):
+        while True:
+            text, owners = program.text()
+            (folder / "src/main.rs").write_text(text)
+            result = subprocess.run(
+                ["cargo", command, "--message-format=json"], cwd=folder, env=environment, capture_output=True, text=True
+            )
+            if result.returncode == 0:
+                break
+            messages = []
+            for line in result.stdout.splitlines():
+                message = json.loads(line).get("message")
+                if not message or message.get("level") != "error" or not message["spans"]:
+                    continue
+                span = next((it for it in message["spans"] if it["is_primary"]), message["spans"][0])
+                while span.get("expansion") and not span["file_name"].endswith("src/main.rs"):
+                    span = span["expansion"]["span"]
+                messages.append((span["line_start"], message["message"]))
+            if not messages:
+                raise SystemExit(result.stderr)
+            program.drop(parts_with_errors(messages, owners))
+    return rk.OUT / "parity/target/debug/driver"
+
+
+def crates_below(crate):
+    graph = rk.Graph()
+    return [Path(graph.crates[name]["folder"]).name for name in graph.closure([crate.replace("-", "_")])]
+
+
+def ported(program, folder):
+    """Compiles the same text against the ported crates. What Rattle refuses is left out of both."""
+    graph = rk.Graph()
+    name = program.crate.replace("-", "_")
+    deps = [it for it in graph.closure([name, "serde_json"])]
+    refused = []
+    while True:
+        text, owners = program.text()
+        root = folder / "main.rs"
+        root.write_text(text)
+        output = folder / "driver"
+        words = [rk.RATTLE, "build", "--unproved", "--library-crates", ",".join(rk.LIBRARY)]
+        words += [f"{it}={rk.HOME}/bazel-bin/library/{it}/{it}.rti" for it in rk.LIBRARY]
+        for it in deps:
+            info = graph.crates[it]
+            words.append(",".join([f"{it}={ROOT / info['folder'] / info['root']}", "core", "std", *info["deps"]]))
+            words += graph.options(it)
+        words += [",".join([f"driver={root}", "core", "std", *deps]), "--edition", "driver/2024"]
+        result = subprocess.run([*words, "--crate-name", "driver", "--output", output], capture_output=True, text=True)
+        if result.returncode == 0:
+            return output, refused
+        messages = []
+        why = ""
+        for line in result.stderr.splitlines():
+            if line.startswith("error"):
+                why = line
+            found = re.search(r"main\.rs:(\d+)", line)
+            if found and why:
+                messages.append((int(found[1]), why))
+                why = ""
+        if not messages:
+            raise SystemExit(result.stderr)
+        errors = parts_with_errors(messages, owners)
+        refused += [(program.parts[number], why) for number, why in errors.items()]
+        program.drop(errors)
+
+
+def run(driver, first, end, seeds):
+    """The result of each case: a hash, `-` for no arguments, or how the process ended."""
+    results = {}
+    call, seed = first, 0
+    while call < end:
+        with tempfile.TemporaryFile() as output:
+            words = [driver, str(call), str(seed), str(end), str(seeds)]
+            process = subprocess.Popen(words, stdout=output, stderr=subprocess.DEVNULL, preexec_fn=limit_memory)
+            size, since = 0, time.monotonic()
+            how = None
+            while process.poll() is None:
+                time.sleep(0.05)
+                new = os.fstat(output.fileno()).st_size
+                if new != size:
+                    size, since = new, time.monotonic()
+                elif time.monotonic() - since > SECONDS_PER_CASE:
+                    process.kill()
+                    process.wait()
+                    how = "timeout"
+            output.seek(0)
+            lines = output.read().decode().split("\n")
+        for line in lines[:-1]:
+            a, b, result = line.split(" ", 2)
+            results[int(a), int(b)] = result
+        if process.returncode == 0:
+            break
+        a, b = lines[-1].split()[:2]
+        # Each compiler ends a program in its own way. rustc's panic exits with 101, and it aborts if
+        # memory or the stack runs out; Rattle's raise SIGILL and SIGTRAP.
+        kinds = {101: "panic", -4: "panic", -6: "abort", -5: "abort", -11: "crash"}
+        results[int(a), int(b)] = how or kinds.get(process.returncode, f"exit {process.returncode}")
+        call, seed = int(a), int(b) + 1
+        if seed >= seeds:
+            call, seed = call + 1, 0
+    return results
+
+
+def limit_memory():
+    resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+
+
+def show(driver, call, seed):
+    result = subprocess.run([driver, str(call), str(seed), str(call + 1), str(seed + 1), "show"], capture_output=True, text=True)
+    return (result.stdout + result.stderr).strip()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("crate")
+    parser.add_argument("--seeds", type=int, default=200, help="how many cases to run for each function")
+    parser.add_argument("--calls", default="", help="only the functions whose paths hold this")
+    options = parser.parse_args()
+    folder = rk.OUT / "parity" / options.crate
+    folder.mkdir(parents=True, exist_ok=True)
+
+    start = time.monotonic()
+    program = Program(options.crate, options.calls)
+    offered = len(program.calls())
+    theirs = upstream(program, folder)
+    ours, refused = ported(program, folder)
+    if refused:
+        theirs = upstream(program, folder)
+    calls = program.calls()
+    print(f"{len(calls)} of {offered} calls compile; Rattle refuses {len(refused)} that rustc takes; {time.monotonic() - start:.0f} s")
+
+    start = time.monotonic()
+    size = max(1, len(calls) // 24)
+    pieces = [(at, min(at + size, len(calls))) for at in range(0, len(calls), size)]
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+        jobs = [(pool.submit(run, theirs, *it, options.seeds), pool.submit(run, ours, *it, options.seeds)) for it in pieces]
+        expected, found = {}, {}
+        for a, b in jobs:
+            expected.update(a.result())
+            found.update(b.result())
+    # How long a case takes differs, so one that is stopped in either version says nothing.
+    slow = {key for key in expected if "timeout" in (expected[key], found.get(key))}
+    expected.update({key: "timeout" for key in slow})
+    found.update({key: "timeout" for key in slow})
+    different = sorted(key for key in expected.keys() | found.keys() if expected.get(key) != found.get(key))
+    accepted = json.loads((HERE / "accepted.json").read_text())
+    known = sorted({calls[call]["name"] for call, _ in different} & accepted.keys())
+    different = [it for it in different if calls[it[0]]["name"] not in accepted]
+    for name in known:
+        print(f"accepted: {name}: {accepted[name]}")
+    counts = {"results": 0, "panics": 0, "no arguments": 0, "timeouts": 0}
+    for result in expected.values():
+        kind = {"-": "no arguments", "panic": "panics", "abort": "panics", "timeout": "timeouts"}.get(result, "results")
+        counts[kind] += 1
+    print(", ".join(f"{value} {name}" for name, value in counts.items()) + f"; {len(different)} differ; {time.monotonic() - start:.0f} s")
+
+    seen = set()
+    for call, seed in different:
+        if call in seen:
+            continue
+        seen.add(call)
+        number = sum(it[0] == call for it in different)
+        print(f"\n{calls[call]['name']}: {number} cases differ, such as seed {seed} (call {call})")
+        print("  rustc :", expected.get((call, seed)), show(theirs, call, seed)[:1500])
+        print("  Rattle:", found.get((call, seed)), show(ours, call, seed)[:1500])
+    if not options.calls:
+        report(program, offered, refused, options.seeds, counts, expected, sorted({calls[it[0]]["name"] for it in different}), {name: accepted[name] for name in known})
+    return 1 if different else 0
+
+
+def report(program, offered, refused, seeds, counts, expected, different, accepted):
+    calls = program.calls()
+    useful = {}
+    for (call, _), result in expected.items():
+        useful.setdefault(call, set()).add(result)
+    lines = [
+        f"# Parity of {program.crate}",
+        "",
+        f"Written by `tools/parity/parity {program.crate} --seeds {seeds}`. Each public function was called with the same",
+        "random arguments in the pinned Rust version and in the port, and the results compared bit for bit.",
+        "",
+        f"- Functions, methods and JSON forms found: {offered}",
+        f"- Compared: {len(calls)}",
+        f"- Cases with a result: {counts['results']:,}; that panic in the Rust version: {counts['panics']:,}; "
+        f"with no arguments to give: {counts['no arguments']:,}; that take too long: {counts['timeouts']:,}",
+        f"- Different: {', '.join(f'`{it}`' for it in different) or 'none'}",
+        *[f"- Different for a known reason: `{name}`: {why}" for name, why in accepted.items()],
+        "",
+        "## Not compared",
+        "",
+    ]
+    lines += [f"- the type `{part['name']}`: {why.splitlines()[0]}" for part, why in program.dropped if part["kind"] in ("type", "maker")]
+    lines += [f"- `{part['name']}`: Rattle refuses the call, {why}" for part, why in refused if part["kind"] == "call"]
+    lines += [f"- `{part['name']}`: {why.splitlines()[0]}" for part, why in program.dropped if part["kind"] == "call" and (part, why) not in refused]
+    same = [calls[call]["name"] for call, results in sorted(useful.items()) if len(results) == 1]
+    lines += ["", "## Compared, but every case gave the same result", ""]
+    lines += [f"- `{name}`" for name in same] or ["None."]
+    path = ROOT / "docs/parity" / f"{program.crate}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1141,14 +1141,15 @@ fn an_older_reader_refuses_a_blend_face_by_name() {
     impl<'de> ::serde::Deserialize<'de> for OlderSurface {
         fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
             const __VARIANTS: &[&str] = &["plane", "ball_patch"];
-            let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum OlderSurface")?;
-            match __variant.as_str() {
+            let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum OlderSurface", __VARIANTS)?;
+            let __value = (move || match __variant.as_str() {
                 "plane" => {
                     const __FIELDS: &[&str] = &["origin", "u_axis", "v_axis"];
                     let mut origin = None;
                     let mut u_axis = None;
                     let mut v_axis = None;
-                    for (__key, __value) in ::serde::de::fields(__content, "struct variant OlderSurface::Plane", __FIELDS)? {
+                    for __entry in ::serde::de::fields(__content, "struct variant OlderSurface::Plane", __FIELDS)? {
+                        let (__key, __value) = __entry?;
                         match __key.as_str() {
                             "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
                             "u_axis" => ::serde::de::set(&mut u_axis, "u_axis", __value)?,
@@ -1166,7 +1167,8 @@ fn an_older_reader_refuses_a_blend_face_by_name() {
                     const __FIELDS: &[&str] = &["center", "radius"];
                     let mut center = None;
                     let mut radius = None;
-                    for (__key, __value) in ::serde::de::fields(__content, "struct variant OlderSurface::BallPatch", __FIELDS)? {
+                    for __entry in ::serde::de::fields(__content, "struct variant OlderSurface::BallPatch", __FIELDS)? {
+                        let (__key, __value) = __entry?;
                         match __key.as_str() {
                             "center" => ::serde::de::set(&mut center, "center", __value)?,
                             "radius" => ::serde::de::set(&mut radius, "radius", __value)?,
@@ -1179,7 +1181,8 @@ fn an_older_reader_refuses_a_blend_face_by_name() {
                     })
                 }
                 _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-            }
+            })();
+            __value.map_err(::serde::de::ContentError::buffered)
         }
     }
     let label = serde_json::to_value(blend_label(1)).unwrap();
@@ -1320,13 +1323,14 @@ fn an_older_reader_refuses_a_sweep_face_by_name() {
     impl<'de> ::serde::Deserialize<'de> for OlderSurface {
         fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
             const __VARIANTS: &[&str] = &["ball_patch"];
-            let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum OlderSurface")?;
-            match __variant.as_str() {
+            let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum OlderSurface", __VARIANTS)?;
+            let __value = (move || match __variant.as_str() {
                 "ball_patch" => {
                     const __FIELDS: &[&str] = &["center", "radius"];
                     let mut center = None;
                     let mut radius = None;
-                    for (__key, __value) in ::serde::de::fields(__content, "struct variant OlderSurface::BallPatch", __FIELDS)? {
+                    for __entry in ::serde::de::fields(__content, "struct variant OlderSurface::BallPatch", __FIELDS)? {
+                        let (__key, __value) = __entry?;
                         match __key.as_str() {
                             "center" => ::serde::de::set(&mut center, "center", __value)?,
                             "radius" => ::serde::de::set(&mut radius, "radius", __value)?,
@@ -1339,7 +1343,8 @@ fn an_older_reader_refuses_a_sweep_face_by_name() {
                     })
                 }
                 _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-            }
+            })();
+            __value.map_err(::serde::de::ContentError::buffered)
         }
     }
     let label = serde_json::to_value(Surface::Sweep {
@@ -1623,8 +1628,8 @@ fn an_older_reader_refuses_an_offset_by_name() {
     impl<'de> ::serde::Deserialize<'de> for OlderDefinition {
         fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
             const __VARIANTS: &[&str] = &["procedural", "exact_round"];
-            let (__variant, __payload) = ::serde::de::variant(__content, "enum OlderDefinition")?;
-            match __variant.as_str() {
+            let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+            let __value = (move || match __variant.as_str() {
                 "procedural" => {
                     let __content = ::serde::de::payload(__payload, "newtype variant")?;
                     Ok(OlderDefinition::Procedural(::serde::Deserialize::from_content(__content)?))
@@ -1634,7 +1639,10 @@ fn an_older_reader_refuses_an_offset_by_name() {
                     Ok(OlderDefinition::ExactRound(::serde::Deserialize::from_content(__content)?))
                 }
                 _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-            }
+            })();
+            let __value = __value?;
+            __end?;
+            Ok(__value)
         }
     }
     let offset = blend::BlendDefinition::Offset(Box::new(an_offset(0.5)));

@@ -51,13 +51,14 @@ impl ::serde::Serialize for CurveAccuracy {
 impl<'de> ::serde::Deserialize<'de> for CurveAccuracy {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["analytic", "bounded", "sampled"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum CurveAccuracy")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum CurveAccuracy", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "analytic" => Ok(CurveAccuracy::Analytic),
             "bounded" => {
                 const __FIELDS: &[&str] = &["max_deviation_mm"];
                 let mut max_deviation_mm = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant CurveAccuracy::Bounded", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant CurveAccuracy::Bounded", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "max_deviation_mm" => ::serde::de::set(&mut max_deviation_mm, "max_deviation_mm", __value)?,
                         _ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),
@@ -70,7 +71,8 @@ impl<'de> ::serde::Deserialize<'de> for CurveAccuracy {
             "sampled" => {
                 const __FIELDS: &[&str] = &["max_sample_deviation_mm"];
                 let mut max_sample_deviation_mm = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant CurveAccuracy::Sampled", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant CurveAccuracy::Sampled", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "max_sample_deviation_mm" => ::serde::de::set(&mut max_sample_deviation_mm, "max_sample_deviation_mm", __value)?,
                         _ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),
@@ -81,7 +83,8 @@ impl<'de> ::serde::Deserialize<'de> for CurveAccuracy {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 

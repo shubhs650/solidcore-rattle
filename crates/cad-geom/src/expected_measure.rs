@@ -36,6 +36,7 @@ impl ::serde::Serialize for ExpectedMeasure {
 
 impl<'de> ::serde::Deserialize<'de> for ExpectedMeasure {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
+        let __content = __content.whole()?;
         fn __value(__content: ::serde::de::Content) -> ::std::result::Result<ExpectedMeasure, ::serde::de::ContentError> {
             Ok(ExpectedMeasure::Value(::serde::Deserialize::from_content(__content)?))
         }

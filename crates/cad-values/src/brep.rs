@@ -120,7 +120,8 @@ impl<'de> ::serde::Deserialize<'de> for Brep {
         let mut faces = None;
         let mut edges = None;
         let mut vertices = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Brep", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Brep", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "version" => ::serde::de::set(&mut version, "version", __value)?,
                 "tolerance" => ::serde::de::set(&mut tolerance, "tolerance", __value)?,
@@ -175,7 +176,8 @@ impl<'de> ::serde::Deserialize<'de> for Region {
         const __FIELDS: &[&str] = &["shells", "void"];
         let mut shells = None;
         let mut void = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Region", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Region", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "shells" => ::serde::de::set(&mut shells, "shells", __value)?,
                 "void" => ::serde::de::set(&mut void, "void", __value)?,
@@ -240,13 +242,14 @@ impl ::serde::Serialize for Shell {
 impl<'de> ::serde::Deserialize<'de> for Shell {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["faces", "wire", "vertex"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Shell")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Shell", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "faces" => {
                 const __FIELDS: &[&str] = &["faces", "wires"];
                 let mut faces = None;
                 let mut wires = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Shell::Faces", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Shell::Faces", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "faces" => ::serde::de::set(&mut faces, "faces", __value)?,
                         "wires" => ::serde::de::set(&mut wires, "wires", __value)?,
@@ -261,7 +264,8 @@ impl<'de> ::serde::Deserialize<'de> for Shell {
             "wire" => {
                 const __FIELDS: &[&str] = &["edges"];
                 let mut edges = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Shell::Wire", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Shell::Wire", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "edges" => ::serde::de::set(&mut edges, "edges", __value)?,
                         _ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),
@@ -274,7 +278,8 @@ impl<'de> ::serde::Deserialize<'de> for Shell {
             "vertex" => {
                 const __FIELDS: &[&str] = &["vertex"];
                 let mut vertex = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Shell::Vertex", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Shell::Vertex", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "vertex" => ::serde::de::set(&mut vertex, "vertex", __value)?,
                         _ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),
@@ -285,7 +290,8 @@ impl<'de> ::serde::Deserialize<'de> for Shell {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 
@@ -314,7 +320,8 @@ impl<'de> ::serde::Deserialize<'de> for OrientedFace {
         const __FIELDS: &[&str] = &["face", "forward"];
         let mut face = None;
         let mut forward = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct OrientedFace", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct OrientedFace", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "face" => ::serde::de::set(&mut face, "face", __value)?,
                 "forward" => ::serde::de::set(&mut forward, "forward", __value)?,
@@ -377,7 +384,8 @@ impl<'de> ::serde::Deserialize<'de> for Face {
         let mut nurbs = None;
         let mut domain = None;
         let mut loops = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Face", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Face", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "surface" => ::serde::de::set(&mut surface, "surface", __value)?,
                 "nurbs" => ::serde::de::set(&mut nurbs, "nurbs", __value)?,
@@ -432,12 +440,13 @@ impl ::serde::Serialize for Loop {
 impl<'de> ::serde::Deserialize<'de> for Loop {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["edges", "vertex"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Loop")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Loop", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "edges" => {
                 const __FIELDS: &[&str] = &["edges"];
                 let mut edges = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Loop::Edges", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Loop::Edges", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "edges" => ::serde::de::set(&mut edges, "edges", __value)?,
                         _ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),
@@ -450,7 +459,8 @@ impl<'de> ::serde::Deserialize<'de> for Loop {
             "vertex" => {
                 const __FIELDS: &[&str] = &["vertex"];
                 let mut vertex = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Loop::Vertex", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Loop::Vertex", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "vertex" => ::serde::de::set(&mut vertex, "vertex", __value)?,
                         _ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),
@@ -461,7 +471,8 @@ impl<'de> ::serde::Deserialize<'de> for Loop {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 
@@ -494,7 +505,8 @@ impl<'de> ::serde::Deserialize<'de> for OrientedEdge {
         let mut edge = None;
         let mut forward = None;
         let mut pcurve = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct OrientedEdge", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct OrientedEdge", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "edge" => ::serde::de::set(&mut edge, "edge", __value)?,
                 "forward" => ::serde::de::set(&mut forward, "forward", __value)?,
@@ -562,7 +574,8 @@ impl<'de> ::serde::Deserialize<'de> for Edge {
         let mut vertices = None;
         let mut tolerance = None;
         let mut uses = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Edge", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Edge", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "curve" => ::serde::de::set(&mut curve, "curve", __value)?,
                 "nurbs" => ::serde::de::set(&mut nurbs, "nurbs", __value)?,
@@ -620,7 +633,8 @@ impl<'de> ::serde::Deserialize<'de> for EdgeUseRef {
         let mut r#loop = None;
         let mut position = None;
         let mut upper = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct EdgeUseRef", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct EdgeUseRef", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "face" => ::serde::de::set(&mut face, "face", __value)?,
                 "loop" => ::serde::de::set(&mut r#loop, "loop", __value)?,
@@ -665,7 +679,8 @@ impl<'de> ::serde::Deserialize<'de> for Vertex {
         const __FIELDS: &[&str] = &["point", "tolerance"];
         let mut point = None;
         let mut tolerance = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Vertex", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Vertex", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "point" => ::serde::de::set(&mut point, "point", __value)?,
                 "tolerance" => ::serde::de::set(&mut tolerance, "tolerance", __value)?,
@@ -708,7 +723,8 @@ impl<'de> ::serde::Deserialize<'de> for Frame {
         let mut origin = None;
         let mut x_axis = None;
         let mut y_axis = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Frame", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Frame", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
                 "x_axis" => ::serde::de::set(&mut x_axis, "x_axis", __value)?,
@@ -826,13 +842,14 @@ impl ::serde::Serialize for Curve {
 impl<'de> ::serde::Deserialize<'de> for Curve {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["line", "circle", "ellipse", "polyline", "spline", "rational_spline", "surface_intersection"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Curve")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Curve", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "line" => {
                 const __FIELDS: &[&str] = &["start", "end"];
                 let mut start = None;
                 let mut end = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Curve::Line", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Curve::Line", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "start" => ::serde::de::set(&mut start, "start", __value)?,
                         "end" => ::serde::de::set(&mut end, "end", __value)?,
@@ -848,7 +865,8 @@ impl<'de> ::serde::Deserialize<'de> for Curve {
                 const __FIELDS: &[&str] = &["frame", "radius"];
                 let mut frame = None;
                 let mut radius = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Curve::Circle", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Curve::Circle", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "frame" => ::serde::de::set(&mut frame, "frame", __value)?,
                         "radius" => ::serde::de::set(&mut radius, "radius", __value)?,
@@ -864,7 +882,8 @@ impl<'de> ::serde::Deserialize<'de> for Curve {
                 const __FIELDS: &[&str] = &["frame", "radii"];
                 let mut frame = None;
                 let mut radii = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Curve::Ellipse", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Curve::Ellipse", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "frame" => ::serde::de::set(&mut frame, "frame", __value)?,
                         "radii" => ::serde::de::set(&mut radii, "radii", __value)?,
@@ -879,7 +898,8 @@ impl<'de> ::serde::Deserialize<'de> for Curve {
             "polyline" => {
                 const __FIELDS: &[&str] = &["points"];
                 let mut points = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Curve::Polyline", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Curve::Polyline", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "points" => ::serde::de::set(&mut points, "points", __value)?,
                         _ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),
@@ -893,7 +913,8 @@ impl<'de> ::serde::Deserialize<'de> for Curve {
                 const __FIELDS: &[&str] = &["knots", "points"];
                 let mut knots = None;
                 let mut points = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Curve::Spline", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Curve::Spline", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "knots" => ::serde::de::set(&mut knots, "knots", __value)?,
                         "points" => ::serde::de::set(&mut points, "points", __value)?,
@@ -909,7 +930,8 @@ impl<'de> ::serde::Deserialize<'de> for Curve {
                 const __FIELDS: &[&str] = &["knots", "homogeneous"];
                 let mut knots = None;
                 let mut homogeneous = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Curve::RationalSpline", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Curve::RationalSpline", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "knots" => ::serde::de::set(&mut knots, "knots", __value)?,
                         "homogeneous" => ::serde::de::set(&mut homogeneous, "homogeneous", __value)?,
@@ -926,7 +948,8 @@ impl<'de> ::serde::Deserialize<'de> for Curve {
                 let mut surfaces = None;
                 let mut leader = None;
                 let mut tolerance = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Curve::SurfaceIntersection", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Curve::SurfaceIntersection", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "surfaces" => ::serde::de::set(&mut surfaces, "surfaces", __value)?,
                         "leader" => ::serde::de::set(&mut leader, "leader", __value)?,
@@ -941,7 +964,8 @@ impl<'de> ::serde::Deserialize<'de> for Curve {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 
@@ -1153,14 +1177,15 @@ impl ::serde::Serialize for Surface {
 impl<'de> ::serde::Deserialize<'de> for Surface {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["plane", "plane_through", "cylinder", "cone", "sphere", "torus", "ball_patch", "spline", "rational_spline", "placed_revolution", "blend", "sweep"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Surface")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum Surface", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "plane" => {
                 const __FIELDS: &[&str] = &["origin", "u_axis", "v_axis"];
                 let mut origin = None;
                 let mut u_axis = None;
                 let mut v_axis = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::Plane", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::Plane", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
                         "u_axis" => ::serde::de::set(&mut u_axis, "u_axis", __value)?,
@@ -1179,7 +1204,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 let mut origin = None;
                 let mut u_point = None;
                 let mut v_point = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::PlaneThrough", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::PlaneThrough", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
                         "u_point" => ::serde::de::set(&mut u_point, "u_point", __value)?,
@@ -1197,7 +1223,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 const __FIELDS: &[&str] = &["frame", "radius"];
                 let mut frame = None;
                 let mut radius = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::Cylinder", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::Cylinder", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "frame" => ::serde::de::set(&mut frame, "frame", __value)?,
                         "radius" => ::serde::de::set(&mut radius, "radius", __value)?,
@@ -1214,7 +1241,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 let mut frame = None;
                 let mut radius_at_origin = None;
                 let mut half_angle = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::Cone", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::Cone", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "frame" => ::serde::de::set(&mut frame, "frame", __value)?,
                         "radius_at_origin" => ::serde::de::set(&mut radius_at_origin, "radius_at_origin", __value)?,
@@ -1232,7 +1260,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 const __FIELDS: &[&str] = &["frame", "radius"];
                 let mut frame = None;
                 let mut radius = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::Sphere", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::Sphere", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "frame" => ::serde::de::set(&mut frame, "frame", __value)?,
                         "radius" => ::serde::de::set(&mut radius, "radius", __value)?,
@@ -1250,7 +1279,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 let mut major_radius = None;
                 let mut minor_radius = None;
                 let mut tube_start = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::Torus", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::Torus", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "frame" => ::serde::de::set(&mut frame, "frame", __value)?,
                         "major_radius" => ::serde::de::set(&mut major_radius, "major_radius", __value)?,
@@ -1270,7 +1300,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 const __FIELDS: &[&str] = &["center", "radius"];
                 let mut center = None;
                 let mut radius = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::BallPatch", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::BallPatch", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "center" => ::serde::de::set(&mut center, "center", __value)?,
                         "radius" => ::serde::de::set(&mut radius, "radius", __value)?,
@@ -1287,7 +1318,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 let mut u_knots = None;
                 let mut v_knots = None;
                 let mut points = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::Spline", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::Spline", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "u_knots" => ::serde::de::set(&mut u_knots, "u_knots", __value)?,
                         "v_knots" => ::serde::de::set(&mut v_knots, "v_knots", __value)?,
@@ -1306,7 +1338,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 let mut u_knots = None;
                 let mut v_knots = None;
                 let mut homogeneous = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::RationalSpline", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::RationalSpline", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "u_knots" => ::serde::de::set(&mut u_knots, "u_knots", __value)?,
                         "v_knots" => ::serde::de::set(&mut v_knots, "v_knots", __value)?,
@@ -1327,7 +1360,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 let mut axis = None;
                 let mut matrix = None;
                 let mut forward = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::PlacedRevolution", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::PlacedRevolution", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "profile" => ::serde::de::set(&mut profile, "profile", __value)?,
                         "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
@@ -1348,7 +1382,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
             "blend" => {
                 const __FIELDS: &[&str] = &["definition"];
                 let mut definition = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::Blend", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::Blend", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "definition" => ::serde::de::set(&mut definition, "definition", __value)?,
                         _ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),
@@ -1361,7 +1396,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
             "sweep" => {
                 const __FIELDS: &[&str] = &["definition"];
                 let mut definition = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Surface::Sweep", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Surface::Sweep", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "definition" => ::serde::de::set(&mut definition, "definition", __value)?,
                         _ => return Err(::serde::de::unknown_field(&__key, __FIELDS)),
@@ -1372,7 +1408,8 @@ impl<'de> ::serde::Deserialize<'de> for Surface {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 

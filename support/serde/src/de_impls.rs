@@ -144,7 +144,10 @@ impl<'de, T: Deserialize<'de>> Deserialize<'de> for Option<T> {
     fn from_content(content: Content) -> Result<Option<T>, ContentError> {
         match content {
             Content::Unit => Ok(None),
-            other => Ok(Some(T::from_content(other)?)),
+            other => match T::from_content(other) {
+                Ok(value) => Ok(Some(value)),
+                Err(error) => Err(error.optional()),
+            },
         }
     }
 
@@ -231,9 +234,9 @@ impl<'de, T: Deserialize<'de> + Eq + Hash> Deserialize<'de> for HashSet<T> {
     }
 }
 
-fn entries(content: Content) -> Result<Vec<(String, Content)>, ContentError> {
+fn entries(content: Content) -> Result<super::Fields<'static>, ContentError> {
     match content {
-        Content::Map(entries) => Ok(entries),
+        Content::Map(_) => super::fields(content, "a map", &[]),
         other => Err(other.invalid_type("a map")),
     }
 }
@@ -241,7 +244,8 @@ fn entries(content: Content) -> Result<Vec<(String, Content)>, ContentError> {
 impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Deserialize<'de> for BTreeMap<K, V> {
     fn from_content(content: Content) -> Result<BTreeMap<K, V>, ContentError> {
         let mut values = BTreeMap::new();
-        for (key, value) in entries(content)? {
+        for entry in entries(content)? {
+            let (key, value) = entry?;
             values.insert(K::from_key(key)?, V::from_content(value)?);
         }
         Ok(values)
@@ -251,7 +255,8 @@ impl<'de, K: Deserialize<'de> + Ord, V: Deserialize<'de>> Deserialize<'de> for B
 impl<'de, K: Deserialize<'de> + Eq + Hash, V: Deserialize<'de>> Deserialize<'de> for HashMap<K, V> {
     fn from_content(content: Content) -> Result<HashMap<K, V>, ContentError> {
         let mut values = HashMap::new();
-        for (key, value) in entries(content)? {
+        for entry in entries(content)? {
+            let (key, value) = entry?;
             values.insert(K::from_key(key)?, V::from_content(value)?);
         }
         Ok(values)
@@ -261,21 +266,14 @@ impl<'de, K: Deserialize<'de> + Eq + Hash, V: Deserialize<'de>> Deserialize<'de>
 impl<'de, T: Deserialize<'de>, const N: usize> Deserialize<'de> for [T; N] {
     fn from_content(content: Content) -> Result<[T; N], ContentError> {
         let name = format!("an array of length {N}");
-        let items = match content {
-            Content::Seq(items) => items,
-            other => return Err(other.invalid_type(&name)),
-        };
-        let length = items.len();
-        if length > N {
-            return Err(super::invalid_length(length, "fewer elements in array"));
-        }
+        let mut items = super::unnamed_items(content, &name, N)?;
         let mut values = Vec::with_capacity(N);
-        for item in items {
-            values.push(T::from_content(item)?);
+        for _ in 0..N {
+            values.push(super::item::<T>(&mut items)?);
         }
         match <[T; N]>::try_from(values) {
             Ok(array) => Ok(array),
-            Err(_) => Err(super::invalid_length(length, &name)),
+            Err(values) => Err(super::invalid_length(values.len(), &name)),
         }
     }
 }
@@ -285,18 +283,7 @@ macro_rules! tuple_impls {
         impl<'de, $($name: Deserialize<'de>),+> Deserialize<'de> for ($($name,)+) {
             fn from_content(content: Content) -> Result<($($name,)+), ContentError> {
                 let name = concat!("a tuple of size ", $len);
-                let items = match content {
-                    Content::Seq(items) => items,
-                    other => return Err(other.invalid_type(name)),
-                };
-                let length = items.len();
-                if length < $len {
-                    return Err(super::invalid_length(length, name));
-                }
-                if length > $len {
-                    return Err(super::invalid_length(length, "fewer elements in array"));
-                }
-                let mut items = items.into_iter();
+                let mut items = super::unnamed_items(content, name, $len)?;
                 Ok(($(super::item::<$name>(&mut items)?,)+))
             }
         }
@@ -320,6 +307,6 @@ impl<'de> Deserialize<'de> for Content {
     }
 
     fn from_content(content: Content) -> Result<Content, ContentError> {
-        Ok(content)
+        content.whole()
     }
 }

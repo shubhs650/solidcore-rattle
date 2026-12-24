@@ -29,7 +29,8 @@ impl<'de> ::serde::Deserialize<'de> for Aabb2 {
         const __FIELDS: &[&str] = &["min", "max"];
         let mut min = None;
         let mut max = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Aabb2", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Aabb2", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "min" => ::serde::de::set(&mut min, "min", __value)?,
                 "max" => ::serde::de::set(&mut max, "max", __value)?,

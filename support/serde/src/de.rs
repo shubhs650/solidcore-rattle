@@ -7,7 +7,13 @@
 //!
 //! The messages are those of serde and serde_json. The one difference is that a value of the
 //! wrong type or range doesn't name its line and column; a syntax error does.
+//!
+//! serde reads a text as it goes, so of several errors in a text the first one counts. A tree
+//! keeps that order: where a text stops making sense, the parser ends the tree with
+//! [`Content::Broken`], as the last item of each list and map that is open there. What comes before
+//! it is still read, and any error in that is the one to report.
 
+use std::borrow::Cow;
 use std::fmt::{self, Display};
 
 #[path = "de_impls.rs"]
@@ -30,6 +36,8 @@ pub enum Content {
     Seq(Vec<Content>),
     /// The entries as they were written, so a repeated key is still there.
     Map(Vec<(String, Content)>),
+    /// The text can't be parsed from here on. In a map, the key beside it is empty.
+    Broken,
 }
 
 impl Content {
@@ -44,11 +52,30 @@ impl Content {
             Content::Str(s) => format!("string {s:?}"),
             Content::Seq(_) => String::from("sequence"),
             Content::Map(_) => String::from("map"),
+            Content::Broken => String::from("broken text"),
         }
+    }
+
+    /// Whether the text of this value ends in a syntax error.
+    fn is_broken(&self) -> bool {
+        match self {
+            Content::Broken => true,
+            Content::Seq(items) => matches!(items.last(), Some(Content::Broken)),
+            Content::Map(entries) => matches!(entries.last(), Some((_, Content::Broken))),
+            _ => false,
+        }
+    }
+
+    /// The whole value, for a reader that looks at all of it before it decides.
+    pub fn whole(self) -> Result<Content, ContentError> {
+        if self.is_broken() { Err(ContentError::broken()) } else { Ok(self) }
     }
 
     /// The error for a value of another type than the one that was asked for.
     pub fn invalid_type(&self, expected: &str) -> ContentError {
+        if let Content::Broken = self {
+            return ContentError::broken();
+        }
         ContentError::new(format!("invalid type: {}, expected {expected}", self.unexpected()))
     }
 
@@ -167,17 +194,72 @@ pub trait Error: Sized + std::error::Error {
     fn custom<T>(msg: T) -> Self
     where
         T: Display;
+
+    /// Passes on why a value couldn't be built.
+    fn from_content(error: ContentError) -> Self {
+        Self::custom(error)
+    }
 }
 
 /// Why a [`Content`] isn't a value of the type that was asked for.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ContentError {
     message: String,
+    cause: Cause,
+}
+
+/// What a format makes of a [`ContentError`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cause {
+    /// The text is well formed, and doesn't fit the type.
+    Data,
+    /// The reader came to [`Content::Broken`], so the parser's own error is the one to report.
+    Broken,
+    /// The text breaks right where the list should have ended.
+    NotEnded,
+    /// There are `count` items or more, for a type of `length`.
+    Excess { count: usize, length: usize },
+    /// An enum is neither a string nor a map with one key.
+    NotVariant,
+    /// The text breaks where an enum should start, which could be left out for `null` if `optional`.
+    BrokenVariant { optional: bool },
+    /// The text breaks right where an enum's map should have ended.
+    VariantNotEnded,
 }
 
 impl ContentError {
     pub fn new(message: String) -> ContentError {
-        ContentError { message }
+        ContentError { message, cause: Cause::Data }
+    }
+
+    fn broken() -> ContentError {
+        ContentError { message: String::from("the text is broken"), cause: Cause::Broken }
+    }
+
+    pub fn cause(&self) -> Cause {
+        self.cause
+    }
+
+    /// The error for an [`Option`] of the value.
+    fn optional(self) -> ContentError {
+        match self.cause {
+            Cause::BrokenVariant { .. } => {
+                ContentError { cause: Cause::BrokenVariant { optional: true }, ..self }
+            }
+            _ => self,
+        }
+    }
+
+    /// The error as serde words it if it had to buffer the value first, as it does for an enum
+    /// that is tagged and for what a struct flattens.
+    pub fn buffered(self) -> ContentError {
+        match self.cause {
+            Cause::Excess { count, length } => {
+                invalid_length(count, &format!("{} in sequence", elements(length)))
+            }
+            Cause::NotVariant => ContentError::new(self.message),
+            _ => self,
+        }
     }
 }
 
@@ -192,6 +274,10 @@ impl std::error::Error for ContentError {}
 impl Error for ContentError {
     fn custom<T: Display>(msg: T) -> ContentError {
         ContentError::new(msg.to_string())
+    }
+
+    fn from_content(error: ContentError) -> ContentError {
+        error
     }
 }
 
@@ -209,7 +295,7 @@ pub trait Deserialize<'de>: Sized {
         let content = deserializer.into_content()?;
         match Self::from_content(content) {
             Ok(value) => Ok(value),
-            Err(error) => Err(<D::Error as Error>::custom(error)),
+            Err(error) => Err(<D::Error as Error>::from_content(error)),
         }
     }
 
@@ -304,26 +390,77 @@ fn invalid_length(length: usize, expected: &str) -> ContentError {
     ContentError::new(format!("invalid length {length}, expected {expected}"))
 }
 
-/// The entries of a struct. A list is read as the fields in their order, as serde does.
-pub fn fields(
-    content: Content,
-    name: &str,
-    names: &[&str],
-) -> Result<Vec<(String, Content)>, ContentError> {
-    match content {
-        Content::Map(entries) => Ok(entries),
-        Content::Seq(items) => {
-            let count = items.len();
-            if count != names.len() {
-                let plural = if names.len() == 1 { "" } else { "s" };
-                let expected = format!("{name} with {} element{plural}", names.len());
-                return Err(invalid_length(count, &expected));
-            }
-            let named = names.iter().map(|name| String::from(*name));
-            Ok(named.zip(items).collect())
+/// Checks that nothing is left of a list that has given `taken` items.
+fn end(items: &mut std::vec::IntoIter<Content>, taken: usize) -> Result<(), ContentError> {
+    match items.next() {
+        None => Ok(()),
+        Some(Content::Broken) if items.len() == 0 => {
+            Err(ContentError { cause: Cause::NotEnded, ..ContentError::broken() })
         }
-        other => Err(other.invalid_type(name)),
+        Some(_) => {
+            let count = taken + 1 + items.len();
+            let error = invalid_length(count, "fewer elements in array");
+            Err(ContentError { cause: Cause::Excess { count, length: taken }, ..error })
+        }
     }
+}
+
+/// The entries of a struct, as [`fields`] gives them.
+pub struct Fields<'n> {
+    entries: Entries<'n>,
+}
+
+enum Entries<'n> {
+    Map(std::vec::IntoIter<(String, Content)>),
+    /// A list, with the names of all fields and how many items were read.
+    Seq { items: std::vec::IntoIter<Content>, name: &'n str, names: &'n [&'n str], taken: usize },
+}
+
+impl Iterator for Fields<'_> {
+    type Item = Result<(String, Content), ContentError>;
+
+    fn next(&mut self) -> Option<Result<(String, Content), ContentError>> {
+        match &mut self.entries {
+            Entries::Map(entries) => match entries.next()? {
+                (_, Content::Broken) if entries.len() == 0 => Some(Err(ContentError::broken())),
+                entry => Some(Ok(entry)),
+            },
+            Entries::Seq { items, name, names, taken } => {
+                let Some(field) = names.get(*taken) else {
+                    return end(items, *taken).err().map(Err);
+                };
+                Some(match items.next() {
+                    Some(item) => {
+                        *taken += 1;
+                        Ok((String::from(*field), item))
+                    }
+                    None => Err(invalid_length(*taken, &with_elements(name, names.len()))),
+                })
+            }
+        }
+    }
+}
+
+fn elements(count: usize) -> String {
+    if count == 1 { String::from("1 element") } else { format!("{count} elements") }
+}
+
+fn with_elements(name: &str, count: usize) -> String {
+    format!("{name} with {}", elements(count))
+}
+
+/// The entries of a struct. A list is read as the fields in their order, as serde does.
+pub fn fields<'n>(
+    content: Content,
+    name: &'n str,
+    names: &'n [&'n str],
+) -> Result<Fields<'n>, ContentError> {
+    let entries = match content {
+        Content::Map(entries) => Entries::Map(entries.into_iter()),
+        Content::Seq(items) => Entries::Seq { items: items.into_iter(), name, names, taken: 0 },
+        other => return Err(other.invalid_type(name)),
+    };
+    Ok(Fields { entries })
 }
 
 /// Fills a field's slot, which has to be empty.
@@ -386,17 +523,36 @@ pub fn take_named(entries: &mut Vec<(String, Content)>, names: &[&str]) -> Conte
     Content::Map(taken)
 }
 
-/// Splits an enum's value into its variant's name and what the variant holds.
-pub fn variant(content: Content, name: &str) -> Result<(String, Option<Content>), ContentError> {
-    match content {
-        Content::Str(variant) => Ok((variant, None)),
-        Content::Map(mut entries) => match (entries.pop(), entries.is_empty()) {
-            (Some((variant, value)), true) => Ok((variant, Some(value))),
-            _ => Err(ContentError::new(String::from(
-                "invalid value: map, expected map with a single key",
-            ))),
-        },
-        other => Err(other.invalid_type(name)),
+/// Splits an enum's value into its variant's name and what the variant holds. The third part is an
+/// error that only counts if those two have none.
+pub fn variant(
+    content: Content,
+) -> Result<(String, Option<Content>, Result<(), ContentError>), ContentError> {
+    let entries = match content {
+        Content::Str(variant) => return Ok((variant, None, Ok(()))),
+        Content::Map(entries) => entries,
+        Content::Broken => {
+            return Err(ContentError { cause: Cause::BrokenVariant { optional: false }, ..ContentError::broken() });
+        }
+        other => {
+            let error = other.invalid_type("string or map");
+            return Err(ContentError { cause: Cause::NotVariant, ..error });
+        }
+    };
+    let mut entries = entries.into_iter();
+    let not_one = || {
+        let message = "invalid value: map, expected map with a single key";
+        ContentError { message: String::from(message), cause: Cause::NotVariant }
+    };
+    match (entries.next(), entries.next()) {
+        (Some((_, Content::Broken)), None) => Err(ContentError::broken()),
+        (Some((variant, value)), None) => Ok((variant, Some(value), Ok(()))),
+        (Some((variant, value)), Some((_, Content::Broken))) if entries.len() == 0 => {
+            let error = ContentError { cause: Cause::VariantNotEnded, ..ContentError::broken() };
+            Ok((variant, Some(value), Err(error)))
+        }
+        (Some((variant, value)), Some(_)) => Ok((variant, Some(value), Err(not_one()))),
+        (None, _) => Err(not_one()),
     }
 }
 
@@ -416,36 +572,52 @@ pub fn payload(payload: Option<Content>, form: &str) -> Result<Content, ContentE
     }
 }
 
-/// The items of a tuple, of which there have to be `length`.
-pub fn items(
-    content: Content,
-    name: &str,
+/// The items of a tuple, as [`items`] gives them.
+pub struct Items<'n> {
+    items: std::vec::IntoIter<Content>,
+    /// What to say was expected if there are too few.
+    expected: Cow<'n, str>,
     length: usize,
-) -> Result<std::vec::IntoIter<Content>, ContentError> {
+    taken: usize,
+}
+
+/// The items of a tuple, of which there have to be `length`.
+pub fn items<'n>(content: Content, name: &'n str, length: usize) -> Result<Items<'n>, ContentError> {
     match content {
         Content::Seq(items) => {
-            if items.len() < length {
-                let plural = if length == 1 { "" } else { "s" };
-                let expected = format!("{name} with {length} element{plural}");
-                return Err(invalid_length(items.len(), &expected));
-            }
-            if items.len() > length {
-                return Err(invalid_length(items.len(), "fewer elements in array"));
-            }
-            Ok(items.into_iter())
+            let expected = Cow::Owned(with_elements(name, length));
+            Ok(Items { items: items.into_iter(), expected, length, taken: 0 })
         }
         other => Err(other.invalid_type(name)),
     }
 }
 
-/// The next of a tuple's items.
-pub fn item<'de, T: Deserialize<'de>>(
-    items: &mut std::vec::IntoIter<Content>,
-) -> Result<T, ContentError> {
-    match items.next() {
-        Some(content) => T::from_content(content),
-        None => Err(ContentError::new(String::from("a tuple ended early"))),
+/// [`items`] for a type without a name of its own, which says itself how long it is.
+fn unnamed_items<'n>(
+    content: Content,
+    expected: &'n str,
+    length: usize,
+) -> Result<Items<'n>, ContentError> {
+    match content {
+        Content::Seq(items) => {
+            let expected = Cow::Borrowed(expected);
+            Ok(Items { items: items.into_iter(), expected, length, taken: 0 })
+        }
+        other => Err(other.invalid_type(expected)),
     }
+}
+
+/// The next of a tuple's items. The last one checks that the list ends there.
+pub fn item<'de, T: Deserialize<'de>>(items: &mut Items<'_>) -> Result<T, ContentError> {
+    let Some(content) = items.items.next() else {
+        return Err(invalid_length(items.taken, &items.expected));
+    };
+    let value = T::from_content(content)?;
+    items.taken += 1;
+    if items.taken == items.length {
+        end(&mut items.items, items.taken)?;
+    }
+    Ok(value)
 }
 
 /// Takes the tag out of the entries of an enum that names its variant beside its fields.
@@ -453,12 +625,24 @@ pub fn tagged(
     content: Content,
     tag: &'static str,
     name: &str,
+    variants: &[&str],
 ) -> Result<(String, Content), ContentError> {
+    // serde looks at the variant as soon as it has read it, and at the rest once it has it all.
+    let known = |variant: String| {
+        if variants.contains(&variant.as_str()) {
+            Ok(variant)
+        } else {
+            Err(unknown_variant(&variant, variants))
+        }
+    };
     match content {
         Content::Map(entries) => {
             let mut variant: Option<String> = None;
             let mut rest = Vec::with_capacity(entries.len());
             for (key, value) in entries {
+                if let Content::Broken = value {
+                    return Err(ContentError::broken());
+                }
                 if key != tag {
                     rest.push((key, value));
                     continue;
@@ -467,7 +651,7 @@ pub fn tagged(
                     return Err(duplicate_field(tag));
                 }
                 match value {
-                    Content::Str(text) => variant = Some(text),
+                    Content::Str(text) => variant = Some(known(text)?),
                     other => return Err(other.invalid_type("variant identifier")),
                 }
             }
@@ -479,7 +663,9 @@ pub fn tagged(
         Content::Seq(items) => {
             let mut items = items.into_iter();
             match items.next() {
-                Some(Content::Str(variant)) => Ok((variant, Content::Seq(items.collect()))),
+                Some(Content::Str(variant)) => {
+                    Ok((known(variant)?, Content::Seq(items.collect()).whole()?))
+                }
                 Some(other) => Err(other.invalid_type("variant identifier")),
                 None => Err(missing_field(tag)),
             }

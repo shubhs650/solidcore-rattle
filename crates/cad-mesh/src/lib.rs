@@ -98,7 +98,8 @@ impl<'de> ::serde::Deserialize<'de> for Mesh {
         let mut edges = None;
         let mut seams = None;
         let mut edge_faces = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Mesh", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Mesh", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "positions" => ::serde::de::set(&mut positions, "positions", __value)?,
                 "normals" => ::serde::de::set(&mut normals, "normals", __value)?,

@@ -63,7 +63,8 @@ impl<'de> ::serde::Deserialize<'de> for LineFamily {
         let mut delta_x = None;
         let mut delta_y = None;
         let mut dashes = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct LineFamily", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct LineFamily", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "angle" => ::serde::de::set(&mut angle, "angle", __value)?,
                 "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
@@ -127,14 +128,15 @@ impl ::serde::Serialize for Mark {
 impl<'de> ::serde::Deserialize<'de> for Mark {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["line", "dot"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum Mark")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "line" => {
                 let __content = ::serde::de::payload(__payload, "struct variant")?;
                 const __FIELDS: &[&str] = &["a", "b"];
                 let mut a = None;
                 let mut b = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Mark::Line", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Mark::Line", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "a" => ::serde::de::set(&mut a, "a", __value)?,
                         "b" => ::serde::de::set(&mut b, "b", __value)?,
@@ -150,7 +152,8 @@ impl<'de> ::serde::Deserialize<'de> for Mark {
                 let __content = ::serde::de::payload(__payload, "struct variant")?;
                 const __FIELDS: &[&str] = &["at"];
                 let mut at = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant Mark::Dot", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant Mark::Dot", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "at" => ::serde::de::set(&mut at, "at", __value)?,
                         _ => {}
@@ -161,7 +164,10 @@ impl<'de> ::serde::Deserialize<'de> for Mark {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 

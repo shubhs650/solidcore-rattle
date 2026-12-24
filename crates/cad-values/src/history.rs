@@ -89,14 +89,15 @@ impl ::serde::Serialize for FaceOrigin {
 impl<'de> ::serde::Deserialize<'de> for FaceOrigin {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Face", "Profile", "Cap", "Edge", "Offset"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum FaceOrigin")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Face" => {
                 let __content = ::serde::de::payload(__payload, "struct variant")?;
                 const __FIELDS: &[&str] = &["operand", "face"];
                 let mut operand = None;
                 let mut face = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant FaceOrigin::Face", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant FaceOrigin::Face", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "operand" => ::serde::de::set(&mut operand, "operand", __value)?,
                         "face" => ::serde::de::set(&mut face, "face", __value)?,
@@ -112,7 +113,8 @@ impl<'de> ::serde::Deserialize<'de> for FaceOrigin {
                 let __content = ::serde::de::payload(__payload, "struct variant")?;
                 const __FIELDS: &[&str] = &["segment"];
                 let mut segment = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant FaceOrigin::Profile", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant FaceOrigin::Profile", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "segment" => ::serde::de::set(&mut segment, "segment", __value)?,
                         _ => {}
@@ -126,7 +128,8 @@ impl<'de> ::serde::Deserialize<'de> for FaceOrigin {
                 let __content = ::serde::de::payload(__payload, "struct variant")?;
                 const __FIELDS: &[&str] = &["end"];
                 let mut end = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant FaceOrigin::Cap", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant FaceOrigin::Cap", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "end" => ::serde::de::set(&mut end, "end", __value)?,
                         _ => {}
@@ -141,7 +144,8 @@ impl<'de> ::serde::Deserialize<'de> for FaceOrigin {
                 const __FIELDS: &[&str] = &["operand", "edge"];
                 let mut operand = None;
                 let mut edge = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant FaceOrigin::Edge", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant FaceOrigin::Edge", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "operand" => ::serde::de::set(&mut operand, "operand", __value)?,
                         "edge" => ::serde::de::set(&mut edge, "edge", __value)?,
@@ -158,7 +162,8 @@ impl<'de> ::serde::Deserialize<'de> for FaceOrigin {
                 const __FIELDS: &[&str] = &["operand", "face"];
                 let mut operand = None;
                 let mut face = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant FaceOrigin::Offset", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant FaceOrigin::Offset", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "operand" => ::serde::de::set(&mut operand, "operand", __value)?,
                         "face" => ::serde::de::set(&mut face, "face", __value)?,
@@ -171,7 +176,10 @@ impl<'de> ::serde::Deserialize<'de> for FaceOrigin {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -205,8 +213,8 @@ impl ::serde::Serialize for Change {
 impl<'de> ::serde::Deserialize<'de> for Change {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Kept", "Modified", "Split", "Merged", "Generated"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum Change")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Kept" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(Change::Kept)
@@ -228,7 +236,10 @@ impl<'de> ::serde::Deserialize<'de> for Change {
                 Ok(Change::Generated)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -253,7 +264,8 @@ impl<'de> ::serde::Deserialize<'de> for FaceProv {
         const __FIELDS: &[&str] = &["origins", "change"];
         let mut origins = None;
         let mut change = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct FaceProv", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct FaceProv", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "origins" => ::serde::de::set(&mut origins, "origins", __value)?,
                 "change" => ::serde::de::set(&mut change, "change", __value)?,
@@ -380,14 +392,15 @@ impl ::serde::Serialize for EdgeOrigin {
 impl<'de> ::serde::Deserialize<'de> for EdgeOrigin {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Edge", "Meet"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum EdgeOrigin")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Edge" => {
                 let __content = ::serde::de::payload(__payload, "struct variant")?;
                 const __FIELDS: &[&str] = &["operand", "edge"];
                 let mut operand = None;
                 let mut edge = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant EdgeOrigin::Edge", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant EdgeOrigin::Edge", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "operand" => ::serde::de::set(&mut operand, "operand", __value)?,
                         "edge" => ::serde::de::set(&mut edge, "edge", __value)?,
@@ -404,7 +417,8 @@ impl<'de> ::serde::Deserialize<'de> for EdgeOrigin {
                 const __FIELDS: &[&str] = &["a", "b"];
                 let mut a = None;
                 let mut b = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant EdgeOrigin::Meet", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant EdgeOrigin::Meet", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "a" => ::serde::de::set(&mut a, "a", __value)?,
                         "b" => ::serde::de::set(&mut b, "b", __value)?,
@@ -417,7 +431,10 @@ impl<'de> ::serde::Deserialize<'de> for EdgeOrigin {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -445,7 +462,8 @@ impl<'de> ::serde::Deserialize<'de> for EdgeProv {
         const __FIELDS: &[&str] = &["faces", "origins"];
         let mut faces = None;
         let mut origins = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct EdgeProv", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct EdgeProv", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "faces" => ::serde::de::set(&mut faces, "faces", __value)?,
                 "origins" => ::serde::de::set(&mut origins, "origins", __value)?,
@@ -489,7 +507,8 @@ impl<'de> ::serde::Deserialize<'de> for History {
         let mut operands = None;
         let mut faces = None;
         let mut edges = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct History", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct History", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "operands" => ::serde::de::set(&mut operands, "operands", __value)?,
                 "faces" => ::serde::de::set(&mut faces, "faces", __value)?,

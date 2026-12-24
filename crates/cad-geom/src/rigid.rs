@@ -260,7 +260,8 @@ impl<'de> ::serde::Deserialize<'de> for Rigid3 {
         let mut y = None;
         let mut z = None;
         let mut shift = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct Rigid3", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct Rigid3", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "x" => ::serde::de::set(&mut x, "x", __value)?,
                 "y" => ::serde::de::set(&mut y, "y", __value)?,

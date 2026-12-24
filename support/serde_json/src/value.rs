@@ -176,9 +176,10 @@ impl Value {
         }
     }
 
+    /// The tree of a text that isn't broken.
     pub(crate) fn from_content_tree(content: Content) -> Value {
         match content {
-            Content::Unit => Value::Null,
+            Content::Unit | Content::Broken => Value::Null,
             Content::Bool(b) => Value::Bool(b),
             Content::Unsigned(n) => Value::Number(Number::from(n)),
             Content::Signed(n) => Value::Number(Number::from(n)),

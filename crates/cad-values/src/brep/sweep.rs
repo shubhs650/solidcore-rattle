@@ -81,7 +81,8 @@ impl<'de> ::serde::Deserialize<'de> for SweepDefinition {
         let mut map = None;
         let mut bound = None;
         let mut normal_offset = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct SweepDefinition", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct SweepDefinition", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "profile" => ::serde::de::set(&mut profile, "profile", __value)?,
                 "motion" => ::serde::de::set(&mut motion, "motion", __value)?,
@@ -137,7 +138,8 @@ impl<'de> ::serde::Deserialize<'de> for NormalOffset {
         let mut points = None;
         let mut parameters = None;
         let mut distance = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct NormalOffset", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct NormalOffset", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "points" => ::serde::de::set(&mut points, "points", __value)?,
                 "parameters" => ::serde::de::set(&mut parameters, "parameters", __value)?,
@@ -192,15 +194,16 @@ impl ::serde::Serialize for SweepMotion {
 impl<'de> ::serde::Deserialize<'de> for SweepMotion {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["screw"];
-        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum SweepMotion")?;
-        match __variant.as_str() {
+        let (__variant, __content) = ::serde::de::tagged(__content, "kind", "internally tagged enum SweepMotion", __VARIANTS)?;
+        let __value = (move || match __variant.as_str() {
             "screw" => {
                 const __FIELDS: &[&str] = &["origin", "axis", "pitch", "law"];
                 let mut origin = None;
                 let mut axis = None;
                 let mut pitch = None;
                 let mut law = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant SweepMotion::Screw", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant SweepMotion::Screw", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
                         "axis" => ::serde::de::set(&mut axis, "axis", __value)?,
@@ -217,7 +220,8 @@ impl<'de> ::serde::Deserialize<'de> for SweepMotion {
                 })
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        __value.map_err(::serde::de::ContentError::buffered)
     }
 }
 
@@ -248,7 +252,8 @@ impl<'de> ::serde::Deserialize<'de> for RadialLaw {
         let mut direction = None;
         let mut angles = None;
         let mut offsets = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct RadialLaw", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct RadialLaw", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "direction" => ::serde::de::set(&mut direction, "direction", __value)?,
                 "angles" => ::serde::de::set(&mut angles, "angles", __value)?,
@@ -294,7 +299,8 @@ impl<'de> ::serde::Deserialize<'de> for SweepMap {
         let mut a = None;
         let mut b = None;
         let mut swapped = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct SweepMap", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct SweepMap", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "a" => ::serde::de::set(&mut a, "a", __value)?,
                 "b" => ::serde::de::set(&mut b, "b", __value)?,

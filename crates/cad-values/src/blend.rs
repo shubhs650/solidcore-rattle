@@ -49,8 +49,8 @@ impl ::serde::Serialize for BlendDefinition {
 impl<'de> ::serde::Deserialize<'de> for BlendDefinition {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["procedural", "exact_round", "offset", "blend_offset"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum BlendDefinition")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "procedural" => {
                 let __content = ::serde::de::payload(__payload, "newtype variant")?;
                 Ok(BlendDefinition::Procedural(::serde::Deserialize::from_content(__content)?))
@@ -68,7 +68,10 @@ impl<'de> ::serde::Deserialize<'de> for BlendDefinition {
                 Ok(BlendDefinition::BlendOffset(::serde::Deserialize::from_content(__content)?))
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -106,7 +109,8 @@ impl<'de> ::serde::Deserialize<'de> for OffsetDefinitionRecord {
         let mut distance = None;
         let mut bound = None;
         let mut map = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct OffsetDefinitionRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct OffsetDefinitionRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "base" => ::serde::de::set(&mut base, "base", __value)?,
                 "distance" => ::serde::de::set(&mut distance, "distance", __value)?,
@@ -187,7 +191,8 @@ impl<'de> ::serde::Deserialize<'de> for BlendOffsetRecord {
         let mut blend = None;
         let mut distance = None;
         let mut net_bound = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct BlendOffsetRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct BlendOffsetRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "blend" => ::serde::de::set(&mut blend, "blend", __value)?,
                 "distance" => ::serde::de::set(&mut distance, "distance", __value)?,
@@ -283,7 +288,8 @@ impl<'de> ::serde::Deserialize<'de> for NurbsCurveRecord {
         let mut knots = None;
         let mut points = None;
         let mut weights = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct NurbsCurveRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct NurbsCurveRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "dim" => ::serde::de::set(&mut dim, "dim", __value)?,
                 "points_3d" => ::serde::de::set(&mut points_3d, "points_3d", __value)?,
@@ -357,7 +363,8 @@ impl<'de> ::serde::Deserialize<'de> for NurbsSurfaceRecord {
         let mut v_knots = None;
         let mut points = None;
         let mut weights = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct NurbsSurfaceRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct NurbsSurfaceRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "u_degree" => ::serde::de::set(&mut u_degree, "u_degree", __value)?,
                 "v_degree" => ::serde::de::set(&mut v_degree, "v_degree", __value)?,
@@ -425,7 +432,8 @@ impl<'de> ::serde::Deserialize<'de> for RevolutionRecord {
         let mut y_axis = None;
         let mut radius = None;
         let mut semi_angle_deg = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct RevolutionRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct RevolutionRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
                 "x_axis" => ::serde::de::set(&mut x_axis, "x_axis", __value)?,
@@ -483,7 +491,8 @@ impl<'de> ::serde::Deserialize<'de> for PlaneSupportRecord {
         let mut x_axis = None;
         let mut y_axis = None;
         let mut uv_scale = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct PlaneSupportRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct PlaneSupportRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "origin" => ::serde::de::set(&mut origin, "origin", __value)?,
                 "x_axis" => ::serde::de::set(&mut x_axis, "x_axis", __value)?,
@@ -539,8 +548,8 @@ impl ::serde::Serialize for SupportKindRecord {
 impl<'de> ::serde::Deserialize<'de> for SupportKindRecord {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Free", "Plane", "Cylinder", "Cone", "Sphere", "Torus"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum SupportKindRecord")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Free" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(SupportKindRecord::Free)
@@ -566,7 +575,10 @@ impl<'de> ::serde::Deserialize<'de> for SupportKindRecord {
                 Ok(SupportKindRecord::Torus)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -614,8 +626,8 @@ impl ::serde::Serialize for SupportRecord {
 impl<'de> ::serde::Deserialize<'de> for SupportRecord {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Nurbs", "Blend"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum SupportRecord")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Nurbs" => {
                 let __content = ::serde::de::payload(__payload, "struct variant")?;
                 const __FIELDS: &[&str] = &["kind", "form", "revolution", "plane"];
@@ -623,7 +635,8 @@ impl<'de> ::serde::Deserialize<'de> for SupportRecord {
                 let mut form = None;
                 let mut revolution = None;
                 let mut plane = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant SupportRecord::Nurbs", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant SupportRecord::Nurbs", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "kind" => ::serde::de::set(&mut kind, "kind", __value)?,
                         "form" => ::serde::de::set(&mut form, "form", __value)?,
@@ -644,7 +657,10 @@ impl<'de> ::serde::Deserialize<'de> for SupportRecord {
                 Ok(SupportRecord::Blend(::serde::Deserialize::from_content(__content)?))
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -687,13 +703,14 @@ impl ::serde::Serialize for RadiusRecord {
 impl<'de> ::serde::Deserialize<'de> for RadiusRecord {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Constant", "Law", "Edge", "EqualSetback"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum RadiusRecord")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Constant" => {
                 let __content = ::serde::de::payload(__payload, "struct variant")?;
                 const __FIELDS: &[&str] = &["offsets"];
                 let mut offsets = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant RadiusRecord::Constant", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant RadiusRecord::Constant", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "offsets" => ::serde::de::set(&mut offsets, "offsets", __value)?,
                         _ => {}
@@ -716,7 +733,10 @@ impl<'de> ::serde::Deserialize<'de> for RadiusRecord {
                 Ok(RadiusRecord::EqualSetback)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -755,8 +775,8 @@ impl ::serde::Serialize for ChamferSizeRecord {
 impl<'de> ::serde::Deserialize<'de> for ChamferSizeRecord {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Distances", "DistanceAngle", "Chord"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ChamferSizeRecord")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Distances" => {
                 let __content = ::serde::de::payload(__payload, "newtype variant")?;
                 Ok(ChamferSizeRecord::Distances(::serde::Deserialize::from_content(__content)?))
@@ -766,7 +786,8 @@ impl<'de> ::serde::Deserialize<'de> for ChamferSizeRecord {
                 const __FIELDS: &[&str] = &["distance", "angle"];
                 let mut distance = None;
                 let mut angle = None;
-                for (__key, __value) in ::serde::de::fields(__content, "struct variant ChamferSizeRecord::DistanceAngle", __FIELDS)? {
+                for __entry in ::serde::de::fields(__content, "struct variant ChamferSizeRecord::DistanceAngle", __FIELDS)? {
+                    let (__key, __value) = __entry?;
                     match __key.as_str() {
                         "distance" => ::serde::de::set(&mut distance, "distance", __value)?,
                         "angle" => ::serde::de::set(&mut angle, "angle", __value)?,
@@ -783,7 +804,10 @@ impl<'de> ::serde::Deserialize<'de> for ChamferSizeRecord {
                 Ok(ChamferSizeRecord::Chord(::serde::Deserialize::from_content(__content)?))
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -815,8 +839,8 @@ impl ::serde::Serialize for ChamferKindRecord {
 impl<'de> ::serde::Deserialize<'de> for ChamferKindRecord {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Offsets", "Setbacks"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ChamferKindRecord")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Offsets" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(ChamferKindRecord::Offsets)
@@ -826,7 +850,10 @@ impl<'de> ::serde::Deserialize<'de> for ChamferKindRecord {
                 Ok(ChamferKindRecord::Setbacks)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -871,7 +898,8 @@ impl<'de> ::serde::Deserialize<'de> for ChamferRecord {
         let mut size = None;
         let mut wedge = None;
         let mut kind = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ChamferRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ChamferRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "size" => ::serde::de::set(&mut size, "size", __value)?,
                 "wedge" => ::serde::de::set(&mut wedge, "wedge", __value)?,
@@ -920,7 +948,8 @@ impl<'de> ::serde::Deserialize<'de> for ParameterMapRecord {
         let mut a = None;
         let mut b = None;
         let mut swapped = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ParameterMapRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ParameterMapRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "a" => ::serde::de::set(&mut a, "a", __value)?,
                 "b" => ::serde::de::set(&mut b, "b", __value)?,
@@ -998,7 +1027,8 @@ impl<'de> ::serde::Deserialize<'de> for BlendDefinitionRecord {
         let mut bound = None;
         let mut map = None;
         let mut chamfer = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct BlendDefinitionRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct BlendDefinitionRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "supports" => ::serde::de::set(&mut supports, "supports", __value)?,
                 "sides" => ::serde::de::set(&mut sides, "sides", __value)?,
@@ -1057,7 +1087,8 @@ impl<'de> ::serde::Deserialize<'de> for ProceduralBlendRecord {
         const __FIELDS: &[&str] = &["definition", "net"];
         let mut definition = None;
         let mut net = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ProceduralBlendRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ProceduralBlendRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "definition" => ::serde::de::set(&mut definition, "definition", __value)?,
                 "net" => ::serde::de::set(&mut net, "net", __value)?,
@@ -1111,8 +1142,8 @@ impl ::serde::Serialize for ExactClassRecord {
 impl<'de> ::serde::Deserialize<'de> for ExactClassRecord {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Line", "Circle", "Point", "Chord", "Conic", "ConicPair", "NodalQuartic"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ExactClassRecord")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Line" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(ExactClassRecord::Line)
@@ -1142,7 +1173,10 @@ impl<'de> ::serde::Deserialize<'de> for ExactClassRecord {
                 Ok(ExactClassRecord::NodalQuartic)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -1185,8 +1219,8 @@ impl ::serde::Serialize for ExactNetKindRecord {
 impl<'de> ::serde::Deserialize<'de> for ExactNetKindRecord {
     fn from_content(__content: ::serde::de::Content) -> ::std::result::Result<Self, ::serde::de::ContentError> {
         const __VARIANTS: &[&str] = &["Plane", "Cylinder", "Cone", "Sphere", "Torus", "Revolution", "BallPatch", "BSpline"];
-        let (__variant, __payload) = ::serde::de::variant(__content, "enum ExactNetKindRecord")?;
-        match __variant.as_str() {
+        let (__variant, __payload, __end) = ::serde::de::variant(__content)?;
+        let __value = (move || match __variant.as_str() {
             "Plane" => {
                 ::serde::de::unit_variant(__payload)?;
                 Ok(ExactNetKindRecord::Plane)
@@ -1220,7 +1254,10 @@ impl<'de> ::serde::Deserialize<'de> for ExactNetKindRecord {
                 Ok(ExactNetKindRecord::BSpline)
             }
             _ => Err(::serde::de::unknown_variant(&__variant, __VARIANTS)),
-        }
+        })();
+        let __value = __value?;
+        __end?;
+        Ok(__value)
     }
 }
 
@@ -1264,7 +1301,8 @@ impl<'de> ::serde::Deserialize<'de> for ClassInputsRecord {
         let mut tol = None;
         let mut ball_on_collapsed = None;
         let mut radii_can_change = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ClassInputsRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ClassInputsRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "uv" => ::serde::de::set(&mut uv, "uv", __value)?,
                 "offsets" => ::serde::de::set(&mut offsets, "offsets", __value)?,
@@ -1319,7 +1357,8 @@ impl<'de> ::serde::Deserialize<'de> for LeaderMapRecord {
         let mut a = None;
         let mut b = None;
         let mut along_v = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct LeaderMapRecord", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct LeaderMapRecord", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "a" => ::serde::de::set(&mut a, "a", __value)?,
                 "b" => ::serde::de::set(&mut b, "b", __value)?,
@@ -1395,7 +1434,8 @@ impl<'de> ::serde::Deserialize<'de> for ExactRoundDefinition {
         let mut chamfer = None;
         let mut leader_map = None;
         let mut net_kind = None;
-        for (__key, __value) in ::serde::de::fields(__content, "struct ExactRoundDefinition", __FIELDS)? {
+        for __entry in ::serde::de::fields(__content, "struct ExactRoundDefinition", __FIELDS)? {
+            let (__key, __value) = __entry?;
             match __key.as_str() {
                 "class" => ::serde::de::set(&mut class, "class", __value)?,
                 "supports" => ::serde::de::set(&mut supports, "supports", __value)?,
