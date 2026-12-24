@@ -761,6 +761,25 @@
       "root": "src/lib.rs",
       "tests": {}
     },
+    "step_mesh": {
+      "binaries": {
+        "step_mesh": "src/main.rs"
+      },
+      "deps": [
+        "serde_json",
+        "solidcore",
+        "solidcore_convert",
+        "solidcore_ops",
+        "solidcore_record",
+        "solidcore_step",
+        "solidcore_tess"
+      ],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "apps/step-mesh",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
     "unstable": {
       "binaries": {},
       "deps": [],

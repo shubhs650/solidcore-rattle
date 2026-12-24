@@ -1,0 +1,16 @@
+[package]
+name = "step-mesh"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "From a STEP file to B-rep records and closed second-order surface meshes, for finite-element meshers."
+
+[dependencies]
+serde_json = { workspace = true }
+solidcore = { workspace = true }
+solidcore-convert = { workspace = true }
+solidcore-ops = { workspace = true }
+solidcore-record = { workspace = true }
+solidcore-step = { workspace = true }
+solidcore-tess = { workspace = true }

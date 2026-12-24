@@ -60,3 +60,12 @@ Technical choices, newest last, each with its reason. A later entry may replace 
     one crate's tests doesn't compile the others again. The tests see private parts, which the cut makes public for that.
 29. **Rule 18 makes 13,600 parts `pub` that upstream keeps private.** They are public between the crates of the cut only by
     convention: users should keep to the paths that `solidcore` documents.
+30. **`apps/step-mesh` is written here, and both compilers build it.** Upstream has no such program. It uses solidcore's public
+    functions only, so the same source over the Rust crates is an exact reference, and no patch to the mesher was needed:
+    the mesher keeps the curve parameters of its nodes to itself, so the program finds them again, to the last bit where the
+    mesher halved an interval.
+31. **A middle node is placed from its side alone,** not from a triangle, and once for each side. On an edge it is the curve's point
+    as far from one end as from the other; on a surface, the nearest point to the side's middle. Both keep the map of a
+    quadratic element even.
+32. **The vessels' STEP files are fixtures,** made with the Rust version and kept in `fixtures/vessels`. The port has to write the same
+    text when it models them, so they test the modelling and the STEP writer too.

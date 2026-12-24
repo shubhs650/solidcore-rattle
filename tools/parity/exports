@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Writes solidcore's recorded bodies as STEP, reads them back and meshes them, with the Rust version and the port.
+
+    tools/parity/exports [--every N] [-j JOBS] [--no-build]
+
+It takes each body in the recorded cases of the corpus (crates/solidcore/tests/kernel_cases): blends, shells, lofts, threads
+and all else that solidcore's users have reported. tools/parity/exports.rs says what is done to one. For each the two versions
+must write the same STEP text, read the same record from it, and make the same mesh, or refuse it with the same words.
+
+It writes docs/parity/exports.md after a run of the whole corpus.
+"""
+
+import argparse
+import collections
+import concurrent.futures
+import gzip
+import importlib.machinery
+import importlib.util
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+loader = importlib.machinery.SourceFileLoader("steps", str(HERE / "steps"))
+steps = importlib.util.module_from_spec(importlib.util.spec_from_loader("steps", loader))
+sys.dont_write_bytecode = True
+loader.exec_module(steps)
+ROOT, rk = steps.ROOT, steps.rk
+CASES = ROOT / "crates/solidcore/tests/kernel_cases"
+WORK = ROOT / ".rk/exports"
+# A few cases take many minutes to mesh. One that takes the Rust version longer than the first limit is left out, counted and
+# named; the port gets much more, since its build isn't optimised.
+RUST_LIMIT, LIMIT = 40, 1200
+
+
+def run(program, file, limit):
+    start = time.monotonic()
+    try:
+        result = subprocess.run([program, file], capture_output=True, text=True, timeout=limit)
+    except subprocess.TimeoutExpired:
+        return f"more than {limit} s", limit
+    end = "" if result.returncode == 0 else f"\n  {'panicked' if result.returncode in (101, -4) else rk.exit_word(result.returncode)}\n"
+    return result.stdout + end, time.monotonic() - start
+
+
+def compare(file, programs):
+    expected, rust = run(programs[0], file, RUST_LIMIT)
+    if expected.startswith("more than"):
+        return file.name, None, None, rust, 0
+    found, rattle = run(programs[1], file, LIMIT)
+    return file.name, expected, found, rust, rattle
+
+
+def body_texts(text):
+    """What was printed for each body."""
+    return re.split(r"\n(?=\S)", text.strip("\n")) if text.strip() else []
+
+
+def report(results):
+    left_out = [name for name, expected, *_ in results if expected is None]
+    results = [it for it in results if it[1] is not None]
+    bodies = [body for _, expected, *_ in results for body in body_texts(expected)]
+    different = sum(expected != found for _, expected, found, *_ in results)
+    counts = collections.Counter()
+    refusals = collections.Counter()
+    for body in bodies:
+        for line in body.split("\n")[1:]:
+            line = line.strip()
+            kind = line.split(":")[0]
+            counts[kind] += 1
+            if kind == "mesh":
+                counts["closed" if "closed true" in line else "sheet" if "sheet true" in body else "open"] += 1
+                counts["folded"] += int(re.search(r"folded (\d+)", line)[1])
+                counts["triangles"] += int(re.search(r"mesh: (\d+)", line)[1])
+            elif kind.startswith("not") or "panicked" in kind:
+                refusals[f"{kind}: {re.sub(r'[0-9.e+-]*[0-9][0-9.e+-]*', 'N', line.partition(': ')[2])[:110]}"] += 1
+    lines = [
+        "# Recorded bodies through STEP",
+        "",
+        "Written by `tools/parity/exports`, whose first lines say what it does.",
+        "",
+        f"- Files of the corpus: {len(results)}, of which {different} differ between the versions; {len(left_out)} more are left out, since they take the Rust version "
+        f"over {RUST_LIMIT} s",
+        f"- Bodies: {len(bodies)}. Written as STEP: {sum('STEP' in body for body in bodies)}; bodies read back: {counts['read']}",
+        f"- Meshes: {counts['mesh']}, with {counts['triangles']:,} triangles. Closed: {counts['closed']}; open because the body is a sheet: "
+        f"{counts['sheet']}; open though it is a solid: {counts['open']}; triangles that a middle node folds over: {counts['folded']}",
+        f"- Time: Rust {sum(it[3] for it in results):.0f} s at opt-level 1, Rattle {sum(it[4] for it in results):.0f} s, not optimised",
+    ]
+    if left_out:
+        lines += ["", "Left out: " + ", ".join(f"`{name.removesuffix('.bodies.json')}`" for name in left_out) + "."]
+    if refusals:
+        lines += ["", "What both versions refuse, with its numbers left out:", "", "| Times | What |", "|--:|---|"]
+        lines += [f"| {count} | {what.replace('|', '/')} |" for what, count in refusals.most_common()]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--every", type=int, default=1, help="take one file in N, for a quick look")
+    parser.add_argument("-j", "--jobs", type=int, default=4)
+    parser.add_argument("--no-build", action="store_true", help="use the programs of the last run")
+    options = parser.parse_args()
+    options.optimize = False
+    programs = [pair[1] for pair in steps.programs(options, "exports")]
+    WORK.mkdir(parents=True, exist_ok=True)
+    files = []
+    for path in sorted(CASES.rglob("*.gz"))[:: options.every]:
+        file = WORK / str(path.relative_to(CASES)).replace("/", "__").removesuffix(".gz")
+        file.write_bytes(gzip.decompress(path.read_bytes()))
+        files.append(file)
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
+        for it in pool.map(lambda file: compare(file, programs), files):
+            results.append(it)
+            name, expected, found, *_ = it
+            if expected != found:
+                print(f"DIFFERENT: {name}")
+                for a, b in zip(expected.split("\n"), found.split("\n")):
+                    if a != b:
+                        print(f"  Rust:   {a[:300]}\n  Rattle: {b[:300]}")
+                        break
+            if len(results) % 100 == 0:
+                print(f"{len(results)} of {len(files)} files", flush=True)
+    text = report(results)
+    if options.every == 1:
+        path = ROOT / "docs/parity/exports.md"
+        path.write_text(text)
+        print(f"wrote {path.relative_to(ROOT)}")
+    print("\n".join(text.split("\n")[4:9]))
+    return 1 if any(expected != found for _, expected, found, *_ in results) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
