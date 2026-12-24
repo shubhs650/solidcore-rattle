@@ -1,0 +1,8 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-numerics"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "solidcore's lowest maths: outward rounding by one ulp (next_up, next_down) on plain f64, with no kernel type. Applications may depend on it directly."

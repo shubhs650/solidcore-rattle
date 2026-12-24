@@ -1,0 +1,16 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+package(default_visibility = ["//visibility:public"])
+
+rattle_library(
+    name = "cad_mesh",
+    srcs = glob(["src/**"]),
+    crate_edition = "2024",
+    crate_root = "src/lib.rs",
+    deps = [
+        "//crates/cad-values:cad_values",
+        "//support/serde:serde",
+        "@rattle//library/std",
+    ],
+)

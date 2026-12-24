@@ -1,0 +1,5 @@
+# The solidcore crates that are ported, each after the ones that it uses.
+solidcore-numerics
+cad-values
+cad-mesh
+cad-geom

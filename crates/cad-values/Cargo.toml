@@ -1,0 +1,14 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "cad-values"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Plain CAD values shared by kernels and the applications on them: points and vectors, sketch planes and planar profiles. Belongs to no kernel; computes no geometry."
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

@@ -1,0 +1,22 @@
+Rattle refuses a closure that returns an iterator which borrows from its argument.
+
+diff -ruN a/crates/cad-geom/src/cage_symmetry/settling.rs b/crates/cad-geom/src/cage_symmetry/settling.rs
+--- a/crates/cad-geom/src/cage_symmetry/settling.rs
++++ b/crates/cad-geom/src/cage_symmetry/settling.rs
+@@ -172,13 +172,13 @@
+         _ => false,
+     };
+     let regular = |face: &[usize]| {
+-        let copies = |&first: &usize| group(partners, first).filter(|v| face.contains(v));
+         matches!(map, SymmetryMap::Circular(_))
+             && face.len() == map.order()
+             && face
+                 .first()
+-                .map(copies)
+-                .is_some_and(|c| c.count() == face.len())
++                .is_some_and(|&first| {
++                    group(partners, first).filter(|v| face.contains(v)).count() == face.len()
++                })
+     };
+     // The axis passes through the face, clear of its edges: its corners lead once around the axis.
+     // Every turned copy then passes through the same point of the axis, so the face has to be

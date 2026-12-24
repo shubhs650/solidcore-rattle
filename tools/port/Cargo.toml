@@ -1,0 +1,19 @@
+[package]
+name = "port"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "Turns the pinned solidcore source into the Rattle tree."
+
+[dependencies]
+proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
+serde_json = "1"
+syn = { version = "2", features = ["full", "visit", "extra-traits"] }
+
+# The tool is no part of the kernel's workspace, which only holds what Rattle builds.
+[workspace]
+
+[profile.dev]
+opt-level = 1
