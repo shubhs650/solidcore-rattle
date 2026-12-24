@@ -1,0 +1,63 @@
+diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs b/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs
+--- a/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs
++++ b/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs
+@@ -96,7 +96,7 @@
+             continue;
+         }
+         let (pieces, edges) = piece(&splits(k, source, open)?, met.open);
+-        tried.extend(&pieces);
++        tried.extend(pieces.iter().copied());
+         if edges.is_empty() {
+             continue;
+         }
+@@ -285,7 +285,7 @@
+         let before = faces.len();
+         for (_, pair) in splits {
+             if pair.iter().any(|f| faces.contains(f)) {
+-                faces.extend(pair);
++                faces.extend(pair.iter().copied());
+             }
+         }
+         if faces.len() == before {
+diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/p1.rs b/crates/solidcore-offset/src/offset/offset_executive/p1.rs
+--- a/crates/solidcore-offset/src/offset/offset_executive/p1.rs
++++ b/crates/solidcore-offset/src/offset/offset_executive/p1.rs
+@@ -3093,10 +3093,12 @@
+         // objects (its glue merges and splits carry their attributes, as upstream's
+         // objects' own do) through the caller's stores under the result identities;
+         // without them, on call-local records.
+-        let run = |kernel: &mut Kernel,
+-                   result: &mut Brep,
+-                   edits: Option<&mut dyn StitchEditContext>|
+-         -> Result<bool> {
++        fn run(
++            kernel: &mut Kernel,
++            result: &mut Brep,
++            edits: Option<&mut dyn StitchEditContext>,
++            create_offset_solid: bool,
++        ) -> Result<bool> {
+             if create_offset_solid {
+                 // Tol: StitchIntoShell() adds in the tols of the topology objects,
+                 // so the Brep's tolerance should be plenty.
+@@ -3110,7 +3112,7 @@
+                 let stitched = stitch::stitch_into_solid_with(kernel, result, edits, true)?;
+                 Ok(stitched.produces_a_solid)
+             }
+-        };
++        }
+         let solid = match notifications.as_deref_mut() {
+             Some(n) => {
+                 let key_of = n.result_key_of;
+@@ -3127,10 +3129,10 @@
+                         env: &mut env,
+                         curve_identity: CurveIdentity::Legacy(curve_ref),
+                     };
+-                    run(kernel, &mut result, Some(&mut edits))
++                    run(kernel, &mut result, Some(&mut edits), create_offset_solid)
+                 })??
+             }
+-            None => run(kernel, &mut result, None)?,
++            None => run(kernel, &mut result, None, create_offset_solid)?,
+         };
+ 
+         let regions = bp1::regions(&result, None)?;

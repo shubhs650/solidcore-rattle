@@ -1,0 +1,12 @@
+diff -ruN a/crates/solidcore-sweep/src/sweep/stations.rs b/crates/solidcore-sweep/src/sweep/stations.rs
+--- a/crates/solidcore-sweep/src/sweep/stations.rs
++++ b/crates/solidcore-sweep/src/sweep/stations.rs
+@@ -1454,7 +1454,7 @@
+                 for (j, (values, out)) in y.chunks_exact(3).zip(dy.chunks_exact_mut(3)).enumerate()
+                 {
+                     let offset = j * 3;
+-                    let get = |k| {
++                    let get = |k: usize| {
+                         values.get(k).copied().unwrap_or(0.0)
+                             + initial.get(offset + k).copied().unwrap_or(0.0)
+                             + if j == k { 1.0 } else { 0.0 }

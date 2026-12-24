@@ -1,0 +1,30 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-kernel"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "The solidcore kernel's code; the solidcore crate re-exports it"
+
+[features]
+attempts = []
+profile = []
+test-support = []
+
+[dependencies]
+cad-geom = { workspace = true }
+cad-refusals = { workspace = true }
+cad-values = { workspace = true }
+rayon = { workspace = true }
+serde = { workspace = true }
+solidcore-failure = { workspace = true }
+solidcore-nurbs = { workspace = true }
+solidcore-par = { workspace = true }
+solidcore-weld-values = { workspace = true }
+spade = { workspace = true }
+unstable = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+caught = { workspace = true }

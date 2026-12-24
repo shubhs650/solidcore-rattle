@@ -1,0 +1,13 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_ssi",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/cad-geom:cad_geom",
+        "//crates/solidcore:solidcore",
+        "@rattle//library/std",
+    ],
+)

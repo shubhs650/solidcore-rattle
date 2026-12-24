@@ -1,0 +1,26 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_tess",
+    crate_edition = "2024",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/cad-geom:cad_geom",
+        "//crates/cad-mesh:cad_mesh",
+        "//support/rayon:rayon",
+        "//support/serde:serde",
+        "//crates/solidcore:solidcore",
+        "//crates/solidcore-convert:solidcore_convert",
+        "//crates/solidcore-par:solidcore_par",
+        "//crates/solidcore-record:solidcore_record",
+        "//support/spade:spade",
+        "//support/unstable:unstable",
+        "@rattle//library/std",
+    ],
+    test_deps = [
+        "//support/flate2:flate2",
+        "//support/serde_json:serde_json",
+        "//crates/solidcore-ops:solidcore_ops",
+    ],
+)

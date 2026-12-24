@@ -1,0 +1,24 @@
+diff -ruN a/crates/solidcore-forms/src/form_pipe/sweep.rs b/crates/solidcore-forms/src/form_pipe/sweep.rs
+--- a/crates/solidcore-forms/src/form_pipe/sweep.rs
++++ b/crates/solidcore-forms/src/form_pipe/sweep.rs
+@@ -178,7 +178,7 @@
+             grid.push(id);
+         }
+     }
+-    let at = |index| {
++    let at = |index: usize| {
+         grid.get(index)
+             .copied()
+             .ok_or_else(|| bad("pipe cap lost a grid vertex"))
+diff -ruN a/crates/solidcore-forms/src/form_subdivision.rs b/crates/solidcore-forms/src/form_subdivision.rs
+--- a/crates/solidcore-forms/src/form_subdivision.rs
++++ b/crates/solidcore-forms/src/form_subdivision.rs
+@@ -224,7 +224,7 @@
+         return Err(bad("invalid bounded subdivision incidence"));
+     }
+     validate_step_incidence(points.len(), faces, edges, incident)?;
+-    let point = |id| {
++    let point = |id: usize| {
+         points
+             .get(id)
+             .copied()

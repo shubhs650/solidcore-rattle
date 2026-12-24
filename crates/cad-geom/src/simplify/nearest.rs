@@ -141,7 +141,7 @@ impl Bvh {
             let key = |i: &u32| axis(centre(*i));
             // Proven: the divisor is the constant 2, not zero.
             let mid = span.len() / 2;
-            span.select_nth_unstable_by(mid, |a, b| key(a).total_cmp(&key(b)));
+            ::unstable::select_nth_by(&mut span[..], ::unstable::Kind::Word, mid, |a, b| key(a).total_cmp(&key(b)));
             let left = nodes.len();
             nodes.push(Node {
                 bounds: Aabb3::EMPTY,

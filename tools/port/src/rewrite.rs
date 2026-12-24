@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Applies the rules to one file.
 
-use crate::edit::{Edits, indentation, range_of};
+use crate::edit::{Edits, indentation, line_start, range_of, text_of};
 use crate::{Outcome, error_rule, serde_rule};
 use proc_macro2::{TokenStream, TokenTree};
 use syn::visit::Visit;
@@ -63,37 +63,113 @@ fn included_path(tokens: TokenStream) -> Option<Vec<Option<String>>> {
     }
 }
 
-/// Rewrites the paths of a text's `include_str!`s. `place` gives the new path for the parts of one.
-pub fn includes(source: &str, place: &mut dyn FnMut(&[Option<String>]) -> Outcome<String>) -> Outcome<String> {
-    fn search(
-        tokens: TokenStream,
-        edits: &mut Edits,
-        place: &mut dyn FnMut(&[Option<String>]) -> Outcome<String>,
-    ) -> Outcome<()> {
+/// Gives the new path for the parts of an included file's. The flag says that it is read when the program
+/// runs: then the path is inside the crate's folder, and else as seen from the file.
+type Place<'p> = &'p mut dyn FnMut(&[Option<String>], bool) -> Outcome<String>;
+
+/// Rewrites the paths of a text's `include_str!`s, and turns its `include_bytes!`s, which Rattle lacks, into
+/// reads of the file.
+pub fn includes(source: &str, place: Place<'_>) -> Outcome<String> {
+    fn search(tokens: TokenStream, edits: &mut Edits, place: Place<'_>) -> Outcome<()> {
         let tokens: Vec<TokenTree> = tokens.into_iter().collect();
         for (at, token) in tokens.iter().enumerate() {
             let TokenTree::Group(group) = token else { continue };
-            let is_include = at >= 2
-                && matches!(&tokens[at - 1], TokenTree::Punct(it) if it.as_char() == '!')
-                && matches!(&tokens[at - 2], TokenTree::Ident(it) if it == "include_str");
-            if !is_include {
+            let is_macro = at >= 2 && matches!(&tokens[at - 1], TokenTree::Punct(it) if it.as_char() == '!');
+            let name = if is_macro { tokens[at - 2].to_string() } else { String::new() };
+            if !["include_str", "include_bytes"].contains(&name.as_str()) {
                 search(group.stream(), edits, place)?;
                 continue;
             }
             let path = included_path(group.stream())
-                .ok_or_else(|| format!("include_str!({}) has no rule", group.stream()))?;
+                .ok_or_else(|| format!("{name}!({}) has no rule", group.stream()))?;
+            if name == "include_bytes" {
+                let whole = tokens[at - 2].span().byte_range().start..group.span_close().byte_range().end;
+                let path = format!("/{}", place(&path, true)?);
+                edits.replace(
+                    whole,
+                    format!(
+                        "{{ static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!(\"CARGO_MANIFEST_DIR\"), {path:?})).unwrap()).as_slice() }}"
+                    ),
+                );
+                continue;
+            }
             let (open, close) = (group.span_open().byte_range(), group.span_close().byte_range());
-            edits.replace(open.end..close.start, format!("{:?}", place(&path)?));
+            edits.replace(open.end..close.start, format!("{:?}", place(&path, false)?));
         }
         Ok(())
     }
-    if !source.contains("include_str!") {
+    if !source.contains("include_str!") && !source.contains("include_bytes!") {
         return Ok(source.to_owned());
     }
     let tokens: TokenStream = source.parse().map_err(|error: proc_macro2::LexError| error.to_string())?;
     let mut edits = Edits::new();
     search(tokens, &mut edits, place)?;
     edits.apply(source)
+}
+
+/// Writes an impl of `AttributeHandlersBase` beside each `impl AttributeHandlers for`. In Rust one impl gives every
+/// such type that trait. Rattle refuses it, since `AttributeHandlers` is what its bound asks for and has
+/// it as its supertrait. `kernel` is the path of the crate that has the traits.
+pub fn attribute_handlers(source: String, kernel: &str) -> Outcome<String> {
+    struct Impls<'s> {
+        source: &'s str,
+        traits: String,
+        edits: Edits,
+    }
+    impl Visit<'_> for Impls<'_> {
+        fn visit_item_impl(&mut self, item: &syn::ItemImpl) {
+            syn::visit::visit_item_impl(self, item);
+            let Some(of) = item.trait_.as_ref().and_then(|(_, path, _)| path.segments.last()) else { return };
+            let start = range_of(&item.impl_token).start;
+            if of.ident == "AttributeHandlersBase" {
+                self.edits.remove_line(self.source, start..range_of(item).end);
+            }
+            if of.ident != "AttributeHandlers" {
+                return;
+            }
+            let ty = text_of(self.source, &*item.self_ty);
+            let params: Vec<&str> = item.generics.params.iter().map(|it| text_of(self.source, it)).collect();
+            let params = if params.is_empty() { String::new() } else { format!("<{}>", params.join(", ")) };
+            let bounds = item.generics.where_clause.as_ref().map_or("", |it| text_of(self.source, it));
+            let traits = &self.traits;
+            let text = format!(
+                "impl{params} {traits}::AttributeHandlersBase for {ty} {bounds}{{
+    fn clone_box(&self) -> Box<dyn {traits}::AttributeHandlers> {{
+        Box::new(self.clone())
+    }}
+    fn as_any(&self) -> &dyn ::std::any::Any {{
+        self
+    }}
+    fn eq_dyn(&self, other: &dyn {traits}::AttributeHandlers) -> bool {{
+        other.as_any().downcast_ref::<Self>().is_some_and(|other| other == self)
+    }}
+}}
+"
+            );
+            let indent = indentation(self.source, start);
+            self.edits.insert(line_start(self.source, start), text.lines().map(|line| format!("{indent}{line}\n")).collect());
+        }
+    }
+    if !source.contains("AttributeHandlers for ") && !source.contains("AttributeHandlersBase for ") {
+        return Ok(source);
+    }
+    let file = syn::parse_file(&source).map_err(|error| error.to_string())?;
+    let mut impls = Impls { source: &source, traits: format!("{kernel}::geom::attribute"), edits: Edits::new() };
+    impls.visit_file(&file);
+    impls.edits.apply(&source)
+}
+
+/// Takes the `const` from the functions of these names.
+pub fn drop_const(source: String, names: &[String]) -> Outcome<String> {
+    let mut text = source;
+    for name in names {
+        let (old, new) = (format!("const fn {name}("), format!("fn {name}("));
+        if !text.contains(&old) {
+            return Err(format!("tools/port/not-const.txt names {name}, but there is no such const fn"));
+        }
+        text = text.replace(&old, &new);
+    }
+    Ok(text)
 }
 
 /// Sends the `catch_unwind`s of test code to `support/caught`. The code of a library keeps `std`'s.

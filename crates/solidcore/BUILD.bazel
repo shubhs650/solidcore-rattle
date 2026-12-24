@@ -1,0 +1,29 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/solidcore-blend:solidcore_blend",
+        "//crates/solidcore-deform:solidcore_deform",
+        "//crates/solidcore-develop:solidcore_develop",
+        "//crates/solidcore-faceted:solidcore_faceted",
+        "//crates/solidcore-forms:solidcore_forms",
+        "//crates/solidcore-hlr:solidcore_hlr",
+        "//crates/solidcore-kernel:solidcore_kernel",
+        "//crates/solidcore-local:solidcore_local",
+        "//crates/solidcore-meshfit:solidcore_meshfit",
+        "//crates/solidcore-numerics:solidcore_numerics",
+        "//crates/solidcore-offset:solidcore_offset",
+        "//crates/solidcore-sweep:solidcore_sweep",
+        "//crates/solidcore-threads:solidcore_threads",
+        "@rattle//library/std",
+    ],
+    test_deps = [
+        "//support/serde:serde",
+        "//support/serde_json:serde_json",
+        "//support/caught:caught",
+    ],
+)

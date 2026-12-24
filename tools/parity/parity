@@ -41,7 +41,7 @@ class Program:
     """The parts that are in the program, and the reason why each other part is not."""
 
     def __init__(self, crate, only):
-        port = ROOT / "tools/port/target/debug/port"
+        port = ROOT / "tools/port/target/release/port"
         self.crate = crate
         self.parts = []
         # The types of the crates below are needed too, to make arguments of them.

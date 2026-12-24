@@ -1,0 +1,12 @@
+diff -ruN a/crates/solidcore-step/src/assembly.rs b/crates/solidcore-step/src/assembly.rs
+--- a/crates/solidcore-step/src/assembly.rs
++++ b/crates/solidcore-step/src/assembly.rs
+@@ -653,7 +653,7 @@
+         if rows.len() < 2 || first.len() < 2 || rows.iter().any(|row| row.len() != first.len()) {
+             return Err(unsupported_here());
+         }
+-        let column = |j| rows.iter().map(|row| row.get(j).copied()).collect::<Option<Vec<_>>>().ok_or_else(unsupported_here);
++        let column = |j: usize| rows.iter().map(|row| row.get(j).copied()).collect::<Option<Vec<_>>>().ok_or_else(unsupported_here);
+         let left = column(0)?;
+         let right = column(first.len().checked_sub(1).ok_or_else(unsupported_here)?)?;
+         let tol = self.tol;

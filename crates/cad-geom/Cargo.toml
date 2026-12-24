@@ -13,6 +13,7 @@ cad-values = { workspace = true }
 libm = { workspace = true }
 serde = { workspace = true }
 solidcore-numerics = { workspace = true }
+unstable = { workspace = true }
 
 [dev-dependencies]
 serde_json = { workspace = true }

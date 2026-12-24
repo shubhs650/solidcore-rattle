@@ -1,0 +1,15 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_threads",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/solidcore-kernel:solidcore_kernel",
+        "@rattle//library/std",
+    ],
+    test_deps = [
+        "//support/caught:caught",
+    ],
+)

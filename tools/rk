@@ -3,6 +3,7 @@
 """rk: builds, tests and proves the crates of graph.json with Rattle.
 
     tools/rk build [CRATE[:BINARY]]... [-O]  compile, without proofs, and link the binaries
+    tools/rk check [CRATE]... [--tests]      check types and borrows in all crates, and show every error
     tools/rk watch CRATE[:BINARY]            build again each time that a file changes
     tools/rk test [CRATE]... [-k TEXT]       run the tests, each in a process of its own
     tools/rk quick [CRATE]... [-k TEXT]      the same from one program, which builds faster; with
@@ -32,12 +33,13 @@ HOME = Path(os.environ.get("RATTLE_HOME", STORE / "toolchain/rattle/rattle"))
 RATTLE = HOME / "build/rattle"
 LIBRARY = ["core", "os", "access", "heap", "global", "alloc", "std"]
 OUT = ROOT / ".rk"
-PORT = ROOT / "tools/port/target/debug/port"
+PORT = ROOT / "tools/port/target/release/port"
 
 # How a test's process ends, as bazel/harness/protocol.rt has it.
 PASSED, RETURNED_ERROR, NO_SUCH_TEST = 50, 51, 52
 PANICKED = -4  # SIGILL
 OUT_OF_STACK = -5  # SIGTRAP
+TIMED_OUT = "timed out"
 
 
 def aborts():
@@ -161,14 +163,43 @@ class Steps:
     async def compiled(self, output, crate, root, deps, options, sources, tests):
         """Writes a crate's interface, layouts, bodies and exports, once those below it exist."""
         await asyncio.gather(*[self.library(dep) for dep in deps if dep not in LIBRARY])
+        await asyncio.gather(*self.halves(output, crate, root, deps, options, sources, tests))
+
+    def halves(self, output, crate, root, deps, options, sources, tests):
+        """The step for a crate's interface, and the one for its bodies. Other crates need only the first."""
         used = ["core", "std", *deps]
         words = [word for dep in used for word in ("--interface", self.file(dep, "rti"), "--codegen-interface", self.file(dep, "rtc"))]
         words += options + (["--tests"] if tests else []) + [root]
         inputs = sources + [self.file(dep, kind) for dep in used for kind in ("rti", "rtc")]
         rti, rtc, rtb, rtg = (self.file(output, kind) for kind in ("rti", "rtc", "rtb", "rtg"))
-        await asyncio.gather(
+        return (
             self.step(["interface", "--crate-name", crate, "--output", rti, "--codegen-output", rtc, *words], inputs, [rti, rtc]),
             self.step(["bodies", "--crate-name", crate, "--output", rtb, "--export-output", rtg, *words], inputs, [rtb, rtg]),
+        )
+
+    def checked_interface(self, name, bodies):
+        """The interface of a crate, once those below it exist. Its bodies' step goes on the list."""
+
+        async def make():
+            info = self.graph.crates[name]
+            await asyncio.gather(*[self.checked_interface(dep, bodies) for dep in info["deps"]])
+            root = ROOT / info["folder"] / info["root"]
+            first, second = self.halves(name, name, root, info["deps"], self.graph.options(name), self.sources(name), False)
+            bodies.append(asyncio.ensure_future(second))
+            await first
+
+        return self.once(("interface", name), make)
+
+    async def checked_tests(self, package, test, bodies):
+        info = self.graph.crates[package]
+        folder = ROOT / info["folder"]
+        deps = info["deps"] + info["dev_deps"] + ([package] if test else [])
+        await asyncio.gather(*[self.checked_interface(dep, bodies) for dep in deps])
+        crate = test or package
+        root = folder / (info["tests"][test] if test else info["root"])
+        await asyncio.gather(
+            *self.halves(f"{package}.{test or 'unit'}", crate, root, deps, self.graph.options(package, crate), self.sources(package), True),
+            return_exceptions=False,
         )
 
     async def object(self, output, crate, below):
@@ -252,7 +283,16 @@ def caught_by(text):
     return calls[-1], text.rpartition("panicked at ")[2].partition("\n")[2].removesuffix("\n")
 
 
-async def run_test(free, program, number, how, folder):
+async def output_of(process, limit):
+    """What a process writes, and whether it ended in time."""
+    try:
+        return (await asyncio.wait_for(process.communicate(), limit))[0], True
+    except asyncio.TimeoutError:
+        process.kill()
+        return (await process.communicate())[0], False
+
+
+async def run_test(free, program, number, how, folder, limit):
     """Whether a test ended as it should, what it wrote, and how long it took."""
     async with free:
         start = time.monotonic()
@@ -262,8 +302,10 @@ async def run_test(free, program, number, how, folder):
                 program, number, cwd=folder, env=environment, stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
             )
-            output, _ = await process.communicate()
+            output, in_time = await output_of(process, limit)
             text = output.decode(errors="replace")
+            if not in_time:
+                return False, TIMED_OUT, CATCH.sub("", text), time.monotonic() - start
             # A panic that the test catches is given to it in a new process (support/caught).
             caught = caught_by(text) if process.returncode == PANICKED else None
             if caught is None:
@@ -285,7 +327,7 @@ def summary(counts):
 
 
 def exit_word(code):
-    return {RETURNED_ERROR: "returned an error", PANICKED: "panicked", OUT_OF_STACK: "ran out of stack"}.get(code, f"exit status {code}")
+    return {TIMED_OUT: "took too long", RETURNED_ERROR: "returned an error", PANICKED: "panicked", OUT_OF_STACK: "ran out of stack"}.get(code, f"exit status {code}")
 
 
 async def test(graph, options):
@@ -307,7 +349,7 @@ async def test(graph, options):
 
     free = asyncio.Semaphore(options.jobs)
     totals = [0, 0, 0, 0]
-    report = []
+    report = open(OUT / "test-results.txt", "w")
     ending = aborts()
     for (package, _), program in zip(wanted, built):
         if isinstance(program, BaseException):
@@ -319,23 +361,41 @@ async def test(graph, options):
         ignored = [it for it in chosen if it[2:] == ["ignored"] and not options.ignored]
         run = [it for it in chosen if it not in ignored]
         caught = [it for it in run if it[1] in ending]
-        results = await asyncio.gather(*[
-            run_test(free, path, it[0], f"panics {ending[it[1]]}" if it in caught else it[2] if len(it) > 2 else "", folder)
-            for it in run
-        ])
-        failed = 0
-        for it, (passed, code, text, spent) in zip(run, results):
-            report.append(f"{output} {it[1]} {'ok' if passed else 'FAILED'} {spent:.3f}")
+        async def one(it):
+            how = f"panics {ending[it[1]]}" if it in caught else it[2] if len(it) > 2 else ""
+            passed, code, text, spent = await run_test(free, path, it[0], how, folder, options.limit)
+            print(f"{output} {it[1]} {'ok' if passed else 'FAILED'} {spent:.3f}", file=report, flush=True)
             if not passed:
-                failed += 1
-                print(f"FAILED {output} {it[1]}: {exit_word(code)}\n{text}")
+                print(f"FAILED {output} {it[1]}: {exit_word(code)}\n{text}", flush=True)
+            return passed
+
+        failed = (await asyncio.gather(*map(one, run))).count(False)
         if chosen:
             counts = [len(run) - failed - len(caught), failed, len(ignored), len(caught)]
             print(f"{output}: {summary(counts)}, {time.monotonic() - start:.2f} s")
             totals = [a + b for a, b in zip(totals, counts)]
-    (OUT / "test-results.txt").write_text("\n".join(report) + "\n")
     print(f"total: {summary(totals)}")
     return 1 if totals[1] or failures else 0
+
+
+async def check(graph, options):
+    names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
+    steps = Steps(graph, options.jobs)
+    start = time.monotonic()
+    bodies = []
+    wanted = [steps.checked_interface(name, bodies) for name in names if graph.crates[name]["root"]]
+    if options.tests:
+        wanted += [steps.checked_tests(name, None, bodies) for name in names if graph.crates[name]["root"]]
+        wanted += [steps.checked_tests(name, test, bodies) for name in names for test in graph.crates[name]["tests"]]
+    results = await asyncio.gather(*wanted, return_exceptions=True)
+    results += await asyncio.gather(*bodies, return_exceptions=True)
+    failures = dict.fromkeys(str(it) for it in results if isinstance(it, Failure))
+    for it in results:
+        if isinstance(it, BaseException) and not isinstance(it, Failure):
+            raise it
+    print("\n".join(failures), end="\n" if failures else "", file=sys.stderr)
+    print(f"checked in {time.monotonic() - start:.2f} s ({steps.ran} steps), {len(failures)} refused")
+    return 1 if failures else 0
 
 
 QUICK_MAIN = """// Written by `tools/rk quick`.
@@ -454,7 +514,7 @@ class Quick:
         free = asyncio.Semaphore(options.jobs)
         start = time.monotonic()
         results = await asyncio.gather(*[
-            run_test(free, self.program, it[0], it[3], ROOT / self.graph.crates[self.roots[it[1]][0]]["folder"]) for it in run
+            run_test(free, self.program, it[0], it[3], ROOT / self.graph.crates[self.roots[it[1]][0]]["folder"], options.limit) for it in run
         ])
         failed = 0
         for it, (passed, code, text, _) in zip(run, results):
@@ -561,15 +621,17 @@ def bazel(graph, options):
 def main():
     parser = argparse.ArgumentParser(prog="rk", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("build", "test", "quick", "prove", "watch", "run", "list"):
+    for name in ("build", "check", "test", "quick", "prove", "watch", "run", "list"):
         command = commands.add_parser(name)
         command.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
         if name in ("build", "watch", "run"):
             command.add_argument("-O", "--optimize", action="store_true", help="compile with -O3")
-        if name in ("build", "test", "quick", "prove"):
+        if name in ("build", "check", "test", "quick", "prove"):
             command.add_argument("crates", nargs="*")
         if name in ("watch", "run"):
             command.add_argument("binary")
+        if name == "check":
+            command.add_argument("--tests", action="store_true", help="check the tests too")
         if name == "watch":
             command.add_argument("--on-request", action="store_true", help="build at each line of standard input instead")
         if name == "run":
@@ -580,6 +642,7 @@ def main():
             command.add_argument("-k", default="", help="run only the tests whose names hold this")
             command.add_argument("--ignored", action="store_true", help="run the ignored tests too")
             command.add_argument("--no-run", action="store_true", help="only build the test programs")
+            command.add_argument("--limit", type=float, default=600, help="how many seconds a test may take")
     options = parser.parse_args()
     try:
         if not RATTLE.exists():
@@ -590,8 +653,8 @@ def main():
             return 0
         if options.command == "prove":
             return bazel(graph, options)
-        if options.command in ("build", "test", "quick"):
-            return asyncio.run({"build": build, "test": test, "quick": quick}[options.command](graph, options))
+        if options.command in ("build", "check", "test", "quick"):
+            return asyncio.run({"build": build, "check": check, "test": test, "quick": quick}[options.command](graph, options))
         output, words = build_command(graph, *chosen_binary(graph, options.binary), options)
         if options.command == "watch":
             return subprocess.run([*words, "--incremental" if options.on_request else "--watch"]).returncode

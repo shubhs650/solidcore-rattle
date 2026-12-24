@@ -5,10 +5,12 @@ members = [
     "support/caught",
     "support/flate2",
     "support/libm",
+    "support/rayon",
     "support/robust",
     "support/serde",
     "support/serde_json",
     "support/spade",
+    "support/unstable",
     "crates/solidcore-numerics",
     "crates/cad-values",
     "crates/cad-mesh",
@@ -19,6 +21,25 @@ members = [
     "crates/solidcore-par",
     "crates/solidcore-nurbs",
     "crates/solidcore-record",
+    "crates/solidcore-kernel",
+    "crates/solidcore-sweep",
+    "crates/solidcore-deform",
+    "crates/solidcore-faceted",
+    "crates/solidcore-hlr",
+    "crates/solidcore-develop",
+    "crates/solidcore-threads",
+    "crates/solidcore-local",
+    "crates/solidcore-meshfit",
+    "crates/solidcore-blend",
+    "crates/solidcore-offset",
+    "crates/solidcore-forms",
+    "crates/solidcore",
+    "crates/solidcore-convert",
+    "crates/solidcore-ssi",
+    "crates/solidcore-step-export",
+    "crates/solidcore-ops",
+    "crates/solidcore-tess",
+    "crates/solidcore-step",
 ]
 exclude = ["tools"]
 
@@ -26,10 +47,12 @@ exclude = ["tools"]
 caught = { path = "support/caught" }
 flate2 = { path = "support/flate2" }
 libm = { path = "support/libm" }
+rayon = { path = "support/rayon" }
 robust = { path = "support/robust" }
 serde = { path = "support/serde" }
 serde_json = { path = "support/serde_json" }
 spade = { path = "support/spade" }
+unstable = { path = "support/unstable" }
 solidcore-numerics = { path = "crates/solidcore-numerics" }
 cad-values = { path = "crates/cad-values" }
 cad-mesh = { path = "crates/cad-mesh" }
@@ -40,3 +63,22 @@ solidcore-weld-values = { path = "crates/solidcore-weld-values" }
 solidcore-par = { path = "crates/solidcore-par" }
 solidcore-nurbs = { path = "crates/solidcore-nurbs" }
 solidcore-record = { path = "crates/solidcore-record" }
+solidcore-kernel = { path = "crates/solidcore-kernel" }
+solidcore-sweep = { path = "crates/solidcore-sweep" }
+solidcore-deform = { path = "crates/solidcore-deform" }
+solidcore-faceted = { path = "crates/solidcore-faceted" }
+solidcore-hlr = { path = "crates/solidcore-hlr" }
+solidcore-develop = { path = "crates/solidcore-develop" }
+solidcore-threads = { path = "crates/solidcore-threads" }
+solidcore-local = { path = "crates/solidcore-local" }
+solidcore-meshfit = { path = "crates/solidcore-meshfit" }
+solidcore-blend = { path = "crates/solidcore-blend" }
+solidcore-offset = { path = "crates/solidcore-offset" }
+solidcore-forms = { path = "crates/solidcore-forms" }
+solidcore = { path = "crates/solidcore" }
+solidcore-convert = { path = "crates/solidcore-convert" }
+solidcore-ssi = { path = "crates/solidcore-ssi" }
+solidcore-step-export = { path = "crates/solidcore-step-export" }
+solidcore-ops = { path = "crates/solidcore-ops" }
+solidcore-tess = { path = "crates/solidcore-tess" }
+solidcore-step = { path = "crates/solidcore-step" }

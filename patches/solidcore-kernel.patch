@@ -1,0 +1,811 @@
+diff -ruN a/crates/solidcore-kernel/src/blend/fillet_section/section.rs b/crates/solidcore-kernel/src/blend/fillet_section/section.rs
+--- a/crates/solidcore-kernel/src/blend/fillet_section/section.rs
++++ b/crates/solidcore-kernel/src/blend/fillet_section/section.rs
+@@ -1217,7 +1217,7 @@
+     ) -> (Vec<Vec3>, Vec<f64>) {
+         let ld = self.width();
+         let ss = [a.s, b.s];
+-        let hermite = |va: &[Vec3], da: &[Vec3], vb: &[Vec3], db: &[Vec3], dib: &[Vec3], q| {
++        let hermite = |va: &[Vec3], da: &[Vec3], vb: &[Vec3], db: &[Vec3], dib: &[Vec3], q: usize| {
+             let at = |x: &[Vec3]| {
+                 x.get(q)
+                     .copied()
+diff -ruN a/crates/solidcore-kernel/src/boolean/merge/p4/arena_pair.rs b/crates/solidcore-kernel/src/boolean/merge/p4/arena_pair.rs
+--- a/crates/solidcore-kernel/src/boolean/merge/p4/arena_pair.rs
++++ b/crates/solidcore-kernel/src/boolean/merge/p4/arena_pair.rs
+@@ -726,7 +726,7 @@
+     absent: Brep,
+ }
+ 
+-impl<'b, P: core::ops::Deref<Target = ArenaPair<'b>>> Objs<P> {
++impl<'b, P: crate::reference::Reference<Target = ArenaPair<'b>>> Objs<P> {
+     fn new(two: P, b: i8) -> Self {
+         Self {
+             two,
+diff -ruN a/crates/solidcore-kernel/src/boolean/merge/p5.rs b/crates/solidcore-kernel/src/boolean/merge/p5.rs
+--- a/crates/solidcore-kernel/src/boolean/merge/p5.rs
++++ b/crates/solidcore-kernel/src/boolean/merge/p5.rs
+@@ -597,52 +597,71 @@
+     use crate::curve::line::Line;
+     use crate::geom::context::MarkLock;
+     use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
+-    use crate::topology::{Edge, Edgeuse, EdgeuseOwner, Vertexuse, VertexuseOwner};
++    use crate::topology::{Edge, Edgeuse, EdgeuseOwner, FaceId, Vertexuse, VertexuseOwner};
+ 
+     fn copy<'a>(
+         records: &'a mut crate::topology::topology::NotifyRecords,
+         attributes: &'a mut AttributeStore,
+     ) -> TopologyCopy<'a> {
+-        TopologyCopy {
+-            vertices: VertexCopy {
+-                records,
+-                attributes,
+-                source_key: &|v| ObjectRef {
+-                    key: ObjectKey(1_000_000 + u64::from(v.index())),
++        // (functions, and not closures: Rattle keeps no closure for as long as `'a`)
++        fn vertex_source(v: VertexId) -> ObjectRef {
++            ObjectRef {
++                key: ObjectKey(1_000_000 + u64::from(v.index())),
++                type_code: 16021,
++            }
++        }
++        fn destination(e: EntityRef) -> ObjectRef {
++            match e {
++                EntityRef::Vertex(v) => ObjectRef {
++                    key: ObjectKey(u64::from(v.index())),
+                     type_code: 16021,
+                 },
+-                destination_key: &|e| match e {
+-                    EntityRef::Vertex(v) => ObjectRef {
+-                        key: ObjectKey(u64::from(v.index())),
+-                        type_code: 16021,
+-                    },
+-                    EntityRef::Vertexuse(v) => ObjectRef {
+-                        key: ObjectKey(2_000_000 + u64::from(v.index())),
+-                        type_code: 16006,
+-                    },
+-                    _ => ObjectRef {
+-                        key: ObjectKey(3_000_000),
+-                        type_code: 16001,
+-                    },
++                EntityRef::Vertexuse(v) => ObjectRef {
++                    key: ObjectKey(2_000_000 + u64::from(v.index())),
++                    type_code: 16006,
+                 },
+-            },
+-            edge_source_key: &|e| ObjectRef {
++                _ => ObjectRef {
++                    key: ObjectKey(3_000_000),
++                    type_code: 16001,
++                },
++            }
++        }
++        fn edge_source(e: EdgeId) -> ObjectRef {
++            ObjectRef {
+                 key: ObjectKey(5_000_000 + u64::from(e.index())),
+                 type_code: 16016,
+-            },
+-            edge_destination_key: &|e| ObjectRef {
++            }
++        }
++        fn edge_destination(e: EdgeId) -> ObjectRef {
++            ObjectRef {
+                 key: ObjectKey(4_000_000 + u64::from(e.index())),
+                 type_code: 16016,
+-            },
+-            face_source_key: &|f| ObjectRef {
++            }
++        }
++        fn face_source(f: FaceId) -> ObjectRef {
++            ObjectRef {
+                 key: ObjectKey(7_000_000 + u64::from(f.index())),
+                 type_code: 16002,
+-            },
+-            surface_attributes: true,
+-            face_destination_key: &|f| ObjectRef {
++            }
++        }
++        fn face_destination(f: FaceId) -> ObjectRef {
++            ObjectRef {
+                 key: ObjectKey(6_000_000 + u64::from(f.index())),
+                 type_code: 16002,
++            }
++        }
++        TopologyCopy {
++            vertices: VertexCopy {
++                records,
++                attributes,
++                source_key: &vertex_source,
++                destination_key: &destination,
+             },
++            edge_source_key: &edge_source,
++            edge_destination_key: &edge_destination,
++            face_source_key: &face_source,
++            surface_attributes: true,
++            face_destination_key: &face_destination,
+         }
+     }
+ 
+diff -ruN a/crates/solidcore-kernel/src/curve/spline_projection.rs b/crates/solidcore-kernel/src/curve/spline_projection.rs
+--- a/crates/solidcore-kernel/src/curve/spline_projection.rs
++++ b/crates/solidcore-kernel/src/curve/spline_projection.rs
+@@ -84,12 +84,12 @@
+     while span > degree && knots.get(span) >= knots.get(span + 1) {
+         span -= 1;
+     }
+-    let point = |i| {
++    let point = |i: usize| {
+         ctrl.get(i)
+             .copied()
+             .ok_or_else(|| invalid("insertion control"))
+     };
+-    let knot = |i| {
++    let knot = |i: usize| {
+         knots
+             .get(i)
+             .copied()
+diff -ruN a/crates/solidcore-kernel/src/error.rs b/crates/solidcore-kernel/src/error.rs
+--- a/crates/solidcore-kernel/src/error.rs
++++ b/crates/solidcore-kernel/src/error.rs
+@@ -816,12 +816,12 @@
+ /// column), so deterministic and wasm-safe; it is not part of what failed, so two failures
+ /// that differ only in it are equal, and no message (nor any golden) shows it.
+ #[derive(Clone, Copy)]
+-pub struct Origin(&'static core::panic::Location<'static>);
++pub struct Origin(core::panic::Location<'static>);
+ 
+ impl Origin {
+     /// The source file the failure was built in.
+     #[must_use]
+-    pub fn file(self) -> &'static str {
++    pub fn file(&self) -> &str {
+         self.0.file()
+     }
+ 
+@@ -919,7 +919,8 @@
+             none_builds: None,
+             cause: None,
+             retry: None,
+-            origin: Origin(core::panic::Location::caller()),
++            // (a copy, since Rattle's `caller` returns the location, and not a reference to one)
++            origin: Origin(core::panic::Location::caller().clone()),
+         }
+     }
+ 
+diff -ruN a/crates/solidcore-kernel/src/geom/context.rs b/crates/solidcore-kernel/src/geom/context.rs
+--- a/crates/solidcore-kernel/src/geom/context.rs
++++ b/crates/solidcore-kernel/src/geom/context.rs
+@@ -485,6 +485,12 @@
+ 
+ /// Receiver of topology-change notifications (`SmNotifyCallback`).
+ pub trait NotifyCallback: std::fmt::Debug + Send {
++    /// Which callback this is. (Rattle has no raw pointer to a `dyn`, which the test would compare.)
++    #[cfg(test)]
++    fn address(&self) -> usize {
++        self as *const Self as *const () as usize
++    }
++
+     /// `SmNotifyCallback::Execute`: called once for every [`object::notify`] of an
+     /// object whose context holds this callback, with the notifying object
+     /// (`caller`) and the operation's data objects (see
+@@ -2132,7 +2138,7 @@
+             let callback = k
+                 .context
+                 .user_notify_callback()
+-                .map(|c| std::ptr::from_ref(c).cast::<()>());
++                .map(|c| c.address());
+             let work = ProofWork::new(32_000);
+             let relay = MetadataRelay::new(work.clone()).unwrap();
+             Context::with_metadata_relay(&mut k, Some(relay.clone()), |k| {
+@@ -2151,7 +2157,7 @@
+                 callback,
+                 k.context
+                     .user_notify_callback()
+-                    .map(|c| std::ptr::from_ref(c).cast::<()>())
++                    .map(|c| c.address())
+             );
+             assert!(k.context.metadata_relay.is_none());
+             let expected = vec![ObjectKey(1), ObjectKey(2), ObjectKey(3)];
+diff -ruN a/crates/solidcore-kernel/src/geom/form_fill/regularity.rs b/crates/solidcore-kernel/src/geom/form_fill/regularity.rs
+--- a/crates/solidcore-kernel/src/geom/form_fill/regularity.rs
++++ b/crates/solidcore-kernel/src/geom/form_fill/regularity.rs
+@@ -288,7 +288,7 @@
+ /// The homogeneous coordinates X, Y, Z, W of one tile as four polynomials.
+ type Position = [Poly; 4];
+ fn homogeneous(degree: [usize; 2], controls: &[Control]) -> Result<Position> {
+-    let component = |axis| {
++    let component = |axis: usize| {
+         Poly::new(
+             degree,
+             controls
+diff -ruN a/crates/solidcore-kernel/src/lib.rs b/crates/solidcore-kernel/src/lib.rs
+--- a/crates/solidcore-kernel/src/lib.rs
++++ b/crates/solidcore-kernel/src/lib.rs
+@@ -62,6 +62,7 @@
+ pub mod prism;
+ pub mod profile;
+ pub mod query;
++mod reference;
+ pub mod surface;
+ pub mod sweep;
+ 
+diff -ruN a/crates/solidcore-kernel/src/nurbs/network.rs b/crates/solidcore-kernel/src/nurbs/network.rs
+--- a/crates/solidcore-kernel/src/nurbs/network.rs
++++ b/crates/solidcore-kernel/src/nurbs/network.rs
+@@ -6706,7 +6706,7 @@
+     /// not.
+     #[test]
+     fn g1_and_g2_conditions_meet_the_face() {
+-        let edge = |c: Box<dyn CrossFace>, g| NetworkCurve {
++        let edge = |c: Box<dyn CrossFace + 'static>, g| NetworkCurve {
+             curve: Box::new(F(|t: f64| v(10.0 * t, 0.0, 0.0))),
+             condition: Some(Condition::new(g, c)),
+         };
+@@ -9925,7 +9925,7 @@
+             let e = |y: f64| if y > 0.0 { det::exp(-1.0 / y) } else { 0.0 };
+             e(x) / (e(x) + e(1.0 - x))
+         };
+-        let target = |what: Fitted, value: Box<dyn FnMut(f64) -> Step<Vec3>>, ders| Target {
++        let target = |what: Fitted, value: Box<dyn FnMut(f64) -> Step<Vec3> + 'static>, ders| Target {
+             what,
+             value,
+             ders,
+diff -ruN a/crates/solidcore-kernel/src/nurbs/srf_nurb.rs b/crates/solidcore-kernel/src/nurbs/srf_nurb.rs
+--- a/crates/solidcore-kernel/src/nurbs/srf_nurb.rs
++++ b/crates/solidcore-kernel/src/nurbs/srf_nurb.rs
+@@ -1276,7 +1276,7 @@
+         let mut sd = vec![vec![Vec3::ZERO; vdr + 1]; udr + 1];
+         let alpha = |k, l, i| {
+             let row = bd.row_u(k, l, i, OP)?;
+-            Ok(move |j| row.get(j).copied().ok_or_else(|| oob(OP)))
++            Ok(move |j: usize| row.get(j).copied().ok_or_else(|| oob(OP)))
+         };
+         let (upper, udr, vdr) = (upper && udr == vdr, sx(udr, OP)?, sx(vdr, OP)?);
+         if pu < TINY_NP && qu < TINY_NP {
+diff -ruN a/crates/solidcore-kernel/src/primitive/api_primitives.rs b/crates/solidcore-kernel/src/primitive/api_primitives.rs
+--- a/crates/solidcore-kernel/src/primitive/api_primitives.rs
++++ b/crates/solidcore-kernel/src/primitive/api_primitives.rs
+@@ -1698,7 +1698,7 @@
+         let world = BrepQuery::new(BrepIdentity {
+             brep_id,
+             keys: &keys,
+-            owner_of: &|_| None,
++            owner_of: &crate::query::brep::no_owner,
+         });
+         let shell = bp1::shells(&mut k, &b, None).unwrap()[0];
+         // A miss and side hit leave the trims lazy; the apex needs the last two.
+diff -ruN a/crates/solidcore-kernel/src/query/brep.rs b/crates/solidcore-kernel/src/query/brep.rs
+--- a/crates/solidcore-kernel/src/query/brep.rs
++++ b/crates/solidcore-kernel/src/query/brep.rs
+@@ -743,7 +743,7 @@
+ }
+ 
+ /// No intermediate geometry owners.
+-fn no_owner(_: ObjectRef) -> Option<ObjectRef> {
++pub(crate) fn no_owner(_: ObjectRef) -> Option<ObjectRef> {
+     None
+ }
+ 
+diff -ruN a/crates/solidcore-kernel/src/query/curve_surface_gap.rs b/crates/solidcore-kernel/src/query/curve_surface_gap.rs
+--- a/crates/solidcore-kernel/src/query/curve_surface_gap.rs
++++ b/crates/solidcore-kernel/src/query/curve_surface_gap.rs
+@@ -6738,9 +6738,11 @@
+             .enumerate()
+             .max_by(|a, b| from_seam(a.1).total_cmp(&from_seam(b.1)))
+             .map_or(0, |(i, _)| i);
+-        let follow = |uvs: &mut dyn Iterator<Item = &mut Point2>| {
++        // (the points by their places: Rattle gives both calls' iterators one lifetime)
++        let follow = |uvs: &mut [Point2], places: &mut dyn Iterator<Item = usize>| {
+             let mut last: Option<f64> = None;
+-            for uv in uvs {
++            for place in places {
++                let Some(uv) = uvs.get_mut(place) else { continue };
+                 let mut at = along(uv);
+                 if let Some(l) = last.filter(|l| (at - l).abs() > half) {
+                     at = if l - lo < hi - l { lo } else { hi };
+@@ -6753,8 +6755,9 @@
+                 last = Some(at);
+             }
+         };
+-        follow(&mut uvs.iter_mut().skip(surest));
+-        follow(&mut uvs.iter_mut().take(surest + 1).rev());
++        let len = uvs.len();
++        follow(uvs, &mut (surest..len));
++        follow(uvs, &mut (0..(surest + 1).min(len)).rev());
+     }
+     Ok(())
+ }
+diff -ruN a/crates/solidcore-kernel/src/query/face/p2.rs b/crates/solidcore-kernel/src/query/face/p2.rs
+--- a/crates/solidcore-kernel/src/query/face/p2.rs
++++ b/crates/solidcore-kernel/src/query/face/p2.rs
+@@ -2292,75 +2292,75 @@
+     trims: &'t [(O, Curve)],
+ }
+ 
+-impl<O: ClassObject, R: core::ops::Deref> ClassGeometry<O> for WithMadeTrimCurves<'_, O, R>
++impl<O: ClassObject, R: crate::reference::Reference> ClassGeometry<O> for WithMadeTrimCurves<'_, O, R>
+ where
+     R::Target: ClassGeometry<O>,
+ {
+     fn curve(&self, o: O) -> Option<&Curve> {
+         match self.trims.iter().find(|(h, _)| *h == o) {
+             Some((_, c)) => Some(c),
+-            None => self.inner.curve(o),
++            None => self.inner.target().curve(o),
+         }
+     }
+     fn intersect_curve(&self, o: O) -> Option<&Curve> {
+         if self.trims.iter().any(|(h, _)| *h == o) {
+             return None;
+         }
+-        self.inner.intersect_curve(o)
++        self.inner.target().intersect_curve(o)
+     }
+     fn surface(&self, o: O) -> Option<&Surface> {
+-        self.inner.surface(o)
++        self.inner.target().surface(o)
+     }
+     fn volume(&self, o: O) -> Option<&crate::surface::volume::Volume> {
+-        self.inner.volume(o)
++        self.inner.target().volume(o)
+     }
+     fn point(&self, o: O) -> Option<Point3> {
+-        self.inner.point(o)
++        self.inner.target().point(o)
+     }
+     fn classification_vertex_point(&self, vertex: O) -> Option<Point3> {
+-        self.inner.classification_vertex_point(vertex)
++        self.inner.target().classification_vertex_point(vertex)
+     }
+     fn topology_zone_tol_3d(&self, object: O) -> Option<f64> {
+-        self.inner.topology_zone_tol_3d(object)
++        self.inner.target().topology_zone_tol_3d(object)
+     }
+     fn vertex_face_gap(&self, vertex: O, surface: &Surface, face: Option<O>) -> Option<f64> {
+-        self.inner.vertex_face_gap(vertex, surface, face)
++        self.inner.target().vertex_face_gap(vertex, surface, face)
+     }
+     fn topology_entity(&self, object: O) -> Option<(&Brep, EntityRef)> {
+-        self.inner.topology_entity(object)
++        self.inner.target().topology_entity(object)
+     }
+     fn topology_handle(&self, entity: EntityRef) -> Option<O> {
+-        self.inner.topology_handle(entity)
++        self.inner.target().topology_handle(entity)
+     }
+     fn topology_handle_in(&self, brep: &Brep, entity: EntityRef) -> Option<O> {
+-        self.inner.topology_handle_in(brep, entity)
++        self.inner.target().topology_handle_in(brep, entity)
+     }
+     fn topology_intersector_mate(&self, ti: O, entity: O) -> Option<Option<O>> {
+-        self.inner.topology_intersector_mate(ti, entity)
++        self.inner.target().topology_intersector_mate(ti, entity)
+     }
+     fn brep_id(&self, brep: &Brep) -> Option<crate::topology::BrepId> {
+-        self.inner.brep_id(brep)
++        self.inner.target().brep_id(brep)
+     }
+     fn owner_entity(&self, owner: crate::geom::object::ObjectRef) -> Option<(&Brep, EntityRef)> {
+-        self.inner.owner_entity(owner)
++        self.inner.target().owner_entity(owner)
+     }
+     fn owner_of(
+         &self,
+         owner: crate::geom::object::ObjectRef,
+     ) -> Option<crate::geom::object::ObjectRef> {
+-        self.inner.owner_of(owner)
++        self.inner.target().owner_of(owner)
+     }
+ }
+ 
+-impl<O: ClassObject, R: core::ops::DerefMut> ClassGeometryMut<O> for WithMadeTrimCurves<'_, O, R>
++impl<O: ClassObject, R: crate::reference::ReferenceMut> ClassGeometryMut<O> for WithMadeTrimCurves<'_, O, R>
+ where
+     R::Target: ClassGeometryMut<O>,
+ {
+     fn curve_mut(&mut self, o: O) -> Option<&mut Curve> {
+-        self.inner.curve_mut(o)
++        self.inner.target_mut().curve_mut(o)
+     }
+     fn topology_entity_mut(&mut self, o: O) -> Option<(&mut Brep, EntityRef)> {
+-        self.inner.topology_entity_mut(o)
++        self.inner.target_mut().topology_entity_mut(o)
+     }
+ }
+ 
+diff -ruN a/crates/solidcore-kernel/src/reference.rs b/crates/solidcore-kernel/src/reference.rs
+--- a/crates/solidcore-kernel/src/reference.rs
++++ b/crates/solidcore-kernel/src/reference.rs
+@@ -0,0 +1,40 @@
++// SPDX-License-Identifier: Apache-2.0
++// Added by the port to Rattle: see docs/PORTING-RULES.md.
++//! `&T` and `&mut T` as one parameter. Rattle's references don't have `Deref` as a trait yet.
++
++/// A reference to a `Target`.
++pub(crate) trait Reference {
++    /// What it points to.
++    type Target;
++
++    /// What it points to.
++    fn target(&self) -> &Self::Target;
++}
++
++/// A reference that its target can be changed through.
++pub(crate) trait ReferenceMut: Reference {
++    /// What it points to.
++    fn target_mut(&mut self) -> &mut Self::Target;
++}
++
++impl<T> Reference for &T {
++    type Target = T;
++
++    fn target(&self) -> &T {
++        self
++    }
++}
++
++impl<T> Reference for &mut T {
++    type Target = T;
++
++    fn target(&self) -> &T {
++        self
++    }
++}
++
++impl<T> ReferenceMut for &mut T {
++    fn target_mut(&mut self) -> &mut T {
++        self
++    }
++}
+diff -ruN a/crates/solidcore-kernel/src/surface/offset_surface.rs b/crates/solidcore-kernel/src/surface/offset_surface.rs
+--- a/crates/solidcore-kernel/src/surface/offset_surface.rs
++++ b/crates/solidcore-kernel/src/surface/offset_surface.rs
+@@ -4374,7 +4374,8 @@
+     // if PeriodicWrap or Singularity clamping inserted point into domain - all done
+     let have = current.unwrap_or(domain);
+     if closes(rot_of(&have.min()), rot_of(&have.max())) {
+-        set_rot(uv_out, turn_ivl.periodic_wrap(rot_of(uv_out)));
++        let wrapped = turn_ivl.periodic_wrap(rot_of(uv_out));
++        set_rot(uv_out, wrapped);
+     }
+     let uv = *uv_out;
+     if domain.contains_point(uv, 0.0) || have.contains_point(uv, 0.0) {
+diff -ruN a/crates/solidcore-kernel/src/surface/surf_of_revolution/p3.rs b/crates/solidcore-kernel/src/surface/surf_of_revolution/p3.rs
+--- a/crates/solidcore-kernel/src/surface/surf_of_revolution/p3.rs
++++ b/crates/solidcore-kernel/src/surface/surf_of_revolution/p3.rs
+@@ -1562,11 +1562,11 @@
+ /// cylinder a few hundredths of a millimetre from the corner's edge, within the tolerance
+ /// of both of the tool's faces there, and the imprint failed (#15049). Zero keeps
+ /// upstream's crossings.
+-pub(crate) fn intersect_revolved_into<T: Revolved + ?Sized, R: Revolved + ?Sized>(
++pub(crate) fn intersect_revolved_into<T: Revolved + ?Sized>(
+     this: &T,
+     k: &Kernel,
+     uv_domain: &Extent2d,
+-    other: &R,
++    other: &dyn Revolved,
+     other_uv_domain: &Extent2d,
+     approx_tol_3d: Option<f64>,
+     contact_tol: f64,
+diff -ruN a/crates/solidcore-kernel/src/topology/brep/p10.rs b/crates/solidcore-kernel/src/topology/brep/p10.rs
+--- a/crates/solidcore-kernel/src/topology/brep/p10.rs
++++ b/crates/solidcore-kernel/src/topology/brep/p10.rs
+@@ -2718,7 +2718,7 @@
+     let query = qbrep::BrepQuery::new(qbrep::BrepIdentity {
+         brep_id: BrepId::from_index(0),
+         keys: &keys,
+-        owner_of: &|_| None,
++        owner_of: &qbrep::no_owner,
+     });
+     // SmBrep::FindAndSetInfiniteRegion() with its defaults (topology.brep_p5): no shell
+     // to test, SM_VS_INFINITEREGION_SWAP, no box
+diff -ruN a/crates/solidcore-kernel/src/topology/brep/p4.rs b/crates/solidcore-kernel/src/topology/brep/p4.rs
+--- a/crates/solidcore-kernel/src/topology/brep/p4.rs
++++ b/crates/solidcore-kernel/src/topology/brep/p4.rs
+@@ -3129,8 +3129,8 @@
+         assert_eq!(e.operation(), OP_DELETE_EDGE);
+         // built at its call site (`#[track_caller]`), not in the helper
+         let origin = |e: &SolidError| match e {
+-            SolidError::Failed(f) => (f.origin().file(), f.origin().line()),
+-            _ => ("", 0),
++            SolidError::Failed(f) => (f.origin().file().to_owned(), f.origin().line()),
++            _ => (String::new(), 0),
+         };
+         let here = line!() + 1;
+         let probe = broken_link::<()>(None, OP_DELETE_EDGE, EU_NO_LU).unwrap_err();
+diff -ruN a/crates/solidcore-kernel/src/topology/brep/p6.rs b/crates/solidcore-kernel/src/topology/brep/p6.rs
+--- a/crates/solidcore-kernel/src/topology/brep/p6.rs
++++ b/crates/solidcore-kernel/src/topology/brep/p6.rs
+@@ -2067,7 +2067,7 @@
+                 qbrep::BrepIdentity {
+                     brep_id: BrepId::from_index(0),
+                     keys,
+-                    owner_of: &|_| None,
++                    owner_of: &qbrep::no_owner,
+                 },
+                 brep,
+             )
+@@ -2625,7 +2625,7 @@
+             qbrep::BrepIdentity {
+                 brep_id: BrepId::from_index(0),
+                 keys: &keys,
+-                owner_of: &|_| None,
++                owner_of: &qbrep::no_owner,
+             },
+             brep,
+         );
+diff -ruN a/crates/solidcore-kernel/src/topology/face/p2.rs b/crates/solidcore-kernel/src/topology/face/p2.rs
+--- a/crates/solidcore-kernel/src/topology/face/p2.rs
++++ b/crates/solidcore-kernel/src/topology/face/p2.rs
+@@ -5116,7 +5116,7 @@
+     /// A box and its first self-holding edge use, with a maker of UV trims for it: its own trim
+     /// as a quadratic bowed off the edge by `bow` at its middle, its start then moved by `miss`
+     /// along it.
+-    fn box_trims(k: &mut Kernel) -> (Brep, EdgeuseId, impl Fn(f64, f64) -> Curve) {
++    fn box_trims(k: &mut Kernel) -> (Brep, EdgeuseId, Box<dyn Fn(f64, f64) -> Curve>) {
+         use crate::nurbs::math::CPoint;
+         let b = crate::primitive::api_primitives::create_box(k, Point3::ZERO, 10.0, 10.0, 10.0)
+             .unwrap();
+@@ -5141,7 +5141,7 @@
+             let u = [t0, t0, t0, t1, t1, t1];
+             Curve::from(BSplineCurve::from_data(2, 2, 5, 2, &pw, &u).unwrap())
+         };
+-        (b, eu, trim)
++        (b, eu, Box::new(trim))
+     }
+ 
+     /// A box's first self-holding UV trim, bowed off its edge by `bow` at its middle, its end at
+diff -ruN a/crates/solidcore-kernel/src/topology/face/p4.rs b/crates/solidcore-kernel/src/topology/face/p4.rs
+--- a/crates/solidcore-kernel/src/topology/face/p4.rs
++++ b/crates/solidcore-kernel/src/topology/face/p4.rs
+@@ -1705,7 +1705,7 @@
+     seam_ruling: Option<&'a Curve>,
+ }
+ 
+-impl<R: core::ops::Deref, O: ClassObject> ClassGeometry<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::Reference, O: ClassObject> ClassGeometry<O> for WithSeam<'_, R, O>
+ where
+     R::Target: ClassGeometry<O>,
+ {
+@@ -1715,80 +1715,80 @@
+                 return Some(c);
+             }
+         }
+-        self.inner.curve(o)
++        self.inner.target().curve(o)
+     }
+     fn intersect_curve(&self, o: O) -> Option<&Curve> {
+         match (self.seam, self.seam_ruling) {
+             (Some((h, _)), Some(ruling)) if h == o => Some(ruling),
+-            _ => self.inner.intersect_curve(o),
++            _ => self.inner.target().intersect_curve(o),
+         }
+     }
+     fn surface(&self, o: O) -> Option<&Surface> {
+-        self.inner.surface(o)
++        self.inner.target().surface(o)
+     }
+     fn volume(&self, o: O) -> Option<&Volume> {
+-        self.inner.volume(o)
++        self.inner.target().volume(o)
+     }
+     fn point(&self, o: O) -> Option<Point3> {
+-        self.inner.point(o)
++        self.inner.target().point(o)
+     }
+     fn classification_vertex_point(&self, vertex: O) -> Option<Point3> {
+-        self.inner.classification_vertex_point(vertex)
++        self.inner.target().classification_vertex_point(vertex)
+     }
+     fn topology_zone_tol_3d(&self, object: O) -> Option<f64> {
+-        self.inner.topology_zone_tol_3d(object)
++        self.inner.target().topology_zone_tol_3d(object)
+     }
+     fn vertex_face_gap(&self, vertex: O, surface: &Surface, face: Option<O>) -> Option<f64> {
+-        self.inner.vertex_face_gap(vertex, surface, face)
++        self.inner.target().vertex_face_gap(vertex, surface, face)
+     }
+     fn topology_entity(&self, object: O) -> Option<(&Brep, EntityRef)> {
+-        self.inner.topology_entity(object)
++        self.inner.target().topology_entity(object)
+     }
+     fn topology_handle(&self, entity: EntityRef) -> Option<O> {
+-        self.inner.topology_handle(entity)
++        self.inner.target().topology_handle(entity)
+     }
+     fn topology_handle_in(&self, brep: &Brep, entity: EntityRef) -> Option<O> {
+-        self.inner.topology_handle_in(brep, entity)
++        self.inner.target().topology_handle_in(brep, entity)
+     }
+     fn owner_of(&self, owner: ObjectRef) -> Option<ObjectRef> {
+-        self.inner.owner_of(owner)
++        self.inner.target().owner_of(owner)
+     }
+ }
+ 
+-impl<R: core::ops::Deref, O: ClassObject> CurveOnClassifyObjects<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::Reference, O: ClassObject> CurveOnClassifyObjects<O> for WithSeam<'_, R, O>
+ where
+     R::Target: CurveOnClassifyObjects<O>,
+ {
+     fn face(&self, f: FaceId) -> O {
+-        self.inner.face(f)
++        self.inner.target().face(f)
+     }
+     fn vertex(&self, v: VertexId) -> O {
+-        self.inner.vertex(v)
++        self.inner.target().vertex(v)
+     }
+     fn edge(&self, e: EdgeId) -> O {
+-        self.inner.edge(e)
++        self.inner.target().edge(e)
+     }
+     fn vertexuse(&self, vu: VertexuseId) -> O {
+-        self.inner.vertexuse(vu)
++        self.inner.target().vertexuse(vu)
+     }
+     fn edgeuse(&self, eu: EdgeuseId) -> O {
+-        self.inner.edgeuse(eu)
++        self.inner.target().edgeuse(eu)
+     }
+     fn edge_curve(&self, e: EdgeId) -> O {
+-        self.inner.edge_curve(e)
++        self.inner.target().edge_curve(e)
+     }
+     fn trim_curve(&self, eu: EdgeuseId) -> O {
+-        self.inner.trim_curve(eu)
++        self.inner.target().trim_curve(eu)
+     }
+     fn face_surface(&self, f: FaceId) -> Option<O> {
+-        self.inner.face_surface(f)
++        self.inner.target().face_surface(f)
+     }
+     fn loop_id(&self, tgt_loop: O) -> Option<LoopId> {
+-        self.inner.loop_id(tgt_loop)
++        self.inner.target().loop_id(tgt_loop)
+     }
+ }
+ 
+-impl<R: core::ops::DerefMut, O: ClassObject> ClassGeometryMut<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::ReferenceMut, O: ClassObject> ClassGeometryMut<O> for WithSeam<'_, R, O>
+ where
+     R::Target: ClassGeometryMut<O>,
+ {
+@@ -1801,52 +1801,52 @@
+             // the seam curves are the classification's own (not edited)
+             return None;
+         }
+-        self.inner.curve_mut(o)
++        self.inner.target_mut().curve_mut(o)
+     }
+     fn topology_entity_mut(&mut self, o: O) -> Option<(&mut Brep, EntityRef)> {
+-        self.inner.topology_entity_mut(o)
++        self.inner.target_mut().topology_entity_mut(o)
+     }
+ }
+ 
+-impl<R: core::ops::Deref, O> FaceBrep for WithSeam<'_, R, O>
++impl<R: crate::reference::Reference, O> FaceBrep for WithSeam<'_, R, O>
+ where
+     R::Target: FaceBrep,
+ {
+     fn brep(&self) -> &Brep {
+-        self.inner.brep()
++        self.inner.target().brep()
+     }
+ }
+ 
+-impl<R: core::ops::DerefMut, O: ClassObject> CurveOnClassifyBrep<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::ReferenceMut, O: ClassObject> CurveOnClassifyBrep<O> for WithSeam<'_, R, O>
+ where
+     R::Target: CurveOnClassifyBrep<O>,
+ {
+     fn brep_mut(&mut self) -> &mut Brep {
+-        self.inner.brep_mut()
++        self.inner.target_mut().brep_mut()
+     }
+     fn classify_surface(&self, f: FaceId) -> Result<Option<&Surface>> {
+-        self.inner.classify_surface(f)
++        self.inner.target().classify_surface(f)
+     }
+     fn keeps_made_trim(&self, eu: EdgeuseId) -> Result<bool> {
+-        self.inner.keeps_made_trim(eu)
++        self.inner.target().keeps_made_trim(eu)
+     }
+ }
+ 
+-impl<R: core::ops::DerefMut, O: ClassObject> MergeIntervalBrep<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::ReferenceMut, O: ClassObject> MergeIntervalBrep<O> for WithSeam<'_, R, O>
+ where
+     R::Target: MergeIntervalBrep<O>,
+ {
+     fn merge_context(&mut self, object: O) -> Option<MergeContext<'_, O>> {
+-        self.inner.merge_context(object)
++        self.inner.target_mut().merge_context(object)
+     }
+     fn merge_context_with_curve_identity(
+         &mut self,
+         object: O,
+     ) -> Option<crate::intersect::curve_class::p6::MergeContextWithIdentity<'_, O>> {
+-        self.inner.merge_context_with_curve_identity(object)
++        self.inner.target_mut().merge_context_with_curve_identity(object)
+     }
+     fn growth_is_bounded(&self) -> bool {
+-        self.inner.growth_is_bounded()
++        self.inner.target().growth_is_bounded()
+     }
+ }
+ 
+diff -ruN a/crates/solidcore-kernel/src/topology/integrity.rs b/crates/solidcore-kernel/src/topology/integrity.rs
+--- a/crates/solidcore-kernel/src/topology/integrity.rs
++++ b/crates/solidcore-kernel/src/topology/integrity.rs
+@@ -157,7 +157,7 @@
+             if rec.in_brep || b.infinite_region() == Some(id) {
+                 r.regions.insert(id);
+                 r.shells
+-                    .extend(rec.shells.iter().filter(|&&s| b.shells().get(s).is_some()));
++                    .extend(rec.shells.iter().copied().filter(|&s| b.shells().get(s).is_some()));
+             }
+         }
+         for &s in &r.shells {
+diff -ruN a/crates/solidcore-kernel/src/topology/topology_traverser.rs b/crates/solidcore-kernel/src/topology/topology_traverser.rs
+--- a/crates/solidcore-kernel/src/topology/topology_traverser.rs
++++ b/crates/solidcore-kernel/src/topology/topology_traverser.rs
+@@ -755,7 +755,7 @@
+ fn shell_meeting_walk(
+     k: &Kernel,
+     b: &Brep,
+-    marks: &mut (impl FaceTraversalMarks + ?Sized),
++    marks: &mut dyn FaceTraversalMarks,
+     start: VertexuseId,
+     shell: ShellId,
+     mark: MarkType,
+@@ -994,10 +994,10 @@
+ /// deleting the faces inside a union of a body of 10,000 faces walked it again for each
+ /// face. With none asked the order is upstream's, which the lists of edge and face
+ /// uses it fills keep.
+-fn shell_connectivity<M: FaceTraversalMarks + ?Sized>(
++fn shell_connectivity(
+     k: &Kernel,
+     b: &Brep,
+-    marks: &mut M,
++    marks: &mut dyn FaceTraversalMarks,
+     start: VertexuseId,
+     shell: ShellId,
+     mark: MarkType,
+@@ -1016,7 +1016,7 @@
+     let mut deferred_faces: VecDeque<FaceuseId> = VecDeque::new();
+     let mut expanded_loops: BTreeSet<LoopuseId> = BTreeSet::new();
+     let push_loop_vertexuses =
+-        |lu: LoopuseId, marks: &mut M, stack: &mut VecDeque<VertexuseId>| -> Result<()> {
++        |lu: LoopuseId, marks: &mut dyn FaceTraversalMarks, stack: &mut VecDeque<VertexuseId>| -> Result<()> {
+             for_each_loopuse_vertexuse(b, lu, |next| {
+                 let next = link(next, NO_LOOP_VERTEXUSE)?;
+                 if !marks.is_marked(k, Entity::Vertexuse(next), mark)
+@@ -1316,7 +1316,7 @@
+ pub fn shell_traversal_with_marks(
+     k: &mut Kernel,
+     b: &Brep,
+-    marks: &mut (impl FaceTraversalMarks + ?Sized),
++    marks: &mut dyn FaceTraversalMarks,
+     start: VertexId,
+     shell: ShellId,
+     edgeuses: Option<&mut Vec<EdgeuseId>>,
+@@ -1341,7 +1341,7 @@
+ pub(crate) fn shell_traversal_to_vertices(
+     k: &mut Kernel,
+     b: &Brep,
+-    marks: &mut (impl FaceTraversalMarks + ?Sized),
++    marks: &mut dyn FaceTraversalMarks,
+     start: VertexId,
+     shell: ShellId,
+     asked: &mut BTreeSet<VertexId>,
+@@ -1354,7 +1354,7 @@
+ fn shell_walk(
+     k: &mut Kernel,
+     b: &Brep,
+-    marks: &mut (impl FaceTraversalMarks + ?Sized),
++    marks: &mut dyn FaceTraversalMarks,
+     start: VertexId,
+     shell: ShellId,
+     mut edgeuses: Option<&mut Vec<EdgeuseId>>,

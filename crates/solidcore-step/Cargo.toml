@@ -1,0 +1,15 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-step"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+description = "STEP (ISO 10303) import and export: Part 42 geometry and topology read from the Part 21 exchange structure into B-rep records, and written back"
+
+[dependencies]
+solidcore = { workspace = true }
+solidcore-convert = { workspace = true }
+solidcore-nurbs = { workspace = true }
+solidcore-ops = { workspace = true }
+solidcore-record = { workspace = true }

@@ -1,0 +1,11 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-deform"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "solidcore's deform layer: space deformations of bodies and faces"
+
+[dependencies]
+solidcore-kernel = { workspace = true }

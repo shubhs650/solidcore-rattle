@@ -6,25 +6,29 @@
 
 use crate::manifest::{self, Package, Target, crate_name};
 use crate::rewrite::{self, NOTICE};
-use crate::{Outcome, audit, doc_tests};
+use crate::{Outcome, audit, build_script, doc_tests, sort_rule};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// The crates that the port brings along, with their edition, the crates that they use and their
 /// own test programs, `tests/NAME.rs`.
 ///
-/// `caught`, `flate2`, `serde` and `serde_json` are this project's own; `libm` is reduced from the crate of that name.
+/// `caught`, `flate2`, `rayon`, `serde`, `serde_json` and `unstable` are this project's own; `libm` is reduced from
+/// the crate of that name.
 const SUPPORT: &[(&str, &str, &[&str], &[&str])] = &[
     ("caught", "2024", &[], &[]),
     ("flate2", "2024", &[], &["gzip"]),
     ("libm", "2021", &[], &[]),
+    ("rayon", "2024", &[], &["pool"]),
     ("robust", "2021", &[], &[]),
     ("serde", "2024", &[], &[]),
     ("serde_json", "2024", &["serde"], &["json"]),
     ("spade", "2021", &["libm", "robust"], &[]),
+    ("unstable", "2024", &[], &["orders"]),
 ];
 
 /// Crates that the rules leave without a use.
@@ -80,6 +84,17 @@ struct Ported<'p> {
     has_doc_tests: bool,
 }
 
+impl Ported<'_> {
+    /// Adds the crates that the rules' own calls need.
+    fn needs(&mut self, caught: bool, unstable: bool) {
+        for (is_needed, name, deps) in [(caught, "caught", &mut self.dev_deps), (unstable, "unstable", &mut self.deps)] {
+            if is_needed && !deps.iter().any(|dep| dep == name) {
+                deps.push(name.to_owned());
+            }
+        }
+    }
+}
+
 /// The dependencies that the port keeps, as folder names.
 fn dependencies(package: &Package, listed: &[String]) -> Outcome<(Vec<String>, Vec<String>)> {
     let mut deps = BTreeSet::new();
@@ -112,21 +127,20 @@ pub fn generate(
         let (deps, dev_deps) = dependencies(package, listed)?;
         ported.push(Ported { package, deps, dev_deps, has_doc_tests: false });
     }
-    for name in chosen {
-        let it = ported
-            .iter_mut()
-            .find(|it| it.package.name == *name)
-            .ok_or(format!("{name} isn't in tools/port/crates.txt"))?;
-        crate_folder(it, root, out)?;
+    if let Some(name) = chosen.iter().find(|name| !listed.contains(name)) {
+        return Err(format!("{name} isn't in tools/port/crates.txt"));
     }
+    std::thread::scope(|scope| {
+        let wanted = ported.iter_mut().filter(|it| chosen.contains(&it.package.name));
+        let crates: Vec<_> = wanted.map(|it| scope.spawn(move || crate_folder(it, root, out))).collect();
+        crates.into_iter().try_for_each(|one| one.join().expect("a crate's thread panicked"))
+    })?;
     for it in &mut ported {
         let folder = out.join("crates").join(&it.package.name);
         it.has_doc_tests = folder.join(DOC_TESTS).exists();
         // A crate that wasn't written this time says itself whether it needs this one.
-        let needs_caught = read(&folder.join("Cargo.toml")).is_ok_and(|text| text.contains("\ncaught = "));
-        if needs_caught && !it.dev_deps.iter().any(|dep| dep == "caught") {
-            it.dev_deps.push("caught".to_owned());
-        }
+        let manifest = read(&folder.join("Cargo.toml")).unwrap_or_default();
+        it.needs(manifest.contains("\ncaught = "), manifest.contains("\nunstable = "));
     }
     for file in lines(&root.join("tools/port/data.txt"))? {
         let from = source.join(&file);
@@ -156,7 +170,8 @@ pub fn survey(source: &Path, chosen: &[String]) -> Outcome<()> {
                 continue;
             }
             files += 1;
-            if let Err(error) = rewrite::rewrite(&read(&package.folder.join(&file))?) {
+            let text = build_script::expand(&package.folder, read(&package.folder.join(&file))?)?;
+            if let Err(error) = rewrite::rewrite(&text) {
                 refused += 1;
                 println!("{name}/{}: {error}", file.display());
             }
@@ -168,42 +183,104 @@ pub fn survey(source: &Path, chosen: &[String]) -> Outcome<()> {
 
 const DOC_TESTS: &str = "tests/doc_tests.rs";
 
+/// `work` on each item, on as many threads as the machine offers. The answers are in the items' order.
+fn in_parallel<T: Sync, R: Send>(items: &[T], work: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let next = AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    let mut done: Vec<(usize, R)> = std::thread::scope(|scope| {
+        let take = || {
+            let mut done = Vec::new();
+            loop {
+                let at = next.fetch_add(1, Ordering::Relaxed);
+                let Some(item) = items.get(at) else { return done };
+                done.push((at, work(item)));
+            }
+        };
+        let workers: Vec<_> = (0..threads).map(|_| scope.spawn(take)).collect();
+        workers.into_iter().flat_map(|worker| worker.join().expect("a worker panicked")).collect()
+    });
+    done.sort_by_key(|(at, _)| *at);
+    done.into_iter().map(|(_, result)| result).collect()
+}
+
+/// What tools/port's lists say of single places.
+struct Lists {
+    not_const: Vec<String>,
+    unstable: Vec<String>,
+}
+
+#[derive(Default)]
+struct Written {
+    needs_caught: bool,
+    needs_unstable: bool,
+    doc_tests: Vec<String>,
+}
+
+/// Writes one file of a package, by the rules if it is a Rust file.
+fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists: &Lists) -> Outcome<Written> {
+    let name = &package.name;
+    let shown = file.to_string_lossy();
+    let is_left_out = ["Cargo.toml", "clippy.toml", "build.rs"].contains(&shown.as_ref())
+        || shown.starts_with("benches/")
+        || shown.starts_with("examples/");
+    if is_left_out {
+        return Ok(Written::default());
+    }
+    let from = package.folder.join(file);
+    if file.extension().is_none_or(|extension| extension != "rs") {
+        let bytes = std::fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
+        write(&folder.join(file), bytes)?;
+        return Ok(Written::default());
+    }
+    let text = build_script::expand(&package.folder, read(&from)?)?;
+    let uses_kernel = package.deps.iter().any(|dep| dep.name == "solidcore-kernel" && !dep.is_dev);
+    let kernel = match name.as_str() {
+        "solidcore-kernel" => "crate",
+        _ if uses_kernel => "::solidcore_kernel",
+        _ => "::solidcore",
+    };
+    let about = |list: &[String]| -> Vec<String> {
+        let start = format!("{name}/{shown} ");
+        list.iter().filter_map(|line| line.strip_prefix(&start)).map(str::to_owned).collect()
+    };
+    let new = rewrite::rewrite(&text)
+        .and_then(|text| rewrite::drop_const(text, &about(&lists.not_const)))
+        .and_then(|text| if is_test { Ok(text) } else { sort_rule::unstable_sorts(text, &about(&lists.unstable)) })
+        .and_then(|text| rewrite::catches(&text, is_test))
+        .and_then(|text| rewrite::includes(&text, &mut |path, is_read| {
+            if is_read { read_place(&package.folder, folder, path, file) } else { include(&package.folder, folder, file, path) }
+        }))
+        .and_then(|text| rewrite::attribute_handlers(text, kernel))
+        .map_err(|error| format!("{name}/{shown}: {error}"))?;
+    let (needs_caught, needs_unstable) = (new.contains("::caught::"), new.contains("::unstable::"));
+    write(&folder.join(file), new)?;
+    let doc_tests = Vec::new();
+    let Some(inside) = shown.strip_prefix("src/") else { return Ok(Written { needs_caught, needs_unstable, doc_tests }) };
+    let module = inside.trim_end_matches(".rs").trim_end_matches("/mod").replace('/', "::");
+    Ok(Written { needs_caught, needs_unstable, doc_tests: doc_tests::tests(&text, &module) })
+}
+
 fn crate_folder(it: &mut Ported, root: &Path, out: &Path) -> Outcome<()> {
     let name = &it.package.name;
-    let folder = out.join("crates").join(name);
-    if folder.exists() {
-        std::fs::remove_dir_all(&folder).map_err(|error| error.to_string())?;
+    let fresh = out.join(".rk/generate").join(name);
+    let folder = fresh.join("crates").join(name);
+    if fresh.exists() {
+        std::fs::remove_dir_all(&fresh).map_err(|error| error.to_string())?;
     }
 
     let test_files = audit::test_files(it.package)?;
+    let lists = Lists {
+        not_const: lines(&root.join("tools/port/not-const.txt"))?,
+        unstable: lines(&root.join("tools/port/unstable.txt"))?,
+    };
+    let files = files_below(&it.package.folder)?;
+    let package = it.package;
+    let one = |file: &PathBuf| one_file(package, &folder, file, test_files.contains(file), &lists);
     let mut doc = Vec::new();
-    for file in files_below(&it.package.folder)? {
-        let shown = file.to_string_lossy().into_owned();
-        let is_left_out = ["Cargo.toml", "clippy.toml"].contains(&shown.as_str())
-            || shown.starts_with("benches/")
-            || shown.starts_with("examples/");
-        if is_left_out {
-            continue;
-        }
-        let from = it.package.folder.join(&file);
-        if file.extension().is_none_or(|extension| extension != "rs") {
-            let bytes = std::fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
-            write(&folder.join(&file), bytes)?;
-            continue;
-        }
-        let text = read(&from)?;
-        let new = rewrite::rewrite(&text)
-            .and_then(|text| rewrite::catches(&text, test_files.contains(&file)))
-            .and_then(|text| rewrite::includes(&text, &mut |path| include(&it.package.folder, &folder, &file, path)))
-            .map_err(|error| format!("{name}/{shown}: {error}"))?;
-        if new.contains("::caught::") && !it.dev_deps.iter().any(|dep| dep == "caught") {
-            it.dev_deps.push("caught".to_owned());
-        }
-        write(&folder.join(&file), new)?;
-        if let Some(inside) = shown.strip_prefix("src/") {
-            let module = inside.trim_end_matches(".rs").trim_end_matches("/mod").replace('/', "::");
-            doc.extend(doc_tests::tests(&text, &module));
-        }
+    for written in in_parallel(&files, one) {
+        let written = written?;
+        doc.extend(written.doc_tests);
+        it.needs(written.needs_caught, written.needs_unstable);
     }
     if !doc.is_empty() {
         let text = format!(
@@ -214,7 +291,29 @@ fn crate_folder(it: &mut Ported, root: &Path, out: &Path) -> Outcome<()> {
     }
     write(&folder.join("Cargo.toml"), cargo_manifest(it))?;
     write(&folder.join("BUILD.bazel"), bazel_file(it))?;
-    apply_patches(&root.join("patches").join(name), out)
+    apply_patch(&root.join("patches").join(format!("{name}.patch")), &fresh)?;
+    replace(&out.join("crates").join(name), &folder)?;
+    std::fs::remove_dir_all(&fresh).map_err(|error| error.to_string())
+}
+
+/// Makes a folder hold what `fresh` holds, and touches only the files that differ: a build or a test that
+/// runs meanwhile finds the others in their places.
+fn replace(folder: &Path, fresh: &Path) -> Outcome<()> {
+    let new = files_below(fresh)?;
+    for file in &new {
+        let (from, to) = (fresh.join(file), folder.join(file));
+        let bytes = std::fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
+        if std::fs::read(&to).is_ok_and(|old| old == bytes) {
+            continue;
+        }
+        std::fs::create_dir_all(to.parent().unwrap_or(folder)).map_err(|error| error.to_string())?;
+        std::fs::rename(&from, &to).map_err(|error| format!("{}: {error}", to.display()))?;
+    }
+    let kept: BTreeSet<_> = new.into_iter().collect();
+    for file in files_below(folder)?.into_iter().filter(|file| !kept.contains(file)) {
+        std::fs::remove_file(folder.join(&file)).map_err(|error| format!("{}: {error}", file.display()))?;
+    }
+    Ok(())
 }
 
 /// The folder that holds the root of the crate that compiles a file, in which Rattle wants what
@@ -228,52 +327,72 @@ fn root_folder(package: &Path, file: &Path) -> PathBuf {
     }
 }
 
-/// Where a file finds what it includes. A file from outside its crate's root folder is copied into it.
-fn include(package: &Path, folder: &Path, file: &Path, path: &[Option<String>]) -> Outcome<String> {
+/// The file that an `include_str!` or an `include_bytes!` names.
+fn wanted(package: &Path, file: &Path, path: &[Option<String>]) -> Outcome<PathBuf> {
     let beside = file.parent().unwrap_or(Path::new(""));
     let mut wanted = if path.first() == Some(&None) { package.to_path_buf() } else { package.join(beside) };
     let words: String = path.iter().flatten().map(String::as_str).collect();
     wanted.push(words.trim_start_matches('/'));
-    let from = wanted.canonicalize().map_err(|error| format!("{}: {error}", wanted.display()))?;
+    wanted.canonicalize().map_err(|error| format!("{}: {error}", wanted.display()))
+}
+
+/// Copies a file from outside a crate into `root`, a folder of the crate, and gives its place there.
+fn copy_in(from: &Path, folder: &Path, root: &Path) -> Outcome<String> {
+    // The name of its folder keeps two files of one name apart.
+    let name = |path: Option<&std::ffi::OsStr>| path.unwrap_or_default().to_string_lossy().into_owned();
+    let place = format!("included/{}/{}", name(from.parent().and_then(Path::file_name)), name(from.file_name()));
+    let bytes = std::fs::read(from).map_err(|error| format!("{}: {error}", from.display()))?;
+    let to = folder.join(root).join(&place);
+    if std::fs::read(&to).is_ok_and(|old| old != bytes) {
+        return Err(format!("two files would be {}", to.display()));
+    }
+    // Another thread may be copying the same file, so it appears there whole.
+    let whole = to.with_extension(format!("{:?}", std::thread::current().id()));
+    write(&whole, bytes)?;
+    std::fs::rename(&whole, &to).map_err(|error| format!("{}: {error}", to.display()))?;
+    Ok(place)
+}
+
+/// Where a crate finds a file that it reads when it runs, inside its folder.
+fn read_place(package: &Path, folder: &Path, path: &[Option<String>], file: &Path) -> Outcome<String> {
+    let from = wanted(package, file, path)?;
+    let package = package.canonicalize().map_err(|error| error.to_string())?;
+    if let Ok(inside) = from.strip_prefix(&package) {
+        return Ok(inside.display().to_string());
+    }
+    Ok(format!("tests/{}", copy_in(&from, folder, Path::new("tests"))?))
+}
+
+/// Where a file finds what it includes. A file from outside its crate's root folder is copied into it.
+fn include(package: &Path, folder: &Path, file: &Path, path: &[Option<String>]) -> Outcome<String> {
+    let beside = file.parent().unwrap_or(Path::new(""));
+    let from = wanted(package, file, path)?;
     let package = package.canonicalize().map_err(|error| error.to_string())?;
     let root = root_folder(&package, file);
     let depth = beside.components().count() - root.components().count();
     if let Ok(inside) = from.strip_prefix(package.join(&root)) {
         return Ok(format!("{}{}", "../".repeat(depth), inside.display()));
     }
-    // The name of its folder keeps two files of one name apart.
-    let name = |path: Option<&std::ffi::OsStr>| path.unwrap_or_default().to_string_lossy().into_owned();
-    let place = format!("included/{}/{}", name(from.parent().and_then(Path::file_name)), name(from.file_name()));
-    let bytes = std::fs::read(&from).map_err(|error| format!("{}: {error}", from.display()))?;
-    let to = folder.join(&root).join(&place);
-    if std::fs::read(&to).is_ok_and(|old| old != bytes) {
-        return Err(format!("two files would be {}", to.display()));
-    }
-    write(&to, bytes)?;
+    let place = copy_in(&from, folder, &root)?;
     Ok(format!("{}{place}", "../".repeat(depth)))
 }
 
-fn apply_patches(patches: &Path, out: &Path) -> Outcome<()> {
-    if !patches.exists() {
+/// Applies a crate's changes that no rule makes, if it has any (tools/port/new-patch.sh).
+fn apply_patch(patch: &Path, out: &Path) -> Outcome<()> {
+    if !patch.exists() {
         return Ok(());
     }
-    for patch in files_below(patches)? {
-        let path = std::path::absolute(patches.join(&patch)).map_err(|error| error.to_string())?;
-        let output = Command::new("patch")
-            .args(["--batch", "--forward", "--fuzz=0", "--no-backup-if-mismatch", "-p1", "-i"])
-            .arg(&path)
-            .current_dir(out)
-            .output()
-            .map_err(|error| format!("patch: {error}"))?;
-        if !output.status.success() {
-            return Err(format!(
-                "{} doesn't apply:\n{}",
-                path.display(),
-                String::from_utf8_lossy(&output.stdout)
-            ));
-        }
+    let path = std::path::absolute(patch).map_err(|error| error.to_string())?;
+    let output = Command::new("patch")
+        .args(["--batch", "--forward", "--fuzz=0", "--no-backup-if-mismatch", "-p1", "-i"])
+        .arg(&path)
+        .current_dir(out)
+        .output()
+        .map_err(|error| format!("patch: {error}"))?;
+    if output.status.success() {
+        return Ok(());
     }
-    Ok(())
+    Err(format!("{} doesn't apply:\n{}", path.display(), String::from_utf8_lossy(&output.stdout)))
 }
 
 fn cargo_manifest(it: &Ported) -> String {

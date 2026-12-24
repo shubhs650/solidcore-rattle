@@ -7,8 +7,8 @@ Nothing in `crates/` is edited by hand: a change is a rule here, or a patch in `
 
 ```sh
 (cd tools/port && cargo build)
-tools/port/target/debug/port generate            # writes every crate in tools/port/crates.txt
-tools/port/target/debug/port check               # fails unless crates/ is what generate writes
+tools/port/target/release/port generate            # writes every crate in tools/port/crates.txt
+tools/port/target/release/port check               # fails unless crates/ is what generate writes
 ```
 
 The output is `.rs` in Rattle's Rust dialect, and `rustc` compiles the same files. The rules edit the source's

@@ -1,0 +1,14 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-threads"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "solidcore's threads layer: screw thread limits and profiles worked out from the rules of the standards"
+
+[dependencies]
+solidcore-kernel = { workspace = true }
+
+[dev-dependencies]
+caught = { workspace = true }

@@ -1,0 +1,7 @@
+[package]
+name = "unstable"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+publish = false
+description = "Rust 1.99's unstable sort and selection in safe code, so that equal elements come out in the same order."

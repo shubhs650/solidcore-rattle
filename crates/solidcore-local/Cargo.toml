@@ -1,0 +1,11 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-local"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "solidcore's local constructions: the wedge a deleted round leaves, the plug a chamfer's cone runs on into, the open direction of a lump, a chamfered vertex's cut, cut points along a profile edge"
+
+[dependencies]
+solidcore-kernel = { workspace = true }

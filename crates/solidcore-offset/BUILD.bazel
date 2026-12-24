@@ -1,0 +1,17 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_offset",
+    crate_edition = "2021",
+    root = "src/lib.rs",
+    deps = [
+        "//crates/solidcore-blend:solidcore_blend",
+        "//crates/solidcore-kernel:solidcore_kernel",
+        "//crates/solidcore-sweep:solidcore_sweep",
+        "@rattle//library/std",
+    ],
+    test_deps = [
+        "//support/serde_json:serde_json",
+    ],
+)

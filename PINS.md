@@ -16,4 +16,4 @@ this repository. The compiler is never built from source here.
 The compiler is an unofficial build of a research preview. It needs x86-64 Linux with AVX2, BMI2 and FMA.
 
 To move to a newer solidcore, change the commit here and in `scripts/setup.sh`, then run
-`tools/port/target/debug/port generate`; `docs/PORTING-RULES.md` says what may need a new rule.
+`tools/port/target/release/port generate`; `docs/PORTING-RULES.md` says what may need a new rule.

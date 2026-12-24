@@ -14,6 +14,7 @@
 //! applied after the rules. So nothing in crates/ is edited by hand.
 
 mod audit;
+mod build_script;
 mod doc_tests;
 mod edit;
 mod error_rule;
@@ -22,6 +23,7 @@ mod manifest;
 mod parity;
 mod rewrite;
 mod serde_rule;
+mod sort_rule;
 mod test_view;
 
 use std::path::PathBuf;

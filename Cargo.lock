@@ -47,6 +47,10 @@ name = "libm"
 version = "0.2.16"
 
 [[package]]
+name = "rayon"
+version = "0.1.0"
+
+[[package]]
 name = "robust"
 version = "1.2.0"
 
