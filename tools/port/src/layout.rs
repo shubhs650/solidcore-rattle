@@ -6,7 +6,7 @@
 
 use crate::manifest::{self, Package, Target, crate_name};
 use crate::rewrite::{self, Included, NOTICE};
-use crate::{Outcome, audit, build_script, doc_tests, in_parallel, path_rule, sort_rule};
+use crate::{Outcome, audit, build_script, cut_units, doc_tests, in_parallel, path_rule, sort_rule};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -206,6 +206,20 @@ pub fn survey(source: &Path, chosen: &[String]) -> Outcome<()> {
         }
     }
     println!("{files} files, {refused} refused");
+    Ok(())
+}
+
+/// Prints the parts of every module of the crate in `folder`, for tools/cut/plan.
+pub fn units(folder: &Path) -> Outcome<()> {
+    for file in files_below(&folder.join("src"))? {
+        let shown = format!("src/{}", file.display());
+        if shown.ends_with(".rs") {
+            let text = read(&folder.join(&shown))?;
+            let parsed = syn::parse_file(&text).map_err(|error| format!("{shown}: {error}"))?;
+            let found = cut_units::units(&text, &parsed.items).map_err(|error| format!("{shown}: {error}"))?;
+            cut_units::print(&text, &found, &cut_units::module_of(&shown), &shown);
+        }
+    }
     Ok(())
 }
 

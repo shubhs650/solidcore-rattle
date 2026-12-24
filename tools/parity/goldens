@@ -120,7 +120,8 @@ def rattle(unit, seeds, options, program):
                 break
             except subprocess.TimeoutExpired:
                 now = file.stat().st_size if file.exists() else 0
-                if now == size:
+                # Some units take minutes to make their cases, in both versions.
+                if now == size and (now > 0 or time.monotonic() - start > 30 * options.limit):
                     process.kill()
                     error = None
                     process.communicate()

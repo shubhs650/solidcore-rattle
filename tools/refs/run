@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Writes what each item of the workspace's crates refers to, as src/main.rs says.
+#
+#   tools/refs/run WORKSPACE OUT CARGO-WORDS...     such as: . /tmp/refs -p solidcore-kernel --lib
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+workspace=$(cd "$1" && pwd)
+mkdir -p "$2"
+out=$(cd "$2" && pwd)
+shift 2
+# The driver is linked with rustc's own libraries, which only an unstable feature allows.
+(cd "$here" && RUSTC_BOOTSTRAP=1 cargo build -q --release)
+sysroot=$(cd "$here" && rustc --print sysroot)
+# Cargo doesn't see that the driver has changed.
+[ "$here/target/release/refs" -nt "$out/target" ] && rm -rf "$out/target"
+cd "$workspace"
+REFS_OUT=$out LD_LIBRARY_PATH=$sysroot/lib RUSTC_WORKSPACE_WRAPPER=$here/target/release/refs \
+    CARGO_TARGET_DIR=$out/target cargo check "$@"

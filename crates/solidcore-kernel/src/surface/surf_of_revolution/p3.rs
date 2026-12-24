@@ -1043,7 +1043,7 @@ impl SurfOfRevolution {
     /// # Errors
     ///
     /// Those of [`Self::intersect_with_surf_of_revolution`].
-    pub fn intersect_with_cone<R: Revolved + ?Sized>(
+    pub fn intersect_with_cone<R: Revolved>(
         &self,
         k: &Kernel,
         uv_domain: &Extent2d,
@@ -1065,7 +1065,7 @@ impl SurfOfRevolution {
     /// # Errors
     ///
     /// Those of [`Self::intersect_with_surf_of_revolution`].
-    pub fn intersect_with_sphere<R: Revolved + ?Sized>(
+    pub fn intersect_with_sphere<R: Revolved>(
         &self,
         k: &Kernel,
         uv_domain: &Extent2d,
@@ -1102,7 +1102,7 @@ impl SurfOfRevolution {
     ///
     /// Those of the bounding box, the domain conversions, the generator copies, the
     /// generator intersection, the circles and evaluations.
-    pub fn intersect_with_surf_of_revolution<R: Revolved + ?Sized>(
+    pub fn intersect_with_surf_of_revolution<R: Revolved>(
         &self,
         k: &Kernel,
         uv_domain: &Extent2d,
@@ -1115,7 +1115,7 @@ impl SurfOfRevolution {
 
     /// [`Self::intersect_with_cone`] into `out` (reset first). On an error `out` keeps
     /// what was appended before it, as upstream leaves its output arrays.
-    pub(crate) fn intersect_with_cone_into<R: Revolved + ?Sized>(
+    pub(crate) fn intersect_with_cone_into<R: Revolved>(
         &self,
         k: &Kernel,
         uv_domain: &Extent2d,
@@ -1143,7 +1143,7 @@ impl SurfOfRevolution {
 
     /// [`Self::intersect_with_sphere`] into `out` (reset first). On an error `out` keeps
     /// what was appended before it, as upstream leaves its output arrays.
-    pub(crate) fn intersect_with_sphere_into<R: Revolved + ?Sized>(
+    pub(crate) fn intersect_with_sphere_into<R: Revolved>(
         &self,
         k: &Kernel,
         uv_domain: &Extent2d,
@@ -1525,7 +1525,7 @@ pub(crate) fn revolved_contact_tol(k: &Kernel, surfaces: [Option<&Surface>; 2]) 
 /// # Errors
 ///
 /// Those of [`SurfOfRevolution::intersect_with_surf_of_revolution`].
-pub(crate) fn intersect_revolved<T: Revolved + ?Sized, R: Revolved + ?Sized>(
+pub(crate) fn intersect_revolved<T: Revolved + ?Sized, R: Revolved>(
     this: &T,
     k: &Kernel,
     uv_domain: &Extent2d,

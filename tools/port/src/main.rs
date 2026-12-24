@@ -15,6 +15,7 @@
 
 mod audit;
 mod build_script;
+mod cut_units;
 mod doc_tests;
 mod edit;
 mod error_rule;
@@ -94,9 +95,15 @@ fn run() -> Outcome<()> {
             }
             Ok(())
         }
+        "units" => {
+            for folder in &options.crates {
+                layout::units(folder.as_ref())?;
+            }
+            Ok(())
+        }
         "survey" => layout::survey(&options.source, &options.crates),
         "audit" => audit::audit(&options.source),
-        _ => Err("usage: port generate|check|parity|test-view|survey|audit [--source DIR] [--root DIR] [CRATE]...".to_owned()),
+        _ => Err("usage: port generate|check|parity|test-view|units|survey|audit [--source DIR] [--root DIR] [CRATE]...".to_owned()),
     }
 }
 
