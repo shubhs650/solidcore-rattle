@@ -13,11 +13,15 @@ use std::fmt::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// The crates that the port brings along, with the crates that they use.
+/// The crates that the port brings along, with their edition, the crates that they use and their
+/// own test programs, `tests/NAME.rs`.
 ///
 /// `serde` and `serde_json` are this project's own; `libm` is reduced from the crate of that name.
-const SUPPORT: &[(&str, &str, &[&str])] =
-    &[("libm", "2021", &[]), ("serde", "2024", &[]), ("serde_json", "2024", &["serde"])];
+const SUPPORT: &[(&str, &str, &[&str], &[&str])] = &[
+    ("libm", "2021", &[], &[]),
+    ("serde", "2024", &[], &[]),
+    ("serde_json", "2024", &["serde"], &["json"]),
+];
 
 /// Crates that the rules leave without a use.
 const DROPPED: &[&str] = &["thiserror"];
@@ -121,6 +125,28 @@ pub fn generate(
     }
     write(&out.join("graph.json"), graph(&ported)?)?;
     write(&out.join("Cargo.toml"), workspace(&ported))
+}
+
+/// Applies the rules to every file of some crates, or of all, and prints what they refuse.
+pub fn survey(source: &Path, chosen: &[String]) -> Outcome<()> {
+    let (mut files, mut refused) = (0, 0);
+    for (name, package) in manifest::packages(source)? {
+        if !chosen.is_empty() && !chosen.contains(&name) {
+            continue;
+        }
+        for file in files_below(&package.folder)? {
+            if file.extension().is_none_or(|extension| extension != "rs") {
+                continue;
+            }
+            files += 1;
+            if let Err(error) = rewrite::rewrite(&read(&package.folder.join(&file))?) {
+                refused += 1;
+                println!("{name}/{}: {error}", file.display());
+            }
+        }
+    }
+    println!("{files} files, {refused} refused");
+    Ok(())
 }
 
 const DOC_TESTS: &str = "tests/doc_tests.rs";
@@ -266,7 +292,9 @@ fn bazel_file(it: &Ported) -> String {
 
 fn graph(ported: &[Ported]) -> Outcome<String> {
     let mut crates: BTreeMap<String, Value> = BTreeMap::new();
-    for (name, edition, deps) in SUPPORT {
+    for (name, edition, deps, tests) in SUPPORT {
+        let tests: BTreeMap<&str, String> =
+            tests.iter().map(|test| (*test, format!("tests/{test}.rs"))).collect();
         crates.insert(
             crate_name(name),
             json!({
@@ -275,7 +303,7 @@ fn graph(ported: &[Ported]) -> Outcome<String> {
                 "edition": edition,
                 "deps": deps,
                 "dev_deps": [],
-                "tests": {},
+                "tests": tests,
                 "binaries": {},
             }),
         );

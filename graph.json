@@ -72,7 +72,9 @@
       "edition": "2024",
       "folder": "support/serde_json",
       "root": "src/lib.rs",
-      "tests": {}
+      "tests": {
+        "json": "tests/json.rs"
+      }
     },
     "solidcore_numerics": {
       "binaries": {},

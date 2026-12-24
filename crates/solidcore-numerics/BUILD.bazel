@@ -1,13 +1,10 @@
 # Written by tools/port.
 load("@rattle//bazel:rules.bzl", "rattle_library")
 
-package(default_visibility = ["//visibility:public"])
-
 rattle_library(
     name = "solidcore_numerics",
-    srcs = glob(["src/**"]),
     crate_edition = "2021",
-    crate_root = "src/lib.rs",
+    root = "src/lib.rs",
     deps = [
         "@rattle//library/std",
     ],

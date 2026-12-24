@@ -5,6 +5,8 @@
 //! port generate [--source DIR] [--root DIR] [CRATE]...   rewrite crates/ (default: every crate in crates.txt)
 //! port check    [--source DIR] [--root DIR]              fail unless crates/ is what generate writes
 //! port parity   [--source DIR] CRATE                     the parts of tools/parity's program, as JSON
+//! port test-view ROOT|MODULE FROM TO ...                a crate's files with its tests as plain functions
+//! port survey   [--source DIR] [CRATE]...                what the rules refuse in crates that aren't ported yet
 //! port audit    [--source DIR]                           the tables of docs/AUDIT.md
 //! ```
 //!
@@ -20,6 +22,7 @@ mod manifest;
 mod parity;
 mod rewrite;
 mod serde_rule;
+mod test_view;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -80,8 +83,16 @@ fn run() -> Outcome<()> {
             }
             Ok(())
         }
+        "test-view" => {
+            for file in options.crates.chunks(3) {
+                let [kind, from, to] = file else { return Err("test-view takes ROOT|MODULE FROM TO".to_owned()) };
+                test_view::write(from.as_ref(), to.as_ref(), kind == "ROOT")?;
+            }
+            Ok(())
+        }
+        "survey" => layout::survey(&options.source, &options.crates),
         "audit" => audit::audit(&options.source),
-        _ => Err("usage: port generate|check|parity|audit [--source DIR] [--root DIR] [CRATE]...".to_owned()),
+        _ => Err("usage: port generate|check|parity|test-view|survey|audit [--source DIR] [--root DIR] [CRATE]...".to_owned()),
     }
 }
 

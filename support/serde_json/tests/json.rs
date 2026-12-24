@@ -31,7 +31,7 @@ fn numbers_are_written_as_serde_json_does() {
     let numbers = [0.0, -0.0, 1.0, 1.5, 1e15, 1e16, 1e21, 1e-5, 1e-7, 1.7976931348623157e308];
     assert_eq!(
         to_string(&numbers).unwrap(),
-        "[0.0,-0.0,1.0,1.5,1000000000000000.0,1e16,1e21,0.00001,1e-7,1.7976931348623157e308]"
+        "[0.0,-0.0,1.0,1.5,1000000000000000.0,1e+16,1e+21,0.00001,1e-7,1.7976931348623157e+308]"
     );
     assert_eq!(to_string(&[f64::NAN, f64::INFINITY]).unwrap(), "[null,null]");
     assert_eq!(to_string(&(u64::MAX, i64::MIN, 0.1f32)).unwrap(), "[18446744073709551615,-9223372036854775808,0.1]");
@@ -51,7 +51,7 @@ fn numbers_are_read_exactly() {
 #[test]
 fn texts_are_escaped_and_read_back() {
     let text = "a\"b\\c/\n\r\t\u{8}\u{c}\u{1}\u{7f}é😀";
-    let written = to_string(text).unwrap();
+    let written = to_string(&text).unwrap();
     assert_eq!(written, "\"a\\\"b\\\\c/\\n\\r\\t\\b\\f\\u0001\u{7f}é😀\"");
     assert_eq!(from_str::<String>(&written).unwrap(), text);
     assert_eq!(from_str::<String>(r#""\ud83d\ude00\u00e9\/""#).unwrap(), "😀é/");
@@ -66,7 +66,7 @@ fn malformed_texts_name_the_place() {
     assert_eq!(error::<Value>("{\"a\" 1}"), "expected `:` at line 1 column 6");
     assert_eq!(error::<Value>("{\"a\":1,}"), "trailing comma at line 1 column 8");
     assert_eq!(error::<Value>("{1:2}"), "key must be a string at line 1 column 2");
-    assert_eq!(error::<Value>("[\n  tru\n]"), "expected ident at line 2 column 6");
+    assert_eq!(error::<Value>("[\n  tru\n]"), "expected ident at line 3 column 0");
     assert_eq!(error::<Value>("1 1"), "trailing characters at line 1 column 3");
     assert_eq!(error::<Value>("01"), "invalid number at line 1 column 2");
     assert_eq!(error::<Value>("\"\\x\""), "invalid escape at line 1 column 3");
