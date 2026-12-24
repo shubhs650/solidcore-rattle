@@ -615,18 +615,18 @@ def build_command(graph, name, binary, options):
     if options.optimize:
         words += ["-O3"]
     words += [f"{it}={HOME}/bazel-bin/library/{it}/{it}.rti" for it in LIBRARY]
-    crate = binary
-    if crate == name:
+    # A binary may have its library's name, but two crates of one program can't share theirs.
+    crate = f"{binary}_main" if binary == name and info["root"] else binary
+    if not info["root"]:
         libraries = libraries[:-1]
     for it in libraries:
         crates = graph.crates[it]
         words += [",".join([f"{it}={ROOT / crates['folder'] / crates['root']}", "core", "std", *crates["deps"]])]
         words += graph.options(it, for_tests=False)
     root = ROOT / info["folder"] / info["binaries"][binary]
-    deps = info["deps"] + ([name] if crate != name else [])
+    deps = info["deps"] + ([name] if info["root"] else [])
     words += [",".join([f"{crate}={root}", "core", "std", *deps])]
-    if crate != name or name not in libraries:
-        words += graph.options(name, crate, for_tests=False)
+    words += graph.options(name, crate, for_tests=False)
     output = OUT / ("release" if options.optimize else "debug") / binary
     output.parent.mkdir(parents=True, exist_ok=True)
     return output, words + ["--crate-name", crate, "--output", output]

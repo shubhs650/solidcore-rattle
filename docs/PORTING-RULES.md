@@ -3,10 +3,10 @@
 # Porting rules
 
 `tools/port` reads the pinned solidcore source and writes `crates/`, `graph.json` and the root `Cargo.toml`.
-Nothing in `crates/` is edited by hand: a change is a rule here, or a patch in `patches/CRATE/`.
+Nothing in `crates/` is edited by hand: a change is a rule here, or part of `patches/CRATE.patch`.
 
 ```sh
-(cd tools/port && cargo build)
+(cd tools/port && cargo build --release)
 tools/port/target/release/port generate            # writes every crate in tools/port/crates.txt
 tools/port/target/release/port check               # fails unless crates/ is what generate writes
 ```
@@ -36,9 +36,8 @@ pub struct Tolerance {                       pub max_angle: f64,
 
 On a type, the rule knows `rename_all`, `tag`, `untagged`, `deny_unknown_fields`, `default`, `from`, `try_from`
 and `into`; on a field, `rename`, `default`, `skip_serializing_if`, `with`, `skip` and `flatten`; on a variant,
-`rename`. **Any other one stops the port,** so nothing of the wire format is lost in silence. So do a serialised
-`flatten`, a `tag` on a struct, a tuple variant beside a `tag`, and an untagged enum with parameters, which
-nothing ported has used yet.
+`rename`. With `tag`, `content` too. **Any other one stops the port,** so nothing of the wire format is lost in silence. So do a `tag` on a
+struct, a tuple variant beside a `tag` alone, and an untagged enum with parameters, which nothing ported has used yet.
 
 ### 3. `#[derive(thiserror::Error)]` becomes `Display`, `Error` and `From`
 
@@ -65,7 +64,7 @@ are left out.
 ### 7. `include_str!` of a file outside the crate's root folder
 
 Rattle only reads files that are beside the crate's root file or below it, by a path that is a literal. Such a file is copied
-to `included/` there, and the macro names the copy. `concat!(env!("CARGO_MANIFEST_DIR"), "…")` is worked out.
+to `included/` there, and the macro names the copy. `include!` gives way to the file's code. `concat!(env!("CARGO_MANIFEST_DIR"), "…")` is worked out.
 
 ```rust
 include_str!("../../tests/fixtures/a.step")    →    include_str!("../included/fixtures/a.step")
@@ -89,6 +88,47 @@ A library's own `catch_unwind` stays as it is. It compiles, and never returns an
 A `use` of `serde`'s or `thiserror`'s derives goes with them, unless the file declares a module, which could take the name by
 `use super::…`.
 
+### 10. `include_bytes!` becomes a read when the program runs
+
+Rattle lacks the macro. All uses are in tests and in `goldens`. A constant can't be read from a file, so it becomes a function.
+
+```rust
+const CUBE: &[u8] = include_bytes!("cube.stp");    →    fn CUBE() -> &'static [u8] { static FILE: … }   // used as CUBE()
+```
+
+### 11. Unstable sorts whose order can be seen go to `support/unstable`
+
+`sort_unstable_by`, `sort_unstable_by_key`, `select_nth_unstable_by` and `select_nth_unstable_by_key` leave equal elements in an
+order that depends on the algorithm. `support/unstable` holds Rust 1.99.1's, without `unsafe`. `tools/parity/sorts` compares the two.
+
+### 12. Modules whose file is in another folder
+
+Rattle takes only files in the folder of the crate's root. A test program `tests/NAME/main.rs` becomes `tests/NAME_main.rs`, and
+`#[path]` is rewritten to match. A file of another package, or of `examples/`, is copied to `included/` in the root's folder.
+Each `Cargo.toml` names its tests itself (`autotests = false`).
+
+### 13. Build scripts run once, in the port tool
+
+Rattle has none. The tool does what the script does, and writes the file that it makes into the crate.
+
+### 14. `rayon` is `support/rayon`
+
+The same names over scoped threads, without `unsafe`. Only what solidcore uses is there. Results keep their order.
+
+### 15. `impl AttributeHandlers for T` gets an impl of its base trait beside it
+
+Upstream gives every such type `AttributeHandlersBase` with one impl, whose bound is the trait that has it as its supertrait. Rattle
+refuses that circle.
+
+### 16. `std::process` goes to `support/process`
+
+Rattle can't start a process. Under `rustc` the names lead to `std`. In Rattle, `spawn` returns the error "not ported", and `output` and
+`status` ask `tools/rk`, which runs the program that a test wants and hands back what it printed.
+
+### 17. A `const fn` that Rattle can't run at compile time loses its `const`
+
+It can't read through a `Box` there. The names are in `tools/port`'s list, and no constant uses them.
+
 ## For quick test builds: `port test-view`
 
 `tools/rk quick` builds the tests of several crates as one program. `port test-view` writes the list of tests that it needs, with
@@ -96,17 +136,30 @@ their paths. Tests that a macro writes aren't in it, and it says so; `tools/rk t
 
 ## Patches
 
-For a change that fits no rule. Edit the file in `crates/`, then save the difference with the reason:
+For a change that fits no rule. Edit the file in `crates/` and say why in a comment beside the change, then save all of the crate's
+changes as `patches/CRATE.patch`:
 
 ```sh
-tools/port/new-patch.sh cad-geom closure-returns-borrow 'Rattle refuses a closure that …'
+tools/port/new-patch.sh cad-geom
 ```
 
-| Patch | Why |
-|---|---|
-| `cad-geom/0001-closure-returns-borrow` | Rattle refuses a closure that returns an iterator which borrows from its argument |
+If a patch no longer applies, the port stops and says which one. **Save patches before you change a rule.** Otherwise the patch
+also holds the difference between the old rule's output and the new one's. If that happens, take that file's part out of
+the patch and generate again.
 
-If a patch no longer applies, the port stops and says which one.
+What the patches do, by the refusal that they answer:
+
+| Refusal | What the patch writes |
+|---|---|
+| A closure that returns an iterator which borrows from its argument, or that passes on an `Option<&mut (dyn X + '_)>` | a nested `fn` |
+| `&\|_\| None` or `&\|\| true` where a `&'static dyn Fn` is asked for: closures aren't promoted to `'static` | `&` of a function |
+| `P: Deref<Target = T>` for a `P` that is `&T` or `&mut T`: references have no `Deref` as a trait | a small trait of our own (`reference.rs` in the kernel) |
+| A type parameter that is a `dyn`, a slice or `str`, even with `?Sized` | a sized type around it, or the type itself |
+| A constant that depends on a generic parameter, such as `const OK: () = assert!(P::ID > 0)` | a `const fn`, checked when the code runs |
+| Moving a field out of a value that has private fields to drop | `.clone()`, or `mem::take` |
+| `impl Fn` returned from a function counts as borrowing each argument | `+ use<>`, or a type of its own |
+| A type that inference leaves open, though rustc finds it | the type, written out |
+| `Box::leak`, `BinaryHeap::try_reserve_exact`, `Cell::as_slice_of_cells`, `{:p}` of a `dyn`, `env::set_var` | what gives the same result |
 
 ## Adding a rule
 

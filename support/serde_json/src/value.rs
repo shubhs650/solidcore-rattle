@@ -322,6 +322,20 @@ impl Index for &String {
     }
 }
 
+impl Index for &&str {
+    fn find<'v>(&self, value: &'v Value) -> Option<&'v Value> {
+        find_key(self, value)
+    }
+
+    fn find_mut<'v>(&self, value: &'v mut Value) -> Option<&'v mut Value> {
+        find_key_mut(self, value)
+    }
+
+    fn find_or_insert<'v>(&self, value: &'v mut Value) -> &'v mut Value {
+        find_or_insert_key(self, value)
+    }
+}
+
 impl<I: Index> ops::Index<I> for Value {
     type Output = Value;
 
@@ -526,4 +540,12 @@ equal_to! {
     as_u64 as u64: u8 u16 u32 u64 usize;
     as_f64 as f64: f64;
     as_bool as bool: bool;
+}
+
+impl<'de> serde::Deserializer<'de> for Value {
+    type Error = crate::Error;
+
+    fn into_content(self) -> Result<Content, crate::Error> {
+        Ok(Value::into_content(self))
+    }
 }

@@ -63,6 +63,59 @@ fn included_path(tokens: TokenStream) -> Option<Vec<Option<String>>> {
     }
 }
 
+/// Names support/process where a text names the parts of `std::process` that Rattle lacks.
+pub fn processes(source: String) -> Outcome<String> {
+    const LACKING: &[&str] = &["Child", "ChildStdin", "ChildStdout", "Command", "ExitStatus", "Stdio"];
+
+    struct Uses<'s> {
+        source: &'s str,
+        edits: Edits,
+    }
+    impl Uses<'_> {
+        fn path(&mut self, path: &syn::Path) {
+            let names: Vec<String> = path.segments.iter().map(|it| it.ident.to_string()).collect();
+            let names: Vec<&str> = names.iter().map(String::as_str).collect();
+            if let ["std", "process", name, ..] = names.as_slice()
+                && LACKING.contains(name)
+            {
+                let start = range_of(&path.segments[0]).start;
+                self.edits.replace(start..range_of(&path.segments[1]).end, "::process".to_owned());
+            }
+        }
+    }
+    impl Visit<'_> for Uses<'_> {
+        fn visit_path(&mut self, path: &syn::Path) {
+            syn::visit::visit_path(self, path);
+            self.path(path);
+        }
+        fn visit_item_use(&mut self, item: &syn::ItemUse) {
+            let text = text_of(self.source, &item.tree);
+            if text == "std::os::unix::process::ExitStatusExt" {
+                self.edits.replace(range_of(&item.tree), "::process::ExitStatusExt".to_owned());
+            }
+            let Some(names) = text.strip_prefix("std::process::") else { return };
+            let names = names.trim_start_matches('{').trim_end_matches('}').split(',').map(str::trim);
+            let (lacking, kept): (Vec<&str>, Vec<&str>) =
+                names.filter(|name| !name.is_empty()).partition(|name| LACKING.contains(name));
+            if lacking.is_empty() {
+                return;
+            }
+            let mut new = format!("use ::process::{{{}}};", lacking.join(", "));
+            if !kept.is_empty() {
+                new += &format!("\nuse std::process::{{{}}};", kept.join(", "));
+            }
+            self.edits.replace(range_of(&item.use_token).start..range_of(item).end, new);
+        }
+    }
+    if !source.contains("process::") {
+        return Ok(source);
+    }
+    let file = syn::parse_file(&source).map_err(|error| error.to_string())?;
+    let mut uses = Uses { source: &source, edits: Edits::new() };
+    uses.visit_file(&file);
+    uses.edits.apply(&source)
+}
+
 /// What becomes of a file that a text includes.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Included {
@@ -249,13 +302,8 @@ pub fn catches(source: &str, is_test_file: bool) -> Outcome<String> {
                     }
                 }
                 TokenTree::Punct(punct) if punct.as_char() == ';' => only_tests = false,
-                TokenTree::Ident(ident) if (ident == "catch_unwind" || ident == "Command") && (in_tests || only_tests) => {
-                    let is_used = match tokens.get(at + 1) {
-                        Some(TokenTree::Group(_)) => ident == "catch_unwind",
-                        Some(TokenTree::Punct(mark)) => ident == "Command" && mark.as_char() == ':',
-                        _ => false,
-                    };
-                    if !is_used {
+                TokenTree::Ident(ident) if ident == "catch_unwind" && (in_tests || only_tests) => {
+                    if !matches!(tokens.get(at + 1), Some(TokenTree::Group(_))) {
                         continue;
                     }
                     let mut start = at;
@@ -263,13 +311,13 @@ pub fn catches(source: &str, is_test_file: bool) -> Outcome<String> {
                         start -= 3;
                     }
                     let range = tokens[start].span().byte_range().start..ident.span().byte_range().end;
-                    edits.replace(range, format!("::caught::{ident}"));
+                    edits.replace(range, "::caught::catch_unwind".to_owned());
                 }
                 _ => {}
             }
         }
     }
-    if !source.contains("catch_unwind") && !source.contains("process::Command") {
+    if !source.contains("catch_unwind") {
         return Ok(source.to_owned());
     }
     let tokens: TokenStream = source.parse().map_err(|error: proc_macro2::LexError| error.to_string())?;

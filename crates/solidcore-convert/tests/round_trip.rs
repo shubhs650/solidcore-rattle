@@ -632,7 +632,7 @@ fn geometry_depth_is_bounded() {
         "surface-to-record-profile",
     ] {
         for depth in [16, 17, 100_000] {
-            let status = ::caught::Command::new(&executable)
+            let status = ::process::Command::new(&executable)
                 .args(["--exact", "geometry_depth_is_bounded", "--nocapture"])
                 .env(CHILD, format!("{case}:{depth}"))
                 .status()

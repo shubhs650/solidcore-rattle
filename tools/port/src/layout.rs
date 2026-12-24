@@ -16,12 +16,13 @@ use std::process::Command;
 /// The crates that the port brings along, with their edition, the crates that they use and their
 /// own test programs, `tests/NAME.rs`.
 ///
-/// `caught`, `flate2`, `rayon`, `serde`, `serde_json` and `unstable` are this project's own; `libm` is reduced from
+/// `caught`, `flate2`, `process`, `rayon`, `serde`, `serde_json` and `unstable` are this project's own; `libm` is reduced from
 /// the crate of that name.
 const SUPPORT: &[(&str, &str, &[&str], &[&str])] = &[
     ("caught", "2024", &[], &[]),
     ("flate2", "2024", &[], &["gzip"]),
     ("libm", "2021", &[], &[]),
+    ("process", "2024", &[], &[]),
     ("rayon", "2024", &[], &["pool"]),
     ("robust", "2021", &[], &[]),
     ("serde", "2024", &[], &[]),
@@ -29,6 +30,9 @@ const SUPPORT: &[(&str, &str, &[&str], &[&str])] = &[
     ("spade", "2021", &["libm", "robust"], &[]),
     ("unstable", "2024", &[], &["orders"]),
 ];
+
+/// Those that only the rules name.
+const RULES_OWN: &[&str] = &["caught", "process", "unstable"];
 
 /// Crates that the rules leave without a use.
 const DROPPED: &[&str] = &["thiserror"];
@@ -89,11 +93,16 @@ struct Ported<'p> {
 }
 
 impl Ported<'_> {
-    /// Adds the crates that the rules' own calls need.
-    fn needs(&mut self, caught: bool, unstable: bool) {
-        for (is_needed, name, deps) in [(caught, "caught", &mut self.dev_deps), (unstable, "unstable", &mut self.deps)] {
-            if is_needed && !deps.iter().any(|dep| dep == name) {
-                deps.push(name.to_owned());
+    /// Adds the support crates that the rules' own calls need, by name, and whether only tests need them.
+    fn needs(&mut self, crates: &BTreeSet<(&'static str, bool)>) {
+        for (name, only_tests) in crates {
+            let is_known = self.deps.iter().any(|dep| dep == name);
+            if *only_tests && !is_known && !self.dev_deps.iter().any(|dep| dep == name) {
+                self.dev_deps.push((*name).to_owned());
+            }
+            if !only_tests && !is_known {
+                self.dev_deps.retain(|dep| dep != name);
+                self.deps.push((*name).to_owned());
             }
         }
     }
@@ -154,7 +163,12 @@ pub fn generate(
         it.has_doc_tests = folder.join(DOC_TESTS).exists();
         // A crate that wasn't written this time says itself whether it needs this one.
         let manifest = read(&folder.join("Cargo.toml")).unwrap_or_default();
-        it.needs(manifest.contains("\ncaught = "), manifest.contains("\nunstable = "));
+        let (code, tests) = manifest.split_once("[dev-dependencies]").unwrap_or((&manifest, ""));
+        let named = |only_tests: bool| {
+            let part = if only_tests { tests } else { code };
+            RULES_OWN.iter().filter(move |name| part.contains(&format!("\n{name} = "))).map(move |name| (*name, only_tests))
+        };
+        it.needs(&named(false).chain(named(true)).collect());
     }
     for file in lines(&root.join("tools/port/data.txt"))? {
         let from = source.join(&file);
@@ -205,8 +219,8 @@ struct Lists {
 
 #[derive(Default)]
 struct Written {
-    needs_caught: bool,
-    needs_unstable: bool,
+    /// The support crates that it names, and whether only tests compile it.
+    needs: BTreeSet<(&'static str, bool)>,
     doc_tests: Vec<String>,
 }
 
@@ -248,15 +262,21 @@ fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists:
             Included::Code => read(&wanted(&package.folder, file, path)?),
         }))
         .and_then(|text| rewrite::attribute_handlers(text, kernel))
+        .and_then(rewrite::processes)
         .and_then(|text| path_rule::paths(text, &package.folder, file, &mut |from| shared_file(from, folder, file, &mut shared)))
         .map_err(|error| format!("{name}/{shown}: {error}"))?;
-    let needs_caught = new.contains("::caught::") || shared.contains("::caught::");
-    let needs_unstable = new.contains("::unstable::");
+    let in_tests = is_test || !shown.starts_with("src/");
+    let needs = RULES_OWN
+        .iter()
+        .filter(|name| [&new, &shared].iter().any(|text| text.contains(&format!("::{name}::"))))
+        // In a file of the crate itself, only its tests catch panics.
+        .map(|name| (*name, in_tests || *name == "caught"))
+        .collect();
     write(&folder.join(path_rule::moved(&shown)), new)?;
     let doc_tests = Vec::new();
-    let Some(inside) = shown.strip_prefix("src/") else { return Ok(Written { needs_caught, needs_unstable, doc_tests }) };
+    let Some(inside) = shown.strip_prefix("src/") else { return Ok(Written { needs, doc_tests }) };
     let module = inside.trim_end_matches(".rs").trim_end_matches("/mod").replace('/', "::");
-    Ok(Written { needs_caught, needs_unstable, doc_tests: doc_tests::tests(&text, &module) })
+    Ok(Written { needs, doc_tests: doc_tests::tests(&text, &module) })
 }
 
 fn crate_folder(it: &mut Ported, root: &Path, out: &Path) -> Outcome<()> {
@@ -279,7 +299,7 @@ fn crate_folder(it: &mut Ported, root: &Path, out: &Path) -> Outcome<()> {
     for written in in_parallel(&files, one) {
         let written = written?;
         doc.extend(written.doc_tests);
-        it.needs(written.needs_caught, written.needs_unstable);
+        it.needs(&written.needs);
     }
     it.has_doc_tests = !doc.is_empty();
     if it.has_doc_tests {

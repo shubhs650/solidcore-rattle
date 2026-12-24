@@ -573,7 +573,7 @@ fn in_own_process(test: &str, f: impl FnOnce()) {
         f();
         return;
     }
-    let output = ::caught::Command::new(std::env::current_exe().unwrap())
+    let output = ::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", test, "--nocapture", "--test-threads=1"])
         .env(CHILD, test)
         .output()

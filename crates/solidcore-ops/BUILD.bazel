@@ -22,5 +22,6 @@ rattle_library(
         "//support/flate2:flate2",
         "//support/serde_json:serde_json",
         "//support/caught:caught",
+        "//support/process:process",
     ],
 )

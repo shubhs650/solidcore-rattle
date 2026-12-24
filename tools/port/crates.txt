@@ -28,3 +28,4 @@ solidcore-step-export
 solidcore-ops
 solidcore-tess
 solidcore-step
+goldens

@@ -5,6 +5,7 @@ members = [
     "support/caught",
     "support/flate2",
     "support/libm",
+    "support/process",
     "support/rayon",
     "support/robust",
     "support/serde",
@@ -40,6 +41,7 @@ members = [
     "crates/solidcore-ops",
     "crates/solidcore-tess",
     "crates/solidcore-step",
+    "crates/goldens",
 ]
 exclude = ["tools"]
 
@@ -47,6 +49,7 @@ exclude = ["tools"]
 caught = { path = "support/caught" }
 flate2 = { path = "support/flate2" }
 libm = { path = "support/libm" }
+process = { path = "support/process" }
 rayon = { path = "support/rayon" }
 robust = { path = "support/robust" }
 serde = { path = "support/serde" }
@@ -82,3 +85,4 @@ solidcore-step-export = { path = "crates/solidcore-step-export" }
 solidcore-ops = { path = "crates/solidcore-ops" }
 solidcore-tess = { path = "crates/solidcore-tess" }
 solidcore-step = { path = "crates/solidcore-step" }
+goldens = { path = "crates/goldens" }

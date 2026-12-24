@@ -8,6 +8,7 @@ rattle_library(
     deps = [
         "//crates/cad-geom:cad_geom",
         "//crates/solidcore:solidcore",
+        "//support/process:process",
         "@rattle//library/std",
     ],
 )

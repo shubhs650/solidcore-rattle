@@ -79,12 +79,96 @@
         "gzip": "tests/gzip.rs"
       }
     },
+    "goldens": {
+      "binaries": {
+        "goldens": "src/main.rs"
+      },
+      "deps": [
+        "serde",
+        "serde_json",
+        "solidcore",
+        "solidcore_record",
+        "solidcore_ssi",
+        "solidcore_step_export",
+        "process"
+      ],
+      "dev_deps": [
+        "caught"
+      ],
+      "edition": "2021",
+      "folder": "crates/goldens",
+      "root": "src/lib.rs",
+      "test_features": [],
+      "tests": {
+        "api_files_binary_text": "tests/api_files_binary_text.rs",
+        "crv_on_surf_sms": "tests/crv_on_surf_sms.rs",
+        "drop_clamped_sliver_moved_mass_rows": "tests/drop_clamped_sliver_moved_mass_rows.rs",
+        "drop_clamped_sliver_moved_rows": "tests/drop_clamped_sliver_moved_rows.rs",
+        "flat_encoding": "tests/flat_encoding.rs",
+        "flat_panic_fuzz": "tests/flat_panic_fuzz.rs",
+        "float_roundtrip": "tests/float_roundtrip.rs",
+        "fuzz_corpus": "tests/fuzz_corpus.rs",
+        "heal_two_edge_sliver": "tests/heal_two_edge_sliver.rs",
+        "iso_curve_sms": "tests/iso_curve_sms.rs",
+        "issue_1036_skin_fixture": "tests/issue_1036_skin_fixture.rs",
+        "issue_16735_e9_wall_past_its_domain": "tests/issue_16735_e9_wall_past_its_domain.rs",
+        "issue_16735_golden_mass_moves": "tests/issue_16735_golden_mass_moves.rs",
+        "issue_17228_cone_rebuild_moves": "tests/issue_17228_cone_rebuild_moves.rs",
+        "keepuv_moved_rows": "tests/keepuv_moved_rows.rs",
+        "nlib_crv_adv_p1_smc": "tests/nlib_crv_adv_p1_smc.rs",
+        "nlib_crv_adv_p2_smc": "tests/nlib_crv_adv_p2_smc.rs",
+        "nlib_crv_basic_smc": "tests/nlib_crv_basic_smc.rs",
+        "nlib_crv_basic_sms": "tests/nlib_crv_basic_sms.rs",
+        "nlib_crv_tool_p1_smc": "tests/nlib_crv_tool_p1_smc.rs",
+        "nlib_crv_tool_p2_smc": "tests/nlib_crv_tool_p2_smc.rs",
+        "nlib_srf_adv_p1_text": "tests/nlib_srf_adv_p1_text.rs",
+        "nlib_srf_adv_p2_sms": "tests/nlib_srf_adv_p2_sms.rs",
+        "nlib_srf_adv_p3_sms": "tests/nlib_srf_adv_p3_sms.rs",
+        "nlib_srf_basic_sms": "tests/nlib_srf_basic_sms.rs",
+        "nlib_srf_nurb_sms": "tests/nlib_srf_nurb_sms.rs",
+        "nlib_srf_offset_sms": "tests/nlib_srf_offset_sms.rs",
+        "nlib_srf_tool_p1_sms": "tests/nlib_srf_tool_p1_sms.rs",
+        "nlib_srf_tool_p2_sms": "tests/nlib_srf_tool_p2_sms.rs",
+        "nurbs_b_spline_surface_n_lib_p1_sms": "tests/nurbs_b_spline_surface_n_lib_p1_sms.rs",
+        "nurbs_b_spline_surface_n_lib_p2_sms": "tests/nurbs_b_spline_surface_n_lib_p2_sms.rs",
+        "nurbs_b_spline_surface_p1_sms": "tests/nurbs_b_spline_surface_p1_sms.rs",
+        "nurbs_nurbs_srf_sms": "tests/nurbs_nurbs_srf_sms.rs",
+        "query_tess_sms": "tests/query_tess_sms.rs",
+        "surface_curve_bounded_surface_fixtures": "tests/surface_curve_bounded_surface_fixtures.rs",
+        "surface_offset_surface_sms": "tests/surface_offset_surface_sms.rs",
+        "surface_surface_p2_sms": "tests/surface_surface_p2_sms.rs",
+        "surface_surface_p5_sms": "tests/surface_surface_p5_sms.rs",
+        "surface_surface_p6_sms": "tests/surface_surface_p6_sms.rs",
+        "surface_surface_p7_sms": "tests/surface_surface_p7_sms.rs",
+        "trim_srf_cache_sms": "tests/trim_srf_cache_sms.rs",
+        "uvtc_corpus_row": "tests/uvtc_corpus_row.rs",
+        "uvtc_moved_rows_are_classified": "tests/uvtc_moved_rows_are_classified.rs",
+        "wr493_moved_rows_are_classified": "tests/wr493_moved_rows_are_classified.rs",
+        "wr545_moved_rows_are_exact": "tests/wr545_moved_rows_are_exact.rs",
+        "wr63_semi_height_inside_out_moves": "tests/wr63_semi_height_inside_out_moves.rs",
+        "wr662_inversion_status_moves": "tests/wr662_inversion_status_moves.rs",
+        "wr704_wr713_cone_moves": "tests/wr704_wr713_cone_moves.rs",
+        "wr704_wr713_outputs": "tests/wr704_wr713_outputs.rs",
+        "wr713_coons_tie_finer": "tests/wr713_coons_tie_finer.rs",
+        "wr729_moved_mass_rows_are_enclosed": "tests/wr729_moved_mass_rows_are_enclosed.rs",
+        "wr76_wr79_flag_retirement_moves": "tests/wr76_wr79_flag_retirement_moves.rs"
+      }
+    },
     "libm": {
       "binaries": {},
       "deps": [],
       "dev_deps": [],
       "edition": "2021",
       "folder": "support/libm",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
+    "process": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "support/process",
       "root": "src/lib.rs",
       "tests": {}
     },
@@ -192,7 +276,7 @@
       "dev_deps": [
         "flate2",
         "serde_json",
-        "caught"
+        "process"
       ],
       "edition": "2021",
       "folder": "crates/solidcore-convert",
@@ -389,7 +473,8 @@
       "dev_deps": [
         "flate2",
         "serde_json",
-        "caught"
+        "caught",
+        "process"
       ],
       "edition": "2021",
       "folder": "crates/solidcore-ops",
@@ -443,7 +528,8 @@
       },
       "deps": [
         "cad_geom",
-        "solidcore"
+        "solidcore",
+        "process"
       ],
       "dev_deps": [],
       "edition": "2021",

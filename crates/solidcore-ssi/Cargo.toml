@@ -10,6 +10,7 @@ description = "Surface/surface intersection of rational B-spline patches, and so
 
 [dependencies]
 cad-geom = { workspace = true }
+process = { workspace = true }
 solidcore = { workspace = true }
 
 [[test]]

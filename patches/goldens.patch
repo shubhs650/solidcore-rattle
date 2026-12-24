@@ -1,0 +1,372 @@
+diff -ruN a/crates/goldens/src/main.rs b/crates/goldens/src/main.rs
+--- a/crates/goldens/src/main.rs
++++ b/crates/goldens/src/main.rs
+@@ -60,6 +60,8 @@
+     glob: Option<String>,
+     digest_dir: Option<PathBuf>,
+     digest_debug: bool,
++    /// `--digest-from`: the first case to run; each line is written as soon as it is known.
++    digest_from: Option<usize>,
+     /// `--goldens`: check each unit against its golden.
+     goldens: bool,
+     /// `--bless`: rewrite each unit's changed and added cases from this run.
+@@ -101,6 +103,10 @@
+             }
+             "--digest-dir" => a.digest_dir = Some(PathBuf::from(val("--digest-dir")?)),
+             "--digest-debug" => a.digest_debug = true,
++            "--digest-from" => {
++                let v = val("--digest-from")?;
++                a.digest_from = Some(v.parse().map_err(|_| format!("bad --digest-from `{v}`"))?);
++            }
+             "--goldens" => a.goldens = true,
+             "--bless" => {
+                 a.goldens = true;
+@@ -267,6 +273,17 @@
+         );
+     }
+ 
++    // Added by the port, for tools/parity/goldens: a panic ends the process here, so what is known by then has
++    // to be in the file, and the next process goes on after the case that panicked.
++    if let (Some(dir), Some(from)) = (&args.digest_dir, args.digest_from) {
++        for unit in reg.iter().filter(|it| wanted.iter().any(|id| id == it.id())) {
++            if let Err(e) = goldens::runner::digest_from(unit.as_ref(), &ctx, &opts, dir, from, args.digest_debug) {
++                return usage_error(&format!("{}: {e}", unit.id()));
++            }
++        }
++        return ExitCode::SUCCESS;
++    }
++
+     if let Some(dir) = &args.digest_dir {
+         return digest_main(&wanted, &reg, &ctx, &opts, dir, args.digest_debug);
+     }
+diff -ruN a/crates/goldens/src/operand_trim_rows/face34.rs b/crates/goldens/src/operand_trim_rows/face34.rs
+--- a/crates/goldens/src/operand_trim_rows/face34.rs
++++ b/crates/goldens/src/operand_trim_rows/face34.rs
+@@ -508,7 +508,8 @@
+             .unwrap();
+             main.push((print, r.tolerance));
+         }
+-        let main: &'static [(u64, f64)] = Box::leak(main.into_boxed_slice());
++        static MAIN: std::sync::OnceLock<Vec<(u64, f64)>> = std::sync::OnceLock::new();
++        let main: &'static [(u64, f64)] = MAIN.get_or_init(|| main);
+         let fp: FalsePositive = ("x", "x", FACE34, "#0", main);
+         let err = certify(&k, &b, &fp).unwrap_err();
+         assert!(err.contains("not certified transversal"), "{err}");
+diff -ruN a/crates/goldens/src/runner.rs b/crates/goldens/src/runner.rs
+--- a/crates/goldens/src/runner.rs
++++ b/crates/goldens/src/runner.rs
+@@ -141,6 +141,44 @@
+     Ok(())
+ }
+ 
++/// Added by the port: as [`digest_unit`], from the case at `from` on, and each line goes to `DIR/<unit>.digest`
++/// (and `.debug`) at once: first the case's name, and what it gives once it is known.
++///
++/// # Errors
++/// The cases can't be built, or a file can't be written.
++pub fn digest_from(
++    unit: &dyn UnitDiff,
++    ctx: &CaseContext,
++    opts: &RunOptions,
++    dir: &std::path::Path,
++    from: usize,
++    debug: bool,
++) -> Result<(), String> {
++    use std::io::Write;
++    let open = |kind: &str| {
++        std::fs::OpenOptions::new()
++            .create(true)
++            .append(true)
++            .open(dir.join(format!("{}.{kind}", unit.id())))
++            .map_err(|e| e.to_string())
++    };
++    let mut cases = unit.cases(ctx).map_err(|e| e.0)?;
++    if let Some(filter) = &opts.filter {
++        cases.retain(|c| c.name.contains(filter.as_str()));
++    }
++    let mut digests = open("digest")?;
++    let mut texts = if debug { Some(open("debug")?) } else { None };
++    for case in cases.iter().skip(from) {
++        write!(digests, "{}\t", case.name).map_err(|e| e.to_string())?;
++        let text = format!("{:?}", guarded(|| unit.run_rust(case)));
++        if let Some(texts) = &mut texts {
++            writeln!(texts, "{}\t{text}", case.name).map_err(|e| e.to_string())?;
++        }
++        writeln!(digests, "{:016x}", fnv1a64(&text)).map_err(|e| e.to_string())?;
++    }
++    Ok(())
++}
++
+ /// Runs the Rust side of every case of `unit` and digests each output (`--digest-dir`).
+ /// Nothing is compared: equal digests from two builds (native and wasm32) mean
+ /// bit-identical outputs.
+diff -ruN a/crates/goldens/src/units/corpus_parity.rs b/crates/goldens/src/units/corpus_parity.rs
+--- a/crates/goldens/src/units/corpus_parity.rs
++++ b/crates/goldens/src/units/corpus_parity.rs
+@@ -700,7 +700,6 @@
+ }
+ 
+ /// [`UnitDiff::run_rust`] measured in this process: `run_child`'s sides without the child.
+-#[cfg(test)]
+ pub(crate) fn run_in_process(case: &Case) -> Result<Output, HarnessError> {
+     run_with(case, &|side, path| match side {
+         "rust" => measure_rust(Path::new(path), ACCURACY),
+@@ -750,6 +749,10 @@
+     }
+ 
+     fn run_rust(&self, case: &Case) -> Result<Output, HarnessError> {
++        // Rattle can't start a process. tools/parity/goldens gives each unit one of its own.
++        if cfg!(panic = "abort") {
++            return run_in_process(case);
++        }
+         run_with(case, &measure_isolated)
+     }
+ 
+diff -ruN a/crates/goldens/src/units/geom_tol.rs b/crates/goldens/src/units/geom_tol.rs
+--- a/crates/goldens/src/units/geom_tol.rs
++++ b/crates/goldens/src/units/geom_tol.rs
+@@ -636,28 +636,37 @@
+     }
+ }
+ 
++/// An object of any kind. (Rattle takes no `dyn` for a type parameter.)
++struct Held(Box<dyn ScaledZero>);
++
++impl ScaledZero for Held {
++    fn scaled_zero(&self) -> f64 {
++        self.0.scaled_zero()
++    }
++}
++
+ fn scaled_zero_n(objs: &[Obj]) -> Result<Vec<f64>, HarnessError> {
+-    let o: Vec<Box<dyn ScaledZero>> = objs.iter().map(object).collect();
++    let o: Vec<Held> = objs.iter().map(|it| Held(object(it))).collect();
+     match o.as_slice() {
+         [a] => Ok(vec![
+             a.scaled_zero(),
+-            tol::scaled_zero_sq_of(a.as_ref()),
+-            tol::scaled_zero_sqrt_of(a.as_ref()),
++            tol::scaled_zero_sq_of(a),
++            tol::scaled_zero_sqrt_of(a),
+         ]),
+         [a, b] => Ok(vec![
+-            tol::scaled_zero2(a.as_ref(), b.as_ref()),
+-            tol::scaled_zero_sq2(a.as_ref(), b.as_ref()),
+-            tol::scaled_zero_sqrt2(a.as_ref(), b.as_ref()),
++            tol::scaled_zero2(a, b),
++            tol::scaled_zero_sq2(a, b),
++            tol::scaled_zero_sqrt2(a, b),
+         ]),
+         [a, b, c] => Ok(vec![
+-            tol::scaled_zero3(a.as_ref(), b.as_ref(), c.as_ref()),
+-            tol::scaled_zero_sq3(a.as_ref(), b.as_ref(), c.as_ref()),
+-            tol::scaled_zero_sqrt3(a.as_ref(), b.as_ref(), c.as_ref()),
++            tol::scaled_zero3(a, b, c),
++            tol::scaled_zero_sq3(a, b, c),
++            tol::scaled_zero_sqrt3(a, b, c),
+         ]),
+         [a, b, c, d] => Ok(vec![
+-            tol::scaled_zero4(a.as_ref(), b.as_ref(), c.as_ref(), d.as_ref()),
+-            tol::scaled_zero_sq4(a.as_ref(), b.as_ref(), c.as_ref(), d.as_ref()),
+-            tol::scaled_zero_sqrt4(a.as_ref(), b.as_ref(), c.as_ref(), d.as_ref()),
++            tol::scaled_zero4(a, b, c, d),
++            tol::scaled_zero_sq4(a, b, c, d),
++            tol::scaled_zero_sqrt4(a, b, c, d),
+         ]),
+         _ => Err(HarnessError::new("scaled_zero_n needs 1..=4 objects")),
+     }
+diff -ruN a/crates/goldens/src/units/intersect_curve_class_p7.rs b/crates/goldens/src/units/intersect_curve_class_p7.rs
+--- a/crates/goldens/src/units/intersect_curve_class_p7.rs
++++ b/crates/goldens/src/units/intersect_curve_class_p7.rs
+@@ -760,50 +760,67 @@
+ /// later operations, as the shim's one B-rep does.)
+ struct Geo<P>(P);
+ 
+-impl<P: core::ops::Deref<Target = Pool>> Geo<P> {
++/// `&Pool` or `&mut Pool`. (`Deref` in the Rust version, which Rattle's references lack as a trait.)
++trait PoolRef {
++    fn pool(&self) -> &Pool;
++}
++
++impl PoolRef for &Pool {
++    fn pool(&self) -> &Pool {
++        self
++    }
++}
++
++impl PoolRef for &mut Pool {
++    fn pool(&self) -> &Pool {
++        self
++    }
++}
++
++impl<P: PoolRef> Geo<P> {
+     /// The bare record of a script object when the pool also has a real B-rep.
+     fn bare_entity(&self, o: H) -> Option<(&Brep, EntityRef)> {
+-        self.0.topo.as_ref()?;
+-        self.0.bare.entity(o.0)
++        self.0.pool().topo.as_ref()?;
++        self.0.pool().bare.entity(o.0)
+     }
+ }
+ 
+-impl<P: core::ops::Deref<Target = Pool>> ClassGeometry<H> for Geo<P> {
++impl<P: PoolRef> ClassGeometry<H> for Geo<P> {
+     fn curve(&self, o: H) -> Option<&Curve> {
+-        self.0.curve(o)
++        self.0.pool().curve(o)
+     }
+     fn surface(&self, o: H) -> Option<&Surface> {
+-        self.0.surface(o)
++        self.0.pool().surface(o)
+     }
+     fn volume(&self, o: H) -> Option<&Volume> {
+-        self.0.volume(o)
++        self.0.pool().volume(o)
+     }
+     fn point(&self, o: H) -> Option<Vec3> {
+-        self.0.point(o)
++        self.0.pool().point(o)
+     }
+     fn classification_vertex_point(&self, o: H) -> Option<Vec3> {
+-        self.0.classification_vertex_point(o).or_else(|| {
+-            self.0.topo.as_ref()?;
+-            self.0.bare.vertex_point(o.0)
++        self.0.pool().classification_vertex_point(o).or_else(|| {
++            self.0.pool().topo.as_ref()?;
++            self.0.pool().bare.vertex_point(o.0)
+         })
+     }
+     fn topology_zone_tol_3d(&self, o: H) -> Option<f64> {
+-        self.0.topology_zone_tol_3d(o).or_else(|| {
+-            self.0.topo.as_ref()?;
+-            self.0.bare.zone_tol_3d(o.0)
++        self.0.pool().topology_zone_tol_3d(o).or_else(|| {
++            self.0.pool().topo.as_ref()?;
++            self.0.pool().bare.zone_tol_3d(o.0)
+         })
+     }
+     fn topology_entity(&self, o: H) -> Option<(&Brep, EntityRef)> {
+-        self.0.topology_entity(o).or_else(|| self.bare_entity(o))
++        self.0.pool().topology_entity(o).or_else(|| self.bare_entity(o))
+     }
+     fn topology_handle(&self, e: EntityRef) -> Option<H> {
+-        self.0.topology_handle(e)
++        self.0.pool().topology_handle(e)
+     }
+     fn topology_handle_in(&self, brep: &Brep, e: EntityRef) -> Option<H> {
+-        if self.0.topo.is_some() && core::ptr::eq(brep, &raw const self.0.bare.brep) {
+-            return self.0.handles.get(self.0.bare.index_of(e)?).copied();
++        if self.0.pool().topo.is_some() && core::ptr::eq(brep, &raw const self.0.pool().bare.brep) {
++            return self.0.pool().handles.get(self.0.pool().bare.index_of(e)?).copied();
+         }
+-        self.0.topology_handle(e)
++        self.0.pool().topology_handle(e)
+     }
+ }
+ 
+diff -ruN a/crates/goldens/src/units/intersect_surface_intersector_p1.rs b/crates/goldens/src/units/intersect_surface_intersector_p1.rs
+--- a/crates/goldens/src/units/intersect_surface_intersector_p1.rs
++++ b/crates/goldens/src/units/intersect_surface_intersector_p1.rs
+@@ -1870,7 +1870,7 @@
+         });
+     }
+     // the UV parts come first for both surfaces, then the matrices
+-    let mut uvs = Vec::new();
++    let mut uvs: Vec<f64> = Vec::new();
+     let mut mats = Vec::new();
+     let [s0, s1] = srfs;
+     let (p0, tan0) = gen_srf_part(k, rng, s0, doms[0], base[0], dir[0], t, &mut mats);
+diff -ruN a/crates/goldens/src/units/intersect_topology_solver_p2.rs b/crates/goldens/src/units/intersect_topology_solver_p2.rs
+--- a/crates/goldens/src/units/intersect_topology_solver_p2.rs
++++ b/crates/goldens/src/units/intersect_topology_solver_p2.rs
+@@ -962,7 +962,7 @@
+             };
+             local
+                 .solve_it(&kernel, &mut ts, Some(first), Some(second))
+-                .map(|()| ts.base.solutions)
++                .map(|()| std::mem::take(&mut ts.base.solutions))
+         }
+         _ => return Err(HarnessError::new("static entry")),
+     };
+diff -ruN a/crates/goldens/src/units/query_api_queries.rs b/crates/goldens/src/units/query_api_queries.rs
+--- a/crates/goldens/src/units/query_api_queries.rs
++++ b/crates/goldens/src/units/query_api_queries.rs
+@@ -628,11 +628,13 @@
+ 
+ /// The two B-reps' identities (`BrepId` 0 and 1, the arena identity of their records).
+ fn identities() -> [BrepIdentity<'static>; 2] {
+-    let owner_of: &'static dyn Fn(solidcore::geom::object::ObjectRef) -> Option<solidcore::geom::object::ObjectRef> = &|_| None;
++    fn no_owner(_: solidcore::geom::object::ObjectRef) -> Option<solidcore::geom::object::ObjectRef> {
++        None
++    }
+     [0, 1].map(|i| BrepIdentity {
+         brep_id: BrepId::from_index(i),
+         keys: &arena_identity,
+-        owner_of,
++        owner_of: &no_owner,
+     })
+ }
+ 
+diff -ruN a/crates/goldens/src/units/surface_surface_p5.rs b/crates/goldens/src/units/surface_surface_p5.rs
+--- a/crates/goldens/src/units/surface_surface_p5.rs
++++ b/crates/goldens/src/units/surface_surface_p5.rs
+@@ -2767,6 +2767,7 @@
+         let mut rng = Rng::new(CaseContext::seed_for("surface.surface_p5", c));
+         let v = Runner.generate(&mut rng).unwrap();
+         let i: Inputs = serde_json::from_value(v).unwrap();
++        #[cfg(panic = "unwind")] // Rattle has no `set_var`: set it outside
+         std::env::set_var("P5_DEBUG", "1");
+         match rust_run(&i) {
+             Ok(o) => println!("rust ok: {o:?}"),
+diff -ruN a/crates/goldens/src/util/primitive.rs b/crates/goldens/src/util/primitive.rs
+--- a/crates/goldens/src/util/primitive.rs
++++ b/crates/goldens/src/util/primitive.rs
+@@ -111,11 +111,12 @@
+         }
+         other => solidcore::topology::brep_cache::arena_identity(other),
+     };
++    let no_owner = |_: solidcore::geom::object::ObjectRef| -> Option<solidcore::geom::object::ObjectRef> { None };
+     let id = BrepId::from_index(0);
+     let world = BrepQuery::new(BrepIdentity {
+         brep_id: id,
+         keys: &keys,
+-        owner_of: &|_| None,
++        owner_of: &no_owner,
+     });
+     let shells = p1::shells(k, brep, None)?;
+     let Some(&shell) = shells.first() else {
+diff -ruN a/crates/goldens/tests/flat_panic_fuzz.rs b/crates/goldens/tests/flat_panic_fuzz.rs
+--- a/crates/goldens/tests/flat_panic_fuzz.rs
++++ b/crates/goldens/tests/flat_panic_fuzz.rs
+@@ -22,10 +22,11 @@
+ 
+ /// The files whose bodies are encoded: the STEP fixtures step-brep's fuzz started from.
+ fn bases() -> &'static [&'static [u8]] {
+-    &[
++    static ALL: std::sync::OnceLock<[&'static [u8]; 2]> = std::sync::OnceLock::new();
++    ALL.get_or_init(|| [
+         { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/included/fixtures/discord-2026-10-30-fillet.step")).unwrap()).as_slice() },
+         { static FILE: ::std::sync::OnceLock<Vec<u8>> = ::std::sync::OnceLock::new(); FILE.get_or_init(|| ::std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/src/units/topology_brep_constructor_tetra.stp")).unwrap()).as_slice() },
+-    ]
++    ])
+ }
+ 
+ /// `flat::decode` on a body's array with values replaced by hostile ones (counts,
+diff -ruN a/crates/goldens/tests/issue_16735_golden_mass_moves.rs b/crates/goldens/tests/issue_16735_golden_mass_moves.rs
+--- a/crates/goldens/tests/issue_16735_golden_mass_moves.rs
++++ b/crates/goldens/tests/issue_16735_golden_mass_moves.rs
+@@ -158,9 +158,12 @@
+ }
+ 
+ fn attributes(store: &AttributeStore) -> PropertyAttributes<'_> {
++    fn key_of(_: solidcore::EntityRef) -> ObjectKey {
++        ObjectKey(0)
++    }
+     PropertyAttributes {
+         store,
+-        key_of: &|_| ObjectKey(0),
++        key_of: &key_of,
+     }
+ }
+ 

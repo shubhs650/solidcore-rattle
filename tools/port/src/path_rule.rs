@@ -41,15 +41,21 @@ pub fn paths(
     file: &Path,
     copy: &mut dyn FnMut(&Path) -> Outcome<PathBuf>,
 ) -> Outcome<String> {
+    /// The modules in files of their own, each with the folder that its path starts from.
     struct Modules<'a> {
-        items: Vec<&'a syn::ItemMod>,
+        folder: PathBuf,
+        items: Vec<(PathBuf, &'a syn::ItemMod)>,
     }
     impl<'a> Visit<'a> for Modules<'a> {
         fn visit_item_mod(&mut self, item: &'a syn::ItemMod) {
-            // The path of a module inside another one starts elsewhere; there is none in the source.
             if item.content.is_none() {
-                self.items.push(item);
+                self.items.push((self.folder.clone(), item));
+                return;
             }
+            let outside = self.folder.clone();
+            self.folder.push(item.ident.to_string());
+            syn::visit::visit_item_mod(self, item);
+            self.folder = outside;
         }
     }
     let is_moved = moved(&file.to_string_lossy()) != file.to_string_lossy();
@@ -57,11 +63,10 @@ pub fn paths(
         return Ok(source);
     }
     let parsed = syn::parse_file(&source).map_err(|error| error.to_string())?;
-    let mut modules = Modules { items: Vec::new() };
+    let mut modules = Modules { folder: file.parent().unwrap_or(Path::new("")).to_path_buf(), items: Vec::new() };
     modules.visit_file(&parsed);
-    let beside = file.parent().unwrap_or(Path::new(""));
     let mut edits = Edits::new();
-    for item in modules.items {
+    for (beside, item) in modules.items {
         let attribute = item.attrs.iter().find_map(|attribute| {
             let syn::Meta::NameValue(it) = &attribute.meta else { return None };
             let syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(text), .. }) = &it.value else { return None };
@@ -69,7 +74,7 @@ pub fn paths(
         });
         let new = match &attribute {
             Some((_, path)) => {
-                let from = plain(&package.join(beside).join(path));
+                let from = plain(&package.join(&beside).join(path));
                 match from.strip_prefix(package) {
                     Ok(inside) if inside.components().next() == file.components().next() => inside.to_path_buf(),
                     _ => copy(&from)?,
@@ -82,9 +87,9 @@ pub fn paths(
                 if package.join(&folder).exists() { folder } else { beside.join(format!("{name}.rs")) }
             }
         };
-        let to = PathBuf::from(moved(&file.to_string_lossy()));
-        let from_folder = to.parent().unwrap_or(Path::new(""));
-        let shown = match new.strip_prefix(from_folder) {
+        // Only the root of a test program moves, and that one has no modules inside others.
+        let from_folder = if is_moved { PathBuf::from("tests") } else { beside };
+        let shown = match new.strip_prefix(&from_folder) {
             Ok(inside) => inside.display().to_string(),
             Err(_) => {
                 let up = "../".repeat(from_folder.components().count() - 1);
@@ -112,6 +117,13 @@ mod tests {
         let source = "#[path = \"../blend.rs\"]\nmod blend;\nmod own;\n";
         let new = paths(source.into(), Path::new("/p"), Path::new("tests/ops/main.rs"), &mut |_| Err("none".into()));
         assert_eq!(new.unwrap(), "#[path = \"blend.rs\"]\nmod blend;\n#[path = \"ops/own.rs\"]\nmod own;\n");
+    }
+
+    #[test]
+    fn a_path_in_a_module_starts_from_the_modules_folder() {
+        let source = "pub mod units {\n    #[path = \"/p/src/units/a.rs\"]\n    mod a;\n}\n";
+        let new = paths(source.into(), Path::new("/p"), Path::new("src/lib.rs"), &mut |_| Err("none".into()));
+        assert_eq!(new.unwrap(), "pub mod units {\n    #[path = \"a.rs\"]\n    mod a;\n}\n");
     }
 
     #[test]
