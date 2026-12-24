@@ -17,6 +17,13 @@ support/libm is reduced and modified from the Rust crate libm 0.2.16
 see support/libm/LICENSE.txt, which also holds the notices of the work that it
 derives from.
 
+support/spade and support/robust are modified from the Rust crates spade 2.15.1
+(https://github.com/Stoeoef/spade), Copyright (c) 2017 The Spade Developers, and robust
+1.2.0 (https://github.com/georust/robust), Copyright 2017 The Spade Developers and 2020
+The GeoRust Project Developers. Both are licensed under MIT or Apache-2.0, at your
+option, and keep both licence files. support/spade/README.md lists the changes.
+support/spade/src/num.rs follows the interface of the Rust crate num-traits 0.2.19.
+
 support/serde and support/serde_json are written for this project, after the
 interfaces of the Rust crates serde 1.0.230 (https://github.com/serde-rs/serde) and
 serde_json (https://github.com/serde-rs/json). The trait signatures and the tagged

@@ -17,3 +17,10 @@ Suspected faults in the pinned Rust version. The port keeps upstream's behaviour
 
 `port audit` lists files that no `mod` reaches. Outside `goldens` they are `solidcore-kernel/src/eval/geodesic.rs`,
 its tests, `solidcore-ops/src/geodesic.rs` and two test-data files of `solidcore`. They aren't ported until something uses them.
+
+## 3. spade 2.15.1 can loop for ever, or panic, on nearly degenerate input
+
+- Where: the crate `spade`, which solidcore uses for constrained triangulation.
+- What: of 40,000 random triangulations with constraints, 2 don't end and 208 panic, and the port does the same in each.
+  Cases 2512 and 21692 of `tools/parity/triangulations` don't end.
+- Effect on solidcore: it limits the number of vertices, not the time. No case in its tests is known to meet this.

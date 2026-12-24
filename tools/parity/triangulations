@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Compares support/spade and support/robust with the crates that they come from, bit for bit.
+
+    tools/parity/triangulations [--cases N]
+
+Both versions build the same random triangulations: points in general position, on grids, circles and lines,
+and of very different sizes, with constraints, refinement, removal and queries. It writes docs/parity/spade.md.
+"""
+
+import argparse
+import concurrent.futures
+import importlib.machinery
+import importlib.util
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+loader = importlib.machinery.SourceFileLoader("parity", str(HERE / "parity"))
+parity = importlib.util.module_from_spec(importlib.util.spec_from_loader("parity", loader))
+sys.dont_write_bytecode = True
+loader.exec_module(parity)
+
+PIECE = 50
+# A piece takes well under a second, unless a case never ends.
+SECONDS = 20
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--cases", type=int, default=20_000)
+    options = parser.parse_args()
+    folder = parity.rk.OUT / "parity/triangulations"
+    program = parity.Fixed("spade", "triangulations.rs", 'spade = "=2.15.1"\nrobust = "=1.2.0"\n')
+    theirs = parity.upstream(program, folder)
+    ours, _ = parity.ported(program, folder)
+
+    start = time.monotonic()
+    pieces = [(at, min(at + PIECE, options.cases)) for at in range(0, options.cases, PIECE)]
+
+    def run(driver, first, end):
+        """The line of each case, or how the process ended in it."""
+        lines = {}
+        while first < end:
+            with tempfile.TemporaryFile("w+") as output:
+                words = [driver, str(first), str(end)]
+                try:
+                    code = subprocess.run(words, stdout=output, stderr=subprocess.DEVNULL, timeout=SECONDS).returncode
+                except subprocess.TimeoutExpired:
+                    code = "timeout"
+                output.seek(0)
+                done = output.read().splitlines()
+            lines.update((int(line.split()[0]), line) for line in done)
+            if code == 0:
+                break
+            first += len(done)
+            lines[first] = {101: "panic", -4: "panic", "timeout": "timeout"}.get(code, f"exit {code}")
+            first += 1
+        return lines
+
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+        jobs = [(pool.submit(run, theirs, *it), pool.submit(run, ours, *it)) for it in pieces]
+        expected, found = {}, {}
+        for a, b in jobs:
+            expected.update(a.result())
+            found.update(b.result())
+    different = [case for case in range(options.cases) if expected.get(case) != found.get(case)]
+    panics, endless = (sum(line == it for line in expected.values()) for it in ("panic", "timeout"))
+    text = (
+        f"- Cases: {options.cases:,}, of which {panics:,} panic and {endless:,} don't end within {SECONDS} s in the Rust version\n"
+        f"- Different: {len(different)}\n"
+    )
+    print(f"{text}{time.monotonic() - start:.0f} s")
+    for case in different[:5]:
+        print(f"case {case}:\n  rustc : {expected.get(case)}\n  Rattle: {found.get(case)}")
+    (parity.ROOT / "docs/parity/spade.md").write_text(
+        "# support/spade and support/robust\n\nWritten by `tools/parity/triangulations`, whose first lines say what it does.\n\n" + text
+    )
+    return 1 if different else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

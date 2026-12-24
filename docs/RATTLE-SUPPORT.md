@@ -65,6 +65,8 @@ doesn't compile it. No probe was miscompiled: each difference is one that Rust l
 | `include_str!` needs a literal path, of a file beside the crate's root file or below it | 75 places in tests; some use `concat!` | a rule that writes the path out and copies the file to `included/` |
 | No `std::process::Command` | `xtask`, and 4 tests | `xtask` isn't ported |
 | No `str`, `[T]` or `dyn` as a type parameter, even with `?Sized` | 292 mentions of `?Sized` outside `goldens`, most of them bounds that only take sized types | a rule for each shape, in Phase 2 |
+| No call on a concrete type, such as `Point2<f64>`, whose type parameter a bound in scope *suggests* to be another: "types that a generic bound suggests but doesn't force" | generic code over a trait whose associated type has the same bound; 8 places in `spade` | name the type: `Point2::<f64>::add(&a, b)`. Where that isn't enough, a macro that writes the function for each type |
+| No two routes to one supertrait, as in `S: A + B` where both need `C` | `spade`'s hierarchy of hints, which solidcore doesn't use | leave one route |
 | No closure that returns an iterator which borrows from its argument | 1 place so far | a patch |
 | `include!(concat!(env!("OUT_DIR"), …))` and build scripts | `solidcore-kernel`, `goldens` | the port tool writes the file |
 

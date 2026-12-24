@@ -83,6 +83,15 @@
       "root": "src/lib.rs",
       "tests": {}
     },
+    "robust": {
+      "binaries": {},
+      "deps": [],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "support/robust",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
     "serde": {
       "binaries": {},
       "deps": [],
@@ -171,6 +180,18 @@
       "dev_deps": [],
       "edition": "2024",
       "folder": "crates/solidcore-weld-values",
+      "root": "src/lib.rs",
+      "tests": {}
+    },
+    "spade": {
+      "binaries": {},
+      "deps": [
+        "libm",
+        "robust"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "support/spade",
       "root": "src/lib.rs",
       "tests": {}
     }

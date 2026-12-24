@@ -1,0 +1,11 @@
+[package]
+name = "spade"
+version = "2.15.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "spade 2.15.1 by Stefan Altmayer, changed for solidcore-rattle"
+
+[dependencies]
+libm = { path = "../libm" }
+robust = { path = "../robust" }

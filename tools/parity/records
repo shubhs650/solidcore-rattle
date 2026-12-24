@@ -32,16 +32,6 @@ ROOT = parity.ROOT
 CASES = ROOT / "crates/solidcore/tests/kernel_cases"
 
 
-class Fixed:
-    """A program that is written by hand, so that no part of it may be left out."""
-
-    crate = "solidcore-record"
-
-    def text(self):
-        text = (HERE / "records.rs").read_text()
-        return text, [None] * len(text.splitlines())
-
-
 def run(driver, words):
     result = subprocess.run([driver, *words], capture_output=True, text=True)
     if result.returncode != 0:
@@ -79,8 +69,9 @@ def main():
         name = str(path.relative_to(CASES)).replace("/", "__").removesuffix(".gz")
         (folder / "input" / name).write_bytes(gzip.decompress(path.read_bytes()))
         names.append(name)
-    theirs = parity.upstream(Fixed(), folder / "program")
-    ours, _ = parity.ported(Fixed(), folder / "program")
+    program = parity.Fixed("solidcore-record", "records.rs")
+    theirs = parity.upstream(program, folder / "program")
+    ours, _ = parity.ported(program, folder / "program")
 
     start = time.monotonic()
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:

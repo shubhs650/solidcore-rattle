@@ -2,8 +2,8 @@
 
 # Status
 
-**Phase 0 is done and its gate passed** (24 December 2026). **Phase 1, the foundations, is under way:** its five crates are ported
-and record files round-trip; the part of `spade` that solidcore uses is still to come. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
+**Phase 0 is done and its gate passed** (24 December 2026). **So is Phase 1, the foundations** (24 December 2026). Phase 2, the
+kernel's core, comes next. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Crates
 
@@ -21,6 +21,7 @@ and record files round-trip; the part of `spade` that solidcore uses is still to
 | `solidcore-record` | all | 105 pass, 4 ignored upstream | 50 of 64, 29,125 results, 0 differ | unproved |
 | `support/libm` | for `cad-geom` | 23 pass | 3,000,000 inputs for each function, 0 differ | unproved |
 | `support/serde`, `support/serde_json` | for the crates above | 14 pass, and pass against the real crates | through `cad-values` and `solidcore-record`; 72,000,000 numbers as text, 0 differ | unproved |
+| `support/spade`, `support/robust` | what solidcore uses, and more | 213 pass, 2 ignored upstream | 40,000 random triangulations and predicate runs, 0 differ | unproved |
 | `support/flate2` | reading gzip | 4 pass | reads the corpus' 933 files | unproved |
 | `support/caught` | for tests | through `solidcore-record` | | unproved |
 
@@ -32,13 +33,13 @@ Two tests of `solidcore-par` need the library to catch a panic, which Rattle can
 `map_keeps_order_and_loses_only_a_panicking_item`. `tools/aborts.txt` lists them, and `tools/rk` checks that each ends by the
 panic that the test itself raises. In Rattle, a panic in one item of a parallel map ends the process and not only that item.
 
-## Evidence for Phase 1's gate, so far
+## Evidence for Phase 1's gate
 
 | Gate | Result | Command |
 |---|---|---|
 | Record files round-trip identically | passed: 1,947 bodies from 933 case files give the same JSON and native files byte for byte, each version reads the other's files, and 40,152 damaged copies are read or refused alike | `tools/parity/records` |
-| Tests | 844 passed, 0 failed, 6 ignored upstream, 2 ended as above | `tools/rk test` |
-| Differential runs | 0 unexplained differences in the five crates | `tools/parity/parity CRATE` |
+| Tests | passed: 1,057 passed, 0 failed, 8 ignored upstream, 2 ended as above | `tools/rk test` |
+| Differential runs | passed: 0 unexplained differences in the five crates, and 0 in 40,000 triangulations | `tools/parity/parity CRATE`; `tools/parity/triangulations` |
 
 The harness found three faults of `support/serde` and `support/serde_json`, all fixed: the last digit of some numbers that are
 halfway between two decimals, an `f32` that is out of range or rounded twice, and an integer as the tag of a nested enum.
@@ -69,6 +70,6 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Next
 
-1. The part of `spade` that solidcore uses, with its predicates and a differential run. That ends phase 1.
-2. Phase 2: a rule for the kernel's build script and for `include_bytes!`, then `solidcore-kernel`.
+1. Phase 2: run every rule over `solidcore-kernel` and see what Rattle refuses, starting with its lowest modules.
+2. Port Rust's `sort_unstable_by`, so that equal elements keep the order that they have in the Rust version.
 3. Record the whole workspace's test baseline with the `goldens` profile.

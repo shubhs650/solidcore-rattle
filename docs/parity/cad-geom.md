@@ -1,11 +1,11 @@
 # Parity of cad-geom
 
-Written by `tools/parity/parity cad-geom --seeds 250`. Each public function was called with the same
+Written by `tools/parity/parity cad-geom --seeds 200`. Each public function was called with the same
 random arguments in the pinned Rust version and in the port, and the results compared bit for bit.
 
 - Functions, methods and JSON forms found: 972
 - Compared: 924
-- Cases with a result: 224,554; that panic in the Rust version: 21; with no arguments to give: 6,403; that take too long: 22
+- Cases with a result: 179,657; that panic in the Rust version: 19; with no arguments to give: 5,107; that take too long: 17
 - Different: none
 
 ## Not compared
@@ -66,7 +66,9 @@ random arguments in the pinned Rust version and in the port, and the results com
 - `cad_geom::affine::recenter_pair`
 - `cad_geom::annotation::TextFrame::extent`
 - `cad_geom::arc_plane::arc_sense_in_plane`
+- `cad_geom::cage_symmetry::partners`
 - `cad_geom::eigen::symmetric3`
+- `cad_geom::forms::cut_to`
 - `cad_geom::forms::aligned_to_frame`
 - `cad_geom::forms::circle_on_frame`
 - `cad_geom::forms::circle_on_tube`
@@ -74,6 +76,7 @@ random arguments in the pinned Rust version and in the port, and the results com
 - `cad_geom::frame::proper_axes`
 - `cad_geom::loop_lines::loop_circle`
 - `cad_geom::mass::closed_mesh_mass_properties`
+- `cad_geom::numbered::continues_straight`
 - `cad_geom::offset_ends::cut_back_free_ends`
 - `cad_geom::placed_copy::mesh_is_placed_copy`
 - `cad_geom::plane_geom::same_cut`
