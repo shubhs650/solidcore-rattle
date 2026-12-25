@@ -17,6 +17,7 @@ limit=$((memory * 70 / 100))
 
 for ((at = 1; at < $#; at++)); do
   [ "${!at}" = --output ] && next=$((at + 1)) && folder=${!next}.cache
+  [ "${!at}" = --threads ] && threads=$((at + 1))
 done
 before=-1
 while :; do
@@ -35,7 +36,13 @@ while :; do
   code=$?
   [ -n "$stopped" ] || exit $code
   parts=$(ls "$folder" | wc -l)
-  # What is left may need more than that at once.
-  ((parts > before)) || limit=$((limit * 115 / 100))
+  if ((parts <= before)); then
+    # What is left needs more than that at once: first with one thread, so that it is one part at a time, then with more memory.
+    if [ -n "$threads" ] && [ "${!threads}" != 1 ]; then
+      set -- "${@:1:threads-1}" 1 "${@:threads+1}"
+    else
+      limit=$((limit * 115 / 100))
+    fi
+  fi
   before=$parts
 done
