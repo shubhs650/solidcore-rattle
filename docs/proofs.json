@@ -107,6 +107,18 @@
   "own": "19de00020ce6dc184e20bc848af216bb",
   "with_tests": false
  },
+ "solidcore_blend6": {
+  "below": "ef0011af16d65ca5058f217eadb1b5d5",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "a3a8f1e401b3f37f0ecb0d48cb93bce2",
+  "with_tests": false
+ },
+ "solidcore_blend7": {
+  "below": "4aff8e6b3df2c3bd3b862a679999c7ce",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "54f27b7e3e94b1d9592520c695f3b874",
+  "with_tests": false
+ },
  "solidcore_brep1": {
   "below": "406802a89ba1927bfea49fb2b545ae48",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",

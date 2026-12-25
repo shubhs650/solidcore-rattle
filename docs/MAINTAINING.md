@@ -41,6 +41,7 @@ may need another place, which `port generate` or `tools/rk check` shows: make th
 | `support/spade`, `support/unstable`, `support/libm` | `tools/parity/triangulations`, `tools/parity/sorts`, their tests |
 | a crate that is listed as memory-safe | `tools/rk prove --alone CRATE`, and update `docs/PROOF-STATUS.md`. If its contracts or public types changed, each crate above it too |
 | what builds cost | `tools/bench/compile`, `tools/bench/whole`, on a quiet machine |
+| what programs cost, against Rust | `tools/bench/run`, on a quiet machine |
 
 A result that differs from the Rust version is a fault until it is explained. Look at `docs/RATTLE-SUPPORT.md` first: most differences so
 far were a `NaN`'s sign, the order of equal elements, or a function of `std` in place of `det`.

@@ -4,7 +4,7 @@
 load("@rattle//bazel:proofs.bzl", "ProofInfo")
 
 # The usual rule gives a theorem 12 threads, each with memory of its own. The theorem is the same with any number.
-_THREADS = "2"
+_THREADS = "3"
 
 # The usual rule has libc grow each thread's heap by 64 MiB in huge pages and keep what is freed. That is quick with many
 # threads, but takes up to 4 GB more for a crate of the kernel. This gives freed memory back, in the same processor time.
