@@ -582,7 +582,7 @@ impl<O: ClassObject + SolutionObject + Ord + 'static> Strip<'_, O> {
             };
             // (compared as a whole: in a closure, a proof doesn't know the variant that a pattern in another found)
             match ClassGeometry::topology_entity(brep, other) {
-                Some((ob, entity)) => core::ptr::eq(ob, b) && entity == EntityRef::Face(neighbour),
+                Some((ob, entity)) => core::ptr::eq(core::ptr::from_ref(ob), core::ptr::from_ref(b)) && entity == EntityRef::Face(neighbour),
                 None => false,
             }
         }))

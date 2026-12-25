@@ -16,11 +16,12 @@ corrupt memory. Nothing is released as safe until its proved build passes.
 | `solidcore-nurbs` | memory-safe, and functionally proved for the knot vector check, the span search, the basis functions' sign and knot insertion |
 | `cad-mesh`, `cad-refusals`, `solidcore-failure`, `solidcore-weld-values`, `solidcore-par`, `solidcore-record` | memory-safe |
 | `solidcore-geometry1` | memory-safe, and functionally proved for its Taylor models but for the root, de Boor's algorithm and rational points |
-| `solidcore-geometry2` | memory-safe |
+| `solidcore-geometry2`, `solidcore-geometry3`, `solidcore-geometry5` | memory-safe |
 | `solidcore-geometry4` | memory-safe, and functionally proved for the store that holds the topology |
 | each crate in `support/`: `serde`, `serde_json`, `libm`, `unstable`, `flate2`, `caught`, `spade`, `robust`, `rayon`, `process` | memory-safe |
-| the rest of the kernel: `solidcore-geometry3` and `5` to `10`, `-intersect`, `-brep1` to `8`, and `-kernel` | unproved; see "Trials" |
-| every other crate in `crates/`, and `apps/step-mesh` | unproved |
+| the kernel, `solidcore-geometry6`, `solidcore-geometry7`, `solidcore-geometry9`, `solidcore-geometry10`, `solidcore-intersect`, `solidcore-brep1`, `solidcore-brep2`, `solidcore-brep3`, `solidcore-brep4`, `solidcore-brep5`, `solidcore-brep6`, `solidcore-brep7`, `solidcore-brep8` | memory-safe |
+| above it: `solidcore-blend1`, `solidcore-deform`, `solidcore-develop`, `solidcore-faceted`, `solidcore-forms`, `solidcore-hlr`, `solidcore-local`, `solidcore-meshfit`, `solidcore-sweep`, `solidcore-threads` | memory-safe |
+| `solidcore-geometry8`, `goldens`, `solidcore`, `solidcore-blend`, `solidcore-blend2`, `solidcore-blend3`, `solidcore-blend4`, `solidcore-blend5`, `solidcore-blend6`, `solidcore-blend7`, `solidcore-blend8`, `solidcore-convert`, `solidcore-kernel`, `solidcore-offset`, `solidcore-offset1`, `solidcore-offset2`, `solidcore-offset3`, `solidcore-ops`, `solidcore-ops1`, `solidcore-ops2`, `solidcore-ssi`, `solidcore-step`, `solidcore-step-export`, `solidcore-tess`, `step-mesh` | unproved |
 
 For a memory-safe crate, `tools/rk prove --alone CRATE` ends without an error. With `--tests` it proves the crate's unit tests memory-safe
 too, which don't ship and take as long again. `tools/rk proved` says where that has been done. That tests pass is for `tools/rk test`. A program is safe only when all of its crates are: a proof covers one crate, and assumes the
@@ -89,11 +90,12 @@ in `contracts/cad-geom/specs/Lemmas`, since a crate can't use another's `proofs`
 | `solidcore_geometry1`: `eval::collapse::Hom::euclid`, `divided` | a point of a rational spline, from a homogeneous one whose numbers are known to within bounds. For any exact numbers within them, the weight isn't 0, and the distance from the result to the exact point is at most the result's bound, but for 2^-48 of it and 2^-530 ([finding 8](UPSTREAM-FINDINGS.md)). It holds for weights up to 2^1000. After `de_boor`, this gives a point of a NURBS curve from its control points and knots on |
 | `solidcore_geometry4`: `Arena::insert`, `remove`, `get`, `get_mut`, `slot_count` | a new item gets an id that no slot had, and the rest stay as they are; a removed one is gone, and its slot is never used again; `get` finds just what is in the slot |
 
-This has passed a proof of its functions alone, and waits for the full proof of its crate:
+These have passed a proof of their functions alone, and wait for the full proof of their crate:
 
 | Function | What it promises |
 |---|---|
-| `step_mesh`: `closes`, which `Mesh::is_closed` asks | if the answer is yes, the triangles' boundary is empty: each time that a triangle runs along a side, one runs along it the other way, with the same middle node |
+| `step_mesh`: `mesh` | if there is a mesh, each of its triangles has a face, which is one of the record's, and the six nodes of each triangle and the nodes along each edge are among the mesh's nodes |
+| `step_mesh`: `Mesh::is_closed`, through `closes` | if the answer is yes, the triangles' boundary is empty: each time that a triangle runs along a side, one runs along it the other way, with the same middle node |
 
 An *expansion* is a list of finite floats, least first, the digits of each below those of all that follow. It stands for their exact sum.
 Two things are not promised: that there is a result (there is none when something overflows), and anything about `grow_into`, `add`, `sub` and
@@ -118,32 +120,26 @@ Measured on 4 cores and 15 GB, beside other work, so the times are upper bounds:
 | `solidcore-nurbs`, without its tests | 10,100 | 6 min | 3.6 GB | |
 | the standard library, once | | 12 min | | |
 
-Memory grows with the crate: the usual rule takes 9 GB for the 40,000 lines of `solidcore-geometry2`. That is why the kernel's two largest
-layers are cut into 18 crates, and `solidcore-blend` into six (rule 18 of `docs/PORTING-RULES.md`).
+Memory grows with the crate and with those below it: the usual rule takes 9 GB for the 40,000 lines of `solidcore-geometry2`. That is why the
+kernel's two largest layers are cut into 18 crates, and `solidcore-blend` into nine (rule 18 of `docs/PORTING-RULES.md`).
 
-`prove --alone` takes less, in two ways (`tools/bazel/alone.bzl`). It gives the prover 2 threads and not 12. And when the prover holds over
-65% of the machine's memory, it is stopped and started again: it keeps each part that it has checked in a folder of its own, and goes on
-from there. For `solidcore-geometry4`, with 38,000 lines, a run that was stopped once and one that found everything in the folder gave the
-same theorem as each other, byte for byte. The last part, which reads all the others, needs 6.6 GB for it.
+`prove --alone` takes less, in four ways (`tools/bazel/alone.bzl`). It gives the prover 2 threads and not 12. It has the C library give freed
+memory back, which halves what a crate of the kernel needs, in the same processor time. When the prover holds over 70% of the machine's
+memory, it is stopped and started again: it keeps each part that it has checked in a folder of its own, and goes on from there. (For
+`solidcore-geometry4`, with 38,000 lines, a run that was stopped once and one that found everything in the folder gave the same theorem as
+each other, byte for byte.) And from the sixth part of the blends up, where a crate's contracts are 2.5 GB, it writes them with one thread.
 
-`tools/rk prove --trial CRATE` finds the open goals in a fraction of that, with no proof at its end: 8 s for `rayon`. `--only PREFIX`
-narrows it to some functions, and `--tests` adds the unit tests.
+With all that, beside other work:
 
-## Trials
+| Crates | Time each | Memory |
+|---|--:|--:|
+| `solidcore-geometry6`, `7`, `9` and `10`, and `-intersect` | 3 to 7 min | 3 to 6 GB |
+| `solidcore-brep1` to `5` | 6 to 8 min | 6.4 to 7.7 GB |
+| the nine above the kernel, from `-sweep` to `-threads` | 2 to 7 min | 3 to 6 GB |
 
-A trial finds every goal that a proof would leave open, but makes no proof. For the newly cut crates, beside other work:
-
-| Crate | Result | Time | Memory |
-|---|---|--:|--:|
-| `solidcore-geometry3` to `7` | nothing open | 4 to 10 min each | up to 6.5 GB |
-| `solidcore-geometry9` | nothing open | 6 min | |
-| `solidcore-geometry8` | nothing open | 8 min | 8.8 GB |
-| `solidcore-intersect` | nothing open | 17 min | |
-| `solidcore-numerics`, `cad-geom` and `solidcore-base` with their newest contracts | nothing open | 1, 7 and 3 min | |
-| `solidcore-geom` with the contracts of the side tests | nothing open | 4 min | |
-| `solidcore-geometry1`, its Taylor models | nothing open | 3 min | |
-| `solidcore-geometry10` | 1 goal, since answered; to be tried again | 21 min | |
-| `solidcore-brep1` to `3` | nothing open | 8 to 18 min | 6 GB |
+`tools/rk prove --trial CRATE` finds the open goals with no proof at its end: 8 s for `rayon`, and longer than the proof for a crate of the
+kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the unit tests. Of the crates that aren't proved yet, the trials of
+`solidcore-geometry8` and of `-blend3` to `5` left nothing open.
 
 ## What was in the way
 
@@ -162,13 +158,22 @@ A trial finds every goal that a proof would leave open, but makes no proof. For 
   so rule 24 writes `+ 'static` wherever one is asked for. Each such type is a handle, which is a number, so it meets that.
 - A trait's method that lends its geometry to a value it makes for a moment (`solidcore-geometry8`, `solidcore-brep3`): no bound says it, but a
   free function can show it. So the method passes everything to one.
-- A `dyn` made of an associated type that borrows, such as `&self.objects(brep)?` as a `&dyn TopologyObjects<O>` in a trait's default method
-  (`solidcore-brep6`, `ShellRayWorld::solve_shape_ray`). A small generic function in between, which takes the view as a `&T` and makes the
-  `dyn` of that, has a proof.
+- A view that only a trait's implementor knows, such as `type Objects<'a>: TopologyObjects<O>` (`solidcore-brep6`, `ShellRayWorld`). A generic
+  function can't show that it meets its bound if one of that bound's methods lends something with an `O` in it. So the one method that used
+  it, `solve_shape_on_view`, has no default: each world writes its line for its own view.
 - A trait's method that asks for a trait with a generic type of its own (`solidcore-brep6`): the cut had made one of `ShellRayTarget::ray_fire`,
   whose type was a crate below. Now both are in one crate, and the planner sees to that.
 - A method with a bound of its own on the trait's parameter, called on a `dyn` (`solidcore-brep7`): a proof's `dyn` doesn't list it. The bound, `O: Copy +
   PartialEq` on `TopologyObjects::surface_solve_context`, is now the trait's.
+- A closure that calls `as_deref_mut` on an `Option<&mut T<'_>>` it has captured (`solidcore-brep8`, `boolean_lists_with_notifications`): the
+  reborrow is made before the closure, which then takes it. A `T` without a lifetime of its own is no trouble.
+- A trait above another that holds for whatever has the lower one, `trait Ops: AsOps` with `impl<T: Ops> AsOps for T` (`solidcore-blend3`,
+  `FilletSolverOps`): the prover finds no end in that. Its one method, which gives `self` as a `dyn`, is now one that each solver writes.
+- A method with a type parameter of its own that lends something out of a `&'s impl Trait` (`solidcore-blend3`, `eu_geom_solver`): it now gives
+  the thing's id, and each caller looks that up.
+- A function handed on by its name whose result is a borrowed `dyn`, as in `.map(live_solver_ops)` (`solidcore-blend6`): the call is written out in
+  a `match`. One that lends a `dyn` with a longer life of its own, such as `NotifyCallback::as_any`, is no trouble.
+- *"module `Rattle.CRATE.descriptions`: not found"* names a crate below whose own proof was refused. Cure that one first.
 - A `matches!` in a closure that looks into an enum's variant inside a tuple (`solidcore-brep7`): it compares the enum as a whole instead.
 - A thread-local that could hold a tree of any depth (`solidcore-geometry7`): it now holds only what is ever put there.
 - `ptr::eq(a, b)` on references: rule 23 writes it with `ptr::from_ref`.

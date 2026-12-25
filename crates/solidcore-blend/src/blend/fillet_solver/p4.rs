@@ -61,6 +61,10 @@ use ::solidcore_kernel::methods::*;
     struct C1Ops(FilletSolver);
 
     impl FilletSolverOps for C1Ops {
+        fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+            self
+        }
+
         fn solver(&self) -> &FilletSolver {
             &self.0
         }
@@ -1901,6 +1905,10 @@ use ::solidcore_kernel::methods::*;
     struct Variable(ConstantRadiusAssistedFs);
 
     impl FilletSolverOps for Variable {
+        fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+            self
+        }
+
         fn solver(&self) -> &FilletSolver {
             &self.0.solver
         }
@@ -2009,6 +2017,10 @@ use ::solidcore_kernel::methods::*;
     }
 
     impl FilletSolverOps for Probe {
+        fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+            self
+        }
+
         fn solver(&self) -> &FilletSolver {
             self.inner.solver()
         }

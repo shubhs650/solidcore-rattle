@@ -1,0 +1,53 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! Continuous bounds on paired, already-resolved rational rim geometry.
+pub use kernel::Curve;
+use solidcore::geom::rim_coincidence as kernel;
+
+/// Portable failure of a rational-rim proof, independent of kernel error types.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SplineError {
+    /// The geometry does not meet the proof input contract.
+    Invalid(String),
+    /// The proof exceeded its bounded workspace or caller work budget.
+    TooLarge(String),
+}
+impl std::fmt::Display for SplineError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Invalid(message) => write!(f, "invalid spline: {message}"),
+            Self::TooLarge(message) => write!(f, "spline too large: {message}"),
+        }
+    }
+}
+impl std::error::Error for SplineError {}
+
+fn portable(error: kernel::Refusal) -> SplineError {
+    match error {
+        kernel::Refusal::Storage => SplineError::TooLarge(error.reason().into()),
+        kernel::Refusal::Input => SplineError::Invalid(error.reason().into()),
+    }
+}
+
+/// Certify the complete paired unit domains of two fitted rational rim sequences.
+/// Each reversal flag changes one input's parameter direction. None is an
+/// unresolved/refused coincidence within tolerance, not a positive certificate.
+pub fn rational_rim_gap(
+    first: &[([f64; 2], Curve<'_>)],
+    second: &[([f64; 2], Curve<'_>)],
+    reversed: [bool; 2],
+    tolerance: f64,
+    work: &mut usize,
+) -> Result<Option<f64>, SplineError> {
+    kernel::rational_rim_gap(first, second, reversed, tolerance, work).map_err(portable)
+}
+
+/// Certify a fitted rim against a native rational spline including knot-insertion rounding.
+pub fn rational_rim_to_native_gap(
+    fitted: &[([f64; 2], Curve<'_>)],
+    native: &Curve<'_>,
+    reversed: [bool; 2],
+    tolerance: f64,
+    work: &mut usize,
+) -> Result<Option<f64>, SplineError> {
+    kernel::rational_rim_to_native_gap(fitted, native, reversed, tolerance, work).map_err(portable)
+}

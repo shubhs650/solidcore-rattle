@@ -1,5 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! The kernel's B-rep module with the local operation.
+//! What `topology::brep` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_offset3::topology::brep::*;
 
 pub use solidcore_kernel::topology::brep::*;
 

@@ -184,6 +184,22 @@ pub trait ShellRayWorld<O: Copy + PartialEq> {
         self.objects(brep)
     }
 
+    /// The shape's point solve on [`ShellRayWorld::objects_for_preparation`], which each world writes for itself:
+    /// `TopologySolver::shape_point_solve(k, &self.objects_for_preparation(brep, preparation)?, shape, point, options)`.
+    /// It isn't upstream's. Rattle has no proof yet for a view of a type that only the world knows, when that lends
+    /// something with an `O` in it.
+    fn solve_shape_on_view(
+        &self,
+        k: &Kernel,
+        brep: (crate::topology::BrepId, &Brep),
+        preparation: &crate::query::brep::RayPreparation,
+        shape: &Shape,
+        point: crate::math::Point3,
+        options: crate::intersect::topology_solver::p2::TopologySolveOptions<'_>,
+    ) -> Result<crate::geom::solution_array::SolutionArray<O>>
+    where
+        O: crate::geom::solution_array::SolutionObject;
+
     /// Solves the shell's ray. Mutable topology services may keep one solve in flight;
     /// the default releases a read-only view to service explicit preparation requests.
     fn solve_shape_ray(
@@ -198,31 +214,10 @@ pub trait ShellRayWorld<O: Copy + PartialEq> {
     where
         O: crate::geom::solution_array::SolutionObject,
     {
-        // The view as a type of its own, since Rattle proves no `dyn` made of an associated type that borrows.
-        fn point_solve<O, T>(
-            k: &Kernel,
-            objects: &T,
-            shape: &Shape,
-            point: crate::math::Point3,
-            options: crate::intersect::topology_solver::p2::TopologySolveOptions<'_>,
-        ) -> Result<crate::geom::solution_array::SolutionArray<O>>
-        where
-            O: crate::geom::solution_array::SolutionObject,
-            T: crate::intersect::topology_solver::p1::TopologyObjects<O>,
-        {
-            crate::intersect::topology_solver::p1::TopologySolver::shape_point_solve(
-                k, objects, shape, point, options,
-            )
-        }
         let mut preparation = crate::query::brep::RayPreparation::default();
         loop {
-            let result = point_solve(
-                k,
-                &self.objects_for_preparation((brep_id, &*brep), &preparation)?,
-                shape,
-                point,
-                options,
-            );
+            let result =
+                self.solve_shape_on_view(k, (brep_id, &*brep), &preparation, shape, point, options);
             match (result, preparation.take_request()) {
                 (Err(SolidError::PreparationRequired { .. }), Some(request)) => {
                     preparation.prepare(k, brep, request)?;

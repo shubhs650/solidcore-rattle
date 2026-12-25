@@ -52,6 +52,9 @@ if not IS_KERNEL:
 TESTS = len(LAYERS) - 1
 # The prover needs about 5 GB for a crate of this many lines. A layer with more becomes several.
 MOST_LINES = 45_000
+# How many lines each of a layer's crates may have, from the lowest, where that isn't enough: the last number is that of all
+# further ones. The fillets' executive has generic code whose proof takes three times the memory.
+SIZES = {"blend": [45_000, 45_000, 45_000, 45_000, 24_000]}
 # Where layers.toml plans a crate that this port doesn't cut. `nurbs` is written in terms of `Curve` and `Surface`.
 PLANNED = {"solidcore-numerics": 0, "solidcore-base": 0, "solidcore-geom": 1, "solidcore-nurbs": 2, "solidcore-geometry": 2, "solidcore-intersect": 3, "solidcore-brep": 4}
 # What a method above its type costs, in lines of code moved.
@@ -267,7 +270,7 @@ class Plan:
             if layer == TESTS or sum(size[unit] for unit in units) <= MOST_LINES:
                 continue
             self.keep_impls(units, size, uses)
-            found = Layer(units, size, uses, methods, {unit: self.together(unit) for unit in units}, components).split(MOST_LINES)
+            found = Layer(units, size, uses, methods, {unit: self.together(unit) for unit in units}, components).split(SIZES.get(name, [MOST_LINES]))
             within.update(found)
             counts[layer] = max(found.values()) + 1
             print(f"{name}: {counts[layer]} crates")

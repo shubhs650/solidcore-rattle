@@ -2197,6 +2197,10 @@ struct ShimSolver {
 }
 
 impl FilletSolverOps for ShimSolver {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn solver(&self) -> &FilletSolver {
         &self.base
     }

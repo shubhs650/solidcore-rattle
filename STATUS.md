@@ -25,9 +25,9 @@ All of solidcore compiles under Rattle, except the three crates that decision 12
 | `solidcore-par` | 3 pass, 2 end by a panic | 3 of 4, 300 results, 0 differ | memory-safe |
 | `solidcore-nurbs` | 117 pass | 163 of 252, 14,250 results, 0 differ | memory-safe; the knot vector check, the span search and knot insertion functionally proved |
 | `solidcore-record` | 105 pass, 4 ignored upstream | 50 of 64, 29,125 results, 0 differ | memory-safe |
-| the kernel, in 21 crates: `solidcore-base`, `-geom`, `-geometry1` to `10`, `-intersect`, `-brep1` to `8`, and `-kernel` over them | 7,524 pass, 5 ignored upstream, 4 end by a panic | golden units | `-base`, `-geom`, `-geometry1`, `-geometry2` and `-geometry4` memory-safe, with contracts for exact expansions, side and orientation tests, certified bounds and lengths, de Boor's algorithm, Taylor models and the store of the topology. The rest unproved, though `-geometry3` to `9`, `-intersect` and `-brep1` to `5` have no open goal in a trial |
-| above it: `-sweep`, `-deform`, `-faceted`, `-hlr`, `-develop`, `-threads`, `-local`, `-meshfit`, `-blend`, `-offset`, `-forms` | 3,245 pass, 11 ignored upstream, 2 end by a panic | golden units | unproved |
-| `solidcore` | 1,368 pass, 6 ignored upstream | golden units | unproved |
+| the kernel, in 21 crates: `solidcore-base`, `-geom`, `-geometry1` to `10`, `-intersect`, `-brep1` to `8`, and `-kernel` over them | 7,524 pass, 5 ignored upstream, 4 end by a panic | golden units | memory-safe but for `-geometry8` and `-kernel`, which are unproved yet; with contracts for exact expansions, side and orientation tests, certified bounds and lengths, de Boor's algorithm, Taylor models and the store of the topology |
+| above it: `-sweep`, `-deform`, `-faceted`, `-hlr`, `-develop`, `-threads`, `-local`, `-meshfit`, `-blend`, `-offset`, `-forms` | 3,245 pass, 11 ignored upstream, 2 end by a panic | golden units | memory-safe but for `-blend` and `-offset`, each cut into parts, which are unproved yet |
+| `solidcore` | 2,848 pass, 54 ignored upstream | golden units | unproved |
 | `solidcore-ops` | 3,123 pass, 18 ignored upstream, 9 end by a panic | golden units | unproved |
 | `goldens` | 1,204 pass, 55 ignored upstream, 2 fail, neither for a difference | golden units | unproved |
 | `solidcore-convert` | 45 pass | through `apps/step-mesh` | unproved |
@@ -61,7 +61,7 @@ processes in its place.
 |---|---|---|
 | Every golden unit is ported and compared | passed: all 284 units of solidcore agree in all of their 592,163 cases, on the crates as they are cut now. [Report](docs/parity/goldens.md) | `tools/rk build goldens:goldens -O`; `tools/parity/goldens -O` |
 | Each difference is explained | none to explain | |
-| Tests of all crates above the kernel | passed but for two of `goldens`: 1,023 of `solidcore-blend`, 1,368 of `solidcore`, 3,123 of `solidcore-ops` and 1,204 of `goldens` pass, and 9 need a panic caught | `tools/rk test CRATE -O --limit 1500` |
+| Tests of all crates above the kernel | passed but for two of `goldens`: 1,023 of `solidcore-blend`, 2,848 of `solidcore`, 3,123 of `solidcore-ops` and 1,204 of `goldens` pass, and 9 need a panic caught | `tools/rk test CRATE -O --limit 1500` |
 
 The two that fail are no difference between the versions. `offset_axis_drops_only_points_that_are_no_contacts` expects touching curves
 where both versions give crossing ones, with the same coordinates ([finding 4](docs/UPSTREAM-FINDINGS.md)). `fillet_executive_p3` compares
@@ -74,11 +74,13 @@ are left as they are.
 |---|---|---|
 | The STEP fixtures give the same bodies, faces, closure and volumes | passed: 11 fixtures of solidcore give the same printed lines, records, meshes and summary, byte for byte. One of them is refused by both versions, as upstream's own test expects. [Report](docs/parity/steps.md) | `tools/parity/steps` |
 | The pressure-vessel cases | passed: cylindrical shell, 2:1 ellipsoidal head, torispherical head, cone, nozzle junction and weld-neck flange. Both versions model the same STEP text, and read and mesh it the same, byte for byte. The volumes are those of the closed formulas | the same |
-| More than the gate asks: solidcore's recorded bodies, written as STEP, read back and meshed | 928 files with 1,901 bodies and 4,439,599 triangles: 0 differ. Five more files take over 40 s in the Rust version and are left out. [Report](docs/parity/exports.md) | `tools/parity/exports` |
+| More than the gate asks: solidcore's recorded bodies, written as STEP, read back and meshed | 928 files with 1,901 bodies and 4,439,599 triangles: 0 differ ([report](docs/parity/exports.md)). The five files that take the Rust version over 40 s, run once with a limit of 4 hours each: 46 bodies and 2,601,438 triangles, 0 differ | `tools/parity/exports` |
 | Tests | passed: 695 passed, 0 failed, 4 ignored upstream, 1 needs a panic caught | `tools/rk test solidcore-convert solidcore-tess solidcore-step step_mesh` |
 
 Every mesh of a solid is closed, and every one that isn't belongs to an open sheet. A middle node folds its triangle over in 3,160 of
-the 4,439,599 triangles of the recorded bodies, and in none of the fixtures and vessels.
+the 4,439,599 triangles of the recorded bodies, and in none of the fixtures and vessels. In the five slow files it does so in 252,392 of
+2,601,438, in both versions alike. Half of those are in one body, a needle 1,000 long and 1 wide at its tip, since the default chord goes by a
+body's size. So look at `Mesh::folded` before an analysis, and give such a body a chord of its own.
 
 ## Evidence for Phase 2's gate
 
@@ -117,21 +119,22 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Open
 
-- 25 of 68 crates are proved as they stand, contracts included: `tools/rk proved` lists them, by `docs/proofs.json`. The others have been
+- 50 of 75 crates are proved as they stand, contracts included: `tools/rk proved` lists them, by `docs/proofs.json`. The others have been
   through trials at most, which report open goals and prove nothing. See [`docs/PROOF-STATUS.md`](docs/PROOF-STATUS.md).
-- Three crates are large for a proof in 16 GB: `solidcore-geometry8` (81,000 lines), `-offset` (102,000) and `-ops` (80,000).
+- What is left are `solidcore-geometry8`, the blends and all that stands on them. The crates from the sixth part of the blends up are the hard ones on this
+  machine: a proof there reads contracts of 2.5 GB, and writing those takes over four times as much memory. `tools/bazel/alone.bzl` writes
+  them with one thread, in 11.5 GB.
 - Optimised run time against Rust at its full optimisation is measured on a busy machine only: 1.28 times as long on average over the
   fixed set of 14, from 0.97 to 1.53, before the interval product was made faster. Three of the slowest are at 1.08 to 1.17 since.
-- Of the Rust version's own tests, those of the kernel and of ten crates above it have been run for comparison, and pass and fail alike
+- Of the Rust version's own tests, those of the kernel and of 15 crates above it have been run for comparison, and pass and fail alike
   ([report](docs/parity/tests.md)). `threads::tests::hostile::catalogue` fails in both, through a time limit of its own, on a busy
-  machine. The top crates `solidcore` and `solidcore-ops` and the crates around STEP are still to be run there, and so are the lowest.
+  machine. `solidcore-ops`, `solidcore-step`, `goldens` and the lowest crates are still to be run.
 - 31 places in the libraries catch a panic. None uses one as a way out of a calculation: 9 put state back and raise it again, and
   the other 22, in worker pools and in the sessions of `solidcore-ops`, turn a fault of the kernel into an error. In Rattle such a fault
   ends the process, so a program that must survive one runs its work in a process of its own.
 
 ## Next
 
-1. Phase 5: full proofs from the lowest crate up, with `tools/rk prove --alone`, and the cures for what the prover refuses. `solidcore-brep6` to
-   `8`, `solidcore-blend1` to `6` and what lies above them have had no trial yet.
-2. Phase 5: cut `-offset` and `-ops` like `-blend`, so that each part's proof fits.
-3. Phase 5: measure with `tools/bench/run` on a quiet machine, and time an edit of the whole kernel against Cargo with `tools/bench/whole`.
+1. Phase 5: full proofs from the lowest crate up, with `tools/rk prove --alone`, and the cures for what the prover refuses. Next are
+   `solidcore-geometry8`, the blends from the first part up, then `-offset`, `solidcore`, `-ssi`, `-step-export`, `-convert`, `-tess`, `-ops`, `-step` and `step-mesh`.
+2. Phase 5: measure with `tools/bench/run` on a quiet machine, and time an edit of the whole kernel against Cargo with `tools/bench/whole`.

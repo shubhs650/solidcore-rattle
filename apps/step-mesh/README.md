@@ -37,7 +37,9 @@ face's surface nearest to the middle of its side. Two triangles share the middle
 as closed as the flat one.
 
 `closed` in the file, and `Mesh::is_closed`, say that the triangles run along each side as often one way as the other, with the
-same middle node. The function that finds this out has [a proof](src/closed.rt) that a yes means it.
+same middle node. The function that finds this out has [a proof](src/closed.rt) that a yes means it. `mesh` has one
+[that every number leads somewhere](src/whole.rt): each triangle's to a face of the record, and each node's to a node of the mesh.
+So a program with proofs of its own can rely on both.
 
 The mesher itself is solidcore's (`solidcore_tess::mesh`): constrained Delaunay triangulation in each face's parameters,
 refined on the surface to a chord, a size and a smallest angle.

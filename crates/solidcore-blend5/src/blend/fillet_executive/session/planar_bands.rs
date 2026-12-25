@@ -65,7 +65,7 @@ pub struct CornerBand {
     line: Option<(Point3, Vec3, f64)>,
 }
 
-struct ContactWitness {
+pub struct ContactWitness {
     feet: [Point3; 2],
     widths: [f64; 2],
 }
@@ -240,7 +240,7 @@ fn band(target: &Brep, solver: &SolverObject, rail: usize) -> Result<Option<Band
 }
 
 /// Classify the support definitions before choosing the contact construction.
-pub(super) fn supports(
+pub fn supports(
     target: &Brep,
     a: &SolverObject,
     b: &SolverObject,
@@ -270,7 +270,7 @@ pub struct PreparedBand {
 /// Prepare one straight planar chamfer band on `face`, if `solver` has one.
 /// Cached once per `(solver, face)` before the pair loop so candidate pruning
 /// performs no surface drops or topology queries per pair.
-pub(super) fn prepare_straight_band(
+pub fn prepare_straight_band(
     k: &Kernel,
     target: &Brep,
     solver: &SolverObject,
@@ -352,7 +352,7 @@ pub fn overlap_candidate(a: &PreparedBand, b: &PreparedBand) -> Result<bool> {
     Ok(exact::sign(&interval::sub(&distance_numerator, &bound)?) < 0)
 }
 
-pub(super) fn corner_band(
+pub fn corner_band(
     target: &Brep,
     solver: &SolverObject,
     shared: FaceId,
@@ -617,7 +617,7 @@ pub fn gap_proved_under(
 
 /// Construct the retained normal contact and classify its closed width event.
 /// The witness location is retained for the caller's trimmed-face classification.
-pub(super) fn retained_contact(
+pub fn retained_contact(
     k: &Kernel,
     target: &mut Brep,
     a: &SolverObject,
@@ -733,7 +733,7 @@ pub(super) fn retained_contact(
 }
 
 /// Name the normal contact of two constant-width planar bands, including fixed caps.
-pub(super) fn contact(
+pub fn contact(
     k: &Kernel,
     target: &mut Brep,
     a: &SolverObject,

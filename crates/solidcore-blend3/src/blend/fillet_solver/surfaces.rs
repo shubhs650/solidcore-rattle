@@ -79,6 +79,10 @@ impl ConstantRadiusOps for GeometrySolver<'_> {
 }
 
 impl FilletSolverOps for GeometrySolver<'_> {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn solver(&self) -> &FilletSolver {
         &self.actual.solver
     }

@@ -3,7 +3,10 @@
 
 pub use ::solidcore_blend5::blend::fillet_executive::*;
 
-pub mod api;
+pub mod p1;
+pub mod p2;
+pub mod p3;
+pub mod session;
 pub use solidcore_kernel::blend::fillet_executive::supported;
 
 // Supported public paths; numbered modules are implementation partitions.

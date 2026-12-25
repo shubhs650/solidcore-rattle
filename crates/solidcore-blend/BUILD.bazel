@@ -18,6 +18,8 @@ rattle_library(
         "//crates/solidcore-blend4:solidcore_blend4",
         "//crates/solidcore-blend5:solidcore_blend5",
         "//crates/solidcore-blend6:solidcore_blend6",
+        "//crates/solidcore-blend7:solidcore_blend7",
+        "//crates/solidcore-blend8:solidcore_blend8",
         "//crates/solidcore-kernel:solidcore_kernel",
         "//crates/solidcore-sweep:solidcore_sweep",
         "//crates/solidcore-weld-values:solidcore_weld_values",

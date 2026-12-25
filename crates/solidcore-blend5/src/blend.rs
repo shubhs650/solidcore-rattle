@@ -14,6 +14,7 @@ pub use solidcore_kernel::blend::fillet_cliff_overflow;
 pub mod fillet_executive;
 pub use solidcore_kernel::blend::fillet_law;
 pub use solidcore_kernel::blend::fillet_overflow;
+pub mod fillet_removal;
 pub use solidcore_kernel::blend::fillet_section;
 pub use solidcore_kernel::blend::foot_blend;
 pub use solidcore_kernel::blend::hcr;

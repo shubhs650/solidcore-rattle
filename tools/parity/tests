@@ -7,7 +7,8 @@
 The Rust version's tests run from the pinned source, at opt-level 1 with debug assertions: that is close to the profile
 of upstream's own checks, and rustc needs under 5 GB for the kernel. The port's run with `tools/rk quick`, and those
 of solidcore's folders `tests/` with them. What each program prints stays in .rk/parity-tests; with --keep a crate that has
-both there isn't run again. The kernel takes an hour and a half, all crates half a day.
+both there isn't run again. A test of the port that takes too long runs again, optimised and with up to two and a half hours.
+The kernel takes an hour and a half, all crates half a day.
 
 It writes docs/parity/tests.md, and fails if a test fails in one version only.
 """
@@ -60,8 +61,9 @@ def output(crate, name, command, keep):
 
 
 def of_rust(text):
-    """Passed, failed, ignored, and the names of the failed. `cargo test` has such a line for each program."""
-    lines = re.findall(r"^test result: .*?(\d+) passed; (\d+) failed; (\d+) ignored", text, re.M)
+    """Passed, failed, ignored, and the names of the failed. `cargo test` has such a line for each program. Some tests of
+    solidcore-convert run their own program again for one test each: such a line has others that were filtered out."""
+    lines = re.findall(r"^test result: .*?(\d+) passed; (\d+) failed; (\d+) ignored; \d+ measured; 0 filtered out", text, re.M)
     if not lines:
         raise SystemExit("error: cargo ran no test\n" + text[-2000:])
     failed = sorted(set(re.findall(r"^test (\S+) .*?FAILED$", text, re.M)))
@@ -85,7 +87,14 @@ def main():
     rows, is_same = [], True
     for crate in options.crates:
         theirs, failed = of_rust(output(crate, "rust", rust(crate, options.j), options.keep))
-        passed, failing, ignored, ended = of_rattle(output(crate, "rattle", rattle(crate, options.j), options.keep))
+        text = output(crate, "rattle", rattle(crate, options.j), options.keep)
+        passed, failing, ignored, ended = of_rattle(text)
+        for name in re.findall(r"^FAILED \S+ (\S+): took too long$", text, re.M):
+            again = [str(ROOT / "tools/rk"), "test", crate, "-O", "--limit", "9000", "-k", name], ROOT, {}
+            slow = of_rattle(output(crate, name.replace("::", "."), again, options.keep))
+            is_passed = slow[0] > 0 and slow[1] == 0
+            passed, failing = passed + is_passed, failing - is_passed
+            print(f"  runs again with more time: {name}, which {'passes' if is_passed else 'fails'}")
         is_same &= theirs == [passed + ended, failing, ignored]
         note = f"{ended} of Rattle's end by the panic that Rust's catch" if ended else ""
         rows.append(f"| `{crate}` | {theirs[0]:,} | {theirs[1]} | {theirs[2]} | {passed:,} | {failing} | {ignored} | {note} |")

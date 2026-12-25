@@ -818,6 +818,10 @@ use ::solidcore_kernel::methods::*;
     fn live_solver_lookup_retains_virtuals_and_actual_identity() {
         struct Derived(FilletSolver);
         impl FilletSolverOps for Derived {
+            fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+                self
+            }
+
             fn solver(&self) -> &FilletSolver {
                 &self.0
             }

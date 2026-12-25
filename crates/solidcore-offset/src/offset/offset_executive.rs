@@ -1,50 +1,25 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Topological offset executive, split by callgraph ownership.
-//!
-//! Upstream: `source/SMLib/inc/SmOffsetExecutive.h`,
-//! `source/SMLib/src/SmOffsetExecutive.cpp`.
-//!
-//! | Rust | Upstream |
-//! |------|----------|
-//! | [`p1::OffsetExecutive`] | `SmOffsetExecutive` |
-//!
-//! Deviations: typed arena ids replace pointers; each part documents its dependency boundaries.
+//! What `offset::offset_executive` has in this crate, besides all that the crates below have under this name.
 
-pub(in crate::offset) mod attributes;
-mod breakthrough;
-pub mod by_shell;
-mod cancel;
-mod cavity;
-mod clip;
-pub mod closed_thicken;
-pub(in crate::offset) mod consumed;
-mod covered_recess;
-mod crossing_loops;
-mod edgeuse;
-mod eliminated_strip;
-mod empty;
-mod empty_lens;
-mod extinct_branches;
-mod face;
-mod isolated;
-mod meeting_index;
-mod merge;
-mod open_lens;
-mod open_splits;
-mod open_step;
-mod overhang;
+pub use ::solidcore_offset3::offset::offset_executive::*;
+
+pub mod breakthrough;
+pub mod cancel;
+pub mod consumed;
+pub mod crossing_loops;
+pub mod edgeuse;
+pub mod eliminated_strip;
+pub mod face;
+pub mod meeting_index;
+pub mod merge;
+pub mod open_splits;
+pub mod overhang;
 pub mod p1;
 pub mod p2;
-pub mod past_axis;
-mod past_opening;
-mod periodic_boundary;
 pub mod reach;
-mod short_wall;
-mod spline_seams;
-mod spurs;
-mod step_gaps;
-pub mod tube_pinch;
-mod vertex;
+pub mod short_wall;
+pub mod spurs;
+pub mod step_gaps;
 
 // Supported public paths; numbered modules are implementation partitions.
 pub use p2::{

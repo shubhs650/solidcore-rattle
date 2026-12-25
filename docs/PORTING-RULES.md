@@ -142,7 +142,7 @@ Rattle can't start a process. Under `rustc` the names lead to `std`. In Rattle, 
 
 It can't read through a `Box` there. The names are in `tools/port`'s list, and no constant uses them.
 
-### 18. `solidcore-kernel` and `solidcore-blend` are cut into crates
+### 18. Four crates are cut into smaller ones: `solidcore-kernel`, `-blend`, `-offset` and `-ops`
 
 The kernel is 680,000 lines in one crate, and its modules refer to each other in circles, so no module can move as a whole.
 `tools/port/cuts/solidcore-kernel.txt` lists the crates and says where each function, type, method and impl goes. Each crate uses only
@@ -153,8 +153,9 @@ those before it:
   `brep`. The prover needs memory in proportion to a crate, so a layer of over 45,000 lines is split;
 - `-kernel`, which has what only tests use, and re-exports the rest. Users need to know of no other crate.
 
-`solidcore-blend`, with 172,000 lines, is cut in the same way into `-blend1` to `-blend6` and itself. `solidcore::methods` has the traits of
-both.
+`solidcore-blend`, with 172,000 lines, is cut in the same way into `-blend1` to `-blend8` and itself, `-offset` into `-offset1` to `-offset3`, and `-ops`
+into `-ops1` and `-ops2`. `solidcore::methods` has the traits of the first three. The parts of the blends from the fifth on are smaller than the others
+(`SIZES` in `tools/cut/plan`), since the prover needs far more memory for the fillets' executive than for other code of that length.
 
 No logic changes.
 
@@ -192,6 +193,9 @@ $port generate && tools/rk check --tests
 
 A method that asks for a trait with a generic type of its own, as `W: ShellRayWorld<O>` with `type Objects<'a>`, can't be a trait's method in a
 proof. The planner therefore keeps such a method in the crate of its type.
+
+A crate that is cut for the first time is in one piece already, so the first line isn't needed, and this repository can be `/tmp/whole`. Rename its
+patch to `patches/CRATE-whole.patch`, since it applies before the cut.
 
 `tools/refs` asks `rustc` what each item uses. The planner then finds, by a minimum cut, the plan that moves the least code away
 from the layer that solidcore's own `layers.toml` intends for its module. `tools/cut/split.py` splits each layer that is too large, at

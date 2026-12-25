@@ -11,7 +11,7 @@
 #![forbid(unsafe_code)]
 #![allow(unused_imports)]
 
-pub use ::solidcore_blend6::*;
+pub use ::solidcore_blend8::*;
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod blend;
@@ -28,5 +28,5 @@ pub(crate) use solidcore_sweep::{prism, sweep};
 
 /// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
 pub mod methods {
-    pub use ::solidcore_blend6::methods::*;
+    pub use ::solidcore_blend8::methods::*;
 }

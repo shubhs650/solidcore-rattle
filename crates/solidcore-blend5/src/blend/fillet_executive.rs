@@ -3,9 +3,7 @@
 
 pub use ::solidcore_blend4::blend::fillet_executive::*;
 
-pub mod p1;
 pub mod p2;
-pub mod p3;
 pub mod session;
 pub use solidcore_kernel::blend::fillet_executive::supported;
 

@@ -6,6 +6,9 @@
 //! operation's copy back into the body now names the faces by the body's own scheme.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 #[allow(unused_imports)]
+use ::solidcore_offset::methods::*;
+
+#[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
 

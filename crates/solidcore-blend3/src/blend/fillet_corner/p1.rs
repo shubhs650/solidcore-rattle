@@ -2546,6 +2546,10 @@ fn face_curve_half_along(
 pub struct PlainConstantRadiusFs(pub ConstantRadiusFs);
 
 impl FilletSolverOps for PlainConstantRadiusFs {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn solver(&self) -> &FilletSolver {
         &self.0.solver
     }

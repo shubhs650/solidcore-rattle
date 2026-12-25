@@ -108,6 +108,10 @@ use ::solidcore_kernel::methods::*;
     }
 
     impl FilletSolverOps for JacobianSizeOps {
+        fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+            self
+        }
+
         fn solver(&self) -> &FilletSolver {
             &self.solver
         }

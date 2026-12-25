@@ -1,0 +1,20 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-offset3"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "solidcore's offset layer: offsetting, shelling, thickening and the local operation. Part 3 of 3, mostly `offset` and `topology`."
+
+[features]
+profile = ["solidcore-offset1/profile", "solidcore-offset2/profile", "solidcore-kernel/profile", "solidcore-sweep/profile", "solidcore-blend/profile"]
+test-support = ["solidcore-offset1/test-support", "solidcore-offset2/test-support"]
+
+[dependencies]
+solidcore-blend = { workspace = true }
+solidcore-kernel = { workspace = true }
+solidcore-offset1 = { workspace = true }
+solidcore-offset2 = { workspace = true }
+solidcore-sweep = { workspace = true }

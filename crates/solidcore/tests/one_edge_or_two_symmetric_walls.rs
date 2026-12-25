@@ -12,6 +12,9 @@
 //! `shell_boundary_negative_exactly_two_tol`, as upstream).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 #[allow(unused_imports)]
+use ::solidcore_offset::methods::*;
+
+#[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
  // test helpers
 

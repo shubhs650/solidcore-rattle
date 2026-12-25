@@ -1,9 +1,34 @@
 -- SPDX-License-Identifier: Apache-2.0
 
--- What it means that triangles close.
-from Prim.Native.Nat use ℕ
-from Rattle.step_mesh.types use closed-Side as Side
+-- What the contracts of step-mesh say.
+from Prim.Native.Nat use ℕ, ◌<◌
+from Rattle.cad_values.types use brep-Brep as Brep
+from Rattle.step_mesh.types use closed-Side as Side, mesh-Mesh as Mesh
+from RattleGenerated.Prelude use Err, Ok, Result
+from native.List use length
 from std.List use List, Perm, [], ◌++◌, ◌∷◌
+from std.Path use ◌≡◌
+
+-- Each of them is so.
+abbrev pub Every : {A : Type 0} (is_so : A → Type 0) (items : List A) → Type 0
+Every is_so [] = Unit
+Every is_so (item ∷ more) = is_so item × Every is_so more
+
+-- Each number in a mesh leads somewhere, for a record with so many faces: a triangle's face to one of those, and the nodes of a
+-- triangle and of an edge to some of the mesh's.
+abbrev pub IsWhole : (faces : ℕ) (mesh : Mesh) → Type 0
+IsWhole faces mesh =
+    (length mesh.faces ≡ length mesh.triangles)
+    × Every (λ face. face < faces) mesh.faces
+    × Every (Every (λ node. node < length mesh.nodes)) mesh.triangles
+    × Every (Every (λ node. node < length mesh.nodes)) mesh.edges
+
+abbrev pub IsMeshOf : (body : Brep) (mesh : Mesh) → Type 0
+IsMeshOf body mesh = IsWhole (length body.faces) mesh
+
+-- If there is a result, this is true of it.
+abbrev pub Allows : {A E : Type 0} (result : Result A E) (claim : A → Type 0) → Type 0
+Allows result claim = elim result [ Ok value ↦ claim value | Err _ ↦ Unit ]
 
 -- A triangle's sides as it runs along them. It has its three corners first, then the nodes in the middle of its sides.
 abbrev pub sides_of : (triangle : List ℕ) → List Side
@@ -25,3 +50,9 @@ all_turned (side ∷ more) = turned side ∷ all_turned more
 -- For each time that a triangle runs along a side, one runs along it the other way, with the same node in the middle.
 abbrev pub Closes : (triangles : List (List ℕ)) → Type 0
 Closes triangles = Perm (sides triangles) (all_turned (sides triangles))
+
+-- ---- How the checks stand
+
+-- Those before the rest are so.
+abbrev pub HasPassed : {A : Type 0} (is_so : A → Type 0) (all rest : List A) → Type 0
+HasPassed is_so all rest = (done : List _) × (all ≡ done ++ rest) × Every is_so done

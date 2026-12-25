@@ -77,7 +77,7 @@ const OP: &str = "blend::fillet_executive::session::fit_size";
 /// perpendicular to its axis. At equality the rail can use the cap rim, consuming the wall.
 /// This is a closed bound. Identify the failed side edge as the wall's axial seam, and
 /// require the whole wall to end at one coplanar rim.
-pub(super) fn closed_wall_seam_fit(
+pub fn closed_wall_seam_fit(
     k: &Kernel,
     target: &mut Brep,
     solver: &SolverObject,
@@ -1488,7 +1488,7 @@ fn run_across_splits(
 ///
 /// # Errors
 /// Those of [`run_across_splits`].
-pub(super) fn whole_edge(
+pub fn whole_edge(
     k: &Kernel,
     target: &mut Brep,
     e: EdgeId,
@@ -1511,7 +1511,7 @@ pub(super) fn whole_edge(
 ///
 /// # Errors
 /// Those of [`run_across_splits`].
-pub(super) fn whole_side_edges(
+pub fn whole_side_edges(
     k: &Kernel,
     target: &mut Brep,
     e: EdgeId,
@@ -2822,7 +2822,7 @@ pub fn circle_of(curve: &crate::curve::curve::Curve) -> Option<(Point3, Vec3, f6
 /// inward. Certify the wall's height from its two circular rims. The cap's
 /// other edges must stay outside the bound swept by its rail, or be straight
 /// supporting lines through the arc's endpoints.
-pub(super) fn unseeded_wall_fit(
+pub fn unseeded_wall_fit(
     k: &Kernel,
     target: &mut Brep,
     solver: &SolverObject,

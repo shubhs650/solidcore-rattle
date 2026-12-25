@@ -1,13 +1,27 @@
 -- SPDX-License-Identifier: Apache-2.0
-
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.step_mesh.crate.given use whole-all_below-given, whole-corners_below-given, whole-lines_below-given
 from Rattle.step_mesh.crate.given use closed-are_same-given, closed-sides-given, closed-turned-given
 use Rattle.step_mesh.specs as specs
+from Rattle.step_mesh.specs use Every, HasPassed
 from Prim.Native.Nat use ℕ, ◌<◌
 from native.List use get_elem?, length
 from std.List use ◌++◌
 from std.Path use ◌≡◌
+
+abbrev pub whole-all_below {𝓁} : whole-all_below-given {𝓁, _}
+whole-all_below = record {
+  loop-number = λ now. HasPassed (λ number. number < now.end) now.numbers.now now.number-iterator;
+}
+abbrev pub whole-corners_below {𝓁} : whole-corners_below-given {𝓁, _}
+whole-corners_below = record {
+  loop-triangle = λ now. HasPassed (Every (λ number. number < now.end)) now.triangles.now now.triangle-iterator;
+}
+abbrev pub whole-lines_below {𝓁} : whole-lines_below-given {𝓁, _}
+whole-lines_below = record {
+  loop-line = λ now. HasPassed (Every (λ number. number < now.end)) now.lines.now now.line-iterator;
+}
 
 abbrev pub closed-sides {𝓁} : closed-sides-given {𝓁, _}
 closed-sides = record {

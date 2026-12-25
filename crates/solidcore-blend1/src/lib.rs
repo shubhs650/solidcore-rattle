@@ -1,5 +1,5 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 1 of 6, mostly `blend`.
+//! solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 1 of 8, mostly `blend`.
 //!
 //! A part of `solidcore-blend`, which `tools/port` cut into crates: see docs/PORTING-RULES.md.
 #![forbid(unsafe_code)]

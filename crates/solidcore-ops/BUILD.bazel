@@ -19,6 +19,8 @@ rattle_library(
         "//crates/solidcore-convert:solidcore_convert",
         "//crates/solidcore-failure:solidcore_failure",
         "//crates/solidcore-nurbs:solidcore_nurbs",
+        "//crates/solidcore-ops1:solidcore_ops1",
+        "//crates/solidcore-ops2:solidcore_ops2",
         "//crates/solidcore-record:solidcore_record",
         "//crates/solidcore-weld-values:solidcore_weld_values",
         "//support/unstable:unstable",

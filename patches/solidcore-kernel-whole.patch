@@ -160,6 +160,27 @@ diff -ruN a/crates/solidcore-kernel/src/blend/fillet_section/section.rs b/crates
              let at = |x: &[Vec3]| {
                  x.get(q)
                      .copied()
+diff -ruN a/crates/solidcore-kernel/src/boolean/merge/p3.rs b/crates/solidcore-kernel/src/boolean/merge/p3.rs
+--- a/crates/solidcore-kernel/src/boolean/merge/p3.rs
++++ b/crates/solidcore-kernel/src/boolean/merge/p3.rs
+@@ -1245,6 +1245,8 @@
+                     if faces.is_empty() {
+                         break;
+                     }
++                    // Reborrowed here, since Rattle proves no closure that does it to what it captured.
++                    let notify_now = notifications.as_deref_mut();
+                     let complete = with_mark_lock(k, ALL_MARKS, |k, mark| {
+                         let mut connected = Vec::new();
+                         collect_faces(
+@@ -1273,7 +1275,7 @@
+                         };
+                         // Defaults: pOptNewFaces=NULL, bUseMerge=TRUE,
+                         // pOptMergeObject=NULL. Returned outputs are not inspected.
+-                        if let Some(notify) = notifications.as_deref_mut() {
++                        if let Some(notify) = notify_now {
+                             // (not upstream: upstream's objects are their own
+                             // identities) the result under the caller's names, the
+                             // component's objects under their own (`notify_ref`, its
 diff -ruN a/crates/solidcore-kernel/src/boolean/merge/p4/arena_pair.rs b/crates/solidcore-kernel/src/boolean/merge/p4/arena_pair.rs
 --- a/crates/solidcore-kernel/src/boolean/merge/p4/arena_pair.rs
 +++ b/crates/solidcore-kernel/src/boolean/merge/p4/arena_pair.rs
@@ -289,7 +310,7 @@ diff -ruN a/crates/solidcore-kernel/src/boolean/topology_intersector/curved_stri
 -            )
 +            // (compared as a whole: in a closure, a proof doesn't know the variant that a pattern in another found)
 +            match ClassGeometry::topology_entity(brep, other) {
-+                Some((ob, entity)) => core::ptr::eq(ob, b) && entity == EntityRef::Face(neighbour),
++                Some((ob, entity)) => core::ptr::eq(core::ptr::from_ref(ob), core::ptr::from_ref(b)) && entity == EntityRef::Face(neighbour),
 +                None => false,
 +            }
          }))
@@ -1379,6 +1400,26 @@ diff -ruN a/crates/solidcore-kernel/src/query/brep.rs b/crates/solidcore-kernel/
      None
  }
  
+@@ -2180,6 +2180,19 @@
+         Ok(objects)
+     }
+ 
++    fn solve_shape_on_view(
++        &self,
++        k: &Kernel,
++        brep: (BrepId, &Brep),
++        preparation: &RayPreparation,
++        shape: &crate::geom::object::Shape,
++        point: Point3,
++        options: TopologySolveOptions<'_>,
++    ) -> Result<crate::geom::solution_array::SolutionArray<CacheObject>> {
++        let objects = self.objects_for_preparation(brep, preparation)?;
++        TopologySolver::shape_point_solve(k, &objects, shape, point, options)
++    }
++
+     fn solve_shape_ray(
+         &self,
+         k: &Kernel,
 diff -ruN a/crates/solidcore-kernel/src/query/curve_surface_gap.rs b/crates/solidcore-kernel/src/query/curve_surface_gap.rs
 --- a/crates/solidcore-kernel/src/query/curve_surface_gap.rs
 +++ b/crates/solidcore-kernel/src/query/curve_surface_gap.rs
@@ -2313,33 +2354,45 @@ diff -ruN a/crates/solidcore-kernel/src/topology/shell.rs b/crates/solidcore-ker
      /// The topology solver's view of a B-rep's geometry.
      type Objects<'a>: crate::intersect::topology_solver::p1::TopologyObjects<O>
      where
-@@ -1291,9 +1291,25 @@
-     where
-         O: crate::geom::solution_array::SolutionObject,
+@@ -1277,6 +1277,22 @@
+         self.objects(brep)
+     }
+ 
++    /// The shape's point solve on [`ShellRayWorld::objects_for_preparation`], which each world writes for itself:
++    /// `TopologySolver::shape_point_solve(k, &self.objects_for_preparation(brep, preparation)?, shape, point, options)`.
++    /// It isn't upstream's. Rattle has no proof yet for a view of a type that only the world knows, when that lends
++    /// something with an `O` in it.
++    fn solve_shape_on_view(
++        &self,
++        k: &Kernel,
++        brep: (crate::topology::BrepId, &Brep),
++        preparation: &crate::query::brep::RayPreparation,
++        shape: &Shape,
++        point: crate::math::Point3,
++        options: crate::intersect::topology_solver::p2::TopologySolveOptions<'_>,
++    ) -> Result<crate::geom::solution_array::SolutionArray<O>>
++    where
++        O: crate::geom::solution_array::SolutionObject;
++
+     /// Solves the shell's ray. Mutable topology services may keep one solve in flight;
+     /// the default releases a read-only view to service explicit preparation requests.
+     fn solve_shape_ray(
+@@ -1293,13 +1309,8 @@
      {
-+        // The view as a type of its own, since Rattle proves no `dyn` made of an associated type that borrows.
-+        fn point_solve<O, T>(
-+            k: &Kernel,
-+            objects: &T,
-+            shape: &Shape,
-+            point: crate::math::Point3,
-+            options: crate::intersect::topology_solver::p2::TopologySolveOptions<'_>,
-+        ) -> Result<crate::geom::solution_array::SolutionArray<O>>
-+        where
-+            O: crate::geom::solution_array::SolutionObject,
-+            T: crate::intersect::topology_solver::p1::TopologyObjects<O>,
-+        {
-+            crate::intersect::topology_solver::p1::TopologySolver::shape_point_solve(
-+                k, objects, shape, point, options,
-+            )
-+        }
          let mut preparation = crate::query::brep::RayPreparation::default();
          loop {
 -            let result = crate::intersect::topology_solver::p1::TopologySolver::shape_point_solve(
-+            let result = point_solve(
-                 k,
-                 &self.objects_for_preparation((brep_id, &*brep), &preparation)?,
-                 shape,
+-                k,
+-                &self.objects_for_preparation((brep_id, &*brep), &preparation)?,
+-                shape,
+-                point,
+-                options,
+-            );
++            let result =
++                self.solve_shape_on_view(k, (brep_id, &*brep), &preparation, shape, point, options);
+             match (result, preparation.take_request()) {
+                 (Err(SolidError::PreparationRequired { .. }), Some(request)) => {
+                     preparation.prepare(k, brep, request)?;
 diff -ruN a/crates/solidcore-kernel/src/topology/topology_traverser.rs b/crates/solidcore-kernel/src/topology/topology_traverser.rs
 --- a/crates/solidcore-kernel/src/topology/topology_traverser.rs
 +++ b/crates/solidcore-kernel/src/topology/topology_traverser.rs

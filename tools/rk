@@ -25,6 +25,7 @@ import argparse
 import asyncio
 import contextlib
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -399,6 +400,23 @@ async def run_again(program, siblings, folder, limit, environment, asked):
     return f"{0 if passed else code or 101} {len(text)}\n".encode() + text
 
 
+CORES = sorted(os.sched_getaffinity(0))
+TURNS = itertools.cycle(CORES)
+
+
+def settle(process):
+    """Keeps a program and its threads on one core, if the machine is busy.
+
+    Else it spends most of its time waiting for its own threads on other cores: a golden unit got seven times as much
+    done on one. Call it a second after the start, when the program has shared out its work as it would have anyway."""
+    if os.getloadavg()[0] <= len(CORES):
+        return
+    core = next(TURNS)
+    with contextlib.suppress(OSError):
+        for thread in os.listdir(f"/proc/{process}/task"):
+            os.sched_setaffinity(int(thread), {core})
+
+
 async def run_test(free, program, number, how, folder, limit, siblings, environment=None):
     """Whether a test ended as it should, what it wrote, and how long it took.
 
@@ -412,9 +430,11 @@ async def run_test(free, program, number, how, folder, limit, siblings, environm
                 program, number, cwd=folder, env=environment, stdin=asyncio.subprocess.PIPE,
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, limit=1 << 28,
             )
+            later = asyncio.get_running_loop().call_later(1, settle, process.pid)
             output, in_time = await output_of(
                 process, limit, lambda asked: run_again(program, siblings, folder, limit, given, asked)
             )
+            later.cancel()
             text = output.decode(errors="replace")
             if not in_time:
                 return False, TIMED_OUT, CATCH.sub("", text), time.monotonic() - start
@@ -582,13 +602,17 @@ class Quick:
     @staticmethod
     def without_contracts(folder, path):
         """The name in the copy of a crate's file. One with contracts exists twice, and the copy has the one for rustc,
-        whose tests `port test-view` can list."""
+        whose tests `port test-view` can list. A crate's root has the plain name for rustc: `lib.rs` beside `lib.rt`."""
         path = Path(path)
         if path.name.endswith(".rustc.rs"):
             return path.with_name(path.name.removesuffix(".rustc.rs") + ".rs")
-        if path.suffix == ".rt" and (folder / path).with_suffix(".rustc.rs").exists():
+        if Quick.is_twin(folder / path):
             return path.with_suffix(".rs")
         return path
+
+    @staticmethod
+    def is_twin(path):
+        return path.suffix == ".rt" and any(path.with_suffix(it).exists() for it in (".rustc.rs", ".rs"))
 
     def write_main(self):
         calls = "\n".join(f'    add("{crate}", {crate}::rk_tests);' for crate in self.roots)
@@ -609,7 +633,7 @@ class Quick:
             for path in (ROOT / folder).rglob("*"):
                 if path.is_dir():
                     continue
-                if path.suffix == ".rt" and path.with_suffix(".rustc.rs").exists():
+                if self.is_twin(path):
                     continue
                 copy = self.copied(name) / self.without_contracts(ROOT / folder, path.relative_to(ROOT / folder))
                 kept.add(copy)

@@ -16,10 +16,13 @@ pub mod export;
 mod mesh;
 mod model;
 mod vector;
+#[cfg_attr(target_feature = "sse2", path = "whole.rustc.rs")]
+mod whole;
 
-pub use mesh::{Mesh, MeshOptions, mesh};
+pub use mesh::{Mesh, MeshOptions};
 pub use model::{Failure, Measures, Model, Part, read_step};
 pub use vector::Point;
+pub use whole::mesh;
 
 /// Why something could not be done, in words.
 #[derive(Clone, Debug, PartialEq, Eq)]

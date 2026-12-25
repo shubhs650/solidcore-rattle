@@ -4,6 +4,7 @@ mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 use Rattle.step_mesh.crate.needs {𝓁} as needs
 use Rattle.step_mesh.specs as specs
+from Rattle.step_mesh.specs use Every, HasPassed
 from Rattle.step_mesh.types use closed-Side as Side
 from Prim.Native.Nat use ℕ, suc, zero, ◌<◌
 from native.List use get_elem?, length
@@ -100,3 +101,50 @@ closed-closes-returns known closes =
     let second : known.deref_mut-2.result.old ≡ specs.all_turned (specs.sides known.args.triangles.now) = grind in
     let paired = Perm.trans there (Perm.symm (subst (Perm _) sorted_same back)) in
     rw (first, second) at paired
+
+every_on : {A : Type 0} (is_so : A → Type 0) (done : List A) (item : A) → Every is_so done → is_so item → Every is_so (done ++ item ∷ [])
+every_on is_so [] item _ so = (so, tt)
+every_on is_so (_ ∷ more) item (first, others) so = (first, every_on is_so more item others so)
+
+-- The next item is as it should be too.
+passed_on : {A : Type 0} (is_so : A → Type 0) (all before rest : List A) (item : A)
+    → HasPassed is_so all before → before ≡ item ∷ rest → is_so item → HasPassed is_so all rest
+passed_on is_so all before rest item (done, whole, so) next this =
+    ( done ++ item ∷ []
+    , whole ∙ ap (λ it. done ++ it) next ∙ sym (appended done item rest)
+    , every_on is_so done item so this )
+
+all_passed : {A : Type 0} (is_so : A → Type 0) (all rest : List A) → HasPassed is_so all rest → rest ≡ [] → Every is_so all
+all_passed is_so all rest (done, whole, so) ended =
+    subst (Every is_so) (sym (whole ∙ ap (λ it. done ++ it) ended ∙ nothing_after done)) so
+
+pub whole-all_below-loop-number-preserved : needs.whole-all_below-loop-number-preserved-goal
+whole-all_below-loop-number-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    passed_on _ _ _ _ _ known.loop-number.invariant next known.if-truncating_cast-end.is
+
+pub whole-all_below-returns : needs.whole-all_below-returns-goal
+whole-all_below-returns known = λ _.
+    let ended = rw known.in-None.is at known.next.ensures.value.lower in
+    all_passed _ _ _ known.loop-number.invariant ended.0
+
+pub whole-corners_below-loop-triangle-preserved : needs.whole-corners_below-loop-triangle-preserved-goal
+whole-corners_below-loop-triangle-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    passed_on _ _ _ _ _ known.loop-triangle.invariant next (known.all_below.ensures.value known.if-not-all_below.is)
+
+pub whole-corners_below-returns : needs.whole-corners_below-returns-goal
+whole-corners_below-returns known = λ _.
+    let ended = rw known.in-None.is at known.next.ensures.value.lower in
+    all_passed _ _ _ known.loop-triangle.invariant ended.0
+
+pub whole-lines_below-loop-line-preserved : needs.whole-lines_below-loop-line-preserved-goal
+whole-lines_below-loop-line-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    passed_on _ _ _ _ _ known.loop-line.invariant next
+      (subst (Every _) known.deref.ensures.value (known.all_below.ensures.value known.if-not-all_below.is))
+
+pub whole-lines_below-returns : needs.whole-lines_below-returns-goal
+whole-lines_below-returns known = λ _.
+    let ended = rw known.in-None.is at known.next.ensures.value.lower in
+    all_passed _ _ _ known.loop-line.invariant ended.0

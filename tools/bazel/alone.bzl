@@ -6,7 +6,20 @@ load("@rattle//bazel:proofs.bzl", "ProofInfo")
 # The usual rule gives a theorem 12 threads, each with memory of its own. The theorem is the same with any number.
 _THREADS = "2"
 
-def _again(ctx, action, script, renamed):
+# The usual rule has libc grow each thread's heap by 64 MiB in huge pages and keep what is freed. That is quick with many
+# threads, but takes up to 4 GB more for a crate of the kernel. This gives freed memory back, in the same processor time.
+_THRIFT = {"GLIBC_TUNABLES": "glibc.malloc.top_pad=1048576:glibc.malloc.trim_threshold=16777216:glibc.malloc.mmap_threshold=1048576:glibc.malloc.tcache_count=100"}
+
+# A crate's contracts hold most of those below it, and to write them takes over four times their size. The usual rule needs
+# 12.6 GB for a crate above this many others of ours. With one thread, and thrift, that is 11.5 GB.
+_MANY = 43
+
+AloneInfo = provider(fields = {
+    "below": "A depset of the labels of all our crates below it.",
+    "contracts": "What is written thriftily of it and of the crates below it: each File by the path of the usual one.",
+})
+
+def _again(ctx, action, script, renamed, threads = _THREADS):
     """The same step as `action`, with other names for its outputs, and what `renamed` has for those of its inputs."""
     outputs = {}
     for file in action.outputs.to_list():
@@ -14,39 +27,45 @@ def _again(ctx, action, script, renamed):
         outputs[file.path] = ctx.actions.declare_directory(name) if file.is_directory else ctx.actions.declare_file(name)
     paths = {path: file.path for path, file in (outputs | renamed).items()}
     words = [paths.get(word, word) for word in action.argv]
-    if script:
-        words[words.index("--threads") + 1] = _THREADS
+    words[words.index("--threads") + 1] = threads
     ctx.actions.run(
         executable = script or words[0],
         arguments = words if script else words[1:],
         inputs = depset([file for file in action.inputs.to_list() if file.path not in renamed] + renamed.values()),
         outputs = outputs.values(),
-        env = action.env,
+        env = action.env | _THRIFT,
         mnemonic = action.mnemonic + "Alone",
         progress_message = "Checking the %s of %%{label}" % words[1],
         execution_requirements = {"resources:memory:3000": ""},
     )
     return outputs
 
-def _own(ctx, target):
-    """The file that says that the crate is proved."""
-    steps = {action.mnemonic: action for action in target.actions}
-    theorem = _again(ctx, steps["RattleTheorem"], ctx.file._in_parts, {})
-    last = _again(ctx, steps["RattleTyping"], None, theorem) if "RattleTyping" in steps else theorem
-    return [file for file in last.values() if not file.is_directory]
-
 def _alone_impl(target, ctx):
-    if ProofInfo not in target:
-        return []
+    if ProofInfo not in target or ctx.label.repo_name:
+        return [AloneInfo(below = depset(), contracts = {})]
+    steps = {action.mnemonic: action for action in target.actions}
+    others = [dep[AloneInfo] for dep in ctx.rule.attr.deps if AloneInfo in dep]
+    ours = [dep.label for dep in ctx.rule.attr.deps if not dep.label.repo_name]
+    below = depset(ours, transitive = [it.below for it in others])
+    contracts = {path: file for it in others for path, file in it.contracts.items()}
+    if len(below.to_list()) >= _MANY and "RattleContracts" in steps:
+        contracts = contracts | _again(ctx, steps["RattleContracts"], None, contracts, threads = "1")
+
+    theorem = _again(ctx, steps["RattleTheorem"], ctx.file._in_parts, contracts)
+    last = _again(ctx, steps["RattleTyping"], None, contracts | theorem) if "RattleTyping" in steps else theorem
     tests = getattr(ctx.rule.attr, "with_tests", None)
-    return [OutputGroupInfo(
-        alone = depset(_own(ctx, target)),
-        alone_tests = depset([tests[ProofInfo].theorem] if tests else []),
-    )]
+    return [
+        AloneInfo(below = below, contracts = contracts),
+        OutputGroupInfo(
+            alone = depset([file for file in last.values() if not file.is_directory]),
+            alone_tests = depset([tests[ProofInfo].theorem] if tests else []),
+        ),
+    ]
 
 # A theorem assumes the contracts below its crate, so it needs only them. `bazel build` of a crate wants the theorems of
 # all that is below too, and that of its unit tests, which `--output_groups=alone` with this leaves out.
 alone = aspect(
     implementation = _alone_impl,
+    attr_aspects = ["deps"],
     attrs = {"_in_parts": attr.label(default = "//tools/bazel:in_parts.sh", allow_single_file = True)},
 )

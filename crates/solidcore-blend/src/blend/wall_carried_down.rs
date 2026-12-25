@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::wall_carried_down` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend6::blend::wall_carried_down::*;
+pub use ::solidcore_blend8::blend::wall_carried_down::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

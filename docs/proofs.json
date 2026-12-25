@@ -77,11 +77,95 @@
   "own": "738d39bd0fad5d7b26910dee73232695",
   "with_tests": false
  },
+ "solidcore_blend1": {
+  "below": "32290fee62bb8ef0c54a8074652f3277",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "7c89169db1eb61bf4df10933e882d627",
+  "with_tests": false
+ },
+ "solidcore_blend2": {
+  "below": "484c794d286063cf895da781499d9f8f",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "6dfd277b22131d20b36e87f230dcce8b",
+  "with_tests": false
+ },
+ "solidcore_brep1": {
+  "below": "406802a89ba1927bfea49fb2b545ae48",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "bc92d98eea54a90926a89fc1292a34fa",
+  "with_tests": false
+ },
+ "solidcore_brep2": {
+  "below": "3f9b04fb1ccb4cc8b23f9c9ae0330161",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "8d5908fe508f7c807878f2346fd743ed",
+  "with_tests": false
+ },
+ "solidcore_brep3": {
+  "below": "ee7e678a8b63654f0ee8e3714ca42959",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "dbcd159d5a6646c4ab17440efe675a53",
+  "with_tests": false
+ },
+ "solidcore_brep4": {
+  "below": "7336b4588128370c177ffe804e71e32b",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "079ddb01761ac35681351f822ecf50f7",
+  "with_tests": false
+ },
+ "solidcore_brep5": {
+  "below": "d65408298de20746b01e949b9fd37e01",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "80ef67d6b08aea1fa78b91ec37f2f474",
+  "with_tests": false
+ },
+ "solidcore_brep6": {
+  "below": "63806a9218114b274b8decf96e7506c3",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "0e7a09b759406fb79b553d90f081d259",
+  "with_tests": false
+ },
+ "solidcore_brep7": {
+  "below": "3ffb3499f3b23c609f2424ed714b549e",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "5157432360f53d136a3615d42faf79ed",
+  "with_tests": false
+ },
+ "solidcore_brep8": {
+  "below": "dcb4f90c89b64e628c7001fb5faefd5c",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "e6ba966a1cfa26eeda39963a2d6aab84",
+  "with_tests": false
+ },
+ "solidcore_deform": {
+  "below": "f61ccd7d75bbb368e379532c420aefa4",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "30316abf618cde0df98ec78c6da9ad38",
+  "with_tests": false
+ },
+ "solidcore_develop": {
+  "below": "f61ccd7d75bbb368e379532c420aefa4",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "3301f7e2b28c4e347564a2fdb0322bd1",
+  "with_tests": false
+ },
+ "solidcore_faceted": {
+  "below": "f61ccd7d75bbb368e379532c420aefa4",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "cb07ff4c3316c777fbe8167f16711626",
+  "with_tests": false
+ },
  "solidcore_failure": {
   "below": "cae66941d9efbd404e4d88758ea67670",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
   "own": "7dba7012716b0b5f00bcfad6db041ace",
   "with_tests": true
+ },
+ "solidcore_forms": {
+  "below": "f61ccd7d75bbb368e379532c420aefa4",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "9c78c96edd07706495e034dfe0370d8a",
+  "with_tests": false
  },
  "solidcore_geom": {
   "below": "c48ff5b2da0e7cbcb24b7ec804a0bb44",
@@ -95,16 +179,76 @@
   "own": "b54af96fa80f6e556982a66b13d84171",
   "with_tests": false
  },
+ "solidcore_geometry10": {
+  "below": "0a0e31353b5914f67fd06d916e14c9c5",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "85ac2904b5fcc7de9a8ccd397df762db",
+  "with_tests": false
+ },
  "solidcore_geometry2": {
   "below": "fc62e7e9eabb6dcbe99ec2df940ca450",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
   "own": "ee1a51a3ba583a7c144e672a3bfb1d81",
   "with_tests": false
  },
+ "solidcore_geometry3": {
+  "below": "d04e967d1b642c56bbbe58c99538f58e",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "685b1ab01aeb65eea69b861a09a5b847",
+  "with_tests": false
+ },
  "solidcore_geometry4": {
   "below": "ae853cf72e52ef43dee68579a35734c2",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
   "own": "80ddc9362469b398b48a3a8cecfe5bb5",
+  "with_tests": false
+ },
+ "solidcore_geometry5": {
+  "below": "424dc67246a90d4b376da941af2eb894",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "fee8b795391fac6c771dc82883868675",
+  "with_tests": false
+ },
+ "solidcore_geometry6": {
+  "below": "2cff78049537aafebe8956d5f981cb5e",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "816e429063b8545c67cdc533f01cf362",
+  "with_tests": false
+ },
+ "solidcore_geometry7": {
+  "below": "4842110c3506ca37afd69c31de88c2a4",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "5e4e21068a5ffb6e60e64c5d0beccfab",
+  "with_tests": false
+ },
+ "solidcore_geometry9": {
+  "below": "affc6ca61953ae1ac4a9e49af8a394fd",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "5b0def1679fff3ba0157d90c22195a4b",
+  "with_tests": false
+ },
+ "solidcore_hlr": {
+  "below": "f61ccd7d75bbb368e379532c420aefa4",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "f9e741308652df1fa24cf9ee8c9074e3",
+  "with_tests": false
+ },
+ "solidcore_intersect": {
+  "below": "23b21a9d2934638e5ce7736f8faabd10",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "37e67650ce6ca06bda0018911a1daa06",
+  "with_tests": false
+ },
+ "solidcore_local": {
+  "below": "f61ccd7d75bbb368e379532c420aefa4",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "9305f50f97ccaff53a9c74868181a93d",
+  "with_tests": false
+ },
+ "solidcore_meshfit": {
+  "below": "cbf71b80e83cbcb271958d9554c44b58",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "d3c08fa3ed489b45e4a6ec5efdeee8be",
   "with_tests": false
  },
  "solidcore_numerics": {
@@ -130,6 +274,18 @@
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
   "own": "96a0a6315014d26f3e0b5ae7d244db1c",
   "with_tests": true
+ },
+ "solidcore_sweep": {
+  "below": "f61ccd7d75bbb368e379532c420aefa4",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "d865a569d1d4cbe6a1a60c3931ec97dd",
+  "with_tests": false
+ },
+ "solidcore_threads": {
+  "below": "f61ccd7d75bbb368e379532c420aefa4",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "f1ea7d4fb1627369638b71e059501795",
+  "with_tests": false
  },
  "solidcore_weld_values": {
   "below": "cae66941d9efbd404e4d88758ea67670",

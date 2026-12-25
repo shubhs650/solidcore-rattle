@@ -15,3 +15,8 @@ Written by `tools/parity/tests`, whose first lines say what it does.
 | `solidcore-offset` | 566 | 0 | 3 | 566 | 0 | 3 |  |
 | `solidcore-threads` | 452 | 1 | 0 | 452 | 1 | 0 |  |
 | `solidcore-blend` | 1,023 | 0 | 0 | 1,023 | 0 | 0 |  |
+| `solidcore-ssi` | 88 | 0 | 1 | 88 | 0 | 1 |  |
+| `solidcore-step-export` | 61 | 0 | 0 | 61 | 0 | 0 |  |
+| `solidcore-tess` | 205 | 0 | 2 | 204 | 0 | 2 | 1 of Rattle's end by the panic that Rust's catch |
+| `solidcore-convert` | 45 | 0 | 0 | 45 | 0 | 0 |  |
+| `solidcore` | 2,848 | 0 | 54 | 2,848 | 0 | 54 |  |

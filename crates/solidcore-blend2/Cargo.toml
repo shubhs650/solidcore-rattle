@@ -6,7 +6,7 @@ edition = "2021"
 license = "Apache-2.0"
 publish = false
 autotests = false
-description = "solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 2 of 6, mostly `blend`."
+description = "solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 2 of 8, mostly `blend`."
 
 [features]
 profile = ["solidcore-blend1/profile", "solidcore-kernel/profile", "solidcore-sweep/profile"]

@@ -18,6 +18,9 @@
     clippy::indexing_slicing
 )]
 #[allow(unused_imports)]
+use ::solidcore_offset::methods::*;
+
+#[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
  // test helpers
 use solidcore::math::det;

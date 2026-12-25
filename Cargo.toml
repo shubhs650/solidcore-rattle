@@ -58,13 +58,20 @@ members = [
     "crates/solidcore-blend4",
     "crates/solidcore-blend5",
     "crates/solidcore-blend6",
+    "crates/solidcore-blend7",
+    "crates/solidcore-blend8",
     "crates/solidcore-blend",
+    "crates/solidcore-offset1",
+    "crates/solidcore-offset2",
+    "crates/solidcore-offset3",
     "crates/solidcore-offset",
     "crates/solidcore-forms",
     "crates/solidcore",
     "crates/solidcore-convert",
     "crates/solidcore-ssi",
     "crates/solidcore-step-export",
+    "crates/solidcore-ops1",
+    "crates/solidcore-ops2",
     "crates/solidcore-ops",
     "crates/solidcore-tess",
     "crates/solidcore-step",
@@ -130,13 +137,20 @@ solidcore-blend3 = { path = "crates/solidcore-blend3" }
 solidcore-blend4 = { path = "crates/solidcore-blend4" }
 solidcore-blend5 = { path = "crates/solidcore-blend5" }
 solidcore-blend6 = { path = "crates/solidcore-blend6" }
+solidcore-blend7 = { path = "crates/solidcore-blend7" }
+solidcore-blend8 = { path = "crates/solidcore-blend8" }
 solidcore-blend = { path = "crates/solidcore-blend" }
+solidcore-offset1 = { path = "crates/solidcore-offset1" }
+solidcore-offset2 = { path = "crates/solidcore-offset2" }
+solidcore-offset3 = { path = "crates/solidcore-offset3" }
 solidcore-offset = { path = "crates/solidcore-offset" }
 solidcore-forms = { path = "crates/solidcore-forms" }
 solidcore = { path = "crates/solidcore" }
 solidcore-convert = { path = "crates/solidcore-convert" }
 solidcore-ssi = { path = "crates/solidcore-ssi" }
 solidcore-step-export = { path = "crates/solidcore-step-export" }
+solidcore-ops1 = { path = "crates/solidcore-ops1" }
+solidcore-ops2 = { path = "crates/solidcore-ops2" }
 solidcore-ops = { path = "crates/solidcore-ops" }
 solidcore-tess = { path = "crates/solidcore-tess" }
 solidcore-step = { path = "crates/solidcore-step" }
