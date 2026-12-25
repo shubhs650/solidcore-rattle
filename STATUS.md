@@ -28,7 +28,7 @@ All of solidcore compiles under Rattle, except the three crates that decision 12
 | the kernel, in 21 crates: `solidcore-base`, `-geom`, `-geometry1` to `10`, `-intersect`, `-brep1` to `8`, and `-kernel` over them | 7,524 pass, 5 ignored upstream, 4 end by a panic | golden units | memory-safe but for `-geometry8` and `-kernel`, which are unproved yet; with contracts for exact expansions, side and orientation tests, certified bounds and lengths, de Boor's algorithm, Taylor models and the store of the topology |
 | above it: `-sweep`, `-deform`, `-faceted`, `-hlr`, `-develop`, `-threads`, `-local`, `-meshfit`, `-blend`, `-offset`, `-forms` | 3,245 pass, 11 ignored upstream, 2 end by a panic | golden units | memory-safe but for `-blend` and `-offset`, each cut into parts, which are unproved yet |
 | `solidcore` | 2,848 pass, 54 ignored upstream | golden units | unproved |
-| `solidcore-ops` | 3,123 pass, 18 ignored upstream, 9 end by a panic | golden units | unproved |
+| `solidcore-ops` | 3,124 pass, 18 ignored upstream, 9 end by a panic | golden units | unproved |
 | `goldens` | 1,204 pass, 55 ignored upstream, 2 fail, neither for a difference | golden units | unproved |
 | `solidcore-convert` | 45 pass | through `apps/step-mesh` | unproved |
 | `solidcore-tess` | 204 pass, 2 ignored upstream, 1 ends by a panic | through `apps/step-mesh` | unproved |
@@ -61,7 +61,7 @@ processes in its place.
 |---|---|---|
 | Every golden unit is ported and compared | passed: all 284 units of solidcore agree in all of their 592,163 cases, on the crates as they are cut now. [Report](docs/parity/goldens.md) | `tools/rk build goldens:goldens -O`; `tools/parity/goldens -O` |
 | Each difference is explained | none to explain | |
-| Tests of all crates above the kernel | passed but for two of `goldens`: 1,023 of `solidcore-blend`, 2,848 of `solidcore`, 3,123 of `solidcore-ops` and 1,204 of `goldens` pass, and 9 need a panic caught | `tools/rk test CRATE -O --limit 1500` |
+| Tests of all crates above the kernel | passed but for two of `goldens`: 1,023 of `solidcore-blend`, 2,848 of `solidcore`, 3,124 of `solidcore-ops` and 1,204 of `goldens` pass, and 9 need a panic caught | `tools/rk test CRATE -O --limit 1500` |
 
 The two that fail are no difference between the versions. `offset_axis_drops_only_points_that_are_no_contacts` expects touching curves
 where both versions give crossing ones, with the same coordinates ([finding 4](docs/UPSTREAM-FINDINGS.md)). `fillet_executive_p3` compares
@@ -119,16 +119,15 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Open
 
-- 50 of 75 crates are proved as they stand, contracts included: `tools/rk proved` lists them, by `docs/proofs.json`. The others have been
+- 55 of 75 crates are proved as they stand, contracts included: `tools/rk proved` lists them, by `docs/proofs.json`. The others have been
   through trials at most, which report open goals and prove nothing. See [`docs/PROOF-STATUS.md`](docs/PROOF-STATUS.md).
 - What is left are `solidcore-geometry8`, the blends and all that stands on them. The crates from the sixth part of the blends up are the hard ones on this
   machine: a proof there reads contracts of 2.5 GB, and writing those takes over four times as much memory. `tools/bazel/alone.bzl` writes
   them with one thread, in 11.5 GB.
 - Optimised run time against Rust at its full optimisation is measured on a busy machine only: 1.28 times as long on average over the
   fixed set of 14, from 0.97 to 1.53, before the interval product was made faster. Three of the slowest are at 1.08 to 1.17 since.
-- Of the Rust version's own tests, those of the kernel and of 15 crates above it have been run for comparison, and pass and fail alike
-  ([report](docs/parity/tests.md)). `threads::tests::hostile::catalogue` fails in both, through a time limit of its own, on a busy
-  machine. `solidcore-ops`, `solidcore-step`, `goldens` and the lowest crates are still to be run.
+- The Rust version's own tests have been run for comparison in 27 crates, and pass and fail alike ([report](docs/parity/tests.md)).
+  `threads::tests::hostile::catalogue` fails in both, through a time limit of its own, on a busy machine. Only those of `goldens` are still to be run.
 - 31 places in the libraries catch a panic. None uses one as a way out of a calculation: 9 put state back and raise it again, and
   the other 22, in worker pools and in the sessions of `solidcore-ops`, turn a fault of the kernel into an error. In Rattle such a fault
   ends the process, so a program that must survive one runs its work in a process of its own.
