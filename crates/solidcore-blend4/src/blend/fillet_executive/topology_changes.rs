@@ -82,7 +82,7 @@ pub fn update_topology_changes<O: Copy + PartialEq>(
 }
 
 /// Methods of [`FilletExecutive`] that need more than its own crate has.
-pub trait FilletExecutiveInBlend4<O: ClassObject + SolutionObject + Ord>: Sized {
+pub trait FilletExecutiveInBlend4<O: ClassObject + SolutionObject + Ord + 'static>: Sized {
     fn update_topology_changes_with(
         &self,
         k: &Kernel,
@@ -92,7 +92,7 @@ pub trait FilletExecutiveInBlend4<O: ClassObject + SolutionObject + Ord>: Sized 
     ) -> Result<()>;
 }
 
-impl<O: ClassObject + SolutionObject + Ord> FilletExecutiveInBlend4<O> for FilletExecutive<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> FilletExecutiveInBlend4<O> for FilletExecutive<O> {
     /// Reconcile actual retained fillet objects with faces copied from a marker.
     /// # Errors
     /// Actual lookup errors or a genuine missing split-face update capability.

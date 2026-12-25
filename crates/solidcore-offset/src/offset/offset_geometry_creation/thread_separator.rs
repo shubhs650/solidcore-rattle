@@ -31,7 +31,7 @@ fn span_station(a: &ProceduralSweep, b: &ProceduralSweep) -> Option<f64> {
     }
 }
 
-fn source_uses_station<O: ClassObject>(
+fn source_uses_station<O: ClassObject + 'static>(
     brep: &impl OffsetBrep<O>,
     edgeuse: O,
     sweep: &ProceduralSweep,
@@ -58,7 +58,7 @@ fn source_uses_station<O: ClassObject>(
         }))
 }
 
-fn edge_is_in_meridian<O: ClassObject>(
+fn edge_is_in_meridian<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl OffsetBrep<O>,
     edge: O,
@@ -95,7 +95,7 @@ fn edge_is_in_meridian<O: ClassObject>(
 }
 
 /// The cap and the two offset faces on one of its circular boundary edges.
-fn mapped_cap_rim<O: ClassObject + SolutionObject>(
+fn mapped_cap_rim<O: ClassObject + SolutionObject + 'static>(
     brep: &impl OffsetBrep<O>,
     executive: &impl OffsetExecutive<O>,
     rim: O,
@@ -169,7 +169,7 @@ fn moved_cap_meridian(
     Some((radial, new_centre + radial * new_radius))
 }
 
-fn cylindrical_end<O: ClassObject + SolutionObject>(
+fn cylindrical_end<O: ClassObject + SolutionObject + 'static>(
     k: &Kernel,
     brep: &mut impl OffsetBrep<O>,
     executive: &mut impl OffsetExecutive<O>,
@@ -258,7 +258,7 @@ fn cylindrical_end<O: ClassObject + SolutionObject>(
 
 /// The radial plane carried by a generator shared by two charts of one cylinder.
 /// The charts must still share a literal cylinder after the offset.
-fn land_generator_plane<O: ClassObject + SolutionObject>(
+fn land_generator_plane<O: ClassObject + SolutionObject + 'static>(
     brep: &impl OffsetBrep<O>,
     executive: &impl OffsetExecutive<O>,
     seam: O,
@@ -330,7 +330,7 @@ impl OffsetGeometryCreation {
     /// A finite helical edge crosses the generator's radial plane once on
     /// its own ray and turn. Use this end instead of a root on another turn.
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn thread_land_end_on_original_turn<O: ClassObject + SolutionObject>(
+    pub(super) fn thread_land_end_on_original_turn<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
@@ -399,7 +399,7 @@ impl OffsetGeometryCreation {
 
     /// Locate the end of the round's periodic meridian on its terminal plane.
     /// Both pieces of the circular boundary share the same plane and round.
-    pub(super) fn terminal_meridian_end<O: ClassObject + SolutionObject>(
+    pub(super) fn terminal_meridian_end<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
@@ -488,7 +488,7 @@ impl OffsetGeometryCreation {
     /// The two pieces of the same screw/round intersection also meet at the
     /// seam of the round. Establish that this is a radial seam before asking
     /// the intersection curve for its passage at that azimuth.
-    pub(super) fn thread_round_seam_end<O: ClassObject + SolutionObject>(
+    pub(super) fn thread_round_seam_end<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
@@ -570,7 +570,7 @@ impl OffsetGeometryCreation {
         Ok(ThreadCornerEnd::Ordinary)
     }
 
-    fn thread_edge_at_meridian<O: ClassObject>(
+    fn thread_edge_at_meridian<O: ClassObject + 'static>(
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
         curve: O,
@@ -608,7 +608,7 @@ impl OffsetGeometryCreation {
         Ok(chosen)
     }
 
-    pub(super) fn extend_thread_separator<O: ClassObject + SolutionObject>(
+    pub(super) fn extend_thread_separator<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &mut impl OffsetExecutive<O>,

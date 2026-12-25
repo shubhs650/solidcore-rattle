@@ -174,7 +174,7 @@ pub fn loop_is_vertex_loopuse(b: &Brep, l: LoopId) -> Result<bool> {
 }
 
 /// The loop a touch's `m_pConnectedTo` names (`(SmLoop*)` cast; `None` for `NULL`).
-pub fn touch_loop<O: LoopObject>(t: &TouchData<O>) -> Result<Option<LoopId>> {
+pub fn touch_loop<O: LoopObject + 'static>(t: &TouchData<O>) -> Result<Option<LoopId>> {
     match t.connected_to {
         None => Ok(None),
         Some(o) => o
@@ -187,7 +187,7 @@ pub fn touch_loop<O: LoopObject>(t: &TouchData<O>) -> Result<Option<LoopId>> {
 /// The pole type at one end of the classification curve: `SM_CD_POLE` when the end is
 /// classified to a vertex (`IsLoopVertex` is evaluated, both of its outcomes give
 /// `SM_CD_POLE`), else `SM_CD_POLE_NO_VERTEX`.
-pub fn pole_end_type<O: LoopObject>(b: &Brep, pc: &PointClassification<O>) -> Result<CrvDirOnFaceType> {
+pub fn pole_end_type<O: LoopObject + 'static>(b: &Brep, pc: &PointClassification<O>) -> Result<CrvDirOnFaceType> {
     if pc.point_class() == PointClassType::Vertex {
         let v = pc
             .vertex_object()

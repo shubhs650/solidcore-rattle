@@ -44,7 +44,7 @@ use super::p1::{
 };
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry8Part7<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry8Part7<O: ClassObject + 'static>: Sized {
     fn collapse_interval(
         &mut self,
         k: &Kernel,
@@ -85,7 +85,7 @@ pub trait CurveClassificationInGeometry8Part7<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry8Part7<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry8Part7<O> for CurveClassification<O> {
     /// Removes interval `index` whose length is degenerate (`CollapseInterval`): the
     /// combined end classification (see [`PointClassification::combine`]) becomes both
     /// ends and the neighbours' shared ends; interval parameters are not changed.
@@ -481,7 +481,7 @@ impl<O: ClassObject> CurveClassificationInGeometry8Part7<O> for CurveClassificat
 /// `other` when `this` names one; `SM_ERR_NULL_POINTER` for a missing vertex or edge
 /// object; [`SolidError::Unported`] for the topology edits (units `topology.vertex`,
 /// `topology.edge`).
-pub fn set_do_filleting_geometry<O: ClassObject>(
+pub fn set_do_filleting_geometry<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     index: usize,
@@ -495,7 +495,7 @@ pub fn set_do_filleting_geometry<O: ClassObject>(
 /// The same operation with an explicitly linked, actual local peer.
 /// # Errors
 /// The shared fillet geometry operation fails or lacks editing context.
-pub(super) fn set_do_filleting_geometry_linked<O: ClassObject>(
+pub(super) fn set_do_filleting_geometry_linked<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     index: usize,
@@ -514,7 +514,7 @@ pub(super) fn set_do_filleting_geometry_linked<O: ClassObject>(
     )
 }
 
-pub fn set_do_filleting_geometry_with<O: ClassObject>(
+pub fn set_do_filleting_geometry_with<O: ClassObject + 'static>(
     k: &Kernel,
     access: &mut impl FilletAccess<O>,
     index: usize,
@@ -767,7 +767,7 @@ pub fn set_do_filleting_geometry_with<O: ClassObject>(
 /// The body of [`CurveClassification::classify_face_interval`] on a copy of the
 /// interval. The curves are copied for the face queries, which may need the adapter
 /// mutably.
-fn classify_face_interval_on<O: ClassObject>(
+fn classify_face_interval_on<O: ClassObject + 'static>(
     k: &Kernel,
     access: &mut impl FaceQueries<O>,
     ctx: &FaceIntervalContext<O>,
@@ -1093,7 +1093,7 @@ fn crv_on_surf(k: &Kernel, uv_curve: &Curve, surface: Option<&Surface>) -> Resul
 /// The face queries of `ClassifyFaceInterval` (upstream's `const` `SmFace` members,
 /// which may add UV trim curves and caches to the face's B-rep) over either kind of
 /// adapter.
-pub trait FaceQueries<O: ClassObject> {
+pub trait FaceQueries<O: ClassObject + 'static> {
     type Geometry: ClassGeometry<O>;
     fn geometry(&self) -> &Self::Geometry;
     /// `SmFace::FindVertexSector(pV, *m_cpCurve, GetUVCurve1(), from, to, direction,
@@ -1155,7 +1155,7 @@ pub trait FaceQueries<O: ClassObject> {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject, G: ClassGeometry<O>> FaceQueries<O> for ReadOnly<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometry<O>> FaceQueries<O> for ReadOnly<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0
@@ -1318,7 +1318,7 @@ pub fn edge_curve_on_classify_in(
 /// ([`ClassGeometry::topology_handle_in`] of `b`). `point_class` holds what the
 /// classification wrote also when it fails, as upstream's.
 #[allow(clippy::too_many_arguments)]
-fn point_3d_classify_in<O: ClassObject>(
+fn point_3d_classify_in<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     work: &mut Brep,
@@ -1351,7 +1351,7 @@ fn point_3d_classify_in<O: ClassObject>(
 }
 
 /// Methods of [`SeamProofs`] that need more than its own crate has.
-pub trait SeamProofsInGeometry8<O: ClassObject>: Sized {
+pub trait SeamProofsInGeometry8<O: ClassObject + 'static>: Sized {
     fn proved_near(
         proofs: Option<&mut Self>,
         k: &Kernel,
@@ -1361,7 +1361,7 @@ pub trait SeamProofsInGeometry8<O: ClassObject>: Sized {
     ) -> Result<bool>;
 }
 
-impl<O: ClassObject> SeamProofsInGeometry8<O> for SeamProofs<O> {
+impl<O: ClassObject + 'static> SeamProofsInGeometry8<O> for SeamProofs<O> {
     /// Whether every point of `curve` over `interval` lies within `run.tolerance` of
     /// `edge` over its interval ([`Curve::proved_near`], no end balls), proving only the
     /// parts `proofs` does not already hold for `run` and recording what it proves and

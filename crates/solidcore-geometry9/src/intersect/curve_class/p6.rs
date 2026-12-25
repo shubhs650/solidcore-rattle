@@ -45,7 +45,7 @@ use crate::topology::{
 };
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry9Part3<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry9Part3<O: ClassObject + 'static>: Sized {
     fn set_mate(
         &mut self,
         a: &impl Imprint<O>,
@@ -54,7 +54,7 @@ pub trait CurveClassificationInGeometry9Part3<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry9Part3<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry9Part3<O> for CurveClassification<O> {
     /// `if (pMate) (*pMate) = value` for `GetPointClassMateByIndex(boundary)`.
     fn set_mate(
         &mut self,

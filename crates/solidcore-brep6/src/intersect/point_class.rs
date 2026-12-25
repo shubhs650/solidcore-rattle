@@ -30,7 +30,7 @@ use crate::topology::{
 };
 
 /// Methods of [`PointClassification`] that need more than its own crate has.
-pub trait PointClassificationInBrep6<O: ClassObject>: Sized {
+pub trait PointClassificationInBrep6<O: ClassObject + 'static>: Sized {
     fn compute_point_parameters_mut(
         &mut self,
         k: &Kernel,
@@ -39,7 +39,7 @@ pub trait PointClassificationInBrep6<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> PointClassificationInBrep6<O> for PointClassification<O> {
+impl<O: ClassObject + 'static> PointClassificationInBrep6<O> for PointClassification<O> {
     /// [`PointClassification::compute_point_parameters`] over topology it may change:
     /// the point solve of a face's surface makes the face's trimmed surface cache that
     /// its fast-drop trim test reads (`smsurf_GetSurfaceCache`, which may create the
@@ -64,7 +64,7 @@ impl<O: ClassObject> PointClassificationInBrep6<O> for PointClassification<O> {
 /// Mutable access ([`PointClassification::compute_point_parameters_mut`]).
 pub struct MutableDrop<'g, G>(&'g mut G);
 
-impl<O: ClassObject, G: ClassGeometryMut<O>> SurfaceDrop<O> for MutableDrop<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometryMut<O>> SurfaceDrop<O> for MutableDrop<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0

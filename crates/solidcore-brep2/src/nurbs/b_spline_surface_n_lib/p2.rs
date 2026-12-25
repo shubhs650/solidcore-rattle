@@ -315,10 +315,13 @@ impl BSplineSurfaceInBrep2 for BSplineSurface {
             // copy NUBs and their UVTrimCurves, approx NURBs and drop them to make their
             // UVTrimCurves
             let base = srf.map(|n| n.surface);
-            let ctx = context.as_mut().map(|(solver, handles)| DropSolveContext {
-                solver: &mut **solver,
-                handle: handles.get(i).copied().flatten(),
-            });
+            let ctx = match &mut context {
+                Some((solver, handles)) => Some(DropSolveContext {
+                    solver: &mut **solver,
+                    handle: handles.get(i).copied().flatten(),
+                }),
+                None => None,
+            };
             let (boundary, ps_curve) = create_non_rational_curve_with_context(
                 k,
                 curve,

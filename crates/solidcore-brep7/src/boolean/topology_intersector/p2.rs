@@ -195,7 +195,7 @@ fn tol_of<O: Copy>(brep: &impl IntersectorBrep<O>, topo: O) -> Result<f64> {
 }
 
 /// The prospective position and tolerance of combining `survivor` and `deleted` on one B-rep.
-fn coincident_target_of<O: ClassObject>(
+fn coincident_target_of<O: ClassObject + 'static>(
     brep: &impl IntersectorBrepP2<O>,
     survivor: O,
     deleted: O,
@@ -215,7 +215,7 @@ fn coincident_target_of<O: ClassObject>(
     }
 }
 
-impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> TopologyIntersector<O> {
     // ---- the intersection table ------------------------------------------------------
 
     /// Register a known empty surface intersection without a geometry backend.
@@ -3241,7 +3241,7 @@ impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
 /// # Errors
 ///
 /// Those of the topology walks, the zone tolerances, the curve evaluations and the split.
-fn split_edges_at_vertices<O: ClassObject + SolutionObject + Ord>(
+fn split_edges_at_vertices<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &mut Kernel,
     brep: &mut impl IntersectorBrepP2<O>,
     vertex_brep: O,
@@ -3425,7 +3425,7 @@ fn split_edges_at_vertices<O: ClassObject + SolutionObject + Ord>(
 /// # Errors
 ///
 /// Those of the topology walks, the zone tolerances and the curve evaluations.
-fn coincident_line_edges<O: ClassObject + SolutionObject + Ord>(
+fn coincident_line_edges<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     this: O,
@@ -3479,7 +3479,7 @@ fn coincident_line_edges<O: ClassObject + SolutionObject + Ord>(
 }
 
 /// The curve and interval of `e` when its curve is a line.
-fn line_edge<O: ClassObject>(
+fn line_edge<O: ClassObject + 'static>(
     brep: &impl IntersectorBrepP2<O>,
     e: O,
 ) -> Option<(&Curve, crate::geom::extent1d::Extent1d)> {
@@ -3492,7 +3492,7 @@ fn line_edge<O: ClassObject>(
     Some((curve, ProtoBrep::edge_interval(brep, e)?))
 }
 
-fn cached_pe_box<O: ClassObject + SolutionObject + Ord>(
+fn cached_pe_box<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     brep: &impl ProtoBrep<O>,
     mgr: &ProtoTopologyManager<O>,
@@ -3519,7 +3519,7 @@ fn cached_pe_box<O: ClassObject + SolutionObject + Ord>(
 /// the direct loop with zero index allocation; above it accelerates disjoint pairs via
 /// [`SpatialIndex`] while preserving exact monotonic rank order, incident-PE fold checks,
 /// shared curve handles (`O: Ord`), and split-child / box-growth refreshes.
-pub fn split_proto_edge_pairs<O: ClassObject + SolutionObject + Ord, B: ProtoBrep<O>>(
+pub fn split_proto_edge_pairs<O: ClassObject + SolutionObject + Ord + 'static, B: ProtoBrep<O>>(
     k: &Kernel,
     brep: &mut B,
     mgr: &mut ProtoTopologyManager<O>,
@@ -3827,7 +3827,7 @@ pub fn split_proto_edge_pairs<O: ClassObject + SolutionObject + Ord, B: ProtoBre
 /// coincident with a proto edge. Hoists the `!proto_edges().is_empty()` skip out of the PE
 /// loop when cancellation has not fired, and lazily builds a conservatively padded
 /// [`SpatialIndex`] over `pes` on the first edge-less PV when `pes.len() > PE_SPATIAL_THRESHOLD`.
-pub fn remove_coincident_proto_vertices<O: ClassObject + SolutionObject + Ord>(
+pub fn remove_coincident_proto_vertices<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     brep: &impl ProtoBrep<O>,
     mgr: &mut ProtoTopologyManager<O>,
@@ -3916,7 +3916,7 @@ pub fn remove_coincident_proto_vertices<O: ClassObject + SolutionObject + Ord>(
 
 /// Not upstream: whether the whole of `edge` lies within `reach` of `at`, by a bounding
 /// box of its curve over its interval (false when there is no box; a NaN is not within).
-fn edge_within<O: ClassObject + SolutionObject + Ord>(
+fn edge_within<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     edge: O,
@@ -3947,7 +3947,7 @@ fn edge_within<O: ClassObject + SolutionObject + Ord>(
 /// Not upstream: boxes around the edges of `face`, each edge's interval cut into
 /// [`EDGE_PIECES`] equal pieces, each piece's curve box grown by the edge's tolerance.
 /// `None` when an edge has no curve, interval, tolerance or box, or the face has none.
-fn edge_piece_boxes<O: ClassObject + SolutionObject + Ord>(
+fn edge_piece_boxes<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     face: O,

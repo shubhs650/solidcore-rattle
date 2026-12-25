@@ -16,6 +16,8 @@ mod Fast
 mod Numbers
 mod Turns
 mod Difference
+mod Distances
+mod Measured
 mod Enclosures
 
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
@@ -38,6 +40,7 @@ from Rattle.solidcore_geom.crate.proofs.Fast use
 from Rattle.solidcore_geom.crate.proofs.Growing use
     alone, ends_exactly, ends_with, exactly, is_all, kept, lent, next_index, not_lent, picked, refused, room, settle,
     skipped, start
+from Rattle.solidcore_geom.crate.proofs.Measured use bounded
 from Rattle.solidcore_geom.crate.proofs.Numbers use
     AllBelow, begun, carried, first_apart, nothing_of, one_lower, shift_most, too_large, within
 from Rattle.solidcore_geom.crate.proofs.Pairs use fast_sum_holds, in_order, out_of_order, sum_value, two_sum_holds
@@ -1038,6 +1041,19 @@ geom-expansion-orient2d_sign-returns-then-e3-eq0 known =
         (elim known.match-diff_products_sign.branch [ inl way ↦ inl (_, _, way.in-Some.is, way.value-is, way.cmp.ensures.value) | inr way ↦ inr way.value-is ]))
 
 -- ---- Bounds on the error of rounding
+
+pub geom-certified-distance-returns : needs.geom-certified-distance-returns-goal
+geom-certified-distance-returns known (a1, a2, a3) (b1, b2, b3) w_fine out_fine r r_above =
+    bounded known.args.a.x known.args.a.y known.args.a.z known.args.b.x known.args.b.y known.args.b.z
+      known.sub.result known.sub-2.result known.sub-3.result known.mul.result known.mul-2.result known.mul-3.result
+      known.add.result known.add-2.result known.non_negative_sqrt-value.result known.gamma.result known.mul-4.result known.add-3.result
+      known.ranges.a-x.0 known.ranges.a-y.0 known.ranges.a-z.0 known.ranges.b-x.0 known.ranges.b-y.0 known.ranges.b-z.0
+      known.sub.range.0 known.sub-2.range.0 known.sub-3.range.0 known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0
+      known.add.range.0 known.non_negative_sqrt-value.range.0 known.gamma.range.0 known.mul-4.range.0
+      known.sub.ensures.value known.sub-2.ensures.value known.sub-3.ensures.value
+      known.mul.ensures.value known.mul-2.ensures.value known.mul-3.ensures.value
+      known.add.ensures.value known.add-2.ensures.value known.non_negative_sqrt-value.ensures.value known.gamma.ensures.value
+      known.mul-4.ensures.value known.add-3.ensures.value a1 a2 a3 b1 b2 b3 w_fine out_fine r r_above
 
 pub geom-certified-difference-returns : needs.geom-certified-difference-returns-goal
 geom-certified-difference-returns known =

@@ -19,6 +19,7 @@ pub mod accuracy;
 // The B-rep record is the exchange format, moved as it is (solidcore-record re-exports it as
 // `brep`): each type says what it is, its formula and its SMLib and STEP counterparts, so fields
 // and variants are not documented one by one, as in the record.
+#[cfg_attr(target_feature = "sse2", path = "brep.rustc.rs")]
 #[allow(missing_docs)]
 pub mod brep;
 pub mod curve_query;

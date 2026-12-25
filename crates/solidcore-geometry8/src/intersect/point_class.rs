@@ -29,7 +29,7 @@ use crate::topology::{
 };
 
 /// Resolves a chart marker without eagerly allocating its curve's control hull.
-pub fn periodic_trim_witness<'a, O: ClassObject>(
+pub fn periodic_trim_witness<'a, O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &'a impl ClassGeometry<O>,
     marker: O,
@@ -55,7 +55,7 @@ pub fn periodic_trim_witness<'a, O: ClassObject>(
 }
 
 /// Methods of [`PointClassification`] that need more than its own crate has.
-pub trait PointClassificationInGeometry8<O: ClassObject>: Sized {
+pub trait PointClassificationInGeometry8<O: ClassObject + 'static>: Sized {
     fn gap_3d(
         &self,
         k: &Kernel,
@@ -69,7 +69,7 @@ pub trait PointClassificationInGeometry8<O: ClassObject>: Sized {
     ) -> Result<Point3>;
 }
 
-impl<O: ClassObject> PointClassificationInGeometry8<O> for PointClassification<O> {
+impl<O: ClassObject + 'static> PointClassificationInGeometry8<O> for PointClassification<O> {
     /// The gap between the classified point and the object (`GetGap3d`): the stored
     /// gap for `opt_surface = None`, else the length of the component tangent to
     /// `opt_surface` of the offset from the object point's drop point on it to the object

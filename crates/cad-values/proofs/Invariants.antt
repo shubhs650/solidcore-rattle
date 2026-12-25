@@ -1,0 +1,71 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.cad_values.crate.given use
+    brep-topology-check_face-given, brep-topology-check_faces-given, brep-topology-check_loop-given,
+    brep-topology-check_order-given, brep-topology-check_vertices-given,
+    brep-topology-check_shell-given, brep-topology-check_shells-given, brep-topology-check_wires-given
+from Rattle.cad_values.specs use Every, HasPassed, HasWalked, IsFaceOf, IsLoopOf, IsShellOf
+from Prim.Native.Nat use ◌<◌
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub brep-topology-check_loop {𝓁} : brep-topology-check_loop-given {𝓁, _}
+brep-topology-check_loop = record {
+  loop-u = λ now. HasWalked now.b.now.edges now.edges.now now.u-iterator now.first now.last;
+}
+
+abbrev pub brep-topology-check_wires {𝓁} : brep-topology-check_wires-given {𝓁, _}
+brep-topology-check_wires = record {
+  loop-e = λ now. HasPassed (λ edge. edge < length now.b.now.edges) now.wires.now now.e-iterator;
+}
+
+abbrev pub brep-topology-check_face {𝓁} : brep-topology-check_face-given {𝓁, _}
+brep-topology-check_face = record {
+  loop-l = λ now. HasPassed (IsLoopOf now.b.now) now.f.now.loops now.l-iterator;
+}
+
+abbrev pub brep-topology-check_faces {𝓁} : brep-topology-check_faces-given {𝓁, _}
+brep-topology-check_faces = record {
+  loop-f = λ now. HasPassed (IsFaceOf now.b.now) now.b.now.faces now.f-iterator;
+}
+
+abbrev pub brep-topology-check_shell {𝓁} : brep-topology-check_shell-given {𝓁, _}
+brep-topology-check_shell = record {
+  loop-f = λ now.
+    (length now.face_uses.old ≡ length now.args.face_uses.old)
+    × HasPassed (λ side. side.face < length now.args.face_uses.old) now.faces.now now.f-iterator;
+}
+
+abbrev pub brep-topology-check_shells {𝓁} : brep-topology-check_shells-given {𝓁, _}
+brep-topology-check_shells = record {
+  loop-s = λ now.
+    (length now.face_uses ≡ length now.b.now.faces)
+    × HasPassed (IsShellOf now.b.now) now.b.now.shells now.s-iterator.source;
+  loop-uses = λ now. Unit;
+}
+
+abbrev pub brep-topology-check_order {𝓁} : brep-topology-check_order-given {𝓁, _}
+brep-topology-check_order = record {
+  loop-region = λ now.
+    (length now.shells.seen ≡ length now.b.now.shells)
+    × HasPassed (λ region. Every (λ shell. shell < length now.b.now.shells) region.shells) now.b.now.regions now.region-iterator;
+  loop-s = λ now.
+    (length now.shells.seen ≡ length now.b.now.shells)
+    × HasPassed (λ shell. shell < length now.b.now.shells) now.region.now.shells now.s-iterator;
+  loop-f = λ now. Unit;
+}
+
+abbrev pub brep-topology-check_vertices {𝓁} : brep-topology-check_vertices-given {𝓁, _}
+brep-topology-check_vertices = record {
+  loop-e = λ now.
+    (length now.vertices.seen ≡ length now.b.now.vertices)
+    × HasPassed (λ edge. Every (λ vertex. vertex < length now.b.now.vertices) edge.vertices) now.b.now.edges now.e-iterator;
+  loop-v = λ now.
+    (length now.vertices.seen ≡ length now.b.now.vertices)
+    × HasPassed (λ vertex. vertex < length now.b.now.vertices) now.e.now.vertices now.v-iterator;
+  loop-f = λ now. Unit;
+  loop-l = λ now. Unit;
+  loop-shell = λ now. Unit;
+}

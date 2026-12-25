@@ -3072,7 +3072,7 @@ pub struct MergedCurves {
 /// `SmCurveClassification(pCurve, pCurve->GetNaturalInterval(), pUVCurve, d3DTolerance,
 /// 20, aData, FALSE, TRUE)` ([`CurveClassification::with_curve`]; `aData` is not
 /// modelled, see `intersect.curve_class_p1`).
-pub fn new_curve_classification<O: ClassObject + Copy>(
+pub fn new_curve_classification<O: ClassObject + Copy + 'static>(
     k: &Kernel,
     curve: O,
     interval: &Extent1d,
@@ -3100,7 +3100,7 @@ pub fn new_curve_classification<O: ClassObject + Copy>(
 
 /// `SER(ConnectIntervals(index, ePos, FALSE))` (`SmBrep.cpp:22072`;
 /// [`CurveClassification::connect_intervals`]).
-pub fn connect_intervals<O: ClassObject>(
+pub fn connect_intervals<O: ClassObject + 'static>(
     cc: &mut CurveClassification<O>,
     index: usize,
     pos: IntervalPosition,

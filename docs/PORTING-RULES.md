@@ -236,9 +236,10 @@ files for one module, so the `mod` above names rustc's on a condition that no Ra
 mod rounded;
 ```
 
-A crate's root needs no such line: `lib.rs` stays, and Rattle's build names `lib.rt`. A file with contracts can't have modules in files of
-their own below it, so what needs one moves to a file without (`topology/arena.rs`). A `.rt` file sees little of `core`, so there the tool
-writes `std::` for a path that starts with `core::`.
+A crate's root needs no such line: `lib.rs` stays, and Rattle's build names `lib.rt`. Where a file with contracts has modules
+in files of their own, rustc would look for them beside the file, since a path names it. So each such `mod` in rustc's copy gets a path
+as well: `brep.rustc.rs` leads to `brep/topology.rustc.rs`. A `.rt` file sees little of `core`, so there the tool writes `std::` for a
+path that starts with `core::`.
 
 Beside a clause each parameter must be a name. So `add([x, y, z]: Box3, …)` with a clause becomes `add(parameter_1: Box3, …)`, whose body
 starts with `let [x, y, z] = parameter_1;`, and the clause says `parameter_1`.
@@ -302,6 +303,17 @@ are. What the rule can't see is in the patches: a closure in a closure has no bo
 
 A written bound spreads to every caller. Where one closure is all that needs it, that closure is better written as a labelled block, with
 `break 'label` for its `return`.
+
+It also spreads from a trait's method to the functions that call it with a geometry of their own: only a free function's proof can show that
+its argument outlives a borrow that ends within the call. So a method that lends its geometry to a short-lived value, as
+`insert_point_class` does, passes it to a free function that makes the value (`insert_point_read_only`). A new function in a whole crate's
+patch needs a line in `tools/port/cuts/CRATE.txt`, such as `geometry8 fn insert_point_read_only`, or it goes to the module's first crate.
+
+The rule writes one more bound: a type parameter for a `ClassObject` (or a `LoopObject`, which is one) borrows nothing, so `O:
+ClassObject` is `O: ClassObject + 'static`, in every header and `where` clause. Each such type is a handle, which is a number. A cut
+makes methods into a trait's, and in those the prover knows nothing of how long `O` lives: "a call that needs a bound between lifetimes
+which the function's trait doesn't have". To write `'static` once, on the trait `ClassObject` itself, made it worse: each call then has
+to show it, and the prover doesn't look for it there.
 
 ## For quick test builds: `port test-view`
 

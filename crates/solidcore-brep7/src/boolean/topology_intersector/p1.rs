@@ -406,7 +406,7 @@ pub fn face_face_intersect_curves<O>(
 /// surface and curve behind the handles (unit `surface.surface_p8`).
 /// The surface reaches its face's cache through the face (`smsurf_GetSurfaceCache`,
 /// [`surface_solve_with_face_caches`]).
-fn surface_global_curve_intersect<O: ClassObject + SolutionObject + Ord>(
+fn surface_global_curve_intersect<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     geometry: &mut impl IntersectorBrep<O>,
     surface: O,
@@ -440,7 +440,7 @@ fn surface_global_curve_intersect<O: ClassObject + SolutionObject + Ord>(
 /// `pSurf1->CoincidenceCheck(*pSurf2, tol, bAreCoincident, dMaxDist, FALSE, pSCover)`
 /// of the surfaces behind the handles (unit `surface.surface_p8`): whether they are
 /// coincident and the largest distance seen (`pSCover` is `NotUsed` upstream).
-pub fn surface_coincidence_check<O: ClassObject + SolutionObject>(
+pub fn surface_coincidence_check<O: ClassObject + SolutionObject + 'static>(
     k: &Kernel,
     geometry: &impl IntersectorBrep<O>,
     surface: O,
@@ -460,7 +460,7 @@ pub fn surface_coincidence_check<O: ClassObject + SolutionObject>(
 
 /// `SmCurveClassification::InsertTopologyIntersections(solutions, 0)` (unit
 /// `intersect.curve_class_p5`).
-pub fn cc_insert_topology_intersections<O: ClassObject + SolutionObject>(
+pub fn cc_insert_topology_intersections<O: ClassObject + SolutionObject + 'static>(
     k: &Kernel,
     geometry: &impl IntersectorBrep<O>,
     cc: &mut CurveClassification<O>,
@@ -470,7 +470,7 @@ pub fn cc_insert_topology_intersections<O: ClassObject + SolutionObject>(
 }
 
 /// `SmCurveClassification::Homogenize(other)` (unit `intersect.curve_class_p6`).
-fn cc_homogenize<O: ClassObject + SolutionObject>(
+fn cc_homogenize<O: ClassObject + SolutionObject + 'static>(
     k: &Kernel,
     geometry: &impl IntersectorBrep<O>,
     cc: &mut CurveClassification<O>,
@@ -556,7 +556,7 @@ pub struct TopologyIntersector<O> {
 /// # Errors
 ///
 /// Those of the topology walks and the curve evaluations.
-fn certified_vertex_gaps<O: ClassObject>(
+fn certified_vertex_gaps<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrep<O>,
     v: O,
@@ -646,7 +646,7 @@ fn certified_vertex_gaps<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the topology walks.
-fn merged_reach<O: ClassObject>(
+fn merged_reach<O: ClassObject + 'static>(
     brep: &impl IntersectorBrep<O>,
     v: O,
     mates: &[O],
@@ -677,7 +677,7 @@ fn merged_reach<O: ClassObject>(
     Ok(Some((reach, own_tolerance)))
 }
 
-impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> TopologyIntersector<O> {
     /// `SmTopologyIntersector(crContext)` (CO-PORTED from unit
     /// `boolean.topology_intersector_p2`): the defaults, no B-reps, no mate maps.
     #[must_use]
@@ -3164,7 +3164,7 @@ pub struct FaceCacheObjects<'a, O, G: ?Sized> {
     caches: &'a FaceCaches<O>,
 }
 
-impl<O: ClassObject + SolutionObject + Ord, G: IntersectorBrep<O> + ?Sized>
+impl<O: ClassObject + SolutionObject + Ord + 'static, G: IntersectorBrep<O> + ?Sized>
     FaceCacheObjects<'_, O, G>
 {
     fn inner(&self) -> &dyn TopologyObjects<O> {
@@ -3181,7 +3181,7 @@ impl<O, G: ?Sized> core::fmt::Debug for FaceCacheContext<'_, '_, O, G> {
     }
 }
 
-impl<O: ClassObject + SolutionObject + Ord, G: IntersectorBrep<O> + ?Sized> SurfaceSolveContext<O>
+impl<O: ClassObject + SolutionObject + Ord + 'static, G: IntersectorBrep<O> + ?Sized> SurfaceSolveContext<O>
     for FaceCacheContext<'_, '_, O, G>
 {
     fn build_surface_cache(
@@ -3255,7 +3255,7 @@ impl<O: ClassObject + SolutionObject + Ord, G: IntersectorBrep<O> + ?Sized> Surf
     }
 }
 
-impl<O: ClassObject + SolutionObject + Ord, G: IntersectorBrep<O> + ?Sized>
+impl<O: ClassObject + SolutionObject + Ord + 'static, G: IntersectorBrep<O> + ?Sized>
     FaceCacheContext<'_, '_, O, G>
 {
     /// The built cache of `face` a solve's `GetTree` gets (recording that the
@@ -3345,7 +3345,7 @@ impl<O: ClassObject + SolutionObject + Ord, G: IntersectorBrep<O> + ?Sized>
     }
 }
 
-impl<O: ClassObject + SolutionObject + Ord, G: IntersectorBrep<O> + ?Sized> FaceQueries<O>
+impl<O: ClassObject + SolutionObject + Ord + 'static, G: IntersectorBrep<O> + ?Sized> FaceQueries<O>
     for FaceCacheContext<'_, '_, O, G>
 {
     fn face_zone_tol_3d(&self, face: O) -> Result<f64> {
@@ -3397,7 +3397,7 @@ impl<O: ClassObject + SolutionObject + Ord, G: IntersectorBrep<O> + ?Sized> Face
     }
 }
 
-impl<O: ClassObject + SolutionObject + Ord, G: IntersectorBrep<O> + ?Sized> TopologyObjects<O>
+impl<O: ClassObject + SolutionObject + Ord + 'static, G: IntersectorBrep<O> + ?Sized> TopologyObjects<O>
     for FaceCacheObjects<'_, O, G>
 {
     fn surface_solve_context(&self) -> Option<Box<dyn SurfaceSolveContext<O> + '_>>
@@ -3537,7 +3537,7 @@ pub fn solve_with_face_caches<O, G, R>(
     mut solve: impl FnMut(&dyn TopologyObjects<O>) -> Result<R>,
 ) -> Result<R>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     G: IntersectorBrep<O> + ?Sized,
 {
     with_face_caches(k, geometry, None, |objects| solve(objects))
@@ -3560,7 +3560,7 @@ pub(crate) fn solve_with_face_caches_keeping_trees<O, G, R>(
     mut solve: impl FnMut(&dyn TopologyObjects<O>) -> Result<R>,
 ) -> Result<R>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     G: IntersectorBrep<O> + ?Sized,
 {
     let mut built = Vec::new();
@@ -3588,7 +3588,7 @@ fn keep_face_cache_tree<O, G>(
     prepared: Option<PreparedTrimCache<O>>,
 ) -> Result<()>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     G: IntersectorBrep<O> + ?Sized,
 {
     let target = geometry.face_cache_target(face)?;
@@ -3637,7 +3637,7 @@ pub fn surface_solve_with_face_caches<O, G, R>(
     mut solve: impl FnMut(&mut dyn SurfaceSolveContext<O>) -> Result<R>,
 ) -> Result<R>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     G: IntersectorBrep<O> + ?Sized,
 {
     with_face_caches(k, geometry, None, |objects| {
@@ -3654,7 +3654,7 @@ fn trim_request_face<O, G>(
     request: crate::query::brep::PreparationRequest,
 ) -> Result<O>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     G: IntersectorBrep<O> + ?Sized,
 {
     let crate::query::brep::PreparationRequest::UvTrim(eu) = request else {
@@ -3692,7 +3692,7 @@ fn with_face_caches<O, G, R>(
     solve: impl FnMut(&FaceCacheObjects<'_, O, G>) -> Result<R>,
 ) -> Result<R>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     G: IntersectorBrep<O> + ?Sized,
 {
     let mut order = Vec::new();
@@ -3725,7 +3725,7 @@ fn face_cache_attempts<O, G, R>(
     mut solve: impl FnMut(&FaceCacheObjects<'_, O, G>) -> Result<R>,
 ) -> Result<R>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     G: IntersectorBrep<O> + ?Sized,
 {
     loop {
@@ -3810,7 +3810,7 @@ where
 /// [`SolidError::Unported`] for the callees of the solver and manager; `SER` of a failing point solve or
 /// classification load; [`SolidError::InvalidInput`] for null handles upstream
 /// dereferences.
-pub fn intersect_shell_vertices<O: ClassObject + SolutionObject + Ord>(
+pub fn intersect_shell_vertices<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     geometry: &mut impl IntersectorBrep<O>,
     brep1: O,
@@ -3905,7 +3905,7 @@ pub fn intersect_shell_vertices<O: ClassObject + SolutionObject + Ord>(
 /// (`intersect.curve_class_p5`), `Homogenize` (`intersect.curve_class_p6`) and the
 /// callees of the solver and manager; [`SolidError::InvalidInput`] for null handles
 /// upstream dereferences.
-pub fn intersect_wire_lamina_edges<O: ClassObject + SolutionObject + Ord>(
+pub fn intersect_wire_lamina_edges<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     geometry: &mut impl IntersectorBrep<O>,
     brep1: O,
@@ -4053,7 +4053,7 @@ pub fn intersect_wire_lamina_edges<O: ClassObject + SolutionObject + Ord>(
 
 /// `EvaluatePoint` of the curve behind `curve` at `t`. Upstream does not check the
 /// status (`SM_UNDEF` on failure); the fork passes it on (e7ebc8d: `SER`).
-pub fn eval_curve_point<O: ClassObject>(
+pub fn eval_curve_point<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl IntersectorBrep<O>,
     curve: O,
@@ -4076,7 +4076,7 @@ pub fn eval_curve_point<O: ClassObject>(
 /// `SER` of a failing point evaluation or drop; [`SolidError::InvalidInput`] for an
 /// edge without vertices, primary edge use or curve, or a classification without
 /// curve or intervals (upstream dereferences null).
-pub fn set_edge_class<O: ClassObject + SolutionObject + Ord>(
+pub fn set_edge_class<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     geometry: &impl IntersectorBrep<O>,
     curve_class: &mut CurveClassification<O>,
@@ -4205,7 +4205,7 @@ pub fn set_edge_class<O: ClassObject + SolutionObject + Ord>(
 /// `SER` of a failing evaluation (upstream then reports not interior through the
 /// out-param; here the error); [`SolidError::InvalidInput`] for an edge without
 /// curve or vertices (upstream dereferences null).
-pub fn check_interior_edge<O: ClassObject>(
+pub fn check_interior_edge<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl IntersectorBrep<O>,
     edge: O,
@@ -4283,7 +4283,7 @@ pub fn check_interior_edge<O: ClassObject>(
 /// `SmBrep::MakeVertexSplitEdge` / `GlueVertices`; [`SolidError::InvalidInput`] for
 /// null handles upstream dereferences.
 #[allow(clippy::too_many_lines)]
-pub fn test_and_split_two_edges<O: ClassObject + SolutionObject + Ord>(
+pub fn test_and_split_two_edges<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &mut Kernel,
     geometry: &mut impl IntersectorBrep<O>,
     edge1: O,
@@ -4451,7 +4451,7 @@ pub fn test_and_split_two_edges<O: ClassObject + SolutionObject + Ord>(
 /// `SER` of a failing drop; [`SolidError::Unported`] for `SmFace::GetBrep`
 /// (`topology.face_p4`) and `SmBrep::MakeVertexLoop` (`topology.brep_p9`);
 /// [`SolidError::InvalidInput`] for null handles upstream dereferences.
-pub fn test_and_imprint_face<O: ClassObject + SolutionObject + Ord>(
+pub fn test_and_imprint_face<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     geometry: &mut impl IntersectorBrep<O>,
     face: O,
@@ -4540,7 +4540,7 @@ pub trait RelationsInBrep7: Sized {
         action: impl FnOnce(&mut TopologyIntersector<O>) -> Result<T>,
     ) -> Result<T>
     where
-        O: ClassObject + SolutionObject + Ord,;
+        O: ClassObject + SolutionObject + Ord + 'static,;
 }
 
 impl RelationsInBrep7 for Relations {
@@ -4555,7 +4555,7 @@ impl RelationsInBrep7 for Relations {
         action: impl FnOnce(&mut TopologyIntersector<O>) -> Result<T>,
     ) -> Result<T>
     where
-        O: ClassObject + SolutionObject + Ord,
+        O: ClassObject + SolutionObject + Ord + 'static,
     {
         let mut forward = BTreeMap::new();
         let mut reverse = BTreeMap::new();

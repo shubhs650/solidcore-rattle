@@ -324,6 +324,25 @@ TellsOrder a b Greater = N.◌<◌ (number b) (number a)
 abbrev pub BoundsDifference : (a b : Float) → Bounded → Type 0
 BoundsDifference a b result = IsFinite a → IsFinite b → Allows result (abs (val a - val b))
 
+abbrev pub square : ℚ → ℚ
+square q = q * q
+
+-- The square of the exact distance
+abbrev pub apart : (a b : Vec3) → ℚ
+apart a b = square (val a.x - val b.x) + square (val a.y - val b.y) + square (val a.z - val b.z)
+
+abbrev pub IsPlaced : Vec3 → Type 0
+IsPlaced a = IsFinite a.x × IsFinite a.y × IsFinite a.z
+
+-- The exact distance lies within the bound of the value. It may not be rational, so this is said of the numbers r on each side
+-- of it.
+abbrev pub BoundsDistance : (a b : Vec3) → Bounded → Type 0
+BoundsDistance a b result =
+    IsPlaced a → IsPlaced b → IsFinite result.value → IsFinite result.bound
+    → (r : ℚ) → 𝟘 ≤ r
+    → (apart a b ≤ square r → val result.value ≤ r + val result.bound)
+      × (square r ≤ apart a b → r ≤ val result.value + val result.bound)
+
 -- Neither overflows if the two numbers are at most 2 ^ 1000, about 1.07e301.
 abbrev pub StaysFinite : (a b : Float) (result : Float × Float) → Type 0
 StaysFinite a b (sum, error) =

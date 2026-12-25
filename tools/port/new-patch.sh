@@ -28,7 +28,7 @@ without_contracts() {
         rm -f "${file%.rustc.rs}.rt"
         mv "$file" "${file%.rustc.rs}.rs"
     done
-    find "$2/src" -name '*.rs' -exec sed -i '/^ *#\[cfg_attr(target_feature = "sse2", path = ".*[.]rustc[.]rs")\]$/d' {} +
+    find "$2/src" -name '*.rs' -exec sed -i '/^ *#\[cfg_attr(target_feature = "sse2", path = ".*")\]$/d' {} +
 }
 
 # save CRATE FOLDER PATCH

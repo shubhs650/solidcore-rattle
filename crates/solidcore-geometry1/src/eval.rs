@@ -17,6 +17,7 @@
 //! Surfaces*, §3.2 (normal sections, Meusnier).
 pub use ::solidcore_geom::eval::*;
 
+#[cfg_attr(target_feature = "sse2", path = "eval/collapse.rustc.rs")]
 pub mod collapse;
 pub mod form_guide_curves;
 pub mod forms_view_queries;
@@ -28,6 +29,7 @@ pub mod pole;
 pub mod radial;
 pub mod ray_spline;
 pub mod ray_tensor;
+#[cfg_attr(target_feature = "sse2", path = "eval/spline.rustc.rs")]
 pub mod spline;
 pub mod uv;
 pub mod vec;

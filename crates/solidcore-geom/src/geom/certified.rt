@@ -122,8 +122,12 @@ pub const UNDERFLOW_ROOT: f64 = 1e-161;
 /// (points closer than about `1e-154`: two points `1e-170` apart have a computed
 /// distance of 0).
 #[must_use]
-pub fn distance(a: Point3, b: Point3) -> Bounded {
-    let value = (a - b).length();
+pub fn distance(a: Point3, b: Point3) -> Bounded
+    ensures { specs.BoundsDistance a b result }
+{
+    // `(a - b).length()`, written out for the proof to count its roundings.
+    let (x, y, z) = (a.x - b.x, a.y - b.y, a.z - b.z);
+    let value = cad_geom::vector::non_negative_sqrt((x * x) + (y * y) + (z * z));
     Bounded {
         value,
         bound: gamma(5) * value + UNDERFLOW_ROOT,

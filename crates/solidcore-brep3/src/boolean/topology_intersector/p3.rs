@@ -73,7 +73,7 @@ pub fn or_sm_err(r: Result<()>, op: &'static str, step: ClassificationStep) -> R
 
 /// `(SmEdge*)` / `(SmVertex*)` of a classification object: the object when it is of
 /// `kind` (upstream uses whatever is there; another kind or none is undefined).
-pub fn object_of<O: ClassObject>(pc: &PointClassification<O>, kind: ClassObjectKind) -> Result<O> {
+pub fn object_of<O: ClassObject + 'static>(pc: &PointClassification<O>, kind: ClassObjectKind) -> Result<O> {
     pc.object()
         .filter(|o| o.class_kind() == kind)
         .ok_or(dangling(
@@ -83,7 +83,7 @@ pub fn object_of<O: ClassObject>(pc: &PointClassification<O>, kind: ClassObjectK
 
 /// The full `SmCurveClassification(cpCurve, crInterval, cpUVCurve, sSrcZoneTol3d)`
 /// constructor with its other arguments at their defaults.
-pub fn new_classification<O: ClassObject>(
+pub fn new_classification<O: ClassObject + 'static>(
     k: &Kernel,
     curve: O,
     interval: Extent1d,

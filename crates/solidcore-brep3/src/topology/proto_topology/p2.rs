@@ -236,7 +236,7 @@ pub fn grown_into(
 }
 
 /// `SM_CAST_PTR(SmTopology, obj)`.
-pub fn as_topology<O: ClassObject>(o: Option<O>) -> Option<O> {
+pub fn as_topology<O: ClassObject + 'static>(o: Option<O>) -> Option<O> {
     o.filter(|o| {
         matches!(
             o.class_kind(),
@@ -254,7 +254,7 @@ pub fn as_topology<O: ClassObject>(o: Option<O>) -> Option<O> {
 }
 
 /// `SM_CAST_PTR(<kind>, obj)` for a topology kind.
-pub fn as_kind<O: ClassObject>(o: Option<O>, kind: ClassObjectKind) -> Option<O> {
+pub fn as_kind<O: ClassObject + 'static>(o: Option<O>, kind: ClassObjectKind) -> Option<O> {
     o.filter(|o| o.class_kind() == kind)
 }
 

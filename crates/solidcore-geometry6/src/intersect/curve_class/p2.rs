@@ -32,7 +32,7 @@ use super::p1::CurveClassification;
 use super::p1::CurveInterval;
 use super::p1::IntervalPosition;
 
-impl<O: ClassObject> CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassification<O> {
 
     /// The zone tolerance of the object of the point classification at interval
     /// boundary `index` (`GetPointObjZoneTol3d`).

@@ -37,7 +37,7 @@ use crate::topology::edge as topo_edge;
 use crate::topology::face::{p1 as face_p1, p2 as face_p2};
 use crate::topology::{loopuse, vertex, Brep, EdgeId};
 
-impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> FilletExecutive<O> {
     /// `SmFilletExecutive(crContext, pTargetBrep)`: no fillet B-rep, empty lists and
     /// maps, the upstream switch defaults, the `SmMerge(crContext)` intersector
     /// (`SM_EFF_ZERO_SQ`, 30 degrees) ignoring tangency, and the error info pointing
@@ -321,7 +321,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
     }
 }
 
-impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> FilletExecutive<O> {
     /// `SmFilletExecutive::CreateFilletCorners`: create corners in the native
     /// filleted-vertex order using the owner's actual corner factory and store.
     ///

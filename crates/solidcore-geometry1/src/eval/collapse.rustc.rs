@@ -378,34 +378,96 @@ pub struct DeBoorPlan {
     alphas: [[f64; MAX_SPLINE_DEGREE + 1]; MAX_SPLINE_DEGREE],
 }
 
+// Changed from upstream, which has all of this in `new` and `eval`: small functions, so that each can say what it
+// does in a contract (contracts/solidcore-geometry1). The operations and their order are the same.
+
+/// The knot span of `t`: its first knot is the last one at or before `t`, from `knots[p]` to before `knots[n]`.
+fn span_at(knots: &[f64], p: usize, n: usize, t: f64) -> usize {
+    let end = n.min(knots.len());
+    match knots.get(p + 1..end) {
+        Some(after) => p + after.partition_point(|x| *x <= t),
+        None => p,
+    }
+}
+
+/// How far `t` is on the way from the knot `lo` to the knot `hi`.
+fn weight(t: f64, lo: f64, hi: f64) -> Result<f64, Off> {
+    let span = hi - lo;
+    if !(span > 0.0) {
+        return Err(Off::Malformed);
+    }
+    Ok((t - lo) / span)
+}
+
+/// Sets the weights of level `r`, for its points from `r` to `p`.
+fn weigh(knots: &[f64], first: usize, p: usize, r: usize, t: f64, row: &mut [f64]) -> Result<(), Off> {
+    let mut j = r;
+    while j <= p {
+        let i = first.checked_add(j).ok_or(Off::Malformed)?;
+        let hi_at = i
+            .checked_add(p + 1)
+            .ok_or(Off::Malformed)?
+            .checked_sub(r)
+            .ok_or(Off::Malformed)?;
+        let lo = *knots.get(i).ok_or(Off::Malformed)?;
+        let hi = *knots.get(hi_at).ok_or(Off::Malformed)?;
+        *row.get_mut(j).ok_or(Off::Malformed)? = weight(t, lo, hi)?;
+        j += 1;
+    }
+    Ok(())
+}
+
+/// One step of de Boor's algorithm, for one coordinate.
+fn step(a: f64, x: f64, y: f64) -> f64 {
+    (1.0 - a) * x + a * y
+}
+
+/// One step for all coordinates.
+fn mixed(a: f64, q: &[f64; 4], c: &[f64; 4]) -> [f64; 4] {
+    let [q0, q1, q2, q3] = *q;
+    let [c0, c1, c2, c3] = *c;
+    [step(a, q0, c0), step(a, q1, c1), step(a, q2, c2), step(a, q3, c3)]
+}
+
+/// The largest of the points' bounds `ex` and `ew`, of the sizes of their x, y and z, and of the sizes of their w.
+fn largest(points: &[Hom]) -> [f64; 4] {
+    let (mut ex, mut ew, mut sx, mut sw) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+    for q in points {
+        ex = ex.max(q.ex);
+        ew = ew.max(q.ew);
+        sx = sx.max(q.h[0].abs()).max(q.h[1].abs()).max(q.h[2].abs());
+        sw = sw.max(q.h[3].abs());
+    }
+    [ex, ew, sx, sw]
+}
+
+/// One level: each point from `r` to `p` becomes a mix of itself and the one before it.
+fn level(row: &[f64], r: usize, p: usize, d: &mut [Hom]) -> Result<(), Off> {
+    let mut j = p;
+    while j >= r {
+        let before = j.checked_sub(1).ok_or(Off::Malformed)?;
+        let a = *row.get(j).ok_or(Off::Malformed)?;
+        let prev = d.get(before).ok_or(Off::Malformed)?.h;
+        let cur = d.get_mut(j).ok_or(Off::Malformed)?;
+        cur.h = mixed(a, &prev, &cur.h);
+        j = before;
+    }
+    Ok(())
+}
+
 impl DeBoorPlan {
     fn new(p: usize, knots: &[f64], n: usize, t: f64) -> Result<DeBoorPlan, Off> {
         if p > MAX_SPLINE_DEGREE || n <= p {
             return Err(Off::Malformed);
         }
         let t = onto_knots(knots, p, n, t).ok_or(Off::Range)?;
-        let end = n.min(knots.len());
-        let k = match knots.get(p + 1..end) {
-            Some(after) => p + after.partition_point(|x| *x <= t),
-            None => p,
-        };
-        let first = k.checked_sub(p).ok_or(Off::Malformed)?;
+        let first = span_at(knots, p, n, t).checked_sub(p).ok_or(Off::Malformed)?;
         let mut alphas = [[0.0f64; MAX_SPLINE_DEGREE + 1]; MAX_SPLINE_DEGREE];
-        for r in 1..=p {
-            let row = alphas.get_mut(r - 1).ok_or(Off::Malformed)?;
-            for j in r..=p {
-                let i = first.checked_add(j).ok_or(Off::Malformed)?;
-                let lo = *knots.get(i).ok_or(Off::Malformed)?;
-                let hi_at = i
-                    .checked_add(p + 1)
-                    .and_then(|x| x.checked_sub(r))
-                    .ok_or(Off::Malformed)?;
-                let span = *knots.get(hi_at).ok_or(Off::Malformed)? - lo;
-                if !(span > 0.0) {
-                    return Err(Off::Malformed);
-                }
-                *row.get_mut(j).ok_or(Off::Malformed)? = (t - lo) / span;
-            }
+        let mut r = 0;
+        while r < p {
+            let row = alphas.get_mut(r).ok_or(Off::Malformed)?;
+            r += 1;
+            weigh(knots, first, p, r, t, row)?;
         }
         Ok(DeBoorPlan {
             p,
@@ -416,30 +478,23 @@ impl DeBoorPlan {
     }
 
     fn eval(&self, at: impl Fn(usize) -> Option<Hom>) -> Result<Hom, Off> {
-        let p = self.p;
         let mut d = [Hom::default(); MAX_SPLINE_DEGREE + 1];
-        let (mut ex, mut ew, mut sx, mut sw) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
-        for (j, slot) in d.iter_mut().take(p + 1).enumerate() {
-            let q = at(self.first.checked_add(j).ok_or(Off::Malformed)?).ok_or(Off::Malformed)?;
-            ex = ex.max(q.ex);
-            ew = ew.max(q.ew);
-            sx = sx.max(q.h[0].abs()).max(q.h[1].abs()).max(q.h[2].abs());
-            sw = sw.max(q.h[3].abs());
-            *slot = q;
+        for (j, slot) in d.iter_mut().take(self.p + 1).enumerate() {
+            *slot = at(self.first.checked_add(j).ok_or(Off::Malformed)?).ok_or(Off::Malformed)?;
         }
-        for r in 1..=p {
-            let row = self.alphas.get(r - 1).ok_or(Off::Malformed)?;
-            for j in (r..=p).rev() {
-                let a = *row.get(j).ok_or(Off::Malformed)?;
-                let prev = d
-                    .get(j.checked_sub(1).ok_or(Off::Malformed)?)
-                    .ok_or(Off::Malformed)?
-                    .h;
-                let cur = d.get_mut(j).ok_or(Off::Malformed)?;
-                for (c, q) in cur.h.iter_mut().zip(prev) {
-                    *c = (1.0 - a) * q + a * *c;
-                }
-            }
+        self.combine(d)
+    }
+
+    /// The point from the `p + 1` that matter, with its bound.
+    fn combine(&self, d: [Hom; MAX_SPLINE_DEGREE + 1]) -> Result<Hom, Off> {
+        let mut d = d;
+        let p = self.p;
+        let [ex, ew, sx, sw] = largest(d.get(..=p).ok_or(Off::Malformed)?);
+        let mut done = 0;
+        while done < p {
+            let row = self.alphas.get(done).ok_or(Off::Malformed)?;
+            done += 1;
+            level(row, done, p, &mut d)?;
         }
         let mut out = *d.get(p).ok_or(Off::Malformed)?;
         out.ex = ex + self.g * sx;

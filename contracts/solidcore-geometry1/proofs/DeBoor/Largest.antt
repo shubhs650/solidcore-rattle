@@ -1,0 +1,185 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The largest coordinates and errors of the points so far
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, suc, zero
+from Rattle.core.specs.Numbers.F64.Plain use greatest
+from Rattle.solidcore_geometry1.specs.DeBoor use
+    AreFourLargest, AreLargest, AreLargestSoFar, Coordinates, Every, IsLargestError, IsLargestSize
+from Rattle.solidcore_geometry1.types use eval-collapse-Hom as Hom
+from RattleFloats.Proofs.Compare use lt_iff
+from RattleFloats.Proofs.FloatOps use abs_val
+from RattleFloats.Proofs.Fractions use //_same
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Compare use lt
+from RattleIeee.Float use Float, binary64, fin, inf, is_nan, nan, with_sign
+from RattleTriples.Tests use T
+from native.List use get_elem?
+from reals.Rational.Rat use abs, ℚ, 𝟘, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ≤_trans
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Option use some
+from std.Path use ap, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- ---- Lists
+
+pub appended : {A : Type 0} (done : List A) (step : A) (rest : List A) → (done ++ step ∷ []) ++ rest ≡ done ++ step ∷ rest
+appended [] step rest = refl
+appended (x ∷ more) step rest = ap (λ it. x ∷ it) (appended more step rest)
+
+pub nothing_after : {A : Type 0} (done : List A) → done ++ [] ≡ done
+nothing_after [] = refl
+nothing_after (x ∷ more) = ap (λ it. x ∷ it) (nothing_after more)
+
+pub join : {A : Type 0} (is_so : A → Type 0) (done : List A) (item : A) → Every is_so done → is_so item → Every is_so (done ++ item ∷ [])
+join is_so [] item _ so = (so, tt)
+join is_so (_ ∷ more) item (first, others) so = (first, join is_so more item others so)
+
+pub parted : {A : Type 0} (is_so : A → Type 0) (done : List A) (item : A) → Every is_so (done ++ item ∷ []) → Every is_so done × is_so item
+parted is_so [] item (so, _) = (tt, so)
+parted is_so (_ ∷ more) item (first, others) = let (kept, so) = parted is_so more item others in ((first, kept), so)
+
+pub every_more : {A : Type 0} (this that : A → Type 0) → ((item : A) → this item → that item) → (items : List A) → Every this items → Every that items
+every_more this that more [] _ = tt
+every_more this that more (item ∷ items) (so, others) = (more item so, every_more this that more items others)
+
+-- ---- The larger of two
+
+abbrev pub IsLarger : (m v r : Float) → Type 0
+IsLarger m v r = IsFinite r × (val m ≤ val r) × (val v ≤ val r) × ((most : ℚ) → val m ≤ most → val v ≤ most → val r ≤ most)
+
+fine_number : (x : Float) → IsFinite x → is_nan x ≡ false
+fine_number (fin _ _ _) _ = refl
+fine_number (inf _) never = absurd never
+fine_number (nan _ _ _) never = absurd never
+
+pub larger : (m v r : Float) → r ≡ greatest m v → IsFinite m → IsFinite v → IsLarger m v r
+larger m v r is m_fine v_fine =
+    subst⁻¹ (IsLarger m v) (is ∙ ap (λ nan. cond (lt v m || nan) m v) (fine_number v v_fine)) (go (lt v m) refl)
+  where
+    go : (test : Bool) → lt v m ≡ test → IsLarger m v (cond (test || false) m v)
+    go true less =
+        let below = (lt_iff v m v_fine m_fine).0 (subst T (sym less) tt) in
+        (m_fine, lin below (reify atom) unfold follows in tt, lin below (reify atom) unfold follows in tt, λ most m_most _. m_most)
+    go false not_less =
+        (v_fine, stable _ _ λ more. subst T not_less ((lt_iff v m v_fine m_fine).1 more), lin (tt) (reify atom) unfold follows in tt, λ most _ v_most. v_most)
+
+abbrev pub zero_float : Float
+zero_float = float_of_bits binary64 0
+
+pub zero_is : val zero_float ≡ 𝟘
+unfolding val
+zero_is = //_same _ _ _ _ omega omega omega
+
+-- ---- One more point
+
+error_step : (error : Hom → Float) (done : List Hom) (it : Hom) (m r : Float) → r ≡ greatest m (error it)
+    → IsLargestError error done m → IsLargestError error (done ++ it ∷ []) r
+error_step error done it m r is before fine =
+    let (done_fine, it_fine) = parted (λ it. IsFinite (error it)) done it fine in
+    let (m_fine, m_above, within, least) = before done_fine in
+    let (r_fine, m_below, it_below, lowest) = larger m (error it) r is m_fine it_fine in
+    ( r_fine
+    , ≤_trans _ _ _ m_above m_below
+    , join _ done it (every_more _ (λ it. val (error it) ≤ val r) (λ _ below. ≤_trans _ _ _ below m_below) done within) it_below
+    , λ most above so.
+        let (done_so, it_so) = parted (λ it. val (error it) ≤ most) done it so in
+        lowest most (least most above done_so) it_so )
+
+size_of : (x a : Float) → a ≡ with_sign false x → IsFinite x → IsFinite a × (val a ≡ abs (val x))
+size_of x a is fine = subst⁻¹ (λ a. IsFinite a × (val a ≡ abs (val x))) is (abs_val x fine)
+
+-- The sizes of the three coordinates, one after another
+size_three : (done : List Hom) (it : Hom) (x y z a b c m m1 m2 r : Float)
+    → get_elem? it.h 0 ≡ some x → get_elem? it.h 1 ≡ some y → get_elem? it.h 2 ≡ some z
+    → a ≡ with_sign false x → b ≡ with_sign false y → c ≡ with_sign false z
+    → m1 ≡ greatest m a → m2 ≡ greatest m1 b → r ≡ greatest m2 c
+    → IsLargestSize 0 3 done m → IsLargestSize 0 3 (done ++ it ∷ []) r
+size_three done it x y z a b c m m1 m2 r x_at y_at z_at a_is b_is c_is m1_is m2_is r_is before fine =
+    let (done_fine, it_fine) = parted (Coordinates IsFinite 0 3) done it fine in
+    let (m_fine, m_above, within, least) = before done_fine in
+    let (a_fine, a_val) = size_of x a a_is (it_fine 0 x omega omega x_at) in
+    let (b_fine, b_val) = size_of y b b_is (it_fine 1 y omega omega y_at) in
+    let (c_fine, c_val) = size_of z c c_is (it_fine 2 z omega omega z_at) in
+    let (m1_fine, m_in, a_in, lowest1) = larger m a m1 m1_is m_fine a_fine in
+    let (m2_fine, m1_in, b_in, lowest2) = larger m1 b m2 m2_is m1_fine b_fine in
+    let (r_fine, m2_in, c_in, lowest) = larger m2 c r r_is m2_fine c_fine in
+    ( r_fine
+    , lin (m_above & m_in & m1_in & m2_in) (reify atom) unfold follows in tt
+    , join _ done it
+        (every_more _ (Coordinates (λ x. abs (val x) ≤ val r) 0 3)
+          (λ _ below k x from to at. ≤_trans _ _ _ (below k x from to at) (lin (m_in & m1_in & m2_in) (reify atom) unfold follows in tt)) done within)
+        (three it (λ x. abs (val x) ≤ val r) x y z x_at y_at z_at
+          (lin (a_val & a_in & m1_in & m2_in) (reify atom) unfold follows in tt)
+          (lin (b_val & b_in & m2_in) (reify atom) unfold follows in tt)
+          (lin (c_val & c_in) (reify atom) unfold follows in tt))
+    , λ most above so.
+        let (done_so, it_so) = parted (Coordinates (λ x. abs (val x) ≤ most) 0 3) done it so in
+        lowest most
+          (lowest2 most
+            (lowest1 most (least most above done_so) (subst (λ q. q ≤ most) (sym a_val) (it_so 0 x omega omega x_at)))
+            (subst (λ q. q ≤ most) (sym b_val) (it_so 1 y omega omega y_at)))
+          (subst (λ q. q ≤ most) (sym c_val) (it_so 2 z omega omega z_at)) )
+  where
+    three : (it : Hom) (claim : Float → Type 0) (x y z : Float)
+        → get_elem? it.h 0 ≡ some x → get_elem? it.h 1 ≡ some y → get_elem? it.h 2 ≡ some z
+        → claim x → claim y → claim z → Coordinates claim 0 3 it
+    three it claim x y z x_at y_at z_at x_so y_so z_so zero w _ _ at = subst claim (cc only (x_at, at)) x_so
+    three it claim x y z x_at y_at z_at x_so y_so z_so (suc zero) w _ _ at = subst claim (cc only (y_at, at)) y_so
+    three it claim x y z x_at y_at z_at x_so y_so z_so (suc (suc zero)) w _ _ at = subst claim (cc only (z_at, at)) z_so
+    three it claim x y z x_at y_at z_at x_so y_so z_so (suc (suc (suc k))) w _ below at = absurd (omega only below)
+
+size_one : (done : List Hom) (it : Hom) (x a m r : Float) → get_elem? it.h 3 ≡ some x → a ≡ with_sign false x → r ≡ greatest m a
+    → IsLargestSize 3 4 done m → IsLargestSize 3 4 (done ++ it ∷ []) r
+size_one done it x a m r x_at a_is r_is before fine =
+    let (done_fine, it_fine) = parted (Coordinates IsFinite 3 4) done it fine in
+    let (m_fine, m_above, within, least) = before done_fine in
+    let (a_fine, a_val) = size_of x a a_is (it_fine 3 x omega omega x_at) in
+    let (r_fine, m_in, a_in, lowest) = larger m a r r_is m_fine a_fine in
+    ( r_fine
+    , ≤_trans _ _ _ m_above m_in
+    , join _ done it
+        (every_more _ (Coordinates (λ x. abs (val x) ≤ val r) 3 4) (λ _ below k x from to at. ≤_trans _ _ _ (below k x from to at) m_in) done within)
+        (λ k w from to at. only k w (omega only (from, to)) at (lin (a_val & a_in) (reify atom) unfold follows in tt))
+    , λ most above so.
+        let (done_so, it_so) = parted (Coordinates (λ x. abs (val x) ≤ most) 3 4) done it so in
+        lowest most (least most above done_so) (subst (λ q. q ≤ most) (sym a_val) (it_so 3 x omega omega x_at)) )
+  where
+    only : (k : ℕ) (w : Float) → k ≡ 3 → get_elem? it.h k ≡ some w → abs (val x) ≤ val r → abs (val w) ≤ val r
+    only k w k_is at = subst (λ w. abs (val w) ≤ val r) (cc only (k_is, x_at, at))
+
+-- ---- The loop
+
+pub none_yet : (points rest : List Hom) → points ≡ rest → AreLargestSoFar points rest zero_float zero_float zero_float zero_float
+none_yet points rest is = ([], is, (none_error (λ it. it.ex), none_error (λ it. it.ew), none_size 0 3, none_size 3 4))
+  where
+    none_error : (error : Hom → Float) → IsLargestError error [] zero_float
+    none_error error _ = (tt, lin zero_is (reify atom) unfold follows in tt, tt, λ most above _. lin (zero_is & above) (reify atom) unfold follows in tt)
+    none_size : (from to : ℕ) → IsLargestSize from to [] zero_float
+    none_size from to _ = (tt, lin zero_is (reify atom) unfold follows in tt, tt, λ most above _. lin (zero_is & above) (reify atom) unfold follows in tt)
+
+pub one_more : (points before rest : List Hom) (it : Hom) (ex ew sx sw ex' ew' sx' sw' x y z w a b c d m1 m2 : Float)
+    → before ≡ it ∷ rest
+    → get_elem? it.h 0 ≡ some x → get_elem? it.h 1 ≡ some y → get_elem? it.h 2 ≡ some z → get_elem? it.h 3 ≡ some w
+    → a ≡ with_sign false x → b ≡ with_sign false y → c ≡ with_sign false z → d ≡ with_sign false w
+    → ex' ≡ greatest ex it.ex → ew' ≡ greatest ew it.ew
+    → m1 ≡ greatest sx a → m2 ≡ greatest m1 b → sx' ≡ greatest m2 c → sw' ≡ greatest sw d
+    → AreLargestSoFar points before ex ew sx sw → AreLargestSoFar points rest ex' ew' sx' sw'
+one_more points before rest it ex ew sx sw ex' ew' sx' sw' x y z w a b c d m1 m2 next x_at y_at z_at w_at a_is b_is c_is d_is
+    ex_is ew_is m1_is m2_is sx_is sw_is (done, whole, (ex_so, ew_so, sx_so, sw_so)) =
+    ( done ++ it ∷ []
+    , whole ∙ ap (λ it. done ++ it) next ∙ sym (appended done it rest)
+    , ( error_step (λ it. it.ex) done it ex ex' ex_is ex_so
+    , error_step (λ it. it.ew) done it ew ew' ew_is ew_so
+    , size_three done it x y z a b c sx m1 m2 sx' x_at y_at z_at a_is b_is c_is m1_is m2_is sx_is sx_so
+    , size_one done it w d sw sw' w_at d_is sw_is sw_so ) )
+
+pub all_seen : (points rest : List Hom) (ex ew sx sw : Float) → rest ≡ [] → AreLargestSoFar points rest ex ew sx sw
+    → AreLargest points (ex ∷ ew ∷ sx ∷ sw ∷ [])
+all_seen points rest ex ew sx sw ended (done, whole, so) =
+    (ex, ew, sx, sw, refl
+    , subst (λ points. AreFourLargest points ex ew sx sw) (sym (whole ∙ ap (λ it. done ++ it) ended ∙ nothing_after done)) so)

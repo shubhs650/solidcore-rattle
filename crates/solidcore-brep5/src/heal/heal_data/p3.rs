@@ -225,7 +225,7 @@ pub fn tracked_edit<R>(
     lent.unwrap_or_else(|e| (Err(e), Changes::default()))
 }
 
-pub fn seam_problem<O: LoopObject>(p: &FaceProps<O>) -> bool {
+pub fn seam_problem<O: LoopObject + 'static>(p: &FaceProps<O>) -> bool {
     !p.bad_missing_seam.is_false()
         || !p.bad_crossed_seam.is_false()
         || !p.bad_near_miss_seam.is_false()
@@ -256,7 +256,7 @@ pub fn face_ref(b: &Brep, f: FaceId) -> Result<ObjectRef> {
 
 /// The seam problem of the face properties (`m_eBadCrossedSeam`, `m_eBadMissingSeam`,
 /// `m_eBadNearMissSeam`).
-pub fn props_seam_problem<O: LoopObject>(p: &FaceProps<O>) -> SeamProblem {
+pub fn props_seam_problem<O: LoopObject + 'static>(p: &FaceProps<O>) -> SeamProblem {
     SeamProblem {
         crossed: p.bad_crossed_seam_dir,
         missing: p.bad_missing_seam_dir,
@@ -285,7 +285,7 @@ impl<O> ClassGeometry<O> for NoGeometry {
 
 /// Runs `op` on the face properties' two classifications (`*m_pCrvClassU`,
 /// `*m_pCrvClassV`, dereferenced unchecked upstream), lent out of `p` for the call.
-pub fn with_classes<O: LoopObject, T>(
+pub fn with_classes<O: LoopObject + 'static, T>(
     p: &mut FaceProps<O>,
     op: impl FnOnce(
         &mut CurveClassification<O>,
@@ -306,7 +306,7 @@ pub fn with_classes<O: LoopObject, T>(
 /// point classification's object lives (`SmBrep::IsLiveTopologyMember`).
 pub struct BrepTopology<'a>(pub &'a Brep);
 
-impl<O: LoopObject> ClassGeometry<O> for BrepTopology<'_> {
+impl<O: LoopObject + 'static> ClassGeometry<O> for BrepTopology<'_> {
     fn curve(&self, _: O) -> Option<&Curve> {
         None
     }
@@ -329,7 +329,7 @@ impl<O: LoopObject> ClassGeometry<O> for BrepTopology<'_> {
     }
 }
 
-pub fn classification_has_dead_topology<O: LoopObject>(
+pub fn classification_has_dead_topology<O: LoopObject + 'static>(
     b: &Brep,
     class: Option<&CurveClassification<O>>,
 ) -> Result<bool> {
@@ -338,7 +338,7 @@ pub fn classification_has_dead_topology<O: LoopObject>(
         Some(class) => class.has_dead_topology_point_object(&BrepTopology(b), Some(b)),
     }
 }
-pub fn classified_edges<O: LoopObject>(class: Option<&CurveClassification<O>>) -> Result<Vec<EdgeId>> {
+pub fn classified_edges<O: LoopObject + 'static>(class: Option<&CurveClassification<O>>) -> Result<Vec<EdgeId>> {
     let class = class.ok_or_else(|| invalid("crossed seam without classification"))?;
     // FindEdgeObjects(sThisSplitEdges, NULL, 2): the handles name the B-rep's edges
     class

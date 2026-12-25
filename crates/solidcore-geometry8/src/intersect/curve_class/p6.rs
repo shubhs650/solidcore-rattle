@@ -46,7 +46,7 @@ use crate::topology::{
 
 /// `target = target.Combine(other)` through adapter `a` (which makes or defers the
 /// vertex move of the propagated surf/surf/surf point).
-fn combine_in<O: ClassObject>(
+fn combine_in<O: ClassObject + 'static>(
     a: &mut impl Imprint<O>,
     target: &mut PointClassification<O>,
     other: &PointClassification<O>,
@@ -58,11 +58,11 @@ fn combine_in<O: ClassObject>(
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry8Part6<O: ClassObject>: Sized {
-    fn insert_curve_interval<'g>(
+pub trait CurveClassificationInGeometry8Part6<O: ClassObject + 'static>: Sized {
+    fn insert_curve_interval(
         &mut self,
         k: &Kernel,
-        geometry: &'g (impl ClassGeometry<O> + 'g),
+        geometry: &impl ClassGeometry<O>,
         input: &CurveInterval<O>,
     ) -> Result<()>;
     fn insert_curve_interval_in(
@@ -93,7 +93,7 @@ pub trait CurveClassificationInGeometry8Part6<O: ClassObject>: Sized {
     fn is_degenerate_interval(&self, a: &impl Imprint<O>, index: usize, tol: f64) -> Result<bool>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry8Part6<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry8Part6<O> for CurveClassification<O> {
     /// Integrates a homogeneous interval, combining classifications in upstream order.
     ///
     /// # Errors
@@ -101,13 +101,13 @@ impl<O: ClassObject> CurveClassificationInGeometry8Part6<O> for CurveClassificat
     /// a restart without progress return an error instead of recursing indefinitely.
     /// A surf/surf/surf point propagated to a vertex classification defers
     /// (`SmVertex::SetPoint`; [`Self::insert_curve_interval_mut`] makes the move).
-    fn insert_curve_interval<'g>(
+    fn insert_curve_interval(
         &mut self,
         k: &Kernel,
-        geometry: &'g (impl ClassGeometry<O> + 'g),
+        geometry: &impl ClassGeometry<O>,
         input: &CurveInterval<O>,
     ) -> Result<()> {
-        self.insert_curve_interval_in(&mut ReadOnly { k, g: geometry }, input)
+        insert_interval_read_only(self, k, geometry, input)
     }
 
     /// `InsertCurveInterval` over either kind of adapter.
@@ -482,7 +482,7 @@ impl<O: ClassObject> CurveClassificationInGeometry8Part6<O> for CurveClassificat
 
 /// The B-rep edits of `MergeInterval` and `MergePointClass` over either kind of
 /// adapter: a read-only one defers each edit, a [`MergeIntervalBrep`] makes it.
-pub trait Imprint<O: ClassObject> {
+pub trait Imprint<O: ClassObject + 'static> {
     type Geometry: ClassGeometry<O>;
     fn kernel(&self) -> &Kernel;
     fn geometry(&self) -> &Self::Geometry;
@@ -582,7 +582,7 @@ pub trait Imprint<O: ClassObject> {
     ) -> Result<Precedence>;
 }
 
-impl<O: ClassObject, G: ClassGeometry<O>> Imprint<O> for ReadOnly<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometry<O>> Imprint<O> for ReadOnly<'_, G> {
     type Geometry = G;
     fn kernel(&self) -> &Kernel {
         self.k
@@ -727,7 +727,18 @@ impl<O: ClassObject, G: ClassGeometry<O>> Imprint<O> for ReadOnly<'_, G> {
     }
 }
 
-fn interval_degenerate<O: ClassObject>(
+/// Rattle port: [`CurveClassification::insert_curve_interval`] in a function of its own, for the reason that
+/// `insert_point_read_only` gives.
+fn insert_interval_read_only<O: ClassObject + 'static>(
+    classification: &mut CurveClassification<O>,
+    k: &Kernel,
+    geometry: &impl ClassGeometry<O>,
+    input: &CurveInterval<O>,
+) -> Result<()> {
+    classification.insert_curve_interval_in(&mut ReadOnly { k, g: geometry }, input)
+}
+
+fn interval_degenerate<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,

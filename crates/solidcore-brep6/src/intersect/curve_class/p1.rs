@@ -40,7 +40,7 @@ use crate::error::intersect::IntersectFailure;
 /// Mutable access ([`CurveClassification::set_point_class_parameters_mut`]).
 pub struct MutableParams<'g, G>(pub(super) &'g mut G);
 
-impl<O: ClassObject, G: super::p5::ClassGeometryMut<O>> PointParams<O> for MutableParams<'_, G> {
+impl<O: ClassObject + 'static, G: super::p5::ClassGeometryMut<O>> PointParams<O> for MutableParams<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0
@@ -56,7 +56,7 @@ impl<O: ClassObject, G: super::p5::ClassGeometryMut<O>> PointParams<O> for Mutab
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep6<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep6<O: ClassObject + 'static>: Sized {
     fn set_point_class_parameters_mut(
         &mut self,
         k: &Kernel,
@@ -65,7 +65,7 @@ pub trait CurveClassificationInBrep6<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep6<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep6<O> for CurveClassification<O> {
     /// [`CurveClassification::set_point_class_parameters`] over topology it may change:
     /// each classification's parameters are computed with
     /// [`PointClassification::compute_point_parameters_mut`] (a face surface's point

@@ -179,7 +179,7 @@ pub fn ray_fire_kept<'e>(
 /// top of [`CurveOnClassifyObjects`](crate::query::face::p2::CurveOnClassifyObjects) (which includes [`ClassGeometry`]) and
 /// [`MergeIntervalBrep`]: the adapter holds the B-rep the curves merge into, which
 /// upstream's `MergeIntervals` edits through the classification's topology pointers.
-pub trait MergeCurvesObjects<O: ClassObject>:
+pub trait MergeCurvesObjects<O: ClassObject + 'static>:
     CurveOnClassifyBrep<O> + MergeIntervalBrep<O>
 {
     /// The edge behind an edge handle (an interval's `m_vMid.GetObject()`).
@@ -208,7 +208,7 @@ pub trait MergeCurvesObjects<O: ClassObject>:
 /// (its `ReSet`, `intersect.curve_class_p2`), from `AreCoincidentMaybe`'s edge branch,
 /// and from the graph edits `MergeIntervals` defers.
 #[allow(clippy::too_many_arguments)]
-pub fn merge_curves_on_surface<O: ClassObject + Copy>(
+pub fn merge_curves_on_surface<O: ClassObject + Copy + 'static>(
     k: &mut Kernel,
     objects: &mut impl MergeCurvesObjects<O>,
     face: FaceId,
@@ -230,7 +230,7 @@ pub fn merge_curves_on_surface<O: ClassObject + Copy>(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn merge_curves_body<O: ClassObject + Copy>(
+fn merge_curves_body<O: ClassObject + Copy + 'static>(
     k: &mut Kernel,
     objects: &mut impl MergeCurvesObjects<O>,
     face: FaceId,
@@ -344,7 +344,7 @@ fn merge_curves_body<O: ClassObject + Copy>(
 /// `bVerticesOnly` default `FALSE`; the debug-only face argument is not passed): the new
 /// faces, also those made before a failure (upstream's list is filled as faces are
 /// made), with its status.
-fn merge_intervals<O: ClassObject + Copy>(
+fn merge_intervals<O: ClassObject + Copy + 'static>(
     k: &mut Kernel,
     objects: &mut impl MergeCurvesObjects<O>,
     cc: &mut CurveClassification<O>,

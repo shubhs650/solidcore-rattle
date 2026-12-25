@@ -48,7 +48,7 @@ use crate::error::intersect::IntersectFailure;
 /// `SmFaceProps::SetProps_Stage2(face, faceIndex, SM_HO_ALL)` (unit `heal.face_props`) on
 /// the face of `face`, its status ignored as upstream; a `NULL` face (dereferenced upstream,
 /// UB-131) and a face handle `geometry` does not resolve are errors.
-fn set_props_stage_2<O: LoopObject, G: ClassGeometry<O>>(
+fn set_props_stage_2<O: LoopObject + 'static, G: ClassGeometry<O>>(
     k: &Kernel,
     geometry: &G,
     props: &mut FaceProps<O>,
@@ -68,7 +68,7 @@ fn set_props_stage_2<O: LoopObject, G: ClassGeometry<O>>(
 
 /// [`set_props_stage_2`] on the face's B-rep in place
 /// ([`FaceProps::set_props_stage2_mut`]).
-fn set_props_stage_2_mut<O: LoopObject, G: ClassGeometryMut<O>>(
+fn set_props_stage_2_mut<O: LoopObject + 'static, G: ClassGeometryMut<O>>(
     k: &Kernel,
     geometry: &mut G,
     props: &mut FaceProps<O>,
@@ -90,7 +90,7 @@ fn set_props_stage_2_mut<O: LoopObject, G: ClassGeometryMut<O>>(
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep6Part3<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep6Part3<O: ClassObject + 'static>: Sized {
     fn get_loop_touches<G: ClassGeometry<O>>(
         &self,
         k: &Kernel,
@@ -99,7 +99,7 @@ pub trait CurveClassificationInBrep6Part3<O: ClassObject>: Sized {
         face_props: Option<&mut FaceProps<O>>,
     ) -> Result<Vec<TouchData<O>>>
     where
-        O: LoopObject,;
+        O: LoopObject + 'static,;
     fn get_loop_touches_mut<G: ClassGeometryMut<O>>(
         &self,
         k: &Kernel,
@@ -108,7 +108,7 @@ pub trait CurveClassificationInBrep6Part3<O: ClassObject>: Sized {
         face_props: Option<&mut FaceProps<O>>,
     ) -> Result<Vec<TouchData<O>>>
     where
-        O: LoopObject,;
+        O: LoopObject + 'static,;
     fn loop_touches_with_props<G: ClassGeometry<O>>(
         &self,
         k: &Kernel,
@@ -117,7 +117,7 @@ pub trait CurveClassificationInBrep6Part3<O: ClassObject>: Sized {
         props: &mut FaceProps<O>,
     ) -> Result<(Vec<TouchData<O>>, Option<SolidError>)>
     where
-        O: LoopObject,;
+        O: LoopObject + 'static,;
     fn loop_touches_with_props_mut<G: ClassGeometryMut<O>>(
         &self,
         k: &Kernel,
@@ -126,7 +126,7 @@ pub trait CurveClassificationInBrep6Part3<O: ClassObject>: Sized {
         props: &mut FaceProps<O>,
     ) -> Result<(Vec<TouchData<O>>, Option<SolidError>)>
     where
-        O: LoopObject,;
+        O: LoopObject + 'static,;
     fn get_loop_crossings<G: ClassGeometry<O>>(
         &self,
         k: &Kernel,
@@ -135,7 +135,7 @@ pub trait CurveClassificationInBrep6Part3<O: ClassObject>: Sized {
         face_props: Option<&mut FaceProps<O>>,
     ) -> Result<LoopCrossings<O>>
     where
-        O: LoopObject,;
+        O: LoopObject + 'static,;
     fn get_loop_crossings_mut<G: ClassGeometryMut<O>>(
         &self,
         k: &Kernel,
@@ -144,10 +144,10 @@ pub trait CurveClassificationInBrep6Part3<O: ClassObject>: Sized {
         face_props: Option<&mut FaceProps<O>>,
     ) -> Result<LoopCrossings<O>>
     where
-        O: LoopObject,;
+        O: LoopObject + 'static,;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep6Part3<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep6Part3<O> for CurveClassification<O> {
     /// The ordered encounters of the classification curve with `loops`
     /// (`GetLoopTouches`): one arrive/depart pair per point classification on a loop,
     /// tangent, coincident, vertex-loop, pole and seam encounters included. A closed
@@ -177,7 +177,7 @@ impl<O: ClassObject> CurveClassificationInBrep6Part3<O> for CurveClassification<
         face_props: Option<&mut FaceProps<O>>,
     ) -> Result<Vec<TouchData<O>>>
     where
-        O: LoopObject,
+        O: LoopObject + 'static,
     {
         let mut local_props = FaceProps::<O>::new();
         let props: &mut FaceProps<O> = match face_props {
@@ -206,7 +206,7 @@ impl<O: ClassObject> CurveClassificationInBrep6Part3<O> for CurveClassification<
         face_props: Option<&mut FaceProps<O>>,
     ) -> Result<Vec<TouchData<O>>>
     where
-        O: LoopObject,
+        O: LoopObject + 'static,
     {
         let mut local_props = FaceProps::<O>::new();
         let props: &mut FaceProps<O> = match face_props {
@@ -228,7 +228,7 @@ impl<O: ClassObject> CurveClassificationInBrep6Part3<O> for CurveClassification<
         props: &mut FaceProps<O>,
     ) -> Result<(Vec<TouchData<O>>, Option<SolidError>)>
     where
-        O: LoopObject,
+        O: LoopObject + 'static,
     {
         // no work - no TgtLoops
         let Some(&loop0) = loops.first() else {
@@ -257,7 +257,7 @@ impl<O: ClassObject> CurveClassificationInBrep6Part3<O> for CurveClassification<
         props: &mut FaceProps<O>,
     ) -> Result<(Vec<TouchData<O>>, Option<SolidError>)>
     where
-        O: LoopObject,
+        O: LoopObject + 'static,
     {
         // no work - no TgtLoops
         let Some(&loop0) = loops.first() else {
@@ -303,7 +303,7 @@ impl<O: ClassObject> CurveClassificationInBrep6Part3<O> for CurveClassification<
         face_props: Option<&mut FaceProps<O>>,
     ) -> Result<LoopCrossings<O>>
     where
-        O: LoopObject,
+        O: LoopObject + 'static,
     {
         let mut local_props = FaceProps::<O>::new();
         let props: &mut FaceProps<O> = match face_props {
@@ -332,7 +332,7 @@ impl<O: ClassObject> CurveClassificationInBrep6Part3<O> for CurveClassification<
         face_props: Option<&mut FaceProps<O>>,
     ) -> Result<LoopCrossings<O>>
     where
-        O: LoopObject,
+        O: LoopObject + 'static,
     {
         let mut local_props = FaceProps::<O>::new();
         let props: &mut FaceProps<O> = match face_props {

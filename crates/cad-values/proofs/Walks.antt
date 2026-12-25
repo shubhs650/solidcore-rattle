@@ -1,0 +1,81 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A walk along the edges of a body, one step after another.
+from Prim.Native.Nat use ℕ
+from Rattle.cad_values.crate.proofs.Lists use appended, nothing_after
+from Rattle.cad_values.specs use HasWalked, IsWalk, Leads, end_of, start_of
+from Rattle.cad_values.types use brep-Edge as Edge, brep-OrientedEdge as OrientedEdge
+from native.List use get_elem?
+from std.Bool use cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+leads_on : (edges : List Edge) (from : ℕ) (done : List OrientedEdge) (mid : ℕ) (step : OrientedEdge) (edge : Edge) (to : ℕ)
+    → Leads edges from done mid
+    → get_elem? edges step.edge ≡ some edge → start_of edge step ≡ some mid → end_of edge step ≡ some to
+    → Leads edges from (done ++ step ∷ []) to
+leads_on edges from [] mid step edge to here is starts ends =
+    (edge, to, is, subst (λ (v : ℕ). start_of edge step ≡ some v) (sym here) starts, ends, refl)
+leads_on edges from (_ ∷ more) mid step edge to (e, next, a, b, c, rest) is starts ends =
+    (e, next, a, b, c, leads_on edges next more mid step edge to rest is starts ends)
+
+abbrev pub first_or : (from : ℕ) (first : Option ℕ) → ℕ
+first_or from first = elim first [ some old ↦ old | none ↦ from ]
+
+-- One more step, which starts where the last one ended.
+walked_on : (edges : List Edge) (done : List OrientedEdge) (first last started : Option ℕ) (step : OrientedEdge) (edge : Edge) (from to : ℕ)
+    → IsWalk edges done first last
+    → get_elem? edges step.edge ≡ some edge → start_of edge step ≡ some from → end_of edge step ≡ some to
+    → ((v : ℕ) → last ≡ some v → v ≡ from)
+    → started ≡ some (first_or from first)
+    → IsWalk edges (done ++ step ∷ []) started (some to)
+walked_on edges [] first last started step edge from to (no_first, _) is starts ends meets starts_at =
+    (from, to, starts_at ∙ ap (λ o. some (first_or from o)) no_first, refl, (edge, to, is, starts, ends, refl))
+walked_on edges (s ∷ more) first last started step edge from to (a, b, is_first, is_last, leads) is starts ends meets starts_at =
+    ( a, to, starts_at ∙ ap (λ o. some (first_or from o)) is_first, refl
+    , leads_on edges a (s ∷ more) from step edge to (subst (λ (v : ℕ). Leads edges a (s ∷ more) v) (meets b is_last) leads) is starts ends )
+
+pub walks_on : (edges : List Edge) (steps before rest : List OrientedEdge) (first last started : Option ℕ) (step : OrientedEdge) (edge : Edge)
+    (from to : ℕ)
+    → HasWalked edges steps before first last → before ≡ step ∷ rest
+    → get_elem? edges step.edge ≡ some edge → start_of edge step ≡ some from → end_of edge step ≡ some to
+    → ((v : ℕ) → last ≡ some v → v ≡ from)
+    → started ≡ some (first_or from first)
+    → HasWalked edges steps rest started (some to)
+walks_on edges steps before rest first last started step edge from to (done, all, walk) next is starts ends meets starts_at =
+    ( done ++ step ∷ []
+    , all ∙ ap (λ it. done ++ it) next ∙ sym (appended done step rest)
+    , walked_on edges done first last started step edge from to walk is starts ends meets starts_at )
+
+loop_of : (edges : List Edge) (steps : List OrientedEdge) (first last : Option ℕ)
+    → IsWalk edges steps first last
+    → ((a b : ℕ) → first ≡ some a → last ≡ some b → a ≡ b)
+    → (steps ≡ [] → ⊥)
+    → (step : OrientedEdge) × (more : List OrientedEdge) × (at : ℕ) × (steps ≡ step ∷ more) × Leads edges at steps at
+loop_of edges [] first last _ closes any = absurd (any refl)
+loop_of edges (s ∷ more) first last (a, b, is_first, is_last, leads) closes any =
+    (s, more, a, refl, subst (λ (v : ℕ). Leads edges a (s ∷ more) v) (sym (closes a b is_first is_last)) leads)
+
+-- At the end, the walk has made all steps, and it is a loop if it ends where it began.
+pub is_loop : (edges : List Edge) (steps rest : List OrientedEdge) (first last : Option ℕ)
+    → HasWalked edges steps rest first last → rest ≡ []
+    → ((a b : ℕ) → first ≡ some a → last ≡ some b → a ≡ b)
+    → (steps ≡ [] → ⊥)
+    → (step : OrientedEdge) × (more : List OrientedEdge) × (at : ℕ) × (steps ≡ step ∷ more) × Leads edges at steps at
+is_loop edges steps rest first last (done, all, walk) ended closes any =
+    let whole : steps ≡ done = all ∙ ap (λ it. done ++ it) ended ∙ nothing_after done in
+    loop_of edges steps first last (subst (λ it. IsWalk edges it first last) (sym whole) walk) closes any
+
+-- The two ends of an edge, in the order in which the step takes them.
+pub ends_of : (edge : Edge) (step : OrientedEdge) (a z from to : ℕ)
+    → get_elem? edge.vertices 0 ≡ some a → get_elem? edge.vertices 1 ≡ some z
+    → ((step.forward ≡ true) × (from ≡ a) × (to ≡ z)) ⊎ ((step.forward ≡ false) × (from ≡ z) × (to ≡ a))
+    → (start_of edge step ≡ some from) × (end_of edge step ≡ some to)
+ends_of edge step a z from to is_a is_z (inl (ahead, one, other)) =
+    ( ap (λ d. get_elem? edge.vertices (cond d 0 1)) ahead ∙ is_a ∙ ap some (sym one)
+    , ap (λ d. get_elem? edge.vertices (cond d 1 0)) ahead ∙ is_z ∙ ap some (sym other) )
+ends_of edge step a z from to is_a is_z (inr (back, one, other)) =
+    ( ap (λ d. get_elem? edge.vertices (cond d 0 1)) back ∙ is_z ∙ ap some (sym one)
+    , ap (λ d. get_elem? edge.vertices (cond d 1 0)) back ∙ is_a ∙ ap some (sym other) )

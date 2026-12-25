@@ -1,0 +1,14 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- De Boor's algorithm, from the search for the knots to the last rounding
+pub mod Bound
+pub mod Combined
+pub mod Domain
+pub mod Largest
+pub mod Levels
+pub mod Mix
+pub mod Rows
+pub mod Search
+pub mod Step
+pub mod Table
+pub mod Weight

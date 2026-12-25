@@ -47,7 +47,7 @@ use crate::error::intersect::IntersectFailure;
 
 /// `SmCurveClassification::ReSet(...)` with the constructor's arguments (`lOptDataSize`
 /// and `pOptBorrowedData` are not modelled, see part 1).
-fn reset<O: ClassObject>(
+fn reset<O: ClassObject + 'static>(
     k: &Kernel,
     cc: &mut CurveClassification<O>,
     init: &ClassificationInit<O>,
@@ -67,7 +67,7 @@ fn reset<O: ClassObject>(
     cc.reset(k, &options)
 }
 
-impl<O: ClassObject> CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassification<O> {
     // ---- constructor ------------------------------------------------------------------
 
     /// A classification of `init.curve` over `init.interval` (the full

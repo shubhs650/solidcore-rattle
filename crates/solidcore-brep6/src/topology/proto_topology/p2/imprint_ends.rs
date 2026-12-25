@@ -24,7 +24,7 @@ use crate::nurbs::b_spline_curve_n_lib::TrimMode;
 use crate::surface::surface::p4::NoObject;
 
 /// Methods of [`ProtoTopologyManager`] that need more than its own crate has.
-pub trait ProtoTopologyManagerInBrep6Part3<O: ClassObject>: Sized {
+pub trait ProtoTopologyManagerInBrep6Part3<O: ClassObject + 'static>: Sized {
     fn fit_edge_def_ends_to_proto_vertices(
         &mut self,
         k: &Kernel,
@@ -94,7 +94,7 @@ pub trait ProtoTopologyManagerInBrep6Part3<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> ProtoTopologyManagerInBrep6Part3<O> for ProtoTopologyManager<O> {
+impl<O: ClassObject + 'static> ProtoTopologyManagerInBrep6Part3<O> for ProtoTopologyManager<O> {
     /// The block at the top of the fork's `SmEdgeDefinition::Imprint`: for each end of the
     /// definition's interval whose curve point is off its proto vertex, continue the
     /// curves to the vertex (WR-453) or else move the end

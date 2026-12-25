@@ -112,7 +112,9 @@ pub const UNDERFLOW_ROOT: f64 = 1e-161;
 /// distance of 0).
 #[must_use]
 pub fn distance(a: Point3, b: Point3) -> Bounded {
-    let value = (a - b).length();
+    // `(a - b).length()`, written out for the proof to count its roundings.
+    let (x, y, z) = (a.x - b.x, a.y - b.y, a.z - b.z);
+    let value = cad_geom::vector::non_negative_sqrt((x * x) + (y * y) + (z * z));
     Bounded {
         value,
         bound: gamma(5) * value + UNDERFLOW_ROOT,

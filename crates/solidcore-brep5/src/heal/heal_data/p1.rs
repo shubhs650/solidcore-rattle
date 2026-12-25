@@ -95,7 +95,7 @@ pub struct HealBrepTargets<'a> {
     pub faces: Option<&'a [FaceId]>,
 }
 
-impl<O: LoopObject> HealData<O> {
+impl<O: LoopObject + 'static> HealData<O> {
     /// `ReSet(bReSetNewObjArrays)`: frees the target props, empties the target and
     /// problem lists, zeroes the step statistics and histograms and empties the voxel
     /// model; with `reset_new_obj_arrays` (upstream's default) also empties the lists

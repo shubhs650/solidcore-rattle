@@ -76,7 +76,7 @@ use crate::surface::volume::{Discontinuities3d, Volume};
 /// `sm_InsertSolutions(this, sols, pTemporary, &tol)`: the solutions name the
 /// classification curve and the temporary boundary `index` of `kind`; they are
 /// updated in place as native (short ranges collapse to points).
-pub fn insert_solutions<O: ClassObject>(
+pub fn insert_solutions<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &mut CurveClassification<O>,
@@ -217,7 +217,7 @@ pub fn intersections(
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry8Part8<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry8Part8<O: ClassObject + 'static>: Sized {
     fn intersect_uv_discontinuities(
         &mut self,
         k: &Kernel,
@@ -279,7 +279,7 @@ pub trait CurveClassificationInGeometry8Part8<O: ClassObject>: Sized {
     ) -> Result<bool>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry8Part8<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry8Part8<O> for CurveClassification<O> {
     /// Intersect UV knot lines, forwarding 3D curves to the surface's 3D algorithm.
     /// Missing geometry adapters and deeper insertion callees return `Unported`.
     fn intersect_uv_discontinuities(

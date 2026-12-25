@@ -241,6 +241,12 @@ def main():
             print(f"{it['unit']:40} {it['cases']:6} cases, {word:12} {it['rust']:7.1f} s Rust {it['rattle']:7.1f} s Rattle", flush=True)
             for line in it["lines"]:
                 print(line, flush=True)
+    # A case can be too slow only because of what runs beside it, so its unit gets another run, alone and with ten times the limit.
+    options.limit *= 10
+    for index, it in enumerate(results):
+        if it["slow"]:
+            results[index] = it = compare(it["unit"], options, program)
+            print(f"{it['unit']}, once more and alone: {it['different']} differ, {it['rattle']:.1f} s Rattle", *it["lines"], sep="\n", flush=True)
     results.sort(key=lambda it: it["unit"])
     (WORK / "results.json").write_text(json.dumps(results, indent=1))
     if len(results) == len(names):

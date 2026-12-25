@@ -42,7 +42,7 @@ use super::p1::{
 
 // ---- the manager's members ------------------------------------------------------------
 
-impl<O: ClassObject> ProtoTopologyManager<O> {
+impl<O: ClassObject + 'static> ProtoTopologyManager<O> {
 
     /// Sets an edge definition's interval.
     pub fn set_ed_interval(&mut self, ed: EdgeDefId, ivl: Extent1d) -> Result<()> {
@@ -240,7 +240,7 @@ impl<O: ClassObject> ProtoTopologyManager<O> {
     }
 }
 
-impl<O: ClassObject> ProtoTopologyManager<O> {
+impl<O: ClassObject + 'static> ProtoTopologyManager<O> {
     /// Not upstream (#17527): adds to an overlapping proto edge `group` whose lowest source
     /// topology is an edge in one B-rep and a face in the other (`topo1`, `topo2`, either
     /// way round) every other listed proto edge that has definitions and all of whose

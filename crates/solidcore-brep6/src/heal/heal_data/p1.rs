@@ -91,7 +91,7 @@ fn brep_find_and_set_infinite_region(k: &mut Kernel, b: &mut Brep) -> Result<()>
 }
 
 /// Methods of [`HealData`] that need more than its own crate has.
-pub trait HealDataInBrep6<O: LoopObject>: Sized {
+pub trait HealDataInBrep6<O: LoopObject + 'static>: Sized {
     fn heal_brep(
         &mut self,
         k: &mut Kernel,
@@ -138,7 +138,7 @@ pub trait HealDataInBrep6<O: LoopObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: LoopObject> HealDataInBrep6<O> for HealData<O> {
+impl<O: LoopObject + 'static> HealDataInBrep6<O> for HealData<O> {
     /// `HealBrep`: targets the given (or every) vertex, edge and face of `b`, resets
     /// the healer, loads the targets and runs the heal sequence through `healer_op`
     /// (`HealTgts`). Without a B-rep there is nothing to do.

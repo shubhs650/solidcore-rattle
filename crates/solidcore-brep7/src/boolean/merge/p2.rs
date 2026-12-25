@@ -138,7 +138,7 @@ use crate::topology::{
     VertexId,
 };
 
-impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> MergeState<TopologyIntersector<O>> {
     /// `SmMerge(crContext, pBrep, pOtherBrep, dApproxTol3d, dAngleTolRadians,
     /// pOptMergeOptions)`: the intersector over both B-reps with the given
     /// tolerances, the default controls, then the options (a null pointer keeps the
@@ -921,7 +921,7 @@ fn tolerance_of<O, B: IntersectorBrep<O>>(brep: &B, topo: O) -> Result<f64> {
 }
 
 /// The other mate of `entity` when it is of `kind` (`SM_CAST_PTR`).
-fn other_mate_of_kind<O: ClassObject + SolutionObject + Ord>(
+fn other_mate_of_kind<O: ClassObject + SolutionObject + Ord + 'static>(
     ti: &TopologyIntersector<O>,
     entity: O,
     kind: ClassObjectKind,
@@ -930,7 +930,7 @@ fn other_mate_of_kind<O: ClassObject + SolutionObject + Ord>(
         .filter(|o| o.class_kind() == kind)
 }
 
-impl<O: ClassObject + SolutionObject + Ord> MergeState<TopologyIntersector<O>> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> MergeState<TopologyIntersector<O>> {
     /// `MergeAddedFace`: [`MergeState::merge_added_topology`] of one face of the
     /// primary B-rep with its edges and vertices, with
     /// [`MERGE_ADDED_FACE_OPTIONS`]. `bDoGluing` is unused upstream.

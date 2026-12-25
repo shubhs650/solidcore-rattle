@@ -55,7 +55,7 @@ pub(super) fn define_proto_vertices_on_seams<O>(
     mgr: &mut ProtoTopologyManager<O>,
 ) -> Result<()>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
 {
     let straddles = mgr.seam_straddles().to_vec();
     for straddle in straddles {
@@ -76,7 +76,7 @@ fn define_on_seam<O>(
     straddle: &SeamStraddle,
 ) -> Result<()>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
 {
     let gone = || SolidError::invalid_input(OP, "proto vertex or definition is deleted");
     let SeamStraddle {
@@ -178,7 +178,7 @@ where
 /// The edges of `face` both of whose uses lie on it (its seams).
 fn seam_edges<O>(brep: &impl IntersectorBrep<O>, face: O) -> Result<Vec<O>>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
 {
     let mut seams = Vec::new();
     for e in brep.face_edges(face)? {

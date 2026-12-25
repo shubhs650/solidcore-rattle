@@ -52,4 +52,5 @@ sum_bounds: ensures { specs.EnclosesSum a b result }
 product_bounds: ensures { specs.EnclosesProduct a b result }
 quotient_bounds: ensures { specs.EnclosesQuotient a b result }
 signed_underflow: ensures { specs.AreAtZero a b result }
+distance: ensures { specs.BoundsDistance a b result }
 difference: ensures { specs.BoundsDifference a b result }

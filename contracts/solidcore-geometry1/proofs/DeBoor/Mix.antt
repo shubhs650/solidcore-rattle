@@ -1,0 +1,131 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- One step of de Boor's algorithm: what rounding adds to (1 - a) q + a c.
+from Prim.Native.Nat use ℕ, ◌^◌
+from RattleFloats.Proofs.Held use binade, half
+from RattleFloats.Proofs.Rounding use fl_error_in_binade, step_pos
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use fl, step
+from RattleIeee.Float use binary64
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra, ≤_trans
+from reals.Solver.Order use abs-≤, abs_nonneg, neg-≤-abs, ≤-abs
+from std.Logic use inl, inr
+from std.Path use ap, subst, ◌≡◌
+
+abbrev pub u : ℚ
+u = 1 // (2 ^ 53)
+
+-- The least step of all, which a product may lose
+abbrev pub tiny : ℚ
+tiny = step binary64 0
+
+-- x is at most e, whatever its sign.
+abbrev pub Within : (x e : ℚ) → Type 0
+Within x e = (x ≤ e) × (neg x ≤ e)
+
+pub within : (x e : ℚ) → abs x ≤ e → Within x e
+within x e most = (≤_trans _ _ _ (≤-abs ℚ_algebra x) most, ≤_trans _ _ _ (neg-≤-abs ℚ_algebra x) most)
+
+pub sized : (x e : ℚ) → Within x e → abs x ≤ e
+sized x e (above, below) = abs-≤ ℚ_algebra x e above below
+
+pub rounds : (q : ℚ) → Within (fl binary64 q - q) (u * abs q + tiny)
+rounds q =
+    let r = fl binary64 q in
+    let (k, (short, place)) = binade binary64 q in
+    let near = fl_error_in_binade binary64 k q short in
+    let size = abs_nonneg ℚ_algebra q in
+    let part : 1 // 2 * step binary64 k ≡ u * (half binary64 * step binary64 k) =
+      ring (reify atom) unfold alike in tt in
+    elim place [
+      | inl lowest ↦
+          let least : step binary64 k ≡ tiny = ap (step binary64) lowest in
+          let some = step_pos binary64 0 in
+          (lin (near.0 & near.1 & least & size & some) (reify atom) unfold follows in tt, lin (near.0 & near.1 & least & size & some) (reify atom) unfold follows in tt)
+      | inr large ↦
+          let some = step_pos binary64 0 in
+          (lin (near.0 & near.1 & part & large & some) (reify atom) unfold follows in tt, lin (near.0 & near.1 & part & large & some) (reify atom) unfold follows in tt)
+    ]
+
+-- x times a number from 0 to s
+pub scaled : (s x e : ℚ) → 𝟘 ≤ s → Within x e → Within (s * x) (s * e)
+scaled s x e above (most, least) =
+    (lin (above ✕ most) (reify atom) unfold follows in tt, lin (above ✕ least) (reify atom) unfold follows in tt)
+
+times : (x y e f : ℚ) → Within x e → Within y f → Within (x * y) (e * f)
+times x y e f (x_most, x_least) (y_most, y_least) =
+    ( lin (x_most ✕ y_least & x_least ✕ y_most) (reify atom) unfold follows in tt
+    , lin (x_most ✕ y_most & x_least ✕ y_least) (reify atom) unfold follows in tt )
+
+-- S is the size of the points before the step, and E their error; s, p, t and r are what the four operations gave.
+mod _ (a A s q c Q C p t r S E eta : ℚ)
+    (a_above : 𝟘 ≤ a) (a_most : a ≤ 𝟙) (A_above : 𝟘 ≤ A) (A_most : A ≤ 𝟙) (a_near : Within (a - A) (nat 4 * u))
+    (S_above : 𝟘 ≤ S) (eta_above : 𝟘 ≤ eta) (eta_u : nat 1000 * eta ≤ u) (eta_S : nat 1000 * eta ≤ u * S)
+    (q_size : Within q S) (c_size : Within c S) (q_near : Within (q - Q) E) (c_near : Within (c - C) E)
+    (s_above : 𝟘 ≤ s) (s_most : s ≤ 𝟙) (s_near : Within (s - (𝟙 - a)) (u + eta))
+    (p_near : Within (p - s * q) (u * (s * S) + eta)) (t_near : Within (t - a * c) (u * (a * S) + eta))
+  where
+  abbrev w : ℚ
+  w = u * S
+
+  w_above : 𝟘 ≤ w
+  w_above = let u_above : 𝟘 ≤ u = //_nonneg _ _ in lin (u_above ✕ S_above) (reify atom) unfold follows in tt
+
+  few : nat 1000 * (u * w) ≤ w
+  few = lin (w_above) (reify atom) unfold follows in tt
+
+  eta_w : nat 1000 * (eta * S) ≤ w
+  eta_w = lin (eta_u ✕ S_above) (reify atom) unfold follows in tt
+
+  -- The two weights are hardly more than one together.
+  weights : (e : ℚ) → 𝟘 ≤ e → (s + a) * e ≤ e + (u + eta) * e
+  weights e above = lin (s_near.0 ✕ above) (reify atom) unfold follows in tt
+
+  pub sum_size : Within (p + t) (S + 201 // 100 * w)
+  sum_size =
+      let (p_one, p_two) = p_near in
+      let (t_one, t_two) = t_near in
+      let (sq_one, sq_two) = scaled s q S s_above q_size in
+      let (ac_one, ac_two) = scaled a c S a_above c_size in
+      let of_size = weights S S_above in
+      let of_error = weights w w_above in
+      ( lin (p_one & t_one & sq_one & ac_one & of_size & of_error & few & eta_w & eta_S & w_above) (reify atom) unfold follows in tt
+      , lin (p_two & t_two & sq_two & ac_two & of_size & of_error & few & eta_w & eta_S & w_above) (reify atom) unfold follows in tt )
+
+  mod _ (r_near : Within (r - (p + t)) (u * (S + 201 // 100 * w) + eta)) where
+    pub size_after : Within r (S + nat 4 * w)
+    size_after =
+        ( lin (sum_size.0 & r_near.0 & few & eta_S & w_above) (reify atom) unfold follows in tt
+        , lin (sum_size.1 & r_near.1 & few & eta_S & w_above) (reify atom) unfold follows in tt )
+
+    -- (1 - A) (q - Q) + A (c - C) is as small as the larger of the two.
+    kept : Within ((𝟙 - A) * (q - Q) + A * (c - C)) E
+    kept =
+        let rest : 𝟘 ≤ 𝟙 - A = lin A_most (reify atom) unfold follows in tt in
+        ( lin (rest ✕ q_near.0 & A_above ✕ c_near.0) (reify atom) unfold follows in tt
+        , lin (rest ✕ q_near.1 & A_above ✕ c_near.1) (reify atom) unfold follows in tt )
+
+    -- The weight's own error moves the point along the line between the two.
+    moved : Within ((a - A) * (c - q)) (nat 8 * w)
+    moved =
+        let apart : Within (c - q) (nat 2 * S) =
+          (lin (c_size.0 & q_size.1) (reify atom) unfold follows in tt, lin (c_size.1 & q_size.0) (reify atom) unfold follows in tt) in
+        let most = times (a - A) (c - q) (nat 4 * u) (nat 2 * S) a_near apart in
+        (lin most.0 (reify atom) unfold follows in tt, lin most.1 (reify atom) unfold follows in tt)
+
+    lost : Within ((s - (𝟙 - a)) * q) ((u + eta) * S)
+    lost = times (s - (𝟙 - a)) q (u + eta) S s_near q_size
+
+    -- Where the difference comes from
+    parts : r - ((𝟙 - A) * Q + A * C)
+        ≡ (r - (p + t)) + ((p - s * q) + (t - a * c)) + (s - (𝟙 - a)) * q + (a - A) * (c - q) + ((𝟙 - A) * (q - Q) + A * (c - C))
+    parts = ring (reify atom) unfold alike in tt
+
+    pub error_after : Within (r - ((𝟙 - A) * Q + A * C)) (E + 111 // 10 * w)
+    error_after =
+        let of_error = weights w w_above in
+        ( lin (parts & r_near.0 & p_near.0 & t_near.0 & lost.0 & moved.0 & kept.0 & of_error & few & eta_w & eta_S & w_above)
+            (reify atom) unfold follows in tt
+        , lin (parts & r_near.1 & p_near.1 & t_near.1 & lost.1 & moved.1 & kept.1 & of_error & few & eta_w & eta_S & w_above)
+            (reify atom) unfold follows in tt )

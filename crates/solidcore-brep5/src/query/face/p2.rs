@@ -41,7 +41,7 @@ use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, LoopId, VertexId, Vertexu
 
 /// `SmProtoVertex::GetCaptureDistance`: the capture distance of the owning manager.
 #[must_use]
-pub fn proto_vertex_capture_distance<O: ClassObject>(mgr: &ProtoTopologyManager<O>) -> f64 {
+pub fn proto_vertex_capture_distance<O: ClassObject + 'static>(mgr: &ProtoTopologyManager<O>) -> f64 {
     mgr.capture_distance()
 }
 
@@ -49,7 +49,7 @@ pub fn proto_vertex_capture_distance<O: ClassObject>(mgr: &ProtoTopologyManager<
 /// the larger of its own tolerance (`m_dTol`) and the manager's capture distance (the
 /// SMLib fork's `SmProtoVertex::GetContainmentRadius`, split out of `ContainsPoint`).
 #[must_use]
-pub fn proto_vertex_containment_radius<O: ClassObject>(
+pub fn proto_vertex_containment_radius<O: ClassObject + 'static>(
     mgr: &ProtoTopologyManager<O>,
     pv: &ProtoVertex,
 ) -> f64 {
@@ -60,7 +60,7 @@ pub fn proto_vertex_containment_radius<O: ClassObject>(
 /// `SmProtoVertex::ContainsPoint`: whether `position` is within
 /// [`proto_vertex_containment_radius`] of the proto vertex's position.
 #[must_use]
-pub fn proto_vertex_contains_point<O: ClassObject>(
+pub fn proto_vertex_contains_point<O: ClassObject + 'static>(
     mgr: &ProtoTopologyManager<O>,
     pv: &ProtoVertex,
     position: Point3,

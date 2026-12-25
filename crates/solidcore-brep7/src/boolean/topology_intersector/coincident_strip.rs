@@ -118,7 +118,7 @@ use super::p2::IntersectorBrepP2;
 /// # Errors
 ///
 /// Those of the curve evaluations and the zone tolerances; cancellation.
-pub fn crossing_inside_coincident_pair<O: ClassObject>(
+pub fn crossing_inside_coincident_pair<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &mut impl IntersectorBrepP2<O>,
     fa: O,
@@ -199,7 +199,7 @@ pub fn crossing_inside_coincident_pair<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the topology walk and the zone tolerances.
-fn boundary_hulls<O: ClassObject>(
+fn boundary_hulls<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     face: O,
@@ -239,7 +239,7 @@ fn boundary_hulls<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the topology walk, the zone tolerances and the end evaluations.
-fn crosses_plane<O: ClassObject>(
+fn crosses_plane<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     face: O,
@@ -270,7 +270,7 @@ fn crosses_plane<O: ClassObject>(
 }
 
 /// The plane of `face` when its surface is planar with a valid normal.
-fn plane_pos<O: ClassObject>(brep: &impl IntersectorBrepP2<O>, face: O) -> Option<PlanePos> {
+fn plane_pos<O: ClassObject + 'static>(brep: &impl IntersectorBrepP2<O>, face: O) -> Option<PlanePos> {
     let srf = brep
         .face_surface(face)
         .flatten()
@@ -304,7 +304,7 @@ fn plane_pos<O: ClassObject>(brep: &impl IntersectorBrepP2<O>, face: O) -> Optio
 ///
 /// Those of the curve evaluations and of the strip test; [`SolidError::InvalidInput`] for a
 /// classification whose curve cannot be resolved.
-pub fn strip_contacts<O: ClassObject + SolutionObject + Ord>(
+pub fn strip_contacts<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     brep: &mut impl IntersectorBrepP2<O>,
     intersections: &[FacePairIntersection<O>],
@@ -378,7 +378,7 @@ pub fn strip_contacts<O: ClassObject + SolutionObject + Ord>(
 /// # Errors
 ///
 /// The kernel's cancellation and those of the topology and curve queries.
-pub fn seam_strip_contacts<O: ClassObject + SolutionObject + Ord>(
+pub fn seam_strip_contacts<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     intersections: &[FacePairIntersection<O>],
@@ -436,7 +436,7 @@ pub fn seam_strip_contacts<O: ClassObject + SolutionObject + Ord>(
 /// Whether `face`'s interior along `edge` lies toward the crossing line (`off` points from
 /// the crossing line to `edge`, so `face`'s inward binormal at `edge`'s midpoint must dot
 /// negatively with `off`).
-fn faces_inward<O: ClassObject>(
+fn faces_inward<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &mut impl IntersectorBrepP2<O>,
     edge: O,
@@ -456,7 +456,7 @@ fn faces_inward<O: ClassObject>(
 }
 
 /// Maximum zone tolerance of `edge`'s start and end vertices.
-fn edge_end_tol<O: ClassObject>(
+fn edge_end_tol<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     edge: O,
@@ -476,7 +476,7 @@ fn edge_end_tol<O: ClassObject>(
 /// `other_plane` ([`edge_on_plane`]) that runs parallel to and covers the crossing line
 /// `(p0, dir, len)`, with `face`'s interior toward the crossing.
 #[allow(clippy::too_many_arguments)]
-fn face_edge_sides<O: ClassObject>(
+fn face_edge_sides<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &mut impl IntersectorBrepP2<O>,
     face: O,
@@ -539,7 +539,7 @@ fn face_edge_sides<O: ClassObject>(
 /// `other_plane` (that of a face of zone tolerance `other_face_tol`): the intersection
 /// tolerance of the edge's and the face's, at least the crossing's, when every hull point
 /// is proved within it ([`PlanePos::distance_bound`]); else `None`.
-fn edge_on_plane<O: ClassObject>(
+fn edge_on_plane<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     edge: O,
@@ -560,7 +560,7 @@ fn edge_on_plane<O: ClassObject>(
 /// tolerance of the other plane, parallel to and covering the crossing, the face's interior
 /// toward it), and the two sides that close it when edges of the two faces bound it on both
 /// sides; `None` when there is no such side.
-fn in_coincident_strip<O: ClassObject, I: PartialEq>(
+fn in_coincident_strip<O: ClassObject + 'static, I: PartialEq>(
     k: &Kernel,
     brep: &mut impl IntersectorBrepP2<O>,
     crossing: &Def<O, I>,

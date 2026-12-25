@@ -64,7 +64,7 @@ use crate::topology::{
 /// The classifications name the face's own B-rep objects
 /// ([`crate::topology::face::p4::has_seam_problem_in_brep_mut`]); the other optional
 /// arguments keep their defaults (periodicity tested, local face properties).
-fn has_seam_problem<O: LoopObject>(
+fn has_seam_problem<O: LoopObject + 'static>(
     k: &Kernel,
     b: &mut Brep,
     f: FaceId,
@@ -93,7 +93,7 @@ fn has_seam_problem<O: LoopObject>(
 /// face `f`'s own B-rep for its `dir` seam
 /// ([`crate::topology::face::p4::merge_seam_intervals`]): the faces, edges and
 /// vertices the merge made, resolved to ids by the face's objects, else by `resolve`.
-fn merge_intervals<O: LoopObject>(
+fn merge_intervals<O: LoopObject + 'static>(
     k: &mut Kernel,
     c: &mut CurveClassification<O>,
     dir: SurfParamType,
@@ -158,7 +158,7 @@ fn merge_intervals<O: LoopObject>(
 /// `GetUpwardVertexuses`, `GetBrep`, `SmFace::Notify` (also through `ReplaceSurface`),
 /// `HasSeamProblem`, the split).
 #[allow(clippy::too_many_arguments)] // one upstream routine
-pub fn move_seam<O: LoopObject>(
+pub fn move_seam<O: LoopObject + 'static>(
     k: &mut Kernel,
     b: &mut Brep,
     f: FaceId,
@@ -194,7 +194,7 @@ pub fn move_seam<O: LoopObject>(
 ///
 /// As [`move_seam`].
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)] // one upstream routine
-pub fn move_seam_notified<O: LoopObject>(
+pub fn move_seam_notified<O: LoopObject + 'static>(
     k: &mut Kernel,
     b: &mut Brep,
     mut env: Option<&mut crate::topology::edge::NotifyEnv<'_>>,
@@ -702,7 +702,7 @@ pub fn move_seam_notified<O: LoopObject>(
 /// `SM_ERR_NULL_POINTER` for one left with none; [`SolidError::Unported`]
 /// (`HasSeamProblem`; the deferrals of `MergeIntervals`' callees).
 #[allow(clippy::too_many_arguments)] // one upstream routine
-pub fn split_at_seam<O: LoopObject>(
+pub fn split_at_seam<O: LoopObject + 'static>(
     k: &mut Kernel,
     b: &mut Brep,
     f: FaceId,
@@ -733,7 +733,7 @@ pub fn split_at_seam<O: LoopObject>(
 ///
 /// As [`split_at_seam`].
 #[allow(clippy::too_many_arguments)] // one upstream routine
-pub fn split_at_seam_notified<O: LoopObject>(
+pub fn split_at_seam_notified<O: LoopObject + 'static>(
     k: &mut Kernel,
     b: &mut Brep,
     env: Option<&mut crate::topology::edge::NotifyEnv<'_>>,
@@ -1043,7 +1043,7 @@ fn complete_face_seams_edit(
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn split_at_seam_depth<O: LoopObject>(
+pub fn split_at_seam_depth<O: LoopObject + 'static>(
     k: &mut Kernel,
     b: &mut Brep,
     env: Option<&mut crate::topology::edge::NotifyEnv<'_>>,
@@ -1144,7 +1144,7 @@ pub fn split_at_seam_depth<O: LoopObject>(
 /// B-rep's editing and the context's Boolean flag set; then, for a closed surface that
 /// had only vertex loops, the inserted seams' loop becomes the outer loop.
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
-pub fn split_at_seam_merges<O: LoopObject>(
+pub fn split_at_seam_merges<O: LoopObject + 'static>(
     k: &mut Kernel,
     b: &mut Brep,
     mut env: Option<&mut crate::topology::edge::NotifyEnv<'_>>,

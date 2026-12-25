@@ -29,7 +29,7 @@ use crate::nurbs::b_spline_curve::p1::BSplineCurve;
 use crate::surface::offset_surface::{OffsetSurface, SS_UNKNOWN};
 use crate::surface::surface::Surface;
 
-impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> FilletExecutive<O> {
 
     /// Reset the execution switches and per-preparation bookkeeping shared by
     /// native parameter setup and the session's two-offset convenience setup.

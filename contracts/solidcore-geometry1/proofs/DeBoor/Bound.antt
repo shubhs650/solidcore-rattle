@@ -1,0 +1,103 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The bound that is given with the point is large enough, also after its own two roundings.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Mix use Within, rounds, sized, tiny, u, within
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Step use gave, least_is, one_held, plain, rounded_near, usual_most
+from Rattle.solidcore_base.specs use IsGamma
+from Rattle.solidcore_geometry1.specs.DeBoor use IsUsual
+from RattleFloats.Proofs.ErrorFree use Good, add_good, mul_good
+from RattleFloats.Proofs.Fractions use //_le_iff, //_mono, nat-mul-//
+from RattleFloats.Proofs.Rounding use fl_mono
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Arithmetic use add, mul
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from native.Nat use mul-one
+from reals.Rational.Rat use nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, nat-add, ≤_trans
+from std.Path use ap, ap₂, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+mod _ (p : ℕ) (p_most : p N.≤ 25) (g e s part out : Float)
+    (g_fit : T (fits binary64 g)) (e_good : Good e) (s_good : Good s)
+    (g_is : IsGamma (12 N.* p N.+ 4) g)
+    (part_is : canonicalize part ≡ mul binary64 (rounded binary64 g) (rounded binary64 s))
+    (out_is : canonicalize out ≡ add binary64 (rounded binary64 e) (rounded binary64 part))
+    (usual : IsUsual (nat (2 ^ 1000)) (val s)) (e_above : 𝟘 ≤ val e) (e_most : val e ≤ val s) where
+  n : ℕ
+  n = 12 N.* p N.+ 4
+
+  few : n N.≤ 304
+  unfolding n
+  few = omega only p_most
+
+  g_known : IsFinite g × (val g ≡ fl binary64 (n // (2 ^ 53 N.- n))) × (n // (2 ^ 53) ≤ val g)
+  unfolding n
+  g_known = g_is (omega only p_most)
+
+  s_above : 𝟘 ≤ val s
+  s_above = ≤_trans _ _ _ (//_nonneg _ _) usual.0
+
+  g_above : 𝟘 ≤ val g
+  g_above = ≤_trans _ _ _ (//_nonneg _ _) g_known.2
+
+  g_most : val g ≤ 𝟙
+  g_most =
+      let least : n // (2 ^ 53 N.- n) ≤ 𝟙 = (//_le_iff n (2 ^ 53 N.- n) 1 1 (omega only few) omega).1 (omega only few) in
+      subst₂ ◌≤◌ (sym g_known.1) one_held (fl_mono binary64 _ _ least)
+
+  -- 12 p + 4 roundings' worth
+  g_least : (nat 12 * nat p + nat 4) * u ≤ val g
+  unfolding n
+  g_least =
+      let whole : nat (12 N.* p N.+ 4) ≡ nat 12 * nat p + nat 4 =
+        nat-add (12 N.* p) 4 ∙ ap (λ z. z + nat 4) (sym (nat-mul-// 12 p 1)) in
+      let share : nat (12 N.* p N.+ 4) * u ≡ (12 N.* p N.+ 4) // (2 ^ 53) =
+        nat-mul-// (12 N.* p N.+ 4) 1 (2 ^ 53) ∙ ap (λ (m : ℕ). m // (2 ^ 53)) (mul-one _) in
+      subst (λ z. z ≤ val g) (sym share ∙ ap (λ z. z * u) whole) g_known.2
+
+  product : Good part × Within (val part - val g * val s) (u * val s + tiny)
+  product =
+      let size : Within (val g * val s) (val s) =
+        ( lin (g_most ✕ s_above) (reify atom) unfold follows in tt
+        , lin (g_above ✕ s_above & s_above) (reify atom) unfold follows in tt ) in
+      let twice : Within (val g * val s) (nat 2 * val s) =
+        (lin (size.0 & s_above) (reify atom) unfold follows in tt, lin (size.1 & s_above) (reify atom) unfold follows in tt) in
+      let g_good : Good g = (g_known.0, g_fit) in
+      let (good, value) = mul_good g s g_good s_good
+        (usual_most (val s) _ (lin usual.1 (reify atom) unfold follows in tt) twice) in
+      let same = gave part _ (part_is ∙ ap₂ (mul binary64) (plain g g_good) (plain s s_good)) good in
+      ( subst Good (sym same) good
+      , subst (λ z. Within (z - val g * val s) (u * val s + tiny)) (sym (ap val same ∙ value)) (rounded_near _ _ size) )
+
+  pub bound_holds : IsFinite out × (val e + nat p * (23 // (2 ^ 54) * val s) ≤ val out)
+  bound_holds =
+      let p_above : 𝟘 ≤ nat p = //_nonneg _ _ in
+      let share : nat 1000 * tiny ≤ u * val s = lin (least_is & usual.0) (reify atom) unfold follows in tt in
+      let tiny_above : 𝟘 ≤ tiny = //_nonneg _ _ in
+      let gs_above = both_above g_above s_above in
+      let gs_most : val g * val s ≤ val s = lin (g_most ✕ s_above) (reify atom) unfold follows in tt in
+      let gs_least : (nat 12 * nat p + nat 4) * u * val s ≤ val g * val s = lin (g_least ✕ s_above) (reify atom) unfold follows in tt in
+      let ps_above : 𝟘 ≤ nat p * val s = both_above p_above s_above in
+      let near = product.1 in
+      let most : ℚ = val e + val g * val s + u * val s + tiny in
+      let size : Within (val e + val part) most =
+        ( lin near.0 (reify atom) unfold follows in tt
+        , lin (near.1 & e_above & gs_above) (reify atom) unfold follows in tt ) in
+      let twice : Within (val e + val part) (nat 2 * (nat 2 * val s)) =
+        ( lin (size.0 & e_most & gs_most & share & s_above & tiny_above) (reify atom) unfold follows in tt
+        , lin (size.1 & e_most & gs_most & share & s_above & tiny_above) (reify atom) unfold follows in tt ) in
+      let (good, value) = add_good e part e_good product.0
+        (usual_most (nat 2 * val s) _ (lin usual.1 (reify atom) unfold follows in tt) twice) in
+      let same = gave out _ (out_is ∙ ap₂ (add binary64) (plain e e_good) (plain part product.0)) good in
+      let out_near : Within (val out - (val e + val part)) (u * most + tiny) =
+        subst (λ z. Within (z - (val e + val part)) (u * most + tiny)) (sym (ap val same ∙ value)) (rounded_near _ _ size) in
+      ( (subst Good (sym same) good).0
+      , lin (out_near.1 & near.1 & gs_least & gs_most & ps_above & e_most & share & s_above & tiny_above) (reify atom) unfold follows in tt )
+    where
+      both_above : {x y : ℚ} → 𝟘 ≤ x → 𝟘 ≤ y → 𝟘 ≤ x * y
+      both_above x_above y_above = lin (x_above ✕ y_above) (reify atom) unfold follows in tt

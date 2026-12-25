@@ -82,7 +82,7 @@ pub trait ClassGeometryMut<O>: ClassGeometry<O> {
 /// A mutable adapter: the edits are made.
 pub struct Mutable<'g, G>(&'g mut G);
 
-impl<O: ClassObject, G: ClassGeometryMut<O>> Access<O> for Mutable<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometryMut<O>> Access<O> for Mutable<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0
@@ -120,7 +120,7 @@ impl<O: ClassObject, G: ClassGeometryMut<O>> Access<O> for Mutable<'_, G> {
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep6Part4<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep6Part4<O: ClassObject + 'static>: Sized {
     fn extract_geometry_mut(
         &mut self,
         k: &Kernel,
@@ -165,7 +165,7 @@ pub trait CurveClassificationInBrep6Part4<O: ClassObject>: Sized {
     ) -> Result<MergedTopology<O>, PartialMergeError<O>>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep6Part4<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep6Part4<O> for CurveClassification<O> {
     /// [`CurveClassification::extract_geometry`] over topology the homogenization's
     /// point drops may change ([`CurveClassification::homogenize_mut`]): a drop onto a
     /// face makes and keeps the face's trimmed surface cache on its B-rep, as upstream.
@@ -289,7 +289,7 @@ impl<O: ClassObject> CurveClassificationInBrep6Part4<O> for CurveClassification<
 /// # Errors
 /// As [`insert_solutions`], without the deferral of the edit; a vertex the adapter
 /// cannot resolve mutably is invalid input.
-pub fn insert_solutions_mut<O: ClassObject>(
+pub fn insert_solutions_mut<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &mut impl ClassGeometryMut<O>,
     classification: &mut CurveClassification<O>,

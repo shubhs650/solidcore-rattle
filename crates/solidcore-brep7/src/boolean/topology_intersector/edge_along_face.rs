@@ -122,7 +122,7 @@ use super::p2::IntersectorBrepP2;
 /// # Errors
 ///
 /// Those of the curve evaluations, the drops and the tolerance setter; cancellation.
-pub fn merge_runs_beside_edges<O: ClassObject + Ord>(
+pub fn merge_runs_beside_edges<O: ClassObject + Ord + 'static>(
     k: &Kernel,
     brep: &mut impl IntersectorBrepP2<O>,
     intersections: &mut [FacePairIntersection<O>],

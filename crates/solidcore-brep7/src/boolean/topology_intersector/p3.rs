@@ -171,7 +171,7 @@ fn is_plane<O: Copy>(brep: &impl IntersectorBrep<O>, surface: O) -> Result<bool>
     Ok(matches!(s.kind(), SurfaceKind::Plane(_)))
 }
 
-impl<O: ClassObject + SolutionObject + Ord> TopologyIntersector<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> TopologyIntersector<O> {
     // ---- MergeCurveClasses ------------------------------------------------------------------
 
     /// `MergeCurveClasses(rCrvClass1, rCrvClass2, bMergeSingularities,

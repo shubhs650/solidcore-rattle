@@ -85,7 +85,7 @@ use crate::topology::face::p1::{self as fp1, SeamProblem};
 use crate::topology::vertex;
 
 /// Methods of [`HealData`] that need more than its own crate has.
-pub trait HealDataInBrep6Part3<O: LoopObject>: Sized {
+pub trait HealDataInBrep6Part3<O: LoopObject + 'static>: Sized {
     fn update_tracked_targets(
         &mut self,
         k: &mut Kernel,
@@ -132,7 +132,7 @@ pub trait HealDataInBrep6Part3<O: LoopObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: LoopObject> HealDataInBrep6Part3<O> for HealData<O> {
+impl<O: LoopObject + 'static> HealDataInBrep6Part3<O> for HealData<O> {
     /// Applies a stopped topology tracker's remove/add lists. `resolve` maps its
     /// opaque keys to typed ids, including ids of removed objects; an unresolved
     /// remove entry cannot match a target, an unresolved add is skipped.
@@ -539,7 +539,7 @@ fn delete_edge(k: &mut Kernel, b: &mut Brep, e: EdgeId) -> Result<Changes> {
 }
 
 /// Methods of [`HealData`] that need more than its own crate has.
-pub trait HealDataInBrep6Part4<O: LoopObject>: Sized {
+pub trait HealDataInBrep6Part4<O: LoopObject + 'static>: Sized {
     fn fix_degen_faces(
         &mut self,
         k: &mut Kernel,
@@ -585,7 +585,7 @@ pub trait HealDataInBrep6Part4<O: LoopObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: LoopObject> HealDataInBrep6Part4<O> for HealData<O> {
+impl<O: LoopObject + 'static> HealDataInBrep6Part4<O> for HealData<O> {
     /// Squeezes every degenerate face (vertex-only loops included), then removes the
     /// wire edges left behind and the face's vertices that became shell vertices.
     fn fix_degen_faces(
@@ -1078,7 +1078,7 @@ impl<O: LoopObject> HealDataInBrep6Part4<O> for HealData<O> {
         )
     }
 }
-fn refresh_stage2<O: LoopObject>(
+fn refresh_stage2<O: LoopObject + 'static>(
     k: &Kernel,
     b: &Brep,
     p: &mut FaceProps<O>,
@@ -1124,7 +1124,7 @@ fn delete_vertex(k: &mut Kernel, b: &mut Brep, v: VertexId) -> Result<Changes> {
 /// pThisFaceProps)` under [`tracked_edit`]; upstream ignores the plan results (debug
 /// output only) and keeps no new split topology, while `ReplaceSurface`'s
 /// `SM_NO_POST_EDIT` marks the face removed and re-added in the tracker.
-fn move_seam<O: LoopObject>(
+fn move_seam<O: LoopObject + 'static>(
     k: &mut Kernel,
     b: &mut Brep,
     f: FaceId,
@@ -1165,7 +1165,7 @@ fn move_seam<O: LoopObject>(
 /// under the loop's topology tracker ([`tracked_edit`]): the new faces, and what the
 /// tracker recorded. The classification handles name the B-rep's own topology
 /// ([`LoopObject::as_topology`]).
-fn split_face_at_seam<O: LoopObject>(
+fn split_face_at_seam<O: LoopObject + 'static>(
     k: &mut Kernel,
     b: &mut Brep,
     f: FaceId,

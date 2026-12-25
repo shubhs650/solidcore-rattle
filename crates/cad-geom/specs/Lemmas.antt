@@ -5,6 +5,7 @@ pub mod Fields
 pub mod Signs
 pub mod Neighbours
 pub mod Outward
+pub mod Roots
 from Rattle.cad_geom.specs.Words use
     ComesAbove, ComesBelow, Encloses, HasEnds, Holds, HoldsRounded, IsAbove, IsBelow, IsWhole, RoundsFrom, RoundsTo, larger
 from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl

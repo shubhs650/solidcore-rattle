@@ -38,7 +38,7 @@ use super::p1::{missing_defect, EDGE_NO_VERTEX, PC_NO_OBJECT};
 use crate::error::intersect::IntersectFailure;
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry9Part2<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry9Part2<O: ClassObject + 'static>: Sized {
     fn find_point_class(
         &self,
         k: &Kernel,
@@ -48,7 +48,7 @@ pub trait CurveClassificationInGeometry9Part2<O: ClassObject>: Sized {
     ) -> Result<PointClassification<O>>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry9Part2<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry9Part2<O> for CurveClassification<O> {
     /// The point classification at curve parameter `param`
     /// (`SmCurveClassification::FindPointClass`): that of the interval start, interior or
     /// end [`CurveClassification::find_interval`] picks.

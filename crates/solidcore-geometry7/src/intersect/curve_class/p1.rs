@@ -37,7 +37,7 @@ use crate::EntityRef;
 use crate::error::intersect::IntersectFailure;
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry7<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry7<O: ClassObject + 'static>: Sized {
     fn source_reach_in(
         &self,
         k: &Kernel,
@@ -53,7 +53,7 @@ pub trait CurveClassificationInGeometry7<O: ClassObject>: Sized {
     ) -> Result<SourceReach>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry7<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry7<O> for CurveClassification<O> {
     /// Not upstream: how far across itself the classified curve `working` is known
     /// (docs/booleans.md, "Seams and poles"): what was set; else, for the intersection
     /// curve of the classification's two surfaces (`SetIntersectData`), its tolerance over

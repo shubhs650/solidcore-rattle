@@ -36,7 +36,7 @@ use crate::surface::surface::{Surface, SurfaceKind};
 use crate::surface::volume::{Discontinuities3d, Volume};
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry9Part5<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry9Part5<O: ClassObject + 'static>: Sized {
     fn intersect_natural_bounds(
         &mut self,
         k: &Kernel,
@@ -61,7 +61,7 @@ pub trait CurveClassificationInGeometry9Part5<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry9Part5<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry9Part5<O> for CurveClassification<O> {
     /// Intersect natural boundaries, forwarding UV curves to the UV algorithm.
     /// Errors from geometry, intersection and solution insertion propagate.
     fn intersect_natural_bounds(

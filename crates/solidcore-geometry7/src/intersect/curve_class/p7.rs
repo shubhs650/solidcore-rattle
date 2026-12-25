@@ -45,7 +45,7 @@ use super::p1::PC_NO_OBJECT;
 
 /// `SmTol::GetXSectTol3d(const SmObject*, const SmObject*)` of two edges: the sum of
 /// their zone tolerances (`GetTolerance`).
-pub fn edge_pair_xsect_tol_3d<O: ClassObject>(
+pub fn edge_pair_xsect_tol_3d<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     edge: O,
@@ -59,14 +59,14 @@ pub fn edge_pair_xsect_tol_3d<O: ClassObject>(
 }
 
 /// The mutable and read-only topology operations of [`set_do_filleting_geometry_with`].
-pub trait FilletAccess<O: ClassObject> {
+pub trait FilletAccess<O: ClassObject + 'static> {
     type Geometry: ClassGeometry<O>;
     fn geometry(&self) -> &Self::Geometry;
     fn set_vertex_point(&mut self, k: &Kernel, vertex: O, point: Point3) -> Result<()>;
     fn set_edge_curve(&mut self, edge: O, curve: Curve) -> Result<()>;
 }
 
-impl<O: ClassObject, G: ClassGeometry<O>> FilletAccess<O> for ReadOnly<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometry<O>> FilletAccess<O> for ReadOnly<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0

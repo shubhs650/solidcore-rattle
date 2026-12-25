@@ -842,7 +842,7 @@ pub const SEAM_V_TEMPS: (usize, usize) = (2, 3);
 
 /// The inputs of [`has_seam_problem`] after the face (`HasSeamProblem`'s optional
 /// arguments).
-pub struct HasSeamProblemOptions<'a, O: LoopObject> {
+pub struct HasSeamProblemOptions<'a, O: LoopObject + 'static> {
     /// `bOuterLoopOnly`: only classify against the outer loop (upstream default
     /// `FALSE`).
     pub outer_loop_only: bool,
@@ -854,7 +854,7 @@ pub struct HasSeamProblemOptions<'a, O: LoopObject> {
     pub face_props: Option<&'a mut FaceProps<O>>,
 }
 
-impl<O: LoopObject> Default for HasSeamProblemOptions<'_, O> {
+impl<O: LoopObject + 'static> Default for HasSeamProblemOptions<'_, O> {
     fn default() -> Self {
         Self {
             outer_loop_only: false,
@@ -903,7 +903,7 @@ pub const fn sp_of(u: bool, v: bool) -> SurfParamType {
 }
 
 /// Whether a classification is one interval with every point class unknown.
-pub fn no_xsect<O: ClassObject>(c: &CurveClassification<O>) -> Result<bool> {
+pub fn no_xsect<O: ClassObject + 'static>(c: &CurveClassification<O>) -> Result<bool> {
     if c.size() != 1 {
         return Ok(false);
     }
@@ -915,7 +915,7 @@ pub fn no_xsect<O: ClassObject>(c: &CurveClassification<O>) -> Result<bool> {
 
 /// Marks the single interval of `c` as inside face `face` (`SetClassObject(SM_PC_FACE,
 /// this)` at its start, middle and end).
-pub fn mark_in_face<O: ClassObject>(c: &mut CurveClassification<O>, face: O) -> Result<()> {
+pub fn mark_in_face<O: ClassObject + 'static>(c: &mut CurveClassification<O>, face: O) -> Result<()> {
     let i = c.at_mut(0)?;
     i.start.set_class_object(PointClassType::Face, Some(face));
     i.mid.set_class_object(PointClassType::Face, Some(face));

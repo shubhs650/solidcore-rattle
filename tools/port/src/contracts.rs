@@ -234,21 +234,25 @@ pub fn for_rustc(file: &str) -> String {
 
 /// Has a file's `mod NAME;` lead rustc to `path`, which starts from the file's own folder.
 pub fn lead_rustc(source: &str, name: &str, path: &str) -> Outcome<String> {
-    let parsed = syn::parse_file(source).map_err(|error| error.to_string())?;
-    let mut edits = Edits::new();
-    for item in &parsed.items {
-        if let Item::Mod(it) = item && it.content.is_none() && it.ident == name {
-            edits.insert(it.span().byte_range().start, format!("#[cfg_attr({ONLY_RUSTC}, path = {path:?})]\n"));
-            return edits.apply(source);
-        }
-    }
-    Err(format!("no `mod {name};`"))
+    lead_all_rustc(source, |module| (module == name).then(|| path.to_owned())).and_then(|led| led.ok_or(format!("no `mod {name};`")))
 }
 
-/// Whether modules in files of their own lie below a file: rustc would look for them in another folder.
-pub fn has_modules(source: &str) -> Outcome<bool> {
+/// The same for each `mod NAME;` that has a path; nothing if there is none.
+pub fn lead_all_rustc(source: &str, path: impl Fn(&str) -> Option<String>) -> Outcome<Option<String>> {
     let parsed = syn::parse_file(source).map_err(|error| error.to_string())?;
-    Ok(parsed.items.iter().any(|item| matches!(item, Item::Mod(it) if it.content.is_none())))
+    let mut edits = Edits::new();
+    let mut found = false;
+    for item in &parsed.items {
+        let Item::Mod(it) = item else { continue };
+        let Some(path) = path(&it.ident.to_string()).filter(|_| it.content.is_none()) else { continue };
+        let lead = format!("#[cfg_attr({ONLY_RUSTC}, path = {path:?})]");
+        match it.attrs.iter().find(|attribute| attribute.path().is_ident("cfg_attr") && text_of(source, *attribute).contains(ONLY_RUSTC)) {
+            Some(old) => edits.replace(range_of(old), lead),
+            None => edits.insert(it.span().byte_range().start, format!("{lead}\n")),
+        }
+        found = true;
+    }
+    if found { edits.apply(source).map(Some) } else { Ok(None) }
 }
 
 #[cfg(test)]
@@ -281,6 +285,22 @@ mod tests {
         let with = "// notice\n#![dialect(Rust)]\npub fn dot(parameter_1: Two, b: Two) -> f64\n    ensures { IsDot parameter_1 b result }\n{\n    \
                     let [x, y] = parameter_1;\n    x * b[0] + y * b[1]\n}\nfn sum([x, y]: Two) -> f64 {\n    x + y\n}\n";
         assert_eq!(contracts.with_clauses("src/a.rs", source).unwrap(), with);
+    }
+
+    #[test]
+    fn modules_below_a_file_that_a_path_names_have_paths_too() {
+        let source = "// notice\nmod a {\n    fn f() {}\n}\nmod b;\n/// Said of c.\npub mod c;\n";
+        let below = |name: &str| Some(format!("brep/{name}.rs"));
+        let led = lead_all_rustc(source, below).unwrap().unwrap();
+        assert!(led.contains("#[cfg_attr(target_feature = \"sse2\", path = \"brep/b.rs\")]\nmod b;"));
+        assert!(led.contains("path = \"brep/c.rs\")]"));
+        assert!(!led.contains("brep/a.rs"));
+        // A file whose own contracts move it later changes the path that is there.
+        let moved = lead_rustc(&led, "b", "brep/b.rustc.rs").unwrap();
+        assert!(moved.contains("path = \"brep/b.rustc.rs\"") && !moved.contains("brep/b.rs"));
+        assert_eq!(moved.matches("cfg_attr").count(), 2);
+        assert_eq!(lead_all_rustc("mod a {}\n", below).unwrap(), None);
+        assert!(lead_rustc(source, "d", "d.rustc.rs").is_err());
     }
 
     #[test]

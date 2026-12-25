@@ -258,7 +258,7 @@ impl<O: Copy> FilletExecutive<O> {
     }
 }
 
-impl<O: ClassObject + SolutionObject + Ord> FilletExecutive<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> FilletExecutive<O> {
 
     /// Notes a corner's failure (`SM_FILERR_VERTEX_PROBLEM`) and returns the executive's
     /// failure, keeping `cause`, the error of the corner's stage that failed.

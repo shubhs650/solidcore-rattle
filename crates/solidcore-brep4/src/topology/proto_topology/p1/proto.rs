@@ -243,7 +243,7 @@ fn are_connected_vertex_edge<O: Copy + PartialEq>(
 /// # Errors
 ///
 /// Those of the `topology` walks.
-pub fn are_connected<O: ClassObject>(
+pub fn are_connected<O: ClassObject + 'static>(
     topology: &impl ProtoTopology<O>,
     topo1: Option<O>,
     topo2: Option<O>,

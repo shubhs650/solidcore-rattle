@@ -692,7 +692,7 @@ impl LoopProps {
     /// loop without loop use, a vertex loop without vertex, or an odd touch list;
     /// [`SolidError::Unported`] for `SmLoop::GetEdges`, `GetEdgeuses`, `IsClosed3d` and
     /// `IsClosedPtrs` (`topology.loopuse`).
-    pub fn set_props<O: LoopObject>(
+    pub fn set_props<O: LoopObject + 'static>(
         &mut self,
         k: &Kernel,
         b: &Brep,
@@ -1131,7 +1131,7 @@ impl PropsBrep<'_> {
 }
 
 /// `SmCurveClassification::ReSet()` of an existing seam classification.
-pub fn curve_classification_reset<O: LoopObject>(
+pub fn curve_classification_reset<O: LoopObject + 'static>(
     k: &Kernel,
     c: &mut CurveClassification<O>,
 ) -> Result<()> {
@@ -1211,7 +1211,7 @@ fn loop_vertex_point(b: &Brep, l: LoopId) -> Result<Point3> {
 /// ([`FaceProps::set_props_stage3`]).
 #[derive(Debug, Clone)]
 #[allow(clippy::struct_excessive_bools)] // upstream's SmBoolean members, as tri-states
-pub struct FaceProps<O: LoopObject> {
+pub struct FaceProps<O: LoopObject + 'static> {
     /// `m_ePropStage`.
     pub prop_stage: PropStage,
     /// `m_bBadHasNotYetProb`.
@@ -1342,13 +1342,13 @@ pub struct FaceProps<O: LoopObject> {
     pub bad_missing_poles: u64,
 }
 
-impl<O: LoopObject> Default for FaceProps<O> {
+impl<O: LoopObject + 'static> Default for FaceProps<O> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl<O: LoopObject> FaceProps<O> {
+impl<O: LoopObject + 'static> FaceProps<O> {
     /// `SmFaceProps(cpContext)`: `ReSet(SM_PROPSTAGE_0)` of a props object with no
     /// face.
     #[must_use]

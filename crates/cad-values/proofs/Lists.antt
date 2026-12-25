@@ -1,0 +1,53 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Going through a list, one item after another.
+from Prim.Native.Nat use ℕ, suc, zero, ◌<◌
+from Rattle.cad_values.specs use Allows, Every, HasPassed
+from RattleGenerated.Prelude use Err, Ok, Result
+from native.List use get_elem?, length
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub appended : {A : Type 0} (done : List A) (step : A) (rest : List A) → (done ++ step ∷ []) ++ rest ≡ done ++ step ∷ rest
+appended [] step rest = refl
+appended (x ∷ more) step rest = ap (λ it. x ∷ it) (appended more step rest)
+
+pub nothing_after : {A : Type 0} (done : List A) → done ++ [] ≡ done
+nothing_after [] = refl
+nothing_after (x ∷ more) = ap (λ it. x ∷ it) (nothing_after more)
+
+-- What is there has a place in the list.
+pub is_in : {A : Type 0} (items : List A) (i : ℕ) (item : A) → get_elem? items i ≡ some item → i < length items
+is_in [] i item there = absurd (cc only there)
+is_in (_ ∷ more) zero item there = omega
+is_in (_ ∷ more) (suc i) item there = let below = is_in more i item there in omega
+
+every_on : {A : Type 0} (is_so : A → Type 0) (done : List A) (item : A) → Every is_so done → is_so item → Every is_so (done ++ item ∷ [])
+every_on is_so [] item _ so = (so, tt)
+every_on is_so (_ ∷ more) item (first, others) so = (first, every_on is_so more item others so)
+
+-- The next item is as it should be too.
+pub passed_on : {A : Type 0} (is_so : A → Type 0) (all before rest : List A) (item : A)
+    → HasPassed is_so all before → before ≡ item ∷ rest → is_so item → HasPassed is_so all rest
+passed_on is_so all before rest item (done, whole, so) next this =
+    ( done ++ item ∷ []
+    , whole ∙ ap (λ it. done ++ it) next ∙ sym (appended done item rest)
+    , every_on is_so done item so this )
+
+pub all_passed : {A : Type 0} (is_so : A → Type 0) (all rest : List A)
+    → HasPassed is_so all rest → rest ≡ [] → Every is_so all
+all_passed is_so all rest (done, whole, so) ended =
+    subst (Every is_so) (sym (whole ∙ ap (λ it. done ++ it) ended ∙ nothing_after done)) so
+
+pub head_is : {A : Type 0} (items : List A) (item : A) → get_elem? items 0 ≡ some item → (more : List A) × (items ≡ item ∷ more)
+head_is [] item there = absurd (cc only there)
+head_is (first ∷ more) item there = (more, ap (λ it. it ∷ more) (grind only there))
+
+pub allowed_with : {A E : Type 0} {this that : Type 0} (result : Result A E) → (this → that) → Allows result this → Allows result that
+allowed_with (Ok _) so allowed = so allowed
+allowed_with (Err _) _ _ = tt
+
+pub allowed : {A E : Type 0} {this : Type 0} (result : Result A E) → this → Allows result this
+allowed (Ok _) so = so
+allowed (Err _) _ = tt

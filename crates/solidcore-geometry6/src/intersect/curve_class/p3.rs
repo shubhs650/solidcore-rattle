@@ -43,7 +43,7 @@ use crate::error::intersect::IntersectFailure;
 
 /// `SmEdge::GetVertex` and `SmEdge::GetOtherVertex(GetVertex())`: the edge's two vertices
 /// (a `NULL` vertex is dereferenced by the caller).
-pub fn edge_vertices<O: ClassObject>(
+pub fn edge_vertices<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     edge: O,
 ) -> Result<(O, O)> {
@@ -60,7 +60,7 @@ pub fn edge_vertices<O: ClassObject>(
 }
 
 /// `SmEdge::GetInterval`.
-pub fn edge_interval<O: ClassObject>(
+pub fn edge_interval<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     edge: O,
 ) -> Result<Extent1d> {
@@ -69,7 +69,7 @@ pub fn edge_interval<O: ClassObject>(
 }
 
 /// `SmEdge::GetCurve`.
-pub fn edge_curve<O: ClassObject, G: ClassGeometry<O>>(
+pub fn edge_curve<O: ClassObject + 'static, G: ClassGeometry<O>>(
     geometry: &G,
     edge: O,
 ) -> Result<Option<&Curve>> {
@@ -78,7 +78,7 @@ pub fn edge_curve<O: ClassObject, G: ClassGeometry<O>>(
 }
 
 /// `SmVertex::GetPoint`.
-pub fn vertex_point<O: ClassObject>(
+pub fn vertex_point<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     vertex: O,
 ) -> Result<Point3> {
@@ -90,7 +90,7 @@ pub fn vertex_point<O: ClassObject>(
 /// vertices whose gaps are both zero to the scaled zero then compare as equal in
 /// `Combine`: the boundary keeps its vertex (`This`), and `Combine` still copies the
 /// input's surf/surf/surf point (and moves the vertex there) as upstream does on a tie.
-pub fn tied_to<O: ClassObject>(
+pub fn tied_to<O: ClassObject + 'static>(
     input: &PointClassification<O>,
     kept: &PointClassification<O>,
     tie: bool,
@@ -103,7 +103,7 @@ pub fn tied_to<O: ClassObject>(
 }
 
 /// Whether the boundary `pc` is classified to the vertex `object`.
-pub fn holds_vertex<O: ClassObject>(pc: &PointClassification<O>, object: Option<O>) -> bool {
+pub fn holds_vertex<O: ClassObject + 'static>(pc: &PointClassification<O>, object: Option<O>) -> bool {
     pc.point_class() == PointClassType::Vertex && object.is_some() && pc.object() == object
 }
 
@@ -115,7 +115,7 @@ pub fn holds_vertex<O: ClassObject>(pc: &PointClassification<O>, object: Option<
 /// upstream defect on purpose, for parity (UB-256,
 /// `UB-256`): the
 /// write can land on the interval that moved into the slot.
-pub fn slot_mut<O: ClassObject>(
+pub fn slot_mut<O: ClassObject + 'static>(
     cc: &mut CurveClassification<O>,
     index: usize,
 ) -> Option<&mut CurveInterval<O>> {
@@ -127,7 +127,7 @@ pub fn slot_mut<O: ClassObject>(
 }
 
 /// `SmCurveClassification::ConnectIntervals(index, end, allowRemovalOfEnds)`.
-pub fn connect_intervals<O: ClassObject>(
+pub fn connect_intervals<O: ClassObject + 'static>(
     cc: &mut CurveClassification<O>,
     index: usize,
     end: IntervalPosition,
@@ -137,7 +137,7 @@ pub fn connect_intervals<O: ClassObject>(
 }
 
 /// The classification curve (`m_cpCurve`), an error for none (upstream dereferences it).
-pub fn cc_curve<'g, O: ClassObject, G: ClassGeometry<O>>(
+pub fn cc_curve<'g, O: ClassObject + 'static, G: ClassGeometry<O>>(
     cc: &CurveClassification<O>,
     geometry: &'g G,
     op: &'static str,
@@ -149,7 +149,7 @@ pub fn cc_curve<'g, O: ClassObject, G: ClassGeometry<O>>(
 }
 
 /// `m_cpSurface1` (`None` for none).
-pub fn cc_surface1<'g, O: ClassObject, G: ClassGeometry<O>>(
+pub fn cc_surface1<'g, O: ClassObject + 'static, G: ClassGeometry<O>>(
     cc: &CurveClassification<O>,
     geometry: &'g G,
     op: &'static str,
@@ -171,7 +171,7 @@ pub fn interval_end_position(ivl: &CurveInterval<impl ClassObject>, end: Interva
 /// Deferred boundary update produced by [`plan_boundary_split`] and applied only after the
 /// midpoint conflict check accepts the split insertion.
 #[derive(Clone, Copy)]
-pub struct PendingBoundaryEdit<O: ClassObject> {
+pub struct PendingBoundaryEdit<O: ClassObject + 'static> {
     pub position: IntervalPosition,
     pub boundary_param: f64,
     pub replace_boundary: Option<PointClassification<O>>,
@@ -180,7 +180,7 @@ pub struct PendingBoundaryEdit<O: ClassObject> {
 /// Orders the existing boundary `(found_pc, found_param)` and incoming `(new_pc, new_param)`
 /// in monotone parameter order without mutating the classification yet, returning the deferred
 /// boundary update and the inner `(split_pc, split_param)` to insert.
-pub fn plan_boundary_split<O: ClassObject>(
+pub fn plan_boundary_split<O: ClassObject + 'static>(
     position: IntervalPosition,
     found_pc: PointClassification<O>,
     found_param: f64,
@@ -232,7 +232,7 @@ pub fn plan_boundary_split<O: ClassObject>(
     }
 }
 
-impl<O: ClassObject> CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassification<O> {
     /// The classification an upstream pointer from `GetPointClassByIndex` addresses.
     pub fn pc_at(&self, loc: PointClassLoc) -> Result<&PointClassification<O>> {
         let ivl = self.at(loc.interval)?;
@@ -312,7 +312,7 @@ impl<O: ClassObject> CurveClassification<O> {
     }
 }
 
-impl<O: ClassObject> CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassification<O> {
 
     /// Classify interval `index` as on `edge`, each end unclassified before and on the edge at
     /// its parameter `unclassified` there.

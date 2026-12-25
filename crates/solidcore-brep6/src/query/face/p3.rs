@@ -68,7 +68,7 @@ use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, LoopId};
 /// What the classifications of this module need of the caller's classification
 /// handles: besides naming and resolving them ([`CurveOnClassifyObjects`]), taking the
 /// curves a classification makes.
-pub trait ClassifyCurveObjects<O: ClassObject>: CurveOnClassifyObjects<O> {
+pub trait ClassifyCurveObjects<O: ClassObject + 'static>: CurveOnClassifyObjects<O> {
     /// Takes `curve` (the classification curve, `m_cpCurve`) and `uv_curve` (its UV
     /// curve, `m_cpUVCurve1`, when it is a different curve), replacing curves stored by
     /// an earlier call, and returns their handles.
@@ -102,7 +102,7 @@ pub struct LoopObjectCurves<'b, O> {
     uv_curve: Option<(O, Curve)>,
 }
 
-impl<'b, O: LoopObject> LoopObjectCurves<'b, O> {
+impl<'b, O: LoopObject + 'static> LoopObjectCurves<'b, O> {
     /// The handles of face `f` of `b`.
     ///
     /// # Errors
@@ -183,7 +183,7 @@ impl<'b, O: LoopObject> LoopObjectCurves<'b, O> {
     }
 }
 
-impl<O: LoopObject + PartialEq> ClassGeometry<O> for LoopObjectCurves<'_, O> {
+impl<O: LoopObject + PartialEq + 'static> ClassGeometry<O> for LoopObjectCurves<'_, O> {
     fn curve(&self, o: O) -> Option<&Curve> {
         if let Some((_, c)) = [&self.curve, &self.uv_curve]
             .into_iter()
@@ -253,7 +253,7 @@ impl<O: LoopObject + PartialEq> ClassGeometry<O> for LoopObjectCurves<'_, O> {
     }
 }
 
-impl<O: LoopObject + PartialEq> CurveOnClassifyObjects<O> for LoopObjectCurves<'_, O> {
+impl<O: LoopObject + PartialEq + 'static> CurveOnClassifyObjects<O> for LoopObjectCurves<'_, O> {
     fn face(&self, _f: FaceId) -> O {
         self.face
     }
@@ -291,7 +291,7 @@ impl<O: LoopObject + PartialEq> CurveOnClassifyObjects<O> for LoopObjectCurves<'
     }
 }
 
-impl<O: LoopObject + PartialEq> ClassifyCurveObjects<O> for LoopObjectCurves<'_, O> {
+impl<O: LoopObject + PartialEq + 'static> ClassifyCurveObjects<O> for LoopObjectCurves<'_, O> {
     fn set_classify_curves(
         &mut self,
         curve: Curve,
@@ -320,7 +320,7 @@ impl<O: LoopObject + PartialEq> ClassifyCurveObjects<O> for LoopObjectCurves<'_,
 /// [`SolidError::InvalidInput`] for coinciding end points (upstream's `NER` of the
 /// missing line) and a face without surface; those of the classification reset,
 /// `objects` and [`curve_on_classify`] (whose status is returned, `SER`).
-pub fn face_classify_uv_line<O: ClassObject>(
+pub fn face_classify_uv_line<O: ClassObject + 'static>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,
@@ -350,7 +350,7 @@ pub fn face_classify_uv_line<O: ClassObject>(
 /// # Errors
 ///
 /// As [`face_classify_uv_line`].
-pub fn face_classify_uv_line_mut<O: ClassObject>(
+pub fn face_classify_uv_line_mut<O: ClassObject + 'static>(
     k: &Kernel,
     f: FaceId,
     objects: &mut (impl ClassifyCurveObjects<O> + CurveOnClassifyBrep<O>),
@@ -374,7 +374,7 @@ pub fn face_classify_uv_line_mut<O: ClassObject>(
 }
 
 /// `sm_FaceClassifyUVLine` after the tolerance: loads `line` into `cc`.
-fn load_uv_line<O: ClassObject>(
+fn load_uv_line<O: ClassObject + 'static>(
     k: &Kernel,
     f: FaceId,
     objects: &mut impl ClassifyCurveObjects<O>,
@@ -422,7 +422,7 @@ fn load_uv_line<O: ClassObject>(
 /// a face without surface; those of the surface drop,
 /// the classification reset and `objects`; [`SolidError::Unported`] from the callees.
 #[allow(clippy::too_many_arguments)]
-pub fn find_and_classify_loop_bisector<O: LoopObject + PartialEq>(
+pub fn find_and_classify_loop_bisector<O: LoopObject + PartialEq + 'static>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,
@@ -456,7 +456,7 @@ pub fn find_and_classify_loop_bisector<O: LoopObject + PartialEq>(
 ///
 /// As [`find_and_classify_loop_bisector`].
 #[allow(clippy::too_many_arguments)]
-pub fn find_and_classify_loop_bisector_into<O: LoopObject + PartialEq>(
+pub fn find_and_classify_loop_bisector_into<O: LoopObject + PartialEq + 'static>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,
@@ -491,7 +491,7 @@ pub fn find_and_classify_loop_bisector_into<O: LoopObject + PartialEq>(
 /// ([`CurveOnClassifyCache::apply_uv_trim_updates`]), as upstream's on the face's own
 /// B-rep.
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
-pub(crate) fn find_and_classify_loop_bisector_cached<O: LoopObject + PartialEq>(
+pub(crate) fn find_and_classify_loop_bisector_cached<O: LoopObject + PartialEq + 'static>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,

@@ -44,7 +44,7 @@ use super::p1::{
 };
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry9Part4<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry9Part4<O: ClassObject + 'static>: Sized {
     fn point_class_mate_by_index(
         &self,
         k: &Kernel,
@@ -67,7 +67,7 @@ pub trait CurveClassificationInGeometry9Part4<O: ClassObject>: Sized {
     ) -> Result<(CoincidentMaybe, IntervalPosition)>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry9Part4<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry9Part4<O> for CurveClassification<O> {
     /// The point classification sharing boundary `index` with the one
     /// [`CurveClassification::point_class_by_index`] returns
     /// (`GetPointClassMateByIndex`): the end of interval `index - 1`. The first and

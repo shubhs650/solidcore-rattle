@@ -2,7 +2,7 @@
 
 from RattleGenerated.Prelude use ThisTarget, length
 mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
-from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from Rattle.cad_geom.specs use Differences, Holds, IsWhole, Sums
 from Rattle.cad_geom.specs.Lemmas use
     at_itself, finite, from_low, holds_one, holds_zero, larger_is, most_size, to_high, whole_holds
@@ -18,9 +18,11 @@ from std.Bool use false≢true
 from std.List use []
 from std.Logic use inl, inr
 from std.Path use ap, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+mod DeBoor
 mod Taylor
 mod Models
 mod Product
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 use Rattle.solidcore_geometry1.crate.needs {𝓁} as needs
 from Rattle.solidcore_geometry1.crate.proofs.Models use
     all_models, all_scaled, constant_is, differences_model, first_grows, model_scales, pairs_end, pairs_on,
@@ -33,6 +35,22 @@ from Rattle.solidcore_geometry1.crate.proofs.Taylor use
     in_unit, just_one, lets_in, minus_nothing, neg_above, neg_below, no_terms, nothing_minus, nothing_plus,
     nothing_times, odd_power, one_term, plus_nothing, power_even, power_small, same_start, smaller_is, times_nothing,
     zero_float, zero_value
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Combined use is_bounded
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Domain use if_near, stays, to_end, to_start
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Largest use all_seen, none_yet, one_more
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Levels use from_ok, mixed_is, one_down
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Rows use no_level, one_level
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Step use is_step
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Search use at_the_split, least_first, missed, picked
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Table use is_plan, one_row, one_weighed
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Weight use weighed
+from Rattle.core.specs.Traits.Cmp use least, nat_cmp
+from Rattle.solidcore_geometry1.specs.DeBoor use IsLargestError, IsLargestSize, IsLastBefore, IsOnto
+from Rattle.solidcore_geometry1.types use eval-collapse-Hom as Hom
+from Rattle.core.specs.Lemmas.Traits.Calls use each_call
+from Rattle.core.specs.Sequences.Search use IsPartitioned, SplitsAt
+from Rattle.core.specs.Sequences.Slice use between
+from RattleIeee.Compare use le
 
 pub blend-fillet_section-taylor_model-is_zero-returns : needs.blend-fillet_section-taylor_model-is_zero-returns-goal
 blend-fillet_section-taylor_model-is_zero-returns known tells q inside =
@@ -419,3 +437,162 @@ blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-returns generics known 
                 (plus_nothing _ _ (nothing_times q (polynomial ps t) (known.is_zero-3.ensures.value way.if-not-is_zero-2.is q q_in))) one)
         ] in
         known.add0-rem-2.ensures.value _ _ two (known.mul0-2.ensures.value p q p_in q_in))
+
+-- ---- De Boor's algorithm
+
+pub eval-collapse-step-returns : needs.eval-collapse-step-returns-goal
+eval-collapse-step-returns known =
+    let args = known.args in
+    is_step args.a args.x args.y known.sub.result known.mul.result known.mul-2.result known.add.result
+      known.ranges.a.0 known.ranges.x.0 known.ranges.y.0
+      known.sub.ensures.value known.mul.ensures.value known.mul-2.ensures.value known.add.ensures.value
+
+pub eval-collapse-mixed-returns : needs.eval-collapse-mixed-returns-goal
+eval-collapse-mixed-returns known =
+    mixed_is known.args.a known.args.q.now known.args.c.now
+      _ _ _ _ _ _ _ _ _ _ _ _
+      known.element-q.is known.element-q-2.is known.element-q-3.is known.element-q-4.is
+      known.element-c.is known.element-c-2.is known.element-c-3.is known.element-c-4.is
+      known.step.ensures.value known.step-2.ensures.value known.step-3.ensures.value known.step-4.ensures.value
+
+pub eval-collapse-level-loop-j-preserved : needs.eval-collapse-level-loop-j-preserved-goal
+eval-collapse-level-loop-j-preserved known =
+    let before_is = from_ok _ _ _ _ known.ok_or-before.ensures.value known.in_ok-before.is in
+    let a_is = from_ok _ _ _ _ known.ok_or-a.ensures.value known.in_ok-a.is in
+    let first_is = from_ok _ _ _ _ known.ok_or-prev.ensures.value known.in_ok-prev.is in
+    let same_is = from_ok _ _ _ _ known.ok_or-cur.ensures.value known.in_ok-cur.is in
+    let next = rw before_is at known.checked_sub.ensures.value in
+    let a_at = rw a_is at known.get.ensures.value in
+    let first_at = rw first_is at known.get-2.ensures.value in
+    let (inside, (same_at, new_is)) = rw same_is at known.get_mut.ensures.value in
+    one_down known.args.row.now known.args.p known.loop-j.j known.in_ok-before.field-0 known.args.d.old known.loop-j.d known.borrow-get_mut.new
+      known.in_ok-a.field-0.now known.in_ok-prev.field-0.now known.in_ok-cur.field-0.old known.in_ok-cur.field-0.new
+      (omega only (next.0, next.1)) known.loop-j.invariant a_at.1 first_at.1 inside same_at new_is
+      (rw known.end-cur known.mixed-h.ensures.value)
+
+pub eval-collapse-largest-loop-q-init : needs.eval-collapse-largest-loop-q-init-goal
+eval-collapse-largest-loop-q-init known = none_yet _ _ (sym known.into_iter.ensures.value)
+
+pub eval-collapse-largest-loop-q-preserved : needs.eval-collapse-largest-loop-q-preserved-goal
+eval-collapse-largest-loop-q-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value in
+    one_more _ _ _ known.in-Some.field-0.now _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ next.lower
+      known.element-q-h.is known.element-q-h-2.is known.element-q-h-3.is known.element-q-h-4.is
+      known.abs.ensures.value known.abs-2.ensures.value known.abs-3.ensures.value known.abs-4.ensures.value
+      known.max-ex.ensures.value known.max-ew.ensures.value known.max.ensures.value known.max-2.ensures.value known.max-sx.ensures.value
+      known.max-sw.ensures.value known.loop-q.invariant
+
+pub eval-collapse-largest-returns : needs.eval-collapse-largest-returns-goal
+eval-collapse-largest-returns known =
+    let ended = rw known.in-None.is at known.next.ensures.value in
+    all_seen _ _ _ _ _ _ ended.lower.0 known.loop-q.invariant
+
+pub eval-collapse-impl-DeBoorPlan-combine-loop-done-init : needs.eval-collapse-impl-DeBoorPlan-combine-loop-done-init-goal
+eval-collapse-impl-DeBoorPlan-combine-loop-done-init known = no_level _ _ _
+
+pub eval-collapse-impl-DeBoorPlan-combine-loop-done-preserved : needs.eval-collapse-impl-DeBoorPlan-combine-loop-done-preserved-goal
+eval-collapse-impl-DeBoorPlan-combine-loop-done-preserved known =
+    let row_is = from_ok _ _ _ _ known.ok_or-row.ensures.value known.in_ok-row.is in
+    let (inside, row_at) = rw row_is at known.get-2.ensures.value in
+    let level = rw known.in_ok-level.is at known.level.ensures.value in
+    one_level known.args.self.now.alphas known.in_ok-row.field-0.now known.args.self.now.p known.loop-done.done known.done.result known.args.d known.loop-done.d known.borrow-level.new
+      (omega only known.done.is) (omega only (inside, known.ranges.self-alphas-length)) known.loop-done-test.is inside row_at level known.loop-done.invariant
+
+pub eval-collapse-impl-DeBoorPlan-combine-returns : needs.eval-collapse-impl-DeBoorPlan-combine-returns-goal
+eval-collapse-impl-DeBoorPlan-combine-returns known =
+    let points_is = from_ok _ _ _ _ known.ok_or.ensures.value known.in_ok-ok_or.is in
+    let points = rw points_is at known.get.ensures.value in
+    let out_is = from_ok _ _ _ _ known.ok_or-out.ensures.value known.in_ok-out.is in
+    let out_at = rw out_is at known.get-3.ensures.value in
+    let args = known.args in
+    let (ex, ew, sx, sw, are, (ex_is, ew_is, sx_is, sw_is)) = known.largest-ex.ensures.value in
+    let same_ex : ex ≡ known.element-value.value = cc only (are, known.element-value.is) in
+    let same_ew : ew ≡ known.element-value-2.value = cc only (are, known.element-value-2.is) in
+    let same_sx : sx ≡ known.element-value-3.value = cc only (are, known.element-value-3.is) in
+    let same_sw : sw ≡ known.element-value-4.value = cc only (are, known.element-value-4.is) in
+    let out : Hom = record { h = known.in_ok-out.field-0.now.h; ex = known.add-ex.result; ew = known.add-ew.result; } in
+    λ g_is.
+      ( is_bounded (λ it. it.ex) 0 3 args.self.now.alphas args.d known.loop-done.d known.in_ok-ok_or.field-0.now args.self.now.p known.loop-done.done
+          known.in_ok-out.field-0.now out args.self.now.g _ _ known.mul.result known.add-ex.result (omega only known.ranges.self-alphas-length) points.1 known.loop-done.invariant known.loop-done-test.is out_at.1
+          refl refl (subst (IsLargestError _ _) same_ex ex_is) (subst (IsLargestSize 0 3 _) same_sx sx_is)
+          known.ranges.self-g.0 known.ranges-ex.ex.0 known.ranges-sx.sx.0 known.mul.ensures.value known.add-ex.ensures.value g_is
+      , is_bounded (λ it. it.ew) 3 4 args.self.now.alphas args.d known.loop-done.d known.in_ok-ok_or.field-0.now args.self.now.p known.loop-done.done
+          known.in_ok-out.field-0.now out args.self.now.g _ _ known.mul-2.result known.add-ew.result (omega only known.ranges.self-alphas-length) points.1 known.loop-done.invariant known.loop-done-test.is out_at.1
+          refl refl (subst (IsLargestError _ _) same_ew ew_is) (subst (IsLargestSize 3 4 _) same_sw sw_is)
+          known.ranges.self-g.0 known.ranges-ew.ew.0 known.ranges-sw.sw.0 known.mul-2.ensures.value known.add-ew.ensures.value g_is )
+
+pub eval-collapse-weight-returns : needs.eval-collapse-weight-returns-goal
+eval-collapse-weight-returns known =
+    let args = known.args in
+    weighed args.t args.lo args.hi known.sub-span.result known.sub.result known.div.result known.ranges.t.0 known.ranges.lo.0 known.ranges.hi.0
+      known.sub-span.ensures.value known.if-not-span-gt0.is known.sub.ensures.value known.div.ensures.value
+
+pub eval-collapse-span_at-returns : needs.eval-collapse-span_at-returns-goal
+eval-collapse-span_at-returns known = λ some_span size ascending t_fine inside.
+    let end_is = known.min-end.ensures.value ∙ ap (least nat_cmp known.args.n) known.len.ensures.value ∙ least_first _ _ size in
+    elim known.match-get.branch [
+      | inl way ↦
+          let part_is = subst (λ end. way.in-Some.field-0.now ≡ between known.args.knots.now (known.args.p + 1) end) end_is
+            (picked _ _ known.get.ensures.value way.in-Some.is) in
+          let count = way.partition_point.result in
+          subst (IsLastBefore known.args.knots.now known.args.p known.args.n known.args.t) (sym way.value-is)
+            (at_the_split known.args.knots.now known.args.p known.args.n count known.args.t
+              (subst (λ list. IsPartitioned (λ x. le x known.args.t) list → SplitsAt (λ x. le x known.args.t) list count) part_is
+                (way.partition_point.ensures.splits (λ x. le x known.args.t)
+                  (each_call _ (λ f. f.t.now ≡ known.args.t) _ (λ f x answer g holds called. (ap (λ g. g.t.now) called.lower.end-value ∙ holds, called.lower.self-returns ∙ ap (le x.now) holds)) refl)))
+              (subst (λ list. count ≤ length list) part_is way.partition_point.ensures.in_bounds))
+            some_span size ascending t_fine inside
+      | inr way ↦ absurd (missed _ known.get.ensures.value way.in-None.is (omega only (end_is, some_span, size)))
+    ]
+
+pub eval-collapse-weigh-loop-j-preserved : needs.eval-collapse-weigh-loop-j-preserved-goal
+eval-collapse-weigh-loop-j-preserved known =
+    let i_is = rw (from_ok _ _ _ _ known.ok_or-i.ensures.value known.in_ok-i.is) at known.checked_add.ensures.value in
+    let up_is = rw (from_ok _ _ _ _ known.ok_or.ensures.value known.in_ok-ok_or.is) at known.checked_add-2.ensures.value in
+    let hi_is = rw (from_ok _ _ _ _ known.ok_or-hi_at.ensures.value known.in_ok-hi_at.is) at known.checked_sub.ensures.value in
+    let lo_at = rw (from_ok _ _ _ _ known.ok_or-lo.ensures.value known.in_ok-lo.is) at known.get.ensures.value in
+    let hi_at = rw (from_ok _ _ _ _ known.ok_or-hi.ensures.value known.in_ok-hi.is) at known.get-2.ensures.value in
+    let is = rw known.in_ok-ok_or-2.is at known.weight-ok_or.ensures.value in
+    let slot = rw (from_ok _ _ _ _ known.ok_or-2.ensures.value known.in_ok-ok_or-3.is) at known.get_mut.ensures.value in
+    one_weighed known.args.knots.now known.loop-j.row known.borrow-get_mut.new known.args.first known.args.p known.args.r known.args.t
+      known.loop-j.j known.in_ok-i.field-0 known.in_ok-ok_or.field-0 known.in_ok-hi_at.field-0 known.j.result
+      known.in_ok-lo.field-0.now known.in_ok-hi.field-0.now known.in_ok-ok_or-2.field-0
+      i_is.1 up_is.1 hi_is.1 known.j.is lo_at.1 hi_at.1 is slot.0 (slot.1.1 ∙ ap (set known.loop-j.row known.loop-j.j) known.end-value) known.loop-j.invariant
+
+pub eval-collapse-impl-DeBoorPlan-new-loop-r-preserved : needs.eval-collapse-impl-DeBoorPlan-new-loop-r-preserved-goal
+eval-collapse-impl-DeBoorPlan-new-loop-r-preserved known =
+    let slot = rw (from_ok _ _ _ _ known.ok_or-row.ensures.value known.in_ok-row.is) at known.get_mut.ensures.value in
+    let is = rw known.in_ok-weigh.is at known.weigh.ensures.value in
+    ( omega only (known.r.is, known.loop-r-test.is)
+    , one_row known.args.knots.now known.loop-r.alphas known.borrow-get_mut.new known.in_ok-first.field-0 known.args.p known.in_ok-t.field-0
+        known.loop-r.r known.r.result known.in_ok-row.field-0.new known.r.is slot.0 slot.1.1 is known.loop-r.invariant.1 )
+
+pub eval-spline-onto_knots-returns : needs.eval-spline-onto_knots-returns-goal
+eval-spline-onto_knots-returns known =
+    let args = known.args in
+    let lo_at = picked _ _ known.get.ensures.value known.in_ok-get.is in
+    let hi_at = picked _ _ known.get-2.ensures.value known.in_ok-get-2.is in
+    let lo = known.in_ok-get.field-0.now in
+    let hi = known.in_ok-get-2.field-0.now in
+    elim known.if-t-lo.branch [
+      | inl way ↦
+          if_near args.knots.now args.p args.n args.t lo hi lo_at hi_at _ lo known.if-t-lo.value (way.value-is ∙ way.then_some.ensures.value)
+            (to_start args.knots.now args.p args.n args.t lo hi lo_at hi_at way.if-t-lo.is)
+      | inr way ↦ elim way.if-t-hi.branch [
+        | inl past ↦
+            if_near args.knots.now args.p args.n args.t lo hi lo_at hi_at _ hi known.if-t-lo.value
+              (way.value-is ∙ past.value-is ∙ past.then_some-then-t-hi.ensures.value)
+              (to_end args.knots.now args.p args.n args.t lo hi lo_at hi_at past.if-t-hi.is)
+        | inr there ↦
+            subst (IsOnto args.knots.now args.p args.n args.t) (sym (way.value-is ∙ there.value-is))
+              (stays args.knots.now args.p args.n args.t lo hi lo_at hi_at way.if-t-lo.is there.if-t-hi.is)
+      ]
+    ]
+
+pub eval-collapse-impl-DeBoorPlan-new-returns : needs.eval-collapse-impl-DeBoorPlan-new-returns-goal
+eval-collapse-impl-DeBoorPlan-new-returns known =
+    let onto = rw (from_ok _ _ _ _ known.ok_or-t.ensures.value known.in_ok-t.is) at known.onto_knots.ensures.value in
+    let first_is = rw (from_ok _ _ _ _ known.ok_or-first.ensures.value known.in_ok-first.is) at known.checked_sub.ensures.value in
+    let found = known.span_at.ensures.value in
+    is_plan _ _ _ _ _ _ _ _ _ _ known.if-n-p.is known.gamma.ensures.value onto first_is.0 first_is.1 found
+      (omega only (known.loop-r.invariant.0, known.loop-r-test.is)) known.loop-r.invariant.1

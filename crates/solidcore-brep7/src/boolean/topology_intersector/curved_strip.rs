@@ -163,7 +163,7 @@ use super::p2::IntersectorBrepP2;
 ///
 /// Those of the curve and surface evaluations, the topology walks and the enclosure;
 /// cancellation.
-pub fn drop_strip_crossings<O: ClassObject + SolutionObject + Ord>(
+pub fn drop_strip_crossings<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     intersections: &mut [FacePairIntersection<O>],
@@ -290,7 +290,7 @@ pub fn drop_strip_crossings<O: ClassObject + SolutionObject + Ord>(
 ///
 /// Those of [`drop_strip_crossings`].
 #[cfg(feature = "test-support")]
-pub(super) fn probe<O: ClassObject + SolutionObject + Ord>(
+pub(super) fn probe<O: ClassObject + SolutionObject + Ord + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     intersections: &[FacePairIntersection<O>],
@@ -334,7 +334,7 @@ pub struct Strip<'a, O> {
     tol: f64,
 }
 
-impl<O: ClassObject + SolutionObject + Ord> Strip<'_, O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> Strip<'_, O> {
     /// Whether the strip the interval cuts off A beside an edge E is certified within
     /// the tolerance of B (module docs): the edges E beside it are found on the B-rep as
     /// it is and each strip enclosed. Nothing is made on the B-rep.

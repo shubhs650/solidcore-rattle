@@ -219,7 +219,7 @@ impl SolutionObject for Side {
     }
 }
 
-pub fn curve<O: ClassObject>(g: &impl ClassGeometry<O>, handle: O) -> Result<&Curve> {
+pub fn curve<O: ClassObject + 'static>(g: &impl ClassGeometry<O>, handle: O) -> Result<&Curve> {
     g.curve(handle)
         .ok_or_else(|| SolidError::intersect(OP, IntersectFailure::CurveHandleUnresolved))
 }
@@ -581,7 +581,7 @@ fn golden_touch(
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep1Part5<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep1Part5<O: ClassObject + 'static>: Sized {
     fn intersect_edges(
         &mut self,
         k: &Kernel,
@@ -669,7 +669,7 @@ pub trait CurveClassificationInBrep1Part5<O: ClassObject>: Sized {
     ) -> Result<EdgeuseHits<O>>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep1Part5<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep1Part5<O> for CurveClassification<O> {
     /// Intersects the source curve with each edge, appending classifications in order.
     /// A shared curve uses the exact interval-overlap shortcut before insertion.
     ///

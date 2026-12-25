@@ -35,7 +35,7 @@ use super::p2::IntersectorBrepP2;
 /// - `adj_interval`'s midpoint lies strictly outside `Z`'s tolerance band
 ///   (`s < -(e_tol + round_err)`).
 #[allow(clippy::too_many_arguments)]
-fn proved_outside_planar_neighbour<O: ClassObject>(
+fn proved_outside_planar_neighbour<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl IntersectorBrepP2<O>,
     b_e: &Brep,
@@ -155,7 +155,7 @@ fn proved_outside_planar_neighbour<O: ClassObject>(
 /// half-space proof when `E`'s UV trim on `fe` is a straight UV line (iso-curves and linear
 /// UV trims). Returns `Ok(false)` whenever neither proof certifies exterior placement.
 #[allow(clippy::too_many_arguments)]
-fn proved_outside_trim<O: ClassObject>(
+fn proved_outside_trim<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &mut impl IntersectorBrepP2<O>,
     e_handle: O,
@@ -358,7 +358,7 @@ fn proved_outside_trim<O: ClassObject>(
 /// # Errors
 ///
 /// Cancellation; mismatched classification lengths; curve evaluation and topology errors.
-pub fn drop_grazing_edge_spurs<O: ClassObject>(
+pub fn drop_grazing_edge_spurs<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &mut impl IntersectorBrepP2<O>,
     intersections: &mut [FacePairIntersection<O>],

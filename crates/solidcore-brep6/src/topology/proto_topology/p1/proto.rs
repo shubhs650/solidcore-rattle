@@ -45,7 +45,7 @@ pub trait ProtoGeometry<O>: ClassGeometry<O> {
 }
 
 /// Methods of [`EdgeDefinition`] that need more than its own crate has.
-pub trait EdgeDefinitionInBrep6<O: ClassObject>: Sized {
+pub trait EdgeDefinitionInBrep6<O: ClassObject + 'static>: Sized {
     fn reverse_orientation(
         &mut self,
         k: &Kernel,
@@ -67,7 +67,7 @@ pub trait EdgeDefinitionInBrep6<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> EdgeDefinitionInBrep6<O> for EdgeDefinition<O> {
+impl<O: ClassObject + 'static> EdgeDefinitionInBrep6<O> for EdgeDefinition<O> {
     /// Reverses the parameterisation of the 3d and UV curves, each updating the
     /// interval in turn (`ReverseOrientation`).
     ///
@@ -165,7 +165,7 @@ impl<O: ClassObject> EdgeDefinitionInBrep6<O> for EdgeDefinition<O> {
 }
 
 /// Methods of [`ProtoTopologyManager`] that need more than its own crate has.
-pub trait ProtoTopologyManagerInBrep6<O: ClassObject>: Sized {
+pub trait ProtoTopologyManagerInBrep6<O: ClassObject + 'static>: Sized {
     fn combine_proto_vertices_with_incidence(
         &mut self,
         k: &Kernel,
@@ -173,7 +173,7 @@ pub trait ProtoTopologyManagerInBrep6<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> ProtoTopologyManagerInBrep6<O> for ProtoTopologyManager<O> {
+impl<O: ClassObject + 'static> ProtoTopologyManagerInBrep6<O> for ProtoTopologyManager<O> {
     /// Coalesces reachable events whose native vertex/face incidences are compatible.
     fn combine_proto_vertices_with_incidence(
         &mut self,

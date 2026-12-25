@@ -61,7 +61,7 @@ pub struct ReadOnly<'a, G> {
 /// The object of a classification `MergeInterval` casts to `kind` (`(SmFace*)`,
 /// `(SmVertex*)`, `(SmEdge*)`): a missing object or one of another kind is undefined
 /// behaviour upstream.
-pub fn object_of<O: ClassObject>(
+pub fn object_of<O: ClassObject + 'static>(
     pc: &PointClassification<O>,
     kind: ClassObjectKind,
     what: &'static str,
@@ -71,7 +71,7 @@ pub fn object_of<O: ClassObject>(
         .ok_or_else(|| null_object(what))
 }
 
-pub fn face_object<O: ClassObject>(pc: &PointClassification<O>) -> Result<O> {
+pub fn face_object<O: ClassObject + 'static>(pc: &PointClassification<O>) -> Result<O> {
     object_of(
         pc,
         ClassObjectKind::Face,
@@ -79,7 +79,7 @@ pub fn face_object<O: ClassObject>(pc: &PointClassification<O>) -> Result<O> {
     )
 }
 
-pub fn edge_object<O: ClassObject>(pc: &PointClassification<O>) -> Result<O> {
+pub fn edge_object<O: ClassObject + 'static>(pc: &PointClassification<O>) -> Result<O> {
     object_of(
         pc,
         ClassObjectKind::Edge,
@@ -87,7 +87,7 @@ pub fn edge_object<O: ClassObject>(pc: &PointClassification<O>) -> Result<O> {
     )
 }
 
-pub fn entity_of<'g, O: ClassObject>(
+pub fn entity_of<'g, O: ClassObject + 'static>(
     g: &'g impl ClassGeometry<O>,
     o: O,
     upstream: &'static str,
@@ -97,7 +97,7 @@ pub fn entity_of<'g, O: ClassObject>(
 }
 
 /// `pFace->GetSurface()` (dereferenced upstream).
-pub fn face_surface<O: ClassObject>(g: &impl ClassGeometry<O>, f: O) -> Result<&Surface> {
+pub fn face_surface<O: ClassObject + 'static>(g: &impl ClassGeometry<O>, f: O) -> Result<&Surface> {
     match entity_of(g, f, "unresolved face (SmFace::GetSurface)")? {
         (b, EntityRef::Face(f)) => crate::topology::face::p2::surface(b, f)?
             .ok_or_else(|| SolidError::intersect(OP, IntersectFailure::FaceWithoutSurface)),

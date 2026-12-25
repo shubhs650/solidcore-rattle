@@ -15,21 +15,21 @@ All of solidcore compiles under Rattle, except the three crates that decision 12
 
 | Crate | Tests under Rattle | Compared with the Rust version | Proof |
 |---|---|---|---|
-| `solidcore-numerics` | none upstream | 3 of 3 functions, 3,000 results, 0 differ | functionally proved, to be proved again |
-| `cad-values` | 50 pass | 171 of 172, 159,033 results, 0 differ | memory-safe |
+| `solidcore-numerics` | none upstream | 3 of 3 functions, 3,000 results, 0 differ | functionally proved |
+| `cad-values` | 50 pass | 171 of 172, 159,033 results, 0 differ | memory-safe; the validation of B-rep records functionally proved |
 | `cad-mesh` | 7 pass | 30 of 30, 30,000 results, 0 differ, 1 accepted | memory-safe |
-| `cad-geom` | 510 pass, 2 ignored upstream | 924 of 972, 224,554 results, 0 differ | memory-safe; interval arithmetic and the exact predicate functionally proved; to be proved again |
+| `cad-geom` | 510 pass, 2 ignored upstream | 924 of 972, 224,554 results, 0 differ | memory-safe; interval arithmetic and the exact predicate functionally proved |
 | `solidcore-failure` | 9 pass | 14 of 15, 1,400 results, 0 differ | memory-safe |
 | `cad-refusals` | 2 pass | has no function to call | memory-safe |
 | `solidcore-weld-values` | none upstream | 4 of 4, 400 results, 0 differ | memory-safe |
 | `solidcore-par` | 3 pass, 2 end by a panic | 3 of 4, 300 results, 0 differ | memory-safe |
-| `solidcore-nurbs` | 117 pass | 163 of 252, 14,250 results, 0 differ | memory-safe; the knot vector check, the span search and knot insertion functionally proved; to be proved again |
-| `solidcore-record` | 105 pass, 4 ignored upstream | 50 of 64, 29,125 results, 0 differ | memory-safe |
-| the kernel, in 21 crates: `solidcore-base`, `-geom`, `-geometry1` to `10`, `-intersect`, `-brep1` to `8`, and `-geometry`, `-brep` and `-kernel` over them | 7,524 pass, 5 ignored upstream, 4 end by a panic | golden units | `-base` and `-geom` memory-safe, with contracts for exact expansions, the orientation test and certified bounds; to be proved again. The rest unproved, most with no open goal in a trial |
+| `solidcore-nurbs` | 117 pass | 163 of 252, 14,250 results, 0 differ | memory-safe; the knot vector check, the span search and knot insertion functionally proved |
+| `solidcore-record` | 105 pass, 4 ignored upstream | 50 of 64, 29,125 results, 0 differ | memory-safe, to be proved again |
+| the kernel, in 21 crates: `solidcore-base`, `-geom`, `-geometry1` to `10`, `-intersect`, `-brep1` to `8`, and `-geometry`, `-brep` and `-kernel` over them | 7,524 pass, 5 ignored upstream, 4 end by a panic | golden units | `-base` and `-geom` memory-safe, with contracts for exact expansions, the orientation test and certified bounds; to be proved again. The rest unproved, though `-geometry1` to `9`, `-intersect` and `-brep1` to `5` have no open goal in a trial |
 | above it: `-sweep`, `-deform`, `-faceted`, `-hlr`, `-develop`, `-threads`, `-local`, `-meshfit`, `-blend`, `-offset`, `-forms` | 3,245 pass, 11 ignored upstream, 2 end by a panic | golden units | unproved |
 | `solidcore` | 1,368 pass, 6 ignored upstream | golden units | unproved |
 | `solidcore-ops` | 3,123 pass, 18 ignored upstream, 9 end by a panic | golden units | unproved |
-| `goldens` | 1,202 pass, 55 ignored upstream, 2 fail, neither for a difference; 2 slow ones have not ended yet | golden units | unproved |
+| `goldens` | 1,204 pass, 55 ignored upstream, 2 fail, neither for a difference | golden units | unproved |
 | `solidcore-convert` | 45 pass | through `apps/step-mesh` | unproved |
 | `solidcore-tess` | 204 pass, 2 ignored upstream, 1 ends by a panic | through `apps/step-mesh` | unproved |
 | `solidcore-step` | 438 pass, 2 ignored upstream | through `apps/step-mesh` | unproved |
@@ -37,9 +37,9 @@ All of solidcore compiles under Rattle, except the three crates that decision 12
 | `solidcore-ssi`, `solidcore-step-export` | 149 pass, 1 ignored upstream | golden units | unproved |
 | `support/libm` | 23 pass | 3,000,000 inputs for each function, 0 differ | memory-safe |
 | `support/serde`, `support/serde_json` | 14 pass, and pass against the real crates | 72,000,000 numbers as text, 0 differ | memory-safe |
-| `support/spade`, `support/robust` | 213 pass, 2 ignored upstream | 40,000 random triangulations and predicate runs, 0 differ | memory-safe |
+| `support/spade`, `support/robust` | 213 pass, 2 ignored upstream | 40,000 random triangulations and predicate runs, 0 differ | memory-safe, to be proved again |
 | `support/unstable` | pass against Rust's library | `tools/parity/sorts` | memory-safe |
-| `support/flate2`, `support/caught`, `support/process`, `support/rayon` | through the tests of the rest | | memory-safe |
+| `support/flate2`, `support/caught`, `support/process`, `support/rayon` | through the tests of the rest | | memory-safe; `process` to be proved again |
 
 **Accepted differences: one,** `TessPlan::heap_bytes`, which reports the size of an enum that Rattle lays out in its own way.
 
@@ -57,13 +57,12 @@ processes in its place. Five tests exist only with the features `profile` and `a
 |---|---|---|
 | Every golden unit is ported and compared | passed: all 284 units of solidcore agree in all of their 592,163 cases, on the crates as they are cut now. [Report](docs/parity/goldens.md) | `tools/rk build goldens:goldens -O`; `tools/parity/goldens -O` |
 | Each difference is explained | none to explain | |
-| Tests of all crates above the kernel | passed but for two of `goldens`: 1,023 of `solidcore-blend`, 1,368 of `solidcore`, 3,123 of `solidcore-ops` and 1,202 of `goldens` pass, and 9 need a panic caught | `tools/rk test CRATE -O --limit 1500` |
+| Tests of all crates above the kernel | passed but for two of `goldens`: 1,023 of `solidcore-blend`, 1,368 of `solidcore`, 3,123 of `solidcore-ops` and 1,204 of `goldens` pass, and 9 need a panic caught | `tools/rk test CRATE -O --limit 1500` |
 
 The two that fail are no difference between the versions. `offset_axis_drops_only_points_that_are_no_contacts` expects touching curves
 where both versions give crossing ones, with the same coordinates ([finding 4](docs/UPSTREAM-FINDINGS.md)). `fillet_executive_p3` compares
 with 19 stored values that the Rust version doesn't give on this machine either: it gives the port's, bit for bit (finding 5). Both tests
-are left as they are. Two more of `goldens`, `brep_mirror` and `local_operation_bodies_are_certified`, take over 20 minutes each on this
-machine and hadn't ended when this was written.
+are left as they are.
 
 ## Evidence for Phase 3's gate
 
@@ -114,11 +113,12 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Open
 
-- Twenty-two crates have been proved memory-safe, the foundations and all of `support/`. "To be proved again" marks those that have
-  had new contracts since, and the crates above those go through the prover again too, as a proof rests on the contracts below it. The
-  others have only been through trials, which report open goals and prove nothing.
-  See [`docs/PROOF-STATUS.md`](docs/PROOF-STATUS.md).
-- Optimised run time against Rust at its full optimisation isn't measured yet.
+- Sixteen crates are proved as they stand, contracts included: `tools/rk proved` lists them, by `docs/proofs.json`. Six more, `robust`,
+  `spade`, `process`, `solidcore-record`, `solidcore-base` and `solidcore-geom`, were proved memory-safe before and are "to be proved
+  again", since contracts have changed in them or below them. The rest have only been through trials, which report open goals and prove
+  nothing. See [`docs/PROOF-STATUS.md`](docs/PROOF-STATUS.md).
+- Optimised run time against Rust at its full optimisation is measured on a busy machine only: 1.28 times as long on average over the
+  fixed set of 14, from 0.97 to 1.53.
 - The Rust version's tests for the whole workspace haven't been run to their end.
 - 31 places in the libraries catch a panic. None uses one as a way out of a calculation: 9 put state back and raise it again, and
   the other 22, in worker pools and in the sessions of `solidcore-ops`, turn a fault of the kernel into an error. In Rattle such a fault
@@ -126,7 +126,7 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Next
 
-1. Phase 5: trials of the crates that have had none, `solidcore-blend1` to `6` and what lies above them, then full proofs from the
-   lowest crate up.
+1. Phase 5: trials of the crates that have had none, `solidcore-brep6` to `8`, `solidcore-blend1` to `6` and what lies above them, then
+   full proofs from the lowest crate up.
 2. Phase 5: measure with `tools/bench/run` on a quiet machine, and bring what takes over 1.5 times as long as Rust under that.
 3. Time an edit of the whole kernel against Cargo with `tools/bench/whole`.

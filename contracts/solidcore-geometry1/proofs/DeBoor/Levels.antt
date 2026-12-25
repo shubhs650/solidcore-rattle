@@ -1,0 +1,53 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- From one coordinate to a point, and from one step to a level
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, suc, zero, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_set_other, at_set_same, same_or_not
+from Rattle.solidcore_geometry1.specs.DeBoor use IsDownTo, IsMixed, IsStep
+from Rattle.solidcore_geometry1.types use eval-collapse-Hom as Hom
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleIeee.Float use Float
+from native.List use get_elem?, length, set
+from std.Logic use inl, inr
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use refl, subst, sym, ◌∙◌, ◌≡◌
+
+mod _ (a : Float) (q c : List Float) (x0 x1 x2 x3 y0 y1 y2 y3 r0 r1 r2 r3 : Float)
+    (q0 : get_elem? q 0 ≡ some x0) (q1 : get_elem? q 1 ≡ some x1) (q2 : get_elem? q 2 ≡ some x2) (q3 : get_elem? q 3 ≡ some x3)
+    (c0 : get_elem? c 0 ≡ some y0) (c1 : get_elem? c 1 ≡ some y1) (c2 : get_elem? c 2 ≡ some y2) (c3 : get_elem? c 3 ≡ some y3)
+    (s0 : IsStep a x0 y0 r0) (s1 : IsStep a x1 y1 r1) (s2 : IsStep a x2 y2 r2) (s3 : IsStep a x3 y3 r3) where
+  pub mixed_is : IsMixed a q c (r0 ∷ r1 ∷ r2 ∷ r3 ∷ [])
+  unfolding get_elem?
+  mixed_is zero z is = (x0, y0, q0, c0, subst (IsStep a x0 y0) (cc only is) s0)
+  mixed_is (suc zero) z is = (x1, y1, q1, c1, subst (IsStep a x1 y1) (cc only is) s1)
+  mixed_is (suc (suc zero)) z is = (x2, y2, q2, c2, subst (IsStep a x2 y2) (cc only is) s2)
+  mixed_is (suc (suc (suc zero))) z is = (x3, y3, q3, c3, subst (IsStep a x3 y3) (cc only is) s3)
+  mixed_is (suc (suc (suc (suc k)))) z never = absurd (cc only never)
+
+-- One point of a level
+pub one_down : (row : List Float) (p j before : ℕ) (old now new : List Hom) (a : Float) (first same mixed : Hom)
+    → before N.+ 1 ≡ j → IsDownTo row p old now j
+    → get_elem? row j ≡ some a → get_elem? now before ≡ some first → j < length now → get_elem? now j ≡ some same
+    → new ≡ set now j mixed → IsMixed a first.h same.h mixed.h
+    → IsDownTo row p old new before
+one_down row p j before old now new a first same mixed next (within, kept, done) a_is first_is j_in same_is new_is is =
+    ( omega only (next, within)
+    , λ i below. rw new_is (at_set_other now j i mixed (omega only (next, below)) ∙ kept i (omega only (next, below)))
+    , λ i above most. elim (same_or_not i j) [
+        | inl at ↦ rw at
+            (a, first, same, mixed, a_is
+            , subst (λ (k : ℕ). get_elem? old k ≡ some first) (omega only next) (sym (kept before (omega only next)) ∙ first_is)
+            , sym (kept j (omega only within)) ∙ same_is
+            , rw new_is (at_set_same now j mixed j_in), is)
+        | inr other ↦
+            let (a', first', same', now', a'_is, first'_is, same'_is, now'_is, is') = done i (omega only (above, next, other)) most in
+            (a', first', same', now', a'_is, first'_is, same'_is, rw new_is (at_set_other now j i mixed other ∙ now'_is), is')
+      ] )
+
+-- What `ok_or` let through
+pub from_ok : {A E : Type 0} (r : Option A) (e : E) (result : Result A E) (v : A)
+    → result ≡ elim r [ some v ↦ Ok v | none ↦ Err e ] → result ≡ Ok v → r ≡ some v
+from_ok (some x) e result v is ok = cc only (is, ok)
+from_ok none e result v is ok = absurd (cc only (is, ok))

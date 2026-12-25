@@ -381,7 +381,7 @@ pub trait ProtoBrep<O>: ProtoGeometry<O> + ProtoTopology<O> {
     ) -> Result<()>
     where
         Self: Sized,
-        O: ClassObject,
+        O: ClassObject + 'static,
     {
         cc.set_point_class_parameters(k, &*self, set_mids)
     }
@@ -486,7 +486,7 @@ pub trait ProtoBrep<O>: ProtoGeometry<O> + ProtoTopology<O> {
         src_point: Point3,
     ) -> Result<MergeOutputs<O>>
     where
-        O: ClassObject,
+        O: ClassObject + 'static,
     {
         pc.merge_into_object(k, src_point)
     }
@@ -494,7 +494,7 @@ pub trait ProtoBrep<O>: ProtoGeometry<O> + ProtoTopology<O> {
 
 /// `SmTol::GetZoneTol3d(const SmObject*)`: a vertex's, edge's or face's own tolerance,
 /// otherwise [`object_zone_tol_3d`].
-fn zone_tol_of<O: ClassObject>(
+fn zone_tol_of<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl ProtoBrep<O>,
     object: Option<O>,
@@ -515,7 +515,7 @@ fn zone_tol_of<O: ClassObject>(
 
 /// `SmTol::GetXSectTol3d(const SmObject*, const SmObject*)`: the sum of the two zone
 /// tolerances.
-fn xsect_tol_of<O: ClassObject>(
+fn xsect_tol_of<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl ProtoBrep<O>,
     obj1: Option<O>,
@@ -528,14 +528,18 @@ fn xsect_tol_of<O: ClassObject>(
 
 /// The curve behind `o` (a `NULL` dereference upstream for none).
 pub fn curve_of<O: Copy>(brep: &impl ProtoBrep<O>, o: Option<O>) -> Result<&Curve> {
-    o.and_then(|o| brep.curve(o))
-        .ok_or(dangling("curve handle is null or unknown"))
+    // Rattle port: a `match` in place of a closure, whose proof would need a bound on the lifetime of `brep`.
+    let curve = match o {
+        Some(o) => brep.curve(o),
+        None => None,
+    };
+    curve.ok_or(dangling("curve handle is null or unknown"))
 }
 
 /// Not upstream: whether every point a definition takes from the topology object `o` is a
 /// closed-form intersection of linear objects, exact to rounding: `o` is a vertex, an edge
 /// on a line or a face on a plane.
-pub fn exactly_placed<O: ClassObject>(brep: &impl ProtoBrep<O>, o: Option<O>) -> bool {
+pub fn exactly_placed<O: ClassObject + 'static>(brep: &impl ProtoBrep<O>, o: Option<O>) -> bool {
     let Some(o) = o else {
         return false;
     };
@@ -581,7 +585,7 @@ fn trim_curve<O: Copy>(
 }
 
 /// `SmTol::GetZoneTol3d_ForXSectResult(cpObj1, cpObj2)`: the larger zone tolerance.
-fn zone_tol_for_xsect_result<O: ClassObject>(
+fn zone_tol_for_xsect_result<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl ProtoBrep<O>,
     obj1: O,
@@ -596,7 +600,7 @@ fn zone_tol_for_xsect_result<O: ClassObject>(
 /// `GlobalPointSolve(crIvl, SM_SO_INTERSECT, crPt, dTol, &dTol, NULL, SM_SR_SINGLE,
 /// rSols)` of the curve `curve`: the solution values, or `None` when the solve
 /// failed.
-fn edge_point_solve<O: ClassObject>(
+fn edge_point_solve<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &impl ProtoBrep<O>,
     curve: O,
@@ -694,7 +698,7 @@ pub fn make_edge_in_face_in_context<O>(
 }
 
 /// `sm_ClassifyParamOnFaces`: first matching face interior, or zero.
-fn classify_param_on_faces<O: ClassObject>(
+fn classify_param_on_faces<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &mut impl ProtoBrep<O>,
     uv: Point2,
@@ -748,7 +752,7 @@ fn surface_drop_point<O: Copy>(
 }
 
 /// Methods of [`ProtoTopologyManager`] that need more than its own crate has.
-pub trait ProtoTopologyManagerInBrep6Part2<O: ClassObject>: Sized {
+pub trait ProtoTopologyManagerInBrep6Part2<O: ClassObject + 'static>: Sized {
     fn imprint_vertex_definition(
         &mut self,
         k: &mut Kernel,
@@ -1049,7 +1053,7 @@ pub trait ProtoTopologyManagerInBrep6Part2<O: ClassObject>: Sized {
     ) -> Result<i32>;
 }
 
-impl<O: ClassObject> ProtoTopologyManagerInBrep6Part2<O> for ProtoTopologyManager<O> {
+impl<O: ClassObject + 'static> ProtoTopologyManagerInBrep6Part2<O> for ProtoTopologyManager<O> {
     /// Imprints the vertex definition `vd` into both B-reps (`Imprint`): each
     /// classification merges the position into its object (creating or reusing a
     /// vertex, which becomes the definition's final vertex), then the proto topology is

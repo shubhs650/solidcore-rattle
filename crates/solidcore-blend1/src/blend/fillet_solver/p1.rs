@@ -1188,7 +1188,7 @@ pub fn test_side_edge_convexity(
 /// `sm_FindNextGoodInterval(pCC, lStartSearch, rbFound, rlFoundIndex)`: the first
 /// interval from `start` whose interior is on a face or an edge.
 #[must_use]
-pub fn find_next_good_interval<O: ClassObject>(
+pub fn find_next_good_interval<O: ClassObject + 'static>(
     cc: &CurveClassification<O>,
     start: usize,
 ) -> Option<usize> {

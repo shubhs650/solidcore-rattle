@@ -245,7 +245,7 @@ pub trait ShellRayWorld<O> {
         request: ShellRaySector<'_, O>,
     ) -> ShellRaySectorAttempt
     where
-        O: crate::intersect::point_class::ClassObject,
+        O: crate::intersect::point_class::ClassObject + 'static,
     {
         let sector = (|| {
             let hit = request.classification.map_objects(&mut |o| {
@@ -287,7 +287,7 @@ pub trait ShellRayTargetInBrep6: Sized {
         input: ShellRayInput<O>,
     ) -> ShellRayAttempt<O>
     where
-        O: crate::geom::solution_array::SolutionObject + crate::intersect::point_class::ClassObject,
+        O: crate::geom::solution_array::SolutionObject + crate::intersect::point_class::ClassObject + 'static,
         W: ShellRayWorld<O>,;
 }
 
@@ -302,7 +302,7 @@ impl ShellRayTargetInBrep6 for ShellRayTarget {
         input: ShellRayInput<O>,
     ) -> ShellRayAttempt<O>
     where
-        O: crate::geom::solution_array::SolutionObject + crate::intersect::point_class::ClassObject,
+        O: crate::geom::solution_array::SolutionObject + crate::intersect::point_class::ClassObject + 'static,
         W: ShellRayWorld<O>,
     {
         ray_fire_inner(
@@ -329,7 +329,7 @@ pub fn ray_fire<O, W>(
     input: ShellRayInput<O>,
 ) -> ShellRayAttempt<O>
 where
-    O: crate::geom::solution_array::SolutionObject + crate::intersect::point_class::ClassObject,
+    O: crate::geom::solution_array::SolutionObject + crate::intersect::point_class::ClassObject + 'static,
     W: ShellRayWorld<O>,
 {
     ray_fire_inner(kernel, brep, brep_id, shell_id, None, world, input)
@@ -345,7 +345,7 @@ fn ray_fire_inner<O, W>(
     input: ShellRayInput<O>,
 ) -> ShellRayAttempt<O>
 where
-    O: crate::geom::solution_array::SolutionObject + crate::intersect::point_class::ClassObject,
+    O: crate::geom::solution_array::SolutionObject + crate::intersect::point_class::ClassObject + 'static,
     W: ShellRayWorld<O>,
 {
     use crate::geom::global_solver::{SolutionRequested, SolverOperation};

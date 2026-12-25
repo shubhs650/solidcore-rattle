@@ -522,7 +522,7 @@ pub struct WithSeam<'a, R, O> {
     seam_ruling: Option<&'a Curve>,
 }
 
-impl<R: crate::reference::Reference, O: ClassObject> ClassGeometry<O> for WithSeam<'_, R, O>
+impl<R: crate::reference::Reference, O: ClassObject + 'static> ClassGeometry<O> for WithSeam<'_, R, O>
 where
     R::Target: ClassGeometry<O>,
 {
@@ -572,7 +572,7 @@ where
     }
 }
 
-impl<R: crate::reference::Reference, O: ClassObject> CurveOnClassifyObjects<O> for WithSeam<'_, R, O>
+impl<R: crate::reference::Reference, O: ClassObject + 'static> CurveOnClassifyObjects<O> for WithSeam<'_, R, O>
 where
     R::Target: CurveOnClassifyObjects<O>,
 {
@@ -605,7 +605,7 @@ where
     }
 }
 
-impl<R: crate::reference::ReferenceMut, O: ClassObject> ClassGeometryMut<O> for WithSeam<'_, R, O>
+impl<R: crate::reference::ReferenceMut, O: ClassObject + 'static> ClassGeometryMut<O> for WithSeam<'_, R, O>
 where
     R::Target: ClassGeometryMut<O>,
 {
@@ -634,7 +634,7 @@ where
     }
 }
 
-impl<R: crate::reference::ReferenceMut, O: ClassObject> CurveOnClassifyBrep<O> for WithSeam<'_, R, O>
+impl<R: crate::reference::ReferenceMut, O: ClassObject + 'static> CurveOnClassifyBrep<O> for WithSeam<'_, R, O>
 where
     R::Target: CurveOnClassifyBrep<O>,
 {
@@ -649,7 +649,7 @@ where
     }
 }
 
-impl<R: crate::reference::ReferenceMut, O: ClassObject> MergeIntervalBrep<O> for WithSeam<'_, R, O>
+impl<R: crate::reference::ReferenceMut, O: ClassObject + 'static> MergeIntervalBrep<O> for WithSeam<'_, R, O>
 where
     R::Target: MergeIntervalBrep<O>,
 {
@@ -685,7 +685,7 @@ where
 ///
 /// Those of [`BrepSeamObjects::for_merge`] (the merge's own failures come back as the
 /// inner result).
-pub(crate) fn merge_seam_intervals<O: LoopObject>(
+pub(crate) fn merge_seam_intervals<O: LoopObject + 'static>(
     k: &mut Kernel,
     b: &mut Brep,
     notify: Option<&mut edge::NotifyEnv<'_>>,
@@ -734,7 +734,7 @@ pub(crate) fn merge_seam_intervals<O: LoopObject>(
 /// `SmCurveClassification::GetLoopCrossings(loops, props, &counts,
 /// &props->m_sRawTouchList<dir>, &props->m_sDoneTouchList<dir>)` (status ignored; the
 /// counts are unused).
-fn get_loop_crossings<O: LoopObject, G: ClassGeometry<O>>(
+fn get_loop_crossings<O: LoopObject + 'static, G: ClassGeometry<O>>(
     k: &Kernel,
     geometry: &G,
     class: &CurveClassification<O>,
@@ -762,7 +762,7 @@ fn get_loop_crossings<O: LoopObject, G: ClassGeometry<O>>(
 /// face, the touch lists filled, false seam edge end classifications cleared;
 /// `(classification, crossed, missing, near_miss, curves, boundary_touches)`.
 #[allow(clippy::too_many_arguments)]
-fn classify_seam<O: LoopObject, M: CurveOnClassifyBrep<O>>(
+fn classify_seam<O: LoopObject + 'static, M: CurveOnClassifyBrep<O>>(
     k: &Kernel,
     f: FaceId,
     objects: &mut M,
@@ -886,7 +886,7 @@ pub struct SeamBoundary {
 impl SeamBoundary {
     /// A represented seam is not a crossing of the material boundary. Otherwise,
     /// every edge-use trim on this face must be proved clear of both seam sides.
-    fn excludes<O: LoopObject, M: CurveOnClassifyBrep<O>>(
+    fn excludes<O: LoopObject + 'static, M: CurveOnClassifyBrep<O>>(
         &self,
         k: &Kernel,
         f: FaceId,
@@ -959,7 +959,7 @@ impl SeamBoundary {
 
 /// Exact parameter-domain seam geometry. Unsupported definitions provide no
 /// exclusion certificate; the existing crossing classification is retained.
-fn seam_boundary<O: LoopObject, M: CurveOnClassifyBrep<O>>(
+fn seam_boundary<O: LoopObject + 'static, M: CurveOnClassifyBrep<O>>(
     k: &Kernel,
     f: FaceId,
     direction: SurfParamType,
@@ -1030,7 +1030,7 @@ fn seam_boundary<O: LoopObject, M: CurveOnClassifyBrep<O>>(
 
 /// Raw coincident touches survive touch-list processing. Apply the same edge
 /// certificate here before requesting relocation of a missing periodic seam.
-pub fn touches_seam_boundary<O: LoopObject, M: FaceBrep>(
+pub fn touches_seam_boundary<O: LoopObject + 'static, M: FaceBrep>(
     objects: &M,
     class: &CurveClassification<O>,
     touches: &[crate::intersect::curve_class::p1::TouchData<O>],
@@ -1096,7 +1096,7 @@ pub fn touches_seam_boundary<O: LoopObject, M: FaceBrep>(
 /// of the periodicity tests, [`FaceProps::set_props_stage2`], the classification
 /// predicates; [`SolidError::Unported`] (module docs).
 #[allow(clippy::too_many_lines)]
-pub fn has_seam_problem<O: LoopObject, M: CurveOnClassifyObjects<O>>(
+pub fn has_seam_problem<O: LoopObject + 'static, M: CurveOnClassifyObjects<O>>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,
@@ -1109,7 +1109,7 @@ pub fn has_seam_problem<O: LoopObject, M: CurveOnClassifyObjects<O>>(
 /// Seam checking on the private copy of `b` that `cache` holds (the temporary
 /// classification-copy deviation of `query::face::p2`). Sharing it across U and V
 /// preserves lazy gap writes and sibling invalidations in native query order.
-fn has_seam_problem_cached<O: LoopObject, M: CurveOnClassifyObjects<O>>(
+fn has_seam_problem_cached<O: LoopObject + 'static, M: CurveOnClassifyObjects<O>>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,
@@ -1134,7 +1134,7 @@ fn has_seam_problem_cached<O: LoopObject, M: CurveOnClassifyObjects<O>>(
 ///
 /// As [`has_seam_problem`].
 #[allow(clippy::too_many_lines)]
-pub fn has_seam_problem_mut<O: LoopObject, M: CurveOnClassifyBrep<O>>(
+pub fn has_seam_problem_mut<O: LoopObject + 'static, M: CurveOnClassifyBrep<O>>(
     k: &Kernel,
     f: FaceId,
     objects: &mut M,
@@ -1506,7 +1506,7 @@ pub struct BrepSeamObjects<'b, O, B = &'b Brep> {
     notify: Option<edge::NotifyEnv<'b>>,
 }
 
-impl<'b, O: LoopObject, B: FaceBrep> BrepSeamObjects<'b, O, B> {
+impl<'b, O: LoopObject + 'static, B: FaceBrep> BrepSeamObjects<'b, O, B> {
     /// The objects of face `f` of `b`.
     ///
     /// # Errors
@@ -1583,7 +1583,7 @@ impl<'b, O: LoopObject, B: FaceBrep> BrepSeamObjects<'b, O, B> {
     }
 }
 
-impl<O: LoopObject, B: FaceBrep> ClassGeometry<O> for BrepSeamObjects<'_, O, B> {
+impl<O: LoopObject + 'static, B: FaceBrep> ClassGeometry<O> for BrepSeamObjects<'_, O, B> {
     fn curve(&self, o: O) -> Option<&Curve> {
         if let Some(e) = o.as_edge_curve() {
             return self.b.brep().edge(e).ok()?.curve.as_ref();
@@ -1667,7 +1667,7 @@ impl<O: LoopObject, B: FaceBrep> ClassGeometry<O> for BrepSeamObjects<'_, O, B> 
     }
 }
 
-impl<O: LoopObject, B: FaceBrep> CurveOnClassifyObjects<O> for BrepSeamObjects<'_, O, B> {
+impl<O: LoopObject + 'static, B: FaceBrep> CurveOnClassifyObjects<O> for BrepSeamObjects<'_, O, B> {
     fn face(&self, f: FaceId) -> O {
         self.topology(EntityRef::Face(f))
     }
@@ -1715,7 +1715,7 @@ impl<O: LoopObject, B: FaceBrep> CurveOnClassifyObjects<O> for BrepSeamObjects<'
 /// # Errors
 ///
 /// Those of [`BrepSeamObjects::new`] and [`has_seam_problem`].
-pub fn has_seam_problem_in_brep<O: LoopObject>(
+pub fn has_seam_problem_in_brep<O: LoopObject + 'static>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,
@@ -1724,7 +1724,7 @@ pub fn has_seam_problem_in_brep<O: LoopObject>(
     has_seam_problem_in_brep_cached(k, b, f, opts, &mut CurveOnClassifyCache::default())
 }
 
-impl<O: LoopObject> ClassGeometryMut<O> for BrepSeamObjects<'_, O, &mut Brep> {
+impl<O: LoopObject + 'static> ClassGeometryMut<O> for BrepSeamObjects<'_, O, &mut Brep> {
     fn curve_mut(&mut self, o: O) -> Option<&mut Curve> {
         match o.as_edge_curve() {
             Some(e) => self.b.edge_mut(e).ok()?.curve.as_mut(),
@@ -1737,7 +1737,7 @@ impl<O: LoopObject> ClassGeometryMut<O> for BrepSeamObjects<'_, O, &mut Brep> {
     }
 }
 
-impl<'b, O: LoopObject> BrepSeamObjects<'b, O, &'b mut Brep> {
+impl<'b, O: LoopObject + 'static> BrepSeamObjects<'b, O, &'b mut Brep> {
     /// The objects of face `f` of `b` for `SmFace::SplitAtSeam`'s `MergeIntervals`
     /// ([`CurveClassification::merge_intervals_mut`]), which holds the kernel
     /// mutably: a vertex/face gap is the vertex use's cached one.
@@ -1772,7 +1772,7 @@ impl<'b, O: LoopObject> BrepSeamObjects<'b, O, &'b mut Brep> {
 /// own records under `loopuse::notify_ref` identities (the B-rep carries no
 /// attribute store or context callbacks), with a split edge's new curve named the
 /// same way.
-impl<O: LoopObject> MergeIntervalBrep<O> for BrepSeamObjects<'_, O, &mut Brep> {
+impl<O: LoopObject + 'static> MergeIntervalBrep<O> for BrepSeamObjects<'_, O, &mut Brep> {
     fn growth_is_bounded(&self) -> bool {
         // the seam merge copies the seam the body already carries; on imported data the gap
         // is the data's own error, and growth is upstream's (§8, imported data)
@@ -1819,7 +1819,7 @@ impl<O, B: FaceBrep> FaceBrep for BrepSeamObjects<'_, O, B> {
     }
 }
 
-impl<O: LoopObject> CurveOnClassifyBrep<O> for BrepSeamObjects<'_, O, &mut Brep> {
+impl<O: LoopObject + 'static> CurveOnClassifyBrep<O> for BrepSeamObjects<'_, O, &mut Brep> {
     fn brep_mut(&mut self) -> &mut Brep {
         self.b
     }
@@ -1832,7 +1832,7 @@ impl<O: LoopObject> CurveOnClassifyBrep<O> for BrepSeamObjects<'_, O, &mut Brep>
 /// # Errors
 ///
 /// Those of [`BrepSeamObjects::new`] and [`has_seam_problem`].
-pub fn has_seam_problem_in_brep_mut<O: LoopObject>(
+pub fn has_seam_problem_in_brep_mut<O: LoopObject + 'static>(
     k: &Kernel,
     b: &mut Brep,
     f: FaceId,
@@ -1843,7 +1843,7 @@ pub fn has_seam_problem_in_brep_mut<O: LoopObject>(
 }
 
 /// The B-rep seam objects with caller-owned query state, for the mutable healer.
-pub fn has_seam_problem_in_brep_cached<O: LoopObject>(
+pub fn has_seam_problem_in_brep_cached<O: LoopObject + 'static>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,

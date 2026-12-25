@@ -40,7 +40,7 @@ use crate::error::intersect::IntersectFailure;
 /// Read-only access ([`CurveClassification::set_point_class_parameters`]).
 pub struct ReadOnlyParams<'g, G>(pub(super) &'g G);
 
-impl<O: ClassObject, G: ClassGeometry<O>> PointParams<O> for ReadOnlyParams<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometry<O>> PointParams<O> for ReadOnlyParams<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0
@@ -56,7 +56,7 @@ impl<O: ClassObject, G: ClassGeometry<O>> PointParams<O> for ReadOnlyParams<'_, 
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep2<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep2<O: ClassObject + 'static>: Sized {
     fn set_point_class_parameters(
         &mut self,
         k: &Kernel,
@@ -65,7 +65,7 @@ pub trait CurveClassificationInBrep2<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep2<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep2<O> for CurveClassification<O> {
     /// Makes sure every start and end point classification (and every interior one
     /// with `set_mids`) has its object parameters set (`SetPointClassParameters`;
     /// upstream default `bSetMids = FALSE`): the first start and every end from the
