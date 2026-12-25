@@ -19,8 +19,8 @@ from std.Path use ◌≡◌
 -- What de Boor's algorithm promises
 pub mod DeBoor
 pub from Rattle.solidcore_geometry1.specs.DeBoor use
-    Allowed, Allows, AreLargest, IsCombined, IsLastBefore, IsLevel, IsMixed,
-    IsOnto, IsPlan, IsStep, IsWeighed, IsWeight
+    Allowed, Allows, AreLargest, AreTaken, IsCombined, IsEvaluatedBy, IsDivided, IsEuclid, IsLastBefore, IsLevel, IsMixed,
+    IsOnto, IsPlan, IsPointOf, IsStep, IsWeighed, IsWeight
 
 -- Rational powers, and polynomials with their least coefficient first
 unfoldable pub power : ℚ → ℕ → ℚ
@@ -113,6 +113,24 @@ SubtractsModels a a_rem b b_rem new new_rem =
 abbrev pub MultipliesModels : (a : List Ivl) (a_rem : Ivl) (b : List Ivl) (b_rem : Ivl) (new : List Ivl) (new_rem : Ivl) → Type 0
 MultipliesModels a a_rem b b_rem new new_rem =
     (t p q : ℚ) → IsInUnit t → Models a a_rem t p → Models b b_rem t q → Models new new_rem t (Q.◌*◌ p q)
+
+-- Each interval is one point.
+abbrev pub ArePoints : List Ivl → Type 0
+ArePoints [] = Unit
+ArePoints (i ∷ intervals) = (i.lo ≡ i.hi) × ArePoints intervals
+
+abbrev pub IsOfPoints : (c : List Ivl) (rem : Ivl) → Type 0
+IsOfPoints c rem = ArePoints c × Holds rem 𝟘
+
+abbrev pub AreFinite : List Ivl → Type 0
+AreFinite [] = Unit
+AreFinite (i ∷ intervals) = IsFinite i.lo × IsFinite i.hi × AreFinite intervals
+
+-- The new model holds each number that gives 1 when multiplied by one of the old one's, unless one of its coefficients has
+-- overflowed.
+abbrev pub InvertsModel : (c : List Ivl) (rem : Ivl) (new : List Ivl) (new_rem : Ivl) → Type 0
+InvertsModel c rem new new_rem =
+    N.◌<◌ 0 (length c) → AreFinite new → (t y z : ℚ) → IsInUnit t → Models c rem t y → Q.◌*◌ z y ≡ 1 // 1 → Models new new_rem t z
 
 -- Three lists of one length, with these three at each place.
 abbrev pub ArePairwise : (gives : Ivl → Ivl → Ivl → Type 0) → (a b new : List Ivl) → Type 0

@@ -11,7 +11,7 @@
 //! If a trait that the type implements has a method of the same name, a call could mean either. That method only
 //! passes on to the type's own, so the latter gets another name, and `methods` has the type's trait too.
 
-use crate::Outcome;
+use crate::{Outcome, in_parallel};
 use crate::cut_units::{self, Kind, Unit};
 use crate::edit::{Edits, range_of, text_of};
 use crate::rewrite::NOTICE;
@@ -709,8 +709,8 @@ fn public_statics(text: &str) -> String {
 
 /// The files of `src/` in each crate, from those of the uncut crate.
 pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTreeMap<String, String>>> {
-    let mut parsed = Vec::new();
-    for (file, text) in files {
+    let files: Vec<_> = files.iter().collect();
+    let parsed = in_parallel(&files, |&(file, text)| -> Outcome<_> {
         let tree = syn::parse_file(text).map_err(|error| format!("{file}: {error}"))?;
         let units = cut_units::units(text, &tree.items).map_err(|error| format!("{file}: {error}"))?;
         let docs = tree.attrs.iter().map(|it| range_of(it).end).max();
@@ -723,12 +723,14 @@ pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTre
         // The documentation, or else the comment that the file starts with.
         let head = docs.unwrap_or_else(|| text.find("\n\n").unwrap_or(0).min(units.first().map_or(text.len(), |it| it.range.start)));
         let head = text[head..].find('\n').map_or(head, |at| if text[head..head + at].trim().is_empty() { head + at + 1 } else { head });
-        plan.add_empty(&cut_units::module_of(file), &units);
-        parsed.push((file, text, units, head, inner));
+        Ok((file, text, units, head, inner))
+    });
+    let parsed = parsed.into_iter().collect::<Outcome<Vec<_>>>()?;
+    for (file, _, units, ..) in &parsed {
+        plan.add_empty(&cut_units::module_of(file), units);
     }
     let plan = &plan;
-    let mut crates = Vec::new();
-    for now in 0..plan.crates.len() {
+    let crates = in_parallel(&(0..plan.crates.len()).collect::<Vec<_>>(), |&now| {
         let mut out = BTreeMap::new();
         let mut given = Vec::new();
         let mut names = BTreeMap::new();
@@ -780,9 +782,9 @@ pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTre
             let _ = writeln!(root, "    pub use crate{}::{};", path_to(&it.module), it.name);
         }
         root.push_str("}\n");
-        crates.push(out);
-    }
-    Ok(crates)
+        Ok(out)
+    });
+    crates.into_iter().collect()
 }
 
 #[cfg(test)]

@@ -12,6 +12,7 @@ use solidcore_record::brep::Brep;
 use solidcore_tess::eval::uv;
 use solidcore_tess::{EvalSurface, FacePlan, MeshSpec, TessPlan, WeldedMesh};
 
+use crate::closed::closes;
 use crate::vector::{Point, cross, distance, dot, is_finite, length, middle, scale, sub};
 use crate::{Result, edge, failed};
 
@@ -293,10 +294,11 @@ const GAUSS: [([f64; 3], f64); 6] = {
 };
 
 impl Mesh {
-    /// Whether every side joins triangles that go on through it, so that the mesh encloses its volume.
+    /// Whether every side joins triangles that go on through it, so that the mesh encloses its volume. This looks at
+    /// the triangles as they are now, with a check that is proved: `closed.rt`.
     #[must_use]
     pub fn is_closed(&self) -> bool {
-        !self.triangles.is_empty() && self.open_sides == 0
+        !self.triangles.is_empty() && self.open_sides == 0 && closes(&self.triangles)
     }
 
     /// The volume that the second-order triangles enclose, in mm³. It means nothing for an open mesh.
@@ -422,6 +424,16 @@ mod tests {
         assert!((mesh.area() - (1.5 + 0.75_f64.sqrt())).abs() < 1e-13);
         assert!((mesh.least_angle() - 45.0).abs() < 1e-12);
         assert_eq!(mesh.folded(), 0);
+    }
+
+    #[test]
+    fn a_mesh_with_a_missing_triangle_does_not_close() {
+        let mut mesh = tetrahedron();
+        assert!(closes(&mesh.triangles));
+        let last = mesh.triangles.pop();
+        assert!(!closes(&mesh.triangles));
+        mesh.triangles.extend(last.map(|[a, b, c, ab, bc, ca]| [a, c, b, ca, bc, ab]));
+        assert!(!closes(&mesh.triangles), "a triangle that runs the other way");
     }
 
     #[test]

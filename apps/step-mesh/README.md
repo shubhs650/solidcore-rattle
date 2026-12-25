@@ -36,6 +36,9 @@ A middle node on a CAD edge is on the edge's curve, as far from one end as from 
 face's surface nearest to the middle of its side. Two triangles share the middle node of their side, so the second-order mesh is
 as closed as the flat one.
 
+`closed` in the file, and `Mesh::is_closed`, say that the triangles run along each side as often one way as the other, with the
+same middle node. The function that finds this out has [a proof](src/closed.rt) that a yes means it.
+
 The mesher itself is solidcore's (`solidcore_tess::mesh`): constrained Delaunay triangulation in each face's parameters,
 refined on the surface to a chord, a size and a smallest angle.
 

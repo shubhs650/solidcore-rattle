@@ -39,7 +39,7 @@ may need another place, which `port generate` or `tools/rk check` shows: make th
 | `support/serde`, `solidcore-record` | `tools/parity/records` |
 | STEP, meshing, `apps/step-mesh` | `tools/parity/steps`; before a release also `tools/parity/exports` |
 | `support/spade`, `support/unstable`, `support/libm` | `tools/parity/triangulations`, `tools/parity/sorts`, their tests |
-| a crate that is listed as memory-safe | `tools/rk prove CRATE`, and update `docs/PROOF-STATUS.md` |
+| a crate that is listed as memory-safe | `tools/rk prove --alone CRATE`, and update `docs/PROOF-STATUS.md`. If its contracts or public types changed, each crate above it too |
 | what builds cost | `tools/bench/compile`, `tools/bench/whole`, on a quiet machine |
 
 A result that differs from the Rust version is a fault until it is explained. Look at `docs/RATTLE-SUPPORT.md` first: most differences so
@@ -52,7 +52,7 @@ far were a `NaN`'s sign, the order of equal elements, or a function of `std` in 
 2. `port generate`, then `tools/rk prove --trial CRATE`. It lists each open goal with all that is known there, in about 10 s for
    `cad-geom`; `--only PREFIX` narrows it.
 3. Answer the goals in `contracts/CRATE/proofs/`. A loop's invariant goes in `proofs/Invariants.antt`.
-4. `tools/rk prove CRATE`, which is what counts, and a row in `docs/PROOF-STATUS.md`. It also notes in `docs/proofs.json` which files the
+4. `tools/rk prove --alone CRATE`, which is what counts, and a row in `docs/PROOF-STATUS.md`. Without `--alone` it proves all crates below too. It also notes in `docs/proofs.json` which files the
    proof was of. `tools/rk proved CRATE` then says whether the crate and all below it are proved as they stand, and fails if not.
 
 If upstream changes such a function, its goals change too, and the trial shows which answers no longer fit.
@@ -75,17 +75,36 @@ If upstream changes such a function, its goals change too, and the trial shows w
 
 ### What one move cost in a rehearsal
 
-On 24 December the steps up to `port generate` were tried with solidcore's newest commit then, `69b1cc7f`, against the pinned `ba0ef954`. It
-changes 571 files by 104,209 lines, 123 of them new files. The pin itself stays where it is. What didn't go through by itself:
+On 24 and 25 December the move was tried with solidcore's newest commit then, `69b1cc7f`, against the pinned `ba0ef954`. It changes
+571 files by 104,209 lines, 123 of them new files. The pin itself stays where it is. What didn't go through by itself:
 
 - One name in `unstable.txt` that upstream no longer has. The port stops and names it: delete the line.
 - Three patches: two hunks of `solidcore-kernel-whole.patch` (`curve/curve/p2.rs`, `topology/face/p4.rs`), one of `solidcore-sweep.patch`, and
-  one of `cad-geom.patch`, whose function had only moved. `git apply --reject` on the crate as generated without its patch shows them; put
-  the edit in the new place and save the patch again.
-- The cut plans of the kernel and of the blends, which don't know the new modules: `tools/refs/run`, then `tools/cut/plan` (rule 18). The
-  first needs about 9 GB of memory for the kernel.
+  one of `cad-geom.patch`, whose function had only moved. `patch` leaves each refused hunk in a `.rej` file beside the crate as generated
+  without its patch: put the edit in the new place and save the patch again.
+- The cuts of the kernel and of the blends, which don't know the new modules. Both plans came out of the tools without an edit: 23 crates
+  for the kernel, two more than now, and six for the blends.
+- Two places that Rattle refused, in 1.7 million lines with tests: `found.extend(faces)` for a `&Vec`, now `faces.iter().copied()`, and a test's closure
+  that takes a `Box<dyn FnMut>`, now a function. Both are in patches.
 
-No new rule was needed.
+No new rule was needed. `tools/rk quick` then passed on the kernel, on what lies below it and on `solidcore-offset`: 8,876 tests, with 10
+ignored upstream and 4 that end by a panic. The golden units weren't compared, since that takes a Rust version of the same commit.
+
+| Step | Time | Memory |
+|---|--:|--:|
+| `port generate` | 1 min | 1 GB |
+| `tools/refs/run` on the kernel in one piece, both runs | 2.5 min | 9 GB |
+| `tools/cut/plan solidcore-kernel` | a few minutes | |
+| `tools/refs/run` on the blends in one piece, both runs, and the plan | 5 min | 2 GB |
+| `tools/rk check --tests` | 2.5 min, beside other work | |
+
+The order matters: the kernel's cut comes first, since the crates above it name its traits. For the blends, write everything below them as
+usual, and then them and what is above with `--whole`:
+
+```sh
+$port generate --out /tmp/whole solidcore-numerics ... solidcore-meshfit                    # the crates before it in crates.txt
+$port generate --whole --out /tmp/whole solidcore-blend solidcore-offset ... goldens        # it, and those after it
+```
 
 A test that catches a panic can't pass in Rattle. If upstream adds one, give it a line in `tools/aborts.txt` with the panic that ends
 it, and an entry in `STATUS.md`. That is only for tests whose subject is the catching.

@@ -15,9 +15,13 @@ mod Windows
 mod Fast
 mod Numbers
 mod Turns
+mod Units
 mod Difference
 mod Distances
+mod Dots
 mod Measured
+mod Crosses
+mod Scaled
 mod Enclosures
 
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
@@ -29,7 +33,10 @@ from Prim.Native.Nat use suc, ℕ, ◌<◌, ◌≤◌
 from Rattle.core.specs.Numbers.F64.Plain use greatest
 from Rattle.solidcore_geom.crate.proofs.Counted use
     counted_difference, counted_minus, counted_window, reach_sum, settled
+from Rattle.solidcore_geom.crate.proofs.Crosses use cross_bounded, room_least
+from Rattle.solidcore_geom.crate.proofs.Scaled use scaled_bounded
 from Rattle.solidcore_geom.crate.proofs.Difference use difference_bounded
+from Rattle.solidcore_geom.crate.proofs.Dots use dot_bounded, dot_error_least, one, one_fits, one_minus_bounded
 from Rattle.solidcore_geom.crate.proofs.Enclosures use
     at_zero_above, at_zero_below, both_small, not_finite, product_by_first, product_by_second, product_none,
     product_placed, product_underflows, quotient_by_one, quotient_none, quotient_placed, quotient_underflows, sum_exact,
@@ -40,10 +47,12 @@ from Rattle.solidcore_geom.crate.proofs.Fast use
 from Rattle.solidcore_geom.crate.proofs.Growing use
     alone, ends_exactly, ends_with, exactly, is_all, kept, lent, next_index, not_lent, picked, refused, room, settle,
     skipped, start
+from Rattle.solidcore_geom.crate.proofs.Units use covers_error, divided_is_unit, is_unit_itself
 from Rattle.solidcore_geom.crate.proofs.Measured use bounded
 from Rattle.solidcore_geom.crate.proofs.Numbers use
     AllBelow, begun, carried, first_apart, nothing_of, one_lower, shift_most, too_large, within
-from Rattle.solidcore_geom.crate.proofs.Pairs use fast_sum_holds, in_order, out_of_order, sum_value, two_sum_holds
+from Rattle.solidcore_geom.crate.proofs.Pairs use
+    difference_parts, fast_sum_holds, in_order, out_of_order, sum_parts, sum_value, two_sum_holds
 from Rattle.solidcore_geom.crate.proofs.Products use
     both_finite, finite_if, large_enough, least_exact, no_value, no_value_at_all, residual_value, some_value,
     two_product_holds, zero_float, zero_is, zero_pair
@@ -1043,23 +1052,68 @@ geom-expansion-orient2d_sign-returns-then-e3-eq0 known =
 -- ---- Bounds on the error of rounding
 
 pub geom-certified-distance-returns : needs.geom-certified-distance-returns-goal
-geom-certified-distance-returns known (a1, a2, a3) (b1, b2, b3) w_fine out_fine r r_above =
+geom-certified-distance-returns known _ _ w_fine out_fine r r_above =
     bounded known.args.a.x known.args.a.y known.args.a.z known.args.b.x known.args.b.y known.args.b.z
       known.sub.result known.sub-2.result known.sub-3.result known.mul.result known.mul-2.result known.mul-3.result
-      known.add.result known.add-2.result known.non_negative_sqrt-value.result known.gamma.result known.mul-4.result known.add-3.result
+      known.add.result known.add-2.result known.non_negative_sqrt-value.result
       known.ranges.a-x.0 known.ranges.a-y.0 known.ranges.a-z.0 known.ranges.b-x.0 known.ranges.b-y.0 known.ranges.b-z.0
       known.sub.range.0 known.sub-2.range.0 known.sub-3.range.0 known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0
-      known.add.range.0 known.non_negative_sqrt-value.range.0 known.gamma.range.0 known.mul-4.range.0
+      known.add.range.0 known.non_negative_sqrt-value.range.0
       known.sub.ensures.value known.sub-2.ensures.value known.sub-3.ensures.value
       known.mul.ensures.value known.mul-2.ensures.value known.mul-3.ensures.value
-      known.add.ensures.value known.add-2.ensures.value known.non_negative_sqrt-value.ensures.value known.gamma.ensures.value
-      known.mul-4.ensures.value known.add-3.ensures.value a1 a2 a3 b1 b2 b3 w_fine out_fine r r_above
+      known.add.ensures.value known.add-2.ensures.value known.non_negative_sqrt-value.ensures.value w_fine
+      known.gamma.result known.mul-4.result known.add-3.result known.gamma.range.0 known.mul-4.range.0 known.gamma.ensures.value
+      known.mul-4.ensures.value known.add-3.ensures.value out_fine r r_above
 
 pub geom-certified-difference-returns : needs.geom-certified-difference-returns-goal
 geom-certified-difference-returns known =
     difference_bounded known.args.a known.args.b known.sub.result known.abs-value.result known.gamma.result
       known.mul.result known.ranges.a.0 known.ranges.b.0 known.abs-value.range.0 known.gamma.range.0
       known.sub.ensures.value known.abs-value.ensures.value known.gamma.ensures.value known.mul.ensures.value
+
+pub geom-certified-dot_error-returns : needs.geom-certified-dot_error-returns-goal
+geom-certified-dot_error-returns known b_fine e_above f_above =
+    dot_error_least known.args.ea known.args.eb known.add.result known.mul.result known.mul-2.result known.mul-3.result known.add-2.result
+      known.gamma.result known.mul-4.result known.add-3.result known.mul-5.result known.mul-6.result known.add-4.result
+      known.mul-7.result known.add-5.result
+      known.ranges.ea.0 known.ranges.eb.0 known.add.range.0 known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0 known.add-2.range.0
+      known.gamma.range.0 known.mul-4.range.0 known.add-3.range.0 known.mul-5.range.0 known.mul-6.range.0 known.add-4.range.0
+      known.mul-7.range.0
+      known.add.ensures.value known.mul.ensures.value known.mul-2.ensures.value known.mul-3.ensures.value known.add-2.ensures.value
+      known.gamma.ensures.value known.mul-4.ensures.value known.add-3.ensures.value known.mul-5.ensures.value
+      known.mul-6.ensures.value known.add-4.ensures.value known.mul-7.ensures.value known.add-5.ensures.value e_above f_above b_fine
+
+pub geom-certified-dot-returns : needs.geom-certified-dot-returns-goal
+geom-certified-dot-returns known v_fine d_fine (p1, p2, p3) (q1, q2, q3) p_short q_short (a1, a2, a3) (b1, b2, b3) =
+    dot_bounded known.args.a.x known.args.a.y known.args.a.z known.args.b.x known.args.b.y known.args.b.z
+      known.mul.result known.mul-2.result known.mul-3.result known.add.result known.add-2.result known.args.ea known.args.eb
+      known.dot_error.result
+      known.ranges.a-x.0 known.ranges.a-y.0 known.ranges.a-z.0 known.ranges.b-x.0 known.ranges.b-y.0 known.ranges.b-z.0
+      known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0 known.add.range.0
+      known.mul.ensures.value known.mul-2.ensures.value known.mul-3.ensures.value known.add.ensures.value known.add-2.ensures.value
+      known.dot_error.ensures.value v_fine d_fine p1 p2 p3 q1 q2 q3 p_short q_short a1 a2 a3 b1 b2 b3
+
+pub geom-certified-one_minus_dot-returns : needs.geom-certified-one_minus_dot-returns-goal
+geom-certified-one_minus_dot-returns known w_fine b_fine (p1, p2, p3) (q1, q2, q3) p_short q_short (a1, a2, a3) (b1, b2, b3) =
+    let (_, v_fine) = difference_parts one known.add-2.result known.sub-value.result one_fits known.add-2.range.0 w_fine
+      known.sub-value.ensures.value in
+    let (z1_fine, _) = sum_parts known.mul-4.result known.mul-5.result known.add-4.result known.mul-4.range.0 known.mul-5.range.0
+      b_fine known.add-4.ensures.value in
+    let (d_fine, _) = both_finite known.dot_error.result known.add-3.result known.mul-4.result known.dot_error.range.0
+      known.add-3.range.0 z1_fine known.mul-4.ensures.value in
+    one_minus_bounded known.args.a.x known.args.a.y known.args.a.z known.args.b.x known.args.b.y known.args.b.z
+      known.mul.result known.mul-2.result known.mul-3.result known.add.result known.add-2.result known.args.ea known.args.eb
+      known.dot_error.result
+      known.ranges.a-x.0 known.ranges.a-y.0 known.ranges.a-z.0 known.ranges.b-x.0 known.ranges.b-y.0 known.ranges.b-z.0
+      known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0 known.add.range.0
+      known.mul.ensures.value known.mul-2.ensures.value known.mul-3.ensures.value known.add.ensures.value known.add-2.ensures.value
+      known.dot_error.ensures.value v_fine d_fine p1 p2 p3 q1 q2 q3 p_short q_short a1 a2 a3 b1 b2 b3
+      known.sub-value.result known.abs.result known.gamma.result known.gamma-2.result known.add-3.result known.mul-4.result
+      known.mul-5.result known.add-4.result
+      known.add-2.range.0 known.dot_error.range.0 known.abs.range.0 known.gamma.range.0 known.gamma-2.range.0 known.add-3.range.0
+      known.mul-4.range.0 known.mul-5.range.0
+      known.sub-value.ensures.value known.abs.ensures.value known.gamma.ensures.value known.gamma-2.ensures.value
+      known.add-3.ensures.value known.mul-4.ensures.value known.mul-5.ensures.value known.add-4.ensures.value w_fine b_fine
 
 pub geom-certified-sum_bounds-returns-then-a-b : needs.geom-certified-sum_bounds-returns-then-a-b-goal
 geom-certified-sum_bounds-returns-then-a-b known a_fine b_fine =
@@ -1172,3 +1226,68 @@ geom-certified-signed_underflow-returns known =
             (subst₂ (λ p q. beq p q ≡ false) known.is_sign_positive.ensures.value known.is_sign_positive-2.ensures.value
               other.if-is_sign_positive-is_sign_positive.is))
     ]
+
+pub geom-certified-cross_length-returns : needs.geom-certified-cross_length-returns-goal
+geom-certified-cross_length-returns known w_fine b_fine (p1, p2, p3) (q1, q2, q3) p_short q_short (a1, a2, a3) (b1, b2, b3) =
+    cross_bounded
+      known.args.a.x known.args.a.y known.args.a.z known.args.b.x known.args.b.y known.args.b.z known.mul.result
+      known.mul-2.result known.mul-3.result known.mul-4.result known.mul-5.result known.mul-6.result known.sub-x.result
+      known.sub-y.result known.sub-z.result known.mul-7.result known.mul-8.result known.mul-9.result known.add.result
+      known.add-2.result known.non_negative_sqrt-value.result known.ranges.a-x.0 known.ranges.a-y.0 known.ranges.a-z.0
+      known.ranges.b-x.0 known.ranges.b-y.0 known.ranges.b-z.0 known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0
+      known.mul-4.range.0 known.mul-5.range.0 known.mul-6.range.0 known.sub-x.range.0 known.sub-y.range.0 known.sub-z.range.0
+      known.mul-7.range.0 known.mul-8.range.0 known.mul-9.range.0 known.add.range.0 known.non_negative_sqrt-value.range.0
+      known.mul.ensures.value known.mul-2.ensures.value known.sub-x.ensures.value known.mul-3.ensures.value
+      known.mul-4.ensures.value known.sub-y.ensures.value known.mul-5.ensures.value known.mul-6.ensures.value
+      known.sub-z.ensures.value known.mul-7.ensures.value known.mul-8.ensures.value known.add.ensures.value
+      known.mul-9.ensures.value known.add-2.ensures.value known.non_negative_sqrt-value.ensures.value w_fine known.args.ea
+      known.args.eb known.mul-17.result known.gamma-3.result known.mul-18.result known.add-8.result known.mul-17.range.0
+      known.gamma-3.range.0 known.mul-18.range.0 known.gamma-3.ensures.value known.mul-18.ensures.value known.add-8.ensures.value
+      b_fine
+      (λ z_fine e_above f_above. room_least
+        known.args.ea known.args.eb known.add-3.result known.mul-10.result known.mul-11.result known.mul-12.result
+        known.add-input.result known.gamma.result known.mul-13.result known.mul-14.result known.add-4.result known.mul-15.result
+        known.mul-16.result known.add-5.result known.mul-rounding.result known.add-6.result known.gamma-2.result
+        known.add-7.result known.mul-17.result known.ranges.ea.0 known.ranges.eb.0 known.add-3.range.0 known.mul-10.range.0
+        known.mul-11.range.0 known.mul-12.range.0 known.add-input.range.0 known.gamma.range.0 known.mul-13.range.0
+        known.mul-14.range.0 known.add-4.range.0 known.mul-15.range.0 known.mul-16.range.0 known.add-5.range.0
+        known.mul-rounding.range.0 known.add-6.range.0 known.gamma-2.range.0 known.add-7.range.0 known.gamma.ensures.value
+        known.gamma-2.ensures.value known.add-3.ensures.value known.mul-10.ensures.value known.mul-11.ensures.value
+        known.mul-12.ensures.value known.add-input.ensures.value known.mul-13.ensures.value known.mul-14.ensures.value
+        known.add-4.ensures.value known.mul-15.ensures.value known.mul-16.ensures.value known.add-5.ensures.value
+        known.mul-rounding.ensures.value known.add-6.ensures.value known.add-7.ensures.value known.mul-17.ensures.value e_above
+        f_above z_fine)
+      p1 p2 p3 q1 q2 q3 p_short q_short a1 a2 a3 b1 b2 b3
+
+pub geom-certified-scaled-returns : needs.geom-certified-scaled-returns-goal
+geom-certified-scaled-returns known =
+    scaled_bounded known.args.x.value known.args.x.bound known.args.s known.mul-value.result known.mul.result known.gamma.result
+      known.add.result known.mul-2.result known.gamma-2.result known.abs.result known.mul-3.result known.add-2.result known.add-3.result
+      known.ranges.x-value.0 known.ranges.x-bound.0 known.ranges.s.0 known.mul-value.range.0 known.mul.range.0 known.gamma.range.0
+      known.add.range.0 known.mul-2.range.0 known.gamma-2.range.0 known.abs.range.0 known.mul-3.range.0 known.add-2.range.0
+      known.from_bits.result known.from_bits.ensures.value known.mul-value.ensures.value known.mul.ensures.value known.gamma.ensures.value known.add.ensures.value known.mul-2.ensures.value
+      known.gamma-2.ensures.value known.abs.ensures.value known.mul-3.ensures.value known.add-2.ensures.value
+      known.add-3.ensures.value
+
+pub geom-certified-unit-returns-then-abs-gt : needs.geom-certified-unit-returns-then-abs-gt-goal
+geom-certified-unit-returns-then-abs-gt known =
+    divided_is_unit known.args.v known.mul.result known.mul-2.result known.mul-3.result known.add.result known.add-len_sq.result
+      known.ranges.v-x.0 known.ranges.v-y.0 known.ranges.v-z.0 known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0
+      known.add.range.0 known.add-len_sq.range.0 known.mul.ensures.value known.mul-2.ensures.value known.mul-3.ensures.value
+      known.add.ensures.value known.add-len_sq.ensures.value
+      (finite_if known.add-len_sq.result (sym known.is_finite.ensures.value ∙ known.if-not-is_finite.is)) known.if-len_sq-lt.is
+      known.non_negative_sqrt-len.result known.div.result known.div-then-abs-gt.result known.div-then-abs-gt-2.result
+      known.non_negative_sqrt-len.range.0 known.non_negative_sqrt-len.ensures.value known.div.ensures.value
+      known.div-then-abs-gt.ensures.value known.div-then-abs-gt-2.ensures.value
+
+pub geom-certified-unit-returns : needs.geom-certified-unit-returns-goal
+geom-certified-unit-returns known =
+    is_unit_itself known.args.v known.mul.result known.mul-2.result known.mul-3.result known.add.result known.add-len_sq.result
+      known.ranges.v-x.0 known.ranges.v-y.0 known.ranges.v-z.0 known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0
+      known.add.range.0 known.add-len_sq.range.0 known.mul.ensures.value known.mul-2.ensures.value known.mul-3.ensures.value
+      known.add.ensures.value known.add-len_sq.ensures.value
+      (finite_if known.add-len_sq.result (sym known.is_finite.ensures.value ∙ known.if-not-is_finite.is)) known.if-len_sq-lt.is
+      known.sub.result known.abs.result known.sub.range.0 known.sub.ensures.value known.abs.ensures.value known.if-abs-gt.is
+
+pub geom-certified-unit_error-returns : needs.geom-certified-unit_error-returns-goal
+geom-certified-unit_error-returns known = covers_error known.gamma.result known.gamma.ensures.value

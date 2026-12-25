@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: Apache-2.0
+# What tools/rk gives to Bazel.
+exports_files(["in_parts.sh"])

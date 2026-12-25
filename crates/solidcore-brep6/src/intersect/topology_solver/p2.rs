@@ -370,7 +370,7 @@ impl<'a, O: SolutionObject> LocalSolver<'a, O> {
 /// [`qf2::curve_on_classify`] (on a private copy). Either way the solver's curve is the
 /// classified curve ([`IntersectObject::Curve`] over a one-curve slice), with the face's
 /// topology as handles of the B-rep.
-fn classified_curve_intervals<O: Copy>(
+fn classified_curve_intervals<O: Copy + PartialEq>(
     kernel: &Kernel,
     objects: &dyn TopologyObjects<O>,
     curve: &Curve,

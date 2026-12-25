@@ -182,16 +182,28 @@ impl Hom {
                 self.ew
             )));
         }
-        let p = Vec3::new(x, y, z) * (1.0 / w);
-        // The numerator's and the weight's errors over the weight's floor, and the division's
-        // own rounding.
-        let e = (3f64.sqrt() * self.ex + p.len() * self.ew) / (w.abs() - self.ew)
-            + 2.0 * UNIT * p.len();
+        let (p, e) = divided(x, y, z, w, self.ex, self.ew);
         if !(p.is_finite() && e.is_finite()) {
             return Err(refused("a point is not finite"));
         }
         Ok((p, e))
     }
+}
+
+/// `(x, y, z)` over the weight `w`, where they are off by up to `ex` and `ew`, and the bound on its error.
+/// Rattle port: from [`Hom::euclid`], with the length written out, so that it can say what it does in a contract.
+fn divided(x: f64, y: f64, z: f64, w: f64, ex: f64, ew: f64) -> (Vec3, f64) {
+    let over = 1.0 / w;
+    let p = Vec3 {
+        x: x * over,
+        y: y * over,
+        z: z * over,
+    };
+    let len = cad_geom::vector::non_negative_sqrt((p.x * p.x) + (p.y * p.y) + (p.z * p.z));
+    // The numerator's and the weight's errors over the weight's floor, and the division's
+    // own rounding.
+    let e = (3f64.sqrt() * ex + len * ew) / (w.abs() - ew) + 2.0 * UNIT * len;
+    (p, e)
 }
 
 /// Why de Boor's algorithm has no point.
@@ -477,10 +489,13 @@ impl DeBoorPlan {
         })
     }
 
-    fn eval(&self, at: impl Fn(usize) -> Option<Hom>) -> Result<Hom, Off> {
+    fn eval<F: Fn(usize) -> Option<Hom>>(&self, at: F) -> Result<Hom, Off> {
         let mut d = [Hom::default(); MAX_SPLINE_DEGREE + 1];
-        for (j, slot) in d.iter_mut().take(self.p + 1).enumerate() {
-            *slot = at(self.first.checked_add(j).ok_or(Off::Malformed)?).ok_or(Off::Malformed)?;
+        let mut j = 0;
+        while j <= self.p {
+            let q = at(self.first.checked_add(j).ok_or(Off::Malformed)?).ok_or(Off::Malformed)?;
+            *d.get_mut(j).ok_or(Off::Malformed)? = q;
+            j += 1;
         }
         self.combine(d)
     }
@@ -507,11 +522,11 @@ impl DeBoorPlan {
 /// points given by `at` (each with its rounding), by de Boor's algorithm on a scratch array,
 /// with its rounding: the inputs' plus `γ_(12p+4)` of their largest coordinate (each of the `p`
 /// levels rounds its coefficient by three operations and its convex combination by four).
-fn de_boor(
+fn de_boor<F: Fn(usize) -> Option<Hom>>(
     p: usize,
     knots: &[f64],
     n: usize,
-    at: impl Fn(usize) -> Option<Hom>,
+    at: F,
     t: f64,
 ) -> Result<Hom, Off> {
     DeBoorPlan::new(p, knots, n, t)?.eval(at)

@@ -12,6 +12,8 @@ TmN<N>::whole: ensures { specs.ModelsAll result.c result.rem }
 TmN<N>::with_rem: ensures { specs.AddsRemainder self.c self.rem r result.c result.rem }
 TmN<N>::scale: ensures { specs.ScalesModel self.c self.rem x result.c result.rem }
 TmN<N>::add_ivl: ensures { specs.AddsNumber self.c self.rem x result.c result.rem }
+TmN<N>::points: ensures { specs.IsOfPoints result.c result.rem }
+TmN<N>::recip: ensures { specs.InvertsModel self.c self.rem result.c result.rem }
 TmN<N>::poly_range: ensures { specs.HoldsPolynomials self.now.c result }
 TmN<N>::range: ensures { specs.HoldsModel self.now.c self.now.rem result }
 TmN<N>::at: ensures { specs.HoldsModelAt self.now.c self.now.rem t result }
@@ -21,6 +23,8 @@ Mul for TmN<N>: ghost gives = { λ a b result. specs.MultipliesModels a.c a.rem 
 src/eval/spline.rs
 onto_knots: ensures { specs.IsOnto knots.now p n t result }
 src/eval/collapse.rs
+Hom::euclid: ensures { specs.Allowed result (λ it. specs.IsEuclid self it) }
+divided: ensures { specs.IsDivided x y z w ex ew result }
 span_at: ensures { specs.IsLastBefore knots.now p n t result }
 weight: ensures { specs.Allowed result (λ a. specs.IsWeight t lo hi a) }
 weigh: ensures { specs.Allows result (specs.IsWeighed knots.now first p r t row.new (p + 1)) }
@@ -30,3 +34,5 @@ largest: ensures { specs.AreLargest points.now result }
 level: ensures { specs.Allows result (specs.IsLevel row.now r p d.old d.new) }
 DeBoorPlan::new: ensures { specs.Allowed result (λ plan. specs.IsPlan p knots.now n t plan) }
 DeBoorPlan::combine: ensures { specs.IsCombined self.now.p self.now.g self.now.alphas d result }
+DeBoorPlan::eval: ensures { specs.IsEvaluatedBy (F-Fn.post at) self.now result }
+de_boor: ensures { specs.IsPointOf (F-Fn.post at) p knots.now n t result }

@@ -99,10 +99,3 @@ fields_small a b x y moved x_is y_is exact few a_normal b_normal =
     let second : N.◌<◌ 0 q = omega only b_normal in
     (omega only (first, a_is), omega only (second, b_is), omega only (sum, a_is, b_is))
 
-pub chosen : (a b fallback r : Float) (it : Option Float)
-    → r ≡ elim it [ some value ↦ value | none ↦ fallback ]
-    → MayBeProduct a b it
-    → IsRoundedProduct a b fallback
-    → IsRoundedProduct a b r
-chosen a b fallback r (some value) is own _ = subst (λ y. IsRoundedProduct a b y) (sym is) own
-chosen a b fallback r none is _ plain = subst (λ y. IsRoundedProduct a b y) (sym is) plain

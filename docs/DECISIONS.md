@@ -99,3 +99,10 @@ Technical choices, newest last, each with its reason. A later entry may replace 
 43. **`docs/proofs.json` remembers proofs.** Bazel knows what is proved only where its cache is, which is gigabytes and not in the repository.
     So `tools/rk prove` notes the hash of what it proved, and `tools/rk proved` compares. A change of a body below a crate shows up too,
     though the crate's own proof still holds then: `prove` finds that out in seconds.
+44. **A crate is proved without its unit tests first.** The theorem of the tests takes as long and as much memory as the crate's own, and tests
+    don't ship. So `tools/rk prove --alone CRATE` proves what ships, `--tests` adds the tests, and `docs/proofs.json` says which it was.
+45. **`step-mesh` says that a mesh is closed only by a proved check.** The check is a hand-written pair of files, `closed.rt` with the
+    contract and `closed.rustc.rs` for rustc, and `port check` compares the two like generated ones (rule 21).
+46. **A large proof runs in parts.** 16 GB of memory should do for each crate. So `prove --alone` runs the compiler's own steps with fewer threads,
+    and starts them again from what they have written when they hold too much. Nothing is left out: the last run links all parts into the
+    theorem. The rules of the toolchain stay as they are.

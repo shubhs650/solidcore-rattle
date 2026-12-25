@@ -193,10 +193,7 @@ fn cut_packages(cut: &Cut, packages: &mut BTreeMap<String, Package>) -> Outcome<
     let whole = packages.get_mut(&cut.whole).ok_or(format!("the source has no {}", cut.whole))?;
     let dependency = |name: &str, is_dev, features| Dependency { name: name.to_owned(), is_dev, features };
     // What a lower crate keeps for tests alone needs the feature, also where the source has none.
-    if !whole.features.iter().any(|it| it == cut::TESTS_FEATURE) {
-        whole.features.push(cut::TESTS_FEATURE.to_owned());
-        whole.features.sort();
-    }
+    whole.features.entry(cut::TESTS_FEATURE.to_owned()).or_default();
     let (edition, features) = (whole.edition.clone(), whole.features.clone());
     for cut::Made { name, .. } in cut.lower() {
         whole.deps.push(dependency(name, false, Vec::new()));
@@ -483,6 +480,9 @@ fn add_contracts(root: &Path, name: &str, folder: &Path) -> Outcome<()> {
 
 const DOC_TESTS: &str = "tests/doc_tests.rs";
 
+/// The folder of the examples that must not compile. Cargo takes no file in a folder below `tests` for a test.
+const REFUSED: &str = "tests/refused";
+
 /// How the Cargo.toml of each generated crate starts.
 const MANIFEST_NOTICE: &str = "# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.";
 
@@ -497,7 +497,7 @@ struct Lists {
 struct Written {
     /// The support crates that it names, and whether only tests compile it.
     needs: BTreeSet<(&'static str, bool)>,
-    doc_tests: Vec<String>,
+    doc_tests: Vec<doc_tests::Example>,
 }
 
 /// A crate that is cut, and those of its methods that a trait has now, by type and name.
@@ -602,8 +602,14 @@ fn crate_folder(it: &mut Ported, cut: Option<(cut::Plan, Vec<&mut Ported>)>, mov
         doc.extend(written.doc_tests);
         it.needs(&written.needs);
     }
+    let (refused, doc): (Vec<_>, Vec<_>) = doc.into_iter().partition(|example| example.is_refused);
+    for example in refused {
+        let text = format!("{NOTICE}//! An example in the crate's documentation that must not compile.\n\n{}", example.text);
+        write(&folder.join(REFUSED).join(format!("{}.rs", example.name)), text)?;
+    }
     it.has_doc_tests = !doc.is_empty();
     if it.has_doc_tests {
+        let doc: Vec<_> = doc.into_iter().map(|example| example.text).collect();
         let text = format!(
             "{NOTICE}//! The examples in the crate's documentation, which Rattle doesn't run by itself.\n\n{}",
             doc.join("\n")
@@ -615,7 +621,7 @@ fn crate_folder(it: &mut Ported, cut: Option<(cut::Plan, Vec<&mut Ported>)>, mov
     let patch = |name: &str| root.join("patches").join(format!("{name}.patch"));
     let mut names = vec![name.as_str()];
     // A crate that is cut has a patch for before that, and what is left of it can have one of its own.
-    let is_whole = cut.is_none() && patch(&format!("{name}-whole")).exists();
+    let is_whole = cut.is_none() && root.join("tools/port/cuts").join(format!("{name}.txt")).exists();
     apply_patch(&patch(&format!("{name}-whole")), &fresh)?;
     if let Some((plan, mut lower)) = cut {
         cut_folders(plan, it, &mut lower, &folder)?;
@@ -758,10 +764,12 @@ fn cargo_manifest(it: &Ported) -> String {
     );
     if !package.features.is_empty() {
         text.push_str("\n[features]\n");
-        for feature in &package.features {
-            // The crates that a cut makes share the features of the whole.
-            let lower: Vec<_> = it.deps.iter().filter(|name| it.cut.contains(name)).collect();
-            let given: Vec<_> = lower.iter().map(|name| format!("\"{name}/{feature}\"")).collect();
+        for (feature, turned_on) in &package.features {
+            // The crates that a cut makes share the features of the whole, and what these turn on in others.
+            let lower = it.deps.iter().filter(|name| it.cut.contains(name)).map(|name| format!("{name}/{feature}"));
+            let is_used = |given: &&String| given.split_once('/').is_none_or(|(dep, _)| it.deps.iter().any(|name| name == dep));
+            let given = lower.chain(turned_on.iter().filter(is_used).cloned());
+            let given: Vec<_> = given.map(|it| format!("{it:?}")).collect();
             let _ = writeln!(text, "{feature} = [{}]", given.join(", "));
         }
     }

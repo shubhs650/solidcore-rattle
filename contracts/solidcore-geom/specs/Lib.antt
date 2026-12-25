@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 -- What the contracts of solidcore-geom say. A finite float x stands for the rational `val x`.
+pub mod Lemmas
 use Prim.Native.Nat as N
 from Prim.Native.Nat use ℕ, suc, ◌^◌
 from Rattle.core.specs.Traits.Cmp use Equal, Greater, Less, Ordering
@@ -13,7 +14,7 @@ from RattleFloats.Proofs.FloatOps use InRange
 from RattleFloats.Value use IsFinite, fl, step, val
 from RattleIeee.Float use Float, binary64, is_sign_negative
 from RattleIntegers.Integer use neg_ℤ, pos, ℤ
-from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, ◌+◌, ◌-◌, ◌*◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, 𝟙, ◌+◌, ◌-◌, ◌*◌, ◌//◌, ◌<◌, ◌≤◌
 from std.Bool use Bool, false, not, true
 from native.List use drop, length, take
 from std.List use List, [], ◌∷◌
@@ -324,15 +325,78 @@ TellsOrder a b Greater = N.◌<◌ (number b) (number a)
 abbrev pub BoundsDifference : (a b : Float) → Bounded → Type 0
 BoundsDifference a b result = IsFinite a → IsFinite b → Allows result (abs (val a - val b))
 
+-- ---- A dot product of vectors that are known to within an error
+
+-- An exact vector of three rational numbers
+abbrev pub Exact3 : Type 0
+Exact3 = ℚ × ℚ × ℚ
+
+abbrev pub times_three : Exact3 → Exact3 → ℚ
+times_three (p1, p2, p3) (q1, q2, q3) = p1 * q1 + p2 * q2 + p3 * q3
+
+-- It is no longer than 1.
+abbrev pub IsShort : Exact3 → Type 0
+IsShort p = times_three p p ≤ 𝟙
+
+-- Each coordinate is off by at most e.
+abbrev pub IsNearTo : Vec3 → (e : ℚ) → Exact3 → Type 0
+IsNearTo a e (p1, p2, p3) = (abs (val a.x - p1) ≤ e) × (abs (val a.y - p2) ≤ e) × (abs (val a.z - p3) ≤ e)
+
+-- More than what errors e and f of the coordinates and the product's own roundings can come to
+abbrev pub least_dot_error : (e f : ℚ) → ℚ
+least_dot_error e f = 15 // 8 * (e + f) + 7 // 2 * (e * f) + (nat 3 * (1 // (2 ^ 53)) + 9 // 2 * (1 // (2 ^ 106)))
+
+abbrev pub IsDotError : (e f result : Float) → Type 0
+IsDotError e f result = IsFinite result → 𝟘 ≤ val e → 𝟘 ≤ val f → least_dot_error (val e) (val f) ≤ val result
+
+-- For any p and q no longer than 1 from which a and b are off by at most e and f, the exact p . q lies within the bound.
+abbrev pub BoundsDot : (a b : Vec3) (e f : Float) → Bounded → Type 0
+BoundsDot a b e f result =
+    IsFinite result.value → IsFinite result.bound
+    → (p q : Exact3) → IsShort p → IsShort q → IsNearTo a (val e) p → IsNearTo b (val f) q
+    → abs (val result.value - times_three p q) ≤ val result.bound
+
+abbrev pub BoundsOneMinusDot : (a b : Vec3) (e f : Float) → Bounded → Type 0
+BoundsOneMinusDot a b e f result =
+    IsFinite result.value → IsFinite result.bound
+    → (p q : Exact3) → IsShort p → IsShort q → IsNearTo a (val e) p → IsNearTo b (val f) q
+    → abs (val result.value - (𝟙 - times_three p q)) ≤ val result.bound
+
+-- ---- A vector made unit
+
+abbrev pub IsPlaced : Vec3 → Type 0
+IsPlaced a = IsFinite a.x × IsFinite a.y × IsFinite a.z
+
+-- The exact multiple t v
+abbrev pub along : (v : Vec3) (t : ℚ) → Exact3
+along v t = (t * val v.x, t * val v.y, t * val v.z)
+
+-- How far each coordinate of a vector made unit can be off: five roundings
+abbrev pub unit_slack : ℚ
+unit_slack = 5 // (2 ^ 53)
+
+-- For any exact multiple p of v that is no longer than 1, and whose squared length is within 2 ^ -53 of 1, each coordinate of the
+-- result is off from p's by at most `unit_slack`. The exact unit vector may not be one of fractions, but there are such p as near
+-- to it as one likes, and p is what `BoundsDot` and `BoundsCross` ask for.
+abbrev pub IsUnitOf : (v result : Vec3) → Type 0
+IsUnitOf v result =
+    IsPlaced result
+    × ((t : ℚ) → 𝟘 ≤ t → IsShort (along v t) → 𝟙 ≤ times_three (along v t) (along v t) + 1 // (2 ^ 53)
+      → IsNearTo result unit_slack (along v t))
+
+abbrev pub MayBeUnitOf : (v : Vec3) → Option Vec3 → Type 0
+MayBeUnitOf v none = Unit
+MayBeUnitOf v (some result) = IsUnitOf v result
+
+abbrev pub CoversUnitError : Float → Type 0
+CoversUnitError result = IsFinite result × (unit_slack ≤ val result)
+
 abbrev pub square : ℚ → ℚ
 square q = q * q
 
 -- The square of the exact distance
 abbrev pub apart : (a b : Vec3) → ℚ
 apart a b = square (val a.x - val b.x) + square (val a.y - val b.y) + square (val a.z - val b.z)
-
-abbrev pub IsPlaced : Vec3 → Type 0
-IsPlaced a = IsFinite a.x × IsFinite a.y × IsFinite a.z
 
 -- The exact distance lies within the bound of the value. It may not be rational, so this is said of the numbers r on each side
 -- of it.
@@ -342,6 +406,27 @@ BoundsDistance a b result =
     → (r : ℚ) → 𝟘 ≤ r
     → (apart a b ≤ square r → val result.value ≤ r + val result.bound)
       × (square r ≤ apart a b → r ≤ val result.value + val result.bound)
+
+-- The square of the length of the exact vectors' cross product
+abbrev pub crossed : Exact3 → Exact3 → ℚ
+crossed (p1, p2, p3) (q1, q2, q3) = square (p2 * q3 - p3 * q2) + square (p3 * q1 - p1 * q3) + square (p1 * q2 - p2 * q1)
+
+-- For any p and q no longer than 1 from which a and b are off by at most e and f, the length of p x q lies within the bound.
+abbrev pub BoundsCross : (a b : Vec3) (e f : Float) → Bounded → Type 0
+BoundsCross a b e f result =
+    IsFinite result.value → IsFinite result.bound
+    → (p q : Exact3) → IsShort p → IsShort q → IsNearTo a (val e) p → IsNearTo b (val f) q
+    → (r : ℚ) → 𝟘 ≤ r
+    → (crossed p q ≤ square r → val result.value ≤ r + val result.bound)
+      × (square r ≤ crossed p q → r ≤ val result.value + val result.bound)
+
+-- For any q within the bound of x, the exact q s lies within the result's bound of its value, but for 2 ^ -50 of the bound and
+-- 2 ^ -1072, which the proof gives away: no case is known that needs them.
+abbrev pub BoundsScaled : (x : Bounded) (s : Float) → Bounded → Type 0
+BoundsScaled x s result =
+    IsFinite result.value → IsFinite result.bound → 𝟘 ≤ val s
+    → (q : ℚ) → abs (val x.value - q) ≤ val x.bound
+    → abs (val result.value - q * val s) ≤ (𝟙 + 1 // (2 ^ 50)) * val result.bound + 1 // (2 ^ 1072)
 
 -- Neither overflows if the two numbers are at most 2 ^ 1000, about 1.07e301.
 abbrev pub StaysFinite : (a b : Float) (result : Float × Float) → Type 0

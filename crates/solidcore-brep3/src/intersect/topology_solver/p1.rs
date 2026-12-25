@@ -287,7 +287,7 @@ pub fn curve_global_curve_solve<O: SolutionObject>(
 
 /// `SmTol::GetZoneTol3d(m_pPointVertex)` (`SM_USE_OLDTOL`): the system zone
 /// tolerance without a vertex, the vertex's `GetTolerance` otherwise.
-pub fn vertex_zone_tol_3d<O>(
+pub fn vertex_zone_tol_3d<O: Copy + PartialEq>(
     k: &Kernel,
     objects: &dyn TopologyObjects<O>,
     vertex: Option<O>,
@@ -373,7 +373,7 @@ pub fn cylinder_ray_solutions<O: SolutionObject>(
 /// `SmTol::GetZoneTol3d(m_pCurve)` (`SM_USE_OLDTOL`): the tolerance of the curve's
 /// edge (`SmCurve::GetEdge`), the system zone tolerance without a curve or for a
 /// curve no edge owns.
-pub fn curve_zone_tol_3d<O>(
+pub fn curve_zone_tol_3d<O: Copy + PartialEq>(
     k: &Kernel,
     objects: &dyn TopologyObjects<O>,
     curve: Option<O>,
@@ -405,7 +405,7 @@ pub fn curve_zone_tol_3d<O>(
 /// may also record the visited edge use for its mutable caller to prepare. No trimmed
 /// surface cache is passed (the solver's objects expose none), so upstream's cache
 /// fast path is skipped and the loops classify the point.
-pub fn face_point_classify<O: Copy>(
+pub fn face_point_classify<O: Copy + PartialEq>(
     k: &Kernel,
     objects: &dyn TopologyObjects<O>,
     face: O,
@@ -463,7 +463,7 @@ pub fn face_point_classify<O: Copy>(
 /// objects shared; upstream's `const` member may add UV trim curves and a trimmed
 /// surface cache to the B-rep, which the copy does not keep). Both tries classify on
 /// the same copy, as upstream's on the same face.
-pub fn face_classifies_on_face<O: Copy>(
+pub fn face_classifies_on_face<O: Copy + PartialEq>(
     k: &Kernel,
     objects: &dyn TopologyObjects<O>,
     face: O,

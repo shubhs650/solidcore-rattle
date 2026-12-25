@@ -5,12 +5,13 @@
 use Prim.Native.Nat as N
 from Prim.Native.Nat use ℕ, suc, zero, ◌^◌
 from Rattle.solidcore_base.specs use IsGamma
+from Rattle.solidcore_base.types use geom-vector3d-Vec3 as Vec3
 from Rattle.solidcore_geometry1.types use eval-collapse-DeBoorPlan as Plan, eval-collapse-Hom as Hom, eval-collapse-Off as Off
 from RattleGenerated.Prelude use Err, Ok, Result
 from RattleFloats.Value use IsFinite, fl, val
 from RattleIeee.Float use Float, binary64
 from native.List use get_elem?, length
-from reals.Rational.Rat use abs, nat, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌//◌, ◌≤◌
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌//◌, ◌<◌, ◌≤◌
 from std.List use List, [], ◌++◌, ◌∷◌
 from std.Option use Option, none, some
 from std.Path use ◌≡◌
@@ -224,3 +225,37 @@ IsEvaluated p knots n t first points out =
     × ((next : Float) → get_elem? knots (suc (first N.+ p)) ≡ some next → val inside ≤ val next)
     × IsNearExact (λ it. it.ex) 0 3 (exact_weight knots first p (val inside)) points p out
     × IsNearExact (λ it. it.ew) 3 4 (exact_weight knots first p (val inside)) points p out
+
+-- `gives` is what the caller's function promises of an index and its answer: the points from `first` on, p + 1 of them.
+abbrev pub AreTaken {𝓁} : (gives : ℕ → Option Hom → Type 𝓁) (first p : ℕ) (points : List Hom) → Type 𝓁
+AreTaken gives first p points = (j : ℕ) → j N.≤ p → (it : Hom) × (get_elem? points j ≡ some it) × gives (first N.+ j) (some it)
+
+abbrev pub IsEvaluatedBy {𝓁} : (gives : ℕ → Option Hom → Type 𝓁) (plan : Plan) (result : Result Hom Off) → Type 𝓁
+IsEvaluatedBy gives plan result = (out : Hom) → result ≡ Ok out
+    → (points : List Hom) × AreTaken gives plan.first plan.p points × IsCombined plan.p plan.g plan.alphas points (Ok out)
+
+abbrev pub IsPointOf {𝓁} : (gives : ℕ → Option Hom → Type 𝓁) (p : ℕ) (knots : List Float) (n : ℕ) (t : Float) (result : Result Hom Off) → Type 𝓁
+IsPointOf gives p knots n t result = (out : Hom) → result ≡ Ok out
+    → (first : ℕ) × (points : List Hom) × AreTaken gives first p points
+      × (IsAscending knots → Usable t → IsEvaluated p knots n t first points out)
+
+-- ---- A rational point
+
+abbrev pub squared : ℚ → ℚ
+squared q = q * q
+
+-- (x, y, z) over w is p, and e bounds its error: if the exact numbers are X, Y, Z and W, then W isn't 0 and the length of
+-- p W - (X, Y, Z), which is |W| times the distance from p to (X, Y, Z) / W, is at most e |W|. Two things are added. e is
+-- itself rounded, so it can be short by a few units in its last place, for which 2 ^ -48 of it is plenty. And what
+-- underflow takes is not in it: at most 2 ^ -530, unless the weight is larger than 1. A length may be no fraction, so this
+-- is said of its square.
+abbrev pub IsDivided : (x y z w ex ew : Float) (result : Vec3 × Float) → Type 0
+IsDivided x y z w ex ew (p, e) =
+    IsFinite x → IsFinite y → IsFinite z → IsFinite w → IsFinite ew → IsFinite e → 𝟘 ≤ val ew → val ew < abs (val w) → abs (val w) ≤ nat (2 ^ 1000)
+    → (X Y Z W : ℚ) → abs (val x - X) ≤ val ex → abs (val y - Y) ≤ val ex → abs (val z - Z) ≤ val ex → abs (val w - W) ≤ val ew
+    → (𝟘 < abs W)
+      × (squared (val p.x * W - X) + squared (val p.y * W - Y) + squared (val p.z * W - Z)
+        ≤ squared ((𝟙 + 1 // (2 ^ 48)) * val e * abs W + 1 // (2 ^ 530) * (𝟙 + abs W + val ew)))
+
+abbrev pub IsEuclid : Hom → Vec3 × Float → Type 0
+IsEuclid from result = (x y z w : Float) → from.h ≡ x ∷ y ∷ z ∷ w ∷ [] → IsDivided x y z w from.ex from.ew result

@@ -4,7 +4,7 @@
 //! ```text
 //! port generate [--source DIR] [--root DIR] [CRATE]...   rewrite crates/ (default: every crate in crates.txt)
 //!      [--whole] [--out DIR]                             with the kernel as one crate; in another folder
-//! port check    [--source DIR] [--root DIR]              fail unless crates/ is what generate writes
+//! port check    [--source DIR] [--root DIR]              fail unless all of crates/ is what generate writes
 //! port parity   [--source DIR] CRATE                     the parts of tools/parity's program, as JSON
 //! port test-view ROOT|MODULE FROM TO ...                a crate's files with its tests as plain functions
 //! port units FOLDER...                                   the parts of a crate that the cut moves, for tools/cut
@@ -89,6 +89,9 @@ fn run() -> Outcome<()> {
             layout::generate(&options.source, &options.root, options.out.as_ref().unwrap_or(&options.root), &wanted)
         }
         "check" => {
+            if !options.crates.is_empty() {
+                return Err("check takes no crate, since it always compares all of them".to_owned());
+            }
             let listed = listed()?;
             let fresh = std::env::temp_dir().join(format!("port-check-{}", std::process::id()));
             let wanted = layout::Wanted { listed: &listed, chosen: &listed, is_whole: false };
@@ -96,7 +99,7 @@ fn run() -> Outcome<()> {
                 layout::generate(&options.source, &options.root, &fresh, &wanted)
                     .and_then(|()| layout::compare(&fresh, &options.root));
             let _ = std::fs::remove_dir_all(&fresh);
-            result
+            result.and_then(|()| contracts::compare_handwritten(&options.root.join("apps")))
         }
         "parity" => {
             for name in &options.crates {

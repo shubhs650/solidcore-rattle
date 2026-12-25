@@ -71,5 +71,4 @@ pub mod methods {
     pub use crate::topology::proto_topology::p3::ProtoTopologyManagerInBrep6Part4;
     pub use crate::topology::proto_topology::p3::ProtoTopologyManagerInBrep6Part5;
     pub use crate::topology::shell::ShellInBrep6;
-    pub use crate::topology::shell::ShellRayTargetInBrep6;
 }

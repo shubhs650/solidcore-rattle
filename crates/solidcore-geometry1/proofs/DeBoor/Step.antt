@@ -42,7 +42,7 @@ plain x good = rounded_same binary64 x good.1 ∙ canonicalize_finite x good.0
 abbrev pub one : Float
 one = float_of_bits binary64 4607182418800017408
 
-one_is : val one ≡ 𝟙
+pub one_is : val one ≡ 𝟙
 unfolding val
 one_is = //_same _ _ _ _ omega omega omega
 

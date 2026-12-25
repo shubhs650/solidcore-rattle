@@ -1,0 +1,199 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A homogeneous point with its weight divided out, and the bound on its error
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.solidcore_geom.specs.Lemmas.Lengths use Long, longer, scaled_long, square, sum_long, under_long
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, stable, ℚ_algebra, ≤_trans
+from reals.Solver.Linear use square_nonneg
+from reals.Solver.Order use abs-add, abs-mul, abs-neg, abs-≤, abs_nonneg, abs_of_nonneg, neg-≤-abs, ≤-abs
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev pub u : ℚ
+u = 1 // (2 ^ 53)
+
+-- u squared
+abbrev uu : ℚ
+uu = 1 // (2 ^ 106)
+
+-- Half of the least float
+abbrev pub tiny : ℚ
+tiny = 1 // (2 ^ 1075)
+
+-- What the squares of a length can lose to underflow
+abbrev pub h : ℚ
+h = 1 // (2 ^ 536)
+
+one_size : abs 𝟙 ≡ 𝟙
+one_size = abs_of_nonneg ℚ_algebra 𝟙 (lin tt (reify atom) unfold follows in tt)
+
+-- r is 1 / w after one rounding.
+pub over_one : (w q r : ℚ) → q * w ≡ 𝟙 → abs (r - q) ≤ u * abs q → abs (r * w - 𝟙) ≤ u
+over_one w q r is near =
+    let split : r * w - 𝟙 ≡ (r - q) * w = lin is (reify atom) unfold follows in tt in
+    let size : abs ((r - q) * w) ≡ abs (r - q) * abs w = abs-mul ℚ_algebra (r - q) w in
+    let whole : abs q * abs w ≡ 𝟙 = sym (abs-mul ℚ_algebra q w) ∙ ap abs is ∙ one_size in
+    subst (λ z. abs z ≤ u) (sym split) (lin (size & whole & near ✕ abs_nonneg ℚ_algebra w) (reify atom) unfold follows in tt)
+
+-- It isn't subnormal unless w is very large.
+pub over_normal : (w q least : ℚ) → q * w ≡ 𝟙 → abs w ≤ nat (2 ^ 1000) → least ≤ 1 // (2 ^ 1001) → 𝟘 ≤ least → least ≤ abs q
+over_normal w q least is most small above =
+    let whole : abs q * abs w ≡ 𝟙 = sym (abs-mul ℚ_algebra q w) ∙ ap abs is ∙ one_size in
+    stable _ _ λ beyond.
+      lin (whole & beyond ✕ abs_nonneg ℚ_algebra w & most ✕ above & small & beyond) (reify atom) unfold follows in tt
+
+-- ---- One coordinate
+
+-- p is x r after one rounding, and r is 1 / w after one: p w is close to x.
+mod _ (x w r p : ℚ) (over : abs (r * w - 𝟙) ≤ u) (near : abs (p - x * r) ≤ u * abs (x * r) + tiny) where
+  abbrev pub miss : ℚ
+  miss = (nat 2 * u + nat 8 * uu) * (abs w * abs p) + nat 2 * tiny * abs w
+
+  pub coordinate_near : abs (p * w - x) ≤ miss
+  coordinate_near =
+      let xr = x * r in
+      let w_above = abs_nonneg ℚ_algebra w in
+      let x_above = abs_nonneg ℚ_algebra x in
+      let split : p * w - x ≡ (p - xr) * w + x * (r * w - 𝟙) = ring (reify atom) unfold alike in tt in
+      let both = abs-add ℚ_algebra ((p - xr) * w) (x * (r * w - 𝟙)) in
+      let m1 : abs ((p - xr) * w) ≡ abs (p - xr) * abs w = abs-mul ℚ_algebra (p - xr) w in
+      let m2 : abs (x * (r * w - 𝟙)) ≡ abs x * abs (r * w - 𝟙) = abs-mul ℚ_algebra x (r * w - 𝟙) in
+      let first : abs (p - xr) * abs w ≤ (u * abs xr + tiny) * abs w = lin (near ✕ w_above) (reify atom) unfold follows in tt in
+      let second : abs x * abs (r * w - 𝟙) ≤ u * abs x = lin (over ✕ x_above) (reify atom) unfold follows in tt in
+      -- |x r| |w| = |x + x (r w - 1)|
+      let same : abs (xr * w) ≡ abs xr * abs w = abs-mul ℚ_algebra xr w in
+      let xr_is : xr * w ≡ x + x * (r * w - 𝟙) = ring (reify atom) unfold alike in tt in
+      let xr_most : abs (xr * w) ≤ abs x + abs (x * (r * w - 𝟙)) =
+        subst (λ z. abs z ≤ abs x + abs (x * (r * w - 𝟙))) (sym xr_is) (abs-add ℚ_algebra x (x * (r * w - 𝟙))) in
+      let whole : abs (p * w - x) ≤ (nat 2 * u + uu) * abs x + tiny * abs w =
+        subst (λ z. abs z ≤ (nat 2 * u + uu) * abs x + tiny * abs w) (sym split)
+          (lin (both & m1 & m2 & first & second & same & xr_most & x_above) (reify atom) unfold follows in tt) in
+      let pw : abs (p * w) ≡ abs p * abs w = abs-mul ℚ_algebra p w in
+      let back : p * w + neg (p * w - x) ≡ x = ring (reify atom) unfold alike in tt in
+      let x_most : abs x ≤ abs (p * w) + abs (neg (p * w - x)) =
+        subst (λ z. abs z ≤ abs (p * w) + abs (neg (p * w - x))) back (abs-add ℚ_algebra (p * w) (neg (p * w - x))) in
+      let turned : abs (neg (p * w - x)) ≡ abs (p * w - x) = abs-neg ℚ_algebra (p * w - x) in
+      let pw_above : 𝟘 ≤ abs p * abs w = lin (abs_nonneg ℚ_algebra p ✕ w_above) (reify atom) unfold follows in tt in
+      lin (whole & pw & x_most & turned & pw_above & w_above & x_above) (reify atom) unfold follows in tt
+
+-- ---- The whole vector
+
+-- The most that p W is off, for |w| ≤ w, the length P of p and the root of 3
+abbrev pub reach : (w ew ex P root3 : ℚ) → ℚ
+reach w ew ex P root3 = ew * P + ((nat 2 * u + nat 8 * uu) * w * P + nat 2 * (nat 2 * tiny * w)) + root3 * ex
+
+-- p W is off from X by p (W - w), p w - x and x - X.
+mod _ (x1 x2 x3 w X1 X2 X3 W ex ew p1 p2 p3 r P root3 : ℚ)
+    (over : abs (r * w - 𝟙) ≤ u)
+    (n1 : abs (p1 - x1 * r) ≤ u * abs (x1 * r) + tiny) (n2 : abs (p2 - x2 * r) ≤ u * abs (x2 * r) + tiny)
+    (n3 : abs (p3 - x3 * r) ≤ u * abs (x3 * r) + tiny)
+    (g1 : abs (x1 - X1) ≤ ex) (g2 : abs (x2 - X2) ≤ ex) (g3 : abs (x3 - X3) ≤ ex) (gw : abs (w - W) ≤ ew)
+    (P_above : 𝟘 ≤ P) (long : Long p1 p2 p3 P) (root3_above : 𝟘 ≤ root3) (three : nat 3 ≤ square root3) where
+  abbrev κ : ℚ
+  κ = nat 2 * u + nat 8 * uu
+
+  ex_above : 𝟘 ≤ ex
+  ex_above = ≤_trans _ _ _ (abs_nonneg ℚ_algebra _) g1
+
+  ew_above : 𝟘 ≤ ew
+  ew_above = ≤_trans _ _ _ (abs_nonneg ℚ_algebra _) gw
+
+  w_above : 𝟘 ≤ abs w
+  w_above = abs_nonneg ℚ_algebra w
+
+  sizes_long : Long (abs p1) (abs p2) (abs p3) P
+  sizes_long = lin (long & own p1 & own p2 & own p3) (reify atom) unfold follows in tt
+    where
+      own : (x : ℚ) → abs x * abs x ≡ x * x
+      own x = sym (abs-mul ℚ_algebra x x) ∙ abs_of_nonneg ℚ_algebra (x * x) (square_nonneg ℚ_algebra x)
+
+  first : Long (p1 * (W - w)) (p2 * (W - w)) (p3 * (W - w)) (ew * P)
+  first =
+      under_long _ _ _ (ew * abs p1) (ew * abs p2) (ew * abs p3) (ew * P) (part p1) (part p2) (part p3)
+        (scaled_long ew _ _ _ P sizes_long)
+    where
+      part : (p : ℚ) → abs (p * (W - w)) ≤ ew * abs p
+      part p =
+          let split : abs (p * (W - w)) ≡ abs p * abs (W - w) = abs-mul ℚ_algebra p (W - w) in
+          let turned : abs (neg (w - W)) ≡ abs (w - W) = abs-neg ℚ_algebra (w - W) in
+          let same : neg (w - W) ≡ W - w = ring (reify atom) unfold alike in tt in
+          let size : abs (W - w) ≤ ew = subst (λ z. abs z ≤ ew) same (lin (turned & gw) (reify atom) unfold follows in tt) in
+          lin (split & size ✕ abs_nonneg ℚ_algebra p) (reify atom) unfold follows in tt
+
+  abbrev lost : ℚ
+  lost = nat 2 * tiny * abs w
+
+  second : Long (p1 * w - x1) (p2 * w - x2) (p3 * w - x3) (κ * abs w * P + nat 2 * lost)
+  second =
+      let k = κ * abs w in
+      let k_above : 𝟘 ≤ k = lin w_above (reify atom) unfold follows in tt in
+      let lost_above : 𝟘 ≤ lost = lin w_above (reify atom) unfold follows in tt in
+      let flat : Long lost lost lost (nat 2 * lost) = lin (square_nonneg ℚ_algebra lost) (reify atom) unfold follows in tt in
+      under_long _ _ _ (k * abs p1 + lost) (k * abs p2 + lost) (k * abs p3 + lost) (k * P + nat 2 * lost)
+        (lin (coordinate_near x1 w r p1 over n1) (reify atom) unfold follows in tt)
+        (lin (coordinate_near x2 w r p2 over n2) (reify atom) unfold follows in tt)
+        (lin (coordinate_near x3 w r p3 over n3) (reify atom) unfold follows in tt)
+        (sum_long _ _ _ lost lost lost (k * P) (nat 2 * lost) (lin (k_above ✕ P_above) (reify atom) unfold follows in tt)
+          (lin lost_above (reify atom) unfold follows in tt) (scaled_long k _ _ _ P sizes_long) flat)
+
+  third : Long (x1 - X1) (x2 - X2) (x3 - X3) (root3 * ex)
+  third =
+      under_long _ _ _ ex ex ex (root3 * ex) g1 g2 g3 (lin (three ✕ square_nonneg ℚ_algebra ex) (reify atom) unfold follows in tt)
+
+  pub reach_above : 𝟘 ≤ reach (abs w) ew ex P root3
+  reach_above =
+      lin (ew_above ✕ P_above & w_above ✕ P_above & w_above & root3_above ✕ ex_above) (reify atom) unfold follows in tt
+
+  pub all_near : Long (p1 * W - X1) (p2 * W - X2) (p3 * W - X3) (reach (abs w) ew ex P root3)
+  all_near =
+      let a_above : 𝟘 ≤ ew * P = lin (ew_above ✕ P_above) (reify atom) unfold follows in tt in
+      let b_above : 𝟘 ≤ κ * abs w * P + nat 2 * lost = lin (w_above ✕ P_above & w_above) (reify atom) unfold follows in tt in
+      let c_above : 𝟘 ≤ root3 * ex = lin (root3_above ✕ ex_above) (reify atom) unfold follows in tt in
+      let two = sum_long _ _ _ _ _ _ _ _ a_above b_above first second in
+      let all = sum_long _ _ _ _ _ _ _ _ (lin (a_above & b_above) (reify atom) unfold follows in tt) c_above two third in
+      lin all (reify atom) unfold follows in tt
+
+-- ---- The bound that is given is enough.
+
+pub weight_most : (w W ew : ℚ) → abs (w - W) ≤ ew → abs w ≤ abs W + ew
+weight_most w W ew near =
+    let back : (w - W) + W ≡ w = ring (reify atom) unfold alike in tt in
+    lin (subst (λ z. abs z ≤ abs (w - W) + abs W) back (abs-add ℚ_algebra (w - W) W) & near) (reify atom) unfold follows in tt
+
+mod _ (l t ex ew w W n1 n2 n d g m e : ℚ) (l_above : 𝟘 ≤ l) (t_above : 𝟘 ≤ t) (ex_above : 𝟘 ≤ ex) (ew_above : 𝟘 ≤ ew)
+    (gap : ew < abs w) (near : abs (w - W) ≤ ew)
+    (n_above : 𝟘 ≤ n) (g_above : 𝟘 ≤ g) (m_above : 𝟘 ≤ m) (e_above : 𝟘 ≤ e)
+    (r1 : t * ex ≤ n1 + (u * n1 + tiny)) (r2 : l * ew ≤ n2 + (u * n2 + tiny)) (r3 : n1 + n2 ≤ n + (u * n + tiny))
+    (rd : d ≤ (𝟙 + nat 2 * u) * (abs w - ew)) (rg : n ≤ (g + (u * g + tiny)) * d)
+    (rm : nat 2 * u * l ≤ m + (u * m + tiny)) (re : g + m ≤ e + (u * e + tiny)) where
+  abbrev P : ℚ
+  P = (𝟙 + nat 3 * u) * l + h
+
+  -- 32 u is 2 ^ -48, and 64 h is 2 ^ -530.
+  pub enough : reach (abs w) ew ex P ((𝟙 + nat 2 * u) * t)
+      ≤ (𝟙 + 1 // (2 ^ 48)) * e * abs W + 1 // (2 ^ 530) * (𝟙 + abs W + ew)
+  enough =
+      let W_above = abs_nonneg ℚ_algebra W in
+      let w_most = weight_most w W ew near in
+      let tex_above : 𝟘 ≤ t * ex = lin (t_above ✕ ex_above) (reify atom) unfold follows in tt in
+      let lew_above : 𝟘 ≤ l * ew = lin (l_above ✕ ew_above) (reify atom) unfold follows in tt in
+      let lW_above : 𝟘 ≤ l * abs W = lin (l_above ✕ W_above) (reify atom) unfold follows in tt in
+      let gW_above : 𝟘 ≤ g * abs W = lin (g_above ✕ W_above) (reify atom) unfold follows in tt in
+      let mW_above : 𝟘 ≤ m * abs W = lin (m_above ✕ W_above) (reify atom) unfold follows in tt in
+      let eW_above : 𝟘 ≤ e * abs W = lin (e_above ✕ W_above) (reify atom) unfold follows in tt in
+      let room : d ≤ (𝟙 + nat 2 * u) * abs W = lin (rd & w_most) (reify atom) unfold follows in tt in
+      let grown : 𝟘 ≤ g + (u * g + tiny) = lin g_above (reify atom) unfold follows in tt in
+      let quotient : n ≤ (𝟙 + nat 4 * u) * (g * abs W) + nat 2 * tiny * abs W =
+        lin (rg & grown ✕ room & gW_above & W_above) (reify atom) unfold follows in tt in
+      let top : t * ex + l * ew ≤ (𝟙 + nat 3 * u) * n + nat 4 * tiny = lin (r1 & r2 & r3 & n_above) (reify atom) unfold follows in tt in
+      let own : nat 2 * u * (l * abs W) ≤ (𝟙 + u) * (m * abs W) + tiny * abs W = lin (rm ✕ W_above) (reify atom) unfold follows in tt in
+      let both : g * abs W + m * abs W ≤ (𝟙 + u) * (e * abs W) + tiny * abs W = lin (re ✕ W_above) (reify atom) unfold follows in tt in
+      let lw : l * abs w ≤ l * abs W + l * ew = lin (l_above ✕ w_most) (reify atom) unfold follows in tt in
+      let left : reach (abs w) ew ex P ((𝟙 + nat 2 * u) * t)
+          ≤ (𝟙 + nat 6 * u) * (t * ex + l * ew) + (𝟙 + nat 8 * u) * (nat 2 * u * (l * abs W)) + nat 2 * h * (abs W + ew) =
+        lin (lw & w_most & tex_above & lew_above & lW_above & W_above & ew_above) (reify atom) unfold follows in tt in
+      let right : (𝟙 + nat 6 * u) * (t * ex + l * ew) + (𝟙 + nat 8 * u) * (nat 2 * u * (l * abs W))
+          ≤ (𝟙 + 1 // (2 ^ 48)) * (e * abs W) + nat 8 * tiny * (𝟙 + abs W) =
+        lin (top & own & both & quotient & gW_above & mW_above & eW_above & W_above) (reify atom) unfold follows in tt in
+      lin (left & right & W_above & ew_above) (reify atom) unfold follows in tt

@@ -1,0 +1,27 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.step_mesh.crate.given use closed-are_same-given, closed-sides-given, closed-turned-given
+use Rattle.step_mesh.specs as specs
+from Prim.Native.Nat use ℕ, ◌<◌
+from native.List use get_elem?, length
+from std.List use ◌++◌
+from std.Path use ◌≡◌
+
+abbrev pub closed-sides {𝓁} : closed-sides-given {𝓁, _}
+closed-sides = record {
+  loop-triangle = λ now. now.sides ++ specs.sides now.triangle-iterator ≡ specs.sides now.args.triangles.now;
+}
+
+abbrev pub closed-turned {𝓁} : closed-turned-given {𝓁, _}
+closed-turned = record {
+  loop-side = λ now. now.turned ++ specs.all_turned now.side-iterator ≡ specs.all_turned now.args.sides.now;
+}
+
+abbrev pub closed-are_same {𝓁} : closed-are_same-given {𝓁, _}
+closed-are_same = record {
+  loop-index = λ now.
+    (length now.args.a.now ≡ length now.args.b.now)
+    × ((i : ℕ) → i < now.index → get_elem? now.args.a.now i ≡ get_elem? now.args.b.now i);
+}

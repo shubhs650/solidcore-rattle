@@ -1,0 +1,27 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What it means that triangles close.
+from Prim.Native.Nat use ℕ
+from Rattle.step_mesh.types use closed-Side as Side
+from std.List use List, Perm, [], ◌++◌, ◌∷◌
+
+-- A triangle's sides as it runs along them. It has its three corners first, then the nodes in the middle of its sides.
+abbrev pub sides_of : (triangle : List ℕ) → List Side
+sides_of (a ∷ b ∷ c ∷ ab ∷ bc ∷ ca ∷ _) =
+  record { from = a; to = b; middle = ab } ∷ record { from = b; to = c; middle = bc } ∷ record { from = c; to = a; middle = ca } ∷ []
+sides_of _ = []
+
+abbrev pub sides : (triangles : List (List ℕ)) → List Side
+sides [] = []
+sides (triangle ∷ more) = sides_of triangle ++ sides more
+
+abbrev pub turned : (side : Side) → Side
+turned side = record { from = side.to; to = side.from; middle = side.middle }
+
+abbrev pub all_turned : (sides : List Side) → List Side
+all_turned [] = []
+all_turned (side ∷ more) = turned side ∷ all_turned more
+
+-- For each time that a triangle runs along a side, one runs along it the other way, with the same node in the middle.
+abbrev pub Closes : (triangles : List (List ℕ)) → Type 0
+Closes triangles = Perm (sides triangles) (all_turned (sides triangles))

@@ -159,7 +159,7 @@ pub fn order_region_shells(kernel: &mut Kernel, brep: &mut Brep, id: RegionId) -
 /// Actual geometry and owner context needed by shell ray queries.
 /// No global owner registry or duplicate geometry metadata is introduced.
 /// The production world is [`crate::query::brep::BrepQuery`].
-pub trait ShellRayWorld<O> {
+pub trait ShellRayWorld<O: Copy + PartialEq> {
     /// The topology solver's view of a B-rep's geometry.
     type Objects<'a>: crate::intersect::topology_solver::p1::TopologyObjects<O>
     where
@@ -198,9 +198,25 @@ pub trait ShellRayWorld<O> {
     where
         O: crate::geom::solution_array::SolutionObject,
     {
+        // The view as a type of its own, since Rattle proves no `dyn` made of an associated type that borrows.
+        fn point_solve<O, T>(
+            k: &Kernel,
+            objects: &T,
+            shape: &Shape,
+            point: crate::math::Point3,
+            options: crate::intersect::topology_solver::p2::TopologySolveOptions<'_>,
+        ) -> Result<crate::geom::solution_array::SolutionArray<O>>
+        where
+            O: crate::geom::solution_array::SolutionObject,
+            T: crate::intersect::topology_solver::p1::TopologyObjects<O>,
+        {
+            crate::intersect::topology_solver::p1::TopologySolver::shape_point_solve(
+                k, objects, shape, point, options,
+            )
+        }
         let mut preparation = crate::query::brep::RayPreparation::default();
         loop {
-            let result = crate::intersect::topology_solver::p1::TopologySolver::shape_point_solve(
+            let result = point_solve(
                 k,
                 &self.objects_for_preparation((brep_id, &*brep), &preparation)?,
                 shape,
@@ -277,24 +293,96 @@ pub trait ShellRayWorld<O> {
     }
 }
 
-/// Methods of [`ShellRayTarget`] that need more than its own crate has.
-pub trait ShellRayTargetInBrep6: Sized {
-    fn ray_fire<O, W>(
-        &mut self,
-        kernel: &mut Kernel,
-        brep: &mut Brep,
-        world: &W,
-        input: ShellRayInput<O>,
-    ) -> ShellRayAttempt<O>
-    where
-        O: crate::geom::solution_array::SolutionObject + crate::intersect::point_class::ClassObject + 'static,
-        W: ShellRayWorld<O>,;
+/// Prepared boundary faces, bounding box, and lazily built ray [`Shape`] of a single shell,
+/// shared across repeated ray fires against that unchanged shell (e.g. `nest_shells` and
+/// `nest_closed_shells_as_cavities`).
+pub struct ShellRayTarget {
+    pub brep_id: crate::topology::BrepId,
+    pub shell_id: ShellId,
+    pub faces: Vec<crate::geom::object::FaceKey>,
+    pub bbox: Option<crate::geom::extent3d::Extent3d>,
+    pub shape: Option<Shape>,
 }
 
-impl ShellRayTargetInBrep6 for ShellRayTarget {
+impl ShellRayTarget {
+    /// Collect `shell_id`'s distinct boundary faces and their union bounding box once.
+    /// The spatial [`Shape`] is deferred until the first ray that passes the box filter.
+    pub fn new(
+        kernel: &mut Kernel,
+        brep: &mut Brep,
+        brep_id: crate::topology::BrepId,
+        shell_id: ShellId,
+    ) -> Result<Self> {
+        let faces = ray_faces(kernel, brep, brep_id, shell_id)?;
+        let mut bbox = crate::geom::extent3d::Extent3d::new();
+        let mut bbox_ok = true;
+        for &(_, face) in &faces {
+            let mut fb = match crate::query::face::p1::calculate_bounding_box(
+                kernel, &mut *brep, face, false,
+            ) {
+                Ok(fb) if !fb.has_negative_volume() && fb.is_defined() && fb.is_bounded() => fb,
+                Err(e) if e.is_unported_or_cancelled() => return Err(e),
+                Ok(_) | Err(_) => {
+                    bbox_ok = false;
+                    break;
+                }
+            };
+            // A fitted procedural definition (`ProceduralSweep`, `ProceduralBlend`) stores a
+            // B-spline net approximating the true surface within `def.bound()`, which
+            // `calculate_bounding_box` does not include. Expand by that certified bound, or
+            // fall back to uncullable (`bbox = None`) if the bound is unavailable or non-finite.
+            if let Some(surface) = brep.face(face).ok().and_then(|f| f.surface.as_ref()) {
+                if let Some(def) = surface.procedural_definition() {
+                    let bound = def.bound();
+                    if bound.is_finite() && bound >= 0.0 {
+                        fb.expand_absolute(bound);
+                    } else {
+                        bbox_ok = false;
+                        break;
+                    }
+                } else if surface.net_is_fitted() {
+                    bbox_ok = false;
+                    break;
+                }
+            } else {
+                bbox_ok = false;
+                break;
+            }
+            if fb.has_negative_volume() || !fb.is_defined() || !fb.is_bounded() {
+                bbox_ok = false;
+                break;
+            }
+            bbox = bbox.union(&fb);
+        }
+        Ok(Self {
+            brep_id,
+            shell_id,
+            faces,
+            bbox: bbox_ok.then_some(bbox),
+            shape: None,
+        })
+    }
+
+    /// Whether `point` lies within `tol` of this shell's boundary bounding box (or the box
+    /// could not be bounded). Returns `false` when the shell has no boundary faces or `point`
+    /// lies strictly outside the bounded box.
+    #[must_use]
+    pub fn may_contain(&self, point: crate::math::Point3, tol: f64) -> bool {
+        if self.faces.is_empty() {
+            return false;
+        }
+        match self.bbox {
+            Some(b) => {
+                !b.has_negative_volume()
+                    && (!tol.is_finite() || tol < 0.0 || b.contains_point(point, tol))
+            }
+            None => true,
+        }
+    }
+
     /// Fire a ray against this prepared shell, building its [`Shape`] at most once and reusing
     /// it across subsequent rays.
-    fn ray_fire<O, W>(
+    pub fn ray_fire<O, W>(
         &mut self,
         kernel: &mut Kernel,
         brep: &mut Brep,

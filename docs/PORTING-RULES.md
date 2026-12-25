@@ -59,7 +59,9 @@ struct, a tuple variant beside a `tag` alone, and an untagged enum with paramete
 
 ### 4. Examples in documentation become tests
 
-Rattle has no `rustdoc`. Each example that `cargo test` would run becomes a test in `tests/doc_tests.rs`.
+Rattle has no `rustdoc`. Each example that `cargo test` would run becomes a test in `tests/doc_tests.rs`. One that must not
+compile (`compile_fail`) becomes a file in `tests/refused`, and `tools/rk test` and `quick` fail if the compiler takes it. Where the
+error would be a constant's panic (`E0080`), the port panics when it runs (see "Patches"), so that example is a test with `#[should_panic]`.
 
 ### 5. Build files
 
@@ -170,6 +172,7 @@ use crate::curve::curve::Curve;          // the same line as upstream
 | a part that another crate uses, and its types | `pub`, and all fields of a struct whose fields it uses |
 | `#[non_exhaustive]` | left out, since the crates are one |
 | `cfg(test)` in the lower crates: counters and switches for tests | `cfg(feature = "test-support")` |
+| a feature that a crate passes on to the ones below, `profile = ["solidcore-kernel/profile"]` | the same line in `Cargo.toml`, and one to each crate of a cut; `tools/rk --feature NAME` turns it on in every crate that has it |
 | a method that uses more than the crate of its type has (1,598 of them) | a method of a trait, such as `BrepInBrep3`; `methods` in each crate has all of these |
 | such a method with the name of one that a trait of the type has too (20 of them), as `Curve::evaluate` and `CurveEvaluate::evaluate` | `evaluate_itself`. The trait's method only passed on to it, and still does, so a call means that one now, and `methods` has the trait too. If the trait's method does more, the port stops: give one of the two another name in the kernel's patch, as was done for three |
 | `macro_rules!` | copied to each crate where the module uses it |
@@ -186,6 +189,9 @@ tools/refs/run /tmp/whole /tmp/refs -p $crate --lib --profile test
 tools/cut/plan $crate /tmp/whole /tmp/refs        # writes tools/port/cuts/$crate.txt
 $port generate && tools/rk check --tests
 ```
+
+A method that asks for a trait with a generic type of its own, as `W: ShellRayWorld<O>` with `type Objects<'a>`, can't be a trait's method in a
+proof. The planner therefore keeps such a method in the crate of its type.
 
 `tools/refs` asks `rustc` what each item uses. The planner then finds, by a minimum cut, the plan that moves the least code away
 from the layer that solidcore's own `layers.toml` intends for its module. `tools/cut/split.py` splits each layer that is too large, at
@@ -274,6 +280,10 @@ same result:
 | `matches!(…)` with a guard | a `match` |
 | `option.map(\|x\| …)` | a `match`: the closure's contract is hard to use |
 | `a.cmp(&b)` in a file with contracts | the same, with `use std::lang::rust::native::Ord;` in `clauses.txt` |
+
+Code written by hand that rustc compiles too, like `apps/step-mesh`, has its contracts in the code: `closed.rt` holds them, and
+`closed.rustc.rs` is the same file without them. `specs/` and `proofs/` stand beside `src/`. `port check` compares the two files, so
+each clause needs a line of its own there.
 
 Check a draft with `tools/rk prove --trial CRATE`, which takes seconds; `tools/rk prove CRATE` is what counts.
 

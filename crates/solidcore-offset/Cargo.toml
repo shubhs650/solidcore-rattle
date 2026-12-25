@@ -9,7 +9,7 @@ autotests = false
 description = "solidcore's offset layer: offsetting, shelling, thickening and the local operation"
 
 [features]
-profile = []
+profile = ["solidcore-kernel/profile", "solidcore-sweep/profile", "solidcore-blend/profile"]
 
 [dependencies]
 solidcore-blend = { workspace = true }

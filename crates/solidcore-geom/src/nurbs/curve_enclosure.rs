@@ -24,7 +24,12 @@ pub fn knot(u: &[f64], i: isize) -> f64 {
 #[must_use]
 pub fn span(u: &[f64], p: usize, n: usize, x: f64) -> usize {
     let mut k = p;
-    while k + 1 < n && x >= knot(u, k as isize + 1) {
+    // Rattle port: a loop over the slice, which has no index to check at each step. `knot` gives a NaN past its end, so
+    // that ends the search, too.
+    for &next in u.get(p + 1..n.min(u.len())).unwrap_or(&[]) {
+        if !(x >= next) {
+            break;
+        }
         k += 1;
     }
     while k > p && knot(u, k as isize) >= knot(u, k as isize + 1) {

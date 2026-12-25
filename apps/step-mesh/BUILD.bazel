@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-load("@rattle//bazel:rules.bzl", "rattle_library")
+load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")
 
 _DEPS = [
     "//crates/solidcore:solidcore",
@@ -17,4 +17,14 @@ rattle_library(
     crate_edition = "2024",
     root = "src/lib.rs",
     deps = _DEPS,
+)
+
+rattle_binary(
+    name = "step_mesh_program",
+    crate_edition = "2024",
+    root = "src/main.rs",
+    deps = [
+        ":step_mesh",
+        "@rattle//library/std",
+    ],
 )

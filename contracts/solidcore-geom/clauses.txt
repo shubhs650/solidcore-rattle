@@ -54,3 +54,10 @@ quotient_bounds: ensures { specs.EnclosesQuotient a b result }
 signed_underflow: ensures { specs.AreAtZero a b result }
 distance: ensures { specs.BoundsDistance a b result }
 difference: ensures { specs.BoundsDifference a b result }
+unit: ensures { specs.MayBeUnitOf v result }
+unit_error: ensures { specs.CoversUnitError result }
+dot_error: ensures { specs.IsDotError ea eb result }
+dot: ensures { specs.BoundsDot a b ea eb result }
+one_minus_dot: ensures { specs.BoundsOneMinusDot a b ea eb result }
+cross_length: ensures { specs.BoundsCross a b ea eb result }
+scaled: ensures { specs.BoundsScaled x s result }

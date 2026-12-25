@@ -70,7 +70,7 @@ from Rattle.cad_geom.crate.proofs.Nearest use
 from Rattle.cad_geom.crate.proofs.Order use
     all_three, ended, none_seen, one_more, over_itself, same_float, spans_still, took, two_span, under_itself
 from Rattle.cad_geom.crate.proofs.Power use in_range, shifted_in
-from Rattle.cad_geom.crate.proofs.Products use chosen, fields_small, plain_product
+from Rattle.cad_geom.crate.proofs.Products use fields_small, plain_product
 from Rattle.cad_geom.crate.proofs.Quotient use
     holds_one, nonzero_ends, on_a_side, quotient_rounds, quotient_rounds_from, quotient_rounds_to, same_by_either
 from Rattle.cad_geom.crate.proofs.Separate use
@@ -225,9 +225,13 @@ interval-rounded-product-returns known =
       fields_small a b known.to_bits.result known.to_bits-2.result known.wrapping_sub.result a_bits b_bits
         known.wrapping_sub.ensures.exact known.if-wrapping_sub-ge54.is known.if-ea-eq0.is
         known.if-eb-eq0.is in
-    chosen a b known.mul-2.result known.unwrap_or.result known.product_subnormal.result
-      known.unwrap_or.ensures.chooses (known.product_subnormal.ensures.value small)
-      (plain_product a b known.mul-2.result known.ranges.a.0 known.ranges.b.0 known.mul-2.ensures.value)
+    elim known.match-product_subnormal.branch [
+      | inl way ↦
+          subst (IsRoundedProduct a b) (sym way.value-is) (rw way.in-Some.is at known.product_subnormal.ensures.value small)
+      | inr way ↦
+          subst (IsRoundedProduct a b) (sym way.value-is)
+            (plain_product a b way.mul-in-None.result known.ranges.a.0 known.ranges.b.0 way.mul-in-None.ensures.value)
+    ]
 
 -- ---- Intervals
 

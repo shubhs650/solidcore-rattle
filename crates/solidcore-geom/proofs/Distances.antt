@@ -89,7 +89,7 @@ mod _ (exact s q w g part c out : ℚ) (s_above : 𝟘 ≤ s) (exact_above : �
     (close : (s ≤ (𝟙 + 51 // 10 * u) * exact + nat 8 * tiny) × (exact ≤ (𝟙 + 51 // 10 * u) * s + nat 8 * tiny))
     (root : (q * q ≤ s) × (s ≤ (q + root_slack) * (q + root_slack)))
     (rounded : (w ≤ q + root_slack + (u * w + tiny)) × (q ≤ w + (u * w + tiny)))
-    (large : nat 5 * u ≤ g) (c_least : nat 2 * h ≤ c)
+    (large : nat 4 * u ≤ g) (c_least : nat 2 * h ≤ c)
     (part_above : 𝟘 ≤ part) (out_above : 𝟘 ≤ out)
     (part_least : g * w ≤ part + (u * part + tiny)) (out_least : part + c ≤ out + (u * out + tiny)) where
   slack_above : 𝟘 ≤ root_slack

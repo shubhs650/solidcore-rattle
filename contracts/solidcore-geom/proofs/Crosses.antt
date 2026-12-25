@@ -1,0 +1,371 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The length of the cross product of vectors that are known to within an error: what its roundings and its inputs move it by
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.cad_geom.specs use IsRoot
+from Rattle.solidcore_base.specs use IsGamma
+from Rattle.solidcore_geom.crate.proofs.Distances use h, tiny, u
+from Rattle.solidcore_geom.crate.proofs.Dots use
+    Rounds, above_least, above_one, four, four_fits, four_is, grown, kept, not_below, one, rounds, two, two_fits, two_is
+from Rattle.solidcore_geom.crate.proofs.Measured use first_fine, near, second_fine, sized, third_fine, w_above, within
+from Rattle.solidcore_geom.crate.proofs.Pairs use sum_parts, sum_value
+from Rattle.solidcore_geom.crate.proofs.Products use both_finite, product_value
+from Rattle.solidcore_geom.specs.Lemmas.Lengths use
+    Long, cross_long, each_long, own_square, same_long, scaled_long, square, sum_long, under_long
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Arithmetic use add, mul, sub
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, stable, ℚ_algebra, ≤_trans
+from reals.Solver.Linear use square_nonneg
+from reals.Solver.Order use abs-mul, abs-≤, abs_nonneg
+from std.Path use ap, ◌∙◌, ◌≡◌
+
+-- ---- In numbers
+
+-- The sizes of the products that a cross product subtracts, as a vector: at most the root of 2 times both lengths.
+terms_long : (x1 x2 x3 y1 y2 y3 r s : ℚ) → Long x1 x2 x3 r → Long y1 y2 y3 s
+    → Long (x2 * y3 + x3 * y2) (x3 * y1 + x1 * y3) (x1 * y2 + x2 * y1) (3 // 2 * (r * s))
+terms_long x1 x2 x3 y1 y2 y3 r s x_long y_long =
+    let y_above : 𝟘 ≤ square y1 + square y2 + square y3 =
+      lin (square_nonneg ℚ_algebra y1 & square_nonneg ℚ_algebra y2 & square_nonneg ℚ_algebra y3) (reify atom) unfold follows in tt in
+    lin (x_long ✕ y_above & y_long ✕ square_nonneg ℚ_algebra r & square_nonneg ℚ_algebra (r * s)
+        & square_nonneg ℚ_algebra (x2 * y3 - x3 * y2) & square_nonneg ℚ_algebra (x3 * y1 - x1 * y3)
+        & square_nonneg ℚ_algebra (x1 * y2 - x2 * y1)
+        & square_nonneg ℚ_algebra (x1 * y1) & square_nonneg ℚ_algebra (x2 * y2) & square_nonneg ℚ_algebra (x3 * y3))
+      (reify atom) unfold follows in tt
+
+sizes_long : (x1 x2 x3 r : ℚ) → Long x1 x2 x3 r → Long (abs x1) (abs x2) (abs x3) r
+sizes_long x1 x2 x3 r long = lin (own_square x1 & own_square x2 & own_square x3 & long) (reify atom) unfold follows in tt
+
+-- Two products after one rounding each, subtracted without one
+abbrev two_tiny : ℚ
+two_tiny = nat 2 * tiny
+
+difference_moved : (x y m n p q : ℚ) → Rounds m (x * y) → Rounds n (p * q)
+    → abs ((m - n) - (x * y - p * q)) ≤ u * (abs x * abs y + abs p * abs q) + two_tiny
+difference_moved x y m n p q m_near n_near =
+    let first : abs (x * y) ≡ abs x * abs y = abs-mul ℚ_algebra x y in
+    let second : abs (p * q) ≡ abs p * abs q = abs-mul ℚ_algebra p q in
+    abs-≤ ℚ_algebra _ _ (lin (m_near.0 & n_near.1 & first & second) (reify atom) unfold follows in tt)
+      (lin (m_near.1 & n_near.0 & first & second) (reify atom) unfold follows in tt)
+
+tiny_above : 𝟘 ≤ tiny
+tiny_above = //_nonneg _ _
+
+-- What the coordinates of a vector no longer than 1 can come to if each is off by e
+abbrev one_and : ℚ → ℚ
+one_and e = 𝟙 + 7 // 4 * e
+
+-- What the inputs move the product by, and what its first roundings do
+abbrev by_inputs : (e f : ℚ) → ℚ
+by_inputs e f = (7 // 4 * e) * one_and f + 𝟙 * (7 // 4 * f)
+
+abbrev by_rounding : (e f : ℚ) → ℚ
+by_rounding e f = u * (3 // 2 * (one_and e * one_and f)) + 7 // 4 * two_tiny
+
+abbrev pub moved_by : (e f : ℚ) → ℚ
+moved_by e f = by_inputs e f + by_rounding e f
+
+mod _ (a1 a2 a3 b1 b2 b3 p1 p2 p3 q1 q2 q3 e f : ℚ) (e_above : 𝟘 ≤ e) (f_above : 𝟘 ≤ f)
+    (p_short : Long p1 p2 p3 𝟙) (q_short : Long q1 q2 q3 𝟙)
+    (a1_near : abs (a1 - p1) ≤ e) (a2_near : abs (a2 - p2) ≤ e) (a3_near : abs (a3 - p3) ≤ e)
+    (b1_near : abs (b1 - q1) ≤ f) (b2_near : abs (b2 - q2) ≤ f) (b3_near : abs (b3 - q3) ≤ f)
+    (m1 n1 m2 n2 m3 n3 : ℚ)
+    (M1 : Rounds m1 (a2 * b3)) (N1 : Rounds n1 (a3 * b2))
+    (M2 : Rounds m2 (a3 * b1)) (N2 : Rounds n2 (a1 * b3))
+    (M3 : Rounds m3 (a1 * b2)) (N3 : Rounds n3 (a2 * b1)) where
+  known_long : (x1 x2 x3 p1 p2 p3 e : ℚ) → 𝟘 ≤ e → Long p1 p2 p3 𝟙 → abs (x1 - p1) ≤ e → abs (x2 - p2) ≤ e → abs (x3 - p3) ≤ e
+      → Long x1 x2 x3 (one_and e)
+  known_long x1 x2 x3 p1 p2 p3 e above short m1 m2 m3 =
+      same_long (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt)
+        (sum_long p1 p2 p3 (x1 - p1) (x2 - p2) (x3 - p3) 𝟙 (7 // 4 * e)
+          (lin tt (reify atom) unfold follows in tt) (lin above (reify atom) unfold follows in tt) short
+          (each_long _ _ _ e m1 m2 m3))
+
+  a_long : Long a1 a2 a3 (one_and e)
+  a_long = known_long a1 a2 a3 p1 p2 p3 e e_above p_short a1_near a2_near a3_near
+
+  b_long : Long b1 b2 b3 (one_and f)
+  b_long = known_long b1 b2 b3 q1 q2 q3 f f_above q_short b1_near b2_near b3_near
+
+  inputs_above : 𝟘 ≤ by_inputs e f
+  inputs_above = lin (e_above & f_above & e_above ✕ f_above) (reify atom) unfold follows in tt
+
+  rounding_above : 𝟘 ≤ by_rounding e f
+  rounding_above = lin (e_above & f_above & e_above ✕ f_above & tiny_above) (reify atom) unfold follows in tt
+
+  pub moved_above : 𝟘 ≤ moved_by e f
+  moved_above = lin (inputs_above & rounding_above) (reify atom) unfold follows in tt
+
+  abbrev t1 : ℚ
+  t1 = a2 * b3 - a3 * b2 - (p2 * q3 - p3 * q2)
+
+  abbrev t2 : ℚ
+  t2 = a3 * b1 - a1 * b3 - (p3 * q1 - p1 * q3)
+
+  abbrev t3 : ℚ
+  t3 = a1 * b2 - a2 * b1 - (p1 * q2 - p2 * q1)
+
+  inputs_long : Long t1 t2 t3 (by_inputs e f)
+  inputs_long =
+      let first = cross_long (a1 - p1) (a2 - p2) (a3 - p3) b1 b2 b3 (7 // 4 * e) (one_and f) (each_long _ _ _ e a1_near a2_near a3_near) b_long in
+      let second = cross_long p1 p2 p3 (b1 - q1) (b2 - q2) (b3 - q3) 𝟙 (7 // 4 * f) p_short (each_long _ _ _ f b1_near b2_near b3_near) in
+      same_long (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt)
+        (sum_long _ _ _ _ _ _ ((7 // 4 * e) * one_and f) (𝟙 * (7 // 4 * f))
+          (lin (e_above & e_above ✕ f_above) (reify atom) unfold follows in tt) (lin f_above (reify atom) unfold follows in tt) first second)
+
+  abbrev s1 : ℚ
+  s1 = (m1 - n1) - (a2 * b3 - a3 * b2)
+
+  abbrev s2 : ℚ
+  s2 = (m2 - n2) - (a3 * b1 - a1 * b3)
+
+  abbrev s3 : ℚ
+  s3 = (m3 - n3) - (a1 * b2 - a2 * b1)
+
+  roundings_long : Long s1 s2 s3 (by_rounding e f)
+  roundings_long =
+      let terms = scaled_long u _ _ _ _ (terms_long (abs a1) (abs a2) (abs a3) (abs b1) (abs b2) (abs b3) (one_and e) (one_and f)
+        (sizes_long a1 a2 a3 _ a_long) (sizes_long b1 b2 b3 _ b_long)) in
+      let tinies : Long two_tiny two_tiny two_tiny (7 // 4 * two_tiny) =
+        lin (square_nonneg ℚ_algebra two_tiny) (reify atom) unfold follows in tt in
+      under_long s1 s2 s3 _ _ _ (by_rounding e f)
+        (difference_moved a2 b3 m1 n1 a3 b2 M1 N1) (difference_moved a3 b1 m2 n2 a1 b3 M2 N2) (difference_moved a1 b2 m3 n3 a2 b1 M3 N3)
+        (sum_long _ _ _ two_tiny two_tiny two_tiny (u * (3 // 2 * (one_and e * one_and f))) (7 // 4 * two_tiny)
+          (lin (e_above & f_above & e_above ✕ f_above) (reify atom) unfold follows in tt) (lin tiny_above (reify atom) unfold follows in tt) terms tinies)
+
+  -- From the exact product to the differences of the rounded ones
+  pub apart_long : Long ((m1 - n1) - (p2 * q3 - p3 * q2)) ((m2 - n2) - (p3 * q1 - p1 * q3)) ((m3 - n3) - (p1 * q2 - p2 * q1)) (moved_by e f)
+  apart_long =
+      same_long (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt)
+        (sum_long t1 t2 t3 s1 s2 s3 (by_inputs e f) (by_rounding e f) inputs_above rounding_above inputs_long roundings_long)
+
+-- A length that is measured to within `out`, of a vector that is `moved` from another
+mod _ (d1 d2 d3 x1 x2 x3 moved w out b : ℚ) (moved_above : 𝟘 ≤ moved) (w_above : 𝟘 ≤ w) (out_above : 𝟘 ≤ out)
+    (apart : Long (d1 - x1) (d2 - x2) (d3 - x3) moved) (room : moved + tiny + out ≤ b)
+    (measured : (r : ℚ) → 𝟘 ≤ r → (d1 * d1 + d2 * d2 + d3 * d3 ≤ r * r → w ≤ r + out) × (r * r ≤ d1 * d1 + d2 * d2 + d3 * d3 → r ≤ w + out)) where
+  pub measured_other : (r : ℚ) → 𝟘 ≤ r → (Long x1 x2 x3 r → w ≤ r + b) × (square r ≤ square x1 + square x2 + square x3 → r ≤ w + b)
+  measured_other r r_above = (over, under)
+    where
+      tiny_more : 𝟘 ≤ tiny
+      tiny_more = //_nonneg _ _
+
+      over : Long x1 x2 x3 r → w ≤ r + b
+      over most =
+          let whole : Long d1 d2 d3 (r + moved) =
+            same_long (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt)
+              (sum_long x1 x2 x3 (d1 - x1) (d2 - x2) (d3 - x3) r moved r_above moved_above most apart) in
+          let near = (measured (r + moved) (lin (r_above & moved_above) (reify atom) unfold follows in tt)).0 whole in
+          lin (near & room & tiny_more) (reify atom) unfold follows in tt
+
+      back : Long (x1 - d1) (x2 - d2) (x3 - d3) moved
+      back = lin apart (reify atom) unfold follows in tt
+
+      under : square r ≤ square x1 + square x2 + square x3 → r ≤ w + b
+      under least = stable _ _ λ beyond.
+          let r' : ℚ = r - (moved + tiny) in
+          let r'_above : 𝟘 ≤ r' = lin (beyond & room & w_above & out_above) (reify atom) unfold follows in tt in
+          let reached : r' * r' ≤ d1 * d1 + d2 * d2 + d3 * d3 = stable _ _ λ below.
+            let whole : Long x1 x2 x3 (r' + moved) =
+              same_long (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt) (ring (reify atom) unfold alike in tt)
+                (sum_long d1 d2 d3 (x1 - d1) (x2 - d2) (x3 - d3) r' moved r'_above moved_above (lin below (reify atom) unfold follows in tt) back) in
+            lin (whole & least & r_above & r'_above & moved_above & r'_above ✕ tiny_more & moved_above ✕ tiny_more) (reify atom) unfold follows in tt in
+          let near = (measured r' r'_above).1 reached in
+          lin (near & room & beyond) (reify atom) unfold follows in tt
+
+-- ---- The bound that is given with it
+
+mod _ (e f w1 w2 k1 k2 x y s : ℚ) (e_above : 𝟘 ≤ e) (f_above : 𝟘 ≤ f)
+    (w1_above : 𝟘 ≤ w1) (w2_above : 𝟘 ≤ w2) (k1_above : 𝟘 ≤ k1) (k2_above : 𝟘 ≤ k2) (x_above : 𝟘 ≤ x)
+    (r1 : Rounds w1 (e + f)) (r2 : Rounds w2 (nat 2 * w1)) (r3 : Rounds k1 (nat 4 * e)) (r4 : Rounds k2 (k1 * f))
+    (r5 : Rounds x (w2 + k2)) (r6 : Rounds s (x + y)) (y_least : nat 7 * u ≤ y) where
+  room_enough : (𝟙 + u) * (moved_by e f + tiny) + nat 2 * h ≤ s
+  room_enough =
+      let u_above : 𝟘 ≤ u = //_nonneg _ _ in
+      let s1 = above_least (lin (e_above & f_above) (reify atom) unfold follows in tt) r1 in
+      let s2 = above_least (lin w1_above (reify atom) unfold follows in tt) r2 in
+      let s3 = above_least (lin e_above (reify atom) unfold follows in tt) r3 in
+      let s4 = above_least (lin (k1_above ✕ f_above) (reify atom) unfold follows in tt) r4 in
+      let s5 = above_least (lin (w2_above & k2_above) (reify atom) unfold follows in tt) r5 in
+      let s6 = above_least (lin (x_above & y_least & u_above) (reify atom) unfold follows in tt) r6 in
+      lin (s1 & s2 & s3 ✕ f_above & s4 & s5 & s6 & y_least & e_above & f_above & e_above ✕ f_above & x_above) (reify atom) unfold follows in tt
+
+mod _ (e f w1 w2 k1 k2 x g2 y0 d1 c1 y1 d2 c2 y s g c3 z : Float)
+    (E : T (fits binary64 e)) (F : T (fits binary64 f)) (W1 : T (fits binary64 w1)) (W2 : T (fits binary64 w2))
+    (K1 : T (fits binary64 k1)) (K2 : T (fits binary64 k2)) (X : T (fits binary64 x)) (G2 : T (fits binary64 g2))
+    (Y0 : T (fits binary64 y0)) (D1 : T (fits binary64 d1)) (C1 : T (fits binary64 c1)) (Y1 : T (fits binary64 y1))
+    (D2 : T (fits binary64 d2)) (C2 : T (fits binary64 c2)) (Y : T (fits binary64 y)) (S : T (fits binary64 s))
+    (G : T (fits binary64 g)) (C3 : T (fits binary64 c3))
+    (g2_is : IsGamma 2 g2) (g_is : IsGamma 4 g)
+    (w1_is : canonicalize w1 ≡ add binary64 (rounded binary64 e) (rounded binary64 f))
+    (w2_is : canonicalize w2 ≡ mul binary64 (rounded binary64 two) (rounded binary64 w1))
+    (k1_is : canonicalize k1 ≡ mul binary64 (rounded binary64 four) (rounded binary64 e))
+    (k2_is : canonicalize k2 ≡ mul binary64 (rounded binary64 k1) (rounded binary64 f))
+    (x_is : canonicalize x ≡ add binary64 (rounded binary64 w2) (rounded binary64 k2))
+    (y0_is : canonicalize y0 ≡ mul binary64 (rounded binary64 four) (rounded binary64 g2))
+    (d1_is : canonicalize d1 ≡ mul binary64 (rounded binary64 two) (rounded binary64 e))
+    (c1_is : canonicalize c1 ≡ add binary64 (rounded binary64 one) (rounded binary64 d1))
+    (y1_is : canonicalize y1 ≡ mul binary64 (rounded binary64 y0) (rounded binary64 c1))
+    (d2_is : canonicalize d2 ≡ mul binary64 (rounded binary64 two) (rounded binary64 f))
+    (c2_is : canonicalize c2 ≡ add binary64 (rounded binary64 one) (rounded binary64 d2))
+    (y_is : canonicalize y ≡ mul binary64 (rounded binary64 y1) (rounded binary64 c2))
+    (s_is : canonicalize s ≡ add binary64 (rounded binary64 x) (rounded binary64 y))
+    (c3_is : canonicalize c3 ≡ add binary64 (rounded binary64 one) (rounded binary64 g))
+    (z_is : canonicalize z ≡ mul binary64 (rounded binary64 s) (rounded binary64 c3))
+    (e_above : 𝟘 ≤ val e) (f_above : 𝟘 ≤ val f) (z_fine : IsFinite z) where
+  pub room_least : (𝟙 + u) * (moved_by (val e) (val f) + tiny) + nat 2 * h ≤ val z
+  room_least =
+      let u_above : 𝟘 ≤ u = //_nonneg _ _ in
+      let (s_fine, c3_fine) = both_finite s c3 z S C3 z_fine z_is in
+      let (x_fine, y_fine) = sum_parts x y s X Y s_fine s_is in
+      let (w2_fine, k2_fine) = sum_parts w2 k2 x W2 K2 x_fine x_is in
+      let (_, w1_fine) = both_finite two w1 w2 two_fits W1 w2_fine w2_is in
+      let (e_fine, f_fine) = sum_parts e f w1 E F w1_fine w1_is in
+      let (k1_fine, _) = both_finite k1 f k2 K1 F k2_fine k2_is in
+      let (y1_fine, c2_fine) = both_finite y1 c2 y Y1 C2 y_fine y_is in
+      let (y0_fine, c1_fine) = both_finite y0 c1 y1 Y0 C1 y1_fine y1_is in
+      let g2_least : 2 // (2 ^ 53) ≤ val g2 = (g2_is omega).2 in
+      let y0_value = product_value four g2 y0 four_fits G2 y0_fine y0_is ∙ ap (λ z. fl binary64 (z * val g2)) four_is in
+      let y0_exact : 𝟘 ≤ nat 4 * val g2 = lin (g2_least & u_above) (reify atom) unfold follows in tt in
+      let y0_least : nat 7 * u ≤ val y0 =
+        lin (above_least y0_exact (rounds _ _ y0_value) & (sized (not_below y0_value y0_exact) (near _ _ y0_value)).1 & g2_least)
+          (reify atom) unfold follows in tt in
+      let y0_above : 𝟘 ≤ val y0 = lin (y0_least & u_above) (reify atom) unfold follows in tt in
+      let first = kept y0 c1 y1 Y0 C1 y1_is y0_above (grown e d1 c1 E D1 d1_is c1_is e_above c1_fine) y1_fine in
+      let second = kept y1 c2 y Y1 C2 y_is (≤_trans _ _ _ y0_above first) (grown f d2 c2 F D2 d2_is c2_is f_above c2_fine) y_fine in
+      let y_least : nat 7 * u ≤ val y = ≤_trans _ _ _ y0_least (≤_trans _ _ _ first second) in
+      let w1_value = sum_value e f w1 E F w1_fine w1_is e_fine f_fine in
+      let w2_value = product_value two w1 w2 two_fits W1 w2_fine w2_is ∙ ap (λ z. fl binary64 (z * val w1)) two_is in
+      let k1_value = product_value four e k1 four_fits E k1_fine k1_is ∙ ap (λ z. fl binary64 (z * val e)) four_is in
+      let k2_value = product_value k1 f k2 K1 F k2_fine k2_is in
+      let x_value = sum_value w2 k2 x W2 K2 x_fine x_is w2_fine k2_fine in
+      let s_value = sum_value x y s X Y s_fine s_is x_fine y_fine in
+      let w1_above = not_below w1_value (lin (e_above & f_above) (reify atom) unfold follows in tt) in
+      let w2_above = not_below w2_value (lin w1_above (reify atom) unfold follows in tt) in
+      let k1_above = not_below k1_value (lin e_above (reify atom) unfold follows in tt) in
+      let k2_above = not_below k2_value (lin (k1_above ✕ f_above) (reify atom) unfold follows in tt) in
+      let x_above = not_below x_value (lin (w2_above & k2_above) (reify atom) unfold follows in tt) in
+      let s_above = not_below s_value (lin (x_above & y_least & u_above) (reify atom) unfold follows in tt) in
+      let g_above : 𝟘 ≤ val g = ≤_trans _ _ _ (//_nonneg _ _) (g_is omega).2 in
+      ≤_trans _ _ _
+        (room_enough (val e) (val f) (val w1) (val w2) (val k1) (val k2) (val x) (val y) (val s)
+          e_above f_above w1_above w2_above k1_above k2_above x_above
+          (rounds _ _ w1_value) (rounds _ _ w2_value) (rounds _ _ k1_value) (rounds _ _ k2_value) (rounds _ _ x_value) (rounds _ _ s_value) y_least)
+        (kept s c3 z S C3 z_is s_above (above_one g c3 G c3_is g_above c3_fine) z_fine)
+
+-- ---- The function
+
+mod _ (a1 a2 a3 b1 b2 b3 m1 n1 m2 n2 m3 n3 d1 d2 d3 p1 p2 p3 s1 s w : Float)
+    (A1 : T (fits binary64 a1)) (A2 : T (fits binary64 a2)) (A3 : T (fits binary64 a3)) (B1 : T (fits binary64 b1))
+    (B2 : T (fits binary64 b2)) (B3 : T (fits binary64 b3)) (M1 : T (fits binary64 m1)) (N1 : T (fits binary64 n1))
+    (M2 : T (fits binary64 m2)) (N2 : T (fits binary64 n2)) (M3 : T (fits binary64 m3)) (N3 : T (fits binary64 n3))
+    (D1 : T (fits binary64 d1)) (D2 : T (fits binary64 d2)) (D3 : T (fits binary64 d3)) (P1 : T (fits binary64 p1))
+    (P2 : T (fits binary64 p2)) (P3 : T (fits binary64 p3)) (S1 : T (fits binary64 s1)) (W : T (fits binary64 w))
+    (m1_is : canonicalize m1 ≡ mul binary64 (rounded binary64 a2) (rounded binary64 b3))
+    (n1_is : canonicalize n1 ≡ mul binary64 (rounded binary64 a3) (rounded binary64 b2))
+    (d1_is : canonicalize d1 ≡ sub binary64 (rounded binary64 m1) (rounded binary64 n1))
+    (m2_is : canonicalize m2 ≡ mul binary64 (rounded binary64 a3) (rounded binary64 b1))
+    (n2_is : canonicalize n2 ≡ mul binary64 (rounded binary64 a1) (rounded binary64 b3))
+    (d2_is : canonicalize d2 ≡ sub binary64 (rounded binary64 m2) (rounded binary64 n2))
+    (m3_is : canonicalize m3 ≡ mul binary64 (rounded binary64 a1) (rounded binary64 b2))
+    (n3_is : canonicalize n3 ≡ mul binary64 (rounded binary64 a2) (rounded binary64 b1))
+    (d3_is : canonicalize d3 ≡ sub binary64 (rounded binary64 m3) (rounded binary64 n3))
+    (p1_is : canonicalize p1 ≡ mul binary64 (rounded binary64 d1) (rounded binary64 d1))
+    (p2_is : canonicalize p2 ≡ mul binary64 (rounded binary64 d2) (rounded binary64 d2))
+    (s1_is : canonicalize s1 ≡ add binary64 (rounded binary64 p1) (rounded binary64 p2))
+    (p3_is : canonicalize p3 ≡ mul binary64 (rounded binary64 d3) (rounded binary64 d3))
+    (s_is : canonicalize s ≡ add binary64 (rounded binary64 s1) (rounded binary64 p3))
+    (w_is : IsRoot s w) (w_fine : IsFinite w)
+    (e f z g part b : Float) (Z : T (fits binary64 z)) (G : T (fits binary64 g)) (PART : T (fits binary64 part))
+    (g_is : IsGamma 4 g) (part_is : canonicalize part ≡ mul binary64 (rounded binary64 g) (rounded binary64 w))
+    (b_is : canonicalize b ≡ add binary64 (rounded binary64 z) (rounded binary64 part)) (b_fine : IsFinite b)
+    (room : IsFinite z → 𝟘 ≤ val e → 𝟘 ≤ val f → (𝟙 + u) * (moved_by (val e) (val f) + tiny) + nat 2 * h ≤ val z)
+    (v1 v2 v3 q1 q2 q3 : ℚ)
+    (v_short : v1 * v1 + v2 * v2 + v3 * v3 ≤ 𝟙) (q_short : q1 * q1 + q2 * q2 + q3 * q3 ≤ 𝟙)
+    (a1_near : abs (val a1 - v1) ≤ val e) (a2_near : abs (val a2 - v2) ≤ val e) (a3_near : abs (val a3 - v3) ≤ val e)
+    (b1_near : abs (val b1 - q1) ≤ val f) (b2_near : abs (val b2 - q2) ≤ val f) (b3_near : abs (val b3 - q3) ≤ val f) where
+  e_above : 𝟘 ≤ val e
+  e_above = ≤_trans _ _ _ (abs_nonneg ℚ_algebra _) a1_near
+
+  f_above : 𝟘 ≤ val f
+  f_above = ≤_trans _ _ _ (abs_nonneg ℚ_algebra _) b1_near
+
+  first : IsFinite m1 × IsFinite n1
+  first = first_fine m1 m2 m3 n1 n2 n3 d1 d2 d3 p1 p2 p3 s1 s w M1 M2 M3 N1 N2 N3 D1 D2 D3 P1 P2 P3 S1 W
+        d1_is d2_is d3_is p1_is p2_is p3_is s1_is s_is w_is w_fine
+
+  second : IsFinite m2 × IsFinite n2
+  second = second_fine m1 m2 m3 n1 n2 n3 d1 d2 d3 p1 p2 p3 s1 s w M1 M2 M3 N1 N2 N3 D1 D2 D3 P1 P2 P3 S1 W
+        d1_is d2_is d3_is p1_is p2_is p3_is s1_is s_is w_is w_fine
+
+  third : IsFinite m3 × IsFinite n3
+  third = third_fine m1 m2 m3 n1 n2 n3 d1 d2 d3 p1 p2 p3 s1 s w M1 M2 M3 N1 N2 N3 D1 D2 D3 P1 P2 P3 S1 W
+        d1_is d2_is d3_is p1_is p2_is p3_is s1_is s_is w_is w_fine
+
+  above : 𝟘 ≤ val w
+  above = w_above m1 m2 m3 n1 n2 n3 d1 d2 d3 p1 p2 p3 s1 s w M1 M2 M3 N1 N2 N3 D1 D2 D3 P1 P2 P3 S1 W
+        d1_is d2_is d3_is p1_is p2_is p3_is s1_is s_is w_is w_fine
+
+  abbrev moved : ℚ
+  moved = moved_by (val e) (val f)
+
+  near_exact : (𝟘 ≤ moved) × Long (val m1 - val n1 - (v2 * q3 - v3 * q2)) (val m2 - val n2 - (v3 * q1 - v1 * q3)) (val m3 - val n3 - (v1 * q2 - v2 * q1)) moved
+  near_exact =
+      ( moved_above _ _ _ _ _ _ v1 v2 v3 q1 q2 q3 (val e) (val f) e_above f_above v_long q_long a1_near a2_near a3_near b1_near b2_near b3_near
+          _ _ _ _ _ _ R1 T1 R2 T2 R3 T3
+      , apart_long _ _ _ _ _ _ v1 v2 v3 q1 q2 q3 (val e) (val f) e_above f_above v_long q_long a1_near a2_near a3_near b1_near b2_near b3_near
+          _ _ _ _ _ _ R1 T1 R2 T2 R3 T3 )
+    where
+      v_long : Long v1 v2 v3 𝟙
+      v_long = lin v_short (reify atom) unfold follows in tt
+
+      q_long : Long q1 q2 q3 𝟙
+      q_long = lin q_short (reify atom) unfold follows in tt
+
+      R1 : Rounds (val m1) (val a2 * val b3)
+      R1 = rounds _ _ (product_value a2 b3 m1 A2 B3 first.0 m1_is)
+
+      T1 : Rounds (val n1) (val a3 * val b2)
+      T1 = rounds _ _ (product_value a3 b2 n1 A3 B2 first.1 n1_is)
+
+      R2 : Rounds (val m2) (val a3 * val b1)
+      R2 = rounds _ _ (product_value a3 b1 m2 A3 B1 second.0 m2_is)
+
+      T2 : Rounds (val n2) (val a1 * val b3)
+      T2 = rounds _ _ (product_value a1 b3 n2 A1 B3 second.1 n2_is)
+
+      R3 : Rounds (val m3) (val a1 * val b2)
+      R3 = rounds _ _ (product_value a1 b2 m3 A1 B2 third.0 m3_is)
+
+      T3 : Rounds (val n3) (val a2 * val b1)
+      T3 = rounds _ _ (product_value a2 b1 n3 A2 B1 third.1 n3_is)
+
+  pub cross_bounded : (r : ℚ) → 𝟘 ≤ r
+      → (Long (v2 * q3 - v3 * q2) (v3 * q1 - v1 * q3) (v1 * q2 - v2 * q1) r → val w ≤ r + val b)
+        × (square r ≤ square (v2 * q3 - v3 * q2) + square (v3 * q1 - v1 * q3) + square (v1 * q2 - v2 * q1) → r ≤ val w + val b)
+  cross_bounded =
+      let (z_fine, part_fine) = sum_parts z part b Z PART b_fine b_is in
+      let (moves, apart) = near_exact in
+      let enough = room z_fine e_above f_above in
+      let h_above : 𝟘 ≤ h = //_nonneg _ _ in
+      let g_large : nat 4 * u ≤ val g = lin (g_is omega).2 (reify atom) unfold follows in tt in
+      let g_above : 𝟘 ≤ val g = ≤_trans _ _ _ (//_nonneg _ _) (g_is omega).2 in
+      let part_value = product_value g w part G W part_fine part_is in
+      let part_above = not_below part_value (lin (g_above ✕ above) (reify atom) unfold follows in tt) in
+      let b_value = sum_value z part b Z PART b_fine b_is z_fine part_fine in
+      let b_above = not_below b_value (lin (enough & moves & h_above & tiny_above & part_above) (reify atom) unfold follows in tt) in
+      let b_least = (sized b_above (near _ _ b_value)).1 in
+      let out : ℚ = val b - (moved + tiny) in
+      let out_above : 𝟘 ≤ out = lin (b_least & enough & part_above) (reify atom) unfold follows in tt in
+      let out_least : val part + nat 2 * h ≤ out + (u * out + tiny) = lin (b_least & enough) (reify atom) unfold follows in tt in
+      measured_other _ _ _ _ _ _ moved (val w) out (val b) moves above out_above apart (lin tt (reify atom) unfold follows in tt)
+        (within m1 m2 m3 n1 n2 n3 d1 d2 d3 p1 p2 p3 s1 s w M1 M2 M3 N1 N2 N3 D1 D2 D3 P1 P2 P3 S1 W
+        d1_is d2_is d3_is p1_is p2_is p3_is s1_is s_is w_is w_fine
+          (val g) (val part) (nat 2 * h) out g_large (lin tt (reify atom) unfold follows in tt) part_above out_above
+          (sized part_above (near _ _ part_value)).1 out_least)

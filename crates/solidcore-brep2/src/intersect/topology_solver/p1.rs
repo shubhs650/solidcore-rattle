@@ -40,14 +40,12 @@ use crate::surface::trim_srf_cache::POINT_CLASS_UNKNOWN;
 /// geometry behind a tree object and the topology accessors the local solvers
 /// call (upstream reaches these through casts of `SmObject*` and the
 /// `SmVertex`/`SmEdge`/`SmFace`/`SmSurface` members).
-pub trait TopologyObjects<O> {
+// (the bound was that of `surface_solve_context` alone, but a proof can't call a `dyn`'s method that has one)
+pub trait TopologyObjects<O: Copy + PartialEq> {
     /// Optional owning-face cache service for surface solves.
     fn surface_solve_context(
         &self,
-    ) -> Option<Box<dyn crate::surface::surface::p1::SurfaceSolveContext<O> + '_>>
-    where
-        O: Copy + PartialEq,
-    {
+    ) -> Option<Box<dyn crate::surface::surface::p1::SurfaceSolveContext<O> + '_>> {
         None
     }
 

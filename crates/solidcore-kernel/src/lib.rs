@@ -53,6 +53,9 @@ pub mod limits;
 pub mod math;
 #[cfg(any(test, feature = "test-support"))]
 pub mod topology;
+
+#[cfg(any(test, feature = "test-support"))]
+pub mod attempts;
 #[cfg(any(test, feature = "test-support"))]
 pub mod beside;
 #[cfg(any(test, feature = "test-support"))]
@@ -79,6 +82,8 @@ pub mod offset;
 pub mod primitive;
 #[cfg(any(test, feature = "test-support"))]
 pub mod prism;
+#[cfg(any(test, feature = "test-support"))]
+pub mod profile;
 #[cfg(any(test, feature = "test-support"))]
 pub mod query;
 #[cfg(any(test, feature = "test-support"))]

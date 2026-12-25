@@ -22,7 +22,8 @@ pub struct Package {
     pub folder: PathBuf,
     pub targets: Vec<Target>,
     pub deps: Vec<Dependency>,
-    pub features: Vec<String>,
+    /// Each feature with what it turns on elsewhere.
+    pub features: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Clone)]
@@ -87,8 +88,8 @@ pub fn packages(source: &Path) -> Outcome<BTreeMap<String, Package>> {
             })
             .collect();
         let name = text(&package["name"]);
-        let features =
-            package["features"].as_object().map_or_else(Vec::new, |map| map.keys().cloned().collect());
+        let turned_on = |(name, others): (&String, _)| (name.clone(), list(others).iter().map(text).collect());
+        let features = package["features"].as_object().map_or_else(BTreeMap::new, |map| map.iter().map(turned_on).collect());
         packages.insert(
             name.clone(),
             Package {

@@ -1,0 +1,130 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The length that is computed for a vector: what the sum of the squares and its root are off by
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.cad_geom.specs use IsRoot
+from Rattle.cad_geom.specs.Lemmas use none, none_value
+from Rattle.cad_geom.specs.Lemmas.Roots use root_is
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Divided use h, tiny, u
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Finite use IsAboveAll, both_finite, product_value, square_above, sum_above, sum_parts, sum_value
+from Rattle.solidcore_geom.specs.Lemmas.Lengths use Long
+from RattleFloats.Ordered use root_slack
+from RattleFloats.Proofs.Compare use le_iff
+from RattleFloats.Proofs.Rounding use fl_error_of_result, fl_nonneg
+from RattleFloats.Proofs.Sqrt use root_nonneg, root_squares, root_to_round_near
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, root, val
+from RattleIeee.Arithmetic use add, mul
+from RattleIeee.Compare use le
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra, ≤_trans
+from reals.Solver.Order use abs_of_nonneg
+from std.Bool use false, true
+from std.Logic use inl, inr
+from std.Path use refl, subst, sym, ◌≡◌
+
+-- r isn't below zero, and q is at most this much above it.
+abbrev pub UpTo : (r q : ℚ) → Type 0
+UpTo r q = q ≤ r + (u * r + tiny)
+
+pub up_to : {r q : ℚ} → r ≡ fl binary64 q → 𝟘 ≤ r → UpTo r q
+up_to {r = r} {q = q} is above =
+    subst (λ z. q ≤ r + (u * z + tiny)) (abs_of_nonneg ℚ_algebra r above)
+      (subst (λ z. q ≤ z + (u * abs z + tiny)) (sym is) (fl_error_of_result binary64 q).1)
+
+-- Its square is 8 tiny.
+h_square : h * h ≡ nat 8 * tiny
+h_square = ring (reify atom) unfold alike in tt
+
+mod _ (p1 p2 p3 m1 m2 m3 s1 s q l : ℚ) (q_above : 𝟘 ≤ q) (l_above : 𝟘 ≤ l)
+    (r1 : UpTo m1 (p1 * p1)) (r2 : UpTo m2 (p2 * p2)) (r3 : UpTo m3 (p3 * p3)) (r4 : UpTo s1 (m1 + m2)) (r5 : UpTo s (s1 + m3))
+    (s_above : 𝟘 ≤ s) (m3_above : 𝟘 ≤ m3) (s1_above : 𝟘 ≤ s1)
+    (root_near : s ≤ (q + root_slack) * (q + root_slack)) (r6 : UpTo l q) where
+  long_enough : Long p1 p2 p3 ((𝟙 + nat 3 * u) * l + h)
+  long_enough =
+      let h_above : 𝟘 ≤ h = //_nonneg _ _ in
+      let slack_above : 𝟘 ≤ root_slack = //_nonneg _ _ in
+      let sum : p1 * p1 + p2 * p2 + p3 * p3 ≤ (𝟙 + 31 // 10 * u) * s + nat 6 * tiny =
+        lin (r1 & r2 & r3 & r4 & r5 & s_above & m3_above & s1_above) (reify atom) unfold follows in tt in
+      let y = q + root_slack in
+      let y_above : 𝟘 ≤ y = lin (q_above & slack_above) (reify atom) unfold follows in tt in
+      let y_most : y ≤ (𝟙 + u) * l + nat 2 * tiny + root_slack = lin (r6 & l_above) (reify atom) unfold follows in tt in
+      let far : 𝟘 ≤ (𝟙 + u) * l + nat 2 * tiny + root_slack = ≤_trans _ _ _ y_above y_most in
+      let square_most : y * y ≤ ((𝟙 + u) * l + nat 2 * tiny + root_slack) * ((𝟙 + u) * l + nat 2 * tiny + root_slack) =
+        lin (y_above ✕ y_most & y_most ✕ far) (reify atom) unfold follows in tt in
+      lin (sum & root_near & square_most & h_square & l_above ✕ h_above & l_above ✕ l_above & l_above) (reify atom) unfold follows in tt
+
+mod _ (p1 p2 p3 m1 m2 m3 s1 s l : Float)
+    (P1 : T (fits binary64 p1)) (P2 : T (fits binary64 p2)) (P3 : T (fits binary64 p3))
+    (M1 : T (fits binary64 m1)) (M2 : T (fits binary64 m2)) (M3 : T (fits binary64 m3)) (S1 : T (fits binary64 s1)) (S : T (fits binary64 s))
+    (m1_is : canonicalize m1 ≡ mul binary64 (rounded binary64 p1) (rounded binary64 p1))
+    (m2_is : canonicalize m2 ≡ mul binary64 (rounded binary64 p2) (rounded binary64 p2))
+    (m3_is : canonicalize m3 ≡ mul binary64 (rounded binary64 p3) (rounded binary64 p3))
+    (s1_is : canonicalize s1 ≡ add binary64 (rounded binary64 m1) (rounded binary64 m2))
+    (s_is : canonicalize s ≡ add binary64 (rounded binary64 s1) (rounded binary64 m3))
+    (l_is : IsRoot s l) (l_fine : IsFinite l) where
+  s1_all : IsAboveAll s1
+  s1_all = sum_above m1 m2 s1 M1 M2 s1_is (square_above p1 m1 P1 m1_is) (square_above p2 m2 P2 m2_is)
+
+  s_all : IsAboveAll s
+  s_all = sum_above s1 m3 s S1 M3 s_is s1_all (square_above p3 m3 P3 m3_is)
+
+  -- A root is finite only if its square is, since the lower infinity is ruled out.
+  s_fine : IsFinite s
+  s_fine = elim (root_is s l l_is l_fine) [
+      | inl (under, _) ↦ go s s_all under
+      | inr (fine, _, _) ↦ fine
+    ]
+    where
+      go : (s : Float) → IsAboveAll s → T (le s none) → IsFinite s
+      go (fin _ _ _) _ _ = tt
+      go (inf true) above _ = absurd (above.0 refl)
+      go (inf false) _ never = absurd never
+      go (nan _ _ _) _ never = absurd never
+
+  -- A rational number whose square is just below s, and l is it after one rounding.
+  near_root : (q : ℚ) × (𝟘 ≤ q) × (𝟘 ≤ val l) × (val s ≤ (q + root_slack) * (q + root_slack)) × UpTo (val l) q
+  near_root = elim (root_is s l l_is l_fine) [
+      | inl (under, value) ↦
+          let most : val s ≤ 𝟘 = lin ((le_iff s none s_fine tt).0 under & none_value) (reify atom) unfold follows in tt in
+          let slack_above : 𝟘 ≤ root_slack = //_nonneg _ _ in
+          let tiny_above : 𝟘 ≤ tiny = //_nonneg _ _ in
+          ( 𝟘, lin tt (reify atom) unfold follows in tt, lin value (reify atom) unfold follows in tt
+          , lin (most & slack_above ✕ slack_above) (reify atom) unfold follows in tt
+          , lin (value & tiny_above) (reify atom) unfold follows in tt )
+      | inr (_, side, value) ↦
+          let q = root (val s) in
+          let (above, _) = root_to_round_near (val s) in
+          let l_above : 𝟘 ≤ val l = subst (λ z. 𝟘 ≤ z) (sym value) (fl_nonneg binary64 _ (≤_trans _ _ _ (root_nonneg (val s)) above)) in
+          (q, root_nonneg (val s), l_above, (root_squares (val s) side).1, ≤_trans _ _ _ above (up_to value l_above))
+    ]
+
+  pub length_above : 𝟘 ≤ val l
+  length_above = let (_, _, above, _, _) = near_root in above
+
+  pub parts_fine : IsFinite p1 × IsFinite p2 × IsFinite p3
+  parts_fine =
+      let (s1_fine, m3_fine) = sum_parts s1 m3 s S1 M3 s_fine s_is in
+      let (m1_fine, m2_fine) = sum_parts m1 m2 s1 M1 M2 s1_fine s1_is in
+      ( (both_finite p1 p1 m1 P1 P1 m1_fine m1_is).0
+      , (both_finite p2 p2 m2 P2 P2 m2_fine m2_is).0
+      , (both_finite p3 p3 m3 P3 P3 m3_fine m3_is).0 )
+
+  pub length_long : Long (val p1) (val p2) (val p3) ((𝟙 + nat 3 * u) * val l + h)
+  length_long =
+      let (s1_fine, m3_fine) = sum_parts s1 m3 s S1 M3 s_fine s_is in
+      let (m1_fine, m2_fine) = sum_parts m1 m2 s1 M1 M2 s1_fine s1_is in
+      let (q, q_above, l_above, root_near, l_near) = near_root in
+      let m1_above = (square_above p1 m1 P1 m1_is).1 m1_fine in
+      let m2_above = (square_above p2 m2 P2 m2_is).1 m2_fine in
+      let m3_above = (square_above p3 m3 P3 m3_is).1 m3_fine in
+      long_enough (val p1) (val p2) (val p3) (val m1) (val m2) (val m3) (val s1) (val s) q (val l) q_above l_above
+        (up_to (product_value p1 p1 m1 P1 P1 m1_fine m1_is) m1_above) (up_to (product_value p2 p2 m2 P2 P2 m2_fine m2_is) m2_above)
+        (up_to (product_value p3 p3 m3 P3 P3 m3_fine m3_is) m3_above)
+        (up_to (sum_value m1 m2 s1 M1 M2 s1_fine s1_is m1_fine m2_fine) (s1_all.1 s1_fine))
+        (up_to (sum_value s1 m3 s S1 M3 s_fine s_is s1_fine m3_fine) (s_all.1 s_fine))
+        (s_all.1 s_fine) m3_above (s1_all.1 s1_fine) root_near l_near

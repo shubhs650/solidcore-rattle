@@ -1,0 +1,102 @@
+-- SPDX-License-Identifier: Apache-2.0
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.step_mesh.crate.needs {𝓁} as needs
+use Rattle.step_mesh.specs as specs
+from Rattle.step_mesh.types use closed-Side as Side
+from Prim.Native.Nat use ℕ, suc, zero, ◌<◌
+from native.List use get_elem?, length
+from std.Bool use true
+from std.List use List, [], ◌++◌, ◌∷◌
+use std.List.Perm
+from std.List use Perm
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+appended : {A : Type 0} (done : List A) (item : A) (rest : List A) → (done ++ item ∷ []) ++ rest ≡ done ++ item ∷ rest
+appended [] item rest = refl
+appended (x ∷ more) item rest = ap (λ it. x ∷ it) (appended more item rest)
+
+nothing_after : {A : Type 0} (done : List A) → done ++ [] ≡ done
+nothing_after [] = refl
+nothing_after (x ∷ more) = ap (λ it. x ∷ it) (nothing_after more)
+
+abbrev side : (from to middle : ℕ) → Side
+side from to middle = record { from = from; to = to; middle = middle }
+
+-- The sides of a triangle, by its items one by one
+its_sides : (triangle : List ℕ) (a b c ab bc ca : ℕ)
+    → get_elem? triangle 0 ≡ some a → get_elem? triangle 1 ≡ some b → get_elem? triangle 2 ≡ some c
+    → get_elem? triangle 3 ≡ some ab → get_elem? triangle 4 ≡ some bc → get_elem? triangle 5 ≡ some ca
+    → specs.sides_of triangle ≡ side a b ab ∷ side b c bc ∷ side c a ca ∷ []
+its_sides (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) a b c ab bc ca is_a is_b is_c is_ab is_bc is_ca = grind
+its_sides [] a b c ab bc ca is_a is_b is_c is_ab is_bc is_ca = grind
+its_sides (_ ∷ []) a b c ab bc ca is_a is_b is_c is_ab is_bc is_ca = grind
+its_sides (_ ∷ _ ∷ []) a b c ab bc ca is_a is_b is_c is_ab is_bc is_ca = grind
+its_sides (_ ∷ _ ∷ _ ∷ []) a b c ab bc ca is_a is_b is_c is_ab is_bc is_ca = grind
+its_sides (_ ∷ _ ∷ _ ∷ _ ∷ []) a b c ab bc ca is_a is_b is_c is_ab is_bc is_ca = grind
+its_sides (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ []) a b c ab bc ca is_a is_b is_c is_ab is_bc is_ca = grind
+
+three_more : {A : Type 0} (done : List A) (x y z : A) (rest : List A)
+    → (((done ++ x ∷ []) ++ y ∷ []) ++ z ∷ []) ++ rest ≡ done ++ x ∷ y ∷ z ∷ rest
+three_more done x y z rest =
+    appended ((done ++ x ∷ []) ++ y ∷ []) z rest ∙ appended (done ++ x ∷ []) y (z ∷ rest) ∙ appended done x (y ∷ z ∷ rest)
+
+pub closed-sides-loop-triangle-preserved : needs.closed-sides-loop-triangle-preserved-goal
+closed-sides-loop-triangle-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    let these = its_sides known.in-Some.field-0.now _ _ _ _ _ _
+      known.element-triangle.is known.element-triangle-2.is known.element-triangle-4.is
+      known.element-triangle-3.is known.element-triangle-5.is known.element-triangle-6.is in
+    let all = three_more known.loop-triangle.sides
+      (side known.element-triangle.value known.element-triangle-2.value known.element-triangle-3.value)
+      (side known.element-triangle-2.value known.element-triangle-4.value known.element-triangle-5.value)
+      (side known.element-triangle-4.value known.element-triangle.value known.element-triangle-6.value)
+      (specs.sides known.borrow-next.new) in
+    let so_far = known.loop-triangle.invariant in
+    grind
+
+pub closed-sides-returns : needs.closed-sides-returns-goal
+closed-sides-returns known =
+    let ended = rw known.in-None.is at known.next.ensures.value.lower in
+    sym (nothing_after _) ∙ ap (λ it. known.loop-triangle.sides ++ specs.sides it) (sym ended.0) ∙ known.loop-triangle.invariant
+
+pub closed-turned-loop-side-preserved : needs.closed-turned-loop-side-preserved-goal
+closed-turned-loop-side-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    let all = appended known.loop-side.turned (specs.turned known.in-Some.field-0.now) (specs.all_turned known.borrow-next.new) in
+    let so_far = known.loop-side.invariant in
+    grind
+
+pub closed-turned-returns : needs.closed-turned-returns-goal
+closed-turned-returns known =
+    let ended = rw known.in-None.is at known.next.ensures.value.lower in
+    sym (nothing_after _) ∙ ap (λ it. known.loop-side.turned ++ specs.all_turned it) (sym ended.0) ∙ known.loop-side.invariant
+
+-- Lists with the same item in each place are the same.
+all_same : {A : Type 0} (a b : List A) → length a ≡ length b
+    → ((i : ℕ) → i < length a → get_elem? a i ≡ get_elem? b i) → a ≡ b
+all_same [] [] _ _ = refl
+all_same [] (_ ∷ _) as_long _ = absurd (cc only as_long)
+all_same (_ ∷ _) [] as_long _ = absurd (cc only as_long)
+all_same (x ∷ a) (y ∷ b) as_long same =
+    let first = same 0 (omega) in
+    let others = all_same a b (omega) (λ i below. same (suc i) (omega)) in
+    grind only (first, others)
+
+pub closed-are_same-returns : needs.closed-are_same-returns-goal
+closed-are_same-returns known _ =
+    let (as_long, same) = known.loop-index.invariant in
+    all_same _ _ as_long (λ i below. same i (omega))
+
+pub closed-closes-returns : needs.closed-closes-returns-goal
+closed-closes-returns known closes =
+    let same = known.are_same.ensures.value closes in
+    let there = known.sort_unstable_by.ensures.permutes in
+    let back = known.sort_unstable_by-2.ensures.permutes in
+    let sorted_same : known.deref_mut-2.result.new ≡ known.deref_mut.result.new = grind in
+    let first : known.deref_mut.result.old ≡ specs.sides known.args.triangles.now = grind in
+    let second : known.deref_mut-2.result.old ≡ specs.all_turned (specs.sides known.args.triangles.now) = grind in
+    let paired = Perm.trans there (Perm.symm (subst (Perm _) sorted_same back)) in
+    rw (first, second) at paired
