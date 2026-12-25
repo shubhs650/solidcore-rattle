@@ -1,0 +1,148 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The same step on floats
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Mix use Within, error_after, rounds, scaled, size_after, sized, sum_size, tiny, u, within
+from Rattle.solidcore_geometry1.specs.DeBoor use IsStep
+from RattleFloats.Proofs.ErrorFree use Good, Held-val, add_good, canonicalize_finite, mul_good, sub_good
+from RattleFloats.Proofs.Fractions use //_same
+from RattleFloats.Proofs.Held use Held-power, fl_stays
+from RattleFloats.Proofs.Rounding use fl_mono, fl_nonneg, step_pos
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, step, val
+from RattleIeee.Arithmetic use add, mul, sub
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra, ≤_trans
+from reals.Solver.Order use abs_of_nonneg
+from std.Path use ap, ap₂, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+fine_if : (x : Float) → IsFinite (canonicalize x) → IsFinite x
+fine_if (fin _ _ _) _ = tt
+fine_if (inf _) never = absurd never
+fine_if (nan _ _ _) never = absurd never
+
+as_finite : (r y : Float) → canonicalize r ≡ y → IsFinite r → r ≡ y
+as_finite (fin _ _ _) _ same _ = same
+as_finite (nan _ _ _) _ _ never = absurd never
+as_finite (inf _) _ _ never = absurd never
+
+pub gave : (r y : Float) → canonicalize r ≡ y → Good y → r ≡ y
+gave r y is good = as_finite r y is (fine_if r (subst IsFinite (sym is) good.0))
+
+pub plain : (x : Float) → Good x → rounded binary64 x ≡ x
+plain x good = rounded_same binary64 x good.1 ∙ canonicalize_finite x good.0
+
+abbrev pub one : Float
+one = float_of_bits binary64 4607182418800017408
+
+one_is : val one ≡ 𝟙
+unfolding val
+one_is = //_same _ _ _ _ omega omega omega
+
+pub one_good : Good one
+unfolding fits
+one_good = (tt, tt)
+
+pub one_held : fl binary64 𝟙 ≡ 𝟙
+one_held = subst (λ z. fl binary64 z ≡ z) one_is (Held-val one one_good)
+
+pub least_is : tiny ≡ 1 // (2 ^ 1074)
+unfolding step
+least_is = refl
+
+small_enough : nat 1000 * tiny ≤ u
+small_enough = lin (least_is & //_nonneg 1 1) (reify atom) unfold follows in tt
+
+pub usual_most : (S x : ℚ) → S ≤ nat (2 ^ 1001) → Within x (nat 2 * S) → abs x ≤ nat (2 ^ 1020)
+usual_most S x most small =
+    let far : nat 2 * nat (2 ^ 1001) ≤ nat (2 ^ 1020) = lin (//_nonneg 0 1) (reify atom) unfold follows in tt in
+    sized x _ (lin (small.0 & most & far) (reify atom) unfold follows in tt, lin (small.1 & most & far) (reify atom) unfold follows in tt)
+
+-- The rounded number is as near as rounding is, relative to any number that isn't less.
+pub rounded_near : (q e : ℚ) → Within q e → Within (fl binary64 q - q) (u * e + tiny)
+rounded_near q e size =
+    let near = rounds q in
+    let most = sized q e size in
+    (lin (near.0 & most) (reify atom) unfold follows in tt, lin (near.1 & most) (reify atom) unfold follows in tt)
+
+pub is_step : (a x y s p t r : Float)
+    → T (fits binary64 a) → T (fits binary64 x) → T (fits binary64 y)
+    → canonicalize s ≡ sub binary64 (rounded binary64 one) (rounded binary64 a)
+    → canonicalize p ≡ mul binary64 (rounded binary64 s) (rounded binary64 x)
+    → canonicalize t ≡ mul binary64 (rounded binary64 a) (rounded binary64 y)
+    → canonicalize r ≡ add binary64 (rounded binary64 p) (rounded binary64 t)
+    → IsStep a x y r
+is_step a x y s p t r a_fit x_fit y_fit s_is p_is t_is r_is A X Y S E weighs usual x_near y_near =
+    let (a_fine, a_above, a_most, A_above, A_most, a_near) = weighs in
+    let (x_fine, x_size, x_error) = x_near in
+    let (y_fine, y_size, y_error) = y_near in
+    let u_above : 𝟘 ≤ u = //_nonneg _ _ in
+    let S_above : 𝟘 ≤ S = ≤_trans _ _ _ (//_nonneg _ _) usual.0 in
+    let S_most = usual.1 in
+    let a_good : Good a = (a_fine, a_fit) in
+    let x_good : Good x = (x_fine, x_fit) in
+    let y_good : Good y = (y_fine, y_fit) in
+    let x_within = within _ _ x_size in
+    let y_within = within _ _ y_size in
+    -- 1 - a
+    let q : ℚ = 𝟙 - val a in
+    let q_above : 𝟘 ≤ q = lin a_most (reify atom) unfold follows in tt in
+    let q_most : q ≤ 𝟙 = lin a_above (reify atom) unfold follows in tt in
+    let q_size : Within q 𝟙 =
+      (q_most, lin (q_above & //_nonneg 1 1) (reify atom) unfold follows in tt) in
+    let (s_good', s_value) = sub_good one a one_good a_good (sized _ _ (subst (λ z. Within (z - val a) (nat (2 ^ 1020))) (sym one_is)
+      (lin q_most (reify atom) unfold follows in tt, lin q_above (reify atom) unfold follows in tt))) in
+    let s_same = gave s _ (s_is ∙ ap₂ (sub binary64) (plain one one_good) (plain a a_good)) s_good' in
+    let s_good : Good s = subst Good (sym s_same) s_good' in
+    let s_val : val s ≡ fl binary64 q = ap val s_same ∙ s_value ∙ ap (λ z. fl binary64 (z - val a)) one_is in
+    let s_above : 𝟘 ≤ val s = subst (λ z. 𝟘 ≤ z) (sym s_val) (fl_nonneg binary64 q q_above) in
+    let s_most : val s ≤ 𝟙 = subst₂ ◌≤◌ (sym s_val) one_held (fl_mono binary64 q 𝟙 q_most) in
+    let s_near : Within (val s - (𝟙 - val a)) (u + tiny) =
+      let near = subst (λ z. Within (z - q) (u * 𝟙 + tiny)) (sym s_val) (rounded_near q 𝟙 q_size) in
+      (lin near.0 (reify atom) unfold follows in tt, lin near.1 (reify atom) unfold follows in tt) in
+    -- The two products
+    let (p_good, p_near) = product s x p S s_good x_good s_above s_most S_above S_most x_within p_is in
+    let (t_good, t_near) = product a y t S a_good y_good a_above a_most S_above S_most y_within t_is in
+    let tiny_above : 𝟘 ≤ tiny = //_nonneg _ _ in
+    let tiny_S : nat 1000 * tiny ≤ u * S = lin (least_is & usual.0) (reify atom) unfold follows in tt in
+    let a_close : Within (val a - A) (nat 4 * u) =
+      let near = within _ _ a_near in (lin near.0 (reify atom) unfold follows in tt, lin near.1 (reify atom) unfold follows in tt) in
+    let x_close = within _ _ x_error in
+    let y_close = within _ _ y_error in
+    let total = sum_size (val a) A (val s) (val x) (val y) X Y (val p) (val t) (val r) S E tiny a_above a_most A_above A_most a_close
+      S_above tiny_above small_enough tiny_S x_within y_within x_close y_close s_above s_most s_near p_near t_near in
+    -- Their sum
+    let e : ℚ = S + 201 // 100 * (u * S) in
+    let share : 𝟘 ≤ u * S = lin (u_above ✕ S_above) (reify atom) unfold follows in tt in
+    let larger : Within (val p + val t) (nat 2 * S) =
+      (lin (total.0 & S_above) (reify atom) unfold follows in tt, lin (total.1 & S_above) (reify atom) unfold follows in tt) in
+    let (r_good', r_value) = add_good p t p_good t_good (usual_most S _ S_most larger) in
+    let r_same = gave r _ (r_is ∙ ap₂ (add binary64) (plain p p_good) (plain t t_good)) r_good' in
+    let r_near : Within (val r - (val p + val t)) (u * e + tiny) =
+      subst (λ z. Within (z - (val p + val t)) (u * e + tiny)) (sym (ap val r_same ∙ r_value)) (rounded_near _ _ total) in
+    let size = size_after (val a) A (val s) (val x) (val y) X Y (val p) (val t) (val r) S E tiny a_above a_most A_above A_most a_close
+      S_above tiny_above small_enough tiny_S x_within y_within x_close y_close s_above s_most s_near p_near t_near r_near in
+    let error = error_after (val a) A (val s) (val x) (val y) X Y (val p) (val t) (val r) S E tiny a_above a_most A_above A_most a_close
+      S_above tiny_above small_enough tiny_S x_within y_within x_close y_close s_above s_most s_near p_near t_near r_near in
+    ( (subst Good (sym r_same) r_good').0
+    , sized _ _ (lin size.0 (reify atom) unfold follows in tt, lin size.1 (reify atom) unfold follows in tt)
+    , sized _ _ (lin error.0 (reify atom) unfold follows in tt, lin error.1 (reify atom) unfold follows in tt) )
+  where
+    product : (f g r : Float) (S : ℚ) → Good f → Good g → 𝟘 ≤ val f → val f ≤ 𝟙 → 𝟘 ≤ S → S ≤ nat (2 ^ 1001) → Within (val g) S
+        → canonicalize r ≡ mul binary64 (rounded binary64 f) (rounded binary64 g)
+        → Good r × Within (val r - val f * val g) (u * (val f * S) + tiny)
+    product f g r S f_good g_good above most S_above S_most size r_is =
+        let within_it = scaled (val f) (val g) S above size in
+        let larger : Within (val f * val g) (nat 2 * S) =
+          (lin (within_it.0 & most ✕ S_above & S_above) (reify atom) unfold follows in tt, lin (within_it.1 & most ✕ S_above & S_above) (reify atom) unfold follows in tt) in
+        let (good, value) = mul_good f g f_good g_good (usual_most S _ S_most larger) in
+        let same = gave r _ (r_is ∙ ap₂ (mul binary64) (plain f f_good) (plain g g_good)) good in
+        ( subst Good (sym same) good
+        , subst (λ z. Within (z - val f * val g) (u * (val f * S) + tiny)) (sym (ap val same ∙ value)) (rounded_near _ _ within_it) )

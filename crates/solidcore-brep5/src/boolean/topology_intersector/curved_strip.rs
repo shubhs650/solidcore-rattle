@@ -67,7 +67,7 @@ pub const MAX_RUN: usize = 4;
 /// Where interval `a` of a curve meets the next one `b` on face A, when they are one run
 /// (module docs): `a` ends where `b` starts, at the same parameter, both ends classified on
 /// one edge, and `b` runs inside the face. `None` otherwise.
-pub fn run_junction<O: ClassObject + PartialEq>(
+pub fn run_junction<O: ClassObject + PartialEq + 'static>(
     a: &CurveInterval<O>,
     b: &CurveInterval<O>,
 ) -> Option<Junction<O>> {
@@ -106,7 +106,7 @@ pub enum EndOn {
 }
 
 /// [`EndOn`] of a point classification read on A's B-rep `b`.
-pub fn end_on<O: ClassObject>(
+pub fn end_on<O: ClassObject + 'static>(
     brep: &impl ClassGeometry<O>,
     b: &Brep,
     end: &PointClassification<O>,
@@ -671,7 +671,7 @@ pub fn uv_meets(
 
 /// Whether a curve interval can be a strip's curve on its face: it runs inside the face
 /// and one of its ends is a vertex or on an edge (the end at E).
-pub fn shape_fits<O: ClassObject>(ivl: &CurveInterval<O>) -> bool {
+pub fn shape_fits<O: ClassObject + 'static>(ivl: &CurveInterval<O>) -> bool {
     let on_boundary = |c: &PointClassification<O>| {
         matches!(
             c.point_class(),
@@ -714,7 +714,7 @@ pub fn trim_on(b: &Brep, e: EdgeId, fa: FaceId) -> Result<Option<&Curve>> {
 }
 
 /// The vertex a classification object of A's B-rep names (a vertex or its use).
-pub fn vertex_of<O: ClassObject>(brep: &impl ClassGeometry<O>, b: &Brep, o: O) -> Option<VertexId> {
+pub fn vertex_of<O: ClassObject + 'static>(brep: &impl ClassGeometry<O>, b: &Brep, o: O) -> Option<VertexId> {
     match ClassGeometry::topology_entity(brep, o)? {
         (ob, EntityRef::Vertex(v)) if core::ptr::eq(core::ptr::from_ref(ob), core::ptr::from_ref(b)) => Some(v),
         (ob, EntityRef::Vertexuse(vu)) if core::ptr::eq(core::ptr::from_ref(ob), core::ptr::from_ref(b)) => vertexuse::vertex(b, vu).ok()?,
@@ -723,7 +723,7 @@ pub fn vertex_of<O: ClassObject>(brep: &impl ClassGeometry<O>, b: &Brep, o: O) -
 }
 
 /// The edge a classification object of A's B-rep names (an edge or its use).
-pub fn edge_of<O: ClassObject>(brep: &impl ClassGeometry<O>, b: &Brep, o: O) -> Option<EdgeId> {
+pub fn edge_of<O: ClassObject + 'static>(brep: &impl ClassGeometry<O>, b: &Brep, o: O) -> Option<EdgeId> {
     match ClassGeometry::topology_entity(brep, o)? {
         (ob, EntityRef::Edge(e)) if core::ptr::eq(core::ptr::from_ref(ob), core::ptr::from_ref(b)) => Some(e),
         (ob, EntityRef::Edgeuse(eu)) if core::ptr::eq(core::ptr::from_ref(ob), core::ptr::from_ref(b)) => eu1::edge(b, eu).ok()?,

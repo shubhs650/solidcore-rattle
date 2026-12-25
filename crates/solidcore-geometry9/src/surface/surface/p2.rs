@@ -163,7 +163,7 @@ pub trait SurfaceInGeometry9Part9: Sized {
         db: &mut DatabaseReader,
         version: u64,
     ) -> Result<Self>;
-    fn curve_on_classify<O: ClassObject>(
+    fn curve_on_classify<O: ClassObject + 'static>(
         &self,
         k: &Kernel,
         this: O,
@@ -1194,7 +1194,7 @@ impl SurfaceInGeometry9Part9 for Surface {
     /// [`CurveClassification::intersect_natural_bounds`] (`geometry` resolves the
     /// classification's handles); `SM_ERR` for a classification left without
     /// intervals (upstream indexes interval 0 unchecked).
-    fn curve_on_classify<O: ClassObject>(
+    fn curve_on_classify<O: ClassObject + 'static>(
         &self,
         k: &Kernel,
         this: O,

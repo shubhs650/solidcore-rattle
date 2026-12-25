@@ -35,7 +35,7 @@ use super::p1::{
 use super::p3::curve_is_degenerate;
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry9<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry9<O: ClassObject + 'static>: Sized {
     fn update_point_class(
         &mut self,
         k: &Kernel,
@@ -45,7 +45,7 @@ pub trait CurveClassificationInGeometry9<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry9<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry9<O> for CurveClassification<O> {
     /// Sets the point classification at interval boundary `index` and its mate (see
     /// [`CurveClassification::point_class_mate_by_index`]) to `new_values`
     /// (`UpdatePointClass`).

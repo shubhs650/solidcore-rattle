@@ -528,7 +528,7 @@ pub fn edge_zone_kernel(k: &Kernel, tol: f64) -> Kernel {
 }
 
 /// `(*pCC)[i]` (an index past the classification is out of bounds upstream).
-pub fn interval_at<O: ClassObject>(
+pub fn interval_at<O: ClassObject + 'static>(
     cc: &CurveClassification<O>,
     i: usize,
 ) -> Result<&crate::intersect::curve_class::p1::CurveInterval<O>> {
@@ -538,7 +538,7 @@ pub fn interval_at<O: ClassObject>(
 }
 
 /// `(SmEdge*)rPC.GetObject()` through the caller's handle map.
-pub fn edge_object<O: ClassObject>(
+pub fn edge_object<O: ClassObject + 'static>(
     pc: &crate::intersect::point_class::PointClassification<O>,
     edge_of: &dyn Fn(O) -> Option<EdgeId>,
 ) -> Result<EdgeId> {

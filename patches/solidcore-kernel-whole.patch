@@ -396,6 +396,173 @@ diff -ruN a/crates/solidcore-kernel/src/error.rs b/crates/solidcore-kernel/src/e
          }
      }
  
+diff -ruN a/crates/solidcore-kernel/src/eval/collapse.rs b/crates/solidcore-kernel/src/eval/collapse.rs
+--- a/crates/solidcore-kernel/src/eval/collapse.rs
++++ b/crates/solidcore-kernel/src/eval/collapse.rs
+@@ -378,34 +378,96 @@
+     alphas: [[f64; MAX_SPLINE_DEGREE + 1]; MAX_SPLINE_DEGREE],
+ }
+ 
++// Changed from upstream, which has all of this in `new` and `eval`: small functions, so that each can say what it
++// does in a contract (contracts/solidcore-geometry1). The operations and their order are the same.
++
++/// The knot span of `t`: its first knot is the last one at or before `t`, from `knots[p]` to before `knots[n]`.
++fn span_at(knots: &[f64], p: usize, n: usize, t: f64) -> usize {
++    let end = n.min(knots.len());
++    match knots.get(p + 1..end) {
++        Some(after) => p + after.partition_point(|x| *x <= t),
++        None => p,
++    }
++}
++
++/// How far `t` is on the way from the knot `lo` to the knot `hi`.
++fn weight(t: f64, lo: f64, hi: f64) -> Result<f64, Off> {
++    let span = hi - lo;
++    if !(span > 0.0) {
++        return Err(Off::Malformed);
++    }
++    Ok((t - lo) / span)
++}
++
++/// Sets the weights of level `r`, for its points from `r` to `p`.
++fn weigh(knots: &[f64], first: usize, p: usize, r: usize, t: f64, row: &mut [f64]) -> Result<(), Off> {
++    let mut j = r;
++    while j <= p {
++        let i = first.checked_add(j).ok_or(Off::Malformed)?;
++        let hi_at = i
++            .checked_add(p + 1)
++            .ok_or(Off::Malformed)?
++            .checked_sub(r)
++            .ok_or(Off::Malformed)?;
++        let lo = *knots.get(i).ok_or(Off::Malformed)?;
++        let hi = *knots.get(hi_at).ok_or(Off::Malformed)?;
++        *row.get_mut(j).ok_or(Off::Malformed)? = weight(t, lo, hi)?;
++        j += 1;
++    }
++    Ok(())
++}
++
++/// One step of de Boor's algorithm, for one coordinate.
++fn step(a: f64, x: f64, y: f64) -> f64 {
++    (1.0 - a) * x + a * y
++}
++
++/// One step for all coordinates.
++fn mixed(a: f64, q: &[f64; 4], c: &[f64; 4]) -> [f64; 4] {
++    let [q0, q1, q2, q3] = *q;
++    let [c0, c1, c2, c3] = *c;
++    [step(a, q0, c0), step(a, q1, c1), step(a, q2, c2), step(a, q3, c3)]
++}
++
++/// The largest of the points' bounds `ex` and `ew`, of the sizes of their x, y and z, and of the sizes of their w.
++fn largest(points: &[Hom]) -> [f64; 4] {
++    let (mut ex, mut ew, mut sx, mut sw) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
++    for q in points {
++        ex = ex.max(q.ex);
++        ew = ew.max(q.ew);
++        sx = sx.max(q.h[0].abs()).max(q.h[1].abs()).max(q.h[2].abs());
++        sw = sw.max(q.h[3].abs());
++    }
++    [ex, ew, sx, sw]
++}
++
++/// One level: each point from `r` to `p` becomes a mix of itself and the one before it.
++fn level(row: &[f64], r: usize, p: usize, d: &mut [Hom]) -> Result<(), Off> {
++    let mut j = p;
++    while j >= r {
++        let before = j.checked_sub(1).ok_or(Off::Malformed)?;
++        let a = *row.get(j).ok_or(Off::Malformed)?;
++        let prev = d.get(before).ok_or(Off::Malformed)?.h;
++        let cur = d.get_mut(j).ok_or(Off::Malformed)?;
++        cur.h = mixed(a, &prev, &cur.h);
++        j = before;
++    }
++    Ok(())
++}
++
+ impl DeBoorPlan {
+     fn new(p: usize, knots: &[f64], n: usize, t: f64) -> Result<DeBoorPlan, Off> {
+         if p > MAX_SPLINE_DEGREE || n <= p {
+             return Err(Off::Malformed);
+         }
+         let t = onto_knots(knots, p, n, t).ok_or(Off::Range)?;
+-        let end = n.min(knots.len());
+-        let k = match knots.get(p + 1..end) {
+-            Some(after) => p + after.partition_point(|x| *x <= t),
+-            None => p,
+-        };
+-        let first = k.checked_sub(p).ok_or(Off::Malformed)?;
++        let first = span_at(knots, p, n, t).checked_sub(p).ok_or(Off::Malformed)?;
+         let mut alphas = [[0.0f64; MAX_SPLINE_DEGREE + 1]; MAX_SPLINE_DEGREE];
+-        for r in 1..=p {
+-            let row = alphas.get_mut(r - 1).ok_or(Off::Malformed)?;
+-            for j in r..=p {
+-                let i = first.checked_add(j).ok_or(Off::Malformed)?;
+-                let lo = *knots.get(i).ok_or(Off::Malformed)?;
+-                let hi_at = i
+-                    .checked_add(p + 1)
+-                    .and_then(|x| x.checked_sub(r))
+-                    .ok_or(Off::Malformed)?;
+-                let span = *knots.get(hi_at).ok_or(Off::Malformed)? - lo;
+-                if !(span > 0.0) {
+-                    return Err(Off::Malformed);
+-                }
+-                *row.get_mut(j).ok_or(Off::Malformed)? = (t - lo) / span;
+-            }
++        let mut r = 0;
++        while r < p {
++            let row = alphas.get_mut(r).ok_or(Off::Malformed)?;
++            r += 1;
++            weigh(knots, first, p, r, t, row)?;
+         }
+         Ok(DeBoorPlan {
+             p,
+@@ -416,30 +478,23 @@
+     }
+ 
+     fn eval(&self, at: impl Fn(usize) -> Option<Hom>) -> Result<Hom, Off> {
+-        let p = self.p;
+         let mut d = [Hom::default(); MAX_SPLINE_DEGREE + 1];
+-        let (mut ex, mut ew, mut sx, mut sw) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+-        for (j, slot) in d.iter_mut().take(p + 1).enumerate() {
+-            let q = at(self.first.checked_add(j).ok_or(Off::Malformed)?).ok_or(Off::Malformed)?;
+-            ex = ex.max(q.ex);
+-            ew = ew.max(q.ew);
+-            sx = sx.max(q.h[0].abs()).max(q.h[1].abs()).max(q.h[2].abs());
+-            sw = sw.max(q.h[3].abs());
+-            *slot = q;
++        for (j, slot) in d.iter_mut().take(self.p + 1).enumerate() {
++            *slot = at(self.first.checked_add(j).ok_or(Off::Malformed)?).ok_or(Off::Malformed)?;
+         }
+-        for r in 1..=p {
+-            let row = self.alphas.get(r - 1).ok_or(Off::Malformed)?;
+-            for j in (r..=p).rev() {
+-                let a = *row.get(j).ok_or(Off::Malformed)?;
+-                let prev = d
+-                    .get(j.checked_sub(1).ok_or(Off::Malformed)?)
+-                    .ok_or(Off::Malformed)?
+-                    .h;
+-                let cur = d.get_mut(j).ok_or(Off::Malformed)?;
+-                for (c, q) in cur.h.iter_mut().zip(prev) {
+-                    *c = (1.0 - a) * q + a * *c;
+-                }
+-            }
++        self.combine(d)
++    }
++
++    /// The point from the `p + 1` that matter, with its bound.
++    fn combine(&self, d: [Hom; MAX_SPLINE_DEGREE + 1]) -> Result<Hom, Off> {
++        let mut d = d;
++        let p = self.p;
++        let [ex, ew, sx, sw] = largest(d.get(..=p).ok_or(Off::Malformed)?);
++        let mut done = 0;
++        while done < p {
++            let row = self.alphas.get(done).ok_or(Off::Malformed)?;
++            done += 1;
++            level(row, done, p, &mut d)?;
+         }
+         let mut out = *d.get(p).ok_or(Off::Malformed)?;
+         out.ex = ex + self.g * sx;
 diff -ruN a/crates/solidcore-kernel/src/geom/analytic_sign.rs b/crates/solidcore-kernel/src/geom/analytic_sign.rs
 --- a/crates/solidcore-kernel/src/geom/analytic_sign.rs
 +++ b/crates/solidcore-kernel/src/geom/analytic_sign.rs
@@ -419,6 +586,20 @@ diff -ruN a/crates/solidcore-kernel/src/geom/analytic_sign.rs b/crates/solidcore
          return Some(Ordering::Greater);
      }
      // h^2 9, |d|^2 - h^2 10, radius squared 13, difference 14
+diff -ruN a/crates/solidcore-kernel/src/geom/certified.rs b/crates/solidcore-kernel/src/geom/certified.rs
+--- a/crates/solidcore-kernel/src/geom/certified.rs
++++ b/crates/solidcore-kernel/src/geom/certified.rs
+@@ -180,7 +180,9 @@
+ /// distance of 0).
+ #[must_use]
+ pub fn distance(a: Point3, b: Point3) -> Bounded {
+-    let value = (a - b).length();
++    // `(a - b).length()`, written out for the proof to count its roundings.
++    let (x, y, z) = (a.x - b.x, a.y - b.y, a.z - b.z);
++    let value = cad_geom::vector::non_negative_sqrt((x * x) + (y * y) + (z * z));
+     Bounded {
+         value,
+         bound: gamma(5) * value + UNDERFLOW_ROOT,
 diff -ruN a/crates/solidcore-kernel/src/geom/context.rs b/crates/solidcore-kernel/src/geom/context.rs
 --- a/crates/solidcore-kernel/src/geom/context.rs
 +++ b/crates/solidcore-kernel/src/geom/context.rs
@@ -614,35 +795,158 @@ diff -ruN a/crates/solidcore-kernel/src/intersect/curve_class/p1.rs b/crates/sol
 diff -ruN a/crates/solidcore-kernel/src/intersect/curve_class/p3.rs b/crates/solidcore-kernel/src/intersect/curve_class/p3.rs
 --- a/crates/solidcore-kernel/src/intersect/curve_class/p3.rs
 +++ b/crates/solidcore-kernel/src/intersect/curve_class/p3.rs
-@@ -1253,10 +1253,10 @@
-     /// objects, and for a surf/surf/surf point a merge propagates to a vertex
-     /// classification (`SmVertex::SetPoint`; [`Self::insert_point_class_mut`] makes
-     /// the move).
--    pub fn insert_point_class(
-+    pub fn insert_point_class<'g>(
-         &mut self,
-         k: &Kernel,
--        geometry: &impl ClassGeometry<O>,
-+        geometry: &'g (impl ClassGeometry<O> + 'g),
-         point_class: &PointClassification<O>,
-         curve_param: f64,
+@@ -329,6 +329,26 @@
+     pc.point_class() == PointClassType::Vertex && object.is_some() && pc.object() == object
+ }
+ 
++/// Rattle port: [`CurveClassification::insert_point_class`] in a function of its own. A proof can show that the geometry
++/// outlives this borrow of it here, and not in a trait's method, which the cut makes of a method.
++fn insert_point_read_only<O: ClassObject + 'static>(
++    classification: &mut CurveClassification<O>,
++    k: &Kernel,
++    geometry: &impl ClassGeometry<O>,
++    point_class: &PointClassification<O>,
++    curve_param: f64,
++    last_curve_param: f64,
++    force_insertion: bool,
++) -> Result<bool> {
++    classification.insert_point_class_in(
++        &mut ReadOnly { k, g: geometry },
++        point_class,
++        curve_param,
++        last_curve_param,
++        force_insertion,
++    )
++}
++
+ /// `SmCurveClassification::InsertAt(index, interval)`.
+ fn insert_at<O: ClassObject + 'static>(
+     k: &Kernel,
+@@ -1262,8 +1282,10 @@
          last_curve_param: f64,
+         force_insertion: bool,
+     ) -> Result<bool> {
+-        self.insert_point_class_in(
+-            &mut ReadOnly { k, g: geometry },
++        insert_point_read_only(
++            self,
++            k,
++            geometry,
+             point_class,
+             curve_param,
+             last_curve_param,
+diff -ruN a/crates/solidcore-kernel/src/intersect/curve_class/p4.rs b/crates/solidcore-kernel/src/intersect/curve_class/p4.rs
+--- a/crates/solidcore-kernel/src/intersect/curve_class/p4.rs
++++ b/crates/solidcore-kernel/src/intersect/curve_class/p4.rs
+@@ -903,6 +903,53 @@
+         .ok_or_else(|| SolidError::invalid_input(OP_CROSS, "touch index past the list"))
+ }
+ 
++/// Rattle port: the loop of `GetLoopCrossings` over its touches, in a function of its own, for the reason that
++/// `insert_point_read_only` gives.
++#[allow(clippy::too_many_arguments)]
++fn classify_touches<O: ClassObject + 'static, G: ClassGeometry<O>>(
++    classification: &CurveClassification<O>,
++    k: &Kernel,
++    geometry: &G,
++    surface: &Surface,
++    [face, upper_faceuse]: [Option<O>; 2],
++    classify_crv: &Curve,
++    crv_classification_interval: Extent1d,
++    ivl_cnt: usize,
++    raw: &mut [TouchData<O>],
++) -> Result<()> {
++    let ctx = TouchContext {
++        k,
++        geometry,
++        surface,
++        face,
++        upper_faceuse,
++        classify_crv,
++        crv_classification_interval,
++        ivl_cnt,
++    };
++    let mut i1 = 1;
++    while i1 < raw.len() {
++        let i0 = i1 - 1;
++        let arrive_touch = touch_at(raw, i0)?;
++        let depart_touch = touch_at(raw, i1)?;
++        let (arrive, depart) = classification.classify_touch(
++            k,
++            &ctx,
++            &arrive_touch,
++            arrive_touch.loop_dir,
++            depart_touch.loop_dir,
++        )?;
++        let mut a = arrive_touch;
++        a.loop_dir = arrive;
++        set_touch(raw, i0, a)?;
++        let mut d = depart_touch;
++        d.loop_dir = depart;
++        set_touch(raw, i1, d)?;
++        i1 += 2;
++    }
++    Ok(())
++}
++
+ /// `GetAt(index) = value` with a range check.
+ fn set_touch<O>(list: &mut [TouchData<O>], index: usize, value: TouchData<O>) -> Result<()> {
+     let slot = list
+@@ -1735,36 +1782,17 @@
+         }
+ 
+         // for every ClassifyCrv/rLoop Touch - calculate eArriveTypes and eDepartTypes
+-        let ctx = TouchContext {
++        classify_touches(
++            self,
+             k,
+             geometry,
+             surface,
+-            face,
+-            upper_faceuse,
++            [face, upper_faceuse],
+             classify_crv,
+             crv_classification_interval,
+-            ivl_cnt: crv_classification_ivl_cnt,
+-        };
+-        let mut i1 = 1;
+-        while i1 < raw.len() {
+-            let i0 = i1 - 1;
+-            let arrive_touch = touch_at(&raw, i0)?;
+-            let depart_touch = touch_at(&raw, i1)?;
+-            let (arrive, depart) = self.classify_touch(
+-                k,
+-                &ctx,
+-                &arrive_touch,
+-                arrive_touch.loop_dir,
+-                depart_touch.loop_dir,
+-            )?;
+-            let mut a = arrive_touch;
+-            a.loop_dir = arrive;
+-            set_touch(&mut raw, i0, a)?;
+-            let mut d = depart_touch;
+-            d.loop_dir = depart;
+-            set_touch(&mut raw, i1, d)?;
+-            i1 += 2;
+-        }
++            crv_classification_ivl_cnt,
++            &mut raw,
++        )?;
+ 
+         // If the first or last touch is on a seam, classify whether an edge use bounds
+         // that periodic side
 diff -ruN a/crates/solidcore-kernel/src/intersect/curve_class/p6.rs b/crates/solidcore-kernel/src/intersect/curve_class/p6.rs
 --- a/crates/solidcore-kernel/src/intersect/curve_class/p6.rs
 +++ b/crates/solidcore-kernel/src/intersect/curve_class/p6.rs
-@@ -237,10 +237,10 @@
-     /// a restart without progress return an error instead of recursing indefinitely.
-     /// A surf/surf/surf point propagated to a vertex classification defers
-     /// (`SmVertex::SetPoint`; [`Self::insert_curve_interval_mut`] makes the move).
--    pub fn insert_curve_interval(
-+    pub fn insert_curve_interval<'g>(
-         &mut self,
-         k: &Kernel,
--        geometry: &impl ClassGeometry<O>,
-+        geometry: &'g (impl ClassGeometry<O> + 'g),
+@@ -243,7 +243,7 @@
+         geometry: &impl ClassGeometry<O>,
          input: &CurveInterval<O>,
      ) -> Result<()> {
-         self.insert_curve_interval_in(&mut ReadOnly { k, g: geometry }, input)
+-        self.insert_curve_interval_in(&mut ReadOnly { k, g: geometry }, input)
++        insert_interval_read_only(self, k, geometry, input)
+     }
+ 
+     /// [`CurveClassification::insert_curve_interval`] moving the vertex of a vertex
 @@ -322,15 +322,17 @@
          hi: f64,
          far: f64,
@@ -665,6 +969,24 @@ diff -ruN a/crates/solidcore-kernel/src/intersect/curve_class/p6.rs b/crates/sol
          match r {
              Ok(on) => Ok(on),
              Err(e)
+@@ -1836,6 +1838,17 @@
+     SolidError::invalid_input(OP, "topology handle does not resolve mutably")
+ }
+ 
++/// Rattle port: [`CurveClassification::insert_curve_interval`] in a function of its own, for the reason that
++/// `insert_point_read_only` gives.
++fn insert_interval_read_only<O: ClassObject + 'static>(
++    classification: &mut CurveClassification<O>,
++    k: &Kernel,
++    geometry: &impl ClassGeometry<O>,
++    input: &CurveInterval<O>,
++) -> Result<()> {
++    classification.insert_curve_interval_in(&mut ReadOnly { k, g: geometry }, input)
++}
++
+ /// The context of `object`, and the arena entity of each of `members` that belongs to
+ /// the same B-rep (`None` for one of another B-rep).
+ fn context_with<'g, O: ClassObject + 'static, G: MergeIntervalBrep<O>>(
 diff -ruN a/crates/solidcore-kernel/src/intersect/surface_tracer.rs b/crates/solidcore-kernel/src/intersect/surface_tracer.rs
 --- a/crates/solidcore-kernel/src/intersect/surface_tracer.rs
 +++ b/crates/solidcore-kernel/src/intersect/surface_tracer.rs
@@ -712,6 +1034,27 @@ diff -ruN a/crates/solidcore-kernel/src/nurbs/b_spline_surface/p1.rs b/crates/so
                  )?,
                  None => global_point_solve(k, surface, anal_domain, point_on_surf, tol_3d)?,
              });
+diff -ruN a/crates/solidcore-kernel/src/nurbs/b_spline_surface_n_lib/p2.rs b/crates/solidcore-kernel/src/nurbs/b_spline_surface_n_lib/p2.rs
+--- a/crates/solidcore-kernel/src/nurbs/b_spline_surface_n_lib/p2.rs
++++ b/crates/solidcore-kernel/src/nurbs/b_spline_surface_n_lib/p2.rs
+@@ -959,10 +959,13 @@
+             // copy NUBs and their UVTrimCurves, approx NURBs and drop them to make their
+             // UVTrimCurves
+             let base = srf.map(|n| n.surface);
+-            let ctx = context.as_mut().map(|(solver, handles)| DropSolveContext {
+-                solver: &mut **solver,
+-                handle: handles.get(i).copied().flatten(),
+-            });
++            let ctx = match &mut context {
++                Some((solver, handles)) => Some(DropSolveContext {
++                    solver: &mut **solver,
++                    handle: handles.get(i).copied().flatten(),
++                }),
++                None => None,
++            };
+             let (boundary, ps_curve) = create_non_rational_curve_with_context(
+                 k,
+                 curve,
 diff -ruN a/crates/solidcore-kernel/src/nurbs/network.rs b/crates/solidcore-kernel/src/nurbs/network.rs
 --- a/crates/solidcore-kernel/src/nurbs/network.rs
 +++ b/crates/solidcore-kernel/src/nurbs/network.rs
@@ -843,8 +1186,8 @@ diff -ruN a/crates/solidcore-kernel/src/query/face/p2.rs b/crates/solidcore-kern
      trims: &'t [(O, Curve)],
  }
  
--impl<O: ClassObject, R: core::ops::Deref> ClassGeometry<O> for WithMadeTrimCurves<'_, O, R>
-+impl<O: ClassObject, R: crate::reference::Reference> ClassGeometry<O> for WithMadeTrimCurves<'_, O, R>
+-impl<O: ClassObject + 'static, R: core::ops::Deref> ClassGeometry<O> for WithMadeTrimCurves<'_, O, R>
++impl<O: ClassObject + 'static, R: crate::reference::Reference> ClassGeometry<O> for WithMadeTrimCurves<'_, O, R>
  where
      R::Target: ClassGeometry<O>,
  {
@@ -919,8 +1262,8 @@ diff -ruN a/crates/solidcore-kernel/src/query/face/p2.rs b/crates/solidcore-kern
      }
  }
  
--impl<O: ClassObject, R: core::ops::DerefMut> ClassGeometryMut<O> for WithMadeTrimCurves<'_, O, R>
-+impl<O: ClassObject, R: crate::reference::ReferenceMut> ClassGeometryMut<O> for WithMadeTrimCurves<'_, O, R>
+-impl<O: ClassObject + 'static, R: core::ops::DerefMut> ClassGeometryMut<O> for WithMadeTrimCurves<'_, O, R>
++impl<O: ClassObject + 'static, R: crate::reference::ReferenceMut> ClassGeometryMut<O> for WithMadeTrimCurves<'_, O, R>
  where
      R::Target: ClassGeometryMut<O>,
  {
@@ -1451,8 +1794,8 @@ diff -ruN a/crates/solidcore-kernel/src/topology/face/p4.rs b/crates/solidcore-k
      seam_ruling: Option<&'a Curve>,
  }
  
--impl<R: core::ops::Deref, O: ClassObject> ClassGeometry<O> for WithSeam<'_, R, O>
-+impl<R: crate::reference::Reference, O: ClassObject> ClassGeometry<O> for WithSeam<'_, R, O>
+-impl<R: core::ops::Deref, O: ClassObject + 'static> ClassGeometry<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::Reference, O: ClassObject + 'static> ClassGeometry<O> for WithSeam<'_, R, O>
  where
      R::Target: ClassGeometry<O>,
  {
@@ -1512,8 +1855,8 @@ diff -ruN a/crates/solidcore-kernel/src/topology/face/p4.rs b/crates/solidcore-k
      }
  }
  
--impl<R: core::ops::Deref, O: ClassObject> CurveOnClassifyObjects<O> for WithSeam<'_, R, O>
-+impl<R: crate::reference::Reference, O: ClassObject> CurveOnClassifyObjects<O> for WithSeam<'_, R, O>
+-impl<R: core::ops::Deref, O: ClassObject + 'static> CurveOnClassifyObjects<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::Reference, O: ClassObject + 'static> CurveOnClassifyObjects<O> for WithSeam<'_, R, O>
  where
      R::Target: CurveOnClassifyObjects<O>,
  {
@@ -1555,8 +1898,8 @@ diff -ruN a/crates/solidcore-kernel/src/topology/face/p4.rs b/crates/solidcore-k
      }
  }
  
--impl<R: core::ops::DerefMut, O: ClassObject> ClassGeometryMut<O> for WithSeam<'_, R, O>
-+impl<R: crate::reference::ReferenceMut, O: ClassObject> ClassGeometryMut<O> for WithSeam<'_, R, O>
+-impl<R: core::ops::DerefMut, O: ClassObject + 'static> ClassGeometryMut<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::ReferenceMut, O: ClassObject + 'static> ClassGeometryMut<O> for WithSeam<'_, R, O>
  where
      R::Target: ClassGeometryMut<O>,
  {
@@ -1584,8 +1927,8 @@ diff -ruN a/crates/solidcore-kernel/src/topology/face/p4.rs b/crates/solidcore-k
      }
  }
  
--impl<R: core::ops::DerefMut, O: ClassObject> CurveOnClassifyBrep<O> for WithSeam<'_, R, O>
-+impl<R: crate::reference::ReferenceMut, O: ClassObject> CurveOnClassifyBrep<O> for WithSeam<'_, R, O>
+-impl<R: core::ops::DerefMut, O: ClassObject + 'static> CurveOnClassifyBrep<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::ReferenceMut, O: ClassObject + 'static> CurveOnClassifyBrep<O> for WithSeam<'_, R, O>
  where
      R::Target: CurveOnClassifyBrep<O>,
  {
@@ -1603,8 +1946,8 @@ diff -ruN a/crates/solidcore-kernel/src/topology/face/p4.rs b/crates/solidcore-k
      }
  }
  
--impl<R: core::ops::DerefMut, O: ClassObject> MergeIntervalBrep<O> for WithSeam<'_, R, O>
-+impl<R: crate::reference::ReferenceMut, O: ClassObject> MergeIntervalBrep<O> for WithSeam<'_, R, O>
+-impl<R: core::ops::DerefMut, O: ClassObject + 'static> MergeIntervalBrep<O> for WithSeam<'_, R, O>
++impl<R: crate::reference::ReferenceMut, O: ClassObject + 'static> MergeIntervalBrep<O> for WithSeam<'_, R, O>
  where
      R::Target: MergeIntervalBrep<O>,
  {
@@ -1637,6 +1980,60 @@ diff -ruN a/crates/solidcore-kernel/src/topology/integrity.rs b/crates/solidcore
              }
          }
          for &s in &r.shells {
+diff -ruN a/crates/solidcore-kernel/src/topology/proto_topology/p1/proto.rs b/crates/solidcore-kernel/src/topology/proto_topology/p1/proto.rs
+--- a/crates/solidcore-kernel/src/topology/proto_topology/p1/proto.rs
++++ b/crates/solidcore-kernel/src/topology/proto_topology/p1/proto.rs
+@@ -333,8 +333,12 @@
+ 
+ /// The curve behind `o` (a `NULL` dereference upstream for none).
+ fn curve_of<O: Copy>(geometry: &impl ClassGeometry<O>, o: Option<O>) -> Result<&Curve> {
+-    o.and_then(|o| geometry.curve(o))
+-        .ok_or(dangling("curve handle is null or unknown"))
++    // Rattle port: a `match` in place of a closure, whose proof would need a bound on the lifetime of `geometry`.
++    let curve = match o {
++        Some(o) => geometry.curve(o),
++        None => None,
++    };
++    curve.ok_or(dangling("curve handle is null or unknown"))
+ }
+ 
+ /// `FindObjPoint3d` with its status ignored: the object point, `SetUninitialized`
+diff -ruN a/crates/solidcore-kernel/src/topology/proto_topology/p2.rs b/crates/solidcore-kernel/src/topology/proto_topology/p2.rs
+--- a/crates/solidcore-kernel/src/topology/proto_topology/p2.rs
++++ b/crates/solidcore-kernel/src/topology/proto_topology/p2.rs
+@@ -781,8 +781,12 @@
+ 
+ /// The curve behind `o` (a `NULL` dereference upstream for none).
+ fn curve_of<O: Copy>(brep: &impl ProtoBrep<O>, o: Option<O>) -> Result<&Curve> {
+-    o.and_then(|o| brep.curve(o))
+-        .ok_or(dangling("curve handle is null or unknown"))
++    // Rattle port: a `match` in place of a closure, whose proof would need a bound on the lifetime of `brep`.
++    let curve = match o {
++        Some(o) => brep.curve(o),
++        None => None,
++    };
++    curve.ok_or(dangling("curve handle is null or unknown"))
+ }
+ 
+ /// Not upstream: whether two parameter points of one face lie more than half the face's
+diff -ruN a/crates/solidcore-kernel/src/topology/proto_topology/p3.rs b/crates/solidcore-kernel/src/topology/proto_topology/p3.rs
+--- a/crates/solidcore-kernel/src/topology/proto_topology/p3.rs
++++ b/crates/solidcore-kernel/src/topology/proto_topology/p3.rs
+@@ -273,8 +273,12 @@
+ 
+ /// The curve behind `o` (a `NULL` dereference upstream for none).
+ fn curve_of<O: Copy>(geometry: &impl ClassGeometry<O>, o: Option<O>) -> Result<&Curve> {
+-    o.and_then(|o| geometry.curve(o))
+-        .ok_or(dangling("curve handle is null or unknown"))
++    // Rattle port: a `match` in place of a closure, whose proof would need a bound on the lifetime of `geometry`.
++    let curve = match o {
++        Some(o) => geometry.curve(o),
++        None => None,
++    };
++    curve.ok_or(dangling("curve handle is null or unknown"))
+ }
+ 
+ /// A provably enclosing axis-aligned bounding box of `curve` over `dom`, or `None` when
 diff -ruN a/crates/solidcore-kernel/src/topology/topology_traverser.rs b/crates/solidcore-kernel/src/topology/topology_traverser.rs
 --- a/crates/solidcore-kernel/src/topology/topology_traverser.rs
 +++ b/crates/solidcore-kernel/src/topology/topology_traverser.rs

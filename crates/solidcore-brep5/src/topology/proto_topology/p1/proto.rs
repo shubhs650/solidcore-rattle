@@ -94,7 +94,7 @@ fn exact_lines_coincide<O: Copy>(
 ///
 /// [`SolidError::InvalidInput`] for a missing curve; [`SolidError::Unported`] from
 /// the drops.
-pub fn are_overlapping<O: ClassObject>(
+pub fn are_overlapping<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     classification: &CurveClassification<O>,
@@ -221,7 +221,7 @@ pub struct EdgeDefinition<O> {
     pub xsect_source: Option<(O, Extent1d)>,
 }
 
-impl<O: ClassObject> EdgeDefinition<O> {
+impl<O: ClassObject + 'static> EdgeDefinition<O> {
     /// `SmEdgeDefinition(pXSectCurve3d, pXSectInterval, pSrcTopo1, pSrcTopo2, dTol,
     /// pXSectUVCurve1, pXSectUVCurve2, pMyProtoEdge)`; the source objects' types are
     /// cached.
@@ -938,7 +938,7 @@ impl DefIndex {
         }
     }
 
-    fn index_edge_def<O: ClassObject>(
+    fn index_edge_def<O: ClassObject + 'static>(
         &mut self,
         ed: EdgeDefId,
         d: &EdgeDefinition<O>,
@@ -951,7 +951,7 @@ impl DefIndex {
         self.index_edge_def_side_only(ed, 2, r2);
     }
 
-    fn index_edge_def_side<O: ClassObject>(
+    fn index_edge_def_side<O: ClassObject + 'static>(
         &mut self,
         ed: EdgeDefId,
         which: i32,
@@ -965,7 +965,7 @@ impl DefIndex {
         self.index_edge_def_side_only(ed, which, res);
     }
 
-    fn index_vertex_def_side<O: ClassObject>(
+    fn index_vertex_def_side<O: ClassObject + 'static>(
         &mut self,
         vd: VertexDefId,
         which: i32,
@@ -989,7 +989,7 @@ impl DefIndex {
         }
     }
 
-    fn index_vertex_def<O: ClassObject>(
+    fn index_vertex_def<O: ClassObject + 'static>(
         &mut self,
         vd: VertexDefId,
         v: &VertexDefinition<O>,
@@ -1000,7 +1000,7 @@ impl DefIndex {
     }
 }
 
-impl<O: ClassObject> ProtoTopologyManager<O> {
+impl<O: ClassObject + 'static> ProtoTopologyManager<O> {
     /// `SmProtoTopologyManager(pBrep1, pBrep2, pTI, dCaptureDistance,
     /// dOverrideTol)`. Each B-rep is passed as its handle and its [`Brep`]. The
     /// tolerance is the topology intersector's approximation tolerance

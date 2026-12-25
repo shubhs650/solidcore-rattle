@@ -43,7 +43,7 @@ use super::p1::IntervalPosition;
 use super::p1::TouchData;
 use super::p1::PC_NO_OBJECT;
 
-impl<O: ClassObject> CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassification<O> {
     /// The point classification at interval boundary `index` (`0 ..= size()`) and its
     /// curve parameter (`GetPointClassByIndex`): the start of interval `index`, or the
     /// end of the last interval for `index == size()`.
@@ -194,7 +194,7 @@ impl<O: ClassObject> CurveClassification<O> {
 }
 
 /// The classification curve `m_cpCurve` of a [`FaceIntervalContext`].
-pub fn context_curve<'g, O: ClassObject>(
+pub fn context_curve<'g, O: ClassObject + 'static>(
     geometry: &'g impl ClassGeometry<O>,
     ctx: &FaceIntervalContext<O>,
 ) -> Result<&'g Curve> {
@@ -210,7 +210,7 @@ pub fn context_curve<'g, O: ClassObject>(
 
 /// The classification's surface-1 UV curve (`GetUVCurve1()`) of a
 /// [`FaceIntervalContext`].
-pub fn context_uv_curve1<'g, O: ClassObject>(
+pub fn context_uv_curve1<'g, O: ClassObject + 'static>(
     geometry: &'g impl ClassGeometry<O>,
     ctx: &FaceIntervalContext<O>,
 ) -> Result<Option<&'g Curve>> {
@@ -225,7 +225,7 @@ pub fn context_uv_curve1<'g, O: ClassObject>(
 
 /// `*m_cpCurve` and `GetUVCurve1()` of a [`FaceIntervalContext`], copied out of the
 /// adapter (in that order: the first unresolved one is the error).
-pub fn context_curves<O: ClassObject>(
+pub fn context_curves<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     ctx: &FaceIntervalContext<O>,
 ) -> Result<(Curve, Option<Curve>)> {
@@ -234,7 +234,7 @@ pub fn context_curves<O: ClassObject>(
     Ok((curve, uv_curve))
 }
 
-fn is_vertex_or_edge<O: ClassObject>(pc: &PointClassification<O>) -> bool {
+fn is_vertex_or_edge<O: ClassObject + 'static>(pc: &PointClassification<O>) -> bool {
     matches!(
         pc.point_class(),
         PointClassType::Vertex | PointClassType::Edge
@@ -242,7 +242,7 @@ fn is_vertex_or_edge<O: ClassObject>(pc: &PointClassification<O>) -> bool {
 }
 
 /// `IsConnectedTo(crTgtOwners, lFoundIndx)`: on a match the found index is updated.
-fn connected_any<O: ClassObject>(
+fn connected_any<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     pc: &PointClassification<O>,
     targets: &[O],
@@ -261,7 +261,7 @@ fn connected_any<O: ClassObject>(
 
 /// The B-rep edge behind edge handle `edge` ([`ClassGeometry::topology_entity`]); an
 /// adapter without that hook keeps the deferral on `upstream`.
-pub fn edge_of<'g, O: ClassObject>(
+pub fn edge_of<'g, O: ClassObject + 'static>(
     geometry: &'g impl ClassGeometry<O>,
     edge: O,
     upstream: &'static str,
@@ -275,7 +275,7 @@ pub fn edge_of<'g, O: ClassObject>(
 
 /// The B-rep vertex behind vertex handle `vertex`; an adapter without the
 /// [`ClassGeometry::topology_entity`] hook keeps the deferral on `upstream`.
-pub fn vertex_of<'g, O: ClassObject>(
+pub fn vertex_of<'g, O: ClassObject + 'static>(
     geometry: &'g impl ClassGeometry<O>,
     vertex: O,
     upstream: &'static str,
@@ -288,7 +288,7 @@ pub fn vertex_of<'g, O: ClassObject>(
 }
 
 /// `SmEdge::GetCurve`; a `NULL` curve is dereferenced by every caller.
-pub fn edge_curve<O: ClassObject>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<&Curve> {
+pub fn edge_curve<O: ClassObject + 'static>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<&Curve> {
     let (b, e) = edge_of(geometry, edge, "SmEdge::GetCurve")?;
     edge::curve(b, e)?
         .ok_or_else(|| SolidError::intersect(OP_GEOM, IntersectFailure::EdgeWithoutCurve))
@@ -296,7 +296,7 @@ pub fn edge_curve<O: ClassObject>(geometry: &impl ClassGeometry<O>, edge: O) -> 
 
 /// `SmEdge::GetInterval` (of the edge object of a classification; a `NULL` edge is
 /// dereferenced upstream).
-pub fn edge_interval<O: ClassObject>(
+pub fn edge_interval<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     edge: Option<O>,
 ) -> Result<Extent1d> {
@@ -307,14 +307,14 @@ pub fn edge_interval<O: ClassObject>(
 }
 
 /// `SmVertex::GetPoint`.
-pub fn vertex_point<O: ClassObject>(geometry: &impl ClassGeometry<O>, vertex: O) -> Result<Point3> {
+pub fn vertex_point<O: ClassObject + 'static>(geometry: &impl ClassGeometry<O>, vertex: O) -> Result<Point3> {
     let (b, v) = vertex_of(geometry, vertex, "SmVertex::GetPoint")?;
     vertex::point(b, v)
 }
 
 /// The B-rep and face behind face handle `face` ([`ClassGeometry::topology_entity`]);
 /// `None` for an adapter that cannot resolve it.
-pub fn resolve_face<O: ClassObject>(
+pub fn resolve_face<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     face: O,
 ) -> Option<(&Brep, FaceId)> {
@@ -327,7 +327,7 @@ pub fn resolve_face<O: ClassObject>(
 /// The edge behind edge handle `edge` when it is one of B-rep `b`'s: `Some(None)` for
 /// an edge of another B-rep (no edge use on a face of `b`), `None` for a handle the
 /// adapter cannot resolve.
-pub fn same_brep_edge<O: ClassObject>(
+pub fn same_brep_edge<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     b: &Brep,
     edge: O,
@@ -360,7 +360,7 @@ pub fn point_classify_options(
 /// Not upstream (tangency-labs/solidcore#3339): whether edge handle `edge` is a seam, an
 /// edge with the same face on both sides (`topology::edge::face_on_both_sides`); `false`
 /// for a handle the adapter does not resolve to a B-rep edge.
-pub fn seam_edge<O: ClassObject>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<bool> {
+pub fn seam_edge<O: ClassObject + 'static>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<bool> {
     let Some((b, EntityRef::Edge(e))) = geometry.topology_entity(edge) else {
         return Ok(false);
     };

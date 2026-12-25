@@ -11,6 +11,7 @@
     tools/rk run CRATE[:BINARY] [-- ARG...]  build a binary and run it
     tools/rk prove [CRATE]...                prove memory safety, with Bazel (slow)
     tools/rk prove --trial CRATE [--only P]  report what has no proof, faster and in less memory, but prove nothing
+    tools/rk proved [CRATE]...               say which crates are proved as they stand, by docs/proofs.json; fails if one isn't
     tools/rk list                            name the crates, each after the ones that it uses
     tools/rk --also FOLDER COMMAND ...       the same with the crates of FOLDER/graph.json, a program that uses the kernel
 
@@ -539,13 +540,24 @@ class Quick:
             info = graph.crates[name]
             tests = {"unit": info["root"], **info["tests"]} if info["root"] else info["tests"]
             for test, root in tests.items():
-                self.roots[f"{name}__{test}"] = (name, self.copied(name) / root)
+                self.roots[f"{name}__{test}"] = (name, self.copied(name) / self.without_contracts(ROOT / info["folder"], root))
         self.write_main()
 
     def copied(self, name):
         """Where a crate's copy goes. A folder outside this repository has a full path, which needs another place."""
         folder = Path(self.graph.crates[name]["folder"])
         return self.out / ("also" / Path(name) if folder.is_absolute() else folder)
+
+    @staticmethod
+    def without_contracts(folder, path):
+        """The name in the copy of a crate's file. One with contracts exists twice, and the copy has the one for rustc,
+        whose tests `port test-view` can list."""
+        path = Path(path)
+        if path.name.endswith(".rustc.rs"):
+            return path.with_name(path.name.removesuffix(".rustc.rs") + ".rs")
+        if path.suffix == ".rt" and (folder / path).with_suffix(".rustc.rs").exists():
+            return path.with_suffix(".rs")
+        return path
 
     def write_main(self):
         calls = "\n".join(f'    add("{crate}", {crate}::rk_tests);' for crate in self.roots)
@@ -566,7 +578,9 @@ class Quick:
             for path in (ROOT / folder).rglob("*"):
                 if path.is_dir():
                     continue
-                copy = self.copied(name) / path.relative_to(ROOT / folder)
+                if path.suffix == ".rt" and path.with_suffix(".rustc.rs").exists():
+                    continue
+                copy = self.copied(name) / self.without_contracts(ROOT / folder, path.relative_to(ROOT / folder))
                 kept.add(copy)
                 if path.suffix != ".rs":
                     if not copy.is_symlink():
@@ -723,6 +737,65 @@ async def build(graph, options):
     return 0
 
 
+PROOFS = ROOT / "docs/proofs.json"
+
+
+class Proofs:
+    """Which crates have been proved, and from which files. Bazel knows that too, but only where its cache is."""
+
+    def __init__(self, graph):
+        self.graph = graph
+        self.known = json.loads(PROOFS.read_text()) if PROOFS.exists() else {}
+
+    @staticmethod
+    def digest(parts):
+        return hashlib.blake2b("\n".join(parts).encode(), digest_size=16).hexdigest()
+
+    def own(self, name):
+        """What a proof of the crate reads of its own: its code, contracts and proofs, but not the copies for rustc."""
+        info = self.graph.crates[name]
+        folder = ROOT / info["folder"]
+        files = sorted(path for path in folder.rglob("*") if path.is_file() and not path.name.endswith(".rustc.rs"))
+        return self.digest([info["edition"], *[f"{path.relative_to(folder)} {digest_of(path)}" for path in files]])
+
+    def below(self, name):
+        return [dep for dep in self.graph.closure([name]) if dep != name]
+
+    def record(self, names):
+        """Notes that these crates are proved, and those below them, which `bazel build` proves with them."""
+        for name in self.graph.closure(names):
+            self.known[name] = {
+                "own": self.own(name),
+                "below": self.digest([self.own(dep) for dep in self.below(name)]),
+                "compiler": digest_of(RATTLE),
+            }
+        PROOFS.write_text(json.dumps(self.known, indent=1, sort_keys=True) + "\n")
+
+    def state(self, name):
+        known = self.known.get(name)
+        if not known:
+            return "not proved"
+        if known["compiler"] != digest_of(RATTLE):
+            return "proved with another compiler"
+        if known["own"] != self.own(name):
+            return "changed since its proof"
+        # Its proof still holds if only bodies have changed below it. Bazel tells, and `prove` is then quick.
+        if known["below"] != self.digest([self.own(dep) for dep in self.below(name)]):
+            return "proved, but a crate below it has changed"
+        return "proved"
+
+
+def proved(graph, options):
+    names = graph.closure([graph.find(word)[0] for word in options.crates] or list(graph.crates))
+    proofs = Proofs(graph)
+    states = {name: proofs.state(name) for name in names}
+    for name in names:
+        print(f"{name:26} {states[name]}")
+    count = sum(state == "proved" for state in states.values())
+    print(f"{count} of {len(names)} proved as they stand")
+    return int(count < len(names))
+
+
 def bazel(graph, options):
     names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
     targets = [f"//{graph.crates[name]['folder']}:{name}" for name in names]
@@ -731,7 +804,10 @@ def bazel(graph, options):
     words = ["bazel", "build", f"--override_module=rattle={HOME}", f"--jobs={options.jobs}"]
     words += [f"--disk_cache={STORE / 'bazel'}", "--experimental_disk_cache_gc_max_size=12G"]
     if not options.trial:
-        return subprocess.run([*words, *targets], cwd=ROOT).returncode
+        if code := subprocess.run([*words, *targets], cwd=ROOT).returncode:
+            return code
+        Proofs(graph).record(names)
+        return 0
     words[1] = "run"
     chosen = ["--threads", str(options.jobs)]
     for prefix in options.only:
@@ -744,14 +820,14 @@ def main():
     parser = argparse.ArgumentParser(prog="rk", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--also", action="append", default=[], metavar="FOLDER", help="add the crates of FOLDER/graph.json")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("build", "check", "test", "quick", "prove", "watch", "run", "list"):
+    for name in ("build", "check", "test", "quick", "prove", "proved", "watch", "run", "list"):
         command = commands.add_parser(name)
         command.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
         if name in ("build", "test", "watch", "run"):
             command.add_argument("-O", "--optimize", action="store_true", help="compile with -O3")
         if name == "build":
             command.add_argument("--whole", action="store_true", help="with -O, optimise all crates at once, which takes up to 13 GB")
-        if name in ("build", "check", "test", "quick", "prove"):
+        if name in ("build", "check", "test", "quick", "prove", "proved"):
             command.add_argument("crates", nargs="*")
         if name in ("watch", "run"):
             command.add_argument("binary")
@@ -779,10 +855,10 @@ def main():
         if options.command == "list":
             print("\n".join(graph.closure(graph.crates)))
             return 0
-        if options.command == "prove":
+        if options.command in ("prove", "proved"):
             if options.also:
-                raise Failure("prove takes only this repository's crates")
-            return bazel(graph, options)
+                raise Failure(f"{options.command} takes only this repository's crates")
+            return {"prove": bazel, "proved": proved}[options.command](graph, options)
         if options.command in ("build", "check", "test", "quick"):
             return asyncio.run({"build": build, "check": check, "test": test, "quick": quick}[options.command](graph, options))
         output, words = build_command(graph, *chosen_binary(graph, options.binary), options)

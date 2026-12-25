@@ -1155,7 +1155,7 @@ fn ignored_status(e: &SolidError) -> bool {
 /// (`SmFaceProps.cpp`, `SetProps_Stage3`, from `ReSet(SM_PROPSTAGE_3)` to the closed
 /// loop count, as the library's `build_loop_props` ports it). `Err(output)` for an
 /// error the shim has no counterpart for (an unported callee defers the case).
-pub(super) fn stage3_props<O: LoopObject>(
+pub(super) fn stage3_props<O: LoopObject + 'static>(
     k: &Kernel,
     b: &mut Brep,
     face: FaceId,

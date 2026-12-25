@@ -29,7 +29,7 @@ use crate::topology::{
 };
 
 /// Methods of [`PointClassification`] that need more than its own crate has.
-pub trait PointClassificationInBrep3<O: ClassObject>: Sized {
+pub trait PointClassificationInBrep3<O: ClassObject + 'static>: Sized {
     fn merge_into_brep(
         &mut self,
         k: &mut Kernel,
@@ -44,7 +44,7 @@ pub trait PointClassificationInBrep3<O: ClassObject>: Sized {
     ) -> Result<MergeOutputs<O>>;
 }
 
-impl<O: ClassObject> PointClassificationInBrep3<O> for PointClassification<O> {
+impl<O: ClassObject + 'static> PointClassificationInBrep3<O> for PointClassification<O> {
     /// `MergeIntoObject` with an explicit mutable B-rep and handle mapping.
     ///
     /// A refused edge split with a nearby endpoint changes only the classification

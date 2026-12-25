@@ -24,7 +24,7 @@ pub const OP: &str = "boolean::topology_intersector::edge_along_face::merge_runs
 pub const LIMIT: f64 = 0.5 * LARGE_SMALL_SIZE_RATIO;
 
 /// The edge a classification object names (an edge or its use), with its B-rep.
-pub fn edge_of<O: ClassObject>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep, EdgeId)> {
+pub fn edge_of<O: ClassObject + 'static>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep, EdgeId)> {
     match g.topology_entity(o)? {
         (b, EntityRef::Edge(e)) => Some((b, e)),
         (b, EntityRef::Edgeuse(eu)) => Some((b, eu1::edge(b, eu).ok()??)),
@@ -33,7 +33,7 @@ pub fn edge_of<O: ClassObject>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep
 }
 
 /// Whether handles `a` and `b` name one edge of one B-rep.
-pub fn same_edge<O: ClassObject>(g: &impl ClassGeometry<O>, a: O, b: O) -> bool {
+pub fn same_edge<O: ClassObject + 'static>(g: &impl ClassGeometry<O>, a: O, b: O) -> bool {
     match (edge_of(g, a), edge_of(g, b)) {
         (Some((ba, ea)), Some((bb, eb))) => core::ptr::eq(core::ptr::from_ref(ba), core::ptr::from_ref(bb)) && ea == eb,
         _ => false,

@@ -37,7 +37,7 @@ use super::p1::{missing_defect, EDGE_NO_VERTEX, PC_NO_OBJECT};
 use crate::error::intersect::IntersectFailure;
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep6Part2<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep6Part2<O: ClassObject + 'static>: Sized {
     fn insert_point_class_mut(
         &mut self,
         k: &mut Kernel,
@@ -57,7 +57,7 @@ pub trait CurveClassificationInBrep6Part2<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep6Part2<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep6Part2<O> for CurveClassification<O> {
     /// [`CurveClassification::insert_point_class`] moving the vertex of a boundary
     /// classification a merged surf/surf/surf point propagates to
     /// (`SmVertex::SetPoint` of `Combine`) in the B-rep a [`MergeIntervalBrep`] hands

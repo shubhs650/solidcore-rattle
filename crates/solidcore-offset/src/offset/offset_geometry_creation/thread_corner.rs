@@ -205,7 +205,7 @@ impl OffsetGeometryCreation {
     /// along the axis. The usual lift and trim still run on the extended surfaces.
     ///
     /// The result is whether the round is on the radial side of the edge use.
-    pub(super) fn shifted_thread_rail_uses_radial<O: ClassObject>(
+    pub(super) fn shifted_thread_rail_uses_radial<O: ClassObject + 'static>(
         brep: &impl OffsetBrep<O>,
         edge: O,
         [edgeuse, radial]: [O; 2],
@@ -217,7 +217,7 @@ impl OffsetGeometryCreation {
         )
     }
 
-    fn shifted_thread_rail<O: ClassObject>(
+    fn shifted_thread_rail<O: ClassObject + 'static>(
         brep: &impl OffsetBrep<O>,
         edge: O,
         [edgeuse, radial]: [O; 2],
@@ -273,7 +273,7 @@ impl OffsetGeometryCreation {
     /// the round has also been split. Two distinct tangent arcs bound its
     /// end. Their new circle and the generator's original meridian determine
     /// the very same point from both sides of the split.
-    pub(super) fn split_land_end<O: ClassObject + SolutionObject>(
+    pub(super) fn split_land_end<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
@@ -367,7 +367,7 @@ impl OffsetGeometryCreation {
     /// The cylinder and torus are tangent on their outer rail. Use the rail's
     /// perpendicular plane to isolate the screw corner, then prove the
     /// resulting point belongs to the actual edge curve.
-    pub(super) fn thread_round_end_parameter<O: ClassObject + SolutionObject>(
+    pub(super) fn thread_round_end_parameter<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
@@ -467,7 +467,7 @@ impl OffsetGeometryCreation {
 
     /// The constructed point must have one passage on the actual intersection
     /// curve. Repeated reports of one parameter do not represent another passage.
-    pub(super) fn project_thread_endpoint<O: ClassObject + SolutionObject>(
+    pub(super) fn project_thread_endpoint<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
         curve: O,

@@ -101,7 +101,7 @@ use crate::topology::{loopuse, vertex, Brep, FaceId, LoopId, LoopuseStart, Verte
 /// bStartOnSeam, bStopOnSeam, ebClosed3d)`: the seam flags are the caller's variables,
 /// which the bisector sets (and leaves set when it fails) as upstream's references.
 #[allow(clippy::too_many_arguments)]
-fn find_and_classify_loop_bisector<O: LoopObject>(
+fn find_and_classify_loop_bisector<O: LoopObject + 'static>(
     k: &Kernel,
     b: &Brep,
     face: FaceId,
@@ -145,7 +145,7 @@ fn find_and_classify_loop_bisector<O: LoopObject>(
 /// &sRawTouchDirList, &sDoneTouchDirList))`: the raw and the done touch lists (the
 /// counts are not read by `ClassifyLoops`). `curves` are the bisector curves
 /// `classification` names.
-fn get_loop_crossings<O: LoopObject>(
+fn get_loop_crossings<O: LoopObject + 'static>(
     k: &Kernel,
     curves: &qf3::LoopObjectCurves<'_, O>,
     classification: &CurveClassification<O>,
@@ -162,7 +162,7 @@ fn get_loop_crossings<O: LoopObject>(
 
 /// `SER(pCrvClassification->GetLoopTouches(rLoops, &rFaceProps, sRawTouchDirList))`:
 /// the complete encounters of the bisector `classification` with the loops.
-fn get_loop_touches<O: LoopObject>(
+fn get_loop_touches<O: LoopObject + 'static>(
     k: &Kernel,
     curves: &qf3::LoopObjectCurves<'_, O>,
     classification: &CurveClassification<O>,
@@ -197,7 +197,7 @@ fn get_loop_touches<O: LoopObject>(
 /// [`CurveClassification::get_loop_touches`], [`CurveClassification::get_loop_crossings`]
 /// and [`remove_non_crossings`]; the errors of the topology queries and of
 /// [`FaceProps::set_props_stage2`]'s [`SolidError::Unported`].
-pub fn classify_loops<O: LoopObject>(
+pub fn classify_loops<O: LoopObject + 'static>(
     k: &Kernel,
     b: &Brep,
     face: FaceId,
@@ -214,7 +214,7 @@ pub fn classify_loops<O: LoopObject>(
 /// trim curves, tolerance growth and gap caches they make stay on its snapshot for the
 /// caller to keep, as upstream's on the face's own B-rep.
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
-pub(crate) fn classify_loops_cached<O: LoopObject>(
+pub(crate) fn classify_loops_cached<O: LoopObject + 'static>(
     k: &Kernel,
     b: &Brep,
     face: FaceId,

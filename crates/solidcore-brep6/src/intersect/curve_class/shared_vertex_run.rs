@@ -97,7 +97,7 @@ pub fn end_at(
 ///
 /// Those of the curves' evaluations and of the topology reads.
 #[allow(clippy::too_many_arguments)]
-pub fn contact_at_shared_vertex<O: ClassObject>(
+pub fn contact_at_shared_vertex<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,

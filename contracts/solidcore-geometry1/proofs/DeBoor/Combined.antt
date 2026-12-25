@@ -1,0 +1,88 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What de Boor's algorithm gives, with its bound
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, suc, zero, ◌^◌
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Bound use bound_holds
+from Rattle.solidcore_base.specs use IsGamma
+from Rattle.solidcore_geometry1.specs.DeBoor use
+    AfterLevels, AreGiven, AreWeights, Coordinates, Every, IsAscending, IsBounded, IsCombined, IsEvaluated, IsLargestError, IsLargestSize,
+    IsPlan, IsReached, IsUsual, Stands, Usable, exact_point
+from Rattle.solidcore_geometry1.types use eval-collapse-DeBoorPlan as Plan, eval-collapse-Hom as Hom
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleGenerated.Prelude use Ok
+from RattleIeee.Arithmetic use add, mul
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from native.List use get_elem?, length, take
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ≤_trans
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- What holds of each of the first n items, by their index, holds of the list of them, and the other way round.
+every_taken : {A : Type 0} (is_so : A → Type 0) (n : ℕ) (items : List A)
+    → ((j : ℕ) (it : A) → j N.< n → get_elem? items j ≡ some it → is_so it) → Every is_so (take n items)
+every_taken is_so zero items so = tt
+every_taken is_so (suc n) [] so = tt
+every_taken is_so (suc n) (item ∷ more) so =
+    (so 0 item (omega) refl, every_taken is_so n more (λ j it below at. so (suc j) it (omega only below) at))
+
+taken_every : {A : Type 0} (is_so : A → Type 0) (n : ℕ) (items : List A) → Every is_so (take n items)
+    → (j : ℕ) (it : A) → j N.< n → get_elem? items j ≡ some it → is_so it
+taken_every is_so zero items _ j it below _ = absurd (omega only below)
+taken_every is_so (suc n) [] _ j it _ at = absurd (cc only at)
+taken_every is_so (suc n) (item ∷ more) (so, _) zero it _ at = subst is_so (cc only at) so
+taken_every is_so (suc n) (item ∷ more) (_, others) (suc j) it below at = taken_every is_so n more others j it (omega only below) at
+
+mod _ (error : Hom → Float) (from to : ℕ) (rows : List (List Float)) (first now points : List Hom) (p done : ℕ) (last out : Hom)
+    (g e s part total : Float)
+    (few : length rows N.≤ 25) (points_are : points ≡ take (p N.+ 1) first)
+    (after : AfterLevels rows p first now done) (ended : p N.≤ done) (last_at : get_elem? now p ≡ some last)
+    (same : out.h ≡ last.h) (error_is : error out ≡ total)
+    (e_is : IsLargestError error points e) (s_is : IsLargestSize from to points s)
+    (g_fit : T (fits binary64 g)) (e_fit : T (fits binary64 e)) (s_fit : T (fits binary64 s))
+    (part_is : canonicalize part ≡ mul binary64 (rounded binary64 g) (rounded binary64 s))
+    (total_is : canonicalize total ≡ add binary64 (rounded binary64 e) (rounded binary64 part)) where
+
+  pub is_bounded : IsGamma (12 N.* p N.+ 4) g → IsBounded error from to rows first p out
+  is_bounded g_is A weights S usual given reached k Q z from_k k_to near z_at =
+      let listed : (is_so : Hom → Type 0) → ((j : ℕ) (it : Hom) → j N.≤ p → get_elem? first j ≡ some it → is_so it) → Every is_so points =
+        λ is_so so. subst (Every is_so) (sym points_are) (every_taken is_so (p N.+ 1) first (λ j it below at. so j it (omega only below) at)) in
+      let each : (is_so : Hom → Type 0) → Every is_so points → (j : ℕ) (it : Hom) → j N.≤ p → get_elem? first j ≡ some it → is_so it =
+        λ is_so all j it below at. taken_every is_so (p N.+ 1) first (subst (Every is_so) points_are all) j it (omega only below) at in
+      let S_above : 𝟘 ≤ S = ≤_trans _ _ _ (//_nonneg _ _) usual.0 in
+      let (s_fine, s_above, s_within, s_least) = s_is (listed _ λ j it below at n x n_from n_to x_at. ((given j it below at).0 n x n_from n_to x_at).0) in
+      let (e_fine, e_above, e_within, e_least) = e_is (listed _ λ j it below at. (given j it below at).1) in
+      let s_most : val s ≤ S = s_least S S_above (listed _ λ j it below at n x n_from n_to x_at. ((given j it below at).0 n x n_from n_to x_at).1) in
+      let (j', k', it', x', j'_most, k'_from, k'_to, it'_at, x'_at, is_S) = reached in
+      let S_most : S ≤ val s = subst (λ q. q ≤ val s) is_S (each _ s_within j' it' j'_most it'_at k' x' k'_from k'_to x'_at) in
+      let e_most : val e ≤ val s = ≤_trans _ _ _ (e_least S S_above (listed _ λ j it below at. (given j it below at).2)) S_most in
+      let s_usual : IsUsual (nat (2 ^ 1000)) (val s) = (≤_trans _ _ _ usual.0 S_most, ≤_trans _ _ _ s_most usual.1) in
+      let stands : Stands first k Q (val s) (val e) 0 p = λ j it x _ below at x_at.
+        ( ((given j it below at).0 k x from_k k_to x_at).0
+        , each _ s_within j it below at k x from_k k_to x_at
+        , ≤_trans _ _ _ (near j it x below at x_at) (each _ e_within j it below at) ) in
+      let all : done ≡ p = omega only (after.0, ended) in
+      let (z_fine, _, z_near) = after.2 k A Q (val s) (val e) weights s_usual stands p last z
+        (omega only after.0) omega last_at (subst (λ h. get_elem? h k ≡ some z) same z_at) in
+      let (total_fine, enough) = bound_holds p (omega only (few, after.1, all)) g e s part total g_fit (e_fine, e_fit) (s_fine, s_fit)
+        g_is part_is total_is s_usual e_above e_most in
+      ( z_fine
+      , subst IsFinite (sym error_is) total_fine
+      , subst (λ t. abs (val z - exact_point A Q p p) ≤ val t) (sym error_is)
+          (≤_trans _ _ _ (subst (λ n. abs (val z - exact_point A Q n p) ≤ val e + nat n * (23 // (2 ^ 54) * val s)) all z_near) enough) )
+
+-- The contracts of `new` and `combine` fit together.
+pub evaluated : (p : ℕ) (knots : List Float) (n : ℕ) (t : Float) (plan : Plan) (points : List Hom) (out : Hom)
+    → IsPlan p knots n t plan → IsCombined plan.p plan.g plan.alphas points (Ok out) → IsAscending knots → Usable t
+    → IsEvaluated p knots n t plan.first points out
+evaluated p knots n t plan points out (p_is, g_is, inside, onto, rest) combined ascending t_use =
+    let (start, start_at, starts, ends, weights) = rest ascending t_use in
+    let bounds = subst (λ p. IsCombined p plan.g plan.alphas points (Ok out)) p_is combined in
+    let (ex_bounds, ew_bounds) = bounds g_is in
+    (inside, start, onto, start_at, starts, ends, ex_bounds _ weights, ew_bounds _ weights)

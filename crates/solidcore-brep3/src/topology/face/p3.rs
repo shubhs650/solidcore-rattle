@@ -70,7 +70,7 @@ fn outer_loop_edges(b: &Brep, f: FaceId) -> Result<Vec<EdgeId>> {
 }
 
 /// `new SmCurveClassification(pCurve, sInterval, pUVCurve, sSrcZoneTol3d)`.
-pub fn curve_classification<O: ClassObject>(
+pub fn curve_classification<O: ClassObject + 'static>(
     k: &Kernel,
     curve: O,
     interval: &Extent1d,
@@ -461,7 +461,7 @@ impl SolutionObject for CurveHandle {
 ///
 /// [`SolidError::NotFound`] for a dangling id; those of the loop use queries, the
 /// closure tests and the singularities.
-pub fn is_closed_surface_with_vertex_loops<O: LoopObject>(
+pub fn is_closed_surface_with_vertex_loops<O: LoopObject + 'static>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,

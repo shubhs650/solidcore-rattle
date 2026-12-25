@@ -154,7 +154,7 @@ pub const fn dangling(reason: &'static str) -> SolidError {
 }
 
 /// `SM_CAST_PTR(SmTopology, obj)`: the object when it is a topology object.
-pub fn as_topology<O: ClassObject>(o: Option<O>) -> Option<O> {
+pub fn as_topology<O: ClassObject + 'static>(o: Option<O>) -> Option<O> {
     o.filter(|o| {
         matches!(
             o.class_kind(),
@@ -173,13 +173,17 @@ pub fn as_topology<O: ClassObject>(o: Option<O>) -> Option<O> {
 
 /// The curve behind `o` (a `NULL` dereference upstream for none).
 pub fn curve_of<O: Copy>(geometry: &impl ClassGeometry<O>, o: Option<O>) -> Result<&Curve> {
-    o.and_then(|o| geometry.curve(o))
-        .ok_or(dangling("curve handle is null or unknown"))
+    // Rattle port: a `match` in place of a closure, whose proof would need a bound on the lifetime of `geometry`.
+    let curve = match o {
+        Some(o) => geometry.curve(o),
+        None => None,
+    };
+    curve.ok_or(dangling("curve handle is null or unknown"))
 }
 
 /// `FindObjPoint3d` with its status ignored: the object point, `SetUninitialized`
 /// on failure.
-fn obj_point<O: ClassObject>(
+fn obj_point<O: ClassObject + 'static>(
     k: &Kernel,
     pc: &PointClassification<O>,
     geometry: &impl ClassGeometry<O>,
@@ -195,7 +199,7 @@ fn obj_point<O: ClassObject>(
 /// the other side, so its object point is `position`; the definition is then moved only
 /// by a gap between two real object points. Every other failure is passed on, as the
 /// fork does (bcc6f01).
-pub fn definition_object_point<O: ClassObject>(
+pub fn definition_object_point<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     pc: &PointClassification<O>,
@@ -229,7 +233,7 @@ pub fn can_imprint(t: PointClassType) -> bool {
 /// The dimension of a topology object (`sm_TopoDimension`): 0 for a vertex, 1 for an
 /// edge, 2 for a face, -1 otherwise.
 #[must_use]
-pub fn topo_dimension<O: ClassObject>(topo: O) -> i32 {
+pub fn topo_dimension<O: ClassObject + 'static>(topo: O) -> i32 {
     match topo.class_kind() {
         ClassObjectKind::Vertex => 0,
         ClassObjectKind::Edge => 1,
@@ -256,7 +260,7 @@ pub struct PositionFromPcs {
 /// # Errors
 ///
 /// Those of [`vertex::seam_edge`], [`vertex::is_seam_edge`] and [`edge::curve`].
-pub fn seam_curve<'g, O: ClassObject>(
+pub fn seam_curve<'g, O: ClassObject + 'static>(
     geometry: &'g (impl ClassGeometry<O> + 'g),
     pc: &PointClassification<O>,
 ) -> Result<Option<&'g Curve>> {
@@ -323,7 +327,7 @@ pub fn onto_seam(k: &Kernel, curve: &Curve, p: Point3) -> Result<Point3> {
 /// `SM_ERR` when neither classification has parameters; those of
 /// [`PointClassification::find_obj_point_3d`] and of the objects' zone tolerances
 /// ([`SolidError::Unported`] for topology objects).
-pub fn find_position_from_pcs<O: ClassObject>(
+pub fn find_position_from_pcs<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     pc1: &mut PointClassification<O>,
@@ -676,7 +680,7 @@ fn crossing_error(gap: f64, crossing_sine: f64) -> f64 {
 ///
 /// Those of resolving the classifications' objects and the kernel's unported and cancelled
 /// statuses.
-fn crossing_stretch_certified<O: ClassObject>(
+fn crossing_stretch_certified<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     from: &[PointClassification<O>; 2],
@@ -899,7 +903,7 @@ pub fn implicits_tangent_within(
     Some(sine.is_nan() || sine <= turn)
 }
 
-impl<O: ClassObject> VertexDefinition<O> {
+impl<O: ClassObject + 'static> VertexDefinition<O> {
     /// Not upstream (#3062): where this definition is a crossing of an edge of one B-rep
     /// (between two faces) and a face of the other, all three on planes, cylinders, cones or
     /// spheres, it is placed at their common point, solved on the surfaces from its
@@ -1385,7 +1389,7 @@ impl<O: ClassObject> VertexDefinition<O> {
 
 /// The `SM_TYPE` of a source topology object, as an [`EdgeDefinition`] caches it
 /// (`m_pSrcTopo1_TYPE`).
-pub fn src_type<O: ClassObject>(topo: O) -> ClassObjectKind {
+pub fn src_type<O: ClassObject + 'static>(topo: O) -> ClassObjectKind {
     topo.class_kind()
 }
 
@@ -1806,7 +1810,7 @@ pub struct ProtoFace<O> {
     pub coinc_pes: Vec<ProtoEdgeId>,
 }
 
-impl<O: ClassObject> ProtoFace<O> {
+impl<O: ClassObject + 'static> ProtoFace<O> {
     /// The face of B-rep `which` (1, else 2) (`GetSrcTopo`).
     #[must_use]
     pub const fn src_topo(&self, which: i32) -> Option<O> {

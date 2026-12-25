@@ -42,7 +42,7 @@ use crate::topology::Brep;
 use crate::EntityRef;
 
 /// The edits of part 5 over either kind of adapter.
-pub trait Access<O: ClassObject> {
+pub trait Access<O: ClassObject + 'static> {
     type Geometry: ClassGeometry<O>;
     fn geometry(&self) -> &Self::Geometry;
     /// `pVtx->SetTolerance(tol)` (upstream defaults: only if larger).
@@ -63,7 +63,7 @@ pub trait Access<O: ClassObject> {
     ) -> Result<RefineCci>;
 }
 
-impl<O: ClassObject, G: ClassGeometry<O>> Access<O> for ReadOnly<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometry<O>> Access<O> for ReadOnly<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0
@@ -101,7 +101,7 @@ impl<O: ClassObject, G: ClassGeometry<O>> Access<O> for ReadOnly<'_, G> {
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry8Part5<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry8Part5<O: ClassObject + 'static>: Sized {
     fn p5_closed(&self, k: &Kernel, geometry: &impl ClassGeometry<O>) -> Result<bool>;
     fn p5_classify_crv_loc_by_index(
         k: &Kernel,
@@ -111,7 +111,7 @@ pub trait CurveClassificationInGeometry8Part5<O: ClassObject>: Sized {
     ) -> Result<(Point3, f64)>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry8Part5<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry8Part5<O> for CurveClassification<O> {
     fn p5_closed(&self, k: &Kernel, geometry: &impl ClassGeometry<O>) -> Result<bool> {
         let Some(handle) = self.curve() else {
             return Ok(false);
@@ -151,7 +151,7 @@ impl<O: ClassObject> CurveClassificationInGeometry8Part5<O> for CurveClassificat
 /// Invalid target kinds fail. Opaque edge topology, unavailable insertion callees and
 /// the tolerance edit defer. Native short-range tangency filtering without an edge
 /// dereferences a null pointer; Rust returns an invalid-input error for that branch.
-pub fn insert_solutions<O: ClassObject>(
+pub fn insert_solutions<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     classification: &mut CurveClassification<O>,
@@ -169,7 +169,7 @@ pub fn insert_solutions<O: ClassObject>(
     )
 }
 
-pub fn insert_solutions_in<O: ClassObject>(
+pub fn insert_solutions_in<O: ClassObject + 'static>(
     k: &Kernel,
     access: &mut impl Access<O>,
     classification: &mut CurveClassification<O>,
@@ -392,7 +392,7 @@ pub fn insert_solutions_in<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the edge's interval lookup and of the curves' evaluations.
-fn run_reaches_ends<O: ClassObject>(
+fn run_reaches_ends<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     classification: &CurveClassification<O>,
@@ -436,7 +436,7 @@ fn run_reaches_ends<O: ClassObject>(
 /// make a sub-tolerance interval with both ends at the vertex). A vertex tolerance below
 /// the edge's is raised to it first when the classification allows it. `true` when the
 /// solution is done with (inserted or skipped).
-pub fn edge_end_vertex_snap<O: ClassObject>(
+pub fn edge_end_vertex_snap<O: ClassObject + 'static>(
     k: &Kernel,
     access: &mut impl Access<O>,
     classification: &mut CurveClassification<O>,
@@ -581,7 +581,7 @@ pub fn edge_end_vertex_snap<O: ClassObject>(
     Ok(false)
 }
 
-pub fn collapse_short_range<O: ClassObject>(
+pub fn collapse_short_range<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     sol: &mut Solution<O>,

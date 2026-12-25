@@ -147,7 +147,7 @@ const OP_MERGE: &str =
 pub const OP_SPUR: &str = "boolean::topology_intersector::duplicate_edge_run::drop_grazing_edge_spurs";
 
 /// The edge a classification object names (an edge or its use), with its B-rep.
-pub fn edge_of<O: ClassObject>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep, EdgeId)> {
+pub fn edge_of<O: ClassObject + 'static>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep, EdgeId)> {
     match g.topology_entity(o)? {
         (b, EntityRef::Edge(e)) => Some((b, e)),
         (b, EntityRef::Edgeuse(eu)) => Some((b, eu1::edge(b, eu).ok()??)),
@@ -156,7 +156,7 @@ pub fn edge_of<O: ClassObject>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep
 }
 
 /// The vertex a classification object of B-rep `b` names (a vertex or its use).
-pub fn vertex_of<O: ClassObject>(
+pub fn vertex_of<O: ClassObject + 'static>(
     g: &impl ClassGeometry<O>,
     b: &Brep,
     o: O,
@@ -169,7 +169,7 @@ pub fn vertex_of<O: ClassObject>(
 }
 
 /// The two vertices of the edge `o` names, with its B-rep and the edge.
-pub fn edge_ends<O: ClassObject>(
+pub fn edge_ends<O: ClassObject + 'static>(
     g: &impl ClassGeometry<O>,
     o: O,
 ) -> Option<(&Brep, EdgeId, VertexId, VertexId)> {
@@ -181,7 +181,7 @@ pub fn edge_ends<O: ClassObject>(
 
 /// Whether the end classified `class` to `object` lies on the edge `ends` names: it is
 /// classified to that edge itself or to one of its two vertices.
-pub fn end_on_edge<O: ClassObject>(
+pub fn end_on_edge<O: ClassObject + 'static>(
     g: &impl ClassGeometry<O>,
     ends: (&Brep, EdgeId, VertexId, VertexId),
     class: PointClassType,
@@ -202,7 +202,7 @@ pub fn end_on_edge<O: ClassObject>(
 
 /// Whether `ivl` runs along part of an edge E: its middle is classified to E, each end to
 /// E or one of E's vertices, and it is not vertex/E/vertex. Returns E's ends if so.
-pub fn partial_edge_run<'g, O: ClassObject>(
+pub fn partial_edge_run<'g, O: ClassObject + 'static>(
     g: &'g impl ClassGeometry<O>,
     ivl: &CurveInterval<O>,
 ) -> Option<(&'g Brep, EdgeId, VertexId, VertexId)> {
@@ -220,7 +220,7 @@ pub fn partial_edge_run<'g, O: ClassObject>(
 
 /// Whether `ivl` is the whole of the edge `ends` names: its middle is that edge and its
 /// ends are the edge's own two vertices.
-pub fn is_whole_edge<O: ClassObject>(
+pub fn is_whole_edge<O: ClassObject + 'static>(
     g: &impl ClassGeometry<O>,
     ivl: &CurveInterval<O>,
     ends: (&Brep, EdgeId, VertexId, VertexId),
@@ -245,7 +245,7 @@ pub fn is_whole_edge<O: ClassObject>(
 
 /// The 3D point of curve classification `cc` at parameter `t`, `None` when its curve is
 /// not there.
-pub fn point_of<O: ClassObject>(
+pub fn point_of<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,
@@ -270,7 +270,7 @@ pub fn point_of<O: ClassObject>(
 ///   of each other, or on face A both ends are classified to one vertex (each lies within
 ///   that vertex's tolerance of it, and the merge splits G at that one vertex for both).
 ///   A curve that is not there keeps the run.
-fn kept_by<O: ClassObject>(
+fn kept_by<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     (run_cc, run_a): (&CurveClassification<O>, &CurveClassification<O>),
@@ -343,7 +343,7 @@ fn kept_by<O: ClassObject>(
 }
 
 /// Whether `ivl` is vertex/edge/vertex: the whole of some edge.
-fn is_vertex_edge_vertex<O: ClassObject>(ivl: &CurveInterval<O>) -> bool {
+fn is_vertex_edge_vertex<O: ClassObject + 'static>(ivl: &CurveInterval<O>) -> bool {
     ivl.start.point_class() == PointClassType::Vertex
         && ivl.mid.point_class() == PointClassType::Edge
         && ivl.end.point_class() == PointClassType::Vertex
@@ -361,7 +361,7 @@ fn is_vertex_edge_vertex<O: ClassObject>(ivl: &CurveInterval<O>) -> bool {
 ///
 /// Cancellation; a curve whose two classifications differ in length (a defect: every
 /// caller homogenizes them first).
-pub fn drop_duplicate_edge_runs<O: ClassObject>(
+pub fn drop_duplicate_edge_runs<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     intersections: &mut [FacePairIntersection<O>],
@@ -488,7 +488,7 @@ fn point_within_edge(k: &Kernel, (b, e): (&Brep, EdgeId), p: Point3, tol: f64) -
 /// own interval: each point's distance to the edge curve's point at the closest parameter,
 /// clamped to that interval, is at most `tol`. A curve that is not there, or a closest
 /// point solve that fails, gives `false` (the run is kept as it is).
-fn run_within_edge<O: ClassObject>(
+fn run_within_edge<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,
@@ -514,7 +514,7 @@ fn run_within_edge<O: ClassObject>(
 }
 
 /// The edge, with its B-rep, that classification `pc` names when it is an edge.
-fn edge_class<'g, O: ClassObject>(
+fn edge_class<'g, O: ClassObject + 'static>(
     g: &'g impl ClassGeometry<O>,
     pc: &PointClassification<O>,
 ) -> Option<(&'g Brep, EdgeId)> {
@@ -525,12 +525,12 @@ fn edge_class<'g, O: ClassObject>(
 }
 
 /// Whether `a` and `b` name the same class and object.
-fn same_class<O: ClassObject>(a: &PointClassification<O>, b: &PointClassification<O>) -> bool {
+fn same_class<O: ClassObject + 'static>(a: &PointClassification<O>, b: &PointClassification<O>) -> bool {
     a.point_class() == b.point_class() && a.object() == b.object()
 }
 
 /// Merges interval `ll` of `cc` with interval `ll + 1`, optionally updating its middle.
-fn merge_interval_with_next<O: ClassObject>(
+fn merge_interval_with_next<O: ClassObject + 'static>(
     cc: &mut CurveClassification<O>,
     ll: usize,
     new_mid: Option<PointClassification<O>>,
@@ -551,7 +551,7 @@ fn merge_interval_with_next<O: ClassObject>(
 /// neighbour edge G (module docs, "A run read on a neighbour edge"), the middle of the
 /// interval read on E. `on_b` and `on_a` are the curve's classifications on B and on the
 /// pair's other face A.
-fn run_read_on_neighbour<O: ClassObject>(
+fn run_read_on_neighbour<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     on_b: &CurveClassification<O>,
@@ -603,7 +603,7 @@ fn run_read_on_neighbour<O: ClassObject>(
 /// `at = (pi, ci, ll)`) lies within tolerance of `p`. Missing curve evaluations,
 /// non-cancellation check errors, or non-finite tolerances or distances conservatively
 /// return `true`; cancellation propagates.
-fn other_event_at_point<O: ClassObject>(
+fn other_event_at_point<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     intersections: &[FacePairIntersection<O>],
@@ -676,7 +676,7 @@ fn other_event_at_point<O: ClassObject>(
 /// class and object on face `A`, and no other event meeting `P` across `intersections`
 /// (module docs, variant 2). Non-cancellation check errors return `false`; cancellation
 /// propagates.
-fn same_edge_split_on_neighbour<O: ClassObject>(
+fn same_edge_split_on_neighbour<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     intersections: &[FacePairIntersection<O>],
@@ -751,7 +751,7 @@ fn same_edge_split_on_neighbour<O: ClassObject>(
 /// Merges adjacent intervals whose middles both lie on one edge `E` of face `B` while
 /// their common split point `P` is classified on a different edge `G` of the same B-rep
 /// and isolated across `intersections` (module docs, variant 2).
-fn merge_same_edge_splits_on_neighbour<O: ClassObject>(
+fn merge_same_edge_splits_on_neighbour<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     intersections: &mut [FacePairIntersection<O>],
@@ -811,7 +811,7 @@ fn merge_same_edge_splits_on_neighbour<O: ClassObject>(
 /// Cancellation; a curve whose two classifications differ in length (a defect: every
 /// caller homogenizes them first); those of the curve evaluations and the zone
 /// tolerances.
-pub fn merge_runs_read_on_neighbour_edges<O: ClassObject>(
+pub fn merge_runs_read_on_neighbour_edges<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     intersections: &mut [FacePairIntersection<O>],
@@ -853,7 +853,7 @@ pub fn merge_runs_read_on_neighbour_edges<O: ClassObject>(
 }
 
 /// The face a classification object names, with its B-rep.
-pub fn face_of<O: ClassObject>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep, FaceId)> {
+pub fn face_of<O: ClassObject + 'static>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep, FaceId)> {
     match g.topology_entity(o)? {
         (b, EntityRef::Face(f)) => Some((b, f)),
         _ => None,

@@ -1,0 +1,22 @@
+# The contracts of cad-values. `port generate` adds them to a copy of each file: docs/PORTING-RULES.md, rule 21.
+src/brep.rs
+require: ensures { specs.Allows result (condition ≡ true) }
+Brep::validate: ensures { specs.Allows result (specs.IsWhole self.now) }
+Brep::validate_file: ensures { specs.Allows result (specs.IsWhole self.now) }
+Brep::validate_built: ensures { specs.Allows result (specs.IsWhole self.now) }
+Brep::validate_within: ensures { specs.Allows result (specs.IsWhole self.now) }
+
+src/brep/topology.rs
+get: ensures { specs.IsFound items.now i result }
+Order::new: ensures { length result.seen ≡ n }
+Order::visit: ensures { specs.IsVisit self.old.seen self.new.seen i result }
+check: ensures { specs.Allows result (specs.IsWhole b.now) }
+check_shells: ensures { specs.Allows result (specs.Every (specs.IsShellOf b.now) b.now.shells) }
+check_shell: ensures { specs.IsShellCheck b.now shell.now (length face_uses.old) (length face_uses.new) result }
+note_use: ensures { specs.IsVisit face_uses.old face_uses.new face result }
+check_wires: ensures { specs.Allows result (specs.Every (λ edge. edge < length b.now.edges) wires.now) }
+check_faces: ensures { specs.Allows result (specs.Every (specs.IsFaceOf b.now) b.now.faces) }
+check_face: ensures { specs.Allows result (specs.IsFaceOf b.now f.now) }
+check_loop: ensures { specs.Allows result (specs.IsLoopOf b.now l.now) }
+check_order: ensures { specs.Allows result (specs.Every (λ region. specs.Every (λ shell. shell < length b.now.shells) region.shells) b.now.regions) }
+check_vertices: ensures { specs.Allows result (specs.Every (λ edge. specs.Every (λ vertex. vertex < length b.now.vertices) edge.vertices) b.now.edges) }

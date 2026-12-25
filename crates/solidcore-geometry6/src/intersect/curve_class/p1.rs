@@ -52,7 +52,7 @@ pub struct CurveInterval<O> {
     pub end: PointClassification<O>,
 }
 
-impl<O: ClassObject> CurveInterval<O> {
+impl<O: ClassObject + 'static> CurveInterval<O> {
     /// An interval with the "inside out" extent whose point classifications take the
     /// owner's source zone tolerance (`SmCurveInterval(cpContext, cpOwner)`;
     /// `SmTol::GetSrcZoneTol3d(cpOwner)`, the system zone tolerance without an owner).
@@ -225,7 +225,7 @@ pub struct NativeForeignSupport<O> {
     pub zone: f64,
 }
 
-impl<O: ClassObject> CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassification<O> {
     /// An empty classification (`SmCurveClassification()`): no curve, no intervals,
     /// interval `[0, 1]`, source zone tolerance `SM_UNINIT_TOL`.
     #[must_use]
@@ -827,7 +827,7 @@ impl<O: ClassObject> CurveClassification<O> {
 /// (`SmTol::GetSrcZoneTol3d(const SmCurveClassification*)`; also
 /// `SmTol::GetSrcZoneTol3d(const SmCurveInterval*)` given the interval's owner).
 #[must_use]
-pub fn src_zone_tol_3d_of<O: ClassObject>(
+pub fn src_zone_tol_3d_of<O: ClassObject + 'static>(
     k: &Kernel,
     classification: Option<&CurveClassification<O>>,
 ) -> f64 {
@@ -871,7 +871,7 @@ pub struct CciGeometryRefs<'g, O> {
 /// [`SolidError::InvalidInput`] for a surface or UV curve handle that does not resolve
 /// and for a face without a surface (upstream adds the `NULL` surface and dereferences
 /// it later).
-pub fn get_cci_geometry_in<'g, O: ClassObject, G: ClassGeometry<O> + 'g>(
+pub fn get_cci_geometry_in<'g, O: ClassObject + 'static, G: ClassGeometry<O> + 'g>(
     geometry: &'g G,
     classification: &CurveClassification<O>,
     edge: O,
@@ -1028,7 +1028,7 @@ pub fn get_cci_geometry_in<'g, O: ClassObject, G: ClassGeometry<O> + 'g>(
 
 /// The B-rep edge behind edge handle `edge` ([`ClassGeometry::topology_entity`]); an
 /// adapter that cannot resolve it keeps the `SmEdge::GetFaces` deferral.
-fn cci_edge_of<O: ClassObject>(
+fn cci_edge_of<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     edge: O,
 ) -> Result<(&crate::topology::Brep, crate::topology::EdgeId)> {
@@ -1052,7 +1052,7 @@ fn cci_edge_of<O: ClassObject>(
 ///
 /// [`SolidError::Unported`]: the face's surface (`SmFace::GetSurface`, unit
 /// `topology.face_p2`) comes first.
-pub fn compute_face_point_class<O: ClassObject>(
+pub fn compute_face_point_class<O: ClassObject + 'static>(
     point: Point3,
     src_zone_tol_3d: f64,
     face: O,

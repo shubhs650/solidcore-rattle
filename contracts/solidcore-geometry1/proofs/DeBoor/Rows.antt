@@ -1,0 +1,55 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the levels do to the points' coordinates
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, suc, zero, ◌^◌
+from Rattle.solidcore_geometry1.specs.DeBoor use AfterLevels, AreWeights, IsLevel, IsUsual, Near, Stands, Weighs, exact_point
+from Rattle.solidcore_geometry1.types use eval-collapse-Hom as Hom
+from RattleFloats.Proofs.Fractions use //_mono
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌, ◌✕◌
+from RattleIeee.Float use Float
+from native.List use get_elem?, length
+from reals.Rational.Rat use nat, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, nat-add, ≤_trans
+from std.List use List
+from std.Option use some
+from std.Path use subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- A larger size and a larger error may take their place.
+wider : (x : Float) (X S S' E E' : ℚ) → S ≤ S' → E ≤ E' → Near x X S E → Near x X S' E'
+wider x X S S' E E' larger further (fine, size, error) = (fine, ≤_trans _ _ _ size larger, ≤_trans _ _ _ error further)
+
+few_levels : (r : ℕ) → r N.≤ 24 → nat r ≤ nat 24
+few_levels r few = //_mono r 24 1 few
+
+pub one_level : (rows : List (List Float)) (row : List Float) (p r r' : ℕ) (first before now : List Hom) → r' ≡ suc r
+    → r N.≤ 24 → r N.< p → suc r N.≤ length rows → get_elem? rows r ≡ some row → IsLevel row r' p before now
+    → AfterLevels rows p first before r → AfterLevels rows p first now r'
+one_level rows row p r r' first before now next few inside there row_is level (_, _, so_far) = subst⁻¹ (AfterLevels rows p first now) next
+    (inside, there, λ k A Q S E weights usual given j it z from to it_is z_is.
+      let old = so_far k A Q S E weights usual given in
+      let (a, one, same, it', a_is, one_is, same_is, it'_is, mix) = level j (omega only (next, from)) to in
+      let same_it : it ≡ it' = cc only (it_is, it'_is) in
+      let (x, y, x_is, y_is, step) = mix k z (subst (λ (it : Hom). get_elem? it.h k ≡ some z) same_it z_is) in
+      let S_above : 𝟘 ≤ S = ≤_trans _ _ _ (//_nonneg _ _) usual.0 in
+      let r_most = few_levels r few in
+      let r_above : 𝟘 ≤ nat r = //_nonneg _ _ in
+      let size : ℚ = S + nat r * (6 // (2 ^ 53) * S) in
+      let error : ℚ = E + nat r * (23 // (2 ^ 54) * S) in
+      let still : IsUsual (nat (2 ^ 1001)) size =
+        ( lin (usual.0 & r_above ✕ S_above) (reify atom) unfold follows in tt
+        , lin (usual.1 & r_most ✕ S_above & S_above) (reify atom) unfold follows in tt ) in
+      let got = step (A r j) (exact_point A Q r (N.◌-◌ j 1)) (exact_point A Q r j) size error
+        (weights r j row a from to row_is a_is) still
+        (old (N.◌-◌ j 1) one x (omega only from) (omega only to) one_is x_is)
+        (old j same y (omega only from) to same_is y_is) in
+      let next : nat (suc r) ≡ 𝟙 + nat r = subst (λ (n : ℕ). nat n ≡ 𝟙 + nat r) omega (nat-add 1 r) in
+      wider z _ _ _ _ _
+        (lin (multiple S next & r_most ✕ S_above & S_above) (reify atom) unfold follows in tt)
+        (lin (multiple S next & r_most ✕ S_above & S_above) (reify atom) unfold follows in tt) got)
+
+pub no_level : (rows : List (List Float)) (p : ℕ) (first : List Hom) → AfterLevels rows p first first 0
+no_level rows p first =
+    (omega, omega, λ k A Q S E weights usual given j it x from to it_is x_is.
+      wider x _ _ _ _ _ (lin (//_nonneg 0 1) (reify atom) unfold follows in tt) (lin (//_nonneg 0 1) (reify atom) unfold follows in tt)
+        (given j it x from to it_is x_is))

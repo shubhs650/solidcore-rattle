@@ -550,7 +550,7 @@ pub struct SeamCrvReview<O> {
 ///
 /// [`SolidError::InvalidInput`] for an empty classification; those of
 /// `SmCurveInterval::GetIvlBound_EdgeuseObj`.
-pub fn review_start_and_stop_on_seam_crv_classifies<O: ClassObject>(
+pub fn review_start_and_stop_on_seam_crv_classifies<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     classification: &mut CurveClassification<O>,
@@ -1809,7 +1809,7 @@ pub fn fix_uv_trim_curves(
 /// [`SolidError::NotFound`] for a dangling id; [`SolidError::InvalidInput`] for a
 /// vertex object `vertex_of` cannot resolve or missing topology upstream dereferences;
 /// those of [`eu1::delete_uv_trim_curve`].
-pub fn remove_suspect_split_at_seam_uv_trim_curves<O: ClassObject>(
+pub fn remove_suspect_split_at_seam_uv_trim_curves<O: ClassObject + 'static>(
     b: &mut Brep,
     classification: &CurveClassification<O>,
     vertex_of: impl Fn(O) -> Option<VertexId>,

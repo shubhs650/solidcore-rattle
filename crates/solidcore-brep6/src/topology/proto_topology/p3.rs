@@ -191,7 +191,7 @@ use super::p2::ProtoBrep;
 // ---- the manager's members ------------------------------------------------------------
 
 /// Methods of [`ProtoTopologyManager`] that need more than its own crate has.
-pub trait ProtoTopologyManagerInBrep6Part4<O: ClassObject>: Sized {
+pub trait ProtoTopologyManagerInBrep6Part4<O: ClassObject + 'static>: Sized {
     fn find_or_create_proto_vertex_pcs(
         &mut self,
         k: &Kernel,
@@ -383,7 +383,7 @@ pub trait ProtoTopologyManagerInBrep6Part4<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> ProtoTopologyManagerInBrep6Part4<O> for ProtoTopologyManager<O> {
+impl<O: ClassObject + 'static> ProtoTopologyManagerInBrep6Part4<O> for ProtoTopologyManager<O> {
     /// `SmProtoTopologyManager::FindOrCreateProtoVertex(rPC1, rPC2, rpNewPV,
     /// pbWasCreated)`: the proto vertex for a point two classifications agree on
     /// (found within the tolerance, else created) and whether it was created. `None`
@@ -2742,7 +2742,7 @@ fn xsect_tol<O: Copy>(brep: &impl ProtoBrep<O>, v1: O, v2: O) -> Result<f64> {
 }
 
 /// Methods of [`ProtoTopologyManager`] that need more than its own crate has.
-pub trait ProtoTopologyManagerInBrep6Part5<O: ClassObject>: Sized {
+pub trait ProtoTopologyManagerInBrep6Part5<O: ClassObject + 'static>: Sized {
     fn find_proto_vertex_holding(
         &mut self,
         k: &Kernel,
@@ -2769,7 +2769,7 @@ pub trait ProtoTopologyManagerInBrep6Part5<O: ClassObject>: Sized {
     ) -> Result<bool>;
 }
 
-impl<O: ClassObject> ProtoTopologyManagerInBrep6Part5<O> for ProtoTopologyManager<O> {
+impl<O: ClassObject + 'static> ProtoTopologyManagerInBrep6Part5<O> for ProtoTopologyManager<O> {
     /// `FindProtoVertex(rPosition)` for the point `pc1`, `pc2` classify: the closest listed
     /// proto vertex that holds it. `within` is the closest one the point is not proved apart
     /// from (not upstream: [`ProtoTopologyManager::find_proto_vertex_within`], where upstream's
@@ -2991,7 +2991,7 @@ impl<O: ClassObject> ProtoTopologyManagerInBrep6Part5<O> for ProtoTopologyManage
 ///
 /// Those of the evaluations and the local solves; `Unported` and `Cancelled` from the
 /// length bound.
-fn edge_piece_in_face_band<O: ClassObject>(
+fn edge_piece_in_face_band<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ProtoBrep<O>,
     edge: O,
@@ -3088,7 +3088,7 @@ fn edge_piece_in_face_band<O: ClassObject>(
 /// # Errors
 ///
 /// [`SolidError::Unported`] from the evaluations.
-fn edge_crossing_sine<O: ClassObject>(
+fn edge_crossing_sine<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ProtoBrep<O>,
     curve: Option<O>,
@@ -3139,7 +3139,7 @@ fn edge_crossing_sine<O: ClassObject>(
 /// Not upstream: the unit tangent of the edge `pc` classifies onto, at its point there;
 /// `None` when it is on no edge with a curve, its parameters are unset, the evaluation
 /// fails or the tangent vanishes.
-fn edge_direction<O: ClassObject>(
+fn edge_direction<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ProtoBrep<O>,
     pc: &PointClassification<O>,
@@ -3193,7 +3193,7 @@ fn edge_direction<O: ClassObject>(
 /// sub-domain of the curve lying on the face's inside side of `t`. This keeps
 /// [`Curve::crossing_reach_within`] invariant to arbitrary UV domain padding outside the
 /// face's trim loop.
-fn crossing_curve_domain<O: ClassObject>(
+fn crossing_curve_domain<O: ClassObject + 'static>(
     geometry: &impl ProtoBrep<O>,
     curve: Option<O>,
     t: f64,
@@ -3237,7 +3237,7 @@ fn crossing_curve_domain<O: ClassObject>(
 }
 
 #[allow(clippy::too_many_arguments)] // the point, what fixes it and how well
-fn crossing_region<O: ClassObject>(
+fn crossing_region<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ProtoBrep<O>,
     crossing: Option<(O, f64)>,
@@ -3332,7 +3332,7 @@ fn crossing_region<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the edge's use walk.
-fn runs_along_seam<O: ClassObject>(
+fn runs_along_seam<O: ClassObject + 'static>(
     geometry: &impl ProtoBrep<O>,
     end: &PointClassification<O>,
     mid: &PointClassification<O>,
@@ -3368,7 +3368,7 @@ fn runs_along_seam<O: ClassObject>(
 /// # Errors
 ///
 /// Those of [`edge_crossing_sine`].
-fn crossing_sine<O: ClassObject>(
+fn crossing_sine<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ProtoBrep<O>,
     classification1: &CurveClassification<O>,
@@ -3423,7 +3423,7 @@ fn crossing_sine<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the zone tolerances; an unported or cancelled evaluation.
-fn crosses_edges_clear<O: ClassObject>(
+fn crosses_edges_clear<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ProtoBrep<O>,
     crossing: Option<(O, f64)>,
@@ -3475,7 +3475,7 @@ fn crosses_edges_clear<O: ClassObject>(
 }
 
 /// Not upstream (solidcraft#22787): whether `pc` lies on an edge whose curve is `curve`.
-fn on_edge_curve<O: ClassObject>(
+fn on_edge_curve<O: ClassObject + 'static>(
     geometry: &impl ProtoBrep<O>,
     pc: &PointClassification<O>,
     curve: O,

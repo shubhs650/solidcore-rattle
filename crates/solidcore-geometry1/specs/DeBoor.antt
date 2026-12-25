@@ -1,0 +1,226 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What de Boor's algorithm promises: the point of a spline, each number of it as near to the exact one as its bound says.
+-- A finite float x stands for the rational `val x`.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, suc, zero, ◌^◌
+from Rattle.solidcore_base.specs use IsGamma
+from Rattle.solidcore_geometry1.types use eval-collapse-DeBoorPlan as Plan, eval-collapse-Hom as Hom, eval-collapse-Off as Off
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Float use Float, binary64
+from native.List use get_elem?, length
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌//◌, ◌≤◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- ---- De Boor's algorithm
+
+-- The float a stands for the weight A, which three roundings have moved: t - lo, hi - lo, and their quotient.
+abbrev pub Weighs : (a : Float) (A : ℚ) → Type 0
+Weighs a A = IsFinite a × (𝟘 ≤ val a) × (val a ≤ 𝟙) × (𝟘 ≤ A) × (A ≤ 𝟙) × (abs (val a - A) ≤ 4 // (2 ^ 53))
+
+-- A finite number whose differences don't overflow
+abbrev pub Usable : (x : Float) → Type 0
+Usable x = IsFinite x × (abs (val x) ≤ nat (2 ^ 1000))
+
+-- The float x is at most S in size, and at most E away from X.
+abbrev pub Near : (x : Float) (X S E : ℚ) → Type 0
+Near x X S E = IsFinite x × (abs (val x) ≤ S) × (abs (val x - X) ≤ E)
+
+-- Sizes between which no product underflows by a share of S that counts, and nothing overflows
+abbrev pub IsUsual : (most S : ℚ) → Type 0
+IsUsual most S = (1 // (2 ^ 1000) ≤ S) × (S ≤ most)
+
+-- What a step gives for one coordinate: with u = 2 ^ -53, the size grows by at most 4 u S, and the error by 11.1 u S.
+abbrev pub IsStep : (a x y r : Float) → Type 0
+IsStep a x y r = (A X Y S E : ℚ) → Weighs a A → IsUsual (nat (2 ^ 1001)) S → Near x X S E → Near y Y S E
+    → Near r ((𝟙 - A) * X + A * Y) (S + 4 // (2 ^ 53) * S) (E + 111 // N.◌*◌ 10 (2 ^ 53) * S)
+
+abbrev pub IsMixed : (a : Float) (q c r : List Float) → Type 0
+IsMixed a q c r = (k : ℕ) (z : Float) → get_elem? r k ≡ some z
+    → (x y : Float) × (get_elem? q k ≡ some x) × (get_elem? c k ≡ some y) × IsStep a x y z
+
+abbrev pub Allows : {A E : Type 0} (result : Result A E) (claim : Type 0) → Type 0
+Allows result claim = elim result [ Ok _ ↦ claim | Err _ ↦ Unit ]
+
+-- The point i of a level comes from two points of the level before, by the weight in the row.
+abbrev pub IsMixedPoint : (row : List Float) (old new : List Hom) (i : ℕ) → Type 0
+IsMixedPoint row old new i =
+    (a : Float) × (before same now : Hom)
+    × (get_elem? row i ≡ some a)
+    × (get_elem? old (N.◌-◌ i 1) ≡ some before)
+    × (get_elem? old i ≡ some same)
+    × (get_elem? new i ≡ some now)
+    × IsMixed a before.h same.h now.h
+
+abbrev pub IsLevel : (row : List Float) (r p : ℕ) (old new : List Hom) → Type 0
+IsLevel row r p old new = (i : ℕ) → r N.≤ i → i N.≤ p → IsMixedPoint row old new i
+
+-- On the way from p down to r: what is above j is done, and the rest as it was.
+abbrev pub IsDownTo : (row : List Float) (p : ℕ) (old now : List Hom) (j : ℕ) → Type 0
+IsDownTo row p old now j =
+    (j N.≤ p)
+    × ((i : ℕ) → i N.≤ j → get_elem? now i ≡ get_elem? old i)
+    × ((i : ℕ) → j N.< i → i N.≤ p → IsMixedPoint row old now i)
+
+-- ---- The largest of the points' coordinates and errors
+
+abbrev pub Every : {A : Type 0} (is_so : A → Type 0) (items : List A) → Type 0
+Every is_so [] = Unit
+Every is_so (item ∷ more) = is_so item × Every is_so more
+
+-- Each coordinate of the point from the first number to before the second
+abbrev pub Coordinates : (claim : Float → Type 0) (from to : ℕ) (it : Hom) → Type 0
+Coordinates claim from to it = (k : ℕ) (x : Float) → from N.≤ k → k N.< to → get_elem? it.h k ≡ some x → claim x
+
+abbrev pub IsLargestSize : (from to : ℕ) (points : List Hom) (m : Float) → Type 0
+IsLargestSize from to points m = Every (Coordinates IsFinite from to) points
+    → IsFinite m × (𝟘 ≤ val m)
+      × Every (Coordinates (λ x. abs (val x) ≤ val m) from to) points
+      × ((most : ℚ) → 𝟘 ≤ most → Every (Coordinates (λ x. abs (val x) ≤ most) from to) points → val m ≤ most)
+
+abbrev pub IsLargestError : (error : Hom → Float) (points : List Hom) (m : Float) → Type 0
+IsLargestError error points m = Every (λ it. IsFinite (error it)) points
+    → IsFinite m × (𝟘 ≤ val m)
+      × Every (λ it. val (error it) ≤ val m) points
+      × ((most : ℚ) → 𝟘 ≤ most → Every (λ it. val (error it) ≤ most) points → val m ≤ most)
+
+-- The errors of x, y and z, and of the weight, and the sizes of both
+abbrev pub AreFourLargest : (points : List Hom) (ex ew sx sw : Float) → Type 0
+AreFourLargest points ex ew sx sw =
+    IsLargestError (λ it. it.ex) points ex × IsLargestError (λ it. it.ew) points ew
+    × IsLargestSize 0 3 points sx × IsLargestSize 3 4 points sw
+
+abbrev pub AreLargest : (points : List Hom) (result : List Float) → Type 0
+AreLargest points result = (ex ew sx sw : Float) × (result ≡ ex ∷ ew ∷ sx ∷ sw ∷ []) × AreFourLargest points ex ew sx sw
+
+-- So far, of the points before those that are left
+abbrev pub AreLargestSoFar : (points rest : List Hom) (ex ew sx sw : Float) → Type 0
+AreLargestSoFar points rest ex ew sx sw = (done : List Hom) × (points ≡ done ++ rest) × AreFourLargest done ex ew sx sw
+
+-- ---- All levels
+
+-- De Boor's algorithm without rounding: the point j of a level, from the points Q and the weights of each level's row.
+abbrev pub exact_point : (A : ℕ → ℕ → ℚ) (Q : ℕ → ℚ) (level j : ℕ) → ℚ
+exact_point A Q zero j = Q j
+exact_point A Q (suc r) j = (𝟙 - A r j) * exact_point A Q r (N.◌-◌ j 1) + A r j * exact_point A Q r j
+
+abbrev pub AreWeights : (rows : List (List Float)) (p : ℕ) (A : ℕ → ℕ → ℚ) → Type 0
+AreWeights rows p A = (r j : ℕ) (row : List Float) (a : Float) → r N.< j → j N.≤ p
+    → get_elem? rows r ≡ some row → get_elem? row j ≡ some a → Weighs a (A r j)
+
+-- The coordinate k of the points from the first number to the second stands for X, with that size and error.
+abbrev pub Stands : (points : List Hom) (k : ℕ) (X : ℕ → ℚ) (S E : ℚ) (from to : ℕ) → Type 0
+Stands points k X S E from to = (j : ℕ) (it : Hom) (x : Float) → from N.≤ j → j N.≤ to
+    → get_elem? points j ≡ some it → get_elem? it.h k ≡ some x → Near x (X j) S E
+
+-- What r levels give, for r at most 25
+abbrev pub AfterLevels : (rows : List (List Float)) (p : ℕ) (first now : List Hom) (r : ℕ) → Type 0
+AfterLevels rows p first now r =
+    (r N.≤ p) × (r N.≤ length rows)
+    × ((k : ℕ) (A : ℕ → ℕ → ℚ) (Q : ℕ → ℚ) (S E : ℚ) → AreWeights rows p A → IsUsual (nat (2 ^ 1000)) S
+        → Stands first k Q S E 0 p
+        → Stands now k (exact_point A Q r) (S + nat r * (6 // (2 ^ 53) * S)) (E + nat r * (23 // (2 ^ 54) * S)) r p)
+
+-- The given numbers of the points up to p are finite and at most S, and so are their errors, which aren't below zero.
+abbrev pub AreGiven : (error : Hom → Float) (from to : ℕ) (points : List Hom) (p : ℕ) (S : ℚ) → Type 0
+AreGiven error from to points p S = (j : ℕ) (it : Hom) → j N.≤ p → get_elem? points j ≡ some it
+    → Coordinates (λ x. IsFinite x × (abs (val x) ≤ S)) from to it × IsFinite (error it) × (val (error it) ≤ S)
+
+-- One of them is S in size.
+abbrev pub IsReached : (from to : ℕ) (points : List Hom) (p : ℕ) (S : ℚ) → Type 0
+IsReached from to points p S = (j k : ℕ) × (it : Hom) × (x : Float)
+    × (j N.≤ p) × (from N.≤ k) × (k N.< to) × (get_elem? points j ≡ some it) × (get_elem? it.h k ≡ some x) × (abs (val x) ≡ S)
+
+-- If the points stand for others, each within its error, then what is computed is as near to what de Boor's algorithm
+-- gives for those, without rounding and with the weights A, as its error says.
+abbrev pub IsNearExact : (error : Hom → Float) (from to : ℕ) (A : ℕ → ℕ → ℚ) (points : List Hom) (p : ℕ) (out : Hom) → Type 0
+IsNearExact error from to A points p out =
+    (S : ℚ) → IsUsual (nat (2 ^ 1000)) S → AreGiven error from to points p S → IsReached from to points p S
+    → (k : ℕ) (Q : ℕ → ℚ) (z : Float) → from N.≤ k → k N.< to
+    → ((j : ℕ) (it : Hom) (x : Float) → j N.≤ p → get_elem? points j ≡ some it → get_elem? it.h k ≡ some x → abs (val x - Q j) ≤ val (error it))
+    → get_elem? out.h k ≡ some z
+    → IsFinite z × IsFinite (error out) × (abs (val z - exact_point A Q p p) ≤ val (error out))
+
+abbrev pub IsBounded : (error : Hom → Float) (from to : ℕ) (rows : List (List Float)) (points : List Hom) (p : ℕ) (out : Hom) → Type 0
+IsBounded error from to rows points p out =
+    (A : ℕ → ℕ → ℚ) → AreWeights rows p A → IsNearExact error from to A points p out
+
+abbrev pub IsCombined : (p : ℕ) (g : Float) (rows : List (List Float)) (points : List Hom) (result : Result Hom Off) → Type 0
+IsCombined p g rows points result = elim result [
+  | Ok out ↦ IsGamma (12 N.* p N.+ 4) g → IsBounded (λ it. it.ex) 0 3 rows points p out × IsBounded (λ it. it.ew) 3 4 rows points p out
+  | Err _ ↦ Unit
+]
+
+-- ---- The weights of all levels, from the knots
+
+abbrev pub Allowed : {A E : Type 0} (result : Result A E) (claim : A → Type 0) → Type 0
+Allowed result claim = elim result [ Ok it ↦ claim it | Err _ ↦ Unit ]
+
+-- Numbers that don't overflow, none smaller than one before it
+abbrev pub IsAscending : List Float → Type 0
+IsAscending knots =
+    (i j : ℕ) (a b : Float) → get_elem? knots i ≡ some a → get_elem? knots j ≡ some b → i N.≤ j → Usable a × Usable b × (val a ≤ val b)
+
+-- t is brought into the domain, from the knot p to the knot n. If it's there, it stays as it is.
+abbrev pub IsOnto : (knots : List Float) (p n : ℕ) (t : Float) (result : Option Float) → Type 0
+IsOnto knots p n t none = Unit
+IsOnto knots p n t (some inside) =
+    (lo hi : Float) × (get_elem? knots p ≡ some lo) × (get_elem? knots n ≡ some hi)
+    × (Usable lo → Usable hi → Usable t → val lo ≤ val hi
+      → Usable inside × (val lo ≤ val inside) × (val inside ≤ val hi)
+        × (val lo ≤ val t → val t ≤ val hi → inside ≡ t))
+
+-- The knot k is the last of the domain that is at most t, and the next one is at least t.
+abbrev pub IsLastBefore : (knots : List Float) (p n : ℕ) (t : Float) (k : ℕ) → Type 0
+IsLastBefore knots p n t k = p N.< n → n N.< length knots → IsAscending knots → IsFinite t
+    → ((lo hi : Float) → get_elem? knots p ≡ some lo → get_elem? knots n ≡ some hi → (val lo ≤ val t) × (val t ≤ val hi))
+    → (p N.≤ k) × (k N.< n)
+      × ((start : Float) → get_elem? knots k ≡ some start → val start ≤ val t)
+      × ((end : Float) → get_elem? knots (suc k) ≡ some end → val t ≤ val end)
+
+abbrev pub IsWeight : (t lo hi a : Float) → Type 0
+IsWeight t lo hi a = Usable t → Usable lo → Usable hi → val lo ≤ val t → val t ≤ val hi
+    → Weighs a ((val t - val lo) / (val hi - val lo))
+
+-- The row of level r has its weights from r to before j.
+abbrev pub IsWeighed : (knots : List Float) (first p r : ℕ) (t : Float) (row : List Float) (end : ℕ) → Type 0
+IsWeighed knots first p r t row end = (j : ℕ) (a : Float) → r N.≤ j → j N.< end → get_elem? row j ≡ some a
+    → (lo hi : Float)
+      × (get_elem? knots (first N.+ j) ≡ some lo)
+      × (get_elem? knots (first N.+ j N.+ suc p N.- r) ≡ some hi)
+      × IsWeight t lo hi a
+
+abbrev pub AreWeighed : (knots : List Float) (first p : ℕ) (t : Float) (rows : List (List Float)) (end : ℕ) → Type 0
+AreWeighed knots first p t rows end = (r : ℕ) (row : List Float) → r N.< end → get_elem? rows r ≡ some row
+    → IsWeighed knots first p (suc r) t row (suc p)
+
+abbrev pub knot : (knots : List Float) (i : ℕ) → ℚ
+knot knots i = elim (get_elem? knots i) [ some x ↦ val x | none ↦ 𝟘 ]
+
+-- The weights of de Boor's algorithm at T without rounding, by the row (the level less 1) and the point
+abbrev pub exact_weight : (knots : List Float) (first p : ℕ) (T : ℚ) (r j : ℕ) → ℚ
+exact_weight knots first p T r j =
+    let lo = knot knots (first N.+ j) in
+    (T - lo) / (knot knots (first N.+ j N.+ p N.- r) - lo)
+
+abbrev pub IsPlan : (p : ℕ) (knots : List Float) (n : ℕ) (t : Float) (plan : Plan) → Type 0
+IsPlan p knots n t plan =
+    (plan.p ≡ p) × IsGamma (12 N.* p N.+ 4) plan.g
+    × (inside : Float) × IsOnto knots p n t (some inside)
+    × (IsAscending knots → Usable t
+      → (first : Float) × (get_elem? knots (plan.first N.+ p) ≡ some first) × (val first ≤ val inside)
+        × ((next : Float) → get_elem? knots (suc (plan.first N.+ p)) ≡ some next → val inside ≤ val next)
+        × AreWeights plan.alphas p (exact_weight knots plan.first p (val inside)))
+
+-- A plan and what is computed with it, together: the point of the spline at t, brought into the domain. The knot
+-- `first + p` is the last one at or before that, and the points are the spline's from `first` on.
+abbrev pub IsEvaluated : (p : ℕ) (knots : List Float) (n : ℕ) (t : Float) (first : ℕ) (points : List Hom) (out : Hom) → Type 0
+IsEvaluated p knots n t first points out =
+    (inside start : Float) × IsOnto knots p n t (some inside)
+    × (get_elem? knots (first N.+ p) ≡ some start) × (val start ≤ val inside)
+    × ((next : Float) → get_elem? knots (suc (first N.+ p)) ≡ some next → val inside ≤ val next)
+    × IsNearExact (λ it. it.ex) 0 3 (exact_weight knots first p (val inside)) points p out
+    × IsNearExact (λ it. it.ew) 3 4 (exact_weight knots first p (val inside)) points p out

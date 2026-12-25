@@ -39,7 +39,7 @@ const OP_UV: &str = "intersect::curve_class::p2::interval_uv";
 pub const OP_REFINE: &str = "intersect::curve_class::p2::refine_cci_to_surfaces";
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep3<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep3<O: ClassObject + 'static>: Sized {
     fn assign_from(
         &mut self,
         k: &Kernel,
@@ -74,7 +74,7 @@ pub trait CurveClassificationInBrep3<O: ClassObject>: Sized {
     ) -> Result<Point2>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep3<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep3<O> for CurveClassification<O> {
     /// Makes this classification a copy of `other` (`operator=`): every member, the
     /// target loops and the intervals (the interval array is sized with
     /// [`CurveClassification::set_size`], so an empty `other` frees it). An owned curve
@@ -308,7 +308,7 @@ impl<O: ClassObject> CurveClassificationInBrep3<O> for CurveClassification<O> {
 /// [`SolidError::InvalidInput`] for no edge where the refinement starts (upstream
 /// dereferences it); [`SolidError::Unported`] from there on: the edge's curve
 /// (`SmEdge::GetCurve`, unit `topology.edge`) comes first.
-pub fn refine_cci_to_surfaces<O: ClassObject, S: Copy>(
+pub fn refine_cci_to_surfaces<O: ClassObject + 'static, S: Copy>(
     classification: &CurveClassification<O>,
     solution: &Solution<S>,
     edge: Option<O>,
@@ -436,7 +436,7 @@ pub fn refine_on_pair(
 }
 
 /// The B-rep edge behind `edge` (`SmEdge::GetInterval` and the like).
-pub fn tail_edge_interval<O: ClassObject>(
+pub fn tail_edge_interval<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     edge: O,
 ) -> Result<Extent1d> {
@@ -445,7 +445,7 @@ pub fn tail_edge_interval<O: ClassObject>(
 }
 
 /// `pEdge->GetCurve()`, copied.
-pub fn tail_edge_curve<O: ClassObject>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<Curve> {
+pub fn tail_edge_curve<O: ClassObject + 'static>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<Curve> {
     Ok(super::p3::edge_curve(geometry, edge)?
         .ok_or(SolidError::invalid_input(OP_REFINE, "edge without a curve"))?
         .clone())
@@ -480,7 +480,7 @@ pub struct Modified {
 /// `SER(pSrcCurve3d->LocalCurveIntersect(..))` and the solution update after it:
 /// `false` for a failing status (upstream returns it; every caller ignores it).
 #[allow(clippy::too_many_arguments)]
-pub fn tail_curve_curve<O: ClassObject, S: Copy>(
+pub fn tail_curve_curve<O: ClassObject + 'static, S: Copy>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     classification: &CurveClassification<O>,

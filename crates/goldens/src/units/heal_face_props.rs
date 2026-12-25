@@ -1568,7 +1568,7 @@ fn status(r: solidcore::Result<()>) -> Result<f64, solidcore::SolidError> {
     }
 }
 
-pub(crate) fn snapshot<O: LoopObject>(p: &FaceProps<O>, face: FaceId) -> Vec<f64> {
+pub(crate) fn snapshot<O: LoopObject + 'static>(p: &FaceProps<O>, face: FaceId) -> Vec<f64> {
     let t = |x: solidcore::heal::face_props::Tri| x.code() as f64;
     let mut o: Vec<f64> = vec![p.prop_stage.code() as f64];
     o.push(p.not_yet_face_type.code() as f64);
@@ -1705,7 +1705,7 @@ fn stage3_loop_snapshot(b: &Brep, p: &FaceProps<H>, face: FaceId) -> Vec<f64> {
     o
 }
 
-pub(crate) fn seed<O: LoopObject>(p: &mut FaceProps<O>, face: FaceId, field: i64, idx: i64, v: f64) {
+pub(crate) fn seed<O: LoopObject + 'static>(p: &mut FaceProps<O>, face: FaceId, field: i64, idx: i64, v: f64) {
     use solidcore::heal::face_props::{MixedLinkType as M, Tri};
     let tri = |x: f64| match x as i64 {
         0 => Tri::False,

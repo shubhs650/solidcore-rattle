@@ -52,7 +52,8 @@ far were a `NaN`'s sign, the order of equal elements, or a function of `std` in 
 2. `port generate`, then `tools/rk prove --trial CRATE`. It lists each open goal with all that is known there, in about 10 s for
    `cad-geom`; `--only PREFIX` narrows it.
 3. Answer the goals in `contracts/CRATE/proofs/`. A loop's invariant goes in `proofs/Invariants.antt`.
-4. `tools/rk prove CRATE`, which is what counts, and a row in `docs/PROOF-STATUS.md`.
+4. `tools/rk prove CRATE`, which is what counts, and a row in `docs/PROOF-STATUS.md`. It also notes in `docs/proofs.json` which files the
+   proof was of. `tools/rk proved CRATE` then says whether the crate and all below it are proved as they stand, and fails if not.
 
 If upstream changes such a function, its goals change too, and the trial shows which answers no longer fit.
 
@@ -71,6 +72,20 @@ If upstream changes such a function, its goals change too, and the trial shows w
    golden numbers may have changed, which is fine as long as both versions agree.
 6. Prove the changed crates again.
 7. Update the counts in `STATUS.md`.
+
+### What one move cost in a rehearsal
+
+On 24 December the steps up to `port generate` were tried with solidcore's newest commit then, `69b1cc7f`, against the pinned `ba0ef954`. It
+changes 571 files by 104,209 lines, 123 of them new files. The pin itself stays where it is. What didn't go through by itself:
+
+- One name in `unstable.txt` that upstream no longer has. The port stops and names it: delete the line.
+- Three patches: two hunks of `solidcore-kernel-whole.patch` (`curve/curve/p2.rs`, `topology/face/p4.rs`), one of `solidcore-sweep.patch`, and
+  one of `cad-geom.patch`, whose function had only moved. `git apply --reject` on the crate as generated without its patch shows them; put
+  the edit in the new place and save the patch again.
+- The cut plans of the kernel and of the blends, which don't know the new modules: `tools/refs/run`, then `tools/cut/plan` (rule 18). The
+  first needs about 9 GB of memory for the kernel.
+
+No new rule was needed.
 
 A test that catches a panic can't pass in Rattle. If upstream adds one, give it a line in `tools/aborts.txt` with the panic that ends
 it, and an entry in `STATUS.md`. That is only for tests whose subject is the catching.

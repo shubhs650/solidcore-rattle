@@ -8738,6 +8738,7 @@ geometry6 fn tied_to
 pub fn tied_to
 geometry6 fn holds_vertex
 pub fn holds_vertex
+geometry8 fn insert_point_read_only
 geometry7 fn insert_at
 pub fn insert_at
 geometry6 fn slot_mut
@@ -9104,6 +9105,7 @@ brep6 struct Mutable
 pub struct Mutable
 geometry4 fn unresolved_mut
 pub fn unresolved_mut
+geometry8 fn insert_interval_read_only
 brep6 fn context_with
 pub fn member_vertex
 geometry4 fn wrong_target

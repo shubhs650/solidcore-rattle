@@ -1,0 +1,82 @@
+{
+ "cad_geom": {
+  "below": "369ee2b386cdfdd538a5900bf3a3afd8",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "f7985bb343aa7df8ad5e5cb18026be40"
+ },
+ "cad_mesh": {
+  "below": "cae240f96a8dad303d7e100cadc72010",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "f771e37c52d940fafd318121046a0498"
+ },
+ "cad_refusals": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "f91b5d2880615ab0ac76f51456df70d3"
+ },
+ "cad_values": {
+  "below": "1cbb09755a52ab9754d419b6c8ce0747",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "e0d1bce634970083846000682ffe92da"
+ },
+ "caught": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "31c40a3077ab6d2136a8920f90ed7ef0"
+ },
+ "flate2": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "2873234fd945ba2135fcfedf10c49fd3"
+ },
+ "libm": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "c14fe1834a4cd61905cc3e1101174161"
+ },
+ "rayon": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "2c0ca55e126a94c19f5638802bab1d8b"
+ },
+ "serde": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "dcdf7550033d23940d22008852568ec8"
+ },
+ "serde_json": {
+  "below": "1cbb09755a52ab9754d419b6c8ce0747",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "b6794f2a6a1c41be4ec307938175706d"
+ },
+ "solidcore_failure": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "17401ab66a196b5c2b621eb714a1f4f0"
+ },
+ "solidcore_numerics": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "354a452b113948fa72cd10978b685492"
+ },
+ "solidcore_nurbs": {
+  "below": "e9b2b0ce100bdb17d3d1b6f660116faf",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "c5eb373fd9d07a6d0a28730a753f33bf"
+ },
+ "solidcore_par": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "d0cbdf3d724d10646fd50885438b1c70"
+ },
+ "solidcore_weld_values": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "3cb5eeb6f512c9beace26341a089c562"
+ },
+ "unstable": {
+  "below": "cae66941d9efbd404e4d88758ea67670",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "ad7c0e908d023d7b920212dd802a7466"
+ }
+}

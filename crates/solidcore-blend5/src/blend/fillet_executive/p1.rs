@@ -161,7 +161,7 @@ use crate::topology::{loopuse, vertex, Brep, EdgeId};
 ///
 /// A production session can load its concrete solvers without implementing unrelated
 /// executive operations. Full adapters retain their behavior through delegation.
-pub trait SolverLoadingAccess<O: ClassObject + SolutionObject + Ord> {
+pub trait SolverLoadingAccess<O: ClassObject + SolutionObject + Ord + 'static> {
     /// The retained concrete solver's mutable base.
     ///
     /// # Errors
@@ -199,7 +199,7 @@ pub trait SolverLoadingAccess<O: ClassObject + SolutionObject + Ord> {
 
 impl<O, A> SolverLoadingAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn load_solver_base_mut(
@@ -226,7 +226,7 @@ where
 }
 
 /// Methods of [`FilletExecutive`] that need more than its own crate has.
-pub trait FilletExecutiveInBlend5<O: ClassObject + SolutionObject + Ord>: Sized {
+pub trait FilletExecutiveInBlend5<O: ClassObject + SolutionObject + Ord + 'static>: Sized {
     fn load_fillet_solver<A: SolverLoadingAccess<O> + ?Sized>(
         &mut self,
         k: &Kernel,
@@ -247,7 +247,7 @@ pub trait FilletExecutiveInBlend5<O: ClassObject + SolutionObject + Ord>: Sized 
         A: ExecutiveAccess<O> + ?Sized,;
 }
 
-impl<O: ClassObject + SolutionObject + Ord> FilletExecutiveInBlend5<O> for FilletExecutive<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> FilletExecutiveInBlend5<O> for FilletExecutive<O> {
     /// `LoadFilletSolver`: retain the solver, its actual executive binding and the
     /// incident edge uses of its vertices, preserving native insertion order.
     ///
@@ -397,7 +397,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutiveInBlend5<O> for Fille
 }
 
 /// Methods of [`FilletExecutive`] that need more than its own crate has.
-pub trait FilletExecutiveInBlend5Part2<O: ClassObject + SolutionObject + Ord>: Sized {
+pub trait FilletExecutiveInBlend5Part2<O: ClassObject + SolutionObject + Ord + 'static>: Sized {
     fn create_smooth_edge_sequence<A>(
         &mut self,
         k: &mut Kernel,
@@ -408,7 +408,7 @@ pub trait FilletExecutiveInBlend5Part2<O: ClassObject + SolutionObject + Ord>: S
         A: SmoothSequenceAccess<O> + ?Sized,;
 }
 
-impl<O: ClassObject + SolutionObject + Ord> FilletExecutiveInBlend5Part2<O> for FilletExecutive<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> FilletExecutiveInBlend5Part2<O> for FilletExecutive<O> {
     /// `SmFilletExecutive::CreateSmoothEdgeSequence(rSmoothSequence)` (`SmFilletExecutive.cpp:4704`):
     /// orients the edges of `sequence` into sequence order, trims each edge curve to its
     /// edge interval, rescales and translates intervals after the first so consecutive
@@ -567,7 +567,7 @@ impl<O: ClassObject + SolutionObject + Ord> FilletExecutiveInBlend5Part2<O> for 
 
 /// Live adapter operations used by `CollectTangentEdgeSequence` and
 /// `CreateSmoothEdgeSequence`.
-pub trait SmoothSequenceAccess<O: ClassObject + SolutionObject + Ord> {
+pub trait SmoothSequenceAccess<O: ClassObject + SolutionObject + Ord + 'static> {
     /// `pEdge->GetEdgeuses(sEdgeuses)` (used by `GetFilletSolverOfEdge`).
     ///
     /// # Errors

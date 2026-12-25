@@ -652,7 +652,7 @@ pub(crate) fn face_has_seam(k: &Kernel, b: &Brep, f: FaceId) -> Option<bool> {
 }
 
 /// `SmCurveClassification::ReSet()` with its defaults.
-pub fn reset_classification<O: ClassObject>(k: &Kernel, cc: &mut CurveClassification<O>) -> Result<()> {
+pub fn reset_classification<O: ClassObject + 'static>(k: &Kernel, cc: &mut CurveClassification<O>) -> Result<()> {
     cc.reset(k, &ResetOptions::default())
 }
 

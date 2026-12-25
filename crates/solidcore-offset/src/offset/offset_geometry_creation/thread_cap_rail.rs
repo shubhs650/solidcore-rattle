@@ -69,7 +69,7 @@ fn trim_to_edge(k: &Kernel, curve: &mut Curve, span: Extent1d) -> Result<bool> {
 }
 
 impl OffsetGeometryCreation {
-    pub(super) fn transfer_cap_rail<O: ClassObject + SolutionObject>(
+    pub(super) fn transfer_cap_rail<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &mut impl OffsetExecutive<O>,

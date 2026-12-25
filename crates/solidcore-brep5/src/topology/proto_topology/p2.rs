@@ -48,7 +48,7 @@ use super::p1::SeamStraddle;
 use super::p1::VertexDefId;
 use super::p1::VertexDefinition;
 
-impl<O: ClassObject> ProtoTopologyManager<O> {
+impl<O: ClassObject + 'static> ProtoTopologyManager<O> {
     pub fn vd_ref(&self, vd: VertexDefId) -> Result<&VertexDefinition<O>> {
         self.vertex_def(vd)
             .ok_or(dangling("vertex definition is deleted"))

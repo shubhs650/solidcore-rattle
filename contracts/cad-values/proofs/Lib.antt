@@ -1,0 +1,202 @@
+-- SPDX-License-Identifier: Apache-2.0
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+mod Lists
+mod Walks
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.cad_values.crate.needs {𝓁} as needs
+from Rattle.cad_values.crate.proofs.Lists use all_passed, allowed, allowed_with, head_is, is_in, passed_on
+from Rattle.cad_values.crate.proofs.Walks use ends_of, is_loop, walks_on
+from Rattle.cad_values.specs use Allows, Every, IsFaceOf, IsLoopOf, IsShellOf
+from Rattle.cad_values.types use brep-OrientedEdge as OrientedEdge
+from Prim.Native.Nat use ℕ, ◌<◌
+from native.List use get_elem?, length
+from std.List use ◌∷◌
+from std.Logic use inl, inr
+from std.Option use none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+pub brep-topology-check_loop-loop-u-preserved : needs.brep-topology-check_loop-loop-u-preserved-goal
+brep-topology-check_loop-loop-u-preserved known =
+    let now = known.loop-u in
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    let edge = known.in_ok-edge.field-0.now in
+    let found = rw known.in_ok-edge.is at known.get-edge.ensures.value in
+    let (starts, ends) = ends_of edge known.in-Some.field-0.now _ _
+        known.if-forward.value-field-0 known.if-forward.value-field-1
+        known.element-edge-vertices.is known.element-edge-vertices-2.is
+      (elim known.if-forward.branch [
+        | inl way ↦ inl (way.if-forward.is, way.value-field-0-is, way.value-field-1-is)
+        | inr way ↦ inr (way.if-forward.is, way.value-field-0-is, way.value-field-1-is)
+      ]) in
+    walks_on _ _ _ _ _ now.last _ known.in-Some.field-0.now edge
+      known.if-forward.value-field-0 known.if-forward.value-field-1
+      now.invariant
+      next (ap (λ it. get_elem? it known.in-Some.field-0.now.edge) (sym known.deref-in-Edges.ensures.value) ∙ found) starts ends
+      (λ v is.
+        let same = rw is at known.is_none_or.ensures.value in
+        let fine = rw known.in_ok-require-2.is at known.require-in-Edges.ensures.value in
+        grind (same.lower.self-returns, fine))
+      (known.get_or_insert.ensures.updates ∙ ap some (known.end-value ∙ known.get_or_insert.ensures.found))
+
+pub brep-topology-check_loop-returns : needs.brep-topology-check_loop-returns-goal
+brep-topology-check_loop-returns known = elim known.match-l.branch [
+  | inl way ↦
+      let found = rw way.in_ok-get.is at way.get.ensures.value in
+      subst (IsLoopOf known.args.b.now) (sym way.in-Vertex.is)
+        (is_in _ _ _ (ap (λ it. get_elem? it way.in-Vertex.vertex) (sym way.deref.ensures.value) ∙ found))
+  | inr way ↦
+      let closed = rw way.in_ok-require-4.is at way.require-in-Edges-3.ensures.value in
+      let any = rw way.in_ok-require.is at way.require.ensures.value in
+      let ended = rw way.in-None.is at way.next.ensures.value.lower in
+      subst (IsLoopOf known.args.b.now) (sym way.in-Edges.is)
+        (is_loop _ _ _ way.loop-u.first way.loop-u.last way.loop-u.invariant ended.0
+          (λ a b is_first is_last. elim way.after-match.branch [
+            | inl both ↦ grind (both.in-Some-2.is, both.in-Some-3.is, both.is_closed.is, both.is_closed-is, closed, is_first, is_last)
+            | inr other ↦ absurd (cc only (closed, other.is_closed-is))
+          ])
+          (λ none_there. absurd (grind (none_there, any, way.is_empty.ensures.value))))
+]
+
+pub brep-topology-check_wires-loop-e-preserved : needs.brep-topology-check_wires-loop-e-preserved-goal
+brep-topology-check_wires-loop-e-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    let found = rw known.in_ok-get.is at known.get.ensures.value in
+    passed_on _ _ _ _ _ known.loop-e.invariant next
+      (is_in _ _ _ (ap (λ it. get_elem? it known.in-Some.field-0.now) (sym known.deref.ensures.value) ∙ found))
+
+pub brep-topology-check_wires-returns : needs.brep-topology-check_wires-returns-goal
+brep-topology-check_wires-returns known =
+    let ended = rw known.in-None.is at known.next.ensures.value.lower in
+    all_passed _ _ _ known.loop-e.invariant ended.0
+
+pub brep-topology-check_face-loop-l-preserved : needs.brep-topology-check_face-loop-l-preserved-goal
+brep-topology-check_face-loop-l-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    let fine = rw known.in_ok-check_loop.is at known.check_loop.ensures.value in
+    passed_on _ _ _ _ _ known.loop-l.invariant next fine
+
+pub brep-topology-check_faces-loop-f-preserved : needs.brep-topology-check_faces-loop-f-preserved-goal
+brep-topology-check_faces-loop-f-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    let fine = rw known.in_ok-check_face.is at known.check_face.ensures.value in
+    passed_on _ _ _ _ _ known.loop-f.invariant next fine
+
+pub brep-topology-check_faces-returns : needs.brep-topology-check_faces-returns-goal
+brep-topology-check_faces-returns known =
+    let ended = rw known.in-None.is at known.next.ensures.value.lower in
+    all_passed _ _ _ known.loop-f.invariant ended.0
+
+pub brep-topology-check_face-returns : needs.brep-topology-check_face-returns-goal
+brep-topology-check_face-returns known =
+    let ended = rw known.in-None.is at known.next.ensures.value.lower in
+    let outer = rw known.in_ok-require.is at known.require.ensures.value in
+    ( elim known.matches!after-match-first.branch [
+        | inl way ↦
+            let first = rw way.matches!in-Some.is at known.matches!first.ensures.value in
+            let there = rw known.matches!deref.ensures.value at first in
+            let (more, all) = head_is _ _ there.1 in
+            (way.matches!in-Edges.edges, more, all ∙ ap (λ it. it ∷ more) way.matches!in-Edges.is)
+        | inr way ↦ absurd (cc only (outer, way.value-is))
+      ]
+    , all_passed _ _ _ known.loop-l.invariant ended.0 )
+
+pub brep-topology-check_shell-loop-f-preserved : needs.brep-topology-check_shell-loop-f-preserved-goal
+brep-topology-check_shell-loop-f-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    let (long, passed) = known.loop-f.invariant in
+    let (kept, fine) = known.note_use.ensures.value in
+    let below = rw known.in_ok-note_use.is at fine in
+    (kept ∙ long, passed_on _ _ _ _ _ passed next (subst (λ (n : ℕ). known.in-Some.field-0.now.face < n) long below))
+
+pub brep-topology-check_shell-returns : needs.brep-topology-check_shell-returns-goal
+brep-topology-check_shell-returns known = elim known.match-shell.branch [
+  | inl way ↦
+      let (long, passed) = way.loop-f.invariant in
+      let ended = rw way.in-None.is at way.next.ensures.value.lower in
+      let faces = all_passed _ _ _ passed ended.0 in
+      ( ap length (known.end-face_uses ∙ way.face_uses-is) ∙ long
+      , λ same.
+          subst (λ it. Allows it (IsShellOf known.args.b.now known.args.shell.now)) (sym way.value-is)
+            (allowed_with way.check_wires.result
+              (λ wires. subst (IsShellOf known.args.b.now) (sym way.in-Faces.is)
+                ( subst (λ (n : ℕ). Every (λ side. side.face < n) way.in-Faces.faces) same faces
+                , subst (Every (λ (edge : ℕ). edge < length known.args.b.now.edges)) way.deref.ensures.value wires ))
+              way.check_wires.ensures.value) )
+  | inr (inl way) ↦
+      ( ap length (known.end-face_uses ∙ way.face_uses-is)
+      , λ _.
+          subst (λ it. Allows it (IsShellOf known.args.b.now known.args.shell.now)) (sym way.value-is)
+            (allowed_with way.check_wires-in-Wire.result
+              (λ wires. subst (IsShellOf known.args.b.now) (sym way.in-Wire.is)
+                (subst (Every (λ (edge : ℕ). edge < length known.args.b.now.edges)) way.deref-in-Wire.ensures.value wires))
+              way.check_wires-in-Wire.ensures.value) )
+  | inr (inr way) ↦
+      let found = rw way.in_ok-get.is at way.get.ensures.value in
+      ( ap length (known.end-face_uses ∙ way.face_uses-is)
+      , λ _.
+          subst (λ it. Allows it (IsShellOf known.args.b.now known.args.shell.now)) (sym way.value-is)
+            (subst (IsShellOf known.args.b.now) (sym way.in-Vertex.is)
+              (is_in _ _ _ (ap (λ it. get_elem? it way.in-Vertex.vertex) (sym way.deref-in-Vertex.ensures.value) ∙ found))) )
+]
+
+pub brep-topology-check_shells-loop-s-preserved : needs.brep-topology-check_shells-loop-s-preserved-goal
+brep-topology-check_shells-loop-s-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value in
+    let (long, passed) = known.loop-s.invariant in
+    let (kept, fine) = known.check_shell.ensures.value in
+    let one = rw known.in_ok-check_shell.is at fine in
+    (kept ∙ long, passed_on _ _ _ _ _ passed next.0.lower (one long))
+
+pub brep-topology-check_shells-returns : needs.brep-topology-check_shells-returns-goal
+brep-topology-check_shells-returns known =
+    let ended = rw known.in-None.is at known.next.ensures.value in
+    all_passed _ _ _ known.loop-s.invariant.1 ended.0.lower.0
+
+pub brep-topology-check_order-loop-s-preserved : needs.brep-topology-check_order-loop-s-preserved-goal
+brep-topology-check_order-loop-s-preserved known =
+    let next = rw known.in-Some-next.is at known.next-2.ensures.value.lower in
+    let (long, passed) = known.loop-s.invariant in
+    let (kept, fine) = known.visit.ensures.value in
+    let below = rw known.in_ok-visit.is at fine in
+    (kept ∙ long, passed_on _ _ _ _ _ passed next (subst (λ (n : ℕ). known.in-Some-next.field-0.now < n) long below))
+
+pub brep-topology-check_order-loop-s-preserved-2 : needs.brep-topology-check_order-loop-s-preserved-2-goal
+brep-topology-check_order-loop-s-preserved-2 known =
+    let next = rw known.in-Some-next.is at known.next-2.ensures.value.lower in
+    let (long, passed) = known.loop-s.invariant in
+    let (kept, fine) = known.visit.ensures.value in
+    let below = rw known.in_ok-visit.is at fine in
+    (kept ∙ long, passed_on _ _ _ _ _ passed next (subst (λ (n : ℕ). known.in-Some-next.field-0.now < n) long below))
+
+pub brep-topology-check_order-loop-region-preserved : needs.brep-topology-check_order-loop-region-preserved-goal
+brep-topology-check_order-loop-region-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    let ended = rw known.in-None-next-2.is at known.next-2.ensures.value.lower in
+    let (long, passed) = known.loop-s.invariant in
+    (long, passed_on _ _ _ _ _ known.loop-region.invariant.1 next (all_passed _ _ _ passed ended.0))
+
+pub brep-topology-check_order-returns : needs.brep-topology-check_order-returns-goal
+brep-topology-check_order-returns known =
+    let ended = rw known.in-None-next-3.is at known.next.ensures.value.lower in
+    all_passed _ _ _ known.loop-region.invariant.1 ended.0
+
+pub brep-topology-check_vertices-loop-v-preserved : needs.brep-topology-check_vertices-loop-v-preserved-goal
+brep-topology-check_vertices-loop-v-preserved known =
+    let next = rw known.in-Some-next.is at known.next-2.ensures.value.lower in
+    let (long, passed) = known.loop-v.invariant in
+    let (kept, fine) = known.visit.ensures.value in
+    let below = rw known.in_ok-visit.is at fine in
+    (kept ∙ long, passed_on _ _ _ _ _ passed next (subst (λ (n : ℕ). known.in-Some-next.field-0.now < n) long below))
+
+pub brep-topology-check_vertices-loop-e-preserved : needs.brep-topology-check_vertices-loop-e-preserved-goal
+brep-topology-check_vertices-loop-e-preserved known =
+    let next = rw known.in-Some.is at known.next.ensures.value.lower in
+    let ended = rw known.in-None.is at known.next-2.ensures.value.lower in
+    let (long, passed) = known.loop-v.invariant in
+    (long, passed_on _ _ _ _ _ known.loop-e.invariant.1 next (all_passed _ _ _ passed ended.0))
+
+pub brep-topology-check_vertices-returns : needs.brep-topology-check_vertices-returns-goal
+brep-topology-check_vertices-returns known =
+    let ended = rw known.in-None-next.is at known.next.ensures.value.lower in
+    allowed known.complete.result (all_passed _ _ _ known.loop-e.invariant.1 ended.0)

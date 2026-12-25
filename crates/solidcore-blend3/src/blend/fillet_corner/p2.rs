@@ -1533,7 +1533,7 @@ impl FilletCorner {
     /// vertex). The objects are the executive's identities: `filleted_vertex` is the
     /// caller's identity of `m_cpVertex` ([`FilletCorner::vertex`]), `surfaces` and
     /// `fillet_vertices` those of the two fillet surfaces and fillet vertices.
-    pub fn record_fillet_error<O: ClassObject + SolutionObject + Ord>(
+    pub fn record_fillet_error<O: ClassObject + SolutionObject + Ord + 'static>(
         &self,
         executive: &mut FilletExecutive<O>,
         error_type: FilletErrorType,

@@ -446,11 +446,17 @@ fn add_contracts(root: &Path, name: &str, folder: &Path) -> Outcome<()> {
     }
     for file in contracts.files().filter(|file| *file != "src/lib.rs") {
         let source = folder.join(file);
-        if contracts::has_modules(&read(&source)?)? {
-            return Err(place(file, "contracts in a file with modules below it".to_owned()));
-        }
         let (above, own) = file.rsplit_once('/').ok_or(place(file, "no folder".to_owned()))?;
         let module = own.trim_end_matches(".rs");
+        // rustc looks for the modules of a file that a path names beside it, and not in a folder of the module's name.
+        // `contracts.files()` has a file before those below it, so none of them has moved yet.
+        let below = |name: &str| {
+            let is_file = folder.join(above).join(module).join(format!("{name}.rs")).exists();
+            Some(if is_file { format!("{module}/{name}.rs") } else { format!("{module}/{name}/mod.rs") })
+        };
+        if let Some(led) = contracts::lead_all_rustc(&read(&source)?, below).map_err(|error| place(file, error))? {
+            write(&source, led)?;
+        }
         let (parent, lead) = if above == "src" {
             ("src/lib.rs".to_owned(), contracts::for_rustc(own))
         } else if folder.join(format!("{above}/mod.rs")).exists() {
@@ -547,6 +553,7 @@ fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists:
         // The harness is never proved, and compares pointers too.
         .and_then(|text| if name == "goldens" { Ok(text) } else { same_rule::addresses(text) })
         .and_then(bound_rule::lifetimes)
+        .and_then(bound_rule::lasting)
         .and_then(|text| rewrite::catches(&text, is_test))
         .and_then(|text| rewrite::includes(&text, &mut |path, kind| match kind {
             Included::Text => include(&package.folder, folder, file, path),

@@ -374,8 +374,8 @@ pub trait PointParams<O> {
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep1<O: ClassObject>: Sized {
-    fn map_objects<P: ClassObject>(
+pub trait CurveClassificationInBrep1<O: ClassObject + 'static>: Sized {
+    fn map_objects<P: ClassObject + 'static>(
         &self,
         f: &mut dyn FnMut(O) -> Result<P>,
     ) -> Result<CurveClassification<P>>;
@@ -388,7 +388,7 @@ pub trait CurveClassificationInBrep1<O: ClassObject>: Sized {
     fn find_best_squeeze_end(&mut self, index: usize) -> Result<IntervalPosition>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep1<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep1<O> for CurveClassification<O> {
     /// The same classification with every object handle (the curves, surfaces, face,
     /// target loops, other classification and the intervals' point classifications'
     /// objects) replaced by `f` of it: a change of handle type, no new state.
@@ -396,7 +396,7 @@ impl<O: ClassObject> CurveClassificationInBrep1<O> for CurveClassification<O> {
     /// # Errors
     ///
     /// Those of `f`.
-    fn map_objects<P: ClassObject>(
+    fn map_objects<P: ClassObject + 'static>(
         &self,
         f: &mut dyn FnMut(O) -> Result<P>,
     ) -> Result<CurveClassification<P>> {
@@ -579,7 +579,7 @@ impl<O: ClassObject> CurveClassificationInBrep1<O> for CurveClassification<O> {
 /// # Errors
 ///
 /// Those of [`PointClassification::obj_zone_tol_3d`].
-pub fn interval_obj_zone_tol_3d<O: ClassObject>(
+pub fn interval_obj_zone_tol_3d<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     interval: Option<&CurveInterval<O>>,
@@ -1402,7 +1402,7 @@ fn apply_point_solution_impl<O, S: Copy>(
 /// [`SolidError::Unported`] for such an interval over handles the adapter cannot resolve
 /// to a B-rep; a null-pointer error for a missing classification curve, edge, vertex or
 /// edge curve upstream dereferences; those of the drop point.
-pub fn make_consistent_classifications<O: ClassObject>(
+pub fn make_consistent_classifications<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     classification: &mut CurveClassification<O>,
@@ -1507,7 +1507,7 @@ pub fn make_consistent_classifications<O: ClassObject>(
 }
 
 /// `SmVertex::GetEdges`: the handles of the edges attached to vertex handle `vertex`.
-fn vertex_edges<O: ClassObject>(geometry: &impl ClassGeometry<O>, vertex: O) -> Result<Vec<O>> {
+fn vertex_edges<O: ClassObject + 'static>(geometry: &impl ClassGeometry<O>, vertex: O) -> Result<Vec<O>> {
     const UPSTREAM: &str = "SmVertex::GetEdges";
     let (b, v) = super::p7::vertex_of(geometry, vertex, UPSTREAM)?;
     crate::topology::vertex::edges(b, v, None)?
@@ -1633,7 +1633,7 @@ pub fn cull_or_refine_cci_in_3d<S: SolutionObject>(
 /// The dimension of a topology object (`sm_ObjectDimension`): face 2, edge 1, vertex
 /// 0, anything else (or none) 4.
 #[must_use]
-pub fn object_dimension<O: ClassObject>(object: Option<O>) -> i32 {
+pub fn object_dimension<O: ClassObject + 'static>(object: Option<O>) -> i32 {
     match object.map(|o| o.class_kind()) {
         Some(ClassObjectKind::Face) => 2,
         Some(ClassObjectKind::Edge) => 1,

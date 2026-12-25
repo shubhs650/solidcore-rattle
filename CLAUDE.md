@@ -23,6 +23,7 @@ tools/rk watch CRATE:BINARY               # build at each change, in about 0.1 s
 tools/rk --also FOLDER build ...           # with a program in another folder that uses the kernel: docs/USING.md
 tools/rk prove [CRATE]                    # memory safety and contracts, with Bazel; slow
 tools/rk prove --trial CRATE              # its open goals in seconds or minutes; proves nothing
+tools/rk proved [CRATE]                   # which crates are proved as they stand
 tools/port/target/release/port generate     # write crates/ from the pinned source
 tools/port/target/release/port check        # crates/ is what generate writes
 cargo test --workspace                    # the same files under rustc

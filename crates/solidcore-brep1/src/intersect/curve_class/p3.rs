@@ -160,7 +160,7 @@ use crate::error::intersect::IntersectFailure;
 
 /// `SmCurveClassification::GetPointClassByIndex(index)`: the location of boundary
 /// `index` (`0..=size`).
-pub fn point_class_loc_by_index<O: ClassObject>(
+pub fn point_class_loc_by_index<O: ClassObject + 'static>(
     cc: &CurveClassification<O>,
     index: usize,
 ) -> Result<PointClassLoc> {
@@ -177,7 +177,7 @@ pub fn point_class_loc_by_index<O: ClassObject>(
 
 /// `SmCurveClassification::GetPointClassMateByIndex(index)`: the location of the
 /// neighbouring interval's classification of the same boundary, if any.
-fn point_class_mate_loc_by_index<O: ClassObject>(
+fn point_class_mate_loc_by_index<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,
@@ -192,7 +192,7 @@ fn point_class_mate_loc_by_index<O: ClassObject>(
 }
 
 /// `SmCurveClassification::GetClassifyCrvLoc(ULONG)`: the location of boundary `index`.
-pub fn classify_crv_loc_by_index<O: ClassObject>(
+pub fn classify_crv_loc_by_index<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,
@@ -232,7 +232,7 @@ pub fn classify_crv_loc_by_index<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the objects' zone tolerances and of evaluating `curve`.
-pub(crate) fn interval_ends_are_two_points<O: ClassObject>(
+pub(crate) fn interval_ends_are_two_points<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     this: &CurveInterval<O>,
@@ -262,7 +262,7 @@ const TWO_POINTS_MARGIN: f64 = 1.0e-3;
 /// Not upstream (#29150): the handles of the vertices that end `edge`, one of the two
 /// halves of a split edge (`None` for an end the edge or the adapter does not have, which
 /// then matches no classification).
-fn half_ends<O: ClassObject>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<[Option<O>; 2]> {
+fn half_ends<O: ClassObject + 'static>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<[Option<O>; 2]> {
     let (b, e) = edge_of(geometry, edge, "SmEdge::GetVertex")?;
     let v1 = topo_edge::vertex(b, e)?;
     let v2 = topo_edge::other_vertex(b, e, v1)?;
@@ -275,7 +275,7 @@ fn half_ends<O: ClassObject>(geometry: &impl ClassGeometry<O>, edge: O) -> Resul
 /// runs along the one half both its ends are on. `None` where the ends leave it open: an
 /// end on neither half (in a face, say), both ends at vertices of both halves (a closed
 /// edge), or ends on different halves (a curve that doubles back past the split).
-fn half_between<O: ClassObject>(
+fn half_between<O: ClassObject + 'static>(
     start: &PointClassification<O>,
     end: &PointClassification<O>,
     halves: &[(O, [Option<O>; 2]); 2],
@@ -302,7 +302,7 @@ fn half_between<O: ClassObject>(
 /// classifies to one of them: the half, or `None` when no tolerance up to 64 times the
 /// intersection tolerance classified it (the interval then keeps the old edge, as
 /// upstream).
-fn half_by_drops<O: ClassObject, G: ClassGeometry<O>>(
+fn half_by_drops<O: ClassObject + 'static, G: ClassGeometry<O>>(
     k: &Kernel,
     geometry: &G,
     mid_pnt: Point3,
@@ -363,7 +363,7 @@ fn half_by_drops<O: ClassObject, G: ClassGeometry<O>>(
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep1Part2<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep1Part2<O: ClassObject + 'static>: Sized {
     fn is_coincident(
         &self,
         k: &Kernel,
@@ -394,7 +394,7 @@ pub trait CurveClassificationInBrep1Part2<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep1Part2<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep1Part2<O> for CurveClassification<O> {
     /// Whether every point of `interval` classifies to some edge
     /// (`SmCurveClassification::IsCoincident`): the interiors of all the intervals it
     /// overlaps (not just touches at an end) are classified to an edge. An inexpensive
@@ -797,7 +797,7 @@ impl<O: ClassObject> CurveClassificationInBrep1Part2<O> for CurveClassification<
 ///
 /// The errors of `RemovePointClass`, `GetPointClassByIndex` and
 /// `GetPointClassMateByIndex`; [`SolidError::Unported`] for the topology members.
-pub fn change_edge_point_class_to_near_vertex<O: ClassObject>(
+pub fn change_edge_point_class_to_near_vertex<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     index: usize,
@@ -1016,7 +1016,7 @@ pub fn change_edge_point_class_to_near_vertex<O: ClassObject>(
 /// `ConnectIntervals`' errors; [`SolidError::InvalidInput`] for intervals of `other`
 /// that do not exist; [`SolidError::Unported`] for the zone tolerances of topology
 /// objects.
-pub fn fix_problems_by_squeezing<O: ClassObject>(
+pub fn fix_problems_by_squeezing<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &mut CurveClassification<O>,
@@ -1149,7 +1149,7 @@ pub struct EdgeToleranceRaise<O> {
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep1Part3<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep1Part3<O: ClassObject + 'static>: Sized {
     #[must_use = "a returned raise leaves the interval unclassified until it is applied"]
     fn classify_edge_interval(
         &mut self,
@@ -1200,7 +1200,7 @@ pub trait CurveClassificationInBrep1Part3<O: ClassObject>: Sized {
     ) -> Result<bool>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep1Part3<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep1Part3<O> for CurveClassification<O> {
     /// Classify interval `index`, whose two ends lie on one face boundary edge, as on that
     /// edge (the fork's `SmCurveClassification::ClassifyEdgeInterval`, WR-305): when the
     /// interval and the edge are both straight, when both ends lie within the intersection
@@ -2852,7 +2852,7 @@ pub fn run_along_gap_bound(
 /// # Errors
 ///
 /// An unresolved handle; those of the evaluations and of the drops.
-pub fn curve_piece_runs_along_edge<O: ClassObject>(
+pub fn curve_piece_runs_along_edge<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     (edge, edge_crv): (O, &Curve),
@@ -2955,7 +2955,7 @@ fn curve_matches_edge(
 /// # Errors
 ///
 /// An unresolved handle.
-fn closed_edge<O: ClassObject>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<bool> {
+fn closed_edge<O: ClassObject + 'static>(geometry: &impl ClassGeometry<O>, edge: O) -> Result<bool> {
     let (eb, e) = edge_of(geometry, edge, "SmEdge::GetStartVertex")?;
     let (start_v, end_v) = (
         topo_edge::start_vertex(eb, e)?,
@@ -2983,7 +2983,7 @@ fn closed_edge<O: ClassObject>(geometry: &impl ClassGeometry<O>, edge: O) -> Res
 /// # Errors
 ///
 /// An unresolved handle; those of the evaluations and of the drops.
-fn tail_gap_within_vertex_ball<O: ClassObject>(
+fn tail_gap_within_vertex_ball<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     (edge, edge_crv): (O, &Curve),
@@ -3134,7 +3134,7 @@ fn runs_through_seam(
 /// Whether `object` is an edge or vertex handle (used by the harness to keep stand-ins of
 /// other kinds away from the topology paths).
 #[must_use]
-pub fn is_topology_handle<O: ClassObject>(object: O) -> bool {
+pub fn is_topology_handle<O: ClassObject + 'static>(object: O) -> bool {
     matches!(
         object.class_kind(),
         ClassObjectKind::Edge | ClassObjectKind::Vertex

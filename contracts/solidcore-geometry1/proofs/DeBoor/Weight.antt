@@ -1,0 +1,149 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The weight of a parameter between two knots, (t - lo) / (hi - lo): three roundings
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Largest use zero_float, zero_is
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Mix use Within, rounds, sized, tiny, u, within
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Step use gave, least_is, one_held, plain, rounded_near
+from Rattle.solidcore_geometry1.specs.DeBoor use IsWeight, Usable, Weighs
+from RattleFloats.Proofs.Compare use lt_iff
+from RattleFloats.Proofs.ErrorFree use Good, Held-val, div-fits, in_range, sub_good
+from RattleFloats.Proofs.FloatOps use div_val, val-zero
+from RattleFloats.Proofs.Held use
+    InBinade, Multiple-sub, Multiple-zero_step, Held-of_Multiple, binade, full, half
+from RattleFloats.Proofs.Rounding use fl_error_in_binade, fl_mono, fl_nonneg
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, step, val
+from RattleIeee.Arithmetic use div, sub
+from RattleIeee.Compare use lt
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, inv, nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, mul-inv, stable, ℚ_algebra, ≤_trans
+from reals.Solver.Order use abs_nonneg, abs_of_nonneg
+from std.Bool use true
+from std.Logic use inl, inr
+from std.Path use ap, ap₂, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- The difference of two floats loses at most half an ulp of its own, also where it is subnormal: there it is exact.
+pub difference_near : (x y : Float) → Good x → Good y
+    → Within (fl binary64 (val x - val y) - (val x - val y)) (u * abs (val x - val y))
+difference_near x y x_good y_good =
+    let q = val x - val y in
+    let (k, (short, place)) = binade binary64 q in
+    let near = fl_error_in_binade binary64 k q short in
+    let size = abs_nonneg ℚ_algebra q in
+    let part : 1 // 2 * step binary64 k ≡ u * (half binary64 * step binary64 k) =
+      ring (reify atom) unfold alike in tt in
+    elim place [
+      | inl lowest ↦
+          let whole = Multiple-sub binary64 0 (val x) (val y)
+            (Multiple-zero_step binary64 _ (Held-val x x_good)) (Multiple-zero_step binary64 _ (Held-val y y_good)) in
+          let exact : fl binary64 q ≡ q = Held-of_Multiple binary64 0 q whole
+            (subst (λ (k : ℕ). abs q ≤ full binary64 * step binary64 k) lowest (lin short (reify atom) unfold follows in tt)) in
+          (lin (exact & size) (reify atom) unfold follows in tt, lin (exact & size) (reify atom) unfold follows in tt)
+      | inr large ↦
+          (lin (near.0 & near.1 & part & large) (reify atom) unfold follows in tt, lin (near.0 & near.1 & part & large) (reify atom) unfold follows in tt)
+    ]
+
+-- x stands for d / s, and A for T / H, where d and s are T and H with their errors.
+mod _ (T H d s x A : ℚ) (T_above : 𝟘 ≤ T) (T_most : T ≤ H) (H_above : 𝟘 < H) (s_above : 𝟘 < s) (d_above : 𝟘 ≤ d) (d_most : d ≤ s)
+    (d_near : Within (d - T) (u * T)) (s_near : Within (s - H) (u * H)) (x_is : x * s ≡ d) (A_is : A * H ≡ T) where
+  pub x_above : 𝟘 ≤ x
+  x_above = stable _ _ λ below. lin (below ✕ s_above & x_is & d_above) (reify atom) unfold follows in tt
+
+  pub x_most : x ≤ 𝟙
+  x_most = stable _ _ λ above. lin (above ✕ s_above & x_is & d_most) (reify atom) unfold follows in tt
+
+  pub A_above : 𝟘 ≤ A
+  A_above = stable _ _ λ below. lin (below ✕ H_above & A_is & T_above) (reify atom) unfold follows in tt
+
+  pub A_most : A ≤ 𝟙
+  A_most = stable _ _ λ above. lin (above ✕ H_above & A_is & T_most) (reify atom) unfold follows in tt
+
+  too_much : x - A ≤ u * (x + A)
+  too_much = stable _ _ λ above. lin (above ✕ H_above & x_is & A_is & d_near.0 & x_above ✕ s_near.1) (reify atom) unfold follows in tt
+
+  too_little : A - x ≤ u * (x + A)
+  too_little = stable _ _ λ above. lin (above ✕ H_above & x_is & A_is & d_near.1 & x_above ✕ s_near.0) (reify atom) unfold follows in tt
+
+  pub quotient_near : Within (x - A) (nat 2 * u)
+  quotient_near = (lin (too_much & x_most & A_most) (reify atom) unfold follows in tt, lin (too_little & x_most & A_most) (reify atom) unfold follows in tt)
+
+divided : (a b : ℚ) → (b ≡ 𝟘 → ⊥) → a / b * b ≡ a
+divided a b nonzero = lin (multiple a (mul-inv b nonzero)) (reify atom) unfold follows in tt
+
+zero_good : Good zero_float
+unfolding fits
+zero_good = (tt, tt)
+
+bounded : (x y : ℚ) → abs x ≤ nat (2 ^ 1000) → abs y ≤ nat (2 ^ 1000) → abs (x - y) ≤ nat (2 ^ 1020)
+bounded x y x_size y_size =
+    let x_in = within x _ x_size in
+    let y_in = within y _ y_size in
+    sized _ _
+      ( lin (x_in.0 & y_in.1) (reify atom) unfold follows in tt
+      , lin (x_in.1 & y_in.0) (reify atom) unfold follows in tt )
+
+-- A difference, computed
+subtracted : (x y r : Float) → T (fits binary64 x) → T (fits binary64 y) → Usable x → Usable y
+    → canonicalize r ≡ sub binary64 (rounded binary64 x) (rounded binary64 y)
+    → Good r × (val r ≡ fl binary64 (val x - val y)) × Within (val r - (val x - val y)) (u * abs (val x - val y))
+subtracted x y r x_fit y_fit (x_fine, x_size) (y_fine, y_size) is =
+    let x_good : Good x = (x_fine, x_fit) in
+    let y_good : Good y = (y_fine, y_fit) in
+    let (good, value) = sub_good x y x_good y_good (bounded _ _ x_size y_size) in
+    let same = gave r _ (is ∙ ap₂ (sub binary64) (plain x x_good) (plain y y_good)) good in
+    let r_is = ap val same ∙ value in
+    ( subst Good (sym same) good, r_is
+    , subst (λ z. Within (z - (val x - val y)) (u * abs (val x - val y))) (sym r_is) (difference_near x y x_good y_good) )
+
+pub weighed : (t lo hi span top a : Float) → T (fits binary64 t) → T (fits binary64 lo) → T (fits binary64 hi)
+    → canonicalize span ≡ sub binary64 (rounded binary64 hi) (rounded binary64 lo)
+    → lt zero_float span ≡ true
+    → canonicalize top ≡ sub binary64 (rounded binary64 t) (rounded binary64 lo)
+    → canonicalize a ≡ div binary64 (rounded binary64 top) (rounded binary64 span)
+    → IsWeight t lo hi a
+weighed t lo hi span top a t_fit lo_fit hi_fit span_is positive top_is a_is t_use lo_use hi_use after before =
+    let H = val hi - val lo in
+    let D = val t - val lo in
+    let (span_good, span_val, span_near) = subtracted hi lo span hi_fit lo_fit hi_use lo_use span_is in
+    let (top_good, top_val, top_near) = subtracted t lo top t_fit lo_fit t_use lo_use top_is in
+    let zero_held : fl binary64 𝟘 ≡ 𝟘 = subst (λ q. fl binary64 q ≡ q) zero_is (Held-val zero_float zero_good) in
+    let s_above : 𝟘 < val span =
+      subst (λ q. q < val span) zero_is ((lt_iff zero_float span zero_good.0 span_good.0).0 (subst T (sym positive) tt)) in
+    let H_above : 𝟘 < H = λ flat. s_above (subst₂ ◌≤◌ (sym span_val) zero_held (fl_mono binary64 _ _ flat)) in
+    let T_above : 𝟘 ≤ D = lin after (reify atom) unfold follows in tt in
+    let T_most : D ≤ H = lin before (reify atom) unfold follows in tt in
+    let d_above : 𝟘 ≤ val top = subst (λ q. 𝟘 ≤ q) (sym top_val) (fl_nonneg binary64 _ T_above) in
+    let d_most : val top ≤ val span = subst₂ ◌≤◌ (sym top_val) (sym span_val) (fl_mono binary64 _ _ T_most) in
+    let H_nonneg : 𝟘 ≤ H = ≤_trans _ _ _ T_above T_most in
+    let s_near = subst (λ q. Within (val span - H) (u * q)) (abs_of_nonneg ℚ_algebra _ H_nonneg) span_near in
+    let d_near = subst (λ q. Within (val top - D) (u * q)) (abs_of_nonneg ℚ_algebra _ T_above) top_near in
+    let s_apart = positive_apart _ s_above in
+    let H_apart = positive_apart _ H_above in
+    let x = val top / val span in
+    let A = D / H in
+    let x_is = divided (val top) (val span) s_apart in
+    let A_is = divided D H H_apart in
+    let x_up = x_above D H (val top) (val span) x A T_above T_most H_above s_above d_above d_most d_near s_near x_is A_is in
+    let x_down = x_most D H (val top) (val span) x A T_above T_most H_above s_above d_above d_most d_near s_near x_is A_is in
+    let near = quotient_near D H (val top) (val span) x A T_above T_most H_above s_above d_above d_most d_near s_near x_is A_is in
+    let (good, value) = div_val binary64 top span top_good.0 span_good.0 s_apart
+      (in_range x (sized x _ (lin x_down (reify atom) unfold follows in tt, lin x_up (reify atom) unfold follows in tt))) in
+    let same = gave a _ (a_is ∙ ap₂ (div binary64) (plain top top_good) (plain span span_good)) (good, div-fits binary64 top span) in
+    let is = ap val same ∙ value in
+    let rounded = subst (λ q. Within (fl binary64 x - x) (u * q + tiny)) (abs_of_nonneg ℚ_algebra _ x_up) (rounds x) in
+    ( subst IsFinite (sym same) good
+    , subst (λ q. 𝟘 ≤ q) (sym is) (fl_nonneg binary64 _ x_up)
+    , subst₂ ◌≤◌ (sym is) one_held (fl_mono binary64 _ _ x_down)
+    , A_above D H (val top) (val span) x A T_above T_most H_above s_above d_above d_most d_near s_near x_is A_is
+    , A_most D H (val top) (val span) x A T_above T_most H_above s_above d_above d_most d_near s_near x_is A_is
+    , subst (λ q. abs (q - A) ≤ 4 // (2 ^ 53)) (sym is) (sized _ _
+        ( lin (near.0 & rounded.0 & x_down & least_is) (reify atom) unfold follows in tt
+        , lin (near.1 & rounded.1 & x_down & least_is) (reify atom) unfold follows in tt )) )
+  where
+    positive_apart : (q : ℚ) → 𝟘 < q → q ≡ 𝟘 → ⊥
+    positive_apart q above none = above (lin none (reify atom) unfold follows in tt)

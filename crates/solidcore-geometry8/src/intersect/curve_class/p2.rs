@@ -35,7 +35,7 @@ use super::p1::{
 use super::p3::curve_is_degenerate;
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry8Part2<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry8Part2<O: ClassObject + 'static>: Sized {
     fn classify_crv_loc_by_index(
         &self,
         k: &Kernel,
@@ -74,7 +74,7 @@ pub trait CurveClassificationInGeometry8Part2<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry8Part2<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry8Part2<O> for CurveClassification<O> {
     /// The location of the point classification at interval boundary `index` and its
     /// curve parameter (`GetClassifyCrvLoc(ULONG, double*)`): its surf/surf/surf point
     /// when set, else the curve point.
@@ -311,7 +311,7 @@ impl<O: ClassObject> CurveClassificationInGeometry8Part2<O> for CurveClassificat
 /// [`get_cci_surface_gaps`](super::p1::get_cci_surface_gaps);
 /// [`SolidError::InvalidInput`] for a classification without a curve or an edge
 /// without one (upstream dereferences them).
-pub fn refine_cci_to_surfaces_in<O: ClassObject, S: Copy>(
+pub fn refine_cci_to_surfaces_in<O: ClassObject + 'static, S: Copy>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     classification: &CurveClassification<O>,
@@ -343,7 +343,7 @@ pub fn refine_cci_to_surfaces_in<O: ClassObject, S: Copy>(
 
 /// `sm_RefineCCIToSurfaces` up to its large-gap part: the output with nothing changed,
 /// and the large-gap state when the gaps are large.
-pub fn refine_head<O: ClassObject, S: Copy>(
+pub fn refine_head<O: ClassObject + 'static, S: Copy>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     classification: &CurveClassification<O>,

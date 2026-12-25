@@ -130,7 +130,7 @@ impl<O, G: ClassGeometryMut<O>> ClassGeometryMut<O> for WriteWatch<'_, G> {
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep6Part7<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep6Part7<O: ClassObject + 'static>: Sized {
     fn intersect_edges_mut(
         &mut self,
         k: &Kernel,
@@ -147,7 +147,7 @@ pub trait CurveClassificationInBrep6Part7<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep6Part7<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep6Part7<O> for CurveClassification<O> {
     /// [`CurveClassification::intersect_edges`] over a mutable adapter: the solutions
     /// are inserted with [`insert_solutions_mut`], whose surface/surface/surface
     /// refinement may edit the classification curve and the edges in place; each edge

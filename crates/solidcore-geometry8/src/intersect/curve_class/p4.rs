@@ -44,7 +44,7 @@ use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, VertexuseId};
 use crate::error::intersect::IntersectFailure;
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry8Part4<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry8Part4<O: ClassObject + 'static>: Sized {
     fn directional_pn<G: ClassGeometry<O>>(
         k: &Kernel,
         c: &TouchContext<'_, O, G>,
@@ -53,7 +53,7 @@ pub trait CurveClassificationInGeometry8Part4<O: ClassObject>: Sized {
     ) -> Result<[Vec3; 2]>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry8Part4<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry8Part4<O> for CurveClassification<O> {
     /// `pSurface->EvaluateDirectionalDerivs(uv, dir, 1, pn)` with the status ignored.
     fn directional_pn<G: ClassGeometry<O>>(
         k: &Kernel,

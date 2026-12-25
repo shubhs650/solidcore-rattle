@@ -544,7 +544,7 @@ pub struct RangeEnd {
 /// cylinder's top reach one) keeps the range. The caller keeps the range on every error
 /// but a cancellation: the witness only adds evidence, and where it cannot run the
 /// classifier's own answer stands.
-pub fn tangency_point<O: ClassObject>(
+pub fn tangency_point<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,

@@ -95,7 +95,7 @@ pub struct RunEnds<O> {
 /// # Errors
 ///
 /// Those of the curves' evaluations, of the topology reads and of the insertion.
-pub fn settle_runs<O: ClassObject>(
+pub fn settle_runs<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &mut CurveClassification<O>,
@@ -147,7 +147,7 @@ pub fn settle_runs<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the curves' evaluations and of the topology reads.
-fn run_ends<O: ClassObject>(
+fn run_ends<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,

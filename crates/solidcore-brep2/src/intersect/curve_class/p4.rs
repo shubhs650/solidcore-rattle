@@ -55,7 +55,7 @@ const OP_SQUEEZE: &str = "intersect::curve_class::p4::squeeze_out_smallest_inter
 ///
 /// [`SolidError::InvalidInput`] for a classification without intervals (upstream reads
 /// `m_pData[0]`); those of [`CurveClassification::connect_intervals`].
-pub fn squeeze_out_smallest_interval<O: ClassObject>(
+pub fn squeeze_out_smallest_interval<O: ClassObject + 'static>(
     cc: &mut CurveClassification<O>,
 ) -> Result<()> {
     // find the shortest classification interval

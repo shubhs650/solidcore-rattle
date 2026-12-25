@@ -44,7 +44,7 @@ use crate::EntityRef;
 /// Not upstream: whether `vertex` is a pole of `face`, the face around it on every side
 /// ([`crate::topology::vertex::inside_face`]); `false` where the adapter resolves either
 /// to no topology or the two lie in different B-reps.
-pub fn pole_of_face<O: ClassObject>(
+pub fn pole_of_face<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     vertex: O,
     face: Option<O>,
@@ -65,7 +65,7 @@ pub fn pole_of_face<O: ClassObject>(
     }
 }
 
-impl<O: ClassObject> CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassification<O> {
 
     // Thin wrappers over the part-2/6/7 members.
     pub fn p5_point_class_by_index(
@@ -77,7 +77,7 @@ impl<O: ClassObject> CurveClassification<O> {
 }
 
 /// The edge curve of an edge target (`pEdge->GetCurve()`), or the target curve.
-pub fn target_curve<O: ClassObject, G: ClassGeometry<O>>(
+pub fn target_curve<O: ClassObject + 'static, G: ClassGeometry<O>>(
     geometry: &G,
     edge: Option<O>,
     object: O,

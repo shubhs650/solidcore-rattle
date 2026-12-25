@@ -2801,7 +2801,7 @@ pub fn face_directed_max_with<'b>(
 }
 
 /// `sm_FaceClassifyUVLine` up to the tolerance: resets `cc` and builds the UV line.
-pub fn uv_line<O: ClassObject>(
+pub fn uv_line<O: ClassObject + 'static>(
     k: &Kernel,
     uv_start: Point2,
     uv_end: Point2,

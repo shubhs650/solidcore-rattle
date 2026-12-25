@@ -1,31 +1,25 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 -- The root of an end: how far the nearest float can be from it, on either side.
-from Rattle.cad_geom.crate.proofs.Intervals use above_value, as_finite, below_value, made_value, near_result
+from Rattle.cad_geom.crate.proofs.Intervals use above_value, below_value, near_result
 from Rattle.cad_geom.crate.proofs.Sizes use none, none_value
+pub from Rattle.cad_geom.specs.Lemmas.Roots use is_under, root_is
 from Rattle.cad_geom.specs use ComesAbove, ComesBelow, IsAbove, IsBelow, IsRoot, RoundsFrom, RoundsTo, slack
-from Prim.Native.Nat use suc, zero
 from RattleFloats.Proofs.Compare use eq_iff, le_iff
-from RattleFloats.Proofs.FloatOps use val-zero
 from RattleFloats.Proofs.Exact use fl-val
-from RattleFloats.Proofs.Sqrt use root_nonneg, root_squares, root_to_round-//, root_to_round_near
+from RattleFloats.Proofs.Sqrt use root_nonneg, root_squares, root_to_round_near
 from RattleFloats.Ordered use root_slack
-from RattleFloats.Proofs.Fractions use //_pos
 from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌, ◌✕◌
-from RattleFloats.Support.Numbers use pow_pos
 from RattleFloats.Value use IsFinite, fl, root, root_to_round, val
-from RattleIeee.Arithmetic use sqrt
 from RattleIeee.Compare use eq, le
 from RattleIeee.Float use Float, binary64, fin, inf, nan
-from RattleSep.Proofs.Ieee.Fits use down_pos, up_pos
 from RattleTriples.Tests use T
-use native.Nat as Nat
 from reals.Rational.Rat use ℚ, 𝟘, ◌*◌, ◌+◌, ◌//◌, ◌≤◌
 from reals.Rational.RatLaws use stable, ℚ_algebra
 from reals.Solver.Order use abs_nonneg
-from std.Bool use Bool, cond, false, true
+from std.Bool use false, true
 from std.Logic use inl, inr, ◌⊎◌
-from std.Path use ap, refl, subst, subst⁻¹, ◌∙◌, ◌≡◌
+from std.Path use subst, subst⁻¹, ◌≡◌
 
 -- ---- Roots and order
 
@@ -39,48 +33,6 @@ root_over x r x_side more =
     let squares = (root_squares x x_side).1 in
     let side : 𝟘 ≤ root x + root_slack = lin (root_nonneg x) (reify atom) unfold follows in tt in
     stable _ _ λ beyond. lin (squares & more & beyond ✕ beyond & beyond ✕ side) (reify atom) unfold follows in tt
-
--- ---- The float's own root
-
-abbrev pub RootOf : (x y : Float) → Type 0
-RootOf x y =
-    (T (le x none) × (val y ≡ 𝟘)) ⊎ (IsFinite x × (𝟘 ≤ val x) × (val y ≡ fl binary64 (root_to_round (val x))))
-
-is_under : (x : Float) → IsFinite x → val x ≤ 𝟘 → T (le x none)
-is_under x fine under = (le_iff x none fine tt).1 (lin (under & none_value) (reify atom) unfold follows in tt)
-
-not_over : (x : Float) → IsFinite x → val x ≤ 𝟘 → le x none ≡ false → ⊥
-not_over x fine under over = subst T over (is_under x fine under)
-
-pub root_is : (x y : Float) → IsRoot x y → IsFinite y → RootOf x y
-unfolding val
-root_is x y is fine = by_test (le x none) refl
-  where
-    same : y ≡ cond (le x none) none (sqrt binary64 x)
-    same = as_finite y _ is fine
-
-    positive : (x : Float) → le x none ≡ false → IsFinite (sqrt binary64 x)
-        → IsFinite x × (𝟘 ≤ val x) × (val (sqrt binary64 x) ≡ fl binary64 (root_to_round (val x)))
-    positive (nan _ _ _) _ never = absurd never
-    positive (inf true) _ never = absurd never
-    positive (inf false) _ never = absurd never
-    positive (fin s zero e) over _ =
-        absurd (not_over (fin s zero e) tt (lin (val-zero s e) (reify atom) unfold follows in tt) over)
-    positive (fin true (suc m) e) over _ =
-        let size = //_pos _ _ (Nat.mul-pos {m = suc m} omega (up_pos e)) (down_pos e) in
-        absurd (not_over (fin true (suc m) e) tt (lin size (reify atom) unfold follows in tt) over)
-    positive (fin false (suc m) e) _ fine =
-        let size = //_pos _ _ (Nat.mul-pos {m = suc m} omega (up_pos e)) (down_pos e) in
-        (tt, lin size (reify atom) unfold follows in tt,
-          made_value (false, _, _, pow_pos 2272, refl, root_to_round-// _ _ (down_pos e)) fine)
-
-    by_test : (test : Bool) → le x none ≡ test → RootOf x y
-    by_test true under =
-        inl (subst⁻¹ T under tt, ap val (same ∙ ap (λ test. cond test none (sqrt binary64 x)) under) ∙ none_value)
-    by_test false over =
-        let own : y ≡ sqrt binary64 x = same ∙ ap (λ test. cond test none (sqrt binary64 x)) over in
-        inr (subst⁻¹ (λ y. IsFinite x × (𝟘 ≤ val x) × (val y ≡ fl binary64 (root_to_round (val x)))) own
-          (positive x over (subst IsFinite own fine)))
 
 -- ---- On either side
 

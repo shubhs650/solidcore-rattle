@@ -39,7 +39,7 @@ pub use crate::error::SM_ERR_NOTYET_HEAL_FACE;
 /// B-rep objects ([`crate::topology::face::p4::has_seam_problem_in_brep`]; callers that
 /// have their own objects use [`FaceProps::set_props_stage2_with`]). An `UNSURE` closed
 /// flag reads as `TRUE`; the returned flag is dropped, as upstream.
-fn face_has_seam_problem<O: LoopObject>(
+fn face_has_seam_problem<O: LoopObject + 'static>(
     k: &Kernel,
     b: &Brep,
     f: FaceId,
@@ -72,7 +72,7 @@ fn face_has_seam_problem<O: LoopObject>(
 
 /// [`face_has_seam_problem`] on the face's B-rep in place
 /// ([`crate::topology::face::p4::has_seam_problem_in_brep_mut`]).
-fn face_has_seam_problem_mut<O: LoopObject>(
+fn face_has_seam_problem_mut<O: LoopObject + 'static>(
     k: &Kernel,
     b: &mut Brep,
     f: FaceId,
@@ -102,7 +102,7 @@ fn face_has_seam_problem_mut<O: LoopObject>(
 }
 
 /// Methods of [`FaceProps`] that need more than its own crate has.
-pub trait FacePropsInBrep6<O: LoopObject>: Sized {
+pub trait FacePropsInBrep6<O: LoopObject + 'static>: Sized {
     fn set_props(
         &mut self,
         k: &Kernel,
@@ -201,7 +201,7 @@ pub trait FacePropsInBrep6<O: LoopObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: LoopObject> FacePropsInBrep6<O> for FaceProps<O> {
+impl<O: LoopObject + 'static> FacePropsInBrep6<O> for FaceProps<O> {
     /// `SetProps`: sets the properties through `stage`, calling [`FaceProps::set_props_gaps`],
     /// [`FaceProps::set_props_stage2`] and [`FaceProps::set_props_stage3`] as needed. The
     /// result is the status of the last stage call made.

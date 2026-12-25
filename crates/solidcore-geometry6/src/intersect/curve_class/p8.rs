@@ -42,7 +42,7 @@ pub struct WithTemporaries<'a, G, O> {
     surfaces: Vec<(O, &'a Surface)>,
 }
 
-impl<'a, G: ClassGeometry<O>, O: ClassObject> WithTemporaries<'a, G, O> {
+impl<'a, G: ClassGeometry<O>, O: ClassObject + 'static> WithTemporaries<'a, G, O> {
     pub fn curves(inner: &'a G, curves: &'a [Curve]) -> Self {
         Self {
             inner,
@@ -67,7 +67,7 @@ impl<'a, G: ClassGeometry<O>, O: ClassObject> WithTemporaries<'a, G, O> {
     }
 }
 
-impl<G: ClassGeometry<O>, O: ClassObject> ClassGeometry<O> for WithTemporaries<'_, G, O> {
+impl<G: ClassGeometry<O>, O: ClassObject + 'static> ClassGeometry<O> for WithTemporaries<'_, G, O> {
     fn curve(&self, o: O) -> Option<&Curve> {
         match self.curves.iter().find(|(h, _)| *h == o) {
             Some((_, c)) => Some(*c),
@@ -109,7 +109,7 @@ impl<G: ClassGeometry<O>, O: ClassObject> ClassGeometry<O> for WithTemporaries<'
     }
 }
 
-impl<O: ClassObject> CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassification<O> {
 
     pub fn neighbors(
         &self,

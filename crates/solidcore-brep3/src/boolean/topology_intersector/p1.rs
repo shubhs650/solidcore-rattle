@@ -243,7 +243,7 @@ pub struct FaceIntersectOutputs {
 /// `SmCurveClassification(pCurve, interval, NULL, tol)` (`cpUVCurve = NULL`; the remaining
 /// arguments default: no interval storage, the curve not owned and current, no surfaces),
 /// unit `intersect.curve_class_p4`.
-pub fn new_curve_classification<O: ClassObject>(
+pub fn new_curve_classification<O: ClassObject + 'static>(
     k: &Kernel,
     curve: O,
     interval: &Extent1d,
@@ -992,7 +992,7 @@ pub fn new_face_caches<O>() -> FaceCaches<O> {
 /// Copies the paired geometry before insertion consumes it. Keep the original
 /// parameterisation: the edge's interval selects the same piece of both curves.
 /// A missing or stale UV curve leaves projection to `MakeEdgeInFace`.
-pub fn copy_intersection_edge_curves<O: ClassObject>(
+pub fn copy_intersection_edge_curves<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,

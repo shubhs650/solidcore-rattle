@@ -1,0 +1,86 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The table of weights, one after another and row by row
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, suc, ◌+◌, ◌*◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_set_other, at_set_same, has_some, same_or_not
+from Rattle.solidcore_base.specs use IsGamma
+from Rattle.solidcore_geometry1.specs.DeBoor use AreWeighed, IsLastBefore, IsOnto, IsPlan, IsWeight, IsWeighed, Weighs, knot
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use val
+from RattleIeee.Float use Float
+from native.List use get_elem?, length, set
+use reals.Rational.Rat as Q
+from reals.Rational.Rat use 𝟘, ◌-◌, ◌/◌
+from std.List use List
+from std.Logic use inl, inr
+from std.Option use none, some
+from std.Path use ap, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+pub one_weighed : (knots row new : List Float) (first p r : ℕ) (t : Float) (j i up hi_at next : ℕ) (lo hi a : Float)
+    → i ≡ first + j → up ≡ i + (p + 1) → hi_at ≡ up N.- r → next ≡ j + 1
+    → get_elem? knots i ≡ some lo → get_elem? knots hi_at ≡ some hi → IsWeight t lo hi a
+    → j < length row → new ≡ set row j a
+    → IsWeighed knots first p r t row j → IsWeighed knots first p r t new next
+one_weighed knots row new first p r t j i up hi_at next lo hi a i_is up_is hi_is next_is lo_at hi_at_is is inside new_is before =
+    λ k b from to b_at. elim (same_or_not k j) [
+      | inl at ↦
+          let same : a ≡ b = cc only (b_at, new_is, at_set_same row j a inside, at) in
+          ( lo, hi
+          , subst (λ (n : ℕ). get_elem? knots n ≡ some lo) (omega only (i_is, at)) lo_at
+          , subst (λ (n : ℕ). get_elem? knots n ≡ some hi) (omega only (i_is, up_is, hi_is, at)) hi_at_is
+          , subst (IsWeight t lo hi) same is )
+      | inr other ↦ before k b from (omega only (to, next_is, other)) (sym (at_set_other row j k a other) ∙ ap (λ row. get_elem? row k) (sym new_is) ∙ b_at)
+    ]
+
+pub one_row : (knots : List Float) (rows new : List (List Float)) (first p : ℕ) (t : Float) (r next : ℕ) (row : List Float)
+    → next ≡ r + 1 → r < length rows → new ≡ set rows r row
+    → IsWeighed knots first p next t row (p + 1)
+    → AreWeighed knots first p t rows r → AreWeighed knots first p t new next
+one_row knots rows new first p t r next row next_is inside new_is is before =
+    λ k other_row to at. elim (same_or_not k r) [
+      | inl here ↦
+          let same : row ≡ other_row = cc only (at, new_is, at_set_same rows r row inside, here) in
+          let places : next ≡ suc k = omega only (next_is, here) in
+          let ends : p + 1 ≡ suc p = omega in
+          subst (IsWeighed knots first p (suc k) t other_row) ends
+            (subst (λ (n : ℕ). IsWeighed knots first p n t other_row (p + 1)) places
+              (subst (λ row. IsWeighed knots first p next t row (p + 1)) same is))
+      | inr other ↦ before k other_row (omega only (to, next_is, other)) (sym (at_set_other rows r k row other) ∙ ap (λ rows. get_elem? rows k) (sym new_is) ∙ at)
+    ]
+
+-- ---- The plan
+
+knot_at : (knots : List Float) (i : ℕ) (x : Float) → get_elem? knots i ≡ some x → knot knots i ≡ val x
+knot_at knots i x at = ap (λ o. elim o [ some x ↦ val x | none ↦ 𝟘 ]) at
+
+pub is_plan : (p : ℕ) (knots : List Float) (n : ℕ) (t inside g : Float) (first k r : ℕ) (rows : List (List Float))
+    → p < n → IsGamma (12 * p + 4) g → IsOnto knots p n t (some inside)
+    → p ≤ k → first ≡ k N.- p → IsLastBefore knots p n inside k
+    → r ≡ p → AreWeighed knots first p inside rows r
+    → IsPlan p knots n t (record { p = p; first = first; g = g; alphas = rows; })
+is_plan p knots n t inside g first k r rows some_span g_is onto k_from first_is found all weighed =
+    ( refl, g_is, inside, onto, λ ascending t_use.
+      let (lo, hi, lo_at, hi_at, brought) = onto in
+      let size = at_bound knots n hi_at in
+      let (lo_use, hi_use, order) = ascending p n lo hi lo_at hi_at omega in
+      let (inside_use, over, under, _) = brought lo_use hi_use t_use order in
+      let (_, k_to, starts, ends) = found some_span size ascending inside_use.0 (λ lo' hi' lo'_at hi'_at.
+        ( subst (λ x. val x Q.≤ val inside) (cc only (lo_at, lo'_at)) over
+        , subst (λ x. val inside Q.≤ val x) (cc only (hi_at, hi'_at)) under )) in
+      let place : k ≡ first + p = omega only (first_is, k_from) in
+      let (start, start_at) = has_some knots k omega in
+      let (next, next_at) = has_some knots (suc k) omega in
+      ( start
+      , subst (λ (i : ℕ). get_elem? knots i ≡ some start) place start_at
+      , starts start start_at
+      , λ next' next'_at. ends next' (subst (λ (i : ℕ). get_elem? knots (suc i) ≡ some next') (sym place) next'_at)
+      , λ row j weights a from to row_at a_at.
+          let (lo, hi, lo_at, hi_at, is) = weighed row weights (omega only (all, from, to)) row_at j a from (omega only to) a_at in
+          let hi_at' : get_elem? knots (first + j + p N.- row) ≡ some hi = subst (λ (i : ℕ). get_elem? knots i ≡ some hi) omega hi_at in
+          let (lo_use, _, below) = ascending (first + j) k lo start lo_at start_at (omega only (place, to)) in
+          let (_, hi_use, above) = ascending (suc k) (first + j + p N.- row) next hi next_at hi_at' (omega only (place, from)) in
+          subst₂ (λ lo_is hi_is. Weighs a ((val inside - lo_is) / (hi_is - lo_is))) (sym (knot_at knots _ lo lo_at)) (sym (knot_at knots _ hi hi_at'))
+            (is inside_use lo_use hi_use
+              (lin (below & starts start start_at) (reify atom) unfold follows in tt)
+              (lin (above & ends next next_at) (reify atom) unfold follows in tt)) ) )

@@ -45,7 +45,7 @@ use super::p1::{
 };
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep6Part6<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep6Part6<O: ClassObject + 'static>: Sized {
     #[allow(clippy::too_many_arguments)]
     fn classify_face_interval_mut(
         &mut self,
@@ -60,7 +60,7 @@ pub trait CurveClassificationInBrep6Part6<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep6Part6<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep6Part6<O> for CurveClassification<O> {
     /// [`CurveClassification::classify_face_interval`] with mutable access to the
     /// B-rep behind the face handle: the face queries (`SmFace::EdgeCurveOnClassify`,
     /// `Point3DClassify`, `FindVertexSector`, `PointClassify`) run on the B-rep that
@@ -103,7 +103,7 @@ impl<O: ClassObject> CurveClassificationInBrep6Part6<O> for CurveClassification<
 /// # Errors
 ///
 /// Those of [`set_do_filleting_geometry`].
-pub fn set_do_filleting_geometry_mut<O: ClassObject>(
+pub fn set_do_filleting_geometry_mut<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &mut impl ClassGeometryMut<O>,
     index: usize,
@@ -117,7 +117,7 @@ pub fn set_do_filleting_geometry_mut<O: ClassObject>(
 /// The linked-peer operation over actual mutable topology.
 /// # Errors
 /// The shared fillet geometry operation fails or lacks editing context.
-pub(super) fn set_do_filleting_geometry_mut_linked<O: ClassObject>(
+pub(super) fn set_do_filleting_geometry_mut_linked<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &mut impl ClassGeometryMut<O>,
     index: usize,
@@ -141,7 +141,7 @@ pub(super) fn set_do_filleting_geometry_mut_linked<O: ClassObject>(
 /// it cannot resolve falls back to [`ReadOnly`].
 pub struct Mutable<'g, G>(&'g mut G);
 
-impl<O: ClassObject, G: ClassGeometryMut<O>> FaceQueries<O> for Mutable<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometryMut<O>> FaceQueries<O> for Mutable<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0
@@ -342,7 +342,7 @@ impl<O: ClassObject, G: ClassGeometryMut<O>> FaceQueries<O> for Mutable<'_, G> {
     }
 }
 
-impl<O: ClassObject, G: ClassGeometryMut<O>> FilletAccess<O> for Mutable<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometryMut<O>> FilletAccess<O> for Mutable<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0
@@ -366,7 +366,7 @@ impl<O: ClassObject, G: ClassGeometryMut<O>> FilletAccess<O> for Mutable<'_, G> 
 
 /// [`resolve_face`], mutably for the classification queries
 /// ([`ClassGeometryMut::topology_entity_for_query`]).
-fn resolve_face_mut<O: ClassObject>(
+fn resolve_face_mut<O: ClassObject + 'static>(
     geometry: &mut impl ClassGeometryMut<O>,
     face: O,
 ) -> Option<(&mut Brep, FaceId)> {

@@ -1,0 +1,95 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the contracts of cad-values say of a B-rep record.
+from Prim.Native.Nat use ℕ, zero, ◌<◌
+from Rattle.cad_values.types use
+    Edges, Faces, Vertex, Wire, brep-Brep as Brep, brep-Edge as Edge, brep-Face as Face, brep-Loop as Loop,
+    brep-OrientedEdge as OrientedEdge, brep-Shell as Shell
+from Rattle.core.specs.Sequences.Slice use HasAt
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleOwnership.References use RefValue
+from native.List use get_elem?, length
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- If a check passes, this is true.
+abbrev pub Allows : {A E : Type 0} (result : Result A E) (claim : Type 0) → Type 0
+Allows result claim = elim result [ Ok _ ↦ claim | Err _ ↦ Unit ]
+
+abbrev pub IsFound : {A E : Type 0} (items : List A) (i : ℕ) (result : Result (RefValue A) E) → Type 0
+IsFound items i result = elim result [ Ok found ↦ get_elem? items i ≡ some found.now | Err _ ↦ Unit ]
+
+-- Where a step along an edge starts, and where it ends
+abbrev pub start_of : (edge : Edge) (step : OrientedEdge) → Option ℕ
+start_of edge step = get_elem? edge.vertices (cond step.forward 0 1)
+
+abbrev pub end_of : (edge : Edge) (step : OrientedEdge) → Option ℕ
+end_of edge step = get_elem? edge.vertices (cond step.forward 1 0)
+
+-- The steps, one after another, are a way along edges of the list, from the first vertex to the last.
+abbrev pub Leads : (edges : List Edge) (from : ℕ) (steps : List OrientedEdge) (to : ℕ) → Type 0
+Leads edges from [] to = from ≡ to
+Leads edges from (step ∷ more) to =
+    (edge : Edge) × (next : ℕ)
+    × (get_elem? edges step.edge ≡ some edge)
+    × (start_of edge step ≡ some from)
+    × (end_of edge step ≡ some next)
+    × Leads edges next more to
+
+-- A loop is a closed way along edges of the body, or one of its vertices.
+abbrev pub IsLoopOf : (body : Brep) (it : Loop) → Type 0
+IsLoopOf body it = elim it [
+  | Edges steps ↦ (step : OrientedEdge) × (more : List OrientedEdge) × (at : ℕ) × (steps ≡ step ∷ more) × Leads body.edges at steps at
+  | Vertex vertex ↦ vertex < length body.vertices
+]
+
+-- Each of them is so.
+abbrev pub Every : {A : Type 0} (is_so : A → Type 0) (items : List A) → Type 0
+Every is_so [] = Unit
+Every is_so (item ∷ more) = is_so item × Every is_so more
+
+-- The first of a face's loops is its outer one, which goes along edges.
+abbrev pub IsFaceOf : (body : Brep) (face : Face) → Type 0
+IsFaceOf body face =
+    ((steps : List OrientedEdge) × (more : List Loop) × (face.loops ≡ Edges steps ∷ more)) × Every (IsLoopOf body) face.loops
+
+abbrev pub IsShellOf : (body : Brep) (shell : Shell) → Type 0
+IsShellOf body shell = elim shell [
+  | Faces faces wires ↦
+      Every (λ side. side.face < length body.faces) faces × Every (λ edge. edge < length body.edges) wires
+  | Wire edges ↦ Every (λ edge. edge < length body.edges) edges
+  | Vertex vertex ↦ vertex < length body.vertices
+]
+
+-- Every index in the record leads to something, and every loop closes.
+abbrev pub IsWhole : (body : Brep) → Type 0
+IsWhole body =
+    Every (λ region. Every (λ shell. shell < length body.shells) region.shells) body.regions
+    × Every (IsShellOf body) body.shells
+    × Every (IsFaceOf body) body.faces
+    × Every (λ edge. Every (λ vertex. vertex < length body.vertices) edge.vertices) body.edges
+
+-- ---- How the checks stand
+
+-- The check of a shell notes who uses each face, in a list that is as long as that of the faces.
+abbrev pub IsShellCheck : {E : Type 0} (body : Brep) (shell : Shell) (before after : ℕ) (result : Result Unit E) → Type 0
+IsShellCheck body shell before after result =
+    (after ≡ before) × (before ≡ length body.faces → Allows result (IsShellOf body shell))
+
+-- A visit that is no error is one of something in the list.
+abbrev pub IsVisit : {A B E : Type 0} (before after : List A) (i : ℕ) (result : Result B E) → Type 0
+IsVisit before after i result = (length after ≡ length before) × Allows result (i < length before)
+
+abbrev pub HasPassed : {A : Type 0} (is_so : A → Type 0) (all rest : List A) → Type 0
+HasPassed {A = A} is_so all rest = (done : List A) × (all ≡ done ++ rest) × Every is_so done
+
+abbrev pub IsWalk : (edges : List Edge) (done : List OrientedEdge) (first last : Option ℕ) → Type 0
+IsWalk edges [] first last = (first ≡ none) × (last ≡ none)
+IsWalk edges (step ∷ more) first last =
+    (from to : ℕ) × (first ≡ some from) × (last ≡ some to) × Leads edges from (step ∷ more) to
+
+abbrev pub HasWalked : (edges : List Edge) (steps rest : List OrientedEdge) (first last : Option ℕ) → Type 0
+HasWalked edges steps rest first last =
+    (done : List OrientedEdge) × (steps ≡ done ++ rest) × IsWalk edges done first last

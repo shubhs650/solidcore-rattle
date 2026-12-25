@@ -40,7 +40,7 @@ use crate::error::intersect::IntersectFailure;
 /// `SmCurveClassification::AreCoincidentMaybe(other, index, endOfCoincidentMaybe)`
 /// (`bReportProb` at its default `TRUE`), with the seam runs already proved over the same
 /// geometry (`proofs`, not upstream, #27212: [`super::p7::SeamProofs`]).
-pub fn are_coincident_maybe<O: ClassObject>(
+pub fn are_coincident_maybe<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,
@@ -57,8 +57,28 @@ pub fn are_coincident_maybe<O: ClassObject>(
     Ok((coin, position))
 }
 
+/// Rattle port: [`CurveClassification::insert_point_class`] in a function of its own. A proof can show that the geometry
+/// outlives this borrow of it here, and not in a trait's method, which the cut makes of a method.
+fn insert_point_read_only<O: ClassObject + 'static>(
+    classification: &mut CurveClassification<O>,
+    k: &Kernel,
+    geometry: &impl ClassGeometry<O>,
+    point_class: &PointClassification<O>,
+    curve_param: f64,
+    last_curve_param: f64,
+    force_insertion: bool,
+) -> Result<bool> {
+    classification.insert_point_class_in(
+        &mut ReadOnly { k, g: geometry },
+        point_class,
+        curve_param,
+        last_curve_param,
+        force_insertion,
+    )
+}
+
 /// `SmCurveClassification::EditIntervalMin(index, param, collapseDegenerateIntervals)`.
-fn edit_interval_min<O: ClassObject>(
+fn edit_interval_min<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &mut CurveClassification<O>,
@@ -70,7 +90,7 @@ fn edit_interval_min<O: ClassObject>(
 }
 
 /// `SmCurveClassification::EditIntervalMax(index, param, collapseDegenerateIntervals)`.
-fn edit_interval_max<O: ClassObject>(
+fn edit_interval_max<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &mut CurveClassification<O>,
@@ -100,7 +120,7 @@ pub fn curve_is_degenerate(
 }
 
 /// `sm_GetXSectTol2dOr3d_ForClassifyPair(m_cpCurve, m_cpSurface1, ..)` of a classification.
-fn pair_tol<O: ClassObject>(
+fn pair_tol<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc: &CurveClassification<O>,
@@ -144,7 +164,7 @@ fn point_and_unit_tangent(
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry8Part3<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry8Part3<O: ClassObject + 'static>: Sized {
     fn find_interval(
         &self,
         k: &Kernel,
@@ -171,10 +191,10 @@ pub trait CurveClassificationInGeometry8Part3<O: ClassObject>: Sized {
         param_obj_zone_tol_3d: f64,
         end: IntervalPosition,
     ) -> Result<bool>;
-    fn insert_point_class<'g>(
+    fn insert_point_class(
         &mut self,
         k: &Kernel,
-        geometry: &'g (impl ClassGeometry<O> + 'g),
+        geometry: &impl ClassGeometry<O>,
         point_class: &PointClassification<O>,
         curve_param: f64,
         last_curve_param: f64,
@@ -197,7 +217,7 @@ pub trait CurveClassificationInGeometry8Part3<O: ClassObject>: Sized {
     ) -> Result<bool>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry8Part3<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry8Part3<O> for CurveClassification<O> {
     /// Finds the interval that contains the curve parameter `param`
     /// (`SmCurveClassification::FindInterval`): a parameter within the intersection
     /// tolerance of an interval boundary classifies as that interval's start or end (with
@@ -606,17 +626,19 @@ impl<O: ClassObject> CurveClassificationInGeometry8Part3<O> for CurveClassificat
     /// objects, and for a surf/surf/surf point a merge propagates to a vertex
     /// classification (`SmVertex::SetPoint`; [`Self::insert_point_class_mut`] makes
     /// the move).
-    fn insert_point_class<'g>(
+    fn insert_point_class(
         &mut self,
         k: &Kernel,
-        geometry: &'g (impl ClassGeometry<O> + 'g),
+        geometry: &impl ClassGeometry<O>,
         point_class: &PointClassification<O>,
         curve_param: f64,
         last_curve_param: f64,
         force_insertion: bool,
     ) -> Result<bool> {
-        self.insert_point_class_in(
-            &mut ReadOnly { k, g: geometry },
+        insert_point_read_only(
+            self,
+            k,
+            geometry,
             point_class,
             curve_param,
             last_curve_param,
@@ -1306,7 +1328,7 @@ pub fn pieces_apart_bound(
 
 /// The distance from `p` to `edge_crv`, the curve of edge handle `edge`, over the edge's
 /// interval and the edge parameter of the closest point; `None` when the drop fails.
-pub fn drop_onto_edge<O: ClassObject>(
+pub fn drop_onto_edge<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     (edge, edge_crv): (O, &Curve),
@@ -1378,7 +1400,7 @@ pub fn drop_onto_edge<O: ClassObject>(
 ///
 /// Those of the edge's lookup; [`SolidError::Unported`] and a cancellation from the
 /// evaluations.
-pub fn snap_tangent_touch_to_end<O: ClassObject>(
+pub fn snap_tangent_touch_to_end<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     classification: &CurveClassification<O>,

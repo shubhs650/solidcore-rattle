@@ -34,7 +34,7 @@ use crate::topology::{
 use crate::EntityRef;
 
 /// Methods of [`HealData`] that need more than its own crate has.
-pub trait HealDataInBrep6Part2<O: LoopObject>: Sized {
+pub trait HealDataInBrep6Part2<O: LoopObject + 'static>: Sized {
     fn cache_face_props_gaps(
         &mut self,
         k: &Kernel,
@@ -43,7 +43,7 @@ pub trait HealDataInBrep6Part2<O: LoopObject>: Sized {
     ) -> Result<bool>;
 }
 
-impl<O: LoopObject> HealDataInBrep6Part2<O> for HealData<O> {
+impl<O: LoopObject + 'static> HealDataInBrep6Part2<O> for HealData<O> {
     /// `Cache_FaceProps_Gaps`: sets the gap stage of the (new) target face props that
     /// do not have it and lists their tolerance problems. Returns whether new problems
     /// were found.

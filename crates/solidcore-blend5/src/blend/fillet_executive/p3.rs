@@ -70,7 +70,7 @@ pub struct IndexedOriginalTrim<'a, A> {
     marks: &'a [ContextMark],
 }
 
-impl<O: ClassObject + SolutionObject + Ord, A: ExecutiveAccess<O>> OriginalSurfaceTrimAccess<O, O>
+impl<O: ClassObject + SolutionObject + Ord + 'static, A: ExecutiveAccess<O>> OriginalSurfaceTrimAccess<O, O>
     for IndexedOriginalTrim<'_, A>
 {
     fn original_trim_geometries(&self, solver: O) -> Result<Vec<O>> {
@@ -118,7 +118,7 @@ pub trait FilletTagMergeAccess<O: Copy + Ord> {
     fn tag_merge_bodies(&mut self, k: &mut Kernel, target: O, fillet: O) -> Result<()>;
 }
 
-impl<O: ClassObject + SolutionObject + Ord, A: ExecutiveAccess<O>> FilletTagMergeAccess<O> for A {
+impl<O: ClassObject + SolutionObject + Ord + 'static, A: ExecutiveAccess<O>> FilletTagMergeAccess<O> for A {
     fn tag_merge_edges(&self, body: O) -> Result<Vec<O>> {
         self.edges(body)
     }
@@ -141,7 +141,7 @@ impl<O: ClassObject + SolutionObject + Ord, A: ExecutiveAccess<O>> FilletTagMerg
 /// `RemoveTopoEdges`, `BooleanPostProcess`, the per-face `PreEdit` notification and
 /// `OrientTrimmedSurfaces`. Each method is the [`ExecutiveAccess`] method of the same
 /// name without its `finish_` prefix.
-pub trait FilletFinishAccess<O: ClassObject + SolutionObject + Ord> {
+pub trait FilletFinishAccess<O: ClassObject + SolutionObject + Ord + 'static> {
     /// `delete m_pFilletBrep` after its intersector references have been cleared.
     ///
     /// # Errors
@@ -254,7 +254,7 @@ pub trait FilletFinishAccess<O: ClassObject + SolutionObject + Ord> {
     ) -> Result<bool>;
 }
 
-impl<O: ClassObject + SolutionObject + Ord, A: ExecutiveAccess<O>> FilletFinishAccess<O> for A {
+impl<O: ClassObject + SolutionObject + Ord + 'static, A: ExecutiveAccess<O>> FilletFinishAccess<O> for A {
     fn finish_keeps_open_result(
         &mut self,
         k: &mut Kernel,
@@ -323,7 +323,7 @@ impl<O: ClassObject + SolutionObject + Ord, A: ExecutiveAccess<O>> FilletFinishA
 }
 
 /// Native face-list completion and deletion through the retained intersector.
-pub trait OriginalSurfaceDeletionAccess<O: ClassObject + SolutionObject + Ord> {
+pub trait OriginalSurfaceDeletionAccess<O: ClassObject + SolutionObject + Ord + 'static> {
     /// Current owning faces of the actual fillet body, in traversal order.
     fn original_managed_faces(&self, body: O) -> Result<Vec<O>>;
     /// Delete the qualified list through the actual intersector and body provider.
@@ -334,7 +334,7 @@ pub trait OriginalSurfaceDeletionAccess<O: ClassObject + SolutionObject + Ord> {
         faces: &[O],
     ) -> Result<()>;
 }
-impl<O: ClassObject + SolutionObject + Ord, A: ExecutiveAccess<O>> OriginalSurfaceDeletionAccess<O>
+impl<O: ClassObject + SolutionObject + Ord + 'static, A: ExecutiveAccess<O>> OriginalSurfaceDeletionAccess<O>
     for A
 {
     fn original_managed_faces(&self, body: O) -> Result<Vec<O>> {
@@ -351,7 +351,7 @@ impl<O: ClassObject + SolutionObject + Ord, A: ExecutiveAccess<O>> OriginalSurfa
 }
 
 /// Retained operations for the native ordered geometry/corner insertion component.
-pub trait TopologyInsertionAccess<O: ClassObject + SolutionObject + Ord> {
+pub trait TopologyInsertionAccess<O: ClassObject + SolutionObject + Ord + 'static> {
     /// Copy the current solver's geometry list at its native traversal position.
     /// # Errors
     /// Missing actual solver context.
@@ -377,7 +377,7 @@ pub trait TopologyInsertionAccess<O: ClassObject + SolutionObject + Ord> {
 }
 impl<O, A> TopologyInsertionAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn insertion_solver_geoms(&self, solver: O) -> Result<Vec<O>> {
@@ -408,7 +408,7 @@ where
 /// including its options, lists, error info and intersector. Adapters must not
 /// retain a second executive or intersector; writes must be visible to the next phase.
 /// No claimed solver/corner implementation or record is reproduced here.
-pub trait ExecutiveAccess<O: ClassObject + SolutionObject + Ord> {
+pub trait ExecutiveAccess<O: ClassObject + SolutionObject + Ord + 'static> {
     /// The actual retained solver base, borrowed from its concrete solver object.
     fn solver_base(&self, solver: O) -> Result<&crate::blend::fillet_solver::p1::FilletSolver>;
     /// The same actual solver for a native member write.
@@ -1174,7 +1174,7 @@ pub trait ExecutiveAccess<O: ClassObject + SolutionObject + Ord> {
 
 impl<O, T> super::p1::SmoothSequenceAccess<O> for T
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     T: ExecutiveAccess<O> + ?Sized,
 {
     fn smooth_edge_edgeuses(&self, edge: O) -> Result<Vec<O>> {
@@ -1264,7 +1264,7 @@ where
 
 /// Live operations consumed by the executive's ordered corner-vertex stage.
 /// Full executive adapters delegate these operations without changing behavior.
-pub trait CornerVertexAccess<O: ClassObject + SolutionObject + Ord> {
+pub trait CornerVertexAccess<O: ClassObject + SolutionObject + Ord + 'static> {
     /// Construct actual corner topology.
     ///
     /// # Errors
@@ -1343,7 +1343,7 @@ pub trait CornerVertexAccess<O: ClassObject + SolutionObject + Ord> {
 
 impl<O, A> CornerVertexAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn vertices_make_topology(
@@ -1399,7 +1399,7 @@ where
 }
 
 /// Live operations for the post-vertex corner topology-adjustment stage.
-pub trait CornerAdjustmentAccess<O: ClassObject + SolutionObject + Ord>:
+pub trait CornerAdjustmentAccess<O: ClassObject + SolutionObject + Ord + 'static>:
     CornerVertexAccess<O>
 {
     /// Check and fix the actual corner's degeneracy.
@@ -1426,7 +1426,7 @@ pub trait CornerAdjustmentAccess<O: ClassObject + SolutionObject + Ord>:
 
 impl<O, A> CornerAdjustmentAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn adjustment_check_degeneracy(
@@ -1448,7 +1448,7 @@ where
 }
 
 /// Live operations for each corner's post-surface geometry stage.
-pub trait CornerEdgeAccess<O: ClassObject + SolutionObject + Ord>: CornerVertexAccess<O> {
+pub trait CornerEdgeAccess<O: ClassObject + SolutionObject + Ord + 'static>: CornerVertexAccess<O> {
     /// Not upstream: continue the Ends' end faces as far round their axes as the traced rails
     /// end on them, before any corner's edges are computed. `false` where the rails' ends on a
     /// face take all of the turn it leaves open. Nothing by default.
@@ -1482,7 +1482,7 @@ pub trait CornerEdgeAccess<O: ClassObject + SolutionObject + Ord>: CornerVertexA
 
 impl<O, A> CornerEdgeAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn edges_adjust_tangent(
@@ -1504,7 +1504,7 @@ where
 }
 
 /// Actual solver operations for the executive's ordered rail-trimming stage.
-pub trait RailTrimAccess<O: ClassObject + SolutionObject + Ord>: SolverGeometryAccess<O> {
+pub trait RailTrimAccess<O: ClassObject + SolutionObject + Ord + 'static>: SolverGeometryAccess<O> {
     /// Trim every retained geometry's real rails through the actual solver.
     ///
     /// # Errors
@@ -1535,7 +1535,7 @@ pub trait RailTrimAccess<O: ClassObject + SolutionObject + Ord>: SolverGeometryA
 
 impl<O, A> RailTrimAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn rails_trim(
@@ -1549,7 +1549,7 @@ where
 }
 
 /// Actual operations for enabled rail classification and adjusted-corner repair.
-pub trait RailClassificationAccess<O: ClassObject + SolutionObject + Ord>:
+pub trait RailClassificationAccess<O: ClassObject + SolutionObject + Ord + 'static>:
     SolverGeometryAccess<O> + CornerEdgeAccess<O>
 {
     /// Classify the actual solver's rails and append its adjusted corners.
@@ -1577,7 +1577,7 @@ pub trait RailClassificationAccess<O: ClassObject + SolutionObject + Ord>:
 
 impl<O, A> RailClassificationAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn rails_classify(
@@ -1601,7 +1601,7 @@ where
 
 /// Actual capabilities used by the complete intermediate-body constructor.
 /// Every stage delegates its existing algorithm and the caller's real object stores.
-pub trait BrepCreationAccess<O: ClassObject + SolutionObject + Ord>:
+pub trait BrepCreationAccess<O: ClassObject + SolutionObject + Ord + 'static>:
     FaceStitchAccess<O>
     + CornerAdjustmentAccess<O>
     + CornerEdgeAccess<O>
@@ -1905,7 +1905,7 @@ pub trait BrepCreationAccess<O: ClassObject + SolutionObject + Ord>:
 
 impl<O, A> BrepCreationAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn creation_smooth(
@@ -2017,7 +2017,7 @@ where
 }
 
 /// Actual surface-owner resolution and face shrinking after fillet construction.
-pub trait FaceShrinkAccess<O: ClassObject + SolutionObject + Ord>:
+pub trait FaceShrinkAccess<O: ClassObject + SolutionObject + Ord + 'static>:
     FaceConstructionAccess<O>
 {
     /// Resolve the actual face owning this geometry's surface.
@@ -2032,7 +2032,7 @@ pub trait FaceShrinkAccess<O: ClassObject + SolutionObject + Ord>:
 }
 impl<O, A> FaceShrinkAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn shrink_geometry_face(&self, geom: O) -> Result<Option<O>> {
@@ -2044,7 +2044,7 @@ where
 }
 
 /// Actual attribute attachment and stitching of the intermediate fillet body.
-pub trait FaceStitchAccess<O: ClassObject + SolutionObject + Ord>:
+pub trait FaceStitchAccess<O: ClassObject + SolutionObject + Ord + 'static>:
     FaceConstructionAccess<O>
 {
     /// Enumerate actual owning edges.
@@ -2081,7 +2081,7 @@ pub trait FaceStitchAccess<O: ClassObject + SolutionObject + Ord>:
 }
 impl<O, A> FaceStitchAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn stitch_edges(&self, body: O) -> Result<Vec<O>> {
@@ -2105,7 +2105,7 @@ where
 }
 
 /// Actual construction operations for the intermediate fillet faces.
-pub trait FaceConstructionAccess<O: ClassObject + SolutionObject + Ord>:
+pub trait FaceConstructionAccess<O: ClassObject + SolutionObject + Ord + 'static>:
     SolverGeometryAccess<O> + CornerVertexAccess<O>
 {
     /// Allocate and retain the actual intermediate B-rep.
@@ -2192,7 +2192,7 @@ pub trait FaceConstructionAccess<O: ClassObject + SolutionObject + Ord>:
 }
 impl<O, A> FaceConstructionAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn faces_new_brep(&mut self, k: &mut Kernel) -> Result<O> {
@@ -2233,7 +2233,7 @@ where
 }
 
 /// Actual operations for the executive's ordered solver-geometry stage.
-pub trait SolverGeometryAccess<O: ClassObject + SolutionObject + Ord> {
+pub trait SolverGeometryAccess<O: ClassObject + SolutionObject + Ord + 'static> {
     /// Run the actual retained solver's geometry calculation.
     ///
     /// # Errors
@@ -2448,7 +2448,7 @@ pub trait SolverGeometryAccess<O: ClassObject + SolutionObject + Ord> {
 
 impl<O, A> SolverGeometryAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn geometry_calculate(
@@ -2490,7 +2490,7 @@ where
 }
 
 /// Methods of [`FilletExecutive`] that need more than its own crate has.
-pub trait FilletExecutiveInBlend5Part4<O: ClassObject + SolutionObject + Ord>: Sized {
+pub trait FilletExecutiveInBlend5Part4<O: ClassObject + SolutionObject + Ord + 'static>: Sized {
     fn do_fillet(
         &mut self,
         k: &mut Kernel,
@@ -2770,7 +2770,7 @@ pub trait FilletExecutiveInBlend5Part4<O: ClassObject + SolutionObject + Ord>: S
     ) -> Result<()>;
 }
 
-impl<O: ClassObject + SolutionObject + Ord> FilletExecutiveInBlend5Part4<O> for FilletExecutive<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> FilletExecutiveInBlend5Part4<O> for FilletExecutive<O> {
     /// Execute edge filleting after parameter setup, with the upstream initialized
     /// check and default null error-info argument to `CreateFilletCorners`.
     fn do_fillet(

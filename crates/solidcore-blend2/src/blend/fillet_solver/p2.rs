@@ -139,7 +139,7 @@ pub fn support_edge_at(pseudo: &FilletBrep, v: VertexId) -> Result<Option<(EdgeI
 /// onto its face, not one it rolls over: no side edge is found, as for the rail run the other
 /// way (upstream reports that edge as a rollover, so the same round builds or fails by the
 /// direction of its edge).
-pub fn find_rollover_side_edge<O: ClassObject>(
+pub fn find_rollover_side_edge<O: ClassObject + 'static>(
     k: &Kernel,
     pseudo: &FilletBrep,
     b: &mut Brep,

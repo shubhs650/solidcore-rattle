@@ -16,6 +16,12 @@ from std.List use List, [], ◌∷◌
 from std.Option use some
 from std.Path use ◌≡◌
 
+-- What de Boor's algorithm promises
+pub mod DeBoor
+pub from Rattle.solidcore_geometry1.specs.DeBoor use
+    Allowed, Allows, AreLargest, IsCombined, IsLastBefore, IsLevel, IsMixed,
+    IsOnto, IsPlan, IsStep, IsWeighed, IsWeight
+
 -- Rational powers, and polynomials with their least coefficient first
 unfoldable pub power : ℚ → ℕ → ℚ
 power _ N.zero = 1 // 1

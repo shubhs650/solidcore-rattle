@@ -55,7 +55,7 @@ use super::p1::IntersectionResults;
 /// Only the edge-phase unlisting is modelled: a proto vertex freed before the
 /// manager's destructor would be a different use-after-free and is not flagged (no
 /// such path exists in source for these operations).
-pub fn teardown_reads_freed<O: ClassObject>(mgr: &ProtoTopologyManager<O>) -> bool {
+pub fn teardown_reads_freed<O: ClassObject + 'static>(mgr: &ProtoTopologyManager<O>) -> bool {
     let mut lists: std::collections::BTreeMap<ProtoVertexId, Vec<Option<ProtoEdgeId>>> =
         std::collections::BTreeMap::new();
     for &pv in mgr.proto_vertices() {
@@ -93,13 +93,13 @@ pub fn teardown_reads_freed<O: ClassObject>(mgr: &ProtoTopologyManager<O>) -> bo
         .any(|l| l.iter().flatten().any(|e| freed.contains(e)))
 }
 
-pub fn pe_first_curve<O: ClassObject>(mgr: &ProtoTopologyManager<O>, pe: ProtoEdgeId) -> Option<O> {
+pub fn pe_first_curve<O: ClassObject + 'static>(mgr: &ProtoTopologyManager<O>, pe: ProtoEdgeId) -> Option<O> {
     let e = mgr.proto_edge(pe)?;
     let &first = e.edge_definitions().first()?;
     mgr.edge_def(first)?.xsect_curve_3d()
 }
 
-pub fn pe_state<O: ClassObject>(
+pub fn pe_state<O: ClassObject + 'static>(
     mgr: &ProtoTopologyManager<O>,
     pe: ProtoEdgeId,
 ) -> Option<(Option<ProtoVertexId>, Option<ProtoVertexId>, u64, u64)> {

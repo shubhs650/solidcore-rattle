@@ -103,7 +103,7 @@ use crate::surface::offset_surface::{OffsetSurface, SS_UNKNOWN};
 use crate::surface::surface::Surface;
 
 /// Actual retained objects used by the native fillet-edge mapping algorithm.
-pub trait EdgeMapAccess<O: ClassObject + SolutionObject + Ord> {
+pub trait EdgeMapAccess<O: ClassObject + SolutionObject + Ord + 'static> {
     /// Body edges in native order.
     /// # Errors
     /// Invalid or missing object.
@@ -170,7 +170,7 @@ pub trait EdgeMapAccess<O: ClassObject + SolutionObject + Ord> {
 }
 impl<O, A> EdgeMapAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn mapping_edges(&self, body: O) -> Result<Vec<O>> {
@@ -223,7 +223,7 @@ where
 
 /// Live construction and topology operations used by `SetFilletParameters`.
 /// Full executive adapters retain their behavior through exact delegation.
-pub trait FilletParametersAccess<O: ClassObject + SolutionObject + Ord>:
+pub trait FilletParametersAccess<O: ClassObject + SolutionObject + Ord + 'static>:
     SolverLoadingAccess<O>
 {
     /// The actual B-rep tolerance (or its approximation tolerance).
@@ -315,7 +315,7 @@ pub trait FilletParametersAccess<O: ClassObject + SolutionObject + Ord>:
 
 impl<O, A> FilletParametersAccess<O> for A
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     fn parameters_tolerance(&self, k: &Kernel, brep: O, approx: bool) -> Result<f64> {
@@ -351,7 +351,7 @@ where
 }
 
 /// Methods of [`FilletExecutive`] that need more than its own crate has.
-pub trait FilletExecutiveInBlend5Part3<O: ClassObject + SolutionObject + Ord>: Sized {
+pub trait FilletExecutiveInBlend5Part3<O: ClassObject + SolutionObject + Ord + 'static>: Sized {
     fn check_edges_are_in_brep<A>(&mut self, access: &A, brep: Option<O>, edges: &[O]) -> Result<O>
     where
         A: FilletParametersAccess<O> + ?Sized,;
@@ -439,7 +439,7 @@ pub trait FilletExecutiveInBlend5Part3<O: ClassObject + SolutionObject + Ord>: S
         A: SmoothSequenceAccess<O> + ?Sized,;
 }
 
-impl<O: ClassObject + SolutionObject + Ord> FilletExecutiveInBlend5Part3<O> for FilletExecutive<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> FilletExecutiveInBlend5Part3<O> for FilletExecutive<O> {
     /// `CheckEdgesAreInBrep`: every edge must be a live edge of `brep`; otherwise a
     /// foreign edge's own B-rep would be modified before the fillet fails.
     ///
@@ -1346,7 +1346,7 @@ pub struct SmoothSolverIndex<O: Ord> {
     pub active_laws: std::collections::BTreeSet<usize>,
 }
 
-impl<O: ClassObject + SolutionObject + Ord> SmoothSolverIndex<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> SmoothSolverIndex<O> {
     pub fn new<A>(solvers: &[Option<O>], law_sequence_edges: &[Vec<O>], access: &A) -> Result<Self>
     where
         A: SmoothSequenceAccess<O> + ?Sized,
@@ -1468,7 +1468,7 @@ pub fn surface_surface_fillet<O, A>(
     options: &SurfaceFilletOptions,
 ) -> Result<Option<O>>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     // Create temporary offset surfaces
@@ -1640,7 +1640,7 @@ pub struct TemporaryRadiusChange<O> {
     rail_idx: usize,
 }
 
-impl<O: ClassObject + SolutionObject + Ord> TemporaryRadiusChange<O> {
+impl<O: ClassObject + SolutionObject + Ord + 'static> TemporaryRadiusChange<O> {
     /// The constructor: records the solver, rail and side edge use and runs
     /// [`TemporaryRadiusChange::set_up`], reporting its failure (upstream ignores it).
     ///
@@ -1858,7 +1858,7 @@ pub fn with_temporary_radius_change<O, A, T>(
     body: impl FnOnce(&mut A) -> Result<T>,
 ) -> Result<T>
 where
-    O: ClassObject + SolutionObject + Ord,
+    O: ClassObject + SolutionObject + Ord + 'static,
     A: ExecutiveAccess<O> + ?Sized,
 {
     let change = TemporaryRadiusChange::new(access, fs, rail_index, side_eu)?;

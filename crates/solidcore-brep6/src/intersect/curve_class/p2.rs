@@ -136,7 +136,7 @@ use super::p7::NoObject;
 /// classification curve or the edge mutably, or the edge's Boolean mate lies in another
 /// B-rep; [`SolidError::InvalidInput`] where upstream reads past its surface or UV point
 /// lists (a failed gap measurement leaves a short UV point list).
-pub fn refine_cci_to_surfaces_mut<O: ClassObject, G: ClassGeometryMut<O>, S: Copy>(
+pub fn refine_cci_to_surfaces_mut<O: ClassObject + 'static, G: ClassGeometryMut<O>, S: Copy>(
     k: &Kernel,
     geometry: &mut G,
     classification: &mut CurveClassification<O>,
@@ -167,7 +167,7 @@ pub fn refine_cci_to_surfaces_mut<O: ClassObject, G: ClassGeometryMut<O>, S: Cop
 /// [`apply_point_solution_in`](super::p1::apply_point_solution_in). The status is
 /// ignored upstream; a failure leaves the out-params as its entry reset them.
 #[allow(clippy::too_many_arguments)]
-pub fn tail_apply<O: ClassObject, G: ClassGeometryMut<O>, S: Copy>(
+pub fn tail_apply<O: ClassObject + 'static, G: ClassGeometryMut<O>, S: Copy>(
     k: &Kernel,
     geometry: &mut G,
     classification: &CurveClassification<O>,
@@ -261,7 +261,7 @@ pub fn tail_apply<O: ClassObject, G: ClassGeometryMut<O>, S: Copy>(
 /// read again, the classification curve is marked not current when it changed, and
 /// every edge use's UV trim curve is dropped when an edge curve changed
 /// (`SetUVTrimCurve(NULL, 0.0, TRUE)`; the local list loses every UV curve).
-fn tail_after_apply<O: ClassObject, G: ClassGeometryMut<O>>(
+fn tail_after_apply<O: ClassObject + 'static, G: ClassGeometryMut<O>>(
     geometry: &mut G,
     classification: &mut CurveClassification<O>,
     edge: O,
@@ -297,7 +297,7 @@ fn tail_after_apply<O: ClassObject, G: ClassGeometryMut<O>>(
 
 /// Part 2 of `sm_RefineCCIToSurfaces` (Fix Large Gaps), over the mutable adapter.
 #[allow(clippy::too_many_lines)]
-fn refine_large_gap<O: ClassObject, G: ClassGeometryMut<O>, S: Copy>(
+fn refine_large_gap<O: ClassObject + 'static, G: ClassGeometryMut<O>, S: Copy>(
     k: &Kernel,
     geometry: &mut G,
     classification: &mut CurveClassification<O>,

@@ -87,7 +87,7 @@ impl<O> Default for SeamProofs<O> {
     }
 }
 
-impl<O: ClassObject> SeamProofs<O> {
+impl<O: ClassObject + 'static> SeamProofs<O> {
 
     /// The parts of `[a, b]` (finite, `a < b`) that no stretch recorded for `run` covers,
     /// in order.

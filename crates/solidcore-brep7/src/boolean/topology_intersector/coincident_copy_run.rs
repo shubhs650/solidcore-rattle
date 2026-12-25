@@ -62,7 +62,7 @@ const OP: &str =
 type EdgeEnds<'g> = (&'g Brep, EdgeId, VertexId, VertexId);
 
 /// The face a classification object names, with its B-rep.
-fn face_of<O: ClassObject>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep, FaceId)> {
+fn face_of<O: ClassObject + 'static>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep, FaceId)> {
     match g.topology_entity(o)? {
         (b, EntityRef::Face(f)) => Some((b, f)),
         _ => None,
@@ -71,7 +71,7 @@ fn face_of<O: ClassObject>(g: &impl ClassGeometry<O>, o: O) -> Option<(&Brep, Fa
 
 /// Whether `ivl` runs along an edge E (a piece of it or the whole): its middle is classified
 /// to E and each end to E or one of E's vertices. Returns E's ends if so.
-fn run_along<'g, O: ClassObject>(
+fn run_along<'g, O: ClassObject + 'static>(
     g: &'g impl ClassGeometry<O>,
     ivl: &CurveInterval<O>,
 ) -> Option<EdgeEnds<'g>> {
@@ -85,7 +85,7 @@ fn run_along<'g, O: ClassObject>(
 }
 
 /// Whether `ivl` is vertex/edge/vertex: the whole of some edge.
-fn is_vertex_edge_vertex<O: ClassObject>(ivl: &CurveInterval<O>) -> bool {
+fn is_vertex_edge_vertex<O: ClassObject + 'static>(ivl: &CurveInterval<O>) -> bool {
     ivl.start.point_class() == PointClassType::Vertex
         && ivl.mid.point_class() == PointClassType::Edge
         && ivl.end.point_class() == PointClassType::Vertex
@@ -114,7 +114,7 @@ struct CoincidentSide<'a, O> {
     on_t: &'a [CurveClassification<O>],
 }
 
-impl<O: ClassObject> CoincidentSide<'_, O> {
+impl<O: ClassObject + 'static> CoincidentSide<'_, O> {
     /// Whether a curve of the pair is E whole on B and is classified on T in the middle as
     /// `mid_on_t` is (same class and object).
     fn copies(
@@ -207,7 +207,7 @@ impl<O: ClassObject> CoincidentSide<'_, O> {
 /// Whether interval `ll` of a pair's curve, `run_cc` on face `f` and `t_cc` on face `t`, is a
 /// second copy of an edge of `f` that a coincident pair already copies onto `t` (module docs).
 #[allow(clippy::too_many_arguments)]
-fn copied_by_coincident_pair<O: ClassObject>(
+fn copied_by_coincident_pair<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     all: &[FacePairIntersection<O>],
@@ -294,7 +294,7 @@ fn copied_by_coincident_pair<O: ClassObject>(
 /// # Errors
 ///
 /// Cancellation; those of the classification reads, the edge walks and the evaluations.
-pub fn drop_runs_along_coincident_copies<O: ClassObject>(
+pub fn drop_runs_along_coincident_copies<O: ClassObject + 'static>(
     k: &Kernel,
     g: &impl ClassGeometry<O>,
     intersections: &mut [FacePairIntersection<O>],

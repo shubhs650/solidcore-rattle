@@ -1385,7 +1385,7 @@ pub(crate) trait VertexOffsetBrep<O> {
 /// Adapts the existing full backend so public callers keep using the same path.
 struct OffsetVertexBrep<'a, B>(&'a mut B);
 
-impl<O: ClassObject, B: OffsetBrep<O>> VertexOffsetBrep<O> for OffsetVertexBrep<'_, B> {
+impl<O: ClassObject + 'static, B: OffsetBrep<O>> VertexOffsetBrep<O> for OffsetVertexBrep<'_, B> {
     fn brep_tolerance(&self, vertex: O) -> Result<f64> {
         self.0.brep_tolerance(vertex)
     }
@@ -1445,7 +1445,7 @@ pub(crate) trait FaceOffsetBrep<O> {
 
 struct OffsetFaceBrep<'a, B>(&'a mut B);
 
-impl<O: ClassObject, B: OffsetBrep<O>> FaceOffsetBrep<O> for OffsetFaceBrep<'_, B> {
+impl<O: ClassObject + 'static, B: OffsetBrep<O>> FaceOffsetBrep<O> for OffsetFaceBrep<'_, B> {
     fn faceuse_orientation(&self, faceuse: O) -> Result<OrientType> {
         self.0.faceuse_orientation(faceuse)
     }
@@ -1502,7 +1502,7 @@ fn edgeuse_normalized_evaluate<O>(
 /// `pEdgeuse->CreateUVTrimCurve(rdMaxDist, rpUVCurve, pdMaxDeviation = NULL,
 /// pOptDropCurveFail = NULL)`: the largest distance and the new UV curve (stored, not
 /// attached to the edge use: upstream's caller owns it).
-fn edgeuse_create_uv_trim_curve<O: ClassObject>(
+fn edgeuse_create_uv_trim_curve<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &mut impl OffsetBrep<O>,
     eu: O,
@@ -1553,7 +1553,7 @@ fn brep_replace_surface<O>(
 /// surface and curve behind the handles (unit `surface.surface_p8`).
 struct OffsetSurfaceSolveContext<'a, B>(&'a mut B);
 
-impl<O: ClassObject, B: OffsetBrep<O>> SurfaceSolveContext<O> for OffsetSurfaceSolveContext<'_, B> {
+impl<O: ClassObject + 'static, B: OffsetBrep<O>> SurfaceSolveContext<O> for OffsetSurfaceSolveContext<'_, B> {
     fn build_surface_cache(
         &mut self,
         k: &Kernel,
@@ -1577,7 +1577,7 @@ impl<O: ClassObject, B: OffsetBrep<O>> SurfaceSolveContext<O> for OffsetSurfaceS
     }
 }
 
-fn surface_global_curve_intersect<O: ClassObject + SolutionObject>(
+fn surface_global_curve_intersect<O: ClassObject + SolutionObject + 'static>(
     k: &Kernel,
     geometry: &mut impl OffsetBrep<O>,
     surface: O,
@@ -1632,7 +1632,7 @@ fn surface_global_curve_intersect<O: ClassObject + SolutionObject>(
 /// `SmCrvOnSurf::ApproximateCurve` in `EdgeuseOffset`. The opposite rail supplies
 /// the breaks when present; otherwise the UV curve supplies them. Both temporary
 /// curves stay owned here rather than being inserted into the caller's store.
-fn offset_surface_rail<O: ClassObject>(
+fn offset_surface_rail<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     surface: O,
@@ -1702,7 +1702,7 @@ fn circular_cross_section_surface(
 /// fails (the curve is not an `SmBSplineCurve` kind); otherwise the curve itself, whose
 /// methods dispatch on its real kind (a line, a conic or a B-spline), as the virtual
 /// calls through the `SmBSplineCurve *` do upstream.
-fn b_spline_kind_of<O: ClassObject>(
+fn b_spline_kind_of<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     h: O,
 ) -> Result<Option<&Curve>> {
@@ -1731,7 +1731,7 @@ fn is_b_spline_kind(c: &Curve) -> bool {
 
 /// The B-spline data of the curve behind `h` as a plain B-spline curve
 /// ([`b_spline_part`]): `None` when it is not an `SmBSplineCurve` kind.
-fn b_spline_of<O: ClassObject>(
+fn b_spline_of<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     h: O,
 ) -> Result<Option<BSplineCurve>> {
@@ -1867,7 +1867,7 @@ fn b_spline_part_mut(c: &mut Curve) -> Result<Option<&mut BSplineCurve>> {
 }
 
 /// The curve behind `h` (a dereference upstream).
-fn curve_of<O: ClassObject>(geometry: &impl ClassGeometry<O>, h: O) -> Result<&Curve> {
+fn curve_of<O: ClassObject + 'static>(geometry: &impl ClassGeometry<O>, h: O) -> Result<&Curve> {
     geometry
         .curve(h)
         .ok_or(dangling("curve handle cannot be resolved"))
@@ -2113,7 +2113,7 @@ fn reseated_b_splines(k: &Kernel, curves: &[&Curve], at: f64) -> Option<Vec<BSpl
 /// # Errors
 ///
 /// Those of the curve reads.
-fn reseat_closed_curves<O: ClassObject>(
+fn reseat_closed_curves<O: ClassObject + 'static>(
     k: &Kernel,
     brep: &mut impl OffsetBrep<O>,
     curves: &[O],
@@ -2144,7 +2144,7 @@ fn reseat_closed_curves<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the topology queries.
-fn open_edge_ends_apart<O: ClassObject>(
+fn open_edge_ends_apart<O: ClassObject + 'static>(
     brep: &impl OffsetBrep<O>,
     edge: O,
     tol: f64,
@@ -2171,7 +2171,7 @@ fn drop_is_loose(max_drop_to_surf: f64, meet_tol: f64) -> bool {
 }
 
 /// The surface behind `h` (a dereference upstream).
-fn surface_of<O: ClassObject>(geometry: &impl ClassGeometry<O>, h: O) -> Result<&Surface> {
+fn surface_of<O: ClassObject + 'static>(geometry: &impl ClassGeometry<O>, h: O) -> Result<&Surface> {
     geometry
         .surface(h)
         .ok_or(dangling("surface handle cannot be resolved"))
@@ -2196,13 +2196,13 @@ fn make_non_rational(curve: &mut BSplineCurve) -> Result<()> {
 }
 
 /// Stores `curve` and returns its handle.
-fn store_curve<O: ClassObject>(brep: &mut impl OffsetBrep<O>, curve: Curve) -> Result<O> {
+fn store_curve<O: ClassObject + 'static>(brep: &mut impl OffsetBrep<O>, curve: Curve) -> Result<O> {
     brep.insert_curve(curve)
         .ok_or(dangling("curve store is full"))
 }
 
 /// Stores `surface` and returns its handle.
-fn store_surface<O: ClassObject>(brep: &mut impl OffsetBrep<O>, surface: Surface) -> Result<O> {
+fn store_surface<O: ClassObject + 'static>(brep: &mut impl OffsetBrep<O>, surface: Surface) -> Result<O> {
     brep.insert_surface(surface)
         .ok_or(dangling("surface store is full"))
 }
@@ -3916,7 +3916,7 @@ fn is_arc(k: &Kernel, c: &BSplineCurve, num_samples: u64, tol: f64) -> Result<Op
 
 /// (not upstream) Whether edge use `eu` lies on one of the faces `curve_faces` and its radial on
 /// the other: an edge between the two faces whose offsets a curve is the meeting of.
-fn between_faces<O: ClassObject + SolutionObject>(
+fn between_faces<O: ClassObject + SolutionObject + 'static>(
     brep: &mut impl OffsetBrep<O>,
     eu: O,
     curve_faces: [Option<O>; 2],
@@ -4319,7 +4319,7 @@ impl OffsetGeometryCreation {
     /// [`SolidError::Unported`] for the offset surface (`surface.offset_surface`);
     /// `SER` of the analytic copy and the self-intersection;
     /// [`SolidError::InvalidInput`] for a face use without face or surface.
-    pub fn faceuse_offset<O: ClassObject + SolutionObject>(
+    pub fn faceuse_offset<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -4463,7 +4463,7 @@ impl OffsetGeometryCreation {
     /// [`SolidError::InvalidInput`] for a bounding edge without curve or a non-B-spline
     /// curve cast as one.
     #[allow(clippy::too_many_lines)]
-    pub fn vertex_offset<O: ClassObject + SolutionObject>(
+    pub fn vertex_offset<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -4948,7 +4948,7 @@ impl OffsetGeometryCreation {
     /// [`SolidError::Unported`] from `SmFace::CalculateUVDomainFromUVTrimCurves`' callees
     /// (`CreateUVTrimCurves`, `topology.face_p3`); those of `SmBrep::ReplaceSurface`
     /// ([`OffsetBrep::brep_replace_surface`]).
-    pub fn update_face_surface_domain<O: ClassObject + SolutionObject>(
+    pub fn update_face_surface_domain<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -5029,7 +5029,7 @@ impl OffsetGeometryCreation {
     /// vertex moves;
     /// [`SolidError::InvalidInput`] for an edge use without edge, an edge without
     /// curve, or a null UV curve where upstream dereferences it.
-    pub fn replace_edge_curves<O: ClassObject + SolutionObject>(
+    pub fn replace_edge_curves<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -5061,7 +5061,7 @@ impl OffsetGeometryCreation {
     ///
     /// As [`Self::replace_edge_curves`].
     #[allow(clippy::too_many_arguments)]
-    fn replace_edge_curves_oriented<O: ClassObject + SolutionObject>(
+    fn replace_edge_curves_oriented<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         edgeuse: O,
@@ -5089,7 +5089,7 @@ impl OffsetGeometryCreation {
     /// the candidate's within the edge tolerance (either way round) and it is proved within
     /// that tolerance of both `surfaces`
     /// ([`crate::offset::curve_on_surfaces::curve_on_surfaces`]).
-    fn keeps_old_edge<O: ClassObject + SolutionObject>(
+    fn keeps_old_edge<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
         edgeuse: O,
@@ -5144,7 +5144,7 @@ impl OffsetGeometryCreation {
     /// intersection and is not certified here. `inverted` is as for
     /// [`Self::replace_edge_curves_oriented`]: an inverted edge never takes the shortcut.
     #[allow(clippy::too_many_arguments)] // `ReplaceEdgeCurves`, the choice and the orientation
-    fn replace_edge_curves_in<O: ClassObject + SolutionObject>(
+    fn replace_edge_curves_in<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         edgeuse: O,
@@ -5395,7 +5395,7 @@ impl OffsetGeometryCreation {
     /// [`SolidError::InvalidInput`] for null objects upstream dereferences. `SER` of
     /// `SmEdgeuse::CreateUVTrimCurve` is included.
     #[allow(clippy::too_many_arguments)]
-    pub fn trim_extended_edge<O: ClassObject + SolutionObject>(
+    pub fn trim_extended_edge<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -5428,7 +5428,7 @@ impl OffsetGeometryCreation {
 
     /// Whether an SSI component reaches a periodic seam's chart boundary. The line
     /// covers the complete extended chart, rather than the old seam's short trim.
-    fn intersects_periodic_chart<O: ClassObject + SolutionObject>(
+    fn intersects_periodic_chart<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &mut impl OffsetExecutive<O>,
@@ -5516,7 +5516,7 @@ impl OffsetGeometryCreation {
 
     /// Genuine boundary uses reached at the far ends of connected same-face seams.
     /// The explicit visited list bounds the walk by the source topology's edge count.
-    fn boundaries_beyond_seam<O: ClassObject + SolutionObject>(
+    fn boundaries_beyond_seam<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         seam: O,
@@ -5571,7 +5571,7 @@ impl OffsetGeometryCreation {
 
     /// The genuine third supports at the other end of an original intersection.
     /// Same-pair edges and periodic seams carry no additional material constraint.
-    fn opposite_end_boundaries<O: ClassObject + SolutionObject>(
+    fn opposite_end_boundaries<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         edgeuse: O,
@@ -5622,7 +5622,7 @@ impl OffsetGeometryCreation {
     /// One reported root of a genuine boundary's displaced support on this SSI
     /// component. Distinct curve parameters do not establish endpoint ownership. (Not
     /// upstream) A limit root leaves it unresolved.
-    fn unique_boundary_root<O: ClassObject + SolutionObject>(
+    fn unique_boundary_root<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &mut impl OffsetExecutive<O>,
@@ -5704,7 +5704,7 @@ impl OffsetGeometryCreation {
     ///
     /// [`SolidError::InvalidInput`] for missing topology; those of the evaluation.
     #[allow(clippy::too_many_arguments)]
-    fn root_at_mated_end<O: ClassObject + SolutionObject>(
+    fn root_at_mated_end<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
@@ -5773,7 +5773,7 @@ impl OffsetGeometryCreation {
     /// root. This identifies the source branch by incidence, without ranking
     /// unrelated SSI branches by their midpoints. None means it is not mated yet.
     #[allow(clippy::too_many_arguments)]
-    fn root_on_mated_boundary<O: ClassObject + SolutionObject>(
+    fn root_on_mated_boundary<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
@@ -5835,7 +5835,7 @@ impl OffsetGeometryCreation {
     ///
     /// [`SolidError::InvalidInput`] for missing topology; those of the evaluations.
     #[allow(clippy::too_many_arguments)]
-    fn leaves_far_support_as_edge<O: ClassObject + SolutionObject>(
+    fn leaves_far_support_as_edge<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &mut impl OffsetExecutive<O>,
@@ -5926,7 +5926,7 @@ impl OffsetGeometryCreation {
     /// sides, a chart miss does not establish seam removal: ordinary endpoint trimming
     /// still supplies the constraint.
     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
-    fn periodic_boundary_end<O: ClassObject + SolutionObject>(
+    fn periodic_boundary_end<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &mut impl OffsetExecutive<O>,
@@ -6133,7 +6133,7 @@ impl OffsetGeometryCreation {
     /// # Errors
     ///
     /// Those of the trims.
-    fn restarted_curves<O: ClassObject + SolutionObject>(
+    fn restarted_curves<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         curves: [O; 3],
@@ -6172,7 +6172,7 @@ impl OffsetGeometryCreation {
     /// # Errors
     ///
     /// Those of the topology reads, the curve copies, the extension and the intersection.
-    fn end_on_kept_tangent_edge<O: ClassObject + SolutionObject>(
+    fn end_on_kept_tangent_edge<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -6278,7 +6278,7 @@ impl OffsetGeometryCreation {
     /// # Errors
     ///
     /// Those of the point solve.
-    fn lies_on_face_surface<O: ClassObject + SolutionObject>(
+    fn lies_on_face_surface<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
         f: O,
@@ -6316,7 +6316,7 @@ impl OffsetGeometryCreation {
     /// As [`Self::trim_extended_edge`]; those of the two tangent evaluations
     /// ([`Self::trim_points_inverted`]).
     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
-    fn trim_extended_edge_ends<O: ClassObject + SolutionObject>(
+    fn trim_extended_edge_ends<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -7588,7 +7588,7 @@ impl OffsetGeometryCreation {
     /// # Errors
     ///
     /// [`SolidError::InvalidInput`] for a dangling edge use; those of the closure test.
-    fn whole_across_open_lens<O: ClassObject + SolutionObject>(
+    fn whole_across_open_lens<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -7625,7 +7625,7 @@ impl OffsetGeometryCreation {
     /// uses with the curve on the offset of each one's face). A rim moved past a pole of its
     /// sphere runs round the other side: the face gains or loses a pole, and needs a seam it
     /// does not have, or has one it must lose (solidcraft#31454), so it is not the edge whole.
-    fn whole_standalone_closed_edge<O: ClassObject + SolutionObject>(
+    fn whole_standalone_closed_edge<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -7665,7 +7665,7 @@ impl OffsetGeometryCreation {
     /// # Errors
     ///
     /// Those of the end points' evaluations.
-    fn goes_on_at_both_ends<O: ClassObject + SolutionObject>(
+    fn goes_on_at_both_ends<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -7708,7 +7708,7 @@ impl OffsetGeometryCreation {
     ///
     /// [`SolidError::InvalidInput`] for a base edge use without edge or curve; those of
     /// the evaluations.
-    fn runs_the_other_arc<O: ClassObject + SolutionObject>(
+    fn runs_the_other_arc<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         base_edgeuse: O,
@@ -7768,7 +7768,7 @@ impl OffsetGeometryCreation {
     ///
     /// [`SolidError::InvalidInput`] for a base edge use without edge or curve; those of
     /// the two evaluations.
-    fn trim_points_inverted<O: ClassObject + SolutionObject>(
+    fn trim_points_inverted<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         base_edgeuse: O,
@@ -7810,7 +7810,7 @@ impl OffsetGeometryCreation {
     /// curve to where the base edge's middle drops onto it; for the edge across the vertex
     /// from the unlike one, the other. `None` keeps the nearest.
     #[allow(clippy::too_many_arguments)]
-    fn first_cut_from_far_end<O: ClassObject + SolutionObject>(
+    fn first_cut_from_far_end<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -7972,7 +7972,7 @@ impl OffsetGeometryCreation {
     ///
     /// Those of the evaluations and the point solve; [`SolidError::InvalidInput`] for an
     /// edge use without an edge.
-    fn edge_middle_passage<O: ClassObject + SolutionObject>(
+    fn edge_middle_passage<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         base_edgeuse: O,
@@ -8009,7 +8009,7 @@ impl OffsetGeometryCreation {
     /// # Errors
     ///
     /// [`SolidError::InvalidInput`] for dangling topology.
-    fn runs_on_between_planes<O: ClassObject + SolutionObject>(
+    fn runs_on_between_planes<O: ClassObject + SolutionObject + 'static>(
         brep: &impl OffsetBrep<O>,
         edge: O,
         edgeuse: O,
@@ -8074,7 +8074,7 @@ impl OffsetGeometryCreation {
     ///
     /// Those of the evaluations and solves.
     #[allow(clippy::too_many_arguments)]
-    fn grazing_end<O: ClassObject + SolutionObject>(
+    fn grazing_end<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -8150,7 +8150,7 @@ impl OffsetGeometryCreation {
     /// neighbouring supports. The curve still owns the edge. Its new endpoint
     /// must be within a quarter of the body tolerance of the common point.
     #[allow(clippy::too_many_arguments)]
-    fn screw_corner_parameter<O: ClassObject + SolutionObject>(
+    fn screw_corner_parameter<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &mut impl OffsetExecutive<O>,
@@ -8325,7 +8325,7 @@ impl OffsetGeometryCreation {
     /// # Errors
     ///
     /// Those of the topology queries, the tangent sector test and the images.
-    fn smooth_vertex<O: ClassObject + SolutionObject>(
+    fn smooth_vertex<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -8396,7 +8396,7 @@ impl OffsetGeometryCreation {
     ///
     /// [`SolidError::InvalidInput`] for dangling topology or no solution; those of the
     /// point solve and the normal evaluation.
-    fn offset_vertex_image<O: ClassObject + SolutionObject>(
+    fn offset_vertex_image<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
@@ -8449,7 +8449,7 @@ impl OffsetGeometryCreation {
     /// on a collapsed face gives the offset of the edge use across that face, seen from
     /// `base_vertex`, instead.)
     #[allow(clippy::too_many_arguments)]
-    fn collect_neighbour<O: ClassObject + SolutionObject>(
+    fn collect_neighbour<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -8520,7 +8520,7 @@ impl OffsetGeometryCreation {
 
     /// Distance from `base_vertex` to the nearer original endpoint of `across`, the
     /// surviving rail on the far side of a collapsed face.
-    pub(crate) fn collapsed_across_span<O: ClassObject + SolutionObject>(
+    pub(crate) fn collapsed_across_span<O: ClassObject + SolutionObject + 'static>(
         brep: &impl OffsetBrep<O>,
         base_vertex: O,
         across: O,
@@ -8544,7 +8544,7 @@ impl OffsetGeometryCreation {
     /// When a face beyond a collapsed face meets `curve_3d` tangentially with no
     /// transversal cut, checks whether the already-mated offset rail across that
     /// collapsed face has an endpoint lying on `curve_3d` within tolerance.
-    pub(crate) fn mated_collapsed_rail_ends<O: ClassObject + SolutionObject>(
+    pub(crate) fn mated_collapsed_rail_ends<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -8599,7 +8599,7 @@ impl OffsetGeometryCreation {
     /// Not upstream: whether original edge use `edgeuse`, on a collapsed face, is one of
     /// the face's rails, the edges its neighbours' offsets are mated across: a recorded
     /// rail of a plane strip ([`OffsetExecutive::strip_rails`]), else a tangent edge.
-    fn collapsed_rail<O: ClassObject + SolutionObject>(
+    fn collapsed_rail<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
@@ -8626,7 +8626,7 @@ impl OffsetGeometryCreation {
     /// Not upstream (solidcraft#19904): where original edge use `edgeuse` is a rail of a band
     /// a local operation's move closes ([`OffsetExecutive::band_opposite`]), the opposite
     /// rail's use on the same face use; `None` for any other edge use.
-    fn other_band_rail<O: ClassObject + SolutionObject>(
+    fn other_band_rail<O: ClassObject + SolutionObject + 'static>(
         brep: &impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
         edgeuse: O,
@@ -8661,7 +8661,7 @@ impl OffsetGeometryCreation {
     /// # Errors
     ///
     /// [`SolidError::InvalidInput`] for dangling topology; those of the tangency test.
-    pub fn edgeuse_across_collapsed_face<O: ClassObject + SolutionObject>(
+    pub fn edgeuse_across_collapsed_face<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -8796,7 +8796,7 @@ impl OffsetGeometryCreation {
 
     /// `GlobalPointSolve(interval, op, point, tol, target, NULL, requested, solutions)`
     /// of the curve behind `curve` over its natural interval.
-    fn point_solve<O: ClassObject + SolutionObject>(
+    fn point_solve<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
         curve: O,
@@ -8847,7 +8847,7 @@ impl OffsetGeometryCreation {
     /// `ReplaceEdgeCurves`;
     /// [`SolidError::InvalidInput`] for null objects upstream dereferences.
     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
-    pub fn extend_trim_edges<O: ClassObject + SolutionObject>(
+    pub fn extend_trim_edges<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -9409,7 +9409,7 @@ impl OffsetGeometryCreation {
     /// cancelled or unported call.
     ///
     /// [`reach::cylinders_cross_apart`]: super::offset_executive::reach::cylinders_cross_apart
-    fn kept_cylinder_use<O: ClassObject>(
+    fn kept_cylinder_use<O: ClassObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &impl OffsetExecutive<O>,
@@ -9493,7 +9493,7 @@ impl OffsetGeometryCreation {
     /// (`GetCreateExtendedSurface` included); [`SolidError::Unported`] for the callees
     /// of `TrimExtendedEdge` / `ReplaceEdgeCurves`.
     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
-    pub fn mate_edges<O: ClassObject + SolutionObject>(
+    pub fn mate_edges<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -10157,7 +10157,7 @@ impl OffsetGeometryCreation {
     /// that cannot be evaluated is skipped (fork 4803d6d). A successful closest-point
     /// query without a solution does not establish a gap.
     /// [`SolidError::InvalidInput`] for an edge use without edge.
-    pub fn have_tangent_gaps<O: ClassObject + SolutionObject>(
+    pub fn have_tangent_gaps<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -10197,7 +10197,7 @@ impl OffsetGeometryCreation {
     ///
     /// Those of the evaluations, the closest point and the normals (`SER`);
     /// [`SolidError::InvalidInput`] for missing topology or geometry (`NER`).
-    pub fn is_step_across_edge<O: ClassObject + SolutionObject>(
+    pub fn is_step_across_edge<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -10318,7 +10318,7 @@ impl OffsetGeometryCreation {
     ///
     /// Those of the curve copies, evaluations, reversal and `CreateRuledSurface` (`SER`);
     /// [`SolidError::InvalidInput`] for missing curves (`NER`).
-    pub fn create_step_wall<O: ClassObject + SolutionObject>(
+    pub fn create_step_wall<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -10404,7 +10404,7 @@ impl OffsetGeometryCreation {
     /// # Errors
     ///
     /// Those of the topology reads, the evaluations, the extension and the trim.
-    fn fit_rail_ends<O: ClassObject + SolutionObject>(
+    fn fit_rail_ends<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -10600,7 +10600,7 @@ impl OffsetGeometryCreation {
     /// [`SolidError::Unported`] for the callees listed in the module header;
     /// [`SolidError::InvalidInput`] for null objects upstream dereferences.
     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
-    pub fn edgeuse_offset<O: ClassObject + SolutionObject>(
+    pub fn edgeuse_offset<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -11357,7 +11357,7 @@ impl OffsetGeometryCreation {
     /// as a no-op in `reconcile_shell_tangent_rails`, leaving the original `edgeuse_offset`
     /// curve and step-wall rail intact), or its endpoint match status and certified endpoint
     /// margins (`tau_e + tau_v` floored by the pre-`Fix_TolSizes` meeting tolerance).
-    fn prepare_shell_tangent_side<O: ClassObject + SolutionObject>(
+    fn prepare_shell_tangent_side<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
@@ -11426,7 +11426,7 @@ impl OffsetGeometryCreation {
     /// Validates a pre-existing matched rail's interval against its edge's stored interval,
     /// or materializes the rail when the edge's curve is analytic without a pre-built NURBS
     /// slot.
-    fn ensure_matched_shell_tangent_rail<O: ClassObject>(
+    fn ensure_matched_shell_tangent_rail<O: ClassObject + 'static>(
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
         side: &ShellTangentPrepared<O>,
@@ -11459,7 +11459,7 @@ impl OffsetGeometryCreation {
 
     /// Rebuilds the 3D curve, certified UV trim, and step-wall rail for an unmatched side of
     /// a shell-tangent gap.
-    fn rebuild_shell_tangent_side<O: ClassObject + SolutionObject>(
+    fn rebuild_shell_tangent_side<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &mut impl OffsetExecutive<O>,
@@ -11510,7 +11510,7 @@ impl OffsetGeometryCreation {
     /// shell-tangent gap (`shell_tangent_gap`), replacing only an offset edge whose
     /// curve does not already span its settled vertices within the certified endpoint
     /// bound `tau_e + tau_v` (`docs/validity-and-tolerances.md` §4 Edge 16–17, §5.1).
-    fn reconcile_shell_tangent_rails<O: ClassObject + SolutionObject>(
+    fn reconcile_shell_tangent_rails<O: ClassObject + SolutionObject + 'static>(
         &self,
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
@@ -11584,7 +11584,7 @@ impl OffsetGeometryCreation {
     /// Derives a trimmed 3D curve and `[0, 1]` B-spline rail between `q1` and `q2` from
     /// `e`'s boundary curve, certifying endpoint and interior deviations against
     /// `(margin1, margin2)` directly from control nets without point sampling.
-    fn derive_shell_tangent_curve_and_rail<O: ClassObject>(
+    fn derive_shell_tangent_curve_and_rail<O: ClassObject + 'static>(
         k: &Kernel,
         brep: &impl OffsetBrep<O>,
         e: O,
@@ -11672,7 +11672,7 @@ impl OffsetGeometryCreation {
     /// (`executive.get_create_extended_surface` + `Surface::drop_curve`), requiring a
     /// certified 3D bound `<= tol` on `||ext_s(uvc(t)) - c3(t)||` over `c3`'s full interval
     /// ([`crate::surface::surface::exact_pieces::certified_lift`]).
-    fn drop_curve_onto_extended_face<O: ClassObject + SolutionObject>(
+    fn drop_curve_onto_extended_face<O: ClassObject + SolutionObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         executive: &mut impl OffsetExecutive<O>,
@@ -11772,7 +11772,7 @@ impl OffsetGeometryCreation {
     /// endpoint at `opt_v` within `tau_inc + tau_v` (`AssertValid` Edge tests 16–17,
     /// with `tau_v >= max(tau_self, tau_inc)` after `Fix_TolSizes`,
     /// `docs/validity-and-tolerances.md` §5.1).
-    pub(crate) fn verify_vertex_move_on_incident_edges<O: ClassObject>(
+    pub(crate) fn verify_vertex_move_on_incident_edges<O: ClassObject + 'static>(
         k: &Kernel,
         brep: &mut impl OffsetBrep<O>,
         opt_v: Option<O>,
@@ -12097,7 +12097,7 @@ impl<O: Copy + PartialEq> LocalOperationGeometryCreation<O> {
     }
 }
 
-impl<O: ClassObject + SolutionObject> LocalOperationGeometryCreation<O> {
+impl<O: ClassObject + SolutionObject + 'static> LocalOperationGeometryCreation<O> {
     /// `SmLocalOperationGeometryCreation(dOffsetDistance, dThisApproxTol3d, rFaces,
     /// rSurfaces)`.
     #[must_use]
@@ -12270,7 +12270,7 @@ fn uv_piece_in_domain(piece: &BSplineCurve, domain: &Extent2d) -> Result<PieceIn
 
 /// Whether `edgeuse`'s edge is a standalone closed loop edge whose single vertex has no
 /// other incident edges (so its seam phase is unpinned).
-fn is_standalone_closed_edge<O: ClassObject + SolutionObject>(
+fn is_standalone_closed_edge<O: ClassObject + SolutionObject + 'static>(
     brep: &mut impl OffsetBrep<O>,
     edgeuse: O,
 ) -> Result<bool> {
@@ -12327,7 +12327,7 @@ fn sampled_loop(mut point: impl FnMut(f64) -> Result<Point3>) -> Result<SampledL
 /// the same side of the face's UV space as `edgeuse`'s closed edge, both taken in the same
 /// direction in space: each round a period the same way, or neither and the same way round
 /// in UV space.
-fn runs_round_same_side<O: ClassObject + SolutionObject>(
+fn runs_round_same_side<O: ClassObject + SolutionObject + 'static>(
     k: &Kernel,
     brep: &mut impl OffsetBrep<O>,
     edgeuse: O,

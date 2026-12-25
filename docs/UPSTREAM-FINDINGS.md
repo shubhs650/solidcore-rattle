@@ -52,3 +52,13 @@ its tests, `solidcore-ops/src/geodesic.rs` and two test-data files of `solidcore
 - Effect: a cut at a rounded parameter can give a curve that the next step refuses, or, inserted again, the error "knots must be finite and
   not decrease". No case in the tests is known to meet this. It was found while writing a contract for the insertion.
 - Suggested upstream: insert the parameter that `find_span` brought into the domain.
+
+## 7. The certified bound of de Boor's algorithm leaves out underflow
+
+- Where: `solidcore_kernel::eval::collapse`, the bound that `DeBoorPlan::eval` gives with a point.
+- What: the bound is the points' own bounds plus `gamma(12p + 4)` times their largest number. Below about 2^-1000 products lose more than
+  that, down to the least float. The same steps in Python's floats, against exact fractions: of 20,000 random curves of degree 1 to 5 with
+  numbers of a few times 5e-324, the bound was 0 and the point inexact in 19,774. The same can be shown on paper for points whose own bound
+  is much larger than their numbers, by half an ulp of that bound.
+- Effect: none known, as no model has such numbers. For numbers between 0 and 1 the largest error of 20,000 curves was 9% of the bound.
+- Found while writing the contract, which therefore names the sizes that it holds for.

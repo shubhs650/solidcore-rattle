@@ -40,7 +40,7 @@ use super::p1::{missing_defect, EDGE_NO_VERTEX, PC_NO_OBJECT};
 use crate::error::intersect::IntersectFailure;
 
 /// `SmCurveClassification::InsertAt(index, interval)`.
-pub fn insert_at<O: ClassObject>(
+pub fn insert_at<O: ClassObject + 'static>(
     k: &Kernel,
     cc: &mut CurveClassification<O>,
     index: usize,

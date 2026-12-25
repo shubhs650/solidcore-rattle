@@ -433,14 +433,14 @@ impl PeriodicTrimWitness<'_> {
     }
 }
 
-impl<O: ClassObject> PointClassification<O> {
+impl<O: ClassObject + 'static> PointClassification<O> {
     /// The same classification with every object handle (`m_pObject`, `m_cpFace`)
     /// replaced by `f` of it: a change of handle type, no new state.
     ///
     /// # Errors
     ///
     /// Those of `f`.
-    pub fn map_objects<P: ClassObject>(
+    pub fn map_objects<P: ClassObject + 'static>(
         &self,
         f: &mut dyn FnMut(O) -> Result<P>,
     ) -> Result<PointClassification<P>> {
@@ -1101,7 +1101,7 @@ impl<O: ClassObject> PointClassification<O> {
 /// `SmTol::GetZoneTol3d(const SmObject*)` (with `SM_USE_OLDTOL`): the system zone
 /// tolerance for no object, a curve or surface that no edge or face owns, and every
 /// non-topology object; the topology object's own tolerance otherwise.
-pub fn object_zone_tol_3d<O: ClassObject>(
+pub fn object_zone_tol_3d<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     object: Option<O>,
@@ -1294,7 +1294,7 @@ pub fn face_point_test_on(b: &Brep, f: FaceId, surface: &Surface) -> Result<bool
 /// The B-rep entity behind topology handle `o` ([`ClassGeometry::topology_entity`]). An
 /// adapter without that hook keeps the earlier deferral: [`SolidError::Unported`] naming
 /// the upstream member (`upstream`, of `unit`) it would reach.
-pub fn topology_of<'g, O: ClassObject>(
+pub fn topology_of<'g, O: ClassObject + 'static>(
     geometry: &'g impl ClassGeometry<O>,
     o: O,
     upstream: &'static str,
@@ -1307,7 +1307,7 @@ pub fn topology_of<'g, O: ClassObject>(
 
 /// The edge of an edge handle, or `GetEdge()` of an edge use handle (whose `NULL` edge
 /// upstream dereferences).
-pub fn topology_edge<'g, O: ClassObject>(
+pub fn topology_edge<'g, O: ClassObject + 'static>(
     geometry: &'g impl ClassGeometry<O>,
     o: O,
     op: &'static str,
@@ -1328,7 +1328,7 @@ pub fn topology_edge<'g, O: ClassObject>(
 }
 
 /// The face of a face handle.
-pub fn topology_face<'g, O: ClassObject>(
+pub fn topology_face<'g, O: ClassObject + 'static>(
     geometry: &'g impl ClassGeometry<O>,
     o: O,
     op: &'static str,

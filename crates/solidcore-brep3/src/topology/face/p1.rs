@@ -364,7 +364,7 @@ fn uv_trim_curve_in(k: &Kernel, b: &mut QueryTopology<'_>, eu: EdgeuseId) -> Res
 
 /// `rCrvClass.IsCrossedByEdge()`: upstream returns a plain boolean, so a failure other
 /// than [`SolidError::Unported`] reads as `FALSE`.
-pub fn is_crossed_by_edge<O: LoopObject>(
+pub fn is_crossed_by_edge<O: LoopObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     c: &CurveClassification<O>,
 ) -> Result<bool> {
@@ -374,7 +374,7 @@ pub fn is_crossed_by_edge<O: LoopObject>(
 /// `rCrvClass.HasNearMisses()` (default `bInSurfaceGaps = FALSE`): upstream returns a
 /// plain boolean, so a failure reads as `FALSE`, except an unresolvable caller handle
 /// ([`SolidError::InvalidInput`]) and [`SolidError::Unported`], which propagate.
-pub fn has_near_misses<O: LoopObject>(
+pub fn has_near_misses<O: LoopObject + 'static>(
     k: &Kernel,
     c: &CurveClassification<O>,
     geometry: &impl ClassGeometry<O>,
@@ -1651,7 +1651,7 @@ pub fn names(p: SurfParamType, dir: SurfParamType) -> bool {
 
 /// Whether a classification has a seam problem in the face (`size < 1` or a single
 /// interval whose middle is not on the face means no problem).
-pub fn class_is_quiet<O: LoopObject>(c: &CurveClassification<O>) -> bool {
+pub fn class_is_quiet<O: LoopObject + 'static>(c: &CurveClassification<O>) -> bool {
     match c.intervals() {
         [] => true,
         [one] => one.mid.point_class() != PointClassType::Face,
@@ -2087,7 +2087,7 @@ pub fn last_index(size: usize) -> Result<usize> {
 /// ([`merge_intervals`]: the B-rep's own objects first, then the caller's `resolve`). The
 /// ends `HasSeamProblem` classifies to vertices hold the B-rep's own handles, which the
 /// caller's `resolve` need not know.
-pub fn seam_vertex<O: LoopObject>(o: O, resolve: &dyn Fn(O) -> Option<EntityRef>) -> Option<VertexId> {
+pub fn seam_vertex<O: LoopObject + 'static>(o: O, resolve: &dyn Fn(O) -> Option<EntityRef>) -> Option<VertexId> {
     match o.as_topology().or_else(|| resolve(o)) {
         Some(EntityRef::Vertex(v)) => Some(v),
         _ => None,

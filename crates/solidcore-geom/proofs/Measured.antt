@@ -1,0 +1,265 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The distance of two points, as the floats have it: what the roundings are, and that no overflow goes unseen.
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.solidcore_geom.crate.proofs.Distances use Close, Near, exact, h, not_over, not_under, sum_close, tiny, u
+from Rattle.solidcore_geom.crate.proofs.Products use both_finite, product_value
+from Rattle.solidcore_geom.crate.proofs.Pairs use Gave, as_finite, difference_value, fine_if, sum_parts, sum_value
+from Rattle.cad_geom.specs use IsRoot
+from Rattle.cad_geom.specs.Lemmas use none, none_value
+from Rattle.cad_geom.specs.Lemmas.Outward use overflowed_down
+from Rattle.cad_geom.specs.Lemmas.Roots use root_is
+from Rattle.solidcore_base.specs use IsGamma
+from RattleFloats.Ordered use root_slack
+from RattleFloats.Proofs.Compare use le_iff
+from RattleFloats.Proofs.ErrorFree use Held-val, canonicalize_finite
+from RattleFloats.Proofs.Exact use Multiple, fl_error_units
+from RattleFloats.Proofs.FloatOps use Made, add_made, mul_made
+from RattleFloats.Proofs.Held use Multiple-sub, Multiple-zero_step
+from RattleFloats.Proofs.Rounding use fl_error_of_result, fl_nonneg
+from RattleFloats.Proofs.Sqrt use root_nonneg, root_squares, root_to_round_near
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, largest, root, root_to_round, val
+from RattleIeee.Arithmetic use add, mul, sub
+from RattleIeee.Bits use of_bits
+from RattleIeee.Compare use le
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra, ≤_trans
+from reals.Solver.Linear use square_nonneg
+from reals.Solver.Order use abs-add, abs-neg, abs-≤, abs_nonneg, abs_of_nonneg, neg-≤-abs, ≤-abs
+from std.Bool use false, true
+from std.Logic use inl, inr
+from std.Path use ap, ap₂, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+near : (r q : ℚ) → r ≡ fl binary64 q → Near r q
+near r q is = subst (λ y. Near y q) (sym is) (fl_error_of_result binary64 q)
+
+-- ---- Not below zero, and not the lower infinity
+
+abbrev pub IsAboveAll : Float → Type 0
+IsAboveAll x = (x ≡ inf true → ⊥) × (IsFinite x → 𝟘 ≤ val x)
+
+lowest : (q : ℚ) → 𝟘 ≤ q → neg (largest binary64) ≤ q
+lowest q above =
+    let least : 𝟘 ≤ largest binary64 = //_nonneg _ _ in
+    lin (above & least) (reify atom) unfold follows in tt
+
+is_infinite : (r y : Float) → canonicalize r ≡ y → r ≡ inf true → y ≡ inf true
+is_infinite r y is low = sym is ∙ ap canonicalize low
+
+pub square_above : (x p : Float) → T (fits binary64 x)
+    → canonicalize p ≡ mul binary64 (rounded binary64 x) (rounded binary64 x) → IsAboveAll p
+square_above x p x_fit p_is =
+    ( λ low. go x (is_infinite p _ (p_is ∙ ap₂ (mul binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 x x_fit)) low)
+    , λ fine. subst (λ z. 𝟘 ≤ z) (sym (product_value x x p x_fit x_fit fine p_is))
+        (fl_nonneg binary64 _ (square_nonneg ℚ_algebra (val x))) )
+  where
+    go : (x : Float) → mul binary64 (canonicalize x) (canonicalize x) ≡ inf true → ⊥
+    go (fin s m e) low =
+        let q : ℚ = val (fin s m e) * val (fin s m e) in
+        overflowed_down q (subst (λ z. Made binary64 z q) low (mul_made binary64 (fin s m e) (fin s m e) tt tt))
+          (lowest q (square_nonneg ℚ_algebra (val (fin s m e))))
+    go (inf false) low = cc only low
+    go (inf true) low = cc only low
+    go (nan _ _ _) low = cc only low
+
+pub sum_above : (x y s : Float) → T (fits binary64 x) → T (fits binary64 y)
+    → canonicalize s ≡ add binary64 (rounded binary64 x) (rounded binary64 y) → IsAboveAll x → IsAboveAll y → IsAboveAll s
+sum_above x y s x_fit y_fit s_is x_above y_above =
+    ( λ low. go x y x_above y_above
+        (is_infinite s _ (s_is ∙ ap₂ (add binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)) low)
+    , λ fine.
+        let (x_fine, y_fine) = sum_parts x y s x_fit y_fit fine s_is in
+        subst (λ z. 𝟘 ≤ z) (sym (sum_value x y s x_fit y_fit fine s_is x_fine y_fine))
+          (fl_nonneg binary64 _ (lin (x_above.1 x_fine & y_above.1 y_fine) (reify atom) unfold follows in tt)) )
+  where
+    go : (x y : Float) → IsAboveAll x → IsAboveAll y → add binary64 (canonicalize x) (canonicalize y) ≡ inf true → ⊥
+    go (fin s m e) (fin t n k) x_above y_above low =
+        let q : ℚ = val (fin s m e) + val (fin t n k) in
+        overflowed_down q (subst (λ z. Made binary64 z q) low (add_made binary64 (fin s m e) (fin t n k) tt tt))
+          (lowest q (lin (x_above.1 tt & y_above.1 tt) (reify atom) unfold follows in tt))
+    go (inf true) _ x_above _ _ = x_above.0 refl
+    go _ (inf true) _ y_above _ = y_above.0 refl
+    go (inf false) (inf false) _ _ low = cc only low
+    go (inf false) (fin _ _ _) _ _ low = cc only low
+    go (inf false) (nan _ _ _) _ _ low = cc only low
+    go (fin _ _ _) (inf false) _ _ low = cc only low
+    go (fin _ _ _) (nan _ _ _) _ _ low = cc only low
+    go (nan _ _ _) (fin _ _ _) _ _ low = cc only low
+    go (nan _ _ _) (inf false) _ _ low = cc only low
+    go (nan _ _ _) (nan _ _ _) _ _ low = cc only low
+
+-- ---- A difference of floats loses nothing to underflow
+
+pub difference_close : (a b x : Float) → T (fits binary64 a) → T (fits binary64 b)
+    → canonicalize x ≡ sub binary64 (rounded binary64 a) (rounded binary64 b)
+    → IsFinite a → IsFinite b → IsFinite x → Close (val x) (val a - val b)
+difference_close a b x a_fit b_fit x_is a_fine b_fine x_fine =
+    let is = difference_value a b x a_fit b_fit x_fine x_is a_fine b_fine in
+    let q : ℚ = val a - val b in
+    let whole : Multiple binary64 0 q = Multiple-sub binary64 0 _ _ (Multiple-zero_step binary64 _ (Held-val a (a_fine, a_fit)))
+      (Multiple-zero_step binary64 _ (Held-val b (b_fine, b_fit))) in
+    let (over, under) = fl_error_units binary64 q whole in
+    subst (λ z. Close z q) (sym is) (sizes _ q over under)
+  where
+    sizes : (x q : ℚ) → x ≤ q + u * abs q → q ≤ x + u * abs q → Close x q
+    sizes x q over under =
+        let q1 = ≤-abs ℚ_algebra q in
+        let q2 = neg-≤-abs ℚ_algebra q in
+        let x1 = ≤-abs ℚ_algebra x in
+        let x2 = neg-≤-abs ℚ_algebra x in
+        let q_above = abs_nonneg ℚ_algebra q in
+        let x_above = abs_nonneg ℚ_algebra x in
+        let small : abs q ≤ abs x + u * abs q =
+          abs-≤ ℚ_algebra _ _ (lin (under & x1) (reify atom) unfold follows in tt) (lin (over & x2) (reify atom) unfold follows in tt) in
+        ( abs-≤ ℚ_algebra _ _ (lin (over & q1 & q_above) (reify atom) unfold follows in tt)
+            (lin (under & q2 & q_above) (reify atom) unfold follows in tt)
+        , lin (small & x_above & q_above) (reify atom) unfold follows in tt )
+
+-- ---- All of it
+
+-- 1e-161
+abbrev pub underflow : Float
+underflow = of_bits binary64 2198318345151600733
+
+underflow_fits : T (fits binary64 underflow)
+unfolding fits
+underflow_fits = tt
+
+underflow_least : nat 2 * h ≤ val underflow
+unfolding val
+underflow_least = lin tt (reify atom) unfold follows in tt
+
+sized : {r q : ℚ} → 𝟘 ≤ r → Near r q → (r ≤ q + (u * r + tiny)) × (q ≤ r + (u * r + tiny))
+sized {r = r} {q = q} above near =
+    subst (λ z. (r ≤ q + (u * z + tiny)) × (q ≤ r + (u * z + tiny))) (abs_of_nonneg ℚ_algebra r above) near
+
+mod _ (a1 a2 a3 b1 b2 b3 x1 x2 x3 p1 p2 p3 s1 s w g part out : Float)
+    (A1 : T (fits binary64 a1)) (A2 : T (fits binary64 a2)) (A3 : T (fits binary64 a3))
+    (B1 : T (fits binary64 b1)) (B2 : T (fits binary64 b2)) (B3 : T (fits binary64 b3))
+    (X1 : T (fits binary64 x1)) (X2 : T (fits binary64 x2)) (X3 : T (fits binary64 x3))
+    (P1 : T (fits binary64 p1)) (P2 : T (fits binary64 p2)) (P3 : T (fits binary64 p3)) (S1 : T (fits binary64 s1))
+    (W : T (fits binary64 w)) (G : T (fits binary64 g)) (PART : T (fits binary64 part))
+    (x1_is : canonicalize x1 ≡ sub binary64 (rounded binary64 a1) (rounded binary64 b1))
+    (x2_is : canonicalize x2 ≡ sub binary64 (rounded binary64 a2) (rounded binary64 b2))
+    (x3_is : canonicalize x3 ≡ sub binary64 (rounded binary64 a3) (rounded binary64 b3))
+    (p1_is : canonicalize p1 ≡ mul binary64 (rounded binary64 x1) (rounded binary64 x1))
+    (p2_is : canonicalize p2 ≡ mul binary64 (rounded binary64 x2) (rounded binary64 x2))
+    (p3_is : canonicalize p3 ≡ mul binary64 (rounded binary64 x3) (rounded binary64 x3))
+    (s1_is : canonicalize s1 ≡ add binary64 (rounded binary64 p1) (rounded binary64 p2))
+    (s_is : canonicalize s ≡ add binary64 (rounded binary64 s1) (rounded binary64 p3))
+    (w_is : IsRoot s w) (g_is : IsGamma 5 g)
+    (part_is : canonicalize part ≡ mul binary64 (rounded binary64 g) (rounded binary64 w))
+    (out_is : canonicalize out ≡ add binary64 (rounded binary64 part) (rounded binary64 underflow))
+    (a1_fine : IsFinite a1) (a2_fine : IsFinite a2) (a3_fine : IsFinite a3)
+    (b1_fine : IsFinite b1) (b2_fine : IsFinite b2) (b3_fine : IsFinite b3)
+    (w_fine : IsFinite w) (out_fine : IsFinite out) where
+  s1_above : IsAboveAll s1
+  s1_above = sum_above p1 p2 s1 P1 P2 s1_is (square_above x1 p1 X1 p1_is) (square_above x2 p2 X2 p2_is)
+
+  s_above : IsAboveAll s
+  s_above = sum_above s1 p3 s S1 P3 s_is s1_above (square_above x3 p3 X3 p3_is)
+
+  abbrev pub d1 : ℚ
+  d1 = val a1 - val b1
+
+  abbrev pub d2 : ℚ
+  d2 = val a2 - val b2
+
+  abbrev pub d3 : ℚ
+  d3 = val a3 - val b3
+
+  -- A root is finite only if its square is, since the lower infinity is ruled out.
+  s_fine : IsFinite s
+  s_fine = elim (root_is s w w_is w_fine) [
+      | inl (under, _) ↦ go s s_above under
+      | inr (fine, _, _) ↦ fine
+    ]
+    where
+      go : (s : Float) → IsAboveAll s → T (le s none) → IsFinite s
+      go (fin _ _ _) _ _ = tt
+      go (inf true) above _ = absurd (above.0 refl)
+      go (inf false) _ never = absurd never
+      go (nan _ _ _) _ never = absurd never
+
+  pub close : (val s ≤ (𝟙 + 51 // 10 * u) * (d1 * d1 + d2 * d2 + d3 * d3) + nat 8 * tiny)
+      × (d1 * d1 + d2 * d2 + d3 * d3 ≤ (𝟙 + 51 // 10 * u) * val s + nat 8 * tiny)
+  close =
+      let (s1_fine, p3_fine) = sum_parts s1 p3 s S1 P3 s_fine s_is in
+      let (p1_fine, p2_fine) = sum_parts p1 p2 s1 P1 P2 s1_fine s1_is in
+      let x1_fine = (both_finite x1 x1 p1 X1 X1 p1_fine p1_is).0 in
+      let x2_fine = (both_finite x2 x2 p2 X2 X2 p2_fine p2_is).0 in
+      let x3_fine = (both_finite x3 x3 p3 X3 X3 p3_fine p3_is).0 in
+      sum_close d1 d2 d3 (val x1) (val x2) (val x3) (val p1) (val p2) (val p3) (val s1) (val s)
+        (difference_close a1 b1 x1 A1 B1 x1_is a1_fine b1_fine x1_fine)
+        (difference_close a2 b2 x2 A2 B2 x2_is a2_fine b2_fine x2_fine)
+        (difference_close a3 b3 x3 A3 B3 x3_is a3_fine b3_fine x3_fine)
+        (near _ _ (product_value x1 x1 p1 X1 X1 p1_fine p1_is))
+        (near _ _ (product_value x2 x2 p2 X2 X2 p2_fine p2_is))
+        (near _ _ (product_value x3 x3 p3 X3 X3 p3_fine p3_is))
+        ((square_above x1 p1 X1 p1_is).1 p1_fine) ((square_above x2 p2 X2 p2_is).1 p2_fine)
+        ((square_above x3 p3 X3 p3_is).1 p3_fine)
+        (near _ _ (sum_value p1 p2 s1 P1 P2 s1_fine s1_is p1_fine p2_fine))
+        (near _ _ (sum_value s1 p3 s S1 P3 s_fine s_is s1_fine p3_fine))
+        (s1_above.1 s1_fine) (s_above.1 s_fine)
+
+  -- What the float stands beside: a rational number q that its square is just below s
+  abbrev IsNearRoot : ℚ → Type 0
+  IsNearRoot q =
+      (𝟘 ≤ q) × (𝟘 ≤ val w) × ((q * q ≤ val s) × (val s ≤ (q + root_slack) * (q + root_slack)))
+      × ((val w ≤ q + root_slack + (u * val w + tiny)) × (q ≤ val w + (u * val w + tiny)))
+
+  near_root : (q : ℚ) × IsNearRoot q
+  near_root = elim (root_is s w w_is w_fine) [
+      | inl (under, value) ↦
+          let most : val s ≤ 𝟘 = lin ((le_iff s none s_fine tt).0 under & none_value) (reify atom) unfold follows in tt in
+          let least = s_above.1 s_fine in
+          let slack_above : 𝟘 ≤ root_slack = //_nonneg _ _ in
+          ( 𝟘, (lin tt (reify atom) unfold follows in tt, lin value (reify atom) unfold follows in tt
+          , ( lin least (reify atom) unfold follows in tt
+            , lin (most & slack_above ✕ slack_above) (reify atom) unfold follows in tt )
+          , ( lin (value & slack_above & tiny_above) (reify atom) unfold follows in tt
+            , lin (value & tiny_above) (reify atom) unfold follows in tt ) ) )
+      | inr (_, side, value) ↦
+          let q = root (val s) in
+          let (above, below) = root_to_round_near (val s) in
+          let w_above : 𝟘 ≤ val w =
+            subst (λ z. 𝟘 ≤ z) (sym value) (fl_nonneg binary64 _ (≤_trans _ _ _ (root_nonneg (val s)) above)) in
+          let (over, under) = sized w_above (near _ _ value) in
+          ( q, (root_nonneg (val s), w_above, root_squares (val s) side
+          , ( lin (over & below) (reify atom) unfold follows in tt
+            , lin (under & above) (reify atom) unfold follows in tt ) ) )
+    ]
+    where
+      tiny_above : 𝟘 ≤ tiny
+      tiny_above = //_nonneg _ _
+
+  pub bounded : (r : ℚ) → 𝟘 ≤ r
+      → (d1 * d1 + d2 * d2 + d3 * d3 ≤ r * r → val w ≤ r + val out) × (r * r ≤ d1 * d1 + d2 * d2 + d3 * d3 → r ≤ val w + val out)
+  bounded r r_above =
+      let (q, (q_above, w_above, squares, rounds)) = near_root in
+      let (part_fine, _) = sum_parts part underflow out PART underflow_fits out_fine out_is in
+      let (g_fine, _, g_large) = g_is omega in
+      let part_value = product_value g w part G W part_fine part_is in
+      let out_value = sum_value part underflow out PART underflow_fits out_fine out_is part_fine tt in
+      let g_above : 𝟘 ≤ val g = ≤_trans _ _ _ (//_nonneg _ _) g_large in
+      let large : nat 5 * u ≤ val g = lin g_large (reify atom) unfold follows in tt in
+      let part_above : 𝟘 ≤ val part =
+        subst (λ z. 𝟘 ≤ z) (sym part_value) (fl_nonneg binary64 _ (lin (g_above ✕ w_above) (reify atom) unfold follows in tt)) in
+      let h_above : 𝟘 ≤ h = //_nonneg _ _ in
+      let out_above : 𝟘 ≤ val out =
+        subst (λ z. 𝟘 ≤ z) (sym out_value)
+          (fl_nonneg binary64 _ (lin (part_above & underflow_least & h_above) (reify atom) unfold follows in tt)) in
+      let exact_above : 𝟘 ≤ d1 * d1 + d2 * d2 + d3 * d3 =
+        lin (square_nonneg ℚ_algebra d1 & square_nonneg ℚ_algebra d2 & square_nonneg ℚ_algebra d3) (reify atom) unfold follows in tt in
+      let part_least = (sized part_above (near _ _ part_value)).1 in
+      let out_least = (sized out_above (near _ _ out_value)).1 in
+      ( not_over _ (val s) q (val w) (val g) (val part) (val underflow) (val out) (s_above.1 s_fine) exact_above q_above w_above
+          close squares rounds large underflow_least part_above out_above part_least out_least r r_above
+      , not_under _ (val s) q (val w) (val g) (val part) (val underflow) (val out) (s_above.1 s_fine) exact_above q_above w_above
+          close squares rounds large underflow_least part_above out_above part_least out_least r r_above )

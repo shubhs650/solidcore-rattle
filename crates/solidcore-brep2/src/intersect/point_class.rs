@@ -90,7 +90,7 @@ const OP_COMBINE: &str = "intersect::point_class::PointClassification::combine";
 const OP_LOAD: &str = "intersect::point_class::PointClassification::load_from_intersection";
 
 /// Methods of [`PointClassification`] that need more than its own crate has.
-pub trait PointClassificationInBrep2<O: ClassObject>: Sized {
+pub trait PointClassificationInBrep2<O: ClassObject + 'static>: Sized {
     fn brep(
         &self,
         geometry: &impl ClassGeometry<O>,
@@ -123,7 +123,7 @@ pub trait PointClassificationInBrep2<O: ClassObject>: Sized {
     ) -> Result<()>;
 }
 
-impl<O: ClassObject> PointClassificationInBrep2<O> for PointClassification<O> {
+impl<O: ClassObject + 'static> PointClassificationInBrep2<O> for PointClassification<O> {
     /// The B-rep of the classification object, unless it is `skip` (`GetBrep`):
     /// `None` for geometry that no edge or face owns and for points, volumes and
     /// unclassified points.
@@ -721,7 +721,7 @@ pub enum DropTarget<O> {
 ///
 /// [`SolidError::Unported`] from the evaluations; [`SolidError::InvalidInput`] for an
 /// object that does not resolve to a surface or face with a surface.
-fn one_point<O: ClassObject>(
+fn one_point<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     target: DropTarget<O>,
@@ -786,7 +786,7 @@ pub trait SurfaceDrop<O> {
 /// Read-only access ([`PointClassification::compute_point_parameters`]).
 pub struct ReadOnlyDrop<'g, G>(pub &'g G);
 
-impl<O: ClassObject, G: ClassGeometry<O>> SurfaceDrop<O> for ReadOnlyDrop<'_, G> {
+impl<O: ClassObject + 'static, G: ClassGeometry<O>> SurfaceDrop<O> for ReadOnlyDrop<'_, G> {
     type Geometry = G;
     fn geometry(&self) -> &G {
         self.0

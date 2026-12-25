@@ -927,14 +927,14 @@ impl VertexProps {
 
 /// A face props record: the `SmObjProps` base of an `SmFaceProps` and the record.
 #[derive(Debug, Clone)]
-pub struct FacePropsEntry<O: LoopObject> {
+pub struct FacePropsEntry<O: LoopObject + 'static> {
     /// The `SmObjProps` base.
     pub base: ObjProps,
     /// The face properties.
     pub props: FaceProps<O>,
 }
 
-impl<O: LoopObject> FacePropsEntry<O> {
+impl<O: LoopObject + 'static> FacePropsEntry<O> {
     /// `SmFaceProps(cpContext)`.
     #[must_use]
     pub fn new() -> Self {
@@ -945,7 +945,7 @@ impl<O: LoopObject> FacePropsEntry<O> {
     }
 }
 
-impl<O: LoopObject> Default for FacePropsEntry<O> {
+impl<O: LoopObject + 'static> Default for FacePropsEntry<O> {
     fn default() -> Self {
         Self::new()
     }
@@ -1077,7 +1077,7 @@ pub enum PropsRef {
 
 /// The `SmObjProps` bases of the three arenas of a [`HealData`].
 #[derive(Debug)]
-pub struct ObjPropsStore<'a, O: LoopObject> {
+pub struct ObjPropsStore<'a, O: LoopObject + 'static> {
     /// The vertex props.
     pub vertex: &'a mut PropsArena<VertexPropsId, VertexProps>,
     /// The edge props.
@@ -1086,7 +1086,7 @@ pub struct ObjPropsStore<'a, O: LoopObject> {
     pub face: &'a mut PropsArena<FacePropsId, FacePropsEntry<O>>,
 }
 
-impl<O: LoopObject> PropsStore<PropsRef> for ObjPropsStore<'_, O> {
+impl<O: LoopObject + 'static> PropsStore<PropsRef> for ObjPropsStore<'_, O> {
     type Props = ObjProps;
     fn props(&self, id: PropsRef) -> Result<&ObjProps> {
         match id {
@@ -1308,7 +1308,7 @@ impl FaceFlag {
     ];
 
     /// The `SmBooleanUL` member, `None` for a counter.
-    fn tri<O: LoopObject>(self, p: &mut FaceProps<O>) -> Option<&mut Tri> {
+    fn tri<O: LoopObject + 'static>(self, p: &mut FaceProps<O>) -> Option<&mut Tri> {
         Some(match self {
             Self::BadHasNotYetProb => &mut p.bad_has_not_yet_prob,
             Self::BadSmallZoneTol3d => &mut p.bad_small_zone_tol_3d,
@@ -1326,7 +1326,7 @@ impl FaceFlag {
     }
 
     /// The `ULONG` counter member, `None` for a tri-state.
-    fn count<O: LoopObject>(self, p: &mut FaceProps<O>) -> Option<&mut u64> {
+    fn count<O: LoopObject + 'static>(self, p: &mut FaceProps<O>) -> Option<&mut u64> {
         Some(match self {
             Self::BadFlatCorners => &mut p.bad_flat_corners,
             Self::BadOrientLoopCnt => &mut p.bad_orient_loop_cnt,
@@ -1342,7 +1342,7 @@ impl FaceFlag {
 
     /// `props->*link` of a face props record.
     #[must_use]
-    pub fn value<O: LoopObject>(self, p: &FaceProps<O>) -> u64 {
+    pub fn value<O: LoopObject + 'static>(self, p: &FaceProps<O>) -> u64 {
         match self {
             Self::BadHasNotYetProb => ul(p.bad_has_not_yet_prob),
             Self::BadSmallZoneTol3d => ul(p.bad_small_zone_tol_3d),
@@ -1367,7 +1367,7 @@ impl FaceFlag {
     }
 
     /// `props->*link = value` of a face props record.
-    pub fn assign<O: LoopObject>(self, p: &mut FaceProps<O>, value: u64) {
+    pub fn assign<O: LoopObject + 'static>(self, p: &mut FaceProps<O>, value: u64) {
         if let Some(t) = self.tri(p) {
             *t = tri_of(value);
         } else if let Some(c) = self.count(p) {
@@ -1376,7 +1376,7 @@ impl FaceFlag {
     }
 }
 
-impl<O: LoopObject> FlagLink for FaceFlagOf<O> {
+impl<O: LoopObject + 'static> FlagLink for FaceFlagOf<O> {
     type Props = FacePropsEntry<O>;
     fn get(self, p: &FacePropsEntry<O>) -> u64 {
         self.0.value(&p.props)
@@ -1427,7 +1427,7 @@ pub enum FaceMixed {
 impl FaceMixed {
     /// `props->*link`.
     #[must_use]
-    pub fn value<O: LoopObject>(self, p: &FaceProps<O>) -> MixedLinkType {
+    pub fn value<O: LoopObject + 'static>(self, p: &FaceProps<O>) -> MixedLinkType {
         match self {
             Self::Sheet => p.sheet,
             Self::Poles => p.poles_link,
@@ -1463,7 +1463,7 @@ impl<O> PartialEq for FaceMixedOf<O> {
     }
 }
 
-impl<O: LoopObject> MixedLink for FaceMixedOf<O> {
+impl<O: LoopObject + 'static> MixedLink for FaceMixedOf<O> {
     type Props = FacePropsEntry<O>;
     fn set(self, p: &mut FacePropsEntry<O>, value: MixedLinkType) {
         match self.0 {
@@ -1487,7 +1487,7 @@ pub enum FaceTried {
 impl FaceTried {
     /// `props->*link`.
     #[must_use]
-    pub fn value<O: LoopObject>(self, p: &FaceProps<O>) -> TriedLinkType {
+    pub fn value<O: LoopObject + 'static>(self, p: &FaceProps<O>) -> TriedLinkType {
         match self {
             Self::MoveSeam => p.been_through_move_seam,
             Self::SplitEdgesAtSeam => p.been_through_split_edges_at_seam,
@@ -1524,7 +1524,7 @@ impl<O> PartialEq for FaceTriedOf<O> {
     }
 }
 
-impl<O: LoopObject> TriedLink for FaceTriedOf<O> {
+impl<O: LoopObject + 'static> TriedLink for FaceTriedOf<O> {
     type Props = FacePropsEntry<O>;
     fn set(self, p: &mut FacePropsEntry<O>, value: TriedLinkType) {
         match self.0 {
@@ -1914,7 +1914,7 @@ pub type FaceTriedProbArray<O> = TriedProbArray<FacePropsId, FaceTriedOf<O>>;
 /// `SmHealData`: the targets, props records, problem lists and statistics of one heal
 /// run over a B-rep. `O` is the loop handle of the face records' seam classifications.
 #[derive(Debug, Clone)]
-pub struct HealData<O: LoopObject> {
+pub struct HealData<O: LoopObject + 'static> {
     /// `m_eStopHealOp`.
     pub stop_heal_op: HealerOpType,
     /// `m_eDoneHealOp`.
@@ -2133,13 +2133,13 @@ pub fn tgt<T: Copy>(v: &[T], i: usize) -> Result<T> {
         .ok_or_else(|| SolidError::invalid_input(OP, "target list read past its end"))
 }
 
-impl<O: LoopObject> Default for HealData<O> {
+impl<O: LoopObject + 'static> Default for HealData<O> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl<O: LoopObject> HealData<O> {
+impl<O: LoopObject + 'static> HealData<O> {
     /// `SmHealData()`: an empty healer in the state `ReSet(TRUE)` leaves (CO-PORTED from
     /// `heal.heal_data_p1`): empty targets and problem lists (set up by
     /// [`HealData::setup_empty_prob_arrays`]), zeroed histograms, `12` voxels per axis

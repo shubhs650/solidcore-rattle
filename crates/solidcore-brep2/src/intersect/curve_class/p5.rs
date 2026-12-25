@@ -365,7 +365,7 @@ pub fn vertex_big_gap_tolerance<O: Copy>(
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep2Part2<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep2Part2<O: ClassObject + 'static>: Sized {
     fn p5_merge_interval(
         classification: &mut Self,
         k: &Kernel,
@@ -472,7 +472,7 @@ pub trait CurveClassificationInBrep2Part2<O: ClassObject>: Sized {
     ) -> Result<MergedTopology<O>, PartialMergeError<O>>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep2Part2<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep2Part2<O> for CurveClassification<O> {
     fn p5_merge_interval(
         classification: &mut Self,
         k: &Kernel,
@@ -1464,7 +1464,7 @@ impl<O: ClassObject> CurveClassificationInBrep2Part2<O> for CurveClassification<
 /// The two classifications combined interval by interval have different numbers of
 /// intervals (upstream's `SER(SM_ERR)`).
 #[track_caller]
-fn counts_differ<O: ClassObject>(
+fn counts_differ<O: ClassObject + 'static>(
     this: &CurveClassification<O>,
     other: &CurveClassification<O>,
 ) -> SolidError {
@@ -1486,7 +1486,7 @@ fn counts_differ<O: ClassObject>(
 /// # Errors
 ///
 /// Those of the topology walks and the curve evaluations.
-fn loose_vertex_end_gap<O: ClassObject>(
+fn loose_vertex_end_gap<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     vertex: O,

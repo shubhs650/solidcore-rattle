@@ -209,7 +209,7 @@ impl SolutionObject for NoObject {
 }
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep1Part4<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep1Part4<O: ClassObject + 'static>: Sized {
     fn find_vertex_objects(
         &self,
         geometry: &impl ClassGeometry<O>,
@@ -274,7 +274,7 @@ pub trait CurveClassificationInBrep1Part4<O: ClassObject>: Sized {
     ) -> Result<PartialCoincidence>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep1Part4<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep1Part4<O> for CurveClassification<O> {
     /// The vertices the classification curve meets (`FindVertexObjects`; upstream
     /// default `pOptConnectedTarget = NULL`): the first start and every interval end
     /// classified to a vertex connected to `connected_target` (any, for `None`).
@@ -1082,7 +1082,7 @@ pub enum CoinCheck {
 
 /// One coincidence block of `TestForPartialCoincidentEdges` over the edges of two
 /// interval interiors: `Some` to return (with or without a curve), `None` to go on.
-fn partial_coincidence<O: ClassObject>(
+fn partial_coincidence<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     mid: &PointClassification<O>,
@@ -1203,7 +1203,7 @@ fn tol_is_closed_curve(k: &Kernel, curve: Option<&Curve>, xsect_tol_3d: f64) -> 
 
 /// The entity of connection target `target` in B-rep `b`; `None` for a target in
 /// another B-rep, connected to nothing here.
-fn connect_target<O: ClassObject>(
+fn connect_target<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     b: &Brep,
     target: O,
@@ -1217,7 +1217,7 @@ fn connect_target<O: ClassObject>(
 }
 
 /// `SmEdge::IsConnectedTo`.
-fn edge_is_connected_to<O: ClassObject>(
+fn edge_is_connected_to<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     edge: O,
     target: Option<O>,
@@ -1235,7 +1235,7 @@ fn edge_is_connected_to<O: ClassObject>(
 }
 
 /// `SmVertex::IsConnectedTo`.
-fn vertex_is_connected_to<O: ClassObject>(
+fn vertex_is_connected_to<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     vertex: O,
     target: Option<O>,
@@ -1388,7 +1388,7 @@ pub fn onto_seam(k: &Kernel, b: &Brep, v: VertexId, point: Point3) -> Result<Poi
 /// The vertex behind vertex handle `vertex` when it is one of B-rep `b`'s: `Some(None)`
 /// for a vertex of another B-rep (no vertex use on a face of `b`), `None` for a handle the
 /// adapter cannot resolve.
-pub fn same_brep_vertex<O: ClassObject>(
+pub fn same_brep_vertex<O: ClassObject + 'static>(
     geometry: &impl ClassGeometry<O>,
     b: &Brep,
     vertex: O,

@@ -38,7 +38,7 @@ use crate::EntityRef;
 use crate::error::intersect::IntersectFailure;
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInGeometry8<O: ClassObject>: Sized {
+pub trait CurveClassificationInGeometry8<O: ClassObject + 'static>: Sized {
     fn classify_crv_loc(
         &self,
         k: &Kernel,
@@ -48,7 +48,7 @@ pub trait CurveClassificationInGeometry8<O: ClassObject>: Sized {
     ) -> Result<Point3>;
 }
 
-impl<O: ClassObject> CurveClassificationInGeometry8<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInGeometry8<O> for CurveClassification<O> {
     /// The location of a point classification with curve parameter `param`
     /// (`GetClassifyCrvLoc(const SmPointClassification*, double)`): its surf/surf/surf
     /// point when set, else the curve point.

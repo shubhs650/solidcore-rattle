@@ -105,12 +105,12 @@ pub fn split_soft<T>(r: Result<T>) -> Result<core::result::Result<T, SolidError>
 }
 
 /// `SM_CAST_PTR(<kind>, obj)` for a topology kind.
-pub fn as_kind<O: ClassObject>(o: Option<O>, kind: ClassObjectKind) -> Option<O> {
+pub fn as_kind<O: ClassObject + 'static>(o: Option<O>, kind: ClassObjectKind) -> Option<O> {
     o.filter(|o| o.class_kind() == kind)
 }
 
 /// `SM_CAST_PTR(SmTopology, obj)`.
-pub fn as_topology<O: ClassObject>(o: Option<O>) -> Option<O> {
+pub fn as_topology<O: ClassObject + 'static>(o: Option<O>) -> Option<O> {
     o.filter(|o| {
         matches!(
             o.class_kind(),
@@ -129,8 +129,12 @@ pub fn as_topology<O: ClassObject>(o: Option<O>) -> Option<O> {
 
 /// The curve behind `o` (a `NULL` dereference upstream for none).
 pub fn curve_of<O: Copy>(geometry: &impl ClassGeometry<O>, o: Option<O>) -> Result<&Curve> {
-    o.and_then(|o| geometry.curve(o))
-        .ok_or(dangling("curve handle is null or unknown"))
+    // Rattle port: a `match` in place of a closure, whose proof would need a bound on the lifetime of `geometry`.
+    let curve = match o {
+        Some(o) => geometry.curve(o),
+        None => None,
+    };
+    curve.ok_or(dangling("curve handle is null or unknown"))
 }
 
 /// A provably enclosing axis-aligned bounding box of `curve` over `dom`, or `None` when
@@ -151,7 +155,7 @@ pub fn curve_conservative_box(k: &Kernel, curve: &Curve, dom: &Extent1d) -> Resu
 /// middle does not classify to imprintable topology in both B-reps, or classifies to a
 /// vertex in either (the source faces meet at a single vertex), or the interval is
 /// degenerate within `tol` ([B488]). Such an interval makes no proto edge.
-pub fn interval_makes_no_edge<O: ClassObject>(
+pub fn interval_makes_no_edge<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     cc_curve: Option<O>,
@@ -175,7 +179,7 @@ pub fn interval_makes_no_edge<O: ClassObject>(
 
 /// `SmCurveClassification(pCurve, interval, NULL, tol)` (the remaining arguments default:
 /// no interval storage, the curve not owned and current, no surfaces).
-pub fn new_curve_classification<O: ClassObject>(
+pub fn new_curve_classification<O: ClassObject + 'static>(
     k: &Kernel,
     curve: O,
     interval: Extent1d,
@@ -263,7 +267,7 @@ impl<O> Mates<O> for NoMates {
 
 /// The dimension `sm_TopoDimension` returns, as the `ULONG` upstream stores it
 /// (`-1` wraps to a huge value).
-pub fn dimension<O: ClassObject>(topo: Option<O>) -> Result<u64> {
+pub fn dimension<O: ClassObject + 'static>(topo: Option<O>) -> Result<u64> {
     let t = topo.ok_or(dangling("source topology is null"))?;
     let d = topo_dimension(t);
     Ok(u64::try_from(d).unwrap_or(u64::MAX))
@@ -311,7 +315,7 @@ pub const LOCAL_TOLERANCE_RATIO: f64 = 1000.0;
 /// # Errors
 ///
 /// Those of the circles' intersection; an unported or cancelled drop of the touching point.
-pub fn touch_of_edges<O: ClassObject>(
+pub fn touch_of_edges<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     pc1: &mut PointClassification<O>,
@@ -484,7 +488,7 @@ fn line_touch(
 /// # Errors
 ///
 /// Those of the intersection; an unported or cancelled evaluation or drop.
-fn meeting_beside<O: ClassObject>(
+fn meeting_beside<O: ClassObject + 'static>(
     k: &Kernel,
     geometry: &impl ClassGeometry<O>,
     pc: &PointClassification<O>,

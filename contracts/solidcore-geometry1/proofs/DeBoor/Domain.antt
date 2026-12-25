@@ -1,0 +1,40 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A parameter brought into the domain
+from Prim.Native.Nat use ℕ
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Search use less, not_less
+from Rattle.solidcore_geometry1.specs.DeBoor use IsOnto
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use val
+from RattleIeee.Compare use lt
+from RattleIeee.Float use Float
+from native.List use get_elem?
+from reals.Rational.RatLaws use ℚ_algebra
+from reals.Solver.Order use ≤_refl
+from std.Bool use Bool, false, true
+from std.List use List
+from std.Option use Option, none, some
+from std.Path use refl, subst, sym, ◌≡◌
+
+mod _ (knots : List Float) (p n : ℕ) (t lo hi : Float) (lo_at : get_elem? knots p ≡ some lo) (hi_at : get_elem? knots n ≡ some hi) where
+  pub if_near : (near : Bool) (x : Float) (result : Option Float) → result ≡ elim near [ true ↦ some x | false ↦ none ]
+      → IsOnto knots p n t (some x) → IsOnto knots p n t result
+  if_near true x result is onto = subst (IsOnto knots p n t) (sym is) onto
+  if_near false x result is _ = subst (IsOnto knots p n t) (sym is) tt
+
+  pub to_start : lt t lo ≡ true → IsOnto knots p n t (some lo)
+  to_start before =
+      ( lo, hi, lo_at, hi_at, λ lo_use hi_use t_use order.
+        ( lo_use, ≤_refl ℚ_algebra _, order
+        , λ inside _. absurd (less t lo t_use.0 lo_use.0 before inside) ) )
+
+  pub to_end : lt hi t ≡ true → IsOnto knots p n t (some hi)
+  to_end after =
+      ( lo, hi, lo_at, hi_at, λ lo_use hi_use t_use order.
+        ( hi_use, order, ≤_refl ℚ_algebra _
+        , λ _ inside. absurd (less hi t hi_use.0 t_use.0 after inside) ) )
+
+  pub stays : lt t lo ≡ false → lt hi t ≡ false → IsOnto knots p n t (some t)
+  stays not_before not_after =
+      ( lo, hi, lo_at, hi_at, λ lo_use hi_use t_use order.
+        ( t_use, not_less t lo t_use.0 lo_use.0 not_before, not_less hi t hi_use.0 t_use.0 not_after, λ _ _. refl ) )

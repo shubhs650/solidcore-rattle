@@ -23,6 +23,9 @@ For a memory-safe crate, `tools/rk prove CRATE` ends without an error. That prov
 pass, which is for `tools/rk test`. A program is safe only when all of its crates are: a proof covers one crate, and assumes the
 contracts of those below it.
 
+`docs/proofs.json` holds the files' hashes at each crate's last proof, and `tools/rk proved step_mesh`, for example, passes only when every
+crate of that program is proved as it stands. A release needs that.
+
 No crate uses an axiom or `unproved`.
 
 ## Contracts
@@ -69,6 +72,7 @@ These have passed a trial, or a proof of their functions alone, and wait for the
 | `solidcore_geom`: `expansion::orient2d_sign` | if there is a result, it is the exact sign of twice the area of the triangle of the three points, also where the fast way can't tell |
 | `solidcore_geom`: `certified::sum_bounds`, `product_bounds`, `quotient_bounds` | the exact sum, product or quotient of two finite numbers lies between the two results, also where the rounded one overflows or comes to zero |
 | `solidcore_geom`: `expansion::two_sum` | neither the sum nor its error overflows if both numbers are at most 2^1000 |
+| `solidcore_geom`: `certified::distance` | the exact distance between two points of finite coordinates lies within the result's bound of its value, also where squares underflow. It may not be a fraction, so this is said of the numbers on each side of it. `(a - b).length()` is written out there, for the proof to count its roundings |
 | `solidcore_geom`: `certified::difference` | the exact distance between two finite numbers lies within the result's bound of its value |
 | `solidcore_base`: `certified::Bounded::at_most`, `above` | `Yes` and `No` are true of every number within the bound of the value, whichever is the exact one. `Undecided` promises nothing |
 | `solidcore_base`: `gamma` | for n below 2^52, Higham's factor n·u / (1 − n·u) is computed with one rounding, and isn't below n·u, with u = 2^-53 |
@@ -77,13 +81,15 @@ These have passed a trial, or a proof of their functions alone, and wait for the
 | `solidcore_geometry1`, the Taylor models of a fillet's section: `add0`, `sub0`, `mul0`, `neg`, `is_zero`, `power_range`, `times_power_range` | the coefficients' interval arithmetic holds the exact result |
 | `solidcore_geometry1`: `TmN::poly_range`, `range`, `at` | for any polynomial with coefficients in the model's intervals, its values from -1 to 1, or its value at the given point, lie in the result, and with the remainder those of any function that the model stands for |
 | `solidcore_geometry1`: `TmN::constant`, `whole`, `with_rem`, `scale`, `add_ivl`, and `+`, `-`, `*` of two models | if the operands stand for two functions from -1 to 1, the result stands for their sum, difference or product. The product's terms of too high a degree go into the remainder |
+| `solidcore_geometry1`: `eval::collapse::DeBoorPlan::new`, `combine`, and `eval::spline::onto_knots` | a point of a spline by de Boor's algorithm. For knots that ascend, the plan has the right knot span and weights, each within 4u of the exact one, with u = 2^-53. Each number of the computed point is as near as the point's bound says to what the algorithm gives without rounding, also when the control points are off by up to their own bounds. That holds for sizes from 2^-1000 to 2^1000, and if no bound is larger than the largest number (docs/UPSTREAM-FINDINGS.md, 7, has what can happen otherwise). `proofs/DeBoor/Combined.antt` has both contracts as one statement, `evaluated` |
+| `cad_values`: `Brep::validate`, and `validate_file`, `validate_built`, `validate_within` | of a B-rep record that passes: each index leads to something in the record, each loop is a closed way along the body's edges or a vertex of its own, and a face's first loop goes along edges |
 
 An *expansion* is a list of finite floats, least first, the digits of each below those of all that follow. It stands for their exact sum.
 Two things are not promised: that there is a result (there is none when something overflows), and anything about `grow_into`, `add`, `sub` and
 `to_f64`, which don't look for overflow or round.
 
 An interval's end that is a NaN promises nothing: the interval is then the whole line. These have no contract yet: a model's
-reciprocal and root, the bounds on a distance, a dot product and a unit vector in `certified`, and the sine and its like.
+reciprocal and root, the bounds on a dot product and a unit vector in `certified`, and the sine and its like.
 
 ## What memory-safe means here
 
@@ -115,12 +121,13 @@ A trial finds every goal that a proof would leave open, but makes no proof. For 
 |---|---|--:|--:|
 | `solidcore-geometry1` to `7` | nothing open | 4 to 10 min each | up to 6.5 GB |
 | `solidcore-geometry9` | nothing open | 6 min | |
-| `solidcore-geometry8` | 2 goals, since answered; to be tried again | 26 min | 8.8 GB |
+| `solidcore-geometry8` | nothing open | 8 min | 8.8 GB |
 | `solidcore-intersect` | nothing open | 17 min | |
 | `solidcore-numerics`, `cad-geom` and `solidcore-base` with their newest contracts | nothing open | 1, 7 and 3 min | |
 | `solidcore-geom` with the contracts of the side tests | nothing open | 4 min | |
 | `solidcore-geometry1`, its Taylor models | nothing open | 3 min | |
 | `solidcore-geometry10` | 1 goal, since answered; to be tried again | 21 min | |
+| `solidcore-brep1` and `2` | nothing open | 10 and 18 min | 6 GB |
 
 ## What was in the way
 
@@ -135,6 +142,10 @@ A trial finds every goal that a proof would leave open, but makes no proof. For 
 - Lifetimes that rustc infers (`solidcore-geometry8`): in a proof, a trait's method, an impl or a closure knows only the bounds that are written.
   So they are written, by rule 24 or in the patch: `&'c mut (dyn Context + 'c)`, `T: Trace<'s> + 'a`. Each caller then needs them too, so
   where one closure is the only reason, it became a labelled block instead.
+- The same for a trait's own type parameters (`solidcore-brep1` to `3`): what a `ClassObject` or a `LoopObject` lends has to outlive the call,
+  so rule 24 writes `+ 'static` wherever one is asked for. Each such type is a handle, which is a number, so it meets that.
+- A trait's method that lends its geometry to a value it makes for a moment (`solidcore-geometry8`, `solidcore-brep3`): no bound says it, but a
+  free function can show it. So the method passes everything to one.
 - A thread-local that could hold a tree of any depth (`solidcore-geometry7`): it now holds only what is ever put there.
 - `ptr::eq(a, b)` on references: rule 23 writes it with `ptr::from_ref`.
 - A constant made of other constants' numbers (`solidcore-geometry2`): that none is a NaN is a goal, which the default tactic answers when

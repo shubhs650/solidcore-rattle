@@ -96,3 +96,6 @@ Technical choices, newest last, each with its reason. A later entry may replace 
     and re-exports the rest, like the kernel's. `-offset` (79,000 lines) and `-ops` (69,000) stay whole.
 42. **The topology's store is a file of its own,** `topology/arena.rs`, by a patch after the cut. A file with contracts can't have modules in files
     below it, and `topology.rs` has many. Its path in the crate's interface is the same as before.
+43. **`docs/proofs.json` remembers proofs.** Bazel knows what is proved only where its cache is, which is gigabytes and not in the repository.
+    So `tools/rk prove` notes the hash of what it proved, and `tools/rk proved` compares. A change of a body below a crate shows up too,
+    though the crate's own proof still holds then: `prove` finds that out in seconds.

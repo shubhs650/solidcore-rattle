@@ -1,4 +1,5 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+#![dialect(Rust)]
 //! Portable B-rep data, independent of a modelling backend: SolidCraft's native B-rep record.
 //! Millimetres, radians, right-handed Z-up. See SolidCraft's docs/native-brep.md for semantics.
 //! Validation checks structure and resource budgets only: counts, indices, finite numbers, knot
@@ -1399,7 +1400,9 @@ impl std::error::Error for Invalid {}
 pub type Result<T> = std::result::Result<T, Invalid>;
 
 /// `Ok` if `condition` holds, else [`Invalid`] with `message`.
-pub fn require(condition: bool, message: &'static str) -> Result<()> {
+pub fn require(condition: bool, message: &'static str) -> Result<()>
+    ensures { specs.Allows result (condition ≡ true) }
+{
     if condition {
         Ok(())
     } else {
@@ -1883,7 +1886,9 @@ impl Brep {
     /// For a record from outside the kernel (a file, the control channel, pasted data): it is
     /// refused past [`MAX_ITEMS`] items, so hostile input is bounded before anything walks it.
     /// [`Self::validate_file`] raises that cap when the file's text pays for the record.
-    pub fn validate(&self) -> Result<()> {
+    pub fn validate(&self) -> Result<()>
+        ensures { specs.Allows result (specs.IsWhole self.now) }
+    {
         self.validate_within(&mut Budget::input())
     }
 
@@ -1894,7 +1899,9 @@ impl Brep {
     /// says the record is valid but too large: a record that is also invalid reports that
     /// refusal, never "valid". The error names the count that first passed the cap and the cap.
     /// Any other refusal is that [`Invalid`]'s message, not prefixed again.
-    pub fn validate_file(&self, file_bytes: u64) -> std::result::Result<(), String> {
+    pub fn validate_file(&self, file_bytes: u64) -> std::result::Result<(), String>
+        ensures { specs.Allows result (specs.IsWhole self.now) }
+    {
         let mut budget = Budget::capped(item_limit(file_bytes));
         match self.validate_within(&mut budget) {
             Ok(()) => Ok(()),
@@ -1918,11 +1925,15 @@ impl Brep {
     /// regions that [`MAX_SHELLS`] sets. The record already sits in memory, its size set by inputs
     /// that were bounded where they came in, and the checks are linear in it; a cap here would only
     /// refuse a real result.
-    pub fn validate_built(&self) -> Result<()> {
+    pub fn validate_built(&self) -> Result<()>
+        ensures { specs.Allows result (specs.IsWhole self.now) }
+    {
         self.validate_within(&mut Budget::built())
     }
 
-    fn validate_within(&self, budget: &mut Budget) -> Result<()> {
+    fn validate_within(&self, budget: &mut Budget) -> Result<()>
+        ensures { specs.Allows result (specs.IsWhole self.now) }
+    {
         require(
             (OLDEST_VERSION..=VERSION).contains(&self.version),
             "unsupported version",

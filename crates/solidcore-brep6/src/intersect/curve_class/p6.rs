@@ -43,7 +43,7 @@ use crate::topology::{
 };
 
 /// Methods of [`CurveClassification`] that need more than its own crate has.
-pub trait CurveClassificationInBrep6Part5<O: ClassObject>: Sized {
+pub trait CurveClassificationInBrep6Part5<O: ClassObject + 'static>: Sized {
     fn homogenize_mut(
         &mut self,
         k: &Kernel,
@@ -66,7 +66,7 @@ pub trait CurveClassificationInBrep6Part5<O: ClassObject>: Sized {
     ) -> Result<MergeIntervalOutput<O>>;
 }
 
-impl<O: ClassObject> CurveClassificationInBrep6Part5<O> for CurveClassification<O> {
+impl<O: ClassObject + 'static> CurveClassificationInBrep6Part5<O> for CurveClassification<O> {
     /// [`CurveClassification::homogenize`] over topology the boundary point drops may
     /// change: a drop onto a face makes the face's trimmed surface cache on the B-rep
     /// [`ClassGeometryMut::topology_entity_mut`] resolves it to and keeps it, as
@@ -161,7 +161,7 @@ pub trait MergeIntervalBrep<O>: ClassGeometryMut<O> {
 /// # Errors
 /// Those of [`PointClassification::merge_into_brep`]; [`SolidError::InvalidInput`] for
 /// an object the adapter cannot resolve mutably.
-pub fn merge_into_object_mut<O: ClassObject>(
+pub fn merge_into_object_mut<O: ClassObject + 'static>(
     k: &mut Kernel,
     geometry: &mut impl MergeIntervalBrep<O>,
     pc: &mut PointClassification<O>,
@@ -178,7 +178,7 @@ pub struct Mutable<'a, G> {
 
 /// The context of `object`, and the arena entity of each of `members` that belongs to
 /// the same B-rep (`None` for one of another B-rep).
-fn context_with<'g, O: ClassObject, G: MergeIntervalBrep<O>>(
+fn context_with<'g, O: ClassObject + 'static, G: MergeIntervalBrep<O>>(
     g: &'g mut G,
     object: O,
     members: &[O],
@@ -199,7 +199,7 @@ fn context_with<'g, O: ClassObject, G: MergeIntervalBrep<O>>(
     Ok((ctx, ids))
 }
 
-impl<O: ClassObject, G: MergeIntervalBrep<O>> Imprint<O> for Mutable<'_, G> {
+impl<O: ClassObject + 'static, G: MergeIntervalBrep<O>> Imprint<O> for Mutable<'_, G> {
     type Geometry = G;
     fn kernel(&self) -> &Kernel {
         self.k
