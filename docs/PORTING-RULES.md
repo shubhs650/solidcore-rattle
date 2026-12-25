@@ -126,7 +126,9 @@ Rattle has none. The tool does what the script does, and writes the file that it
 
 ### 14. `rayon` is `support/rayon`
 
-The same names over scoped threads, without `unsafe`. Only what solidcore uses is there. Results keep their order.
+The same names, without `unsafe`. Only what solidcore uses is there. Results keep their order. In Rattle a pool keeps its threads, by the
+standard library's `Deferred`: a closure that borrows as a scoped thread's does, and that any thread may run. Rust's library has nothing
+like it, so under `rustc` the pool starts scoped threads for each call. `support/rayon/tests` runs the same tests on both.
 
 ### 15. `impl AttributeHandlers for T` gets an impl of its base trait beside it
 

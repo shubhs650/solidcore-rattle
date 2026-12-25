@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //! `items.par_iter().map(f).collect()`, which is all that solidcore uses of rayon's iterators.
 
-use crate::{Member, current, current_num_threads, lock};
-use std::sync::Mutex;
+use super::{ThreadPool, ThreadPoolBuilder, current, lock};
+use std::lang::rust::native::thread as native;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
 
 pub trait IntoParallelRefIterator<T> {
     fn par_iter(&self) -> ParIter<'_, T>;
@@ -30,6 +31,12 @@ pub struct Map<'t, T, F> {
     f: F,
 }
 
+/// The pool for calls outside of any.
+fn everyones() -> Option<&'static ThreadPool> {
+    static POOL: OnceLock<Option<ThreadPool>> = OnceLock::new();
+    POOL.get_or_init(|| ThreadPoolBuilder::new().build().ok()).as_ref()
+}
+
 impl<'t, T: Sync, F: Sync> Map<'t, T, F> {
     /// The results in the order of the items. This thread and the free ones of its pool each take the
     /// next item, until none is left.
@@ -48,27 +55,26 @@ impl<'t, T: Sync, F: Sync> Map<'t, T, F> {
                 *lock(slot) = Some(result);
             }
         };
-        std::thread::scope(|threads| {
-            let shared = current();
-            for _ in 1..current_num_threads().min(items.len()) {
-                let Some(shared) = &shared else {
-                    let _handle = threads.spawn(take);
-                    continue;
-                };
-                let Some(index) = shared.enter() else { break };
-                let mine = std::sync::Arc::clone(shared);
-                let started = shared.builder(index).spawn_scoped(threads, move || {
-                    let _member = Member::join(mine, index);
-                    take();
-                });
-                if started.is_err() {
-                    shared.running.fetch_sub(1, Ordering::AcqRel);
-                    break;
+        let shared = current().or_else(|| everyones().map(|pool| Arc::clone(&pool.shared)));
+        native::scope(|threads| {
+            let mut given = Vec::new();
+            if let Some(shared) = &shared {
+                for _ in 1..shared.threads.min(items.len()) {
+                    if let Ok(task) = threads.defer(take) {
+                        given.push(shared.give(task));
+                    }
                 }
             }
             take();
+            if let Some(shared) = &shared {
+                for number in given {
+                    // It has nothing left to do, but the scope waits for it.
+                    if let Some(task) = shared.take_back(number) {
+                        task.run();
+                    }
+                }
+            }
         });
-        // A thread that panicked has ended the scope with a panic, so every slot is full.
         made.into_iter().filter_map(|slot| slot.into_inner().ok().flatten()).collect()
     }
 }
