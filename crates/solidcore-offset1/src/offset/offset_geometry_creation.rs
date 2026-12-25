@@ -2561,6 +2561,18 @@ impl<O: Copy + PartialEq> SurfaceSolveContext<O> for AheadSolveContext {
     }
 }
 
+/// [`mate_intersection`] with an [`AheadSolveContext`]. A closure can't make one and lend it, since the prover doesn't see there that
+/// `O` outlives the loan; a function can.
+fn mate_intersection_ahead<O: SolutionObject + Copy + PartialEq>(
+    k: &Kernel,
+    handles: [Option<O>; 2],
+    surfaces: [&Surface; 2],
+    domains: [&Extent2d; 2],
+    ssi_tol: f64,
+) -> Result<SurfaceIntersection> {
+    mate_intersection(k, &mut AheadSolveContext, handles, surfaces, domains, [ssi_tol, ssi_tol], None)
+}
+
 impl MateSsiAhead {
     /// Works out the mate of the faces whose extended surfaces, as the mate will hold
     /// them, are `surfaces` (the second `None` where the faces share one) with their
@@ -2597,15 +2609,7 @@ impl MateSsiAhead {
         let s2 = stored2.clone_for_evaluation()?;
         let other = if same { &s1 } else { &s2 };
         let intersected = solidcore_kernel::count_apart(k, |k| {
-            mate_intersection(
-                k,
-                &mut AheadSolveContext,
-                handles,
-                [&s1, other],
-                domains,
-                [ssi_tol, ssi_tol],
-                None,
-            )
+            mate_intersection_ahead(k, handles, [&s1, other], domains, ssi_tol)
         });
         let [(face1, margin1), (face2, margin2)] = faces;
         let analytic = [

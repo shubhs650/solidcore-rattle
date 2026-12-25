@@ -77,6 +77,12 @@
   "own": "5adcf8aa819aed8ad61893c534e9cd1c",
   "with_tests": false
  },
+ "solidcore_blend": {
+  "below": "eaa144c4e2510e79f67c7b41c3b5af80",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "e8106f90a719ca25297bfa30f1030a22",
+  "with_tests": false
+ },
  "solidcore_blend1": {
   "below": "32290fee62bb8ef0c54a8074652f3277",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
@@ -117,6 +123,12 @@
   "below": "4aff8e6b3df2c3bd3b862a679999c7ce",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
   "own": "54f27b7e3e94b1d9592520c695f3b874",
+  "with_tests": false
+ },
+ "solidcore_blend8": {
+  "below": "f69119599e59145e09e99db6a76b2c3f",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "41a72c4331f36120b4e05a2d3ecafb68",
   "with_tests": false
  },
  "solidcore_brep1": {
