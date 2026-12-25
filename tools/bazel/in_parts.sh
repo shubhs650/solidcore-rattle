@@ -13,7 +13,8 @@ for file in $(awk -F: '
   most=$(cat "$file" 2>/dev/null)
   [[ $most =~ ^[0-9]{1,18}$ ]] && ((most / 1024 < memory)) && memory=$((most / 1024))
 done
-limit=$((memory * 70 / 100))
+# Bazel's sandbox can hide a container's limit, so this leaves room for one that is a fifth lower than the machine's memory.
+limit=$((memory * 60 / 100))
 
 for ((at = 1; at < $#; at++)); do
   [ "${!at}" = --output ] && next=$((at + 1)) && folder=${!next}.cache
