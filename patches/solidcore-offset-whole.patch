@@ -64,39 +64,13 @@ diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/p1.rs b/crates/s
 diff -ruN a/crates/solidcore-offset/src/offset/offset_geometry_creation.rs b/crates/solidcore-offset/src/offset/offset_geometry_creation.rs
 --- a/crates/solidcore-offset/src/offset/offset_geometry_creation.rs
 +++ b/crates/solidcore-offset/src/offset/offset_geometry_creation.rs
-@@ -2561,6 +2561,18 @@
-     }
- }
- 
-+/// [`mate_intersection`] with an [`AheadSolveContext`]. A closure can't make one and lend it, since the prover doesn't see there that
-+/// `O` outlives the loan; a function can.
-+fn mate_intersection_ahead<O: SolutionObject + Copy + PartialEq>(
-+    k: &Kernel,
-+    handles: [Option<O>; 2],
-+    surfaces: [&Surface; 2],
-+    domains: [&Extent2d; 2],
-+    ssi_tol: f64,
-+) -> Result<SurfaceIntersection> {
-+    mate_intersection(k, &mut AheadSolveContext, handles, surfaces, domains, [ssi_tol, ssi_tol], None)
-+}
-+
- impl MateSsiAhead {
-     /// Works out the mate of the faces whose extended surfaces, as the mate will hold
-     /// them, are `surfaces` (the second `None` where the faces share one) with their
-@@ -2597,15 +2609,7 @@
-         let s2 = stored2.clone_for_evaluation()?;
-         let other = if same { &s1 } else { &s2 };
-         let intersected = solidcore_kernel::count_apart(k, |k| {
--            mate_intersection(
--                k,
--                &mut AheadSolveContext,
--                handles,
--                [&s1, other],
--                domains,
--                [ssi_tol, ssi_tol],
--                None,
--            )
-+            mate_intersection_ahead(k, handles, [&s1, other], domains, ssi_tol)
-         });
-         let [(face1, margin1), (face2, margin2)] = faces;
-         let analytic = [
+@@ -2569,7 +2569,8 @@
+     /// `handles` in their caches; `faces` are the faces' own surfaces with the margins
+     /// of their analytic copies. `None` where a face's surface is not given.
+     #[allow(clippy::too_many_arguments)]
+-    pub fn work_out<O: SolutionObject + Copy + PartialEq>(
++    // `'static`: the prover asks how long `O` lives where the context is lent as a trait object.
++    pub fn work_out<O: SolutionObject + Copy + PartialEq + 'static>(
+         k: &Kernel,
+         handles: [Option<O>; 2],
+         surfaces: [Option<&Surface>; 2],

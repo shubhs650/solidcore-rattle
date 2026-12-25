@@ -331,6 +331,9 @@ makes methods into a trait's, and in those the prover knows nothing of how long 
 which the function's trait doesn't have". To write `'static` once, on the trait `ClassObject` itself, made it worse: each call then has
 to show it, and the prover doesn't look for it there.
 
+The same is needed where `&mut X` becomes a `&mut dyn T<O>` and a method of `T` lends a trait object of `O`, as `fn queries(&self) ->
+Option<&dyn Q<O>>` does: `O: Copy + 'static` on the function that makes it, in a closure or not. Without that method no bound is needed.
+
 ## For quick test builds: `port test-view`
 
 `tools/rk quick` builds the tests of several crates as one program. `port test-view` writes the list of tests that it needs, with
