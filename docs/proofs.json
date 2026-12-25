@@ -317,6 +317,12 @@
   "own": "10c13b91a5536febd619e598ec15d940",
   "with_tests": false
  },
+ "solidcore_offset1": {
+  "below": "b7073b957353d030814fc6463ec3131a",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "b49336f44275b3c3959fc973a1c6983f",
+  "with_tests": false
+ },
  "solidcore_par": {
   "below": "cae66941d9efbd404e4d88758ea67670",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",

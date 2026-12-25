@@ -13,8 +13,8 @@ for file in $(awk -F: '
   most=$(cat "$file" 2>/dev/null)
   [[ $most =~ ^[0-9]{1,18}$ ]] && ((most / 1024 < memory)) && memory=$((most / 1024))
 done
-# Bazel's sandbox can hide a container's limit, so this leaves room for one that is a fifth lower than the machine's memory.
-limit=$((memory * 60 / 100))
+# Bazel's sandbox can hide a container's limit, so this leaves room for one that is a seventh lower than the machine's memory.
+limit=$((memory * 70 / 100))
 
 for ((at = 1; at < $#; at++)); do
   [ "${!at}" = --output ] && next=$((at + 1)) && folder=${!next}.cache
@@ -38,9 +38,10 @@ while :; do
   [ -n "$stopped" ] || exit $code
   parts=$(ls "$folder" | wc -l)
   if ((parts <= before)); then
-    # What is left needs more than that at once: first with one thread, so that it is one part at a time, then with more memory.
+    # What is left needs more than that at once: first with one thread, so that it is one part at a time, then with more memory again.
     if [ -n "$threads" ] && [ "${!threads}" != 1 ]; then
       set -- "${@:1:threads-1}" 1 "${@:threads+1}"
+      limit=$((memory * 78 / 100))
     else
       limit=$((limit * 115 / 100))
     fi
