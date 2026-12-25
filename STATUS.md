@@ -55,6 +55,15 @@ processes in its place.
 `solidcore-ops`. All pass: `tools/rk --feature profile --feature attempts quick solidcore-kernel -k enabled::tests`, and the same for
 `attempts::tests` and, in `solidcore-ops`, `proof_reuse`, `check_cost`, `profile_hook` and the two of `tests/prism.rs`.
 
+## Phase 5 so far
+
+| Goal | Result | Command |
+|---|---|---|
+| Optimised run time within 1.5 times Rust's on a fixed set | reached: 1.14 times on average by medians, from 1.01 to 1.32, and 1.17 by the fastest runs, from 1.08 to 1.29. [Numbers](docs/BENCHMARKS.md) | `tools/bench/run` |
+| `docs/MAINTAINING.md`, with how to take upstream changes | written, and tried on a later commit of solidcore | |
+| Contracts where they matter most | done for intervals, exact predicates, knots, topology and evaluation error bounds. [What they say, and what has none](docs/PROOF-STATUS.md) | `tools/rk prove --alone CRATE` |
+| Every crate that ships is proved memory-safe | under way | `tools/rk proved` |
+
 ## Evidence for Phase 4's gate
 
 | Gate | Result | Command |
@@ -124,8 +133,6 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 - What is left are `solidcore-geometry8`, the blends and all that stands on them. The crates from the sixth part of the blends up are the hard ones on this
   machine: a proof there reads contracts of 2.5 GB, and writing those takes over four times as much memory. `tools/bazel/alone.bzl` writes
   them with one thread, in 11.5 GB.
-- Optimised run time against Rust at its full optimisation is measured on a busy machine only: 1.28 times as long on average over the
-  fixed set of 14, from 0.97 to 1.53, before the interval product was made faster. Three of the slowest are at 1.08 to 1.17 since.
 - The Rust version's own tests have been run for comparison in 27 crates, and pass and fail alike ([report](docs/parity/tests.md)).
   `threads::tests::hostile::catalogue` fails in both, through a time limit of its own, on a busy machine. Only those of `goldens` are still to be run.
 - 31 places in the libraries catch a panic. None uses one as a way out of a calculation: 9 put state back and raise it again, and

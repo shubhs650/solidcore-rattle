@@ -15,7 +15,7 @@ corrupt memory. Nothing is released as safe until its proved build passes.
 | `cad-values` | memory-safe, and functionally proved for the validation of B-rep records |
 | `solidcore-nurbs` | memory-safe, and functionally proved for the knot vector check, the span search, the basis functions' sign and knot insertion |
 | `cad-mesh`, `cad-refusals`, `solidcore-failure`, `solidcore-weld-values`, `solidcore-par`, `solidcore-record` | memory-safe |
-| `solidcore-geometry1` | memory-safe, and functionally proved for its Taylor models but for the root, de Boor's algorithm and rational points |
+| `solidcore-geometry1` | memory-safe, and functionally proved for its Taylor models, de Boor's algorithm and rational points |
 | `solidcore-geometry2`, `solidcore-geometry3`, `solidcore-geometry5` | memory-safe |
 | `solidcore-geometry4` | memory-safe, and functionally proved for the store that holds the topology |
 | each crate in `support/`: `serde`, `serde_json`, `libm`, `unstable`, `flate2`, `caught`, `spade`, `robust`, `rayon`, `process` | memory-safe |

@@ -88,3 +88,32 @@ Cargo's numbers for 50 copies are straight lines through those for 1, 5 and 10, 
   program that needs only some of the crates.
 - Copies of one crate say nothing about code that is harder to compile. `solidcore-kernel` has more generic code, and is one
   crate of 679,000 lines until Phase 2 cuts it. The estimate has to be measured again there.
+
+# Run times
+
+`tools/bench/run`, 25 December 2026, on the machine above with nothing else running. Both programs are optimised: rustc at
+opt-level 3 without debug assertions, Rattle with `-O`. They compile the same files, do the same work by turns, and give the
+same result. Each runs on one core, 5 times, and the numbers are the processor's seconds. The goal of Phase 5 is at most 1.5
+times as long as Rust. Raw numbers: [`bench/run.json`](bench/run.json).
+
+| Work | Rust, median | Rattle, median | Rattle against Rust | The same, by the fastest run of each |
+|---|--:|--:|--:|--:|
+| `blend.fillet_corner_p3` | 19.73 | 23.45 | 1.19 | 1.18 |
+| `blend.fillet_geom_p6` | 15.50 | 16.73 | 1.08 | 1.29 |
+| `boolean.merge_p3` | 1.67 | 1.84 | 1.10 | 1.10 |
+| `boolean.topology_intersector_p1` | 27.22 | 28.73 | 1.06 | 1.12 |
+| `heal.stitch_p1` | 12.08 | 12.84 | 1.06 | 1.19 |
+| `intersect.curve_class_p1` | 92.64 | 107.86 | 1.16 | 1.21 |
+| `intersect.surface_intersector_p5` | 7.60 | 9.30 | 1.22 | 1.25 |
+| `offset.offset_executive_p1` | 6.20 | 7.31 | 1.18 | 1.20 |
+| `primitive.primitive_creation_p2` | 8.58 | 11.33 | 1.32 | 1.13 |
+| `query.brep` | 13.56 | 16.04 | 1.18 | 1.22 |
+| `query.edge` | 19.55 | 20.68 | 1.06 | 1.15 |
+| `surface.offset_surface` | 101.32 | 113.50 | 1.12 | 1.15 |
+| `weld-neck-flange` | 0.51 | 0.68 | 1.32 | 1.09 |
+| `nozzle-junction` | 2.97 | 3.00 | 1.01 | 1.08 |
+| **Geometric mean** | | | **1.14** | **1.17** |
+
+The goal is reached for each of the 14. The machine is a virtual one and unsteady: between the fastest and the slowest of 5 runs
+of one program lies a factor of 1.2 to 1.7, so a single number is good to a tenth or two at best. The fastest runs are the
+steadier comparison.
