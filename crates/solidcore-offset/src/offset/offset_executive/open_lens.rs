@@ -43,6 +43,9 @@
 //!
 //! Deviations: none (no upstream counterpart). No recursion; every loop is bounded by its
 //! face's edge uses.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

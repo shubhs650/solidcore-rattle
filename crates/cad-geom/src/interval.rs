@@ -17,7 +17,9 @@ pub use rounded::{
 };
 pub use solidcore_numerics::{next_down, next_up};
 
+#[cfg_attr(target_feature = "sse2", path = "interval/box3.rustc.rs")]
 pub mod box3;
+#[cfg_attr(target_feature = "sse2", path = "interval/rounded.rustc.rs")]
 mod rounded;
 
 /// An outward enclosure of a scalar quantity.

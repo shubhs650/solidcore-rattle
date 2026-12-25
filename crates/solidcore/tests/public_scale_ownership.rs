@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Representation-changing public scales retain real owner filtering.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::math::{Point3, Vec3};
 use solidcore::primitive::api_primitives::{create_box, create_sphere};
 use solidcore::topology::brep::{p1, p3};

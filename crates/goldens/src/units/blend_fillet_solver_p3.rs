@@ -87,32 +87,31 @@ struct StepIn {
 }
 
 impl ::serde::Serialize for StepIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("StepIn", 22)?;
-        __state.serialize_field("ty", &self.ty)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("orient", &self.orient)?;
-        __state.serialize_field("distance", &self.distance)?;
-        __state.serialize_field("extra", &self.extra)?;
-        __state.serialize_field("init_fail", &self.init_fail)?;
-        __state.serialize_field("allow_ext", &self.allow_ext)?;
-        __state.serialize_field("s0", &self.s0)?;
-        __state.serialize_field("s1", &self.s1)?;
-        __state.serialize_field("uv0", &self.uv0)?;
-        __state.serialize_field("uv1", &self.uv1)?;
-        __state.serialize_field("duv0", &self.duv0)?;
-        __state.serialize_field("duv1", &self.duv1)?;
-        __state.serialize_field("crv_pos", &self.crv_pos)?;
-        __state.serialize_field("crv_deriv", &self.crv_deriv)?;
-        __state.serialize_field("step", &self.step)?;
-        __state.serialize_field("dom1", &self.dom1)?;
-        __state.serialize_field("dom2", &self.dom2)?;
-        __state.serialize_field("next_uv0", &self.next_uv0)?;
-        __state.serialize_field("next_uv1", &self.next_uv1)?;
-        __state.serialize_field("next_ud", &self.next_ud)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "ty", &self.ty)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "orient", &self.orient)?;
+        ::serde::ser::entry(__sink, "distance", &self.distance)?;
+        ::serde::ser::entry(__sink, "extra", &self.extra)?;
+        ::serde::ser::entry(__sink, "init_fail", &self.init_fail)?;
+        ::serde::ser::entry(__sink, "allow_ext", &self.allow_ext)?;
+        ::serde::ser::entry(__sink, "s0", &self.s0)?;
+        ::serde::ser::entry(__sink, "s1", &self.s1)?;
+        ::serde::ser::entry(__sink, "uv0", &self.uv0)?;
+        ::serde::ser::entry(__sink, "uv1", &self.uv1)?;
+        ::serde::ser::entry(__sink, "duv0", &self.duv0)?;
+        ::serde::ser::entry(__sink, "duv1", &self.duv1)?;
+        ::serde::ser::entry(__sink, "crv_pos", &self.crv_pos)?;
+        ::serde::ser::entry(__sink, "crv_deriv", &self.crv_deriv)?;
+        ::serde::ser::entry(__sink, "step", &self.step)?;
+        ::serde::ser::entry(__sink, "dom1", &self.dom1)?;
+        ::serde::ser::entry(__sink, "dom2", &self.dom2)?;
+        ::serde::ser::entry(__sink, "next_uv0", &self.next_uv0)?;
+        ::serde::ser::entry(__sink, "next_uv1", &self.next_uv1)?;
+        ::serde::ser::entry(__sink, "next_ud", &self.next_ud)?;
+        __sink.close_object()
     }
 }
 
@@ -206,9 +205,9 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Inputs::Step(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Step", "op", "step", __field0),
+            Inputs::Step(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Step", "op", "step", __field0),
         }
     }
 }

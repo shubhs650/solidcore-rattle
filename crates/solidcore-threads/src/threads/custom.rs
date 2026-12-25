@@ -56,6 +56,9 @@
 //! six decimals, a V's angle outside 20 to 90 degrees, a size not written `<d>x<P>` and a pitch too coarse for the
 //! diameter; [`ThreadFailure::OutOfRange`] for a diameter not above zero or above [`MAX_DIAMETER_MM`] and a pitch
 //! not above zero or above the diameter.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use core::fmt;
 

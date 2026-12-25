@@ -1,0 +1,95 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The operations that round to the nearest float and then move their ends one step outward.
+from Rattle.cad_geom.crate.proofs.Intervals use above_value, below_value, difference_is, sum_is
+from Rattle.cad_geom.crate.proofs.Sizes use at_itself, from_low, none, none_value, to_high
+from Rattle.cad_geom.crate.proofs.Steps use Gave
+from Rattle.cad_geom.specs use HasEnds, Holds, IsAbove, IsBelow, RoundsFrom, RoundsTo
+pub from Rattle.cad_geom.specs.Lemmas use holds_zero, one, one_value
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Proofs.Compare use eq_iff
+from RattleFloats.Proofs.Rounding use fl_mono
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Arithmetic use add, sub
+from RattleIeee.Bits use of_bits
+from RattleIeee.Compare use eq
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use nat, ℚ, 𝟘, ◌+◌, ◌-◌, ◌≤◌
+from reals.Rational.RatLaws use ≤_antisymm
+from std.Bool use true
+from std.Path use refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- An end that compares as the same as a zero
+end_is : (x z : Float) → IsFinite x → eq x z ≡ true → z ≡ none → val x ≡ 𝟘
+end_is x z fine same is =
+    (eq_iff x none fine tt).0 (subst T (sym (subst (λ z. eq x z ≡ true) is same)) tt) ∙ none_value
+
+pub only_zero : (i zero : Ivl) (p : ℚ) → HasEnds i → (eq i.lo zero.lo ≡ true) × (eq i.hi zero.hi ≡ true)
+    → (zero.lo ≡ none) × (zero.hi ≡ none) → Holds i p → p ≡ 𝟘
+only_zero i zero p ends (low, high) (lo_is, hi_is) inside =
+    let at_lo = end_is i.lo zero.lo ends.0 low lo_is in
+    let at_hi = end_is i.hi zero.hi ends.1 high hi_is in
+    ≤_antisymm _ _
+      (lin (to_high i ends p inside & at_hi) (reify atom) unfold follows in tt)
+      (lin (from_low i ends p inside & at_lo) (reify atom) unfold follows in tt)
+
+same_one : (x z : Float) → IsFinite x → eq x z ≡ true → z ≡ one → val x ≡ nat 1
+same_one x z fine same is =
+    (eq_iff x one fine tt).0 (subst T (sym (subst (λ z. eq x z ≡ true) is same)) tt) ∙ one_value
+
+pub only_one : (i single : Ivl) (p : ℚ) → HasEnds i → (eq i.lo single.lo ≡ true) × (eq i.hi single.hi ≡ true)
+    → (single.lo ≡ one) × (single.hi ≡ one) → Holds i p → p ≡ nat 1
+only_one i single p ends (low, high) (lo_is, hi_is) inside =
+    let at_lo = same_one i.lo single.lo ends.0 low lo_is in
+    let at_hi = same_one i.hi single.hi ends.1 high hi_is in
+    ≤_antisymm _ _
+      (lin (to_high i ends p inside & at_hi) (reify atom) unfold follows in tt)
+      (lin (from_low i ends p inside & at_lo) (reify atom) unfold follows in tt)
+
+-- Two of one point's numbers
+pub no_difference : (i j : Ivl) (p q : ℚ) → HasEnds i → HasEnds j → eq i.lo i.hi ≡ true
+    → (eq i.lo j.lo ≡ true) × (eq i.hi j.hi ≡ true) → Holds i p → Holds j q → p - q ≡ 𝟘
+no_difference i j p q (lo_fine, hi_fine, _) (lo_fine', hi_fine', _) point (lo_is, hi_is) left right =
+    let one = (eq_iff i.lo i.hi lo_fine hi_fine).0 (subst T (sym point) tt) in
+    let low = (eq_iff i.lo j.lo lo_fine lo_fine').0 (subst T (sym lo_is) tt) in
+    let high = (eq_iff i.hi j.hi hi_fine hi_fine').0 (subst T (sym hi_is) tt) in
+    let above = lin (above_value i.hi p hi_fine left.1 & below_value j.lo q lo_fine' right.0 & one & low) (reify atom)
+      unfold follows in tt in
+    let below = lin (below_value i.lo p lo_fine left.0 & above_value j.hi q hi_fine' right.1 & one & high) (reify atom)
+      unfold follows in tt in
+    ≤_antisymm _ _ above below
+
+mod _ (x y r : Float) (x_fit : T (fits binary64 x)) (y_fit : T (fits binary64 y)) where
+  mod _ (gave : Gave r (add binary64 (rounded binary64 x) (rounded binary64 y))) (p q : ℚ) where
+    pub sum_rounds_from : IsBelow x p → IsBelow y q → RoundsFrom r (p + q)
+    sum_rounds_from left right fine =
+        let (x_fine, y_fine, is) = sum_is x y r x_fit y_fit gave fine in
+        subst⁻¹ (λ v. v ≤ fl binary64 (p + q)) is
+          (fl_mono binary64 _ _
+            (lin (below_value x p x_fine left & below_value y q y_fine right) (reify atom) unfold follows in tt))
+
+    pub sum_rounds_to : IsAbove x p → IsAbove y q → RoundsTo r (p + q)
+    sum_rounds_to left right fine =
+        let (x_fine, y_fine, is) = sum_is x y r x_fit y_fit gave fine in
+        subst⁻¹ (λ v. fl binary64 (p + q) ≤ v) is
+          (fl_mono binary64 _ _
+            (lin (above_value x p x_fine left & above_value y q y_fine right) (reify atom) unfold follows in tt))
+
+  mod _ (gave : Gave r (sub binary64 (rounded binary64 x) (rounded binary64 y))) (p q : ℚ) where
+    pub difference_rounds_from : IsBelow x p → IsAbove y q → RoundsFrom r (p - q)
+    difference_rounds_from left right fine =
+        let (x_fine, y_fine, is) = difference_is x y r x_fit y_fit gave fine in
+        subst⁻¹ (λ v. v ≤ fl binary64 (p - q)) is
+          (fl_mono binary64 _ _
+            (lin (below_value x p x_fine left & above_value y q y_fine right) (reify atom) unfold follows in tt))
+
+    pub difference_rounds_to : IsAbove x p → IsBelow y q → RoundsTo r (p - q)
+    difference_rounds_to left right fine =
+        let (x_fine, y_fine, is) = difference_is x y r x_fit y_fit gave fine in
+        subst⁻¹ (λ v. fl binary64 (p - q) ≤ v) is
+          (fl_mono binary64 _ _
+            (lin (above_value x p x_fine left & below_value y q y_fine right) (reify atom) unfold follows in tt))

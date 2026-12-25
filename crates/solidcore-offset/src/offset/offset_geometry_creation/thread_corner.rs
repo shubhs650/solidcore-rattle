@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The shared endpoint of a thread wall and a rounded cylindrical land.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     curve_of, surface_of, ClassObject, OffsetBrep, OffsetExecutive, OffsetGeometryCreation,
@@ -518,6 +521,9 @@ fn unique_thread_projection<O: SolutionObject>(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

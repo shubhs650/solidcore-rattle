@@ -37,6 +37,9 @@
 //! Each wall is one line or one arc: a chain of several is the caller's to pick the piece of.
 //! Two lines have no root of their own (refused as input: a channel between two lines is a
 //! groove's). Circles that overlap are refused as input.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 

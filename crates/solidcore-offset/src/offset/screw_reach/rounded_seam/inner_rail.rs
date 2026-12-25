@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Where the end of a screw crosses the periodic seam on a circular round's
 //! inner land, the short old land edge at that seam no longer bounds the face.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use super::{replacement, surface, RoundedSeam};
 use crate::error::Result;
 use crate::geom::axis2_placement::Axis2Placement;
@@ -333,6 +336,9 @@ fn reaches_meridian(before: Ivl, after: Ivl, uncertainty: Ivl, tolerance: f64) -
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

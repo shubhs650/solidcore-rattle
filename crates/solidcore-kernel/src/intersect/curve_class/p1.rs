@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::curve_class::p1::*;
+pub use ::solidcore_brep6::intersect::curve_class::p1::*;
 
 use std::borrow::Cow;
 
@@ -38,8 +38,8 @@ use crate::error::intersect::IntersectFailure;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
 
     /// Something the kernel built that is not there is a defect keeping the null pointer

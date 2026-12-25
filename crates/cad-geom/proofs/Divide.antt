@@ -1,0 +1,216 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- An interval's quotient: what the ends' rounded reciprocals say of the reciprocal of any number inside.
+from Prim.Native.Nat use ℕ
+from Rattle.cad_geom.crate.proofs.Intervals use as_finite, made_value, near_result
+from Rattle.cad_geom.crate.proofs.Separate use at_most, zero_float
+from Rattle.cad_geom.crate.proofs.Steps use Gave
+from Rattle.cad_geom.specs use ComesAbove, ComesBelow, IsAbove, IsBelow
+from RattleFloats.Proofs.Compare use lt_iff
+from RattleFloats.Proofs.ErrorFree use canonicalize_finite
+from RattleFloats.Proofs.FloatOps use Made, div_made, val-zero
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Arithmetic use div
+from RattleIeee.Bits use of_bits
+from RattleIeee.Compare use lt
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleIntegers.Integer use pos
+from RattleTriples.Tests use T
+from reals.Rational.Rat use inv, ℚ, 𝟘, 𝟙, ◌*◌, ◌/◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use mul-inv, mul_comm, stable, ℚ_algebra
+from reals.Solver.Order use abs_nonneg
+from std.Bool use Bool, false, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev one : Float
+one = of_bits binary64 4607182418800017408
+
+one_value : val one ≡ 𝟙
+unfolding val
+one_value = refl
+
+one_fits : T (fits binary64 one)
+unfolding fits
+one_fits = tt
+
+-- t is the reciprocal of q, and i that of y.
+least : (t q i y : ℚ) → t * q ≡ 𝟙 → i * y ≡ 𝟙 → 𝟘 ≤ i * t → q ≤ y → i ≤ t
+least t q i y t_is i_is side order =
+    lin (side ✕ order & multiple t i_is & multiple i t_is) (reify atom) unfold follows in tt
+
+nonneg_reciprocal : (t q : ℚ) → t * q ≡ 𝟙 → 𝟘 ≤ q → 𝟘 ≤ t
+nonneg_reciprocal t q is side = stable _ _ λ beyond. lin (at_most beyond ✕ side & is)
+    (reify atom) unfold follows in tt
+
+nonpos_reciprocal : (t q : ℚ) → t * q ≡ 𝟙 → q ≤ 𝟘 → t ≤ 𝟘
+nonpos_reciprocal t q is side = stable _ _ λ beyond. lin (at_most beyond ✕ side & is)
+    (reify atom) unfold follows in tt
+
+mod _ (y r : Float) (fit : T (fits binary64 y)) (gave : Gave r (div binary64 (rounded binary64 one) (rounded binary64 y))) where
+  own : IsFinite r → r ≡ div binary64 one (canonicalize y)
+  own fine =
+      as_finite r _ (gave ∙ ap₂ (div binary64) (rounded_same binary64 one one_fits) (rounded_same binary64 y fit)) fine
+
+  -- By a finite number
+  reciprocal : IsFinite r → IsFinite y → (val y ≡ 𝟘 → ⊥) → val r ≡ fl binary64 (val one / val y)
+  reciprocal fine y_fine nonzero =
+      let is : r ≡ div binary64 one y = own fine ∙ ap (div binary64 one) (canonicalize_finite y y_fine) in
+      made_value (subst (λ z. Made binary64 z _) (sym is) (div_made binary64 one y tt y_fine nonzero)) fine
+
+  -- By an infinity, which gives a zero
+  by_infinity : (s : Bool) → y ≡ inf s → IsFinite r → val r ≡ 𝟘
+  by_infinity s is fine =
+      ap val (own fine ∙ ap (λ y. div binary64 one (canonicalize y)) is) ∙ val-zero _ _
+
+  by_nan : (s q : Bool) (k : ℕ) → y ≡ nan s q k → IsFinite r → ⊥
+  by_nan s q k is fine = subst IsFinite (own fine ∙ ap (λ y. div binary64 one (canonicalize y)) is) fine
+
+  mod _ (t q : ℚ) (t_is : t * q ≡ 𝟙) where
+    finite_agree : (val y ≡ 𝟘 → ⊥) → ((𝟘 ≤ q) × (𝟘 ≤ val y)) ⊎ ((q ≤ 𝟘) × (val y ≤ 𝟘))
+        → (val one / val y * val y ≡ 𝟙) × (𝟘 ≤ val one / val y * t)
+    finite_agree nonzero side =
+        let i = val one / val y in
+        let i_is : i * val y ≡ 𝟙 =
+          lin (multiple (val one) (mul-inv (val y) nonzero) & one_value) (reify atom) unfold follows in tt in
+        (i_is,
+          elim side [
+            | inl (q_side, y_side) ↦
+                lin (nonneg_reciprocal i (val y) i_is y_side ✕ nonneg_reciprocal t q t_is q_side) (reify atom)
+                  unfold follows in tt
+            | inr (q_side, y_side) ↦
+                lin (nonpos_reciprocal i (val y) i_is y_side ✕ nonpos_reciprocal t q t_is q_side) (reify atom)
+                  unfold follows in tt
+          ])
+
+    finite_below : IsFinite y → (val y ≡ 𝟘 → ⊥) → ((𝟘 ≤ q) × (𝟘 ≤ val y)) ⊎ ((q ≤ 𝟘) × (val y ≤ 𝟘)) → q ≤ val y
+        → ComesBelow r t
+    finite_below y_fine nonzero side order fine =
+        let i = val one / val y in
+        let (i_is, agree) = finite_agree nonzero side in
+        lin (least t q i (val y) t_is i_is agree order & near_result (val r) i (reciprocal fine y_fine nonzero))
+          (reify atom) unfold follows in tt
+
+    finite_above : IsFinite y → (val y ≡ 𝟘 → ⊥) → ((𝟘 ≤ q) × (𝟘 ≤ val y)) ⊎ ((q ≤ 𝟘) × (val y ≤ 𝟘)) → val y ≤ q
+        → ComesAbove r t
+    finite_above y_fine nonzero side order fine =
+        let i = val one / val y in
+        let (i_is, agree) = finite_agree nonzero side in
+        let agree' : 𝟘 ≤ t * i = lin agree (reify atom) unfold follows in tt in
+        lin (least i (val y) t q i_is t_is agree' order & near_result (val r) i (reciprocal fine y_fine nonzero))
+          (reify atom) unfold follows in tt
+
+    pub hi_ahead : 𝟘 ≤ q → IsAbove y q → ComesBelow r t
+    hi_ahead side high = by_kind y refl high
+      where
+        by_kind : (z : Float) → y ≡ z → IsAbove z q → ComesBelow r t
+        by_kind (nan s k n) is _ fine = absurd (by_nan s k n is fine)
+        by_kind (inf true) _ never _ = absurd never
+        by_kind (inf false) is _ fine =
+            lin (by_infinity false is fine & nonneg_reciprocal t q t_is side & abs_nonneg ℚ_algebra (val r)) (reify atom)
+              unfold follows in tt
+        by_kind (fin s m e) is high fine =
+            let order : q ≤ val y = subst (λ z. q ≤ val z) (sym is) high in
+            let nonzero : val y ≡ 𝟘 → ⊥ =
+              λ none. lin (nonneg_reciprocal t q t_is side ✕ order & multiple t none & t_is) (reify atom)
+                unfold follows in tt in
+            finite_below (subst IsFinite (sym is) tt) nonzero
+              (inl (side, lin (side & order) (reify atom) unfold follows in tt)) order fine
+
+    pub lo_behind : q ≤ 𝟘 → IsBelow y q → ComesAbove r t
+    lo_behind side low = by_kind y refl low
+      where
+        by_kind : (z : Float) → y ≡ z → IsBelow z q → ComesAbove r t
+        by_kind (nan s k n) is _ fine = absurd (by_nan s k n is fine)
+        by_kind (inf false) _ never _ = absurd never
+        by_kind (inf true) is _ fine =
+            lin (by_infinity true is fine & nonpos_reciprocal t q t_is side & abs_nonneg ℚ_algebra (val r)) (reify atom)
+              unfold follows in tt
+        by_kind (fin s m e) is low fine =
+            let order : val y ≤ q = subst (λ z. val z ≤ q) (sym is) low in
+            let nonzero : val y ≡ 𝟘 → ⊥ =
+              λ none. lin (nonpos_reciprocal t q t_is side ✕ order & multiple t none & t_is) (reify atom)
+                unfold follows in tt in
+            finite_above (subst IsFinite (sym is) tt) nonzero
+              (inr (side, lin (side & order) (reify atom) unfold follows in tt)) order fine
+
+    pub lo_ahead : 𝟘 ≤ q → lt zero_float y ≡ true → IsBelow y q → ComesAbove r t
+    lo_ahead side strict low = by_kind y refl low
+      where
+        by_kind : (z : Float) → y ≡ z → IsBelow z q → ComesAbove r t
+        by_kind (nan s k n) is _ fine = absurd (by_nan s k n is fine)
+        by_kind (inf false) _ never _ = absurd never
+        by_kind (inf true) is _ _ = absurd (cc only (subst (λ z. lt zero_float z ≡ true) is strict))
+        by_kind (fin s m e) is low fine =
+            let y_fine = subst IsFinite (sym is) tt in
+            let above : 𝟘 < val y =
+              subst (λ z. z < val y) (val-zero _ _)
+                ((lt_iff zero_float y tt y_fine).0 (subst T (sym strict) tt)) in
+            finite_above y_fine (λ none. above (lin none
+                (reify atom) unfold follows in tt)) (inl (side, at_most above))
+              (subst (λ z. val z ≤ q) (sym is) low) fine
+
+    pub hi_behind : q ≤ 𝟘 → lt y zero_float ≡ true → IsAbove y q → ComesBelow r t
+    hi_behind side strict high = by_kind y refl high
+      where
+        by_kind : (z : Float) → y ≡ z → IsAbove z q → ComesBelow r t
+        by_kind (nan s k n) is _ fine = absurd (by_nan s k n is fine)
+        by_kind (inf true) _ never _ = absurd never
+        by_kind (inf false) is _ _ = absurd (cc only (subst (λ z. lt z zero_float ≡ true) is strict))
+        by_kind (fin s m e) is high fine =
+            let y_fine = subst IsFinite (sym is) tt in
+            let below : val y < 𝟘 =
+              subst (λ z. val y < z) (val-zero _ _)
+                ((lt_iff y zero_float y_fine tt).0 (subst T (sym strict) tt)) in
+            finite_below y_fine (λ none. below (lin none
+                (reify atom) unfold follows in tt)) (inr (side, at_most below))
+              (subst (λ z. q ≤ val z) (sym is) high) fine
+
+-- ---- Which side of zero a number inside is on
+
+side_ahead : (x : Float) (q : ℚ) → lt zero_float x ≡ true → IsBelow x q → 𝟘 < q
+side_ahead (nan _ _ _) _ never _ = absurd (cc only never)
+side_ahead (inf true) _ never _ = absurd (cc only never)
+side_ahead (inf false) _ _ never = absurd never
+side_ahead (fin s m e) q above low =
+    let positive = (lt_iff zero_float (fin s m e) tt tt).0 (subst T (sym above) tt) in
+    λ beyond. positive (lin (beyond & low & val-zero false (pos 0)) (reify atom) unfold follows in tt)
+
+side_behind : (x : Float) (q : ℚ) → lt x zero_float ≡ true → IsAbove x q → q < 𝟘
+side_behind (nan _ _ _) _ never _ = absurd (cc only never)
+side_behind (inf false) _ never _ = absurd (cc only never)
+side_behind (inf true) _ _ never = absurd never
+side_behind (fin s m e) q below high =
+    let negative = (lt_iff (fin s m e) zero_float tt tt).0 (subst T (sym below) tt) in
+    λ beyond. negative (lin (beyond & high & val-zero false (pos 0)) (reify atom) unfold follows in tt)
+
+-- The reciprocal of a number inside, for an interval that zero isn't in
+pub inside :
+    (lo hi low high : Float)
+    → T (fits binary64 lo)
+    → T (fits binary64 hi)
+    → Gave low (div binary64 (rounded binary64 one) (rounded binary64 hi))
+    → Gave high (div binary64 (rounded binary64 one) (rounded binary64 lo))
+    → (lt zero_float lo ≡ true) ⊎ (lt hi zero_float ≡ true)
+    → (q : ℚ)
+    → IsBelow lo q
+    → IsAbove hi q
+    → (inv q * q ≡ 𝟙) × ComesBelow low (inv q) × ComesAbove high (inv q)
+inside lo hi low high lo_fit hi_fit low_is high_is (inl above) q q_low q_high =
+    let positive = side_ahead lo q above q_low in
+    let side = at_most positive in
+    let is : inv q * q ≡ 𝟙 =
+      mul_comm (inv q) q ∙ mul-inv q (λ none. positive (lin none (reify atom) unfold follows in tt)) in
+    (is, hi_ahead hi low hi_fit low_is (inv q) q is side q_high,
+      lo_ahead lo high lo_fit high_is (inv q) q is side above q_low)
+inside lo hi low high lo_fit hi_fit low_is high_is (inr below) q q_low q_high =
+    let negative = side_behind hi q below q_high in
+    let side = at_most negative in
+    let is : inv q * q ≡ 𝟙 =
+      mul_comm (inv q) q ∙ mul-inv q (λ none. negative (lin none (reify atom) unfold follows in tt)) in
+    (is, hi_behind hi low hi_fit low_is (inv q) q is side below q_high,
+      lo_behind lo high lo_fit high_is (inv q) q is side q_low)

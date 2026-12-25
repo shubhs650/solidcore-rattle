@@ -1,0 +1,272 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The width of a tiny end, worked out on numbers scaled out of the subnormal range.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.cad_geom.crate.proofs.Steps use Gave, Near, less, plus, times
+from Rattle.cad_geom.crate.proofs.Widening use
+    absolute, absolute_is, good_absolute, good_relative, relative, relative_is
+from Rattle.cad_geom.specs use IsNear, IsProduct, IsTiny, IsWithin, LiesIn, least_width
+from RattleFloats.Proofs.ErrorFree use Good
+from RattleFloats.Proofs.Fractions use //_le_iff
+from RattleFloats.Proofs.Exact use //_same
+from RattleFloats.Proofs.FloatOps use lt_iff
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Arithmetic use add, mul, sub
+from RattleIeee.Bits use of_bits
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, fin, inf, nan
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra
+from reals.Solver.Order use abs-add, abs-neg, abs-≤, abs_of_nonneg
+from std.Bool use false, true
+from std.Path use ap₂, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Rounding to the grid
+
+-- 2^52 and 1/2, as the compiler writes them
+abbrev whole_grid : Float
+whole_grid = of_bits binary64 4841369599423283200
+
+abbrev half : Float
+half = of_bits binary64 4602678819172646912
+
+whole_grid_is : val whole_grid ≡ nat (2 ^ 52)
+unfolding val
+whole_grid_is = //_same _ _ _ _ omega omega omega
+
+half_is : val half ≡ 1 // 2
+unfolding val
+half_is = //_same _ _ _ _ omega omega omega
+
+good_constants : Good whole_grid × Good half
+unfolding fits
+good_constants = ((tt, tt), (tt, tt))
+
+mod _ (p : Float) (p_fit : T (fits binary64 p)) (inside : LiesIn 0 (2 ^ 52) p) where
+  mod _ (raised n : Float) (raised_fit : T (fits binary64 raised))
+      (gave : Gave raised (add binary64 (rounded binary64 p) (rounded binary64 whole_grid)))
+      (gave_n : Gave n (sub binary64 (rounded binary64 raised) (rounded binary64 whole_grid))) where
+    up_near : Near raised (val p + val whole_grid) × (abs (val p + val whole_grid) ≡ val p + val whole_grid)
+    up_near =
+        let size : abs (val p + val whole_grid) ≡ val p + val whole_grid =
+          abs_of_nonneg ℚ_algebra _ (
+            lin (inside.1 & inside.2 & whole_grid_is) (reify atom) unfold follows in tt) in
+        (plus p whole_grid raised (inside.0, p_fit) good_constants.0 (
+            lin (size & inside.1 & inside.2 & whole_grid_is) (reify atom) unfold follows in tt) gave,
+          size)
+
+    pub nearest_within : IsWithin 2 (2 ^ 53) n × IsNear 3 p n
+    nearest_within =
+        let ((fine, low, high, _), size) = up_near in
+        let spread = abs-add ℚ_algebra (val raised) (neg (val whole_grid)) & abs-neg ℚ_algebra (val whole_grid)
+          & abs_of_nonneg ℚ_algebra (val raised) (
+            lin (low & high & size & inside.1 & inside.2 & whole_grid_is) (reify atom) unfold follows in tt)
+          & abs_of_nonneg ℚ_algebra (val whole_grid) (lin whole_grid_is (reify atom) unfold follows in tt) in
+        let (n_fine, n_low, n_high, _) =
+          less raised whole_grid n (fine, raised_fit) good_constants.0 (
+            lin (spread & low & high & size & inside.1 & inside.2 & whole_grid_is)
+                (reify atom) unfold follows in tt) gave_n in
+        let facts = n_low & n_high & spread & low & high & size & inside.1 & inside.2 & whole_grid_is in
+        ((n_fine, lin facts (reify atom) unfold follows in tt, lin facts (reify atom) unfold follows in tt),
+          (lin facts (reify atom) unfold follows in tt, lin facts (reify atom) unfold follows in tt))
+
+  -- Half a unit further than p, to either side.
+  pub half_above : (r : Float) → Gave r (add binary64 (rounded binary64 p) (rounded binary64 half))
+      → IsWithin 2 (2 ^ 53) r × IsNear 3 p r
+  half_above r gave =
+      let size : abs (val p + val half) ≡ val p + val half =
+        abs_of_nonneg ℚ_algebra _ (lin (inside.1 & half_is) (reify atom) unfold follows in tt) in
+      let (fine, low, high, _) =
+        plus p half r (inside.0, p_fit) good_constants.1 (
+          lin (size & inside.1 & inside.2 & half_is) (reify atom) unfold follows in tt) gave in
+      let facts = low & high & size & inside.1 & inside.2 & half_is in
+      ((fine, lin facts (reify atom) unfold follows in tt, lin facts (reify atom) unfold follows in tt),
+        (lin facts (reify atom) unfold follows in tt, lin facts (reify atom) unfold follows in tt))
+
+  pub half_below : (r : Float) → Gave r (sub binary64 (rounded binary64 p) (rounded binary64 half))
+      → IsWithin 2 (2 ^ 53) r × IsNear 3 p r
+  half_below r gave =
+      let spread = abs-add ℚ_algebra (val p) (neg (val half)) & abs-neg ℚ_algebra (val half)
+        & abs_of_nonneg ℚ_algebra (val p) (lin inside.1 (reify atom) unfold follows in tt)
+        & abs_of_nonneg ℚ_algebra (val half) (lin half_is (reify atom) unfold follows in tt) in
+      let (fine, low, high, _) =
+        less p half r (inside.0, p_fit) good_constants.1 (
+          lin (spread & inside.1 & inside.2 & half_is) (reify atom) unfold follows in tt) gave in
+      let facts = low & high & spread & inside.1 & inside.2 & half_is in
+      ((fine, lin facts (reify atom) unfold follows in tt, lin facts (reify atom) unfold follows in tt),
+        (lin facts (reify atom) unfold follows in tt, lin facts (reify atom) unfold follows in tt))
+
+-- ---- Scaling by powers of two
+
+mod _ (x y : Float) where
+  pub product_is : (p : Float) → T (fits binary64 x) → T (fits binary64 y)
+      → Gave p (mul binary64 (rounded binary64 x) (rounded binary64 y))
+      → IsProduct x y p
+  product_is p x_fit y_fit gave =
+      gave ∙ ap₂ (mul binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)
+
+  -- A product of numbers that aren't negative, as ends for it.
+  pub scaled : (r : Float) (c : ℚ)
+      → Good x
+      → Good y
+      → 𝟘 ≤ val x
+      → val y ≡ c
+      → 𝟘 ≤ c
+      → val x * c ≤ nat (2 ^ 1020)
+      → IsProduct x y r
+      → IsFinite r
+        × (val r ≤ val x * c + (1 // (2 ^ 53) * (val x * c) + 1 // (2 ^ 1075)))
+        × (val x * c ≤ val r + (1 // (2 ^ 53) * (val x * c) + 1 // (2 ^ 1075)))
+        × (𝟘 ≤ val r)
+  scaled r c x_good y_good nonneg is c_nonneg most gave =
+      let same = multiple (val x) is in
+      let size : abs (val x * val y) ≡ val x * val y =
+        abs_of_nonneg ℚ_algebra _ (lin (same & nonneg ✕ c_nonneg) (reify atom) unfold follows in tt) in
+      let (fine, low, high, above) =
+        times x y r x_good y_good (lin (size & same & most) (reify atom) unfold follows in tt)
+          (gave ∙ ap₂ (mul binary64) (sym (rounded_same binary64 x x_good.1)) (sym (rounded_same binary64 y y_good.1))) in
+      (fine, lin (low & size & same) (reify atom) unfold follows in tt,
+        lin (high & size & same) (reify atom) unfold follows in tt,
+        above (lin (same & nonneg ✕ c_nonneg) (reify atom) unfold follows in tt))
+
+-- 9.0e-293, as the compiler writes it
+abbrev threshold : Float
+threshold = of_bits binary64 237773200102775718
+
+threshold_most : val threshold ≤ 9001 // (10 ^ 296)
+unfolding val
+threshold_most = (//_le_iff _ _ _ _ omega omega).1 omega
+
+zero_is : val (of_bits binary64 0) ≡ 𝟘
+unfolding val
+zero_is = //_same _ _ _ _ omega omega omega
+
+pub in_size : (a : Float) → IsTiny a → IsFinite a × (𝟘 ≤ val a) × (val a ≤ 9001 // (10 ^ 296))
+in_size (nan _ _ _) (_, never) = absurd (cc only never)
+in_size (inf true) (never, _) = absurd (cc only never)
+in_size (inf false) (_, never) = absurd (cc only never)
+in_size (fin s m e) (above, below) =
+    let low = (lt_iff (of_bits binary64 0) (fin s m e) tt tt).0 (subst T (sym above) tt) in
+    let high = (lt_iff (fin s m e) threshold tt tt).0 (subst T (sym below) tt) in
+    (tt, lin (low & zero_is) (reify atom) unfold follows in tt,
+      lin (high & threshold_most) (reify atom) unfold follows in tt)
+
+-- What `pow2` returns for the powers in use.
+abbrev pub power : ℕ → Float
+power bits = of_bits binary64 (N.◌*◌ bits (2 ^ 52))
+
+pub powers :
+    (val (power 1623) ≡ nat (2 ^ 600))
+    × (val (power 1497) ≡ nat (2 ^ 474))
+    × (val (power 549) ≡ 1 // (2 ^ 474))
+    × (val (power 423) ≡ 1 // (2 ^ 600))
+unfolding val
+powers = (
+    //_same _ _ _ _ omega omega omega,
+    //_same _ _ _ _ omega omega omega,
+    //_same _ _ _ _ omega omega omega,
+    //_same _ _ _ _ omega omega omega
+)
+
+pub good_powers : Good (power 1623) × Good (power 1497) × Good (power 549) × Good (power 423)
+unfolding fits
+good_powers = ((tt, tt), (tt, tt), (tt, tt), (tt, tt))
+
+-- ---- The steps, each with the most that it can be
+
+abbrev Small : Float → ℚ → Type 0
+Small x most = Good x × (𝟘 ≤ val x) × (val x ≤ most)
+
+step : (x y r : Float) (most c next : ℚ)
+    → Small x most
+    → Good y
+    → val y ≡ c
+    → 𝟘 ≤ c
+    → most * c + (1 // (2 ^ 53) * (most * c) + 1 // (2 ^ 1075)) ≤ next
+    → next ≤ nat (2 ^ 1020)
+    → T (fits binary64 r)
+    → IsProduct x y r
+    → Small r next
+step x y r most c next (x_good, nonneg, short) y_good is c_nonneg room bound fit gave =
+    let size : val x * c ≤ most * c = lin (short ✕ c_nonneg) (reify atom) unfold follows in tt in
+    let own : 𝟘 ≤ val x * c = lin (nonneg ✕ c_nonneg) (reify atom) unfold follows in tt in
+    let (fine, low, high, above) =
+      scaled x y r c x_good y_good nonneg is c_nonneg
+        (lin (size & own & room & bound) (reify atom) unfold follows in tt) gave in
+    ((fine, fit), above, lin (low & size & room) (reify atom) unfold follows in tt)
+
+abbrev after_raise : ℚ
+after_raise = (N.◌*◌ (2 ^ 600) 9002) // (10 ^ 296)
+
+abbrev after_product : ℚ
+after_product = (N.◌*◌ (N.◌*◌ (2 ^ 600) 9002) 23001) // (10 ^ 316)
+
+pub to_grid : (a raised p units : Float)
+    → T (fits binary64 a) × T (fits binary64 raised) × T (fits binary64 p) × T (fits binary64 units)
+    → IsTiny a
+    → IsProduct a (power 1623) raised
+    → IsProduct raised relative p
+    → IsProduct p (power 1497) units
+    → LiesIn 0 (2 ^ 52) units
+to_grid a raised p units (a_fit, raised_fit, p_fit, units_fit) tiny first second third =
+    let (fine, nonneg, most) = in_size a tiny in
+    let one =
+      step a (power 1623) raised (9001 // (10 ^ 296)) (nat (2 ^ 600)) after_raise ((fine, a_fit), nonneg, most)
+        good_powers.0 powers.0
+        (lin (//_nonneg 1 1)
+            (reify atom) unfold follows in tt) (lin (//_nonneg 1 1) (reify atom) unfold follows in tt)
+        (lin (//_nonneg 1 1) (reify atom) unfold follows in tt) raised_fit first in
+    let two =
+      step raised relative p after_raise (1166238552209971 // (2 ^ 102)) after_product one good_relative relative_is
+        (lin (//_nonneg 1 1)
+            (reify atom) unfold follows in tt) (lin (//_nonneg 1 1) (reify atom) unfold follows in tt)
+        (lin (//_nonneg 1 1) (reify atom) unfold follows in tt) p_fit second in
+    let three =
+      step p (power 1497) units after_product (nat (2 ^ 474)) (nat (2 ^ 52)) two good_powers.1 powers.1
+        (lin (//_nonneg 1 1)
+            (reify atom) unfold follows in tt) (lin (//_nonneg 1 1) (reify atom) unfold follows in tt)
+        (lin (//_nonneg 1 1) (reify atom) unfold follows in tt) units_fit third in
+    (three.0.0, three.1, three.2)
+
+pub from_grid : (a g t c s r : Float)
+    → T (fits binary64 g) × T (fits binary64 t) × T (fits binary64 c) × T (fits binary64 s)
+    → IsTiny a
+    → IsWithin 2 (2 ^ 53) g
+    → IsProduct g (power 549) t
+    → IsProduct absolute (power 1623) c
+    → Gave s (add binary64 (rounded binary64 t) (rounded binary64 c))
+    → IsProduct s (power 423) r
+    → IsFinite r × (least_width (val a) ≤ val r)
+from_grid a g t c s r (g_fit, t_fit, c_fit, s_fit) tiny (g_fine, g_low, g_high) first second gave last =
+    let (_, nonneg, most) = in_size a tiny in
+    let same = multiple (val g) powers.2 in
+    let g_size : abs (val g * val (power 549)) ≤ 1 // (2 ^ 420) =
+      abs-≤ ℚ_algebra _ _ (lin (same & g_low & g_high) (reify atom) unfold follows in tt)
+        (lin (same & g_low & g_high) (reify atom) unfold follows in tt) in
+    let (t_fine, t_low, t_high, _) =
+      times g (power 549) t (g_fine, g_fit) good_powers.2 (lin g_size (reify atom) unfold follows in tt)
+        (first ∙ ap₂ (mul binary64) (sym (rounded_same binary64 g g_fit))
+          (sym (rounded_same binary64 (power 549) good_powers.2.1))) in
+    let zero_step = //_nonneg 1 1 in
+    let (c_fine, c_low, c_high, c_nonneg) =
+      scaled absolute (power 1623) c (nat (2 ^ 600)) good_absolute good_powers.0
+        (lin absolute_is (reify atom) unfold follows in tt) powers.0 (lin zero_step (reify atom) unfold follows in tt)
+        (lin absolute_is (reify atom) unfold follows in tt) second in
+    let facts = same & g_low & g_high & g_size & t_low & t_high & c_low & c_high & absolute_is in
+    let sum_size : abs (val t + val c) ≡ val t + val c =
+      abs_of_nonneg ℚ_algebra _ (lin facts (reify atom) unfold follows in tt) in
+    let (s_fine, s_low, s_high, _) =
+      plus t c s (t_fine, t_fit) (c_fine, c_fit) (lin (facts & sum_size) (reify atom) unfold follows in tt) gave in
+    let (r_fine, r_low, r_high, _) =
+      scaled s (power 423) r (1 // (2 ^ 600)) (s_fine, s_fit) good_powers.3
+        (lin (facts & sum_size & s_high) (reify atom) unfold follows in tt) powers.3
+        (lin zero_step (reify atom) unfold follows in tt)
+        (lin (facts & sum_size & s_low) (reify atom) unfold follows in tt) last in
+    (r_fine,
+      lin (facts & sum_size & s_low & s_high & r_low & r_high & abs_of_nonneg ℚ_algebra _ nonneg & most) (reify atom)
+        unfold follows in tt)

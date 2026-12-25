@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::ellipse::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::ellipse::p2::*;
+pub use ::solidcore_geometry9::curve::ellipse::p2::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;
 use crate::curve::curve::p2::{self as curve_base, CIRCLE_TYPE, ELLIPSE_TYPE};
@@ -39,6 +39,7 @@ use crate::nurbs::math::NOW;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

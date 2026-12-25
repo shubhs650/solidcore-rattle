@@ -28,6 +28,9 @@
 //! thread failure (what it is about and why), a class the thread does not offer, or what a
 //! designation writes that its standard does not (a class that is none, a class written twice, a
 //! unified symbol of another series than its size's). A client words a refusal for its users.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::threads::{catalogue, custom};
 use solidcore_convert::threads as convert;
@@ -474,6 +477,9 @@ pub fn custom_designation(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::threads::types;
     use solidcore::threads::ThreadFailure;

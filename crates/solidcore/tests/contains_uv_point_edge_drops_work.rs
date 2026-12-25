@@ -13,7 +13,10 @@
 //! onto: the points inside lie 10 mm or more from every side, and the point on the first
 //! side reaches the box of the one segment it lies on, 1 drop for either plate. Every point
 //! keeps its class.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::curve::curve::Curve;
 use solidcore::intersect::point_class::PointClassType;

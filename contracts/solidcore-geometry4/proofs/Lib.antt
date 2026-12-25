@@ -1,0 +1,45 @@
+-- SPDX-License-Identifier: Apache-2.0
+from Prim.Native.Nat use suc, zero, ℕ, ◌≤◌
+from RattleGenerated.Prelude use ThisTarget
+from native.List use get_elem?, length, set
+from std.List use List, [], ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, ◌≡◌
+from Rattle.solidcore_geometry4.crate.needs use topology-arena-impl-Arena-I-T-get-returns-in_err-get-goal, topology-arena-impl-Arena-I-T-get_mut-returns-goal, topology-arena-impl-Arena-I-T-get_mut-returns-in_err-get_mut-goal, topology-arena-impl-Arena-I-T-remove-returns-in_err-get_mut-goal
+from Rattle.std.contracts use string-String-read-Hidden
+mod proofs ⦃this_target : ThisTarget⦄ where
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+mod _ {A : Type 0} where
+  -- There is nothing past the end,
+  pub none_past : (list : List A) (n : ℕ) → length list ≤ n → get_elem? list n ≡ none
+  none_past [] _ _ = refl
+  none_past (_ ∷ _) zero past = absurd (omega only past)
+  none_past (_ ∷ rest) (suc n) past = none_past rest n (omega only past)
+
+  -- and putting something there does nothing.
+  pub set_past : (list : List A) (n : ℕ) (x : A) → length list ≤ n → set list n x ≡ list
+  set_past [] _ _ _ = refl
+  set_past (_ ∷ _) zero _ past = absurd (omega only past)
+  set_past (first ∷ rest) (suc n) x past = ap (λ it. first ∷ it) (set_past rest n x (omega only past))
+
+  -- Nor does putting back what is there.
+  pub set_same : (list : List A) (n : ℕ) (x : A) → get_elem? list n ≡ some x → set list n x ≡ list
+  set_same [] _ _ _ = refl
+  set_same (first ∷ rest) zero x is = grind
+  set_same (first ∷ rest) (suc n) x is = ap (λ it. first ∷ it) (set_same rest n x is)
+
+pub topology-arena-impl-Arena-I-T-remove-returns-in_err-get_mut {𝓁} : ⦃the-string-String-read : string-String-read-Hidden {𝓁}⦄ → topology-arena-impl-Arena-I-T-remove-returns-in_err-get_mut-goal {𝓁}
+topology-arena-impl-Arena-I-T-remove-returns-in_err-get_mut generics known = grind (
+  none_past known.args.self.old.items known.index.result,
+  set_past known.args.self.old.items known.index.result none
+)
+
+pub topology-arena-impl-Arena-I-T-get-returns-in_err-get {𝓁} : ⦃the-string-String-read : string-String-read-Hidden {𝓁}⦄ → topology-arena-impl-Arena-I-T-get-returns-in_err-get-goal {𝓁}
+topology-arena-impl-Arena-I-T-get-returns-in_err-get generics known = grind (none_past known.args.self.now.items known.index.result)
+
+pub topology-arena-impl-Arena-I-T-get_mut-returns-in_err-get_mut {𝓁} : ⦃the-string-String-read : string-String-read-Hidden {𝓁}⦄ → topology-arena-impl-Arena-I-T-get_mut-returns-in_err-get_mut-goal {𝓁}
+topology-arena-impl-Arena-I-T-get_mut-returns-in_err-get_mut generics known = grind (none_past known.args.self.old.items known.index.result)
+
+pub topology-arena-impl-Arena-I-T-get_mut-returns {𝓁} : ⦃the-string-String-read : string-String-read-Hidden {𝓁}⦄ → topology-arena-impl-Arena-I-T-get_mut-returns-goal {𝓁}
+topology-arena-impl-Arena-I-T-get_mut-returns generics known = grind_qf (set_same known.args.self.old.items known.index.result none)

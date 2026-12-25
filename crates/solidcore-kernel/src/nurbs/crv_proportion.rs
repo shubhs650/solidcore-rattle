@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::crv_proportion` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::crv_proportion::*;
+pub use ::solidcore_geometry1::nurbs::crv_proportion::*;
 
 use crate::error::{Result, SolidError};
 use crate::math::Vec3;

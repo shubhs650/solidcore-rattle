@@ -6,6 +6,9 @@
 //! so the patches meet exactly. A cut never adds a node to the face's boundary: it ends on a
 //! boundary node, at a point inside the face (a square's corner, or where two traces met
 //! head-on), or on another cut (a T-node, which that cut then passes through).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 

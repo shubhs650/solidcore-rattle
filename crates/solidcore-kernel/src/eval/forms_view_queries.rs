@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::forms_view_queries` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::eval::forms_view_queries::*;
+pub use ::solidcore_geometry5::eval::forms_view_queries::*;
 
 /// Exact trimmed native-face region queries.
 pub mod native_face;

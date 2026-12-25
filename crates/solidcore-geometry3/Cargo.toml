@@ -1,0 +1,23 @@
+# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.
+[package]
+name = "solidcore-geometry3"
+version = "0.0.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+autotests = false
+description = "Curves, surfaces and volumes, their evaluation, projection and intersection. Part 3 of 10, mostly `nurbs` and `surface`."
+
+[features]
+attempts = ["solidcore-base/attempts", "solidcore-geom/attempts", "solidcore-geometry1/attempts", "solidcore-geometry2/attempts"]
+profile = ["solidcore-base/profile", "solidcore-geom/profile", "solidcore-geometry1/profile", "solidcore-geometry2/profile"]
+test-support = ["solidcore-base/test-support", "solidcore-geom/test-support", "solidcore-geometry1/test-support", "solidcore-geometry2/test-support"]
+
+[dependencies]
+cad-geom = { workspace = true }
+cad-values = { workspace = true }
+solidcore-base = { workspace = true }
+solidcore-geom = { workspace = true }
+solidcore-geometry1 = { workspace = true }
+solidcore-geometry2 = { workspace = true }
+solidcore-nurbs = { workspace = true }

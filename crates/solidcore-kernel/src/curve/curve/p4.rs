@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::p4` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::curve::p4::*;
+pub use ::solidcore_geometry9::curve::curve::p4::*;
 
 #[cfg(doc)]
 use crate::curve::curve::p2::FindCurveDistanceExtrema;
@@ -37,6 +37,7 @@ use crate::surface::surface::Surface;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::hermite_curve::HermiteCurve;

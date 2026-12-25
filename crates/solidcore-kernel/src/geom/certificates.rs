@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::certificates` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::geom::certificates::*;
+pub use ::solidcore_geometry6::geom::certificates::*;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};

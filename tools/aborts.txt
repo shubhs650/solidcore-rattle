@@ -13,3 +13,11 @@ solidcore_tess::par::tests::a_panicking_item_is_that_items_error: two
 solidcore_hlr::hlr::tests::a_failing_or_panicking_worker_stops_the_work_without_escaping: assertion `left != right` failed: a panicking item is the call's error
 solidcore_hlr::hlr::tests::a_panicking_worker_stops_the_other_workers: item 0 panics
 solidcore_ops::tests::a_panicking_edit_leaves_the_body_as_it_was_and_usable: part way through an edit
+solidcore_ops::session::tests::a_panic_is_an_error_and_the_kernel_is_fresh_after: boom
+solidcore_ops::session::tests::the_kernel_after_a_panic_is_configured_as_before: part way
+solidcore_ops::session::tests::a_refusal_keeps_the_kernel_code_it_came_from: on purpose
+solidcore_ops::session::tests::a_panicking_hook_keeps_the_calls_result: the hook panics
+solidcore_ops::session::tests::a_read_only_panic_leaves_the_body_usable: reader
+solidcore_ops::session::tests::a_failed_call_reaches_the_hook_with_its_consistent_inputs: half way
+solidcore_ops::session::tests::a_kernel_that_panicked_is_never_handed_to_another_call: part way
+ops::blend::a_judge_of_the_size_named_leaves_the_refusal_as_it_was: a judge that panics

@@ -1,0 +1,255 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The parts that the fast side tests are made of: heights, squares of distances and what is made of them
+use Prim.Native.Nat as N
+from Prim.Native.Nat use suc, ℕ, ◌^◌
+from Rattle.solidcore_geom.crate.proofs.Counted use
+    Counted, Covers, Makes_up, covers, Reaches, counted_minus, counted_product, counted_sum, counted_window, gain,
+    makes_up_none, makes_up_one, makes_up_three, makes_up_two, raised, reach_product, reach_raised, reach_sum,
+    size_reaches, square_above, v
+from Rattle.solidcore_geom.specs use InWindow
+from RattleFloats.Proofs.FloatOps use abs_val
+from RattleFloats.Proofs.Fractions use //_mono, //_same
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use fl, step, val
+from RattleIeee.Arithmetic use add, mul, sub
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, with_sign
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra
+from reals.Solver.Order use abs-mul, abs_nonneg, abs_of_nonneg
+from std.Bool use false
+from std.Logic use inr
+from std.Path use ap, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+abbrev pub Plus : (r f g : Float) → Type 0
+Plus r f g = canonicalize r ≡ add binary64 (rounded binary64 f) (rounded binary64 g)
+
+abbrev pub Times : (r f g : Float) → Type 0
+Times r f g = canonicalize r ≡ mul binary64 (rounded binary64 f) (rounded binary64 g)
+
+abbrev pub Minus : (r f g : Float) → Type 0
+Minus r f g = canonicalize r ≡ sub binary64 (rounded binary64 f) (rounded binary64 g)
+
+-- A single term: the size of its exact value stands for it.
+abbrev pub Term : (n lo hi : ℕ) (f : Float) (x : ℚ) → Type 0
+Term n lo hi f x = Counted n lo hi f x (abs x)
+
+pub term_product : (n lo hi m lo' hi' k h : ℕ) (f g r : Float) (x y : ℚ)
+    → lo N.+ lo' ≡ k N.+ 1074 → hi N.+ hi' ≡ h N.+ 1074 → h N.≤ 2094
+    → Term n lo hi f x → Term m lo' hi' g y → Times r f g → Term (suc (n N.+ m)) k h r (x * y)
+term_product n lo hi m lo' hi' k h f g r x y steps sizes few f_is g_is r_gave =
+    subst (Counted (suc (n N.+ m)) k h r (x * y)) (sym (abs-mul ℚ_algebra x y))
+      (counted_product n lo hi m lo' hi' k h f g r x _ y _ steps sizes few f_is g_is r_gave)
+
+-- A square isn't below zero, so it is its own size.
+pub square_reaches : (n lo hi : ℕ) (f : Float) (x : ℚ) → Makes_up n → 𝟘 ≤ val f → Term n lo hi f x → Reaches n lo hi f (abs x)
+square_reaches n lo hi f x enough above (good, whole, size, within, near) =
+    let sized = size_reaches n lo hi f (with_sign false f) x enough refl (good, whole, size, within, near) in
+    let (_, _, _, _, x_above, most) = sized in
+    let same : val (with_sign false f) ≡ val f = (abs_val f good.0).1 ∙ abs_of_nonneg ℚ_algebra _ above in
+    (good, whole, size, above, x_above, subst (λ z. abs x ≤ (𝟙 + gain v n) * z) same most)
+
+-- ---- Three terms, added from the left, and their sizes beside them
+
+mod _ (n lo hi : ℕ) (few : hi N.+ 2 N.≤ 2094) (p q r : Float) (x y z : ℚ) where
+  pub three_terms : (pq h : Float) → Term n lo hi p x → Term n lo hi q y → Term n lo hi r z → Plus pq p q → Plus h pq r
+      → Counted (suc (suc n)) lo (suc (suc hi)) h ((x + y) + z) ((abs x + abs y) + abs z)
+  three_terms pq h p_is q_is r_is pq_gave h_gave =
+      counted_sum (suc n) lo (suc hi) pq r h _ _ _ _ (omega only few)
+        (counted_sum n lo hi p q pq _ _ _ _ (omega only few) p_is q_is pq_gave)
+        (raised n (suc n) lo lo hi (suc hi) r _ _ omega omega omega r_is) h_gave
+
+  pub three_sizes : (pq h : Float) → Reaches n lo hi p x → Reaches n lo hi q y → Reaches n lo hi r z → Plus pq p q → Plus h pq r
+      → Reaches (suc (suc n)) lo (suc (suc hi)) h ((x + y) + z)
+  three_sizes pq h p_is q_is r_is pq_gave h_gave =
+      reach_sum (suc n) lo (suc hi) pq r h _ _ (omega only few)
+        (reach_sum n lo hi p q pq _ _ (omega only few) p_is q_is pq_gave)
+        (reach_raised n (suc n) lo lo hi (suc hi) r _ omega omega omega r_is) h_gave
+
+-- ---- Heights: three products, added, and their sizes beside them
+
+pub height_value : (p q r pq f sp sq sr spq size : Float) (x y z : ℚ)
+    → Term 2 842 1202 p x → Term 2 842 1202 q y → Term 2 842 1202 r z → Plus pq p q → Plus f pq r
+    → sp ≡ with_sign false p → sq ≡ with_sign false q → sr ≡ with_sign false r → Plus spq sp sq → Plus size spq sr
+    → Counted 4 842 1204 f ((x + y) + z) ((abs x + abs y) + abs z) × Reaches 4 842 1204 size ((abs x + abs y) + abs z)
+height_value p q r pq f sp sq sr spq size x y z one two three pq_gave f_gave sp_is sq_is sr_is spq_gave size_gave =
+    ( three_terms 2 842 1202 omega p q r _ _ _ pq f one two three pq_gave f_gave
+    , three_sizes 2 842 1202 omega sp sq sr _ _ _ spq size
+        (size_reaches 2 842 1202 p sp _ makes_up_two sp_is one) (size_reaches 2 842 1202 q sq _ makes_up_two sq_is two)
+        (size_reaches 2 842 1202 r sr _ makes_up_two sr_is three) spq_gave size_gave )
+
+pub along_axis : (d n r : Float) (x a : ℚ) → Term 1 958 1138 d x → Term 0 958 1138 n a → Times r d n
+    → Term 2 842 1202 r (x * a)
+along_axis d n r x a x_is a_is r_gave = term_product 1 958 1138 0 958 1138 842 1202 d n r x a refl refl omega x_is a_is r_gave
+
+pub along_normal : (n d r : Float) (a x : ℚ) → Term 0 958 1138 n a → Term 1 958 1138 d x → Times r n d
+    → Term 2 842 1202 r (a * x)
+along_normal n d r a x a_is x_is r_gave = term_product 0 958 1138 1 958 1138 842 1202 n d r a x refl refl omega a_is x_is r_gave
+
+-- ---- The square of a distance, from three differences
+
+pub square : (d r : Float) (x : ℚ) → Term 1 958 1138 d x → Times r d d
+    → Term 3 842 1202 r (x * x) × Reaches 3 842 1202 r (abs (x * x))
+square d r x x_is r_gave =
+    let term : Term 3 842 1202 r (x * x) = term_product 1 958 1138 1 958 1138 842 1202 d d r x x refl refl omega x_is x_is r_gave in
+    (term, square_reaches 3 842 1202 r _ makes_up_three (square_above 1 958 1138 d r x omega x_is r_gave) term)
+
+pub distance_value : (d1 d2 d3 p q r pq dd : Float) (x y z : ℚ)
+    → Term 1 958 1138 d1 x → Term 1 958 1138 d2 y → Term 1 958 1138 d3 z
+    → Times p d1 d1 → Times q d2 d2 → Times r d3 d3 → Plus pq p q → Plus dd pq r
+    → let whole = (abs (x * x) + abs (y * y)) + abs (z * z) in
+      Counted 5 842 1204 dd ((x * x + y * y) + z * z) whole × Reaches 5 842 1204 dd whole
+distance_value d1 d2 d3 p q r pq dd x y z x_is y_is z_is p_gave q_gave r_gave pq_gave dd_gave =
+    let (one, one_size) = square d1 p x x_is p_gave in
+    let (two, two_size) = square d2 q y y_is q_gave in
+    let (three, three_size) = square d3 r z z_is r_gave in
+    ( three_terms 3 842 1202 omega p q r _ _ _ pq dd one two three pq_gave dd_gave
+    , three_sizes 3 842 1202 omega p q r _ _ _ pq dd one_size two_size three_size pq_gave dd_gave )
+
+-- What is left of a distance's square without that of the height
+pub apart_value : (dd h hh rho ha hha size : Float) (D H Da Ha : ℚ)
+    → Counted 5 842 1204 dd D Da → Reaches 5 842 1204 dd Da → Counted 4 842 1204 h H Ha → Reaches 4 842 1204 ha Ha
+    → Times hh h h → Minus rho dd hh → Times hha ha ha → Plus size dd hha
+    → Counted 10 610 1335 rho (D - H * H) (Da + Ha * Ha) × Reaches 10 610 1335 size (Da + Ha * Ha)
+apart_value dd h hh rho ha hha size D H Da Ha dd_is dd_size h_is ha_size hh_gave rho_gave hha_gave size_gave =
+    ( counted_minus 9 610 1334 dd hh rho _ _ _ _ omega (raised 5 9 842 610 1204 1334 dd _ _ omega omega omega dd_is)
+        (counted_product 4 842 1204 4 842 1204 610 1334 h h hh _ _ _ _ refl refl omega h_is h_is hh_gave) rho_gave
+    , reach_sum 9 610 1334 dd hha size _ _ omega (reach_raised 5 9 842 610 1204 1334 dd _ omega omega omega dd_size)
+        (reach_product 4 842 1204 4 842 1204 610 1334 ha ha hha _ _ refl refl omega ha_size ha_size hha_gave) size_gave )
+
+-- ---- The cone
+
+-- A float in the window and its size
+pub in_itself : (r size : Float) → T (fits binary64 r) → InWindow r → size ≡ with_sign false r
+    → Term 0 958 1138 r (val r) × Reaches 0 958 1138 size (abs (val r))
+in_itself r size fit window size_is =
+    let term : Term 0 958 1138 r (val r) = counted_window r fit window in
+    (term, size_reaches 0 958 1138 r size _ makes_up_none size_is term)
+
+-- The radius at a height
+pub radius_value : (r t h th rad sr st ha tha size : Float) (H Ha : ℚ)
+    → T (fits binary64 r) → T (fits binary64 t) → InWindow r → InWindow t
+    → Counted 4 842 1204 h H Ha → Reaches 4 842 1204 ha Ha
+    → Times th t h → Plus rad r th → sr ≡ with_sign false r → st ≡ with_sign false t → Times tha st ha → Plus size sr tha
+    → let whole = abs (val r) + abs (val t) * Ha in
+      Counted 6 726 1269 rad (val r + val t * H) whole × Reaches 6 726 1269 size whole
+radius_value r t h th rad sr st ha tha size H Ha r_fit t_fit r_in t_in h_is ha_size th_gave rad_gave sr_is st_is tha_gave size_gave =
+    let (r_is, r_size) = in_itself r sr r_fit r_in sr_is in
+    let (t_is, t_size) = in_itself t st t_fit t_in st_is in
+    ( counted_sum 5 726 1268 r th rad _ _ _ _ omega (raised 0 5 958 726 1138 1268 r _ _ omega omega omega r_is)
+        (counted_product 0 958 1138 4 842 1204 726 1268 t h th _ _ _ _ refl refl omega t_is h_is th_gave) rad_gave
+    , reach_sum 5 726 1268 sr tha size _ _ omega (reach_raised 0 5 958 726 1138 1268 sr _ omega omega omega r_size)
+        (reach_product 0 958 1138 4 842 1204 726 1268 st ha tha _ _ refl refl omega t_size ha_size tha_gave) size_gave )
+
+pub cone_value : (rho rad rr f srho srad srr size : Float) (P R Pa Ra : ℚ)
+    → Counted 10 610 1335 rho P Pa → Reaches 10 610 1335 srho Pa
+    → Counted 6 726 1269 rad R Ra → Reaches 6 726 1269 srad Ra
+    → Times rr rad rad → Minus f rho rr → Times srr srad srad → Plus size srho srr
+    → Counted 14 378 1465 f (P - R * R) (Pa + Ra * Ra) × Reaches 14 378 1465 size (Pa + Ra * Ra)
+cone_value rho rad rr f srho srad srr size P R Pa Ra rho_is rho_size rad_is rad_size rr_gave f_gave srr_gave size_gave =
+    ( counted_minus 13 378 1464 rho rr f _ _ _ _ omega (raised 10 13 610 378 1335 1464 rho _ _ omega omega omega rho_is)
+        (counted_product 6 726 1269 6 726 1269 378 1464 rad rad rr _ _ _ _ refl refl omega rad_is rad_is rr_gave) f_gave
+    , reach_sum 13 378 1464 srho srr size _ _ omega (reach_raised 10 13 610 378 1335 1464 srho _ omega omega omega rho_size)
+        (reach_product 6 726 1269 6 726 1269 378 1464 srad srad srr _ _ refl refl omega rad_size rad_size srr_gave) size_gave )
+
+-- ---- The torus
+
+pub window_square : (r rr : Float) → T (fits binary64 r) → InWindow r → Times rr r r
+    → Term 1 842 1202 rr (val r * val r) × Reaches 1 842 1202 rr (abs (val r * val r))
+window_square r rr fit window rr_gave =
+    let r_is : Term 0 958 1138 r (val r) = counted_window r fit window in
+    let term : Term 1 842 1202 rr (val r * val r) =
+      term_product 0 958 1138 0 958 1138 842 1202 r r rr _ _ refl refl omega r_is r_is rr_gave in
+    (term, square_reaches 1 842 1202 rr _ makes_up_one (square_above 0 958 1138 r rr _ omega r_is rr_gave) term)
+
+abbrev pub four : Float
+four = float_of_bits binary64 4616189618054758400
+
+four_is : val four ≡ nat 4
+unfolding val nat
+four_is = //_same _ _ _ _ omega omega omega
+
+four_itself : Counted 0 958 1138 four (nat 4) (nat 4) × Reaches 0 958 1138 four (nat 4)
+unfolding fits nat
+four_itself =
+    let size : abs (nat 4) ≡ nat 4 = abs_of_nonneg ℚ_algebra _ (//_nonneg 4 1) in
+    let whole : nat 4 ≡ step binary64 1076 = //_same _ _ _ _ omega omega omega in
+    let low : step binary64 1010 ≤ nat 4 = subst (λ z. step binary64 1010 ≤ z) (sym whole) (//_mono _ _ _ omega) in
+    let high : nat 4 ≤ step binary64 1138 = subst (λ z. z ≤ step binary64 1138) (sym whole) (//_mono _ _ _ omega) in
+    let window : InWindow four =
+      (tt, inr (subst (λ z. step binary64 1010 ≤ z) (sym (ap abs four_is ∙ size)) low), subst (λ z. z ≤ step binary64 1138) (sym (ap abs four_is ∙ size)) high) in
+    let same : four ≡ with_sign false four = refl in
+    subst (λ q. Counted 0 958 1138 four q (nat 4) × Reaches 0 958 1138 four (nat 4)) four_is
+      (subst (λ a. Counted 0 958 1138 four (val four) a × Reaches 0 958 1138 four a) (ap abs four_is ∙ size)
+        (in_itself four four tt window same))
+
+-- (4 * mm) * rho
+pub ring_product : (mm four_mm rho q four_mm' srho sq : Float) (M P Pa : ℚ)
+    → Term 1 842 1202 mm M → Reaches 1 842 1202 mm (abs M)
+    → Counted 10 610 1335 rho P Pa → Reaches 10 610 1335 srho Pa
+    → Times four_mm four mm → Times q four_mm rho → Times four_mm' four mm → Times sq four_mm' srho
+    → Counted 13 262 1527 q ((nat 4 * M) * P) ((nat 4 * abs M) * Pa) × Reaches 13 262 1527 sq ((nat 4 * abs M) * Pa)
+ring_product mm four_mm rho q four_mm' srho sq M P Pa mm_is mm_size rho_is rho_size four_gave q_gave four_gave' sq_gave =
+    let (f_is, f_size) = four_itself in
+    let one = counted_product 0 958 1138 1 842 1202 726 1266 four mm four_mm _ _ _ _ refl refl omega f_is mm_is four_gave in
+    let one_size = reach_product 0 958 1138 1 842 1202 726 1266 four mm four_mm' _ _ refl refl omega f_size mm_size four_gave' in
+    ( counted_product 2 726 1266 10 610 1335 262 1527 four_mm rho q _ _ _ _ refl refl omega one rho_is q_gave
+    , reach_product 2 726 1266 10 610 1335 262 1527 four_mm' srho sq _ _ refl refl omega one_size rho_size sq_gave )
+
+-- (dd + mm) - nn, with (dd + mm) + nn beside it
+pub ring_sum : (dd mm nn one s one' size : Float) (D Da M N : ℚ)
+    → Counted 5 842 1204 dd D Da → Reaches 5 842 1204 dd Da
+    → Term 1 842 1202 mm M → Reaches 1 842 1202 mm (abs M) → Term 1 842 1202 nn N → Reaches 1 842 1202 nn (abs N)
+    → Plus one dd mm → Minus s one nn → Plus one' dd mm → Plus size one' nn
+    → let whole = (Da + abs M) + abs N in
+      Counted 7 842 1206 s ((D + M) - N) whole × Reaches 7 842 1206 size whole
+ring_sum dd mm nn one s one' size D Da M N dd_is dd_size mm_is mm_size nn_is nn_size one_gave s_gave one_gave' size_gave =
+    ( counted_minus 6 842 1205 one nn s _ _ _ _ omega
+        (counted_sum 5 842 1204 dd mm one _ _ _ _ omega dd_is (raised 1 5 842 842 1202 1204 mm _ _ omega omega omega mm_is) one_gave)
+        (raised 1 6 842 842 1202 1205 nn _ _ omega omega omega nn_is) s_gave
+    , reach_sum 6 842 1205 one' nn size _ _ omega
+        (reach_sum 5 842 1204 dd mm one' _ _ omega dd_size (reach_raised 1 5 842 842 1202 1204 mm _ omega omega omega mm_size) one_gave')
+        (reach_raised 1 6 842 842 1202 1205 nn _ omega omega omega nn_size) size_gave )
+
+pub torus_value : (s ss q f sa ssa qa size : Float) (S Sa Q Qa : ℚ)
+    → Counted 7 842 1206 s S Sa → Reaches 7 842 1206 sa Sa → Counted 13 262 1527 q Q Qa → Reaches 13 262 1527 qa Qa
+    → Times ss s s → Minus f ss q → Times ssa sa sa → Plus size ssa qa
+    → Counted 16 262 1528 f (S * S - Q) (Sa * Sa + Qa) × Reaches 16 262 1528 size (Sa * Sa + Qa)
+torus_value s ss q f sa ssa qa size S Sa Q Qa s_is s_size q_is q_size ss_gave f_gave ssa_gave size_gave =
+    ( counted_minus 15 262 1527 ss q f _ _ _ _ omega
+        (raised 15 15 610 262 1338 1527 ss _ _ omega omega omega
+          (counted_product 7 842 1206 7 842 1206 610 1338 s s ss _ _ _ _ refl refl omega s_is s_is ss_gave))
+        (raised 13 15 262 262 1527 1527 q _ _ omega omega omega q_is) f_gave
+    , reach_sum 15 262 1527 ssa qa size _ _ omega
+        (reach_raised 15 15 610 262 1338 1527 ssa _ omega omega omega
+          (reach_product 7 842 1206 7 842 1206 610 1338 sa sa ssa _ _ refl refl omega s_size s_size ssa_gave))
+        (reach_raised 13 15 262 262 1527 1527 qa _ omega omega omega q_size) size_gave )
+
+-- The square of a float in the window, counted as if five roundings had made it
+pub own_square : (r rr : Float) → T (fits binary64 r) → InWindow r → Times rr r r
+    → Counted 5 842 1204 rr (val r * val r) (abs (val r * val r)) × Reaches 5 842 1204 rr (abs (val r * val r))
+own_square r rr fit window rr_gave =
+    let (term, size) = window_square r rr fit window rr_gave in
+    (raised 1 5 842 842 1202 1204 rr _ _ omega omega omega term, reach_raised 1 5 842 842 1202 1204 rr _ omega omega omega size)
+
+-- ---- The factors that the tests take, against the roundings that they count
+
+pub covers_four : Covers 4 4 4
+unfolding ◌≤◌ reals.Rational.Rat.leb ◌//◌ ◌*◌ ◌+◌ neg nat
+covers_four = covers 4 tt tt tt
+
+pub covers_six : Covers 6 6 6
+unfolding ◌≤◌ reals.Rational.Rat.leb ◌//◌ ◌*◌ ◌+◌ neg nat
+covers_six = covers 6 tt tt tt
+
+pub covers_fourteen : Covers 14 14 14
+unfolding ◌≤◌ reals.Rational.Rat.leb ◌//◌ ◌*◌ ◌+◌ neg nat
+covers_fourteen = covers 14 tt tt tt
+
+pub covers_sixteen : Covers 16 16 16
+unfolding ◌≤◌ reals.Rational.Rat.leb ◌//◌ ◌*◌ ◌+◌ neg nat
+covers_sixteen = covers 16 tt tt tt

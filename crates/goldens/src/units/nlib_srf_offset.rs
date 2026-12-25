@@ -22,6 +22,9 @@
 //! counts, checks dimension and token arithmetic and available numeric data before
 //! constructing the net, and grows storage incrementally rather than reserving
 //! header-declared capacities. Valid point layouts and knot values are unchanged.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 #[path = "fixtures/nlib_srf_offset_sms.rs"]
 mod sms;
@@ -62,15 +65,14 @@ struct InlineSrf {
 }
 
 impl ::serde::Serialize for InlineSrf {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineSrf", 5)?;
-        __state.serialize_field("net", &self.net)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("q", &self.q)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "q", &self.q)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        __sink.close_object()
     }
 }
 
@@ -117,15 +119,16 @@ enum SrfIn {
 }
 
 impl ::serde::Serialize for SrfIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SrfIn::File { sms } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SrfIn", 1)?;
-                __state.serialize_field("sms", sms)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "sms", sms)?;
+                __sink.close_object()
             }
-            SrfIn::Inline(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            SrfIn::Inline(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -173,17 +176,16 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-        __state.serialize_field("sur", &self.sur)?;
-        __state.serialize_field("d", &self.d)?;
-        __state.serialize_field("pp", &self.pp)?;
-        __state.serialize_field("qq", &self.qq)?;
-        __state.serialize_field("par", &self.par)?;
-        __state.serialize_field("eps", &self.eps)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "sur", &self.sur)?;
+        ::serde::ser::entry(__sink, "d", &self.d)?;
+        ::serde::ser::entry(__sink, "pp", &self.pp)?;
+        ::serde::ser::entry(__sink, "qq", &self.qq)?;
+        ::serde::ser::entry(__sink, "par", &self.par)?;
+        ::serde::ser::entry(__sink, "eps", &self.eps)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        __sink.close_object()
     }
 }
 
@@ -749,6 +751,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     use std::collections::BTreeMap;

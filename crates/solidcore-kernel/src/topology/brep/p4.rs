@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::p4` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::p4::*;
+pub use ::solidcore_brep6::topology::brep::p4::*;
 
 use crate::error::topology::TopologyFailure;
 use crate::error::{
@@ -71,8 +71,8 @@ fn shell_post_insert_faceuse(b: &mut Brep, s: ShellId, fu: FaceuseId) -> Result<
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
 
     /// (not upstream) A face whose domain ends a hair past an interior knot of its surface (a

@@ -8,6 +8,9 @@
 //! the body's vertex, edge and face counts after the call, then on success each preview
 //! surface: `has`, its type, natural UV domain and a 5 x 5 `EvaluatePoint` grid over it
 //! (`status [x y z]`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::end_to_end::{build_source, Source};
 use crate::{HarnessError, Output, Rng};
@@ -41,18 +44,17 @@ pub(super) struct FilletPreview {
 }
 
 impl ::serde::Serialize for FilletPreview {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("FilletPreview", 2 + usize::from(!Option::is_none(&self.dimensions)) + usize::from(!Option::is_none(&self.source)))?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
         if !Option::is_none(&self.dimensions) {
-            __state.serialize_field("dimensions", &self.dimensions)?;
+            ::serde::ser::entry(__sink, "dimensions", &self.dimensions)?;
         }
         if !Option::is_none(&self.source) {
-            __state.serialize_field("source", &self.source)?;
+            ::serde::ser::entry(__sink, "source", &self.source)?;
         }
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        __sink.close_object()
     }
 }
 

@@ -1,5 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Regression tests for caller continuations behind unavailable rollover calls.
+use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

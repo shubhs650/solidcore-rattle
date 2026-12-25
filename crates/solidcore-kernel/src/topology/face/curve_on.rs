@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::face::curve_on` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::face::curve_on::*;
+pub use ::solidcore_brep8::topology::face::curve_on::*;
 
 use crate::curve::curve::Curve;
 use crate::error::{Result, SolidError};

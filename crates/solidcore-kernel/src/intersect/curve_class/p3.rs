@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::curve_class::p3::*;
+pub use ::solidcore_brep6::intersect::curve_class::p3::*;
 
 use crate::curve::curve::p2::{Curve, CurveKind};
 use crate::error::{ignore_status, EntityRef, Result, SolidError};
@@ -62,8 +62,8 @@ fn circle_arcs_within(
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::line::Line;
     use crate::math::det;

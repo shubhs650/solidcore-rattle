@@ -24,6 +24,9 @@
 //! file.)
 //!
 //! Numbers are millimetres.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use core::fmt;
 

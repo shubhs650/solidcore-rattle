@@ -95,6 +95,9 @@
 //! skeleton for polygons", J. UCS 1(12) (1995) 752–761; G. Barequet, D. Eppstein,
 //! M. T. Goodrich, A. Vaxman, "Straight skeletons of three-dimensional polyhedra",
 //! Proc. ESA 2008, LNCS 5193, 148–160.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

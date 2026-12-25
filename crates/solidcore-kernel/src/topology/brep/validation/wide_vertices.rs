@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::validation::wide_vertices` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::validation::wide_vertices::*;
+pub use ::solidcore_brep4::topology::brep::validation::wide_vertices::*;
 
 use super::assert_valid::{CheckLevel, ToleranceGaps};
 use crate::error::{Result, SolidError};
@@ -13,6 +13,7 @@ use crate::Point3;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::{centre_wide_vertices, ends_within};
     use crate::error::Result;

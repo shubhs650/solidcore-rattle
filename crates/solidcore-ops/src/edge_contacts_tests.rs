@@ -17,6 +17,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::*;
 use crate::body::{make_box, make_cylinder, make_sphere, make_torus};

@@ -7,6 +7,9 @@
 //! missing public API; native result records do not claim Rust geometry success.
 //! `fillet_preview` cases run `SmApiFilletPreview` (module `preview`) on their own seed
 //! stream (`preview0000`, ...), so each `gen` case stays the one the baseline has.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};
 use serde::{Deserialize, Serialize};
@@ -57,20 +60,19 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 7 + usize::from(!Option::is_none(&self.attributed)))?;
-        __state.serialize_field("record", &self.record)?;
-        __state.serialize_field("upstream_case", &self.upstream_case)?;
-        __state.serialize_field("real_solid", &self.real_solid)?;
-        __state.serialize_field("surface_surface", &self.surface_surface)?;
-        __state.serialize_field("surface_surface_bodies", &self.surface_surface_bodies)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "record", &self.record)?;
+        ::serde::ser::entry(__sink, "upstream_case", &self.upstream_case)?;
+        ::serde::ser::entry(__sink, "real_solid", &self.real_solid)?;
+        ::serde::ser::entry(__sink, "surface_surface", &self.surface_surface)?;
+        ::serde::ser::entry(__sink, "surface_surface_bodies", &self.surface_surface_bodies)?;
         if !Option::is_none(&self.attributed) {
-            __state.serialize_field("attributed", &self.attributed)?;
+            ::serde::ser::entry(__sink, "attributed", &self.attributed)?;
         }
-        __state.serialize_field("fillet_preview", &self.fillet_preview)?;
-        __state.serialize_field("two_offset_chamfer", &self.two_offset_chamfer)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "fillet_preview", &self.fillet_preview)?;
+        ::serde::ser::entry(__sink, "two_offset_chamfer", &self.two_offset_chamfer)?;
+        __sink.close_object()
     }
 }
 

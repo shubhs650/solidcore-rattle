@@ -45,18 +45,17 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-        __state.serialize_field("surface", &self.surface)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("minor_radius", &self.minor_radius)?;
-        __state.serialize_field("half_angle", &self.half_angle)?;
-        __state.serialize_field("u_deg", &self.u_deg)?;
-        __state.serialize_field("u_off", &self.u_off)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.serialize_field("tolerance", &self.tolerance)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "surface", &self.surface)?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "minor_radius", &self.minor_radius)?;
+        ::serde::ser::entry(__sink, "half_angle", &self.half_angle)?;
+        ::serde::ser::entry(__sink, "u_deg", &self.u_deg)?;
+        ::serde::ser::entry(__sink, "u_off", &self.u_off)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        ::serde::ser::entry(__sink, "tolerance", &self.tolerance)?;
+        __sink.close_object()
     }
 }
 

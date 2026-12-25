@@ -12,7 +12,10 @@
     clippy::indexing_slicing,
     clippy::panic,
     clippy::disallowed_methods
-)] // test, its closed forms independent of the kernel
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test, its closed forms independent of the kernel
 use solidcore::math::det;
 
 #[path = "included/support/solidcraft_fixes.rs"]

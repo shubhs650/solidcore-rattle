@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::api_intersectors` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::api_intersectors::*;
+pub use ::solidcore_brep7::intersect::api_intersectors::*;
 
 use crate::curve::curve::Curve;
 use crate::error::intersect::IntersectFailure;
@@ -38,6 +38,7 @@ use crate::EntityRef;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

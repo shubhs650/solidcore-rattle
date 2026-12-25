@@ -3,6 +3,9 @@
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
  // test assertions
 
 use solidcore::blend::fillet_executive::session::FilletSession;

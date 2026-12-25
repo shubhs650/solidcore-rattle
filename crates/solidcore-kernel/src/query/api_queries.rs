@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::api_queries` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::api_queries::*;
+pub use ::solidcore_brep6::query::api_queries::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;
 use crate::curve::curve::p2::BSPLINE_CURVE_TYPE;
@@ -52,8 +52,8 @@ use crate::topology::{
 /// carries nothing of it in a release build.
 #[cfg(test)]
 pub mod forced {
+pub use ::solidcore_brep1::query::api_queries::forced::*;
 
-pub use ::solidcore_brep::query::api_queries::forced::*;
     use super::{Result, SolidError};
     use std::cell::RefCell;
 
@@ -129,6 +129,7 @@ pub mod unit_direction_tests {
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::extent2d::Extent2d;

@@ -8,6 +8,9 @@
 //! A general blend: any application joining two faces along an edge with a fillet of given legs
 //! (a weld bead, a sealant bead, a glue line) builds it here and decides itself what to do with
 //! the body (unite it, show it, measure it).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::foot_blend::{FootBlend, WELD_FIT_TOLERANCE};
 

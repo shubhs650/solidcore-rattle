@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p7` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface::p7::*;
+pub use ::solidcore_geometry9::surface::surface::p7::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};
@@ -51,7 +51,7 @@ use super::p2::{derivative_limit, drop_vectors, normal_limit, SurfaceEvaluate};
 use super::{Surface, SurfaceKind};
 
 /// Methods of [`Surface`] that need more than its own crate has.
-pub trait SurfaceInIntersect3: Sized {
+pub trait SurfaceInIntersectPart3: Sized {
     fn create_parallel_projection_curves(
         &self,
         k: &Kernel,
@@ -89,7 +89,7 @@ pub trait SurfaceInIntersect3: Sized {
     ) -> Result<(Vec<Curve>, Vec<Option<Curve>>)>;
 }
 
-impl SurfaceInIntersect3 for Surface {
+impl SurfaceInIntersectPart3 for Surface {
     /// The curves of the parallel projection of `curve` along `projection_vector`
     /// onto the surface over `uv_domain` (`CreateParallelProjectionCurves`): the
     /// intersection with the curve's linear sweep along the unit projection vector

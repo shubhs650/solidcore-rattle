@@ -5,7 +5,7 @@
 #![forbid(unsafe_code)]
 #![allow(unused_imports)]
 
-pub use ::solidcore_geometry::*;
+pub use ::solidcore_geometry10::*;
 
 pub mod intersect;
 pub mod surface;
@@ -35,13 +35,13 @@ pub use topology::VertexId;
 
 /// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
 pub mod methods {
-    pub use ::solidcore_geometry::methods::*;
+    pub use ::solidcore_geometry10::methods::*;
     pub use crate::intersect::surface_drop_lib::knot_lines::KnotLinesInIntersect;
     pub use crate::intersect::surface_drop_lib::p3::SurfaceInIntersect;
     pub use crate::intersect::surface_intersector::p1::TsectPntInIntersect;
     pub use crate::surface::sphere::SphereInIntersect;
     pub use crate::surface::surf_of_extrusion::p2::SurfOfExtrusionInIntersect;
     pub use crate::surface::surf_of_revolution::p2::SurfOfRevolutionInIntersect;
-    pub use crate::surface::surface::p2::SurfaceInIntersect2;
-    pub use crate::surface::surface::p7::SurfaceInIntersect3;
+    pub use crate::surface::surface::p2::SurfaceInIntersectPart2;
+    pub use crate::surface::surface::p7::SurfaceInIntersectPart3;
 }

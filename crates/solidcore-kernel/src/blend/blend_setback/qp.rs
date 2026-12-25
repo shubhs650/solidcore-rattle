@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_setback::qp` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::blend_setback::qp::*;
+pub use ::solidcore_geometry5::blend::blend_setback::qp::*;
 
 use super::{el, el_mut, past_table, smax, smin};
 use crate::error::Result;

@@ -3,6 +3,9 @@
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 
 mod cell;
 mod family;

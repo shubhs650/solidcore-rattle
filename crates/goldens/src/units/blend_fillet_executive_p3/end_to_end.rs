@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Real-solid public fillet API records. Native and Rust operate on actual bodies.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 #[path = "prefix.rs"]
 mod prefix;
 
@@ -38,28 +41,28 @@ enum Checkpoint {
 }
 
 impl ::serde::Serialize for Checkpoint {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Checkpoint::Full => __serializer.serialize_unit_variant("Checkpoint", 0, "full"),
-            Checkpoint::Prepared => __serializer.serialize_unit_variant("Checkpoint", 1, "prepared"),
-            Checkpoint::Corners => __serializer.serialize_unit_variant("Checkpoint", 2, "corners"),
-            Checkpoint::FirstTopology => __serializer.serialize_unit_variant("Checkpoint", 3, "first_topology"),
-            Checkpoint::FirstVertexGeometry => __serializer.serialize_unit_variant("Checkpoint", 4, "first_vertex_geometry"),
-            Checkpoint::CornerVerticesComponent => __serializer.serialize_unit_variant("Checkpoint", 5, "corner_vertices_component"),
-            Checkpoint::AdjustedTopology => __serializer.serialize_unit_variant("Checkpoint", 6, "adjusted_topology"),
-            Checkpoint::SolverGeometry => __serializer.serialize_unit_variant("Checkpoint", 7, "solver_geometry"),
-            Checkpoint::CornerEdges => __serializer.serialize_unit_variant("Checkpoint", 8, "corner_edges"),
-            Checkpoint::TrimRails => __serializer.serialize_unit_variant("Checkpoint", 9, "trim_rails"),
-            Checkpoint::ClassifiedRails => __serializer.serialize_unit_variant("Checkpoint", 10, "classified_rails"),
-            Checkpoint::IntermediateFaces => __serializer.serialize_unit_variant("Checkpoint", 11, "intermediate_faces"),
-            Checkpoint::StitchedFaces => __serializer.serialize_unit_variant("Checkpoint", 12, "stitched_faces"),
-            Checkpoint::ShrunkFaces => __serializer.serialize_unit_variant("Checkpoint", 13, "shrunk_faces"),
-            Checkpoint::CreatedFilletBrep => __serializer.serialize_unit_variant("Checkpoint", 14, "created_fillet_brep"),
-            Checkpoint::MappedFilletEdges => __serializer.serialize_unit_variant("Checkpoint", 15, "mapped_fillet_edges"),
-            Checkpoint::InsertedIntersectionTopology => __serializer.serialize_unit_variant("Checkpoint", 16, "inserted_intersection_topology"),
-            Checkpoint::SelectedOriginalSurfaces => __serializer.serialize_unit_variant("Checkpoint", 17, "selected_original_surfaces"),
-            Checkpoint::DeletedOriginalFaces => __serializer.serialize_unit_variant("Checkpoint", 18, "deleted_original_faces"),
-            Checkpoint::MergedFilletFaces => __serializer.serialize_unit_variant("Checkpoint", 19, "merged_fillet_faces"),
+            Checkpoint::Full => __sink.put_variant("full"),
+            Checkpoint::Prepared => __sink.put_variant("prepared"),
+            Checkpoint::Corners => __sink.put_variant("corners"),
+            Checkpoint::FirstTopology => __sink.put_variant("first_topology"),
+            Checkpoint::FirstVertexGeometry => __sink.put_variant("first_vertex_geometry"),
+            Checkpoint::CornerVerticesComponent => __sink.put_variant("corner_vertices_component"),
+            Checkpoint::AdjustedTopology => __sink.put_variant("adjusted_topology"),
+            Checkpoint::SolverGeometry => __sink.put_variant("solver_geometry"),
+            Checkpoint::CornerEdges => __sink.put_variant("corner_edges"),
+            Checkpoint::TrimRails => __sink.put_variant("trim_rails"),
+            Checkpoint::ClassifiedRails => __sink.put_variant("classified_rails"),
+            Checkpoint::IntermediateFaces => __sink.put_variant("intermediate_faces"),
+            Checkpoint::StitchedFaces => __sink.put_variant("stitched_faces"),
+            Checkpoint::ShrunkFaces => __sink.put_variant("shrunk_faces"),
+            Checkpoint::CreatedFilletBrep => __sink.put_variant("created_fillet_brep"),
+            Checkpoint::MappedFilletEdges => __sink.put_variant("mapped_fillet_edges"),
+            Checkpoint::InsertedIntersectionTopology => __sink.put_variant("inserted_intersection_topology"),
+            Checkpoint::SelectedOriginalSurfaces => __sink.put_variant("selected_original_surfaces"),
+            Checkpoint::DeletedOriginalFaces => __sink.put_variant("deleted_original_faces"),
+            Checkpoint::MergedFilletFaces => __sink.put_variant("merged_fillet_faces"),
         }
     }
 }
@@ -211,12 +214,11 @@ pub(super) struct BoxSpec {
 }
 
 impl ::serde::Serialize for BoxSpec {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("BoxSpec", 2)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("size", &self.size)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "size", &self.size)?;
+        __sink.close_object()
     }
 }
 
@@ -279,39 +281,35 @@ pub(super) enum Source {
 }
 
 impl ::serde::Serialize for Source {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Source::File { path } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Source", 2)?;
-                __state.serialize_field("kind", &"file")?;
-                __state.serialize_field("path", path)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"file")?;
+                ::serde::ser::entry(__sink, "path", path)?;
+                __sink.close_object()
             }
             Source::Cylinder { origin, radius, height } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Source", 4)?;
-                __state.serialize_field("kind", &"cylinder")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cylinder")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()
             }
             Source::BoxUnion { a, b } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Source", 3)?;
-                __state.serialize_field("kind", &"box_union")?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"box_union")?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()
             }
             Source::BoxDifference { a, b } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Source", 3)?;
-                __state.serialize_field("kind", &"box_difference")?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"box_difference")?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()
             }
         }
     }
@@ -447,12 +445,11 @@ struct CornerSetback {
 }
 
 impl ::serde::Serialize for CornerSetback {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CornerSetback", 2)?;
-        __state.serialize_field("vertex", &self.vertex)?;
-        __state.serialize_field("distance", &self.distance)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "vertex", &self.vertex)?;
+        ::serde::ser::entry(__sink, "distance", &self.distance)?;
+        __sink.close_object()
     }
 }
 
@@ -523,30 +520,29 @@ pub(super) struct RealSolid {
 }
 
 impl ::serde::Serialize for RealSolid {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("RealSolid", 14 + usize::from(!Option::is_none(&self.radius_law)) + usize::from(!Option::is_none(&self.corner_setback)))?;
-        __state.serialize_field("checkpoint", &self.checkpoint)?;
-        __state.serialize_field("dimensions", &self.dimensions)?;
-        __state.serialize_field("source", &self.source)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("radius_end", &self.radius_end)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "checkpoint", &self.checkpoint)?;
+        ::serde::ser::entry(__sink, "dimensions", &self.dimensions)?;
+        ::serde::ser::entry(__sink, "source", &self.source)?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "radius_end", &self.radius_end)?;
         if !Option::is_none(&self.radius_law) {
-            __state.serialize_field("radius_law", &self.radius_law)?;
+            ::serde::ser::entry(__sink, "radius_law", &self.radius_law)?;
         }
         if !Option::is_none(&self.corner_setback) {
-            __state.serialize_field("corner_setback", &self.corner_setback)?;
+            ::serde::ser::entry(__sink, "corner_setback", &self.corner_setback)?;
         }
-        __state.serialize_field("xsect", &self.xsect)?;
-        __state.serialize_field("continuity", &self.continuity)?;
-        __state.serialize_field("thumbweight", &self.thumbweight)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("all_edges", &self.all_edges)?;
-        __state.serialize_field("piecewise_merge", &self.piecewise_merge)?;
-        __state.serialize_field("curve_blend_sih", &self.curve_blend_sih)?;
-        __state.serialize_field("select", &self.select)?;
-        __state.serialize_field("shell", &self.shell)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "xsect", &self.xsect)?;
+        ::serde::ser::entry(__sink, "continuity", &self.continuity)?;
+        ::serde::ser::entry(__sink, "thumbweight", &self.thumbweight)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "all_edges", &self.all_edges)?;
+        ::serde::ser::entry(__sink, "piecewise_merge", &self.piecewise_merge)?;
+        ::serde::ser::entry(__sink, "curve_blend_sih", &self.curve_blend_sih)?;
+        ::serde::ser::entry(__sink, "select", &self.select)?;
+        ::serde::ser::entry(__sink, "shell", &self.shell)?;
+        __sink.close_object()
     }
 }
 
@@ -633,15 +629,14 @@ pub(super) struct RadiusLaw {
 }
 
 impl ::serde::Serialize for RadiusLaw {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("RadiusLaw", 5)?;
-        __state.serialize_field("degree", &self.degree)?;
-        __state.serialize_field("radii", &self.radii)?;
-        __state.serialize_field("knots", &self.knots)?;
-        __state.serialize_field("multiplicities", &self.multiplicities)?;
-        __state.serialize_field("edge_map", &self.edge_map)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "degree", &self.degree)?;
+        ::serde::ser::entry(__sink, "radii", &self.radii)?;
+        ::serde::ser::entry(__sink, "knots", &self.knots)?;
+        ::serde::ser::entry(__sink, "multiplicities", &self.multiplicities)?;
+        ::serde::ser::entry(__sink, "edge_map", &self.edge_map)?;
+        __sink.close_object()
     }
 }
 
@@ -733,10 +728,10 @@ pub(super) enum EdgeSelect {
 }
 
 impl ::serde::Serialize for EdgeSelect {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            EdgeSelect::Vertical => __serializer.serialize_unit_variant("EdgeSelect", 0, "vertical"),
-            EdgeSelect::FirstVertical => __serializer.serialize_unit_variant("EdgeSelect", 1, "first_vertical"),
+            EdgeSelect::Vertical => __sink.put_variant("vertical"),
+            EdgeSelect::FirstVertical => __sink.put_variant("first_vertical"),
         }
     }
 }
@@ -772,12 +767,11 @@ pub(super) struct ShellAfter {
 }
 
 impl ::serde::Serialize for ShellAfter {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ShellAfter", 2)?;
-        __state.serialize_field("distance", &self.distance)?;
-        __state.serialize_field("open_top", &self.open_top)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "distance", &self.distance)?;
+        ::serde::ser::entry(__sink, "open_top", &self.open_top)?;
+        __sink.close_object()
     }
 }
 
@@ -993,18 +987,17 @@ pub(super) struct SurfaceSurface {
 }
 
 impl ::serde::Serialize for SurfaceSurface {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SurfaceSurface", 8)?;
-        __state.serialize_field("first", &self.first)?;
-        __state.serialize_field("second", &self.second)?;
-        __state.serialize_field("radius1", &self.radius1)?;
-        __state.serialize_field("radius2", &self.radius2)?;
-        __state.serialize_field("tolerance", &self.tolerance)?;
-        __state.serialize_field("xsect", &self.xsect)?;
-        __state.serialize_field("mirror", &self.mirror)?;
-        __state.serialize_field("complement", &self.complement)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "first", &self.first)?;
+        ::serde::ser::entry(__sink, "second", &self.second)?;
+        ::serde::ser::entry(__sink, "radius1", &self.radius1)?;
+        ::serde::ser::entry(__sink, "radius2", &self.radius2)?;
+        ::serde::ser::entry(__sink, "tolerance", &self.tolerance)?;
+        ::serde::ser::entry(__sink, "xsect", &self.xsect)?;
+        ::serde::ser::entry(__sink, "mirror", &self.mirror)?;
+        ::serde::ser::entry(__sink, "complement", &self.complement)?;
+        __sink.close_object()
     }
 }
 
@@ -1766,6 +1759,9 @@ fn shell_rust(k: &mut Kernel, input: &RealSolid, shell: ShellAfter) -> SolidResu
 /// filleted body as B-rep 0 of one namespace, results in another, merge bodies and
 /// curves in their own (all disjoint).
 mod shell_notifications {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     
 
     use solidcore::curve::curve::Curve;
@@ -2125,6 +2121,9 @@ pub(super) fn surface_surface_rust(input: &SurfaceSurface) -> Result<Output, Har
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::output;
 
     #[test]
@@ -2754,6 +2753,9 @@ use ::solidcore::methods::*;
 #[cfg(test)]
 pub(super) mod round_definition_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::round_definition_proof::{certified_blends, mass_bands, volume_band};
     use super::*;
     use solidcore::blend::definition_check::{
@@ -3033,6 +3035,9 @@ pub(super) mod round_definition_rows {
 /// manifold solid, and its volume is enclosed by [`enclose_volume`] to an asserted width.
 #[cfg(test)]
 mod wr457_certificates {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::{apply, build, RealSolid};
     use solidcore::kernel::Kernel;
     use solidcore::mass::enclosure::enclose_volume;
@@ -3494,6 +3499,9 @@ mod wr56_certificates {
 /// most 2.3e-6, 8.8e-12 and 2.1e-6).
 #[cfg(test)]
 mod wr493_certificates {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::{apply, build, eu, RealSolid};
     use crate::interval::{exact_sum, homogeneous, two_prod, Bern, Iv};
     use solidcore::curve::curve::CurveKind;
@@ -3895,6 +3903,9 @@ mod wr661_open_sheets {
 #[cfg(test)]
 mod g5_blend_corner_certificates {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::round_definition_rows::inputs;
     use super::{apply, build, select_edges};
     use solidcore::kernel::Kernel;
@@ -4035,6 +4046,9 @@ mod wr458_certificates;
 #[cfg(test)]
 mod wr664_near_knot_trims {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::round_definition_rows::{counts, inputs};
     use super::*;
     use solidcore::blend::definition_check::BlendFaceLog;
@@ -4293,6 +4307,9 @@ mod wr664_near_knot_trims {
 #[cfg(test)]
 mod found_sphere_certificates {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::UnitDiff;
     use solidcore::topology::brep::p1;

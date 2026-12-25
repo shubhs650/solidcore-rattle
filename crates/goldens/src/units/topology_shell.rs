@@ -39,19 +39,18 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 9)?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.serialize_field("void_state", &self.void_state)?;
-        __state.serialize_field("wires", &self.wires)?;
-        __state.serialize_field("transfer", &self.transfer)?;
-        __state.serialize_field("type_probe", &self.type_probe)?;
-        __state.serialize_field("degenerate", &self.degenerate)?;
-        __state.serialize_field("ray", &self.ray)?;
-        __state.serialize_field("region_order", &self.region_order)?;
-        __state.serialize_field("region_filter", &self.region_filter)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "void_state", &self.void_state)?;
+        ::serde::ser::entry(__sink, "wires", &self.wires)?;
+        ::serde::ser::entry(__sink, "transfer", &self.transfer)?;
+        ::serde::ser::entry(__sink, "type_probe", &self.type_probe)?;
+        ::serde::ser::entry(__sink, "degenerate", &self.degenerate)?;
+        ::serde::ser::entry(__sink, "ray", &self.ray)?;
+        ::serde::ser::entry(__sink, "region_order", &self.region_order)?;
+        ::serde::ser::entry(__sink, "region_filter", &self.region_filter)?;
+        __sink.close_object()
     }
 }
 
@@ -106,12 +105,11 @@ struct RegionOrder {
 }
 
 impl ::serde::Serialize for RegionOrder {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("RegionOrder", 2)?;
-        __state.serialize_field("prefix_empty", &self.prefix_empty)?;
-        __state.serialize_field("gather_faces", &self.gather_faces)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "prefix_empty", &self.prefix_empty)?;
+        ::serde::ser::entry(__sink, "gather_faces", &self.gather_faces)?;
+        __sink.close_object()
     }
 }
 
@@ -146,13 +144,12 @@ struct RegionFilter {
 }
 
 impl ::serde::Serialize for RegionFilter {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("RegionFilter", 3)?;
-        __state.serialize_field("attribute_id", &self.attribute_id)?;
-        __state.serialize_field("enabled", &self.enabled)?;
-        __state.serialize_field("pattern", &self.pattern)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "attribute_id", &self.attribute_id)?;
+        ::serde::ser::entry(__sink, "enabled", &self.enabled)?;
+        ::serde::ser::entry(__sink, "pattern", &self.pattern)?;
+        __sink.close_object()
     }
 }
 
@@ -191,46 +188,17 @@ struct RayInput {
 }
 
 impl ::serde::Serialize for RayInput {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("RayInput", 4)?;
-        {
-            struct __With<'a>(&'a [f64; 3]);
-            impl ::serde::Serialize for __With<'_> {
-                fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-                    ray_num3::serialize(self.0, __serializer)
-                }
-            }
-            __state.serialize_field("start", &__With(&self.start))?;
-        }
-        {
-            struct __With<'a>(&'a [f64; 3]);
-            impl ::serde::Serialize for __With<'_> {
-                fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-                    ray_num3::serialize(self.0, __serializer)
-                }
-            }
-            __state.serialize_field("direction", &__With(&self.direction))?;
-        }
-        {
-            struct __With<'a>(&'a f64);
-            impl ::serde::Serialize for __With<'_> {
-                fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-                    ray_num::serialize(self.0, __serializer)
-                }
-            }
-            __state.serialize_field("tolerance", &__With(&self.tolerance))?;
-        }
-        {
-            struct __With<'a>(&'a Option<f64>);
-            impl ::serde::Serialize for __With<'_> {
-                fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-                    ray_opt_num::serialize(self.0, __serializer)
-                }
-            }
-            __state.serialize_field("radius", &__With(&self.radius))?;
-        }
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        __sink.key("start")?;
+        ray_num3::serialize(&self.start, ::serde::ser::To(__sink))?;
+        __sink.key("direction")?;
+        ray_num3::serialize(&self.direction, ::serde::ser::To(__sink))?;
+        __sink.key("tolerance")?;
+        ray_num::serialize(&self.tolerance, ::serde::ser::To(__sink))?;
+        __sink.key("radius")?;
+        ray_opt_num::serialize(&self.radius, ::serde::ser::To(__sink))?;
+        __sink.close_object()
     }
 }
 
@@ -512,11 +480,10 @@ struct DegenerateInput {
 }
 
 impl ::serde::Serialize for DegenerateInput {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("DegenerateInput", 1)?;
-        __state.serialize_field("tolerance", &self.tolerance)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "tolerance", &self.tolerance)?;
+        __sink.close_object()
     }
 }
 
@@ -564,12 +531,11 @@ struct TypeProbe {
 }
 
 impl ::serde::Serialize for TypeProbe {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("TypeProbe", 2)?;
-        __state.serialize_field("code", &self.code)?;
-        __state.serialize_field("shell", &self.shell)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "code", &self.code)?;
+        ::serde::ser::entry(__sink, "shell", &self.shell)?;
+        __sink.close_object()
     }
 }
 
@@ -711,17 +677,16 @@ struct TransferInputs {
 }
 
 impl ::serde::Serialize for TransferInputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("TransferInputs", 7)?;
-        __state.serialize_field("split_faceuse", &self.split_faceuse)?;
-        __state.serialize_field("require_faceuse_pair", &self.require_faceuse_pair)?;
-        __state.serialize_field("extra_empty", &self.extra_empty)?;
-        __state.serialize_field("source", &self.source)?;
-        __state.serialize_field("recipient", &self.recipient)?;
-        __state.serialize_field("candidates", &self.candidates)?;
-        __state.serialize_field("pre", &self.pre)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "split_faceuse", &self.split_faceuse)?;
+        ::serde::ser::entry(__sink, "require_faceuse_pair", &self.require_faceuse_pair)?;
+        ::serde::ser::entry(__sink, "extra_empty", &self.extra_empty)?;
+        ::serde::ser::entry(__sink, "source", &self.source)?;
+        ::serde::ser::entry(__sink, "recipient", &self.recipient)?;
+        ::serde::ser::entry(__sink, "candidates", &self.candidates)?;
+        ::serde::ser::entry(__sink, "pre", &self.pre)?;
+        __sink.close_object()
     }
 }
 

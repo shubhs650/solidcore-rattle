@@ -6,6 +6,9 @@
 //! ball's knot-crossing centre and leader parameter are known in closed form.
 //! The analytic control omits the cubic term. No fitted B-rep is needed.
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::fillet_section::section::{GnSectionFsg, GN_THUMBWEIGHT_EQUAL_AREA};
 use solidcore::blend::fillet_section::smooth_interior::correction_kernels;

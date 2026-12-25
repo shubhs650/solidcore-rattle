@@ -49,13 +49,12 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-        __state.serialize_field("file", &self.file)?;
-        __state.serialize_field("rebuild", &self.rebuild)?;
-        __state.serialize_field("face", &self.face)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "file", &self.file)?;
+        ::serde::ser::entry(__sink, "rebuild", &self.rebuild)?;
+        ::serde::ser::entry(__sink, "face", &self.face)?;
+        __sink.close_object()
     }
 }
 

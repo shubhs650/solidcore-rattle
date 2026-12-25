@@ -14,6 +14,9 @@
 //! [`HOSTILE_U64`], [`HOSTILE_TEXT`]), and [`failure`], which reads the thread failure of a refused call.
 
 #![allow(dead_code)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;

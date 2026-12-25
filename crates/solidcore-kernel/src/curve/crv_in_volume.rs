@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::crv_in_volume` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::crv_in_volume::*;
+pub use ::solidcore_geometry9::curve::crv_in_volume::*;
 
 use crate::curve::curve::p2::{
     at, evaluate_continuity, is_kind_of as curve_is_kind_of, Curve, CurveEvaluate, KnotsWithStatus,
@@ -28,6 +28,7 @@ use crate::topology::database_io::{DatabaseReader, FileType};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::transform::Transform;

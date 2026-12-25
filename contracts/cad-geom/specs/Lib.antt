@@ -1,0 +1,13 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the interval arithmetic and the exact predicates promise, and lemmas for the crates above.
+pub mod Words
+pub mod Lemmas
+pub from Rattle.cad_geom.specs.Words use
+    AreSmall, BoxesPoint, ComesAbove, ComesBelow, Differences, Encloses, HasEnds, HaveSpanned, Holds, HoldsBoth,
+    HoldsRounded, HoldsVector, IsAbove, IsBelow, IsCross, IsDot, IsKey, IsLeastSize, IsLength, IsLengthBound,
+    IsMostSize, IsNear, IsNumber, IsPower, IsProduct, IsProductKey, IsRoot, IsRoundedProduct, IsSignOf,
+    IsSignOfDifference, IsSignificand, IsSquaredLength, IsTiny, IsWhole, IsWidth, IsWithin, LiesIn, MayBeProduct,
+    Over, Products, Quotients, Roots, RoundsFrom, RoundsTo, Scales, ScalesVector, Spans, Squares, StandsFor,
+    StaysAbove, StaysBelow, SubtractsVector, Sums, SumsVector, TellsFinite, TellsPositive, TellsSame, Under,
+    exponent_of, larger, least_width, slack, smaller

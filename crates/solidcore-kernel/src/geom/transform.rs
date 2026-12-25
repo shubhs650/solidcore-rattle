@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::transform` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::geom::transform::*;
+pub use ::solidcore_geometry5::geom::transform::*;
 
 use crate::error::geom::GeomFailure;
 use crate::error::{Result, SolidError};
@@ -23,8 +23,8 @@ use crate::topology::database_io::{DatabaseReader, DatabaseWriter, FileType};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::geom::solution_array::ObjectKind;
     use crate::kernel::Kernel;

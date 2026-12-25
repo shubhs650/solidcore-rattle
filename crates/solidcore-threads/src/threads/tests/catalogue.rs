@@ -3,6 +3,9 @@
 //! rows chained (`catalogue::oracle`), the public view of `crate::threads::catalogue` against the file, every
 //! row of every limits file through the catalogue, the forms' angles against the families' depth constants, and
 //! hostile input to every public function of the module.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common;
 

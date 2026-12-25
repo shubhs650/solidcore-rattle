@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_law::arc_length` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::fillet_law::arc_length::*;
+pub use ::solidcore_geometry10::blend::fillet_law::arc_length::*;
 
 use super::{FilletLaw, FilletLawKind};
 use crate::curve::curve::{Curve, CurveKind};
@@ -14,6 +14,7 @@ use crate::{Result, Vec3};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

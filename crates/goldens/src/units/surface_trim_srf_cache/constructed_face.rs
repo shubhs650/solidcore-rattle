@@ -3,6 +3,9 @@
 //!
 //! Cache setup follows the native-face probes; the landed p8 constructor consumes the
 //! original B-spline input.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 
 use solidcore::geom::attribute::AttributeStore;

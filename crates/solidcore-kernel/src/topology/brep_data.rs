@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep_data` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep_data::*;
+pub use ::solidcore_brep4::topology::brep_data::*;
 
 use crate::curve::composite_curve::CompositeCurve;
 use crate::curve::curve::p2::{BSPLINE_CURVE_TYPE, COMPOSITE_CURVE_TYPE};
@@ -92,6 +92,7 @@ pub(crate) const EMPTY_ASCII_BODY: &str = "//Brep Starts
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::attribute::{Attribute, Behavior};

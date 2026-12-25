@@ -3,6 +3,9 @@
 //! surfaces as ISO 10303-42 entities. Identical geometric entities are written once and shared,
 //! as the reader shares them; topological ones are distinct ([`Writer::add_distinct`]).
 //! [`topology`] writes a schema 4 record's solids.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;

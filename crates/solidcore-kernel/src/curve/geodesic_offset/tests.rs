@@ -4,6 +4,7 @@
 //! from it); the parameter box left; the inputs refused. One geodesic from a point (a helix, a ruling
 //! stopped at the box, one along its side) and one station's end with its carried tangent; an
 //! offset whose ends lie on the box's sides.
+use crate::methods::*;
 
 use super::*;
 use crate::math::det;

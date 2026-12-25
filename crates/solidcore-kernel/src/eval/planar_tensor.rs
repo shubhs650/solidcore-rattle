@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::planar_tensor` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::eval::planar_tensor::*;
+pub use ::solidcore_geometry3::eval::planar_tensor::*;
 
 use super::vec::VecExt;
 use super::{Curve, Curve2, SurfaceEval};

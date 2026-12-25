@@ -33096,6 +33096,9 @@ fn a_knife_edges_chamfer_distances_are_along_its_faces() {
 /// narrows to a point. The round is built on the disc as if the boss were not there and cut off
 /// by the boss's wall carried on up into the disc: the boss stays whole.
 mod round_into_wall {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore_ops::blend::{blend, Blend, Corners};
     use solidcore_ops::boolean::boolean;
@@ -33619,6 +33622,9 @@ fn a_round_beside_two_walls_touching_along_a_line_names_the_touch_and_the_gap() 
 /// trims what it adds, so it dies out at the point. This was refused as "a face beside the
 /// blend's edge narrows to a point ... no blend of any size fits there".
 mod pinched_floor {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore_ops::blend::{blend, Blend, Corners};
     use solidcore_ops::boolean::boolean;
@@ -34804,6 +34810,9 @@ fn a_round_reaching_into_a_void_opens_into_it() {
 /// spline faces lying on the cones. It is the face's own cone now, so the patch joins the cone
 /// face beside it.
 mod round_runs_out_onto_cone {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::common::{all_fixes, edge_at, kernel_copy, rel, volume};
     use solidcore::math::det;
     use solidcore::surface::surface::SurfaceKind;

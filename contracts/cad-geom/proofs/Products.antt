@@ -1,0 +1,108 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What a rounded product stands for.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use bit_and, ℕ, ◌%◌, ◌/◌, ◌^◌
+from Rattle.cad_geom.crate.proofs.Ends use gives, lower_end, upper_end
+from Rattle.cad_geom.crate.proofs.Steps use Gave
+from Rattle.cad_geom.specs use AreSmall, IsRoundedProduct, MayBeProduct, StandsFor, exponent_of
+from RattleFloats.Proofs.FloatOps use Made, mul_made
+from RattleFloats.Proofs.Rounding use fl_error_of_result
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use fl, val
+from RattleIeee.Arithmetic use mul
+from RattleIeee.Bits use to_bits
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use NotNan, fits
+from RattleSep.Proofs.Ieee.Nan use finite_mul_finite
+from RattleTriples.Tests use T
+from native.Bits use bit_and-sub-one
+from reals.Rational.Rat use abs, ℚ, ◌*◌, ◌+◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use stable
+from std.Bool use false, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+near_result : (r q : ℚ) → r ≡ fl binary64 q
+    → (r ≤ q + (1 // (2 ^ 53) * abs r + 1 // (2 ^ 1075)))
+      × (q ≤ r + (1 // (2 ^ 53) * abs r + 1 // (2 ^ 1075)))
+near_result r q is =
+    subst
+      (λ y. (y ≤ q + (1 // (2 ^ 53) * abs y + 1 // (2 ^ 1075)))
+        × (q ≤ y + (1 // (2 ^ 53) * abs y + 1 // (2 ^ 1075))))
+      (sym is) (fl_error_of_result binary64 q)
+
+pub stands_made : (y : Float) (q : ℚ) → Made binary64 y q → NotNan y → StandsFor y q
+stands_made (nan _ _ _) _ _ never = absurd never
+stands_made (fin s m e) q made _ =
+    let (low, high) = near_result _ q (gives made (inr tt)).1 in
+    (lin (low & high) (reify atom) unfold follows in tt, lin (low & high) (reify atom) unfold follows in tt)
+stands_made (inf false) q made _ =
+    stable _ _ λ beyond.
+      lower_end (inf false) q (fl binary64 q) made (lin beyond (reify atom) unfold follows in tt)
+        λ r is. lin is (reify atom) unfold follows in tt
+stands_made (inf true) q made _ =
+    stable _ _ λ beyond.
+      upper_end (inf true) q (fl binary64 q) made (lin beyond (reify atom) unfold follows in tt)
+        λ r is. lin is (reify atom) unfold follows in tt
+
+pub stands_as_made : (r : Float) (q : ℚ) → StandsFor (canonicalize r) q → StandsFor r q
+stands_as_made (nan _ _ _) _ never = absurd never
+stands_as_made (inf true) _ it = it
+stands_as_made (inf false) _ it = it
+stands_as_made (fin _ _ _) _ it = it
+
+pub plain_product : (a b r : Float)
+    → T (fits binary64 a)
+    → T (fits binary64 b)
+    → Gave r (mul binary64 (rounded binary64 a) (rounded binary64 b))
+    → IsRoundedProduct a b r
+unfolding RattleSep.Proofs.Ieee.Class.is_finite
+plain_product a b r a_fit b_fit gave =
+    by_kind a b (gave ∙ ap₂ (mul binary64) (rounded_same binary64 a a_fit) (rounded_same binary64 b b_fit))
+  where
+    by_kind : (a b : Float) → canonicalize r ≡ mul binary64 (canonicalize a) (canonicalize b) → IsRoundedProduct a b r
+    by_kind (fin s m e) (fin t n d) is =
+        stands_as_made r _ (
+          subst (λ y. StandsFor y (val (fin s m e) * val (fin t n d))) (sym is)
+            (stands_made _ _ (mul_made binary64 (fin s m e) (fin t n d) tt tt)
+              (finite_mul_finite binary64 (fin s m e) (fin t n d) tt tt)))
+    by_kind (fin _ _ _) (nan _ _ _) is = is
+    by_kind (fin _ _ _) (inf _) is = is
+    by_kind (nan _ _ _) _ is = is
+    by_kind (inf _) _ is = is
+
+-- The fields that the kernel masks out, and what its one comparison says of them.
+pub fields_small : (a b : Float) (x y moved : ℕ)
+    → x ≡ to_bits binary64 a
+    → y ≡ to_bits binary64 b
+    → let sum = N.◌+◌ (bit_and (x / 2 ^ 52) 2047) (bit_and (y / 2 ^ 52) 2047) in
+      (N.◌≤◌ 970 sum → moved ≡ N.◌-◌ sum 970)
+    → N.◌<◌ moved 54
+    → (bit_and (x / 2 ^ 52) 2047 ≡ 0 → ⊥)
+    → (bit_and (y / 2 ^ 52) 2047 ≡ 0 → ⊥)
+    → AreSmall a b
+fields_small a b x y moved x_is y_is exact few a_normal b_normal =
+    let p = bit_and (x / 2 ^ 52) 2047 in
+    let q = bit_and (y / 2 ^ 52) 2047 in
+    let a_is : p ≡ exponent_of a =
+      bit_and-sub-one (x / 2 ^ 52) 2048 omega refl ∙ ap (λ (n : ℕ). n / 2 ^ 52 % 2048) x_is in
+    let b_is : q ≡ exponent_of b =
+      bit_and-sub-one (y / 2 ^ 52) 2048 omega refl ∙ ap (λ (n : ℕ). n / 2 ^ 52 % 2048) y_is in
+    let order : (N.◌≤◌ 970 (N.◌+◌ p q)) ⊎ (N.◌<◌ (N.◌+◌ p q) 970) = omega in
+    let sum : N.◌<◌ (N.◌+◌ p q) 1024 =
+      elim order [ inl reached ↦ omega only (exact reached, few, reached) | inr under ↦ omega only under ] in
+    let first : N.◌<◌ 0 p = omega only a_normal in
+    let second : N.◌<◌ 0 q = omega only b_normal in
+    (omega only (first, a_is), omega only (second, b_is), omega only (sum, a_is, b_is))
+
+pub chosen : (a b fallback r : Float) (it : Option Float)
+    → r ≡ elim it [ some value ↦ value | none ↦ fallback ]
+    → MayBeProduct a b it
+    → IsRoundedProduct a b fallback
+    → IsRoundedProduct a b r
+chosen a b fallback r (some value) is own _ = subst (λ y. IsRoundedProduct a b y) (sym is) own
+chosen a b fallback r none is _ plain = subst (λ y. IsRoundedProduct a b y) (sym is) plain

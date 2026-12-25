@@ -34,6 +34,9 @@
     clippy::unnecessary_wraps,
     clippy::doc_markdown
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 pub mod body;
 pub(crate) mod curve;
@@ -173,11 +176,11 @@ pub enum EdgeKind {
 }
 
 impl ::serde::Serialize for EdgeKind {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            EdgeKind::Sharp => __serializer.serialize_unit_variant("EdgeKind", 0, "sharp"),
-            EdgeKind::Tangent => __serializer.serialize_unit_variant("EdgeKind", 1, "tangent"),
-            EdgeKind::Seam => __serializer.serialize_unit_variant("EdgeKind", 2, "seam"),
+            EdgeKind::Sharp => __sink.put_variant("sharp"),
+            EdgeKind::Tangent => __sink.put_variant("tangent"),
+            EdgeKind::Seam => __sink.put_variant("seam"),
         }
     }
 }
@@ -327,19 +330,18 @@ pub struct PrepareReport {
 }
 
 impl ::serde::Serialize for PrepareReport {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("PrepareReport", 9)?;
-        __state.serialize_field("faces", &self.faces)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("surfaces", &self.surfaces)?;
-        __state.serialize_field("curves", &self.curves)?;
-        __state.serialize_field("tangent_edges", &self.tangent_edges)?;
-        __state.serialize_field("seam_edges", &self.seam_edges)?;
-        __state.serialize_field("unsupported_trims", &self.unsupported_trims)?;
-        __state.serialize_field("max_trim_chord", &self.max_trim_chord)?;
-        __state.serialize_field("freeform_faces", &self.freeform_faces)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "faces", &self.faces)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "surfaces", &self.surfaces)?;
+        ::serde::ser::entry(__sink, "curves", &self.curves)?;
+        ::serde::ser::entry(__sink, "tangent_edges", &self.tangent_edges)?;
+        ::serde::ser::entry(__sink, "seam_edges", &self.seam_edges)?;
+        ::serde::ser::entry(__sink, "unsupported_trims", &self.unsupported_trims)?;
+        ::serde::ser::entry(__sink, "max_trim_chord", &self.max_trim_chord)?;
+        ::serde::ser::entry(__sink, "freeform_faces", &self.freeform_faces)?;
+        __sink.close_object()
     }
 }
 
@@ -952,11 +954,11 @@ pub enum Visibility {
 }
 
 impl ::serde::Serialize for Visibility {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Visibility::Visible => __serializer.serialize_unit_variant("Visibility", 0, "visible"),
-            Visibility::Hidden => __serializer.serialize_unit_variant("Visibility", 1, "hidden"),
-            Visibility::Uncertain => __serializer.serialize_unit_variant("Visibility", 2, "uncertain"),
+            Visibility::Visible => __sink.put_variant("visible"),
+            Visibility::Hidden => __sink.put_variant("hidden"),
+            Visibility::Uncertain => __sink.put_variant("uncertain"),
         }
     }
 }
@@ -979,22 +981,20 @@ pub enum Source {
 }
 
 impl ::serde::Serialize for Source {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Source::Edge { edge, tangent } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Source", 3)?;
-                __state.serialize_field("kind", &"edge")?;
-                __state.serialize_field("edge", edge)?;
-                __state.serialize_field("tangent", tangent)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"edge")?;
+                ::serde::ser::entry(__sink, "edge", edge)?;
+                ::serde::ser::entry(__sink, "tangent", tangent)?;
+                __sink.close_object()
             }
             Source::Silhouette { face } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Source", 2)?;
-                __state.serialize_field("kind", &"silhouette")?;
-                __state.serialize_field("face", face)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"silhouette")?;
+                ::serde::ser::entry(__sink, "face", face)?;
+                __sink.close_object()
             }
         }
     }
@@ -1044,13 +1044,12 @@ pub struct Unsupported {
 }
 
 impl ::serde::Serialize for Unsupported {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Unsupported", 3)?;
-        __state.serialize_field("placement", &self.placement)?;
-        __state.serialize_field("face", &self.face)?;
-        __state.serialize_field("reason", &self.reason)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "placement", &self.placement)?;
+        ::serde::ser::entry(__sink, "face", &self.face)?;
+        ::serde::ser::entry(__sink, "reason", &self.reason)?;
+        __sink.close_object()
     }
 }
 
@@ -1086,22 +1085,21 @@ pub struct Stats {
 }
 
 impl ::serde::Serialize for Stats {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Stats", 12)?;
-        __state.serialize_field("tracks", &self.tracks)?;
-        __state.serialize_field("silhouettes", &self.silhouettes)?;
-        __state.serialize_field("crossings", &self.crossings)?;
-        __state.serialize_field("crossing_tests", &self.crossing_tests)?;
-        __state.serialize_field("pieces", &self.pieces)?;
-        __state.serialize_field("uncertain_pieces", &self.uncertain_pieces)?;
-        __state.serialize_field("uncertain_uncovered", &self.uncertain_uncovered)?;
-        __state.serialize_field("covered_pieces", &self.covered_pieces)?;
-        __state.serialize_field("unexpected_transitions", &self.unexpected_transitions)?;
-        __state.serialize_field("rays", &self.rays)?;
-        __state.serialize_field("surface_ray_tests", &self.surface_ray_tests)?;
-        __state.serialize_field("phase_ms", &self.phase_ms)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "tracks", &self.tracks)?;
+        ::serde::ser::entry(__sink, "silhouettes", &self.silhouettes)?;
+        ::serde::ser::entry(__sink, "crossings", &self.crossings)?;
+        ::serde::ser::entry(__sink, "crossing_tests", &self.crossing_tests)?;
+        ::serde::ser::entry(__sink, "pieces", &self.pieces)?;
+        ::serde::ser::entry(__sink, "uncertain_pieces", &self.uncertain_pieces)?;
+        ::serde::ser::entry(__sink, "uncertain_uncovered", &self.uncertain_uncovered)?;
+        ::serde::ser::entry(__sink, "covered_pieces", &self.covered_pieces)?;
+        ::serde::ser::entry(__sink, "unexpected_transitions", &self.unexpected_transitions)?;
+        ::serde::ser::entry(__sink, "rays", &self.rays)?;
+        ::serde::ser::entry(__sink, "surface_ray_tests", &self.surface_ray_tests)?;
+        ::serde::ser::entry(__sink, "phase_ms", &self.phase_ms)?;
+        __sink.close_object()
     }
 }
 

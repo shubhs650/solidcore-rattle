@@ -20,6 +20,9 @@
 // Harness code: the record parsers index slices they have length-checked; a panic
 // would fail the case (runner panics are caught).
 #![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -59,31 +62,29 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Spiral { height, rad0, rad1, turns, rorl, num_points, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-                __state.serialize_field("op", &"spiral")?;
-                __state.serialize_field("height", height)?;
-                __state.serialize_field("rad0", rad0)?;
-                __state.serialize_field("rad1", rad1)?;
-                __state.serialize_field("turns", turns)?;
-                __state.serialize_field("rorl", rorl)?;
-                __state.serialize_field("num_points", num_points)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"spiral")?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                ::serde::ser::entry(__sink, "rad0", rad0)?;
+                ::serde::ser::entry(__sink, "rad1", rad1)?;
+                ::serde::ser::entry(__sink, "turns", turns)?;
+                ::serde::ser::entry(__sink, "rorl", rorl)?;
+                ::serde::ser::entry(__sink, "num_points", num_points)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::Volume { cp_hi, degree, knot_hi, knots, cpts } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"volume")?;
-                __state.serialize_field("cp_hi", cp_hi)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("knot_hi", knot_hi)?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("cpts", cpts)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"volume")?;
+                ::serde::ser::entry(__sink, "cp_hi", cp_hi)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "knot_hi", knot_hi)?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "cpts", cpts)?;
+                __sink.close_object()
             }
         }
     }

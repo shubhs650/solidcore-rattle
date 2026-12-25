@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::procedural_sweep::refined_net::cubic` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::procedural_sweep::refined_net::cubic::*;
+pub use ::solidcore_geometry3::surface::procedural_sweep::refined_net::cubic::*;
 
 use super::{atan, bad, Ivl, Result};
 use crate::blend::fillet_section::interval::{sin_cos_certified, tan_certified};

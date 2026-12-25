@@ -22,7 +22,10 @@
     clippy::indexing_slicing,
     clippy::print_stderr,
     clippy::disallowed_methods
-)] // test (the turn's cos and sin)
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test (the turn's cos and sin)
 use solidcore::math::det;
 
 use super::solidcraft_fixes;

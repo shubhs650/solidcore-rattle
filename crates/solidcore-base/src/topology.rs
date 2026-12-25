@@ -7,6 +7,7 @@ pub mod brep_data;
 pub mod database_io;
 pub mod edge;
 pub mod face;
+#[cfg_attr(target_feature = "sse2", path = "topology/ids.rustc.rs")]
 pub mod ids;
 pub mod shell;
 

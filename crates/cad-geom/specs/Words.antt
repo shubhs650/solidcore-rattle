@@ -1,0 +1,329 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the interval arithmetic promises.
+
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌/◌, ◌^◌
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Ordered use root_slack
+from RattleFloats.Value use fl, IsFinite, largest, val
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, is_nan, nan, with_sign
+from RattleTriples.Tests use T
+from RattleIeee.Arithmetic use mul, sqrt
+from RattleIeee.Bits use of_bits, to_bits
+from RattleIeee.Compare use eq, le, lt
+from RattleIntegers.Integer use neg_ℤ, pos, positive_part, ℤ, ◌+ℤ◌, ◌-ℤ◌, ◌≤ℤ◌
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, ◌+◌, ◌-◌, ◌//◌, ◌<◌, ◌≤◌
+use reals.Rational.Rat as Q
+from std.Bool use Bool, cond, false, not, true
+from native.List use length
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- As the lower end of an interval, x lets q in. A NaN there says nothing.
+abbrev pub IsBelow : Float → ℚ → Type 0
+IsBelow (nan _ _ _) _ = Unit
+IsBelow (inf s) _ = T s
+IsBelow (fin s m e) q = val (fin s m e) ≤ q
+
+-- The same for the upper end.
+abbrev pub IsAbove : Float → ℚ → Type 0
+IsAbove (nan _ _ _) _ = Unit
+IsAbove (inf s) _ = T (not s)
+IsAbove (fin s m e) q = q ≤ val (fin s m e)
+
+-- How far a float x can be from the exact number that it stands for: half a unit in the last place, and what the
+-- product's way around subnormal numbers can add. `f64`'s own rounding is nearer.
+abbrev pub slack : ℚ → ℚ
+slack x = Q.◌*◌ (1 // (2 ^ 53)) (abs x) + 1 // (2 ^ 1002)
+
+-- The float x stands for the exact number q. Past the largest `f64` it is an infinity.
+abbrev pub StandsFor : Float → ℚ → Type 0
+StandsFor (nan _ _ _) _ = ⊥
+StandsFor (inf true) q = q ≤ neg (largest binary64)
+StandsFor (inf false) q = largest binary64 ≤ q
+StandsFor (fin s m e) q =
+    (val (fin s m e) ≤ q + slack (val (fin s m e))) × (q ≤ val (fin s m e) + slack (val (fin s m e)))
+
+-- The exact number q isn't below the float x by more than that.
+abbrev pub ComesBelow : Float → ℚ → Type 0
+ComesBelow x q = IsFinite x → val x ≤ q + slack (val x)
+
+abbrev pub ComesAbove : Float → ℚ → Type 0
+ComesAbove x q = IsFinite x → q ≤ val x + slack (val x)
+
+-- An end that moved outward from x lets in all that x may stand for.
+abbrev pub StaysBelow : (x result : Float) → Type 0
+StaysBelow x result = (q : ℚ) → ComesBelow x q → IsBelow result q
+
+abbrev pub StaysAbove : (x result : Float) → Type 0
+StaysAbove x result = (q : ℚ) → ComesAbove x q → IsAbove result q
+
+-- By how much an end moves: more than any rounding to it, and to what is left of it, can have lost.
+abbrev pub least_width : ℚ → ℚ
+least_width x = Q.◌*◌ (abs x) (225 // (10 ^ 18)) + 1 // (2 ^ 1000)
+
+abbrev pub IsWidth : (x width : Float) → Type 0
+IsWidth (nan _ _ _) _ = Unit
+IsWidth (inf _) width = width ≡ inf false
+IsWidth (fin s m e) width = IsFinite width × least_width (val (fin s m e)) ≤ val width
+
+-- ---- The steps of the width of a tiny number
+
+-- The power of two with n as its exponent, by its bits.
+abbrev pub IsPower : ℤ → Float → Type 0
+IsPower n x =
+    let exponent = pos 1023 +ℤ n in
+    pos 0 ≤ℤ exponent
+    → exponent ≤ℤ pos 2046
+    → x ≡ of_bits binary64 (positive_part exponent * 2 ^ 52)
+
+-- p is the rounded product; a NaN's bits are open.
+abbrev pub IsProduct : (x y p : Float) → Type 0
+IsProduct x y p = canonicalize p ≡ mul binary64 (canonicalize x) (canonicalize y)
+
+abbrev pub LiesIn : (least most : ℕ) → Float → Type 0
+LiesIn least most x = IsFinite x × (nat least ≤ val x) × (val x ≤ nat most)
+
+abbrev pub IsWithin : (under over : ℕ) → Float → Type 0
+IsWithin under over x = IsFinite x × (neg (nat under) ≤ val x) × (val x ≤ nat over)
+
+abbrev pub IsTiny : Float → Type 0
+IsTiny x = (lt (of_bits binary64 0) x ≡ true) × (lt x (of_bits binary64 237773200102775718) ≡ true)
+
+-- ---- Intervals
+
+abbrev pub Holds : Ivl → ℚ → Type 0
+Holds i q = IsBelow i.lo q × IsAbove i.hi q
+
+-- Each end lies beyond all that a and b may stand for, so the interval holds each number between.
+abbrev pub Encloses : (a b : Float) (result : Ivl) → Type 0
+Encloses a b result = StaysBelow a result.lo × StaysAbove b result.hi
+
+-- What a result holds, for any two numbers that the operands hold.
+abbrev pub Sums : (a b result : Ivl) → Type 0
+Sums a b result = (p q : ℚ) → Holds a p → Holds b q → Holds result (p + q)
+
+abbrev pub Differences : (a b result : Ivl) → Type 0
+Differences a b result = (p q : ℚ) → Holds a p → Holds b q → Holds result (p - q)
+
+abbrev pub Products : (a b result : Ivl) → Type 0
+Products a b result = (p q : ℚ) → Holds a p → Holds b q → Holds result (Q.◌*◌ p q)
+
+-- Any r that gives p when multiplied by q, so also each r if both are 0.
+abbrev pub Quotients : (a b result : Ivl) → Type 0
+Quotients a b result = (p q r : ℚ) → Holds a p → Holds b q → Q.◌*◌ r q ≡ p → Holds result r
+
+-- Both ends are numbers in their order.
+abbrev pub HasEnds : Ivl → Type 0
+HasEnds i = IsFinite i.lo × IsFinite i.hi × (val i.lo ≤ val i.hi)
+
+abbrev pub TellsFinite : Ivl → Bool → Type 0
+TellsFinite i tells = tells ≡ true → HasEnds i
+
+abbrev pub TellsPositive : Ivl → Bool → Type 0
+TellsPositive i tells = tells ≡ true → (q : ℚ) → Holds i q → 𝟘 < q
+
+-- The least and the greatest size of what an interval with ends holds
+abbrev pub IsLeastSize : Ivl → Float → Type 0
+IsLeastSize i r = HasEnds i → IsFinite r × (𝟘 ≤ val r) × ((q : ℚ) → Holds i q → val r ≤ abs q)
+
+abbrev pub IsMostSize : Ivl → Float → Type 0
+IsMostSize i r = HasEnds i → IsFinite r × (𝟘 ≤ val r) × ((q : ℚ) → Holds i q → abs q ≤ val r)
+
+abbrev pub Squares : (i result : Ivl) → Type 0
+Squares i result = (q : ℚ) → Holds i q → Holds result (Q.◌*◌ q q)
+
+-- By a number
+abbrev pub Scales : (i : Ivl) (s : Float) (result : Ivl) → Type 0
+Scales i s result = IsFinite s → (q : ℚ) → Holds i q → Holds result (Q.◌*◌ q (val s))
+
+abbrev pub IsNumber : Float → Type 0
+IsNumber x = is_nan x ≡ false
+
+-- If the second one's ends aren't NaN. (`cmin` and `cmax` keep a first NaN, which lets everything in, but drop a second.)
+abbrev pub HoldsBoth : (a b result : Ivl) → Type 0
+HoldsBoth a b result = IsNumber b.lo → IsNumber b.hi → (q : ℚ) → Holds a q ⊎ Holds b q → Holds result q
+
+-- `std::min` and `std::max` of C++, which keep a first NaN.
+abbrev pub smaller : (a b : Float) → Float
+smaller a b = cond (lt b a) b a
+
+abbrev pub larger : (a b : Float) → Float
+larger a b = cond (lt a b) b a
+
+-- ---- The least and the greatest of some products, which a loop finds
+
+-- x is at most y. If x is a NaN or lets everything in, it says nothing.
+abbrev pub Under : (x y : Float) → Type 0
+Under (nan _ _ _) _ = Unit
+Under (inf true) _ = Unit
+Under (inf false) y = y ≡ inf false
+Under (fin _ _ _) (nan _ _ _) = ⊥
+Under (fin _ _ _) (inf t) = T (not t)
+Under (fin s m e) (fin t n d) = val (fin s m e) ≤ val (fin t n d)
+
+abbrev pub Over : (x y : Float) → Type 0
+Over (nan _ _ _) _ = Unit
+Over (inf false) _ = Unit
+Over (inf true) y = y ≡ inf true
+Over (fin _ _ _) (nan _ _ _) = ⊥
+Over (fin _ _ _) (inf t) = T t
+Over (fin s m e) (fin t n d) = val (fin t n d) ≤ val (fin s m e)
+
+abbrev pub Spans : (lo hi x : Float) → Type 0
+Spans lo hi x = Under lo x × Over hi x
+
+-- lo and hi span each of `all` but the last ones, which are left.
+abbrev pub HaveSpanned : (lo hi : Float) (all left : List Float) → Type 0
+HaveSpanned _ _ [] left = left ≡ []
+HaveSpanned lo hi (x ∷ rest) left = (left ≡ x ∷ rest) ⊎ (Spans lo hi x × HaveSpanned lo hi rest left)
+
+-- The whole line
+abbrev pub IsWhole : Ivl → Type 0
+IsWhole i = (i.lo ≡ inf true) × (i.hi ≡ inf false)
+
+-- ---- Products
+
+abbrev pub IsRoundedProduct : (a b p : Float) → Type 0
+IsRoundedProduct (fin s m e) (fin t n d) p = StandsFor p (Q.◌*◌ (val (fin s m e)) (val (fin t n d)))
+IsRoundedProduct a b p = IsProduct a b p
+
+abbrev pub MayBeProduct : (a b : Float) (p : Option Float) → Type 0
+MayBeProduct _ _ none = Unit
+MayBeProduct a b (some p) = IsRoundedProduct a b p
+
+-- The exponent's field, as the kernel reads it.
+abbrev pub exponent_of : Float → ℕ
+exponent_of x = to_bits binary64 x / 2 ^ 52 % 2048
+
+-- Both are normal, and their product is about as large as the least normal number or less.
+abbrev pub AreSmall : (a b : Float) → Type 0
+AreSmall a b =
+    N.◌<◌ 0 (exponent_of a)
+    × N.◌<◌ 0 (exponent_of b)
+    × N.◌<◌ (N.◌+◌ (exponent_of a) (exponent_of b)) 1024
+
+abbrev pub IsNear : ℕ → (x y : Float) → Type 0
+IsNear far x y = (val y ≤ val x + nat far) × (val x ≤ val y + nat far)
+
+-- ---- Exact signs
+
+-- m * 2 ^ e is the size of x.
+abbrev pub IsSignificand : (x : Float) (result : ℕ × ℤ) → Type 0
+IsSignificand x (m, e) =
+    IsFinite x
+    → (k : ℕ)
+      × (e ≡ pos k -ℤ pos 1074)
+      × N.◌<◌ m (2 ^ 53)
+      × N.◌≤◌ k 2045
+      × (val (with_sign false x) ≡ (m * 2 ^ k) // (2 ^ 1074))
+
+-- A key of n: the leading one of its digits moved to the front, and by how much.
+abbrev pub IsKey : (n : ℕ) (key : ℤ × ℕ) → Type 0
+IsKey n (e, m) =
+    (k : ℕ) × (e ≡ pos k -ℤ pos 2148) × N.◌≤◌ (2 ^ 127) m × N.◌<◌ m (2 ^ 128) × (n * 2 ^ 127 ≡ m * 2 ^ k)
+
+-- The sign of a * b, and its size's key. The size is n * 2 ^ -2148.
+abbrev pub IsProductKey : (a b : Float) (result : ℤ × (ℤ × ℕ)) → Type 0
+IsProductKey a b (sign, key) =
+    IsFinite a
+    → IsFinite b
+    → ((sign ≡ pos 0) × (key ≡ (pos 0, 0)) × (Q.◌*◌ (val a) (val b) ≡ 𝟘))
+      ⊎ ((n : ℕ)
+        × N.◌<◌ 0 n
+        × IsKey n key
+        × (((sign ≡ pos 1) × (Q.◌*◌ (val a) (val b) ≡ n // (2 ^ 2148)))
+          ⊎ ((sign ≡ neg_ℤ (pos 1)) × (Q.◌*◌ (val a) (val b) ≡ neg (n // (2 ^ 2148))))))
+
+abbrev pub IsSignOf : ℤ → ℚ → Type 0
+IsSignOf sign q =
+    ((sign ≡ neg_ℤ (pos 1)) × (q < 𝟘)) ⊎ ((sign ≡ pos 0) × (q ≡ 𝟘)) ⊎ ((sign ≡ pos 1) × (𝟘 < q))
+
+-- No sign only if one of the four isn't finite.
+abbrev pub IsSignOfDifference : (a1 b1 a2 b2 : Float) (result : Option ℤ) → Type 0
+IsSignOfDifference a1 b1 a2 b2 none = (IsFinite a1 × IsFinite b1 × IsFinite a2 × IsFinite b2) → ⊥
+IsSignOfDifference a1 b1 a2 b2 (some sign) =
+    IsFinite a1 × IsFinite b1 × IsFinite a2 × IsFinite b2
+    × IsSignOf sign (Q.◌*◌ (val a1) (val b1) - Q.◌*◌ (val a2) (val b2))
+
+-- ---- One step outward
+
+-- The nearest float to q isn't below x, or isn't above it.
+abbrev pub RoundsFrom : Float → ℚ → Type 0
+RoundsFrom x q = IsFinite x → val x ≤ fl binary64 q
+
+abbrev pub RoundsTo : Float → ℚ → Type 0
+RoundsTo x q = IsFinite x → fl binary64 q ≤ val x
+
+-- Each end lies beyond all numbers whose nearest float is on the inner side of a, or of b. A root is rounded from a number t that
+-- lies up to 2^-2271 beyond it, and that is allowed for.
+abbrev pub HoldsRounded : (a b : Float) (result : Ivl) → Type 0
+HoldsRounded a b result =
+    ((q t : ℚ) → t ≤ q + root_slack → RoundsFrom a t → IsBelow result.lo q)
+    × ((q t : ℚ) → q ≤ t + root_slack → RoundsTo b t → IsAbove result.hi q)
+
+abbrev pub TellsSame : (a b : Ivl) → Bool → Type 0
+TellsSame a b tells = tells ≡ true → (eq a.lo b.lo ≡ true) × (eq a.hi b.hi ≡ true)
+
+-- ---- Three intervals for a point or a vector
+
+abbrev pub HoldsVector : List Ivl → (x y z : ℚ) → Type 0
+HoldsVector (i ∷ j ∷ k ∷ []) x y z = Holds i x × Holds j y × Holds k z
+HoldsVector _ _ _ _ = ⊥
+
+abbrev pub BoxesPoint : (point : List Float) (result : List Ivl) → Type 0
+BoxesPoint (x ∷ y ∷ z ∷ []) result = IsFinite x → IsFinite y → IsFinite z → HoldsVector result (val x) (val y) (val z)
+BoxesPoint _ _ = Unit
+
+abbrev pub SumsVector : (a b result : List Ivl) → Type 0
+SumsVector a b result =
+    (x y z u v w : ℚ) → HoldsVector a x y z → HoldsVector b u v w → HoldsVector result (x + u) (y + v) (z + w)
+
+abbrev pub SubtractsVector : (a b result : List Ivl) → Type 0
+SubtractsVector a b result =
+    (x y z u v w : ℚ) → HoldsVector a x y z → HoldsVector b u v w → HoldsVector result (x - u) (y - v) (z - w)
+
+abbrev pub ScalesVector : (a : List Ivl) (by : Ivl) (result : List Ivl) → Type 0
+ScalesVector a by result =
+    (x y z k : ℚ) → HoldsVector a x y z → Holds by k → HoldsVector result (Q.◌*◌ x k) (Q.◌*◌ y k) (Q.◌*◌ z k)
+
+abbrev pub IsDot : (a b : List Ivl) (result : Ivl) → Type 0
+IsDot a b result =
+    (x y z u v w : ℚ) → HoldsVector a x y z → HoldsVector b u v w → Holds result (Q.◌*◌ x u + Q.◌*◌ y v + Q.◌*◌ z w)
+
+abbrev pub IsCross : (a b result : List Ivl) → Type 0
+IsCross a b result =
+    (x y z u v w : ℚ) → HoldsVector a x y z → HoldsVector b u v w
+    → HoldsVector result (Q.◌*◌ y w - Q.◌*◌ z v) (Q.◌*◌ z u - Q.◌*◌ x w) (Q.◌*◌ x v - Q.◌*◌ y u)
+
+abbrev pub IsSquaredLength : (a : List Ivl) (result : Ivl) → Type 0
+IsSquaredLength a result = (x y z : ℚ) → HoldsVector a x y z → Holds result (Q.◌*◌ x x + Q.◌*◌ y y + Q.◌*◌ z z)
+
+-- ---- Roots
+
+-- The nearest float to the root, and 0 for a number that isn't positive. (Every NaN stands for the same one.)
+abbrev pub IsRoot : (x result : Float) → Type 0
+IsRoot x result = canonicalize result ≡ cond (le x (of_bits binary64 0)) (of_bits binary64 0) (sqrt binary64 x)
+
+-- For a number q of i, the lower end is below q's root and the upper end above it. The root may not be rational, so this is said
+-- of the numbers on each side of it.
+abbrev pub Roots : (i result : Ivl) → Type 0
+Roots i result =
+    (q r : ℚ) → Holds i q → 𝟘 ≤ r → (q ≤ Q.◌*◌ r r → IsBelow result.lo r) × (Q.◌*◌ r r ≤ q → IsAbove result.hi r)
+
+-- The same for the length of what a box holds.
+abbrev pub IsLength : (a : List Ivl) (result : Ivl) → Type 0
+IsLength a result =
+    (x y z r : ℚ) → HoldsVector a x y z → 𝟘 ≤ r
+    → (Q.◌*◌ x x + Q.◌*◌ y y + Q.◌*◌ z z ≤ Q.◌*◌ r r → IsBelow result.lo r)
+      × (Q.◌*◌ r r ≤ Q.◌*◌ x x + Q.◌*◌ y y + Q.◌*◌ z z → IsAbove result.hi r)
+
+-- Not below the length of a vector of numbers.
+abbrev pub IsLengthBound : (vector : List Float) (result : Float) → Type 0
+IsLengthBound (x ∷ y ∷ z ∷ []) result =
+    IsFinite x → IsFinite y → IsFinite z
+    → (r : ℚ) → 𝟘 ≤ r → Q.◌*◌ r r ≤ Q.◌*◌ (val x) (val x) + Q.◌*◌ (val y) (val y) + Q.◌*◌ (val z) (val z) → IsAbove result r
+IsLengthBound _ _ = Unit

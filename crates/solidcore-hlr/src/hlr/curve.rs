@@ -23,6 +23,9 @@
     clippy::unnecessary_wraps,
     clippy::doc_markdown
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::body::Edge;
 use super::vec::V3;

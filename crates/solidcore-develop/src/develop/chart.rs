@@ -50,7 +50,10 @@
 //!
 //! Deviations: no upstream counterpart. No recursion.
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)] // NaN-refusing comparisons, kept as written
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // NaN-refusing comparisons, kept as written
 
 use crate::develop::DevelopFailure;
 use crate::eval::{Curve2, Frame, Surface};
@@ -698,6 +701,9 @@ fn rational_bound(m: [[f64; 2]; 2], [x, y, w]: [f64; 3]) -> Result<f64> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::eval::SurfaceEval;
 

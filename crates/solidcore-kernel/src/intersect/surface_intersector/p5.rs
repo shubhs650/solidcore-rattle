@@ -36,8 +36,8 @@ use super::p2::{BoundaryPlaneTestResult, TsectCurves};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::error::SM_ERR_NULL_POINTER;
     use crate::geom::axis2_placement::Axis2Placement;

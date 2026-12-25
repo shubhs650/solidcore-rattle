@@ -130,6 +130,9 @@ pub fn extrude(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::curve::line::Line;
     use crate::geom::vector3d::Point3;

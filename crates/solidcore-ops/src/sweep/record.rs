@@ -5,6 +5,9 @@
 //! (`solidcore::curve::from_parameters`), a circle's arc its definition
 //! (`solidcore::curve::arc_of`), a spline's or an ellipse's net its B-spline cut to the interval
 //! (`BSplineCurve::trim`). Ops checks, sequences and converts.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::arc_of::arc_of_circle;
 use solidcore::curve::curve::{Curve as KCurve, CurveKind};
@@ -158,6 +161,9 @@ impl Curve {
 // The tests check against closed forms of the record curves (cos, sin, squares); ops itself computes none.
 #[allow(clippy::disallowed_methods)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::math::det;
     use solidcore_record::brep::{Curve as Record, Frame};

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::native_affine` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::native_affine::*;
+pub use ::solidcore_geometry6::curve::native_affine::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::curve::curve::{Curve, CurveKind};
@@ -12,6 +12,7 @@ use crate::math::Vec3;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::math::det;

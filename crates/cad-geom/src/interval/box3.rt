@@ -1,0 +1,90 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+#![dialect(Rust)]
+//! Vector arithmetic on three outward-rounded component intervals.
+
+use super::Ivl;
+
+/// An enclosure of the three components of a vector.
+pub type Box3 = [Ivl; 3];
+
+/// Enclose a point or vector given by its three exact coordinates.
+#[inline]
+#[must_use]
+pub fn boxed(coordinates: [f64; 3]) -> Box3
+    ensures { specs.BoxesPoint coordinates result }
+{
+    coordinates.map(Ivl::from)
+}
+
+/// Enclose the componentwise sum.
+#[inline]
+#[must_use]
+pub fn add(parameter_1: Box3, parameter_2: Box3) -> Box3
+    ensures { specs.SumsVector parameter_1 parameter_2 result }
+{
+    let [x, y, z] = parameter_1;
+    let [u, v, w] = parameter_2;
+    [x + u, y + v, z + w]
+}
+
+/// Enclose the componentwise difference.
+#[inline]
+#[must_use]
+pub fn subtract(parameter_1: Box3, parameter_2: Box3) -> Box3
+    ensures { specs.SubtractsVector parameter_1 parameter_2 result }
+{
+    let [x, y, z] = parameter_1;
+    let [u, v, w] = parameter_2;
+    [x - u, y - v, z - w]
+}
+
+/// Enclose the product with a scalar.
+#[inline]
+#[must_use]
+pub fn scale(vector: Box3, scalar: Ivl) -> Box3
+    ensures { specs.ScalesVector vector scalar result }
+{
+    vector.map(|component| component * scalar)
+}
+
+/// Enclose the dot product of two vectors.
+#[inline]
+#[must_use]
+pub fn dot(parameter_1: Box3, parameter_2: Box3) -> Ivl
+    ensures { specs.IsDot parameter_1 parameter_2 result }
+{
+    let [x, y, z] = parameter_1;
+    let [u, v, w] = parameter_2;
+    x * u + y * v + z * w
+}
+
+/// Enclose the cross product of two vectors.
+#[inline]
+#[must_use]
+pub fn cross(parameter_1: Box3, parameter_2: Box3) -> Box3
+    ensures { specs.IsCross parameter_1 parameter_2 result }
+{
+    let [x, y, z] = parameter_1;
+    let [u, v, w] = parameter_2;
+    [y * w - z * v, z * u - x * w, x * v - y * u]
+}
+
+/// Enclose the squared length. Each component is squared over its own interval.
+#[inline]
+#[must_use]
+pub fn norm_squared(vector: Box3) -> Ivl
+    ensures { specs.IsSquaredLength vector result }
+{
+    let [x, y, z] = vector.map(Ivl::square);
+    let sum = x + y + z;
+    Ivl::new(sum.lo.max(0.0), sum.hi)
+}
+
+/// Enclose the length.
+#[inline]
+#[must_use]
+pub fn norm(vector: Box3) -> Ivl
+    ensures { specs.IsLength vector result }
+{
+    norm_squared(vector).sqrt()
+}

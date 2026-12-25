@@ -17,7 +17,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::print_stderr
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use super::solidcraft_fixes;
 

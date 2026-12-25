@@ -23,6 +23,9 @@
 //! | `size`        | `PointSet3d::points`               | `GetPoints().GetSize()` |
 //!
 //! Every run has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -96,62 +99,54 @@ enum Cmd {
 }
 
 impl ::serde::Serialize for Cmd {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Cmd::Centroid => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Cmd", 1)?;
-                __state.serialize_field("cmd", &"centroid")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "cmd", &"centroid")?;
+                __sink.close_object()
             }
             Cmd::Normal => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Cmd", 1)?;
-                __state.serialize_field("cmd", &"normal")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "cmd", &"normal")?;
+                __sink.close_object()
             }
             Cmd::Bbox { z } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Cmd", 1 + usize::from(!Option::is_none(z)))?;
-                __state.serialize_field("cmd", &"bbox")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "cmd", &"bbox")?;
                 if !Option::is_none(z) {
-                    __state.serialize_field("z", z)?;
+                    ::serde::ser::entry(__sink, "z", z)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Cmd::Tight { z } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Cmd", 1 + usize::from(!Option::is_none(z)))?;
-                __state.serialize_field("cmd", &"tight")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "cmd", &"tight")?;
                 if !Option::is_none(z) {
-                    __state.serialize_field("z", z)?;
+                    ::serde::ser::entry(__sink, "z", z)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Cmd::Area => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Cmd", 1)?;
-                __state.serialize_field("cmd", &"area")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "cmd", &"area")?;
+                __sink.close_object()
             }
             Cmd::Contain { p } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Cmd", 2)?;
-                __state.serialize_field("cmd", &"contain")?;
-                __state.serialize_field("p", p)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "cmd", &"contain")?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                __sink.close_object()
             }
             Cmd::Clear => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Cmd", 1)?;
-                __state.serialize_field("cmd", &"clear")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "cmd", &"clear")?;
+                __sink.close_object()
             }
             Cmd::Size => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Cmd", 1)?;
-                __state.serialize_field("cmd", &"size")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "cmd", &"size")?;
+                __sink.close_object()
             }
         }
     }
@@ -253,17 +248,16 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 4 + usize::from(!Option::is_none(&self.normal)))?;
-        __state.serialize_field("pts", &self.pts)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("closed", &self.closed)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "pts", &self.pts)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "closed", &self.closed)?;
         if !Option::is_none(&self.normal) {
-            __state.serialize_field("normal", &self.normal)?;
+            ::serde::ser::entry(__sink, "normal", &self.normal)?;
         }
-        __state.serialize_field("prog", &self.prog)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "prog", &self.prog)?;
+        __sink.close_object()
     }
 }
 

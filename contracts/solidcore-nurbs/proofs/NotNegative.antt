@@ -1,0 +1,184 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Sums, products and quotients of numbers that aren't negative aren't either.
+from Prim.Native.Nat use ℕ, suc, zero, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Numbers.Elementary.Opposites use round_zero
+from Rattle.solidcore_nurbs.specs use IsNotNegative
+from RattleFloats.Proofs.Fractions use //_le_iff, //_mono, //_pos, zero-//
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Support.Numbers use pow_pos
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Arithmetic use add, div, mul, sub, sum, unlike
+from RattleIeee.Compare use eq
+from RattleIeee.Float use Float, binary64, canonical_nan, canonicalize, down, fin, inf, low, nan, prec, up
+from RattleIeee.Round use odd, round, units
+from RattleIntegers.Integer use negsuc, pos, ℤ
+from native.Bool use eqb, ltb
+use reals.Rational.Rat as Q
+from std.Bool use Bool, cond, false, true
+from std.Path use ap, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+pub as_made : (r : Float) → IsNotNegative (canonicalize r) → IsNotNegative r
+as_made (nan _ _ _) _ = tt
+as_made (inf _) it = it
+as_made (fin false _ _) _ = tt
+as_made (fin true _ _) it = it
+
+pub made : (x : Float) → IsNotNegative x → IsNotNegative (canonicalize x)
+made (nan _ _ _) _ = tt
+made (inf _) it = it
+made (fin false _ _) _ = tt
+made (fin true _ _) it = it
+
+pub rounded_positive : (n d : ℕ) → IsNotNegative (round binary64 false n d)
+rounded_positive n d = of_units _ _
+  where
+    of_odd : (d q k l : ℕ) → IsNotNegative (odd d false q k l)
+    of_odd d zero k l = tt
+    of_odd d (suc q) k l = tt
+    either : (b : Bool) (x : Float) → IsNotNegative x → IsNotNegative (cond b x (inf false))
+    either true _ it = it
+    either false _ _ = refl
+    of_units : (q k : ℕ) → IsNotNegative (units binary64 false q k)
+    of_units q k = either _ _ (of_odd (suc (prec binary64)) q k (low binary64))
+
+pub rounded_zero : (s : Bool) (n d : ℕ) → n ≡ 0 → IsNotNegative (round binary64 s n d)
+rounded_zero false n d _ = rounded_positive n d
+rounded_zero true n d none =
+    subst⁻¹ (λ n. IsNotNegative (round binary64 true n d)) none
+      (subst⁻¹ IsNotNegative (round_zero binary64 true d) refl)
+
+-- What is nothing times anything
+pub nothing : (m a b : ℕ) → m ≡ 0 → m * a * b ≡ 0
+nothing m a b none = grind
+
+choose : (b : Bool) (x y : Float) → IsNotNegative x → IsNotNegative y → IsNotNegative (cond b x y)
+choose true _ _ it _ = it
+choose false _ _ _ it = it
+
+less_none : (a b c : ℕ) → b ≡ 0 → IsNotNegative (sum binary64 false a true b c)
+less_none a b c none =
+    choose (ltb a b) (round binary64 true (b - a) c) (round binary64 false (a - b) c)
+      (rounded_zero true (b - a) c omega) (rounded_positive (a - b) c)
+
+from_none : (a b c : ℕ) → a ≡ 0 → IsNotNegative (sum binary64 true a false b c)
+from_none a b c none =
+    choose (ltb a b) (round binary64 false (b - a) c) (round binary64 (ltb b a) (a - b) c)
+      (rounded_positive (b - a) c) (rounded_zero (ltb b a) (a - b) c omega)
+
+pub summed : (x y : Float) → IsNotNegative x → IsNotNegative y → IsNotNegative (add binary64 x y)
+summed (nan _ _ _) _ _ _ = tt
+summed (inf true) _ never _ = absurd (cc only never)
+summed (inf false) (nan _ _ _) _ _ = tt
+summed (inf false) (inf true) _ never = absurd (cc only never)
+summed (inf false) (inf false) _ _ = refl
+summed (inf false) (fin _ _ _) _ _ = refl
+summed (fin _ _ _) (nan _ _ _) _ _ = tt
+summed (fin _ _ _) (inf true) _ never = absurd (cc only never)
+summed (fin _ _ _) (inf false) _ _ = refl
+summed (fin false m e) (fin false n d) _ _ =
+    rounded_positive (m * up e * down d + n * up d * down e) (down e * down d)
+summed (fin false m e) (fin true n d) _ none =
+    less_none (m * up e * down d) (n * up d * down e) _ (nothing n (up d) (down e) none)
+summed (fin true m e) (fin false n d) none _ =
+    from_none (m * up e * down d) (n * up d * down e) _ (nothing m (up e) (down d) none)
+summed (fin true m e) (fin true n d) none none' =
+    let none = nothing m (up e) (down d) none in
+    let none' = nothing n (up d) (down e) none' in
+    rounded_zero true (m * up e * down d + n * up d * down e) _ omega
+
+pub multiplied : (x y : Float) → IsNotNegative x → IsNotNegative y → IsNotNegative (mul binary64 x y)
+multiplied (nan _ _ _) _ _ _ = tt
+multiplied (inf true) _ never _ = absurd (cc only never)
+multiplied (inf false) (nan _ _ _) _ _ = tt
+multiplied (inf false) (inf true) _ never = absurd (cc only never)
+multiplied (inf false) (inf false) _ _ = refl
+multiplied (inf false) (fin false n d) _ _ = choose (eqb n 0) canonical_nan (inf false) tt refl
+multiplied (inf false) (fin true n d) _ none = subst⁻¹ (λ n. IsNotNegative (mul binary64 (inf false) (fin true n d))) none tt
+multiplied (fin _ _ _) (nan _ _ _) _ _ = tt
+multiplied (fin _ _ _) (inf true) _ never = absurd (cc only never)
+multiplied (fin false m e) (inf false) _ _ = choose (eqb m 0) canonical_nan (inf false) tt refl
+multiplied (fin true m e) (inf false) none _ = subst⁻¹ (λ m. IsNotNegative (mul binary64 (fin true m e) (inf false))) none tt
+multiplied (fin false m e) (fin false n d) _ _ = rounded_positive (m * up e * (n * up d)) (down e * down d)
+multiplied (fin false m e) (fin true n d) _ none =
+    let none : m * up e * (n * up d) ≡ 0 = grind in rounded_zero true (m * up e * (n * up d)) _ none
+multiplied (fin true m e) (fin t n d) none _ =
+    let none : m * up e * (n * up d) ≡ 0 = grind in rounded_zero (unlike true t) (m * up e * (n * up d)) _ none
+
+-- Neither zero
+abbrev pub IsNotZero : Float → Type 0
+IsNotZero (nan _ _ _) = Unit
+IsNotZero (inf _) = Unit
+IsNotZero (fin _ m _) = ¬ (m ≡ 0)
+
+pub divided : (x y : Float) → IsNotNegative x → IsNotNegative y → IsNotZero y → IsNotNegative (div binary64 x y)
+divided (nan _ _ _) _ _ _ _ = tt
+divided (inf true) _ never _ _ = absurd (cc only never)
+divided (inf false) (nan _ _ _) _ _ _ = tt
+divided (inf false) (inf _) _ _ _ = tt
+divided (inf false) (fin false n d) _ _ _ = refl
+divided _ (fin true n d) _ none some = absurd (some none)
+divided (fin _ _ _) (nan _ _ _) _ _ _ = tt
+divided (fin _ _ _) (inf true) _ never _ = absurd (cc only never)
+divided (fin false m e) (inf false) _ _ _ = tt
+divided (fin true m e) (inf false) _ _ _ = refl
+divided (fin false m e) (fin false n d) _ _ _ =
+    choose (eqb n 0) (cond (eqb m 0) canonical_nan (inf false)) (round binary64 false (m * up e * down d) (n * up d * down e))
+      (choose (eqb m 0) canonical_nan (inf false) tt refl)
+      (rounded_positive (m * up e * down d) (n * up d * down e))
+divided (fin true m e) (fin false n d) none _ _ =
+    choose (eqb n 0) (cond (eqb m 0) canonical_nan (inf true)) (round binary64 true (m * up e * down d) (n * up d * down e))
+      (subst⁻¹ (λ m. IsNotNegative (cond (eqb m 0) canonical_nan (inf true))) none tt)
+      (rounded_zero true (m * up e * down d) _ (nothing m (up e) (down d) none))
+
+-- ---- Differences
+
+up_down : (e : ℤ) → 0 < down e
+up_down (pos _) = omega
+up_down (negsuc k) = pow_pos (suc k)
+
+not_below_zero : (a c : ℕ) → Q.◌≤◌ Q.𝟘 (Q.◌//◌ a c)
+not_below_zero a c = subst (λ z. Q.◌≤◌ z (Q.◌//◌ a c)) (zero-// c) (//_mono 0 a c omega)
+
+none_of : (a c : ℕ) → 0 < c → Q.◌≤◌ (Q.◌//◌ a c) Q.𝟘 → a ≡ 0
+none_of a c some below = by_cases a refl
+  where
+    by_cases : (b : ℕ) → b ≡ a → a ≡ 0
+    by_cases zero is = sym is
+    by_cases (suc b) is =
+        absurd (lin (below & //_pos a c omega some) (reify atom) unfold follows in tt)
+
+-- Of two floats, the smaller subtracted from the larger
+pub subtracted : (x y : Float) → IsFinite x → IsFinite y → Q.◌≤◌ (val y) (val x) → IsNotNegative (sub binary64 x y)
+unfolding val
+subtracted (nan _ _ _) _ never _ _ = absurd never
+subtracted (inf _) _ never _ _ = absurd never
+subtracted (fin _ _ _) (nan _ _ _) _ never _ = absurd never
+subtracted (fin _ _ _) (inf _) _ never _ = absurd never
+subtracted (fin false m e) (fin true n d) _ _ _ =
+    rounded_positive (m * up e * down d + n * up d * down e) (down e * down d)
+subtracted (fin false m e) (fin false n d) _ _ below =
+    let ordered = (//_le_iff (n * up d) (down d) (m * up e) (down e) (up_down d) (up_down e)).0 below in
+    let ordered : n * up d * down e ≤ m * up e * down d = grind only ordered in
+    less (m * up e * down d) (n * up d * down e) _ ordered
+  where
+    less : (a b c : ℕ) → b ≤ a → IsNotNegative (sum binary64 false a true b c)
+    less a b c ordered =
+        choose (ltb a b) (round binary64 true (b - a) c) (round binary64 false (a - b) c)
+          (rounded_zero true (b - a) c omega) (rounded_positive (a - b) c)
+subtracted (fin true m e) (fin true n d) _ _ below =
+    let below : Q.◌≤◌ (Q.◌//◌ (m * up e) (down e)) (Q.◌//◌ (n * up d) (down d)) = lin below (reify atom) unfold follows in tt in
+    let ordered = (//_le_iff (m * up e) (down e) (n * up d) (down d) (up_down e) (up_down d)).0 below in
+    let ordered : m * up e * down d ≤ n * up d * down e = grind only ordered in
+    less (m * up e * down d) (n * up d * down e) (down e * down d) ordered
+  where
+    less : (a b c : ℕ) → a ≤ b → IsNotNegative (sum binary64 true a false b c)
+    less a b c ordered =
+        choose (ltb a b) (round binary64 false (b - a) c) (round binary64 (ltb b a) (a - b) c)
+          (rounded_positive (b - a) c) (rounded_zero (ltb b a) (a - b) c omega)
+subtracted (fin true m e) (fin false n d) _ _ below =
+    let top = not_below_zero (m * up e) (down e) in
+    let bottom = not_below_zero (n * up d) (down d) in
+    let m_none = none_of (m * up e) (down e) (up_down e) (lin (below & bottom) (reify atom) unfold follows in tt) in
+    let n_none = none_of (n * up d) (down d) (up_down d) (lin (below & top) (reify atom) unfold follows in tt) in
+    rounded_zero true (m * up e * down d + n * up d * down e) (down e * down d) (grind only (m_none, n_none))

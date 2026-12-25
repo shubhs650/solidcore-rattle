@@ -360,7 +360,7 @@ pub fn fillet_sheets(a: &Body, b: &Body, how: &FilletSheets) -> Result<Fillet> {
         ]
         .into_iter()
         .all(|t| t.is_finite() && t >= 0.0)
-        && !std::ptr::eq(a, b);
+        && !std::ptr::eq(core::ptr::from_ref(a), core::ptr::from_ref(b));
     if !valid {
         return Err(Error::Argument);
     }
@@ -509,7 +509,7 @@ pub struct FilletCrossing {
 ///   piece the other sheet's side does not decide (on it within the tolerance, or no foot);
 /// - those of the imprints, the face removal and [`fillet_sheets`].
 pub fn fillet_crossing(a: &Body, b: &Body, how: &FilletCrossing) -> Result<Fillet> {
-    if std::ptr::eq(a, b) {
+    if std::ptr::eq(core::ptr::from_ref(a), core::ptr::from_ref(b)) {
         return Err(Error::Argument);
     }
     let tol = how.fillet.tolerance;

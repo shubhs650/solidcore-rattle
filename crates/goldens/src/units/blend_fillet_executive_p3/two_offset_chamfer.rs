@@ -4,6 +4,9 @@
 //! `SmConstantRadiusFS` with `pdOptSecondRadius` in the shim
 //! (`blend_fillet_executive_p3_two_offset_chamfer.inc`). Both sides build the body, pick
 //! the rim and, for `setbacks`, derive the two offsets from their own body.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::end_to_end::{section, status, topology};
 use crate::{HarnessError, Output};
@@ -30,13 +33,12 @@ struct Setbacks {
 }
 
 impl ::serde::Serialize for Setbacks {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Setbacks", 3)?;
-        __state.serialize_field("up", &self.up)?;
-        __state.serialize_field("along_up", &self.along_up)?;
-        __state.serialize_field("other", &self.other)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "up", &self.up)?;
+        ::serde::ser::entry(__sink, "along_up", &self.along_up)?;
+        ::serde::ser::entry(__sink, "other", &self.other)?;
+        __sink.close_object()
     }
 }
 
@@ -91,23 +93,22 @@ pub(super) struct TwoOffsetChamfer {
 }
 
 impl ::serde::Serialize for TwoOffsetChamfer {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("TwoOffsetChamfer", 13)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("height", &self.height)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("x_axis", &self.x_axis)?;
-        __state.serialize_field("y_axis", &self.y_axis)?;
-        __state.serialize_field("box_origin", &self.box_origin)?;
-        __state.serialize_field("box_size", &self.box_size)?;
-        __state.serialize_field("rim_z", &self.rim_z)?;
-        __state.serialize_field("offsets", &self.offsets)?;
-        __state.serialize_field("setbacks", &self.setbacks)?;
-        __state.serialize_field("body", &self.body)?;
-        __state.serialize_field("rim_nth", &self.rim_nth)?;
-        __state.serialize_field("rim_all", &self.rim_all)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "height", &self.height)?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "x_axis", &self.x_axis)?;
+        ::serde::ser::entry(__sink, "y_axis", &self.y_axis)?;
+        ::serde::ser::entry(__sink, "box_origin", &self.box_origin)?;
+        ::serde::ser::entry(__sink, "box_size", &self.box_size)?;
+        ::serde::ser::entry(__sink, "rim_z", &self.rim_z)?;
+        ::serde::ser::entry(__sink, "offsets", &self.offsets)?;
+        ::serde::ser::entry(__sink, "setbacks", &self.setbacks)?;
+        ::serde::ser::entry(__sink, "body", &self.body)?;
+        ::serde::ser::entry(__sink, "rim_nth", &self.rim_nth)?;
+        ::serde::ser::entry(__sink, "rim_all", &self.rim_all)?;
+        __sink.close_object()
     }
 }
 
@@ -181,14 +182,15 @@ enum Body {
 }
 
 impl ::serde::Serialize for Body {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Body::Cylinder => __serializer.serialize_unit_variant("Body", 0, "cylinder"),
+            Body::Cylinder => __sink.put_variant("cylinder"),
             Body::HalfArcSweep { seam_deg } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 1, "half_arc_sweep", 1)?;
-                __state.serialize_field("seam_deg", seam_deg)?;
-                __state.end()
+                __sink.open_variant("half_arc_sweep")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "seam_deg", seam_deg)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -596,6 +598,9 @@ fn run(k: &mut Kernel, input: &TwoOffsetChamfer) -> SolidResult<Vec<f64>> {
 #[cfg(test)]
 mod round_definition_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::super::end_to_end::round_definition_proof::{
         certified_blends, mass_bands, volume_band,
     };
@@ -687,6 +692,9 @@ mod round_definition_rows {
 #[cfg(test)]
 mod wr458_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::super::end_to_end::round_definition_proof::{
         certified_blends, mass_bands, volume_band,
     };

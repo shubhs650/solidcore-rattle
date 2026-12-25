@@ -1,0 +1,35 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the contracts of solidcore-base say. A finite float x stands for the rational `val x`.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.solidcore_base.types use
+    No, Undecided, Yes, geom-certified-Bounded as Bounded, geom-certified-Verdict as Verdict
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Float use Float, binary64
+from reals.Rational.Rat use abs, ℚ, ◌-◌, ◌//◌, ◌<◌, ◌≤◌
+from std.Path use ◌≡◌
+
+-- Higham's gamma_n = n u / (1 - n u) with u = 2 ^ -53, which is n / (2 ^ 53 - n), rounded once. It is never below n u.
+abbrev pub IsGamma : (n : ℕ) (result : Float) → Type 0
+IsGamma n result = N.◌<◌ n (2 ^ 52)
+    → IsFinite result
+      × (val result ≡ fl binary64 (n // N.◌-◌ (2 ^ 53) n))
+      × (n // (2 ^ 53) ≤ val result)
+
+-- ---- A computed value with a bound on its error
+
+-- q can be the exact value.
+abbrev pub Allows : Bounded → ℚ → Type 0
+Allows b q = IsFinite b.value → IsFinite b.bound → abs (val b.value - q) ≤ val b.bound
+
+-- The answer holds for every number that the bound allows.
+abbrev pub TellsAtMost : (b : Bounded) (tol : Float) → Verdict → Type 0
+TellsAtMost b tol Yes = IsFinite tol → (q : ℚ) → Allows b q → q ≤ val tol
+TellsAtMost b tol No = IsFinite tol → (q : ℚ) → Allows b q → val tol < q
+TellsAtMost b tol Undecided = Unit
+
+abbrev pub TellsAbove : (b : Bounded) (tol : Float) → Verdict → Type 0
+TellsAbove b tol Yes = IsFinite tol → (q : ℚ) → Allows b q → val tol < q
+TellsAbove b tol No = IsFinite tol → (q : ℚ) → Allows b q → q ≤ val tol
+TellsAbove b tol Undecided = Unit

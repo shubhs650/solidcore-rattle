@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Raw, clamped native tensor charts and closed raw pcurve trims.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::tensor::{self as ray, Control, Interval as I, MAX_DEGREE, ProofError, RayProof};
 use solidcore::eval::ray_spline::{Axis, Grid, MAX_CONTROLS, MAX_SPANS, Span, SplineError, reserved, trim_parity};
 use solidcore_record::brep::blend::BlendDefinition;

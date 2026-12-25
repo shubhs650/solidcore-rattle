@@ -7,6 +7,9 @@
 //! Johnson and Keerthi (1988, *A fast procedure for computing the distance between complex
 //! objects in three-dimensional space*), and the caller takes the gap of the direction it is given
 //! ([`gap`]), less what the points' rounding can carry.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore_kernel::Vec3;
 
@@ -161,6 +164,9 @@ pub(super) fn between(a: &[Vec3], b: &[Vec3], want: f64, hint: Vec3) -> (f64, Ve
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     fn cube(at: Vec3, half: f64) -> Vec<Vec3> {

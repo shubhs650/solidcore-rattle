@@ -1,0 +1,68 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The width by which an end moves is more than rounding can have lost.
+from Prim.Native.Nat use ◌^◌
+from Rattle.cad_geom.crate.proofs.Steps use Gave, Near, plus, times
+from Rattle.cad_geom.specs use least_width
+from RattleFloats.Proofs.ErrorFree use Good
+from RattleFloats.Proofs.Exact use //_same
+from RattleFloats.Proofs.Patterns use Good_in_range
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Arithmetic use add, mul
+from RattleIeee.Bits use of_bits
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use ℚ_algebra
+from reals.Solver.Order use abs_of_nonneg
+from std.Path use refl, ◌≡◌
+
+-- 2.3e-16 and 1.0e-300, as the compiler writes them
+abbrev pub relative : Float
+relative = of_bits binary64 4373156592758221004
+
+abbrev pub absolute : Float
+absolute = of_bits binary64 118622047889322841
+
+pub relative_is : val relative ≡ 1166238552209971 // (2 ^ 102)
+unfolding val
+relative_is = //_same _ _ _ _ omega omega omega
+
+pub absolute_is : val absolute ≡ 6032057205060441 // (2 ^ 1049)
+unfolding val
+absolute_is = refl
+
+pub good_relative : Good relative
+unfolding fits
+good_relative = (tt, tt)
+
+pub good_absolute : Good absolute
+unfolding fits
+good_absolute = (tt, tt)
+
+-- For an end that is no tiny number.
+mod _ (a m w : Float) (good : Good a) (nonneg : 𝟘 ≤ val a) (m_fit : T (fits binary64 m)) where
+  size : abs (val a * val relative) ≡ val a * val relative
+  size = abs_of_nonneg ℚ_algebra _ (
+      lin (multiple (val a) relative_is & nonneg) (reify atom) unfold follows in tt)
+
+  pub product_near : Gave m (mul binary64 (rounded binary64 a) (rounded binary64 relative))
+      → Near m (val a * val relative)
+  product_near = times a relative m good good_relative (
+      lin (size & multiple (val a) relative_is & (Good_in_range a good).1 & nonneg) (reify atom)
+        unfold follows in tt)
+
+  pub sum_near : Near m (val a * val relative)
+      → Gave w (add binary64 (rounded binary64 m) (rounded binary64 absolute))
+      → IsFinite w × (least_width (val a) ≤ val w)
+  sum_near (fine, low, high, _) gave =
+      let facts = low & high & size & multiple (val a) relative_is & absolute_is & nonneg & (Good_in_range a good).1 in
+      let whole : abs (val m + val absolute) ≡ val m + val absolute =
+        abs_of_nonneg ℚ_algebra _ (lin facts (reify atom) unfold follows in tt) in
+      let (w_fine, _, w_high, _) =
+        plus m absolute w (fine, m_fit) good_absolute
+          (lin (facts & whole) (reify atom) unfold follows in tt) gave in
+      (w_fine, lin (facts & whole & w_high & abs_of_nonneg ℚ_algebra _ nonneg) (reify atom) unfold follows in tt)

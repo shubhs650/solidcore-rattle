@@ -10,6 +10,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::continuity::principal_curvatures;
 use solidcore_ops::curve::{curve_deviation, curve_surface_deviation};

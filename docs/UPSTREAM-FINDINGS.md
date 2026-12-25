@@ -24,3 +24,31 @@ its tests, `solidcore-ops/src/geodesic.rs` and two test-data files of `solidcore
 - What: of 40,000 random triangulations with constraints, 2 don't end and 208 panic, and the port does the same in each.
   Cases 2512 and 21692 of `tools/parity/triangulations` don't end.
 - Effect on solidcore: it limits the number of vertices, not the time. No case in its tests is known to meet this.
+
+## 4. A test of `goldens` that the pinned version itself fails
+
+- Where: `goldens::units::intersect_api_intersectors::tests::offset_axis_drops_only_points_that_are_no_contacts`.
+- What: with the tolerance 5.15e-3, it expects the intersection of two surfaces of revolution to have 4 parts of type `Touching`. Both
+  versions give 4 of type `Crossing`, with the same coordinates. The same calls in a small program compiled by rustc against the Rust
+  version show it.
+- Effect: the test fails in both versions. It is left as it is.
+
+## 5. Stored values of `goldens` that the pinned version doesn't give here
+
+- Where: `goldens::certify::trim_tolerance::fillet_executive_p3`, which compares a run with
+  `crates/goldens/src/certify/trim_tolerance_rows.jsonl`.
+- What: for 5 cases of `blend.fillet_executive_p3`, 19 stored values (mass properties, and one tolerance) differ from the
+  port's run, most in the last digits. The Rust version, built here by rustc 1.99.1 without optimisation and run on the same unit, gives
+  each of the port's 19 values bit for bit, and none of the stored ones. So the table comes from another machine or build.
+- Effect: the test fails under Rattle. Rust's own test wasn't run: building the tests of `goldens` with rustc needs more memory than
+  this machine has.
+
+## 6. A knot inserted just past the domain's end leaves knots that decrease
+
+- Where: `solidcore_nurbs::knot_cut::insert_knot_with`, and `insert_row` in `spline.rs`.
+- What: `find_span` takes a parameter that lies past the domain by rounding only (8 ulps of its size) for one at the end. The insertion
+  then writes the parameter itself between the knots, not the end. With the knots 0, 0, 1, 1 and the parameter 1 + 2⁻⁵², the Rust version
+  returns 0, 0, 1.0000000000000002, 1, 1. The function refuses such a vector as input, and so does `check_knots`.
+- Effect: a cut at a rounded parameter can give a curve that the next step refuses, or, inserted again, the error "knots must be finite and
+  not decrease". No case in the tests is known to meet this. It was found while writing a contract for the insertion.
+- Suggested upstream: insert the parameter that `find_span` brought into the domain.

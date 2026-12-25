@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Coordinate frames and borrowed profile geometry for interchange.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::mesh::Mesh;
 use super::triangulate::triangulate;
@@ -207,6 +210,9 @@ impl ProfileExtrusion<'_> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::face::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::face::p1::*;
+pub use ::solidcore_brep6::topology::face::p1::*;
 
 use core::cmp::Ordering;
 
@@ -59,8 +59,8 @@ use crate::topology::{
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::geom::attribute::ObjectKey;
     use crate::intersect::point_class::{ClassObject, ClassObjectKind};
@@ -728,6 +728,7 @@ pub mod swap_refused_tests {
 
 #[cfg(test)]
 pub mod seam_completion_fault_tests {
+use crate::methods::*;
 
     use super::seam_faults::{SeamFaults, FAULTS};
     use super::*;

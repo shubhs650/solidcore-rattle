@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::surface::surface::p2::*;
+pub use ::solidcore_brep4::surface::surface::p2::*;
 
 use std::borrow::Cow;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -92,6 +92,7 @@ pub use crate::error::SM_ERR_UNKNOWN;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 
@@ -1379,6 +1380,7 @@ pub mod tests {
 
 #[cfg(test)]
 pub mod curve_on_classify_tests {
+use crate::methods::*;
 
     use super::*;
     use crate::intersect::point_class::ClassObjectKind;
@@ -1456,6 +1458,7 @@ pub mod curve_on_classify_tests {
 
 #[cfg(test)]
 pub mod owner_zone_tol_tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::assert_array::labels::FACE_TYPE;
@@ -1638,8 +1641,8 @@ pub mod owner_zone_tol_tests {
 
 #[cfg(test)]
 pub mod kernel_dispatch_tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::iso_curve::IsoCurve;
     use crate::surface::surface::p1::{evaluate_1st_derivatives, CsIntersectEnfo};
@@ -1797,6 +1800,7 @@ pub mod issue_892_tests {
 
 #[cfg(test)]
 pub mod made_kind_tests {
+use crate::methods::*;
 
     use super::*;
     use crate::math::{Point3, Vec3};
@@ -1907,6 +1911,7 @@ pub mod made_kind_tests {
 
 #[cfg(test)]
 pub mod swap_definition_tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::axis2_placement::Axis2Placement;
@@ -2026,8 +2031,8 @@ pub mod swap_definition_tests {
 
 #[cfg(test)]
 pub mod order_dependence_tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::curve::CurveKind;
     use crate::math::det;

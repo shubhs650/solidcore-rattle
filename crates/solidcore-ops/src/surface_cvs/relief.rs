@@ -8,6 +8,9 @@
 //! ([`solidcore::surface::relief_field`]). Its four edges and every other face stay as they are, and
 //! the relief leaves them with the face's own tangent plane and curvature. Ops sequences the
 //! kernel's calls; the outline, the fit and what each is checked against are the kernel's.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::nurbs::b_spline_surface::BSplineSurface;
 use solidcore::query::moved_face::moved_face_meets;

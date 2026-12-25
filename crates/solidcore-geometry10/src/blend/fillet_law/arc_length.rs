@@ -1,0 +1,503 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! Not upstream (T-5031): the edge parameter a fillet law reads, taken to arc length.
+//!
+//! Upstream's laws run in the edge's own parameter: a "linear" law from `r0` to `r1` is
+//! linear in that parameter, which on a curve whose parameter is not proportional to its
+//! arc length (a rational arc, a spline) is not linear along the edge. The rounds of the
+//! other kernels and the brep-bench cases read the law along the edge's length. A law with
+//! an [`ArcLengthMap`] reads, in place of the edge parameter `t`, the parameter `u(t)` that
+//! runs in proportion to the arc length and keeps the edge's interval `[t0, t1]` fixed:
+//!
+//! `u(t) = t0 + (t1 - t0) (s(t) - s(t0)) / (s(t1) - s(t0))`,
+//!
+//! `s` the arc length along the curve. The law, as a function of `u`, is the law it was,
+//! so every law kind (linear, B-spline, the control radii) runs in arc length with one map.
+//!
+//! On a curve whose speed `|C'|` is constant (a line, any curve parametrised by its arc
+//! length or in proportion to it) `u(t) = t` exactly and no map is kept. Otherwise the map
+//! is a table of `s`, `s' = |C'|` and `s'' = C' . C'' / |C'|` at nodes along the curve (32 per
+//! span of the curve's knots), `s` integrated between nodes by 8-point Gauss-Legendre, read
+//! between them by quintic Hermite interpolation (exact for `s'` and `s''` at the nodes).
+//! The table runs past the edge's ends along the curve's own continuation (its end spans'
+//! polynomials), as the round's run-on reads the law there; past the table `s` continues
+//! linearly with its end slope.
+pub use ::solidcore_geometry7::blend::fillet_law::arc_length::*;
+use crate::methods::*;
+
+use super::{FilletLaw, FilletLawKind};
+use crate::curve::curve::{Curve, CurveKind};
+use crate::geom::extent1d::Extent1d;
+use crate::geom::vector3d::Point3;
+use crate::kernel::Kernel;
+use crate::nurbs::b_spline_curve::p1::{BSplineCurveForm, CanonicalData, KnotType};
+use crate::nurbs::b_spline_curve::BSplineCurve;
+use crate::{Result, Vec3};
+
+/// What evaluates the curve's first two derivatives for the table.
+pub enum Source<'a> {
+    /// A B-spline (the kind's B-spline part), evaluated past its ends as its end spans'
+    /// polynomials.
+    BSpline(BSplineCurve),
+    /// Any other curve, through its own evaluation (on its interval only).
+    Curve(&'a Kernel, &'a Curve),
+}
+
+impl Source<'_> {
+    /// `C'(t)` and `C''(t)` (from the left, or the right); `None` where the evaluation fails
+    /// or is not finite.
+    fn derivatives(&self, t: f64, from_left: bool) -> Result<Option<(Vec3, Vec3)>> {
+        // (the evaluations' flag picks the span above a knot when set: `false` reads the
+        // span below it, as `FilletLaw::corner_parameters` reads a law's left slope)
+        let upper = !from_left;
+        let values = match self {
+            Self::BSpline(c) => c.evaluate(t, 2, upper, false),
+            Self::Curve(k, c) => c.evaluate(k, t, 2, upper, false),
+        };
+        let values = match values {
+            Ok(v) => v,
+            Err(e) if e.is_unported_or_cancelled() => return Err(e),
+            Err(_) => return Ok(None),
+        };
+        let (Some(&d1), Some(&d2)) = (values.get(1), values.get(2)) else {
+            return Ok(None);
+        };
+        let finite = |v: Vec3| v.x.is_finite() && v.y.is_finite() && v.z.is_finite();
+        Ok((finite(d1) && finite(d2)).then_some((d1, d2)))
+    }
+
+    /// `s'` and `s''` at `t` from one side; `None` where the curve has no speed there.
+    fn slopes(&self, t: f64, from_left: bool) -> Result<Option<Slopes>> {
+        let Some((d1, d2)) = self.derivatives(t, from_left)? else {
+            return Ok(None);
+        };
+        let ds = d1.length();
+        if !(ds > 0.0 && ds.is_finite()) {
+            return Ok(None);
+        }
+        Ok(Some(Slopes {
+            ds,
+            dds: d1.dot(d2) / ds,
+        }))
+    }
+
+    /// The node at `t` (its `s` left 0); `None` where the curve has no speed there.
+    fn node(&self, t: f64) -> Result<Option<Node>> {
+        let (Some(left), Some(right)) = (self.slopes(t, true)?, self.slopes(t, false)?) else {
+            return Ok(None);
+        };
+        Ok(Some(Node {
+            t,
+            s: 0.0,
+            left,
+            right,
+        }))
+    }
+
+    /// The arc length from `a` to `b` (Gauss-Legendre); `None` where an evaluation fails.
+    fn length(&self, a: f64, b: f64) -> Result<Option<f64>> {
+        let (mid, half) = (0.5 * (a + b), 0.5 * (b - a));
+        let mut sum = 0.0;
+        for (x, w) in GL_X.iter().zip(GL_W) {
+            for t in [mid - half * x, mid + half * x] {
+                // (inside the piece: one side is the other)
+                let Some((d1, _)) = self.derivatives(t, false)? else {
+                    return Ok(None);
+                };
+                sum += w * d1.length();
+            }
+        }
+        Ok(Some(sum * half))
+    }
+}
+
+/// Methods of [`ArcLengthMap`] that need more than its own crate has.
+pub trait ArcLengthMapInGeometry10: Sized {
+    fn for_edge(
+        k: &Kernel,
+        curve: &Curve,
+        interval: &Extent1d,
+        run_on: f64,
+    ) -> Result<Option<Self>>;
+}
+
+impl ArcLengthMapInGeometry10 for ArcLengthMap {
+    /// The map of `curve` over the edge interval `interval`: `None` where the curve's
+    /// parameter already runs in proportion to its arc length (a line; any curve of
+    /// constant speed), and where the interval is empty or not finite or the curve has no
+    /// speed somewhere on it (a law there keeps the edge's parameter), and where a piece of
+    /// the table on the edge cannot be refined to an increasing map that holds the length
+    /// ([`refine`]; a curve whose weights vary wildly).
+    ///
+    /// `run_on` is how far past each end, as a share of the interval, the table follows
+    /// the curve's continuation.
+    ///
+    /// # Errors
+    ///
+    /// [`crate::SolidError::Unported`] and cancellations from the curve's evaluation.
+    fn for_edge(
+        k: &Kernel,
+        curve: &Curve,
+        interval: &Extent1d,
+        run_on: f64,
+    ) -> Result<Option<Self>> {
+        let (t0, t1) = (interval.min(), interval.max());
+        if !(t0.is_finite() && t1.is_finite() && t1 > t0) {
+            return Ok(None);
+        }
+        let length = t1 - t0;
+        let bspline = match curve.kind() {
+            CurveKind::Line(_) => return Ok(None),
+            CurveKind::BSpline(c) => Some(c),
+            CurveKind::Ellipse(c) => Some(c.base()),
+            CurveKind::Hyperbola(c) => Some(c.base()),
+            CurveKind::Parabola(c) => Some(c.base()),
+            _ => None,
+        };
+        let (source, breaks, pieces, reach) = match bspline {
+            Some(c) => {
+                let (knots, _) = c.knots(None)?;
+                let mut c = c.clone();
+                c.set_out_of_bounds_enabled(true);
+                let reach = (run_on.max(0.0) * length).max(0.0);
+                (Source::BSpline(c), knots, PIECES_PER_SPAN, reach)
+            }
+            None => (Source::Curve(k, curve), Vec::new(), PIECES_NO_KNOTS, 0.0),
+        };
+        let (a, b) = (t0 - reach, t1 + reach);
+        // the breakpoints: the table's ends, the edge's ends and the knots between
+        let mut cuts: Vec<f64> = [a, t0, t1, b]
+            .into_iter()
+            .chain(breaks.into_iter().filter(|&t| t > a && t < b))
+            .collect();
+        cuts.sort_by(f64::total_cmp);
+        cuts.dedup_by(|x, y| (*x - *y).abs() <= 1.0e-14 * (1.0 + x.abs() + y.abs()));
+        let mut ts = Vec::new();
+        for pair in cuts.windows(2) {
+            let [lo, hi] = *pair else {
+                continue;
+            };
+            let n = if lo >= t0 && hi <= t1 {
+                pieces
+            } else {
+                // the run-on: as many nodes for its length as the edge has for its own
+                pieces.max(PIECES_PER_SPAN)
+            };
+            for i in 0..n {
+                ts.push(lo + (hi - lo) * (i as f64) / (n as f64));
+            }
+        }
+        ts.push(b);
+        // the nodes on the edge itself must all evaluate; past its ends the table stops at
+        // the first node that does not
+        let first_on_edge = ts.iter().position(|&t| t >= t0).unwrap_or(0);
+        let mut nodes: Vec<Node> = Vec::new();
+        let mut before = Vec::new();
+        for &t in ts.iter().take(first_on_edge).rev() {
+            match source.node(t)? {
+                Some(n) => before.push(n),
+                None => break,
+            }
+        }
+        before.reverse();
+        nodes.extend(before);
+        for &t in ts.iter().skip(first_on_edge) {
+            match source.node(t)? {
+                Some(n) => nodes.push(n),
+                None if t <= t1 => return Ok(None),
+                None => break,
+            }
+        }
+        if nodes.len() < 2 {
+            return Ok(None);
+        }
+        let (lo, hi) = nodes.iter().fold((f64::INFINITY, 0.0_f64), |(lo, hi), n| {
+            (
+                lo.min(n.left.ds).min(n.right.ds),
+                hi.max(n.left.ds).max(n.right.ds),
+            )
+        });
+        if hi - lo <= CONSTANT_SPEED * hi {
+            return Ok(None);
+        }
+        // the arc length from the table's start, each piece refined until the interpolant
+        // is monotone and holds the length (`refine`); a run-on piece that cannot be ends the
+        // table there, a piece on the edge leaves the law on the edge's parameter
+        let mut refined: Vec<Node> = Vec::new();
+        let mut pieces = nodes.into_iter();
+        let Some(mut start) = pieces.next() else {
+            return Ok(None);
+        };
+        start.s = 0.0;
+        refined.push(start);
+        for next in pieces {
+            match refine(&source, start, next, MAX_REFINE)? {
+                Some(more) => {
+                    if let Some(&end) = more.last() {
+                        start = end;
+                    }
+                    refined.extend(more);
+                }
+                None if next.t <= t1 && start.t >= t0 => return Ok(None),
+                None if start.t < t0 => {
+                    // a run-in piece that cannot be refined: the table starts after it
+                    refined.clear();
+                    let mut fresh = next;
+                    fresh.s = 0.0;
+                    refined.push(fresh);
+                    start = fresh;
+                }
+                None => break,
+            }
+        }
+        let nodes = refined;
+        let (Some(&first), Some(&last)) = (nodes.first(), nodes.last()) else {
+            return Ok(None);
+        };
+        if nodes.len() < 2 {
+            return Ok(None);
+        }
+        let mut map = Self {
+            interval: *interval,
+            first,
+            last,
+            nodes,
+            s0: 0.0,
+            scale: 1.0,
+        };
+        let (s_start, s_end) = (map.arc(t0).0, map.arc(t1).0);
+        if s_end.partial_cmp(&s_start) != Some(core::cmp::Ordering::Greater) {
+            return Ok(None);
+        }
+        map.s0 = s_start;
+        map.scale = length / (s_end - s_start);
+        Ok(Some(map))
+    }
+}
+
+/// Methods of [`FilletLaw`] that need more than its own crate has.
+pub trait FilletLawInGeometry10: Sized {
+    fn along_arc_length(
+        &self,
+        k: &Kernel,
+        curve: &Curve,
+        interval: &Extent1d,
+        reverse: bool,
+        run_on: f64,
+    ) -> Result<Option<Self>>;
+}
+
+impl FilletLawInGeometry10 for FilletLaw {
+    /// Not upstream (T-5031): this law, read along the arc length of `curve` over the edge
+    /// interval `interval` (the law running from its end when `reverse`), as a B-spline law
+    /// of the edge's own parameter; `None` where the curve's parameter already runs with its
+    /// length ([`ArcLengthMap::for_edge`]), for the base law, for a law that keeps its
+    /// parameter ([`FilletLaw::keeps_parameter`]), and (for now) for a law with
+    /// corners ([`FilletLaw::corner_parameters`]), which keeps the edge's parameter: a
+    /// law-cornered round's pieces carry each side's law on past its corner as that side's end
+    /// span, and the end piece of this fitted law, a short quintic, does not continue as the
+    /// side's own law does.
+    ///
+    /// The law read at the edge parameter `t` is this law's at `u(t)`, the parameter that
+    /// runs with the arc length ([`ArcLengthMap`]). As a function of the share `T` of the
+    /// interval (from the law's start) it is a piecewise quintic: on each piece between the
+    /// map's nodes (the curve's knots among them), the Hermite quintic of its value and first
+    /// two derivatives at the piece's ends (each from inside the piece), a piece halved until it
+    /// is within `1e-12` of the radius of the law at three points inside it (`None`, the law
+    /// left on the edge's parameter, where a piece is not after [`MAX_HALVINGS`]). The pieces join
+    /// with the law's value and slope, so this law has no corners. Its edge
+    /// map is `[0, 1]`, and its curve runs on past the edge's ends, `run_on` of the interval
+    /// at each, as the law continued along the curve's own continuation (the trace's run-on
+    /// reads it there); further out it continues as its end pieces' polynomials, as any
+    /// B-spline law does.
+    ///
+    /// # Errors
+    ///
+    /// [`crate::SolidError::Unported`] and cancellations from the curve's evaluation; those
+    /// of the law's evaluation and of the law curve's construction.
+    fn along_arc_length(
+        &self,
+        k: &Kernel,
+        curve: &Curve,
+        interval: &Extent1d,
+        reverse: bool,
+        run_on: f64,
+    ) -> Result<Option<Self>> {
+        if self.keeps_parameter || matches!(self.kind, FilletLawKind::Base) {
+            return Ok(None);
+        }
+        // a law with corners keeps the edge's parameter: a law-cornered round's pieces carry
+        // each side's law on past its corner as the side's end span, which a piece of the
+        // fitted law (a short quintic) does not continue as the side's own law does
+        if !self.corner_parameters(interval, reverse)?.is_empty() {
+            return Ok(None);
+        }
+        let Some(map) = ArcLengthMap::for_edge(k, curve, interval, run_on)? else {
+            return Ok(None);
+        };
+        let (t0, t1) = (interval.min(), interval.max());
+        let length = t1 - t0;
+        let sign = if reverse { -1.0 } else { 1.0 };
+        let t_of = |share: f64| {
+            if reverse {
+                t1 - share * length
+            } else {
+                t0 + share * length
+            }
+        };
+        let share_of = |t: f64| {
+            if reverse {
+                (t1 - t) / length
+            } else {
+                (t - t0) / length
+            }
+        };
+        // the pieces' ends: the map's nodes
+        let mut cuts: Vec<f64> = map.node_parameters().map(share_of).collect();
+        // the law over the edge and as far past its ends as the map follows the curve
+        let (lo, hi) = {
+            let ends = [share_of(map.first.t), share_of(map.last.t)];
+            (
+                ends[0].min(ends[1]).max(-run_on),
+                ends[0].max(ends[1]).min(1.0 + run_on),
+            )
+        };
+        cuts.extend([lo, 0.0, 1.0, hi]);
+        cuts.retain(|x| x.is_finite() && (lo..=hi).contains(x));
+        cuts.sort_by(f64::total_cmp);
+        cuts.dedup_by(|x, y| (*x - *y).abs() <= 1.0e-13);
+        let mut law = self.clone();
+        // the law's value and derivatives by T at the share T, from the left of T or its right
+        let mut at = |share: f64, from_left: bool| -> Result<Node> {
+            let t = t_of(share);
+            let t_side = if reverse { !from_left } else { from_left };
+            let [u, du, ddu] = map.values_side(t, t_side);
+            // (the law's flag, as the curve's, picks the span above a knot when set)
+            let [r, ru, ruu] = law.evaluate_side(u, interval, reverse, !from_left)?;
+            let (rt, rtt) = (ru * du, ruu * du * du + ru * ddu);
+            let slopes = Slopes {
+                ds: rt * sign * length,
+                dds: rtt * length * length,
+            };
+            Ok(Node {
+                t: share,
+                s: r,
+                left: slopes,
+                right: slopes,
+            })
+        };
+        let mut pieces: Vec<[f64; 6]> = Vec::new();
+        let mut knots: Vec<f64> = Vec::new();
+        for pair in cuts.windows(2) {
+            let [a, b] = *pair else {
+                continue;
+            };
+            let start = at(a, false)?;
+            let end = at(b, true)?;
+            if !fit_piece(&mut at, start, end, 0, &mut pieces, &mut knots)? {
+                return Ok(None);
+            }
+        }
+        let (Some(&first), Some(last)) = (cuts.first(), pieces.last()) else {
+            return Ok(None);
+        };
+        // one B-spline of degree 5: each piece's Bezier points, the joints shared
+        let mut cps = Vec::new();
+        for piece in &pieces {
+            for &x in piece.iter().take(5) {
+                cps.push(Point3::new(x, 0.0, 0.0));
+            }
+        }
+        cps.push(Point3::new(last[5], 0.0, 0.0));
+        let mut unique = vec![first];
+        unique.extend(knots.iter().copied());
+        let mut mults = vec![5; unique.len()];
+        if let Some(m) = mults.first_mut() {
+            *m = 6;
+        }
+        if let Some(m) = mults.last_mut() {
+            *m = 6;
+        }
+        let law_curve = BSplineCurve::create_canonical(&CanonicalData {
+            dim: 3,
+            degree: 5,
+            control_points: &cps,
+            form: BSplineCurveForm::Unspecified,
+            knot_multiplicities: &mults,
+            knots: &unique,
+            knot_type: KnotType::Unspecified,
+            weights: None,
+            trim: None,
+        })?;
+        Ok(Some(Self {
+            kind: FilletLawKind::BSpline {
+                law_curve,
+                extended_law: None,
+            },
+            edge_map: Extent1d::from_min_max(0.0, 1.0),
+            edge_arc_length: self.edge_arc_length,
+            extended: self.extended.clone(),
+            section: self.section,
+            keeps_parameter: false,
+        }))
+    }
+}
+
+/// The table's piece from `a` to `b` (`a.s` set): the nodes after `a` up to `b`, their `s`
+/// set, the piece halved until on each part the Gauss-Legendre length agrees with its halves'
+/// sum, the quintic Hermite interpolant meets the length at a quarter, the middle and three
+/// quarters, all to [`TABLE_FIT`],
+/// and its slope is positive at seven points inside (so the map is increasing); `None` where
+/// that takes more than `halvings` halvings or the curve has no speed at a middle (a curve whose
+/// weights vary wildly, whose map then is not made).
+fn refine(source: &Source<'_>, a: Node, b: Node, halvings: u32) -> Result<Option<Vec<Node>>> {
+    let m = 0.5 * (a.t + b.t);
+    let (Some(whole), Some(left), Some(right)) = (
+        source.length(a.t, b.t)?,
+        source.length(a.t, m)?,
+        source.length(m, b.t)?,
+    ) else {
+        return Ok(None);
+    };
+    let Some(mut mid) = source.node(m)? else {
+        return Ok(None);
+    };
+    mid.s = a.s + left;
+    let mut end = b;
+    end.s = a.s + left + right;
+    let tol = TABLE_FIT * (1.0 + a.s.abs() + whole.abs());
+    let (at_mid, _, _) = hermite(a, end, m);
+    let increasing = (1..8).all(|i| {
+        let (_, ds, _) = hermite(a, end, a.t + (b.t - a.t) * f64::from(i) / 8.0);
+        ds > 0.0
+    });
+    // the interpolant against the length at a quarter and three quarters too
+    let mut quarters = true;
+    for (x, from, base) in [(0.25, a.t, a.s), (0.75, m, mid.s)] {
+        let q = a.t + (b.t - a.t) * x;
+        let Some(part) = source.length(from, q)? else {
+            return Ok(None);
+        };
+        let (fitted, _, _) = hermite(a, end, q);
+        quarters &= (fitted - (base + part)).abs() <= tol;
+    }
+    let holds = quarters && (whole - left - right).abs() <= tol && (at_mid - mid.s).abs() <= tol;
+    if holds && increasing && left > 0.0 && right > 0.0 {
+        return Ok(Some(vec![end]));
+    }
+    if halvings == 0 {
+        return Ok(None);
+    }
+    let Some(mut first) = refine(source, a, mid, halvings - 1)? else {
+        return Ok(None);
+    };
+    // (the second half starts where the first half's own lengths end, not at this piece's
+    // coarser `left`)
+    if let Some(end_of_first) = first.last() {
+        mid.s = end_of_first.s;
+    }
+    let Some(second) = refine(source, mid, b, halvings - 1)? else {
+        return Ok(None);
+    };
+    first.extend(second);
+    Ok(Some(first))
+}

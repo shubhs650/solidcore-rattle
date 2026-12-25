@@ -7,6 +7,9 @@
 //! `check_brep` failed `SmBrep` test #61 on every edge. The geometry is right; upstream's
 //! owner is the edge itself and its check passes.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, dead_code)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::curve::curve::Curve;
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};

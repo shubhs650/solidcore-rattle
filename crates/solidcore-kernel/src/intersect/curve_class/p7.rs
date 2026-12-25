@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p7` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::curve_class::p7::*;
+pub use ::solidcore_brep6::intersect::curve_class::p7::*;
 
 use std::borrow::Cow;
 
@@ -45,8 +45,8 @@ use super::p1::{
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::line::{BoundedLineOptions, Line};
     use crate::intersect::point_class::ClassObjectKind as K;

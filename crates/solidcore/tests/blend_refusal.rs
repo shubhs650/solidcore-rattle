@@ -24,7 +24,13 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+ // test helpers
 
 use solidcore::blend::blend_refusal::{
     chain_continuation, round_too_small, tangent_chain, BlendRefusal, NotBlendable,

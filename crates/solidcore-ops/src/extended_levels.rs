@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Where the lines along a plane's normal meet a surface carried on without end: the kernel's
 //! [`solidcore::geom::extended_levels::extended_levels`] on records' numbers. Ops converts.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::extended_levels::{self as k, Carried as KCarried};
 use solidcore::geom::vector3d::Vec3;

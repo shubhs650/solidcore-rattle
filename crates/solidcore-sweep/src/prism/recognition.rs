@@ -6,6 +6,9 @@
 //! Higham, Accuracy and Stability of Numerical Algorithms, second edition, rounding errors.
 //! Decisions use the original stored values and outward error enclosures, never samples.
 //! Deviations: none. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::profile::{Loop2, Seg2};
 use crate::geom::certified::{next_down, next_up};

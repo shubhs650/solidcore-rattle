@@ -2,7 +2,7 @@
 //! What `nurbs::nurbs_crv` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::if_not_else)]
 
-pub use ::solidcore_geometry::nurbs::nurbs_crv::*;
+pub use ::solidcore_geometry1::nurbs::nurbs_crv::*;
 
 use crate::error::nurbs::BSplineFailure;
 use crate::error::{nurbs::NurbsFailure, Result, SolidError};

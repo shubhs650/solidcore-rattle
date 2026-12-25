@@ -9,6 +9,9 @@
 //! `COMPLEX_TRIANGULATED_FACE` (strips and fans), which usually share one `COORDINATES_LIST`.
 //! Every index in the file counts from 1. A corner is an index into the face's `pnindex`, which
 //! holds indices into the coordinates, or into the coordinates themselves where `pnindex` is empty.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{HashMap, HashSet};
 

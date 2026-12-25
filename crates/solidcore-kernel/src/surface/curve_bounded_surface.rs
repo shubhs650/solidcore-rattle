@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::curve_bounded_surface` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::curve_bounded_surface::*;
+pub use ::solidcore_geometry9::surface::curve_bounded_surface::*;
 
 use crate::curve::curve::Curve;
 use crate::error::{Result, SolidError};
@@ -21,6 +21,7 @@ use crate::topology::geometry_write::{write_curve_at, write_surface_at};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::curve::p2::BSPLINE_CURVE_TYPE;

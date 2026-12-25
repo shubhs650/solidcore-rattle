@@ -2,6 +2,9 @@
 //! The mesh path ([`crate::mesh()`]): every face by constrained Delaunay with lattice seeds and
 //! shaping by its triangles in 3D, closed, sized by the spec and the caller's size function, the
 //! same plan for any number of threads.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

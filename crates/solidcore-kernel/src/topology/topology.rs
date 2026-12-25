@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::topology` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::topology::*;
+pub use ::solidcore_brep1::topology::topology::*;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -17,8 +17,8 @@ use crate::topology::{edge, vertex, Brep, BrepId, EdgeId, FaceId};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::kernel::Kernel;
 

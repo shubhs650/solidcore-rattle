@@ -4492,6 +4492,9 @@ impl Curve {
 #[cfg(test)]
 mod tests {
     //! Tests for profile-segment placement and the loft it feeds.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
     use super::*;
     use solidcore::geom::extent2d::Extent2d;

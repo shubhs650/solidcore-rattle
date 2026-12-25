@@ -24,6 +24,9 @@
 //! Upstream: none (not in SMLib).
 //!
 //! Deviations: no upstream counterpart.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::certify::Cover;
 use super::planar::{after, Seg, P2};

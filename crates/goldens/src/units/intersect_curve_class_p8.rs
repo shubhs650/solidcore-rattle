@@ -4,6 +4,9 @@
 //! upstream `source/SMLib/src/SmCurveClass.cpp`; checked against its golden.
 //! The output includes complete interval partition and start/mid/end labels,
 //! object identities, curve parameters and gaps. No absolute tolerance floors.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::case::CaseContext;
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};
@@ -38,11 +41,10 @@ struct Input {
 }
 
 impl ::serde::Serialize for Input {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Input", 1)?;
-        __state.serialize_field("record", &self.record)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "record", &self.record)?;
+        __sink.close_object()
     }
 }
 

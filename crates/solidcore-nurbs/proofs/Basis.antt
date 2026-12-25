@@ -1,0 +1,222 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The basis functions of a span aren't negative
+from Prim.Native.Nat use ℕ, suc, zero, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌, ◌^◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound
+from Rattle.core.specs.Sequences.Slice use Gets, GetsOr, HasAt, LendsAt
+from Rattle.core.specs.Traits.Iterator use
+    Compares, Counting, CountsThrough, Enumerates, Enumerating, IsSum, Lending, Follows, Lifted, Limits, YieldsFirstMut
+from Rattle.solidcore_nurbs.crate.proofs.NotNegative use as_made, divided, IsNotZero, made, multiplied, nothing, subtracted, summed
+from Rattle.solidcore_nurbs.crate.proofs.Spans use picked, the_same
+from Rattle.solidcore_nurbs.specs use AreNotNegative, HasMade, IsAscending, IsIn, IsNotNegative, Lends
+from RattleGenerated.Prelude use ThisTarget, usize_bits
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Arithmetic use add, div, mul, sub
+from RattleIeee.Compare use eq, level
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, down, fin, inf, nan, up
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from RattleIntegers.Integer use pos
+from RattleOwnership.References use MutValue, RefValue
+from native.List use get_elem?, length, set
+use reals.Rational.Rat as Q
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, ap₂, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- ---- Numbers
+
+-- A difference of knots and parameter, an sum, a product and a quotient as the code makes them
+pub distance : (x y r : Float) → IsFinite x → IsFinite y → Q.◌≤◌ (val y) (val x)
+    → canonicalize r ≡ sub binary64 (canonicalize x) (canonicalize y)
+    → IsNotNegative r
+distance x y r x_fine y_fine ordered is =
+    as_made r (subst⁻¹ IsNotNegative (is ∙ ap₂ (sub binary64) (plain x x_fine) (plain y y_fine)) (subtracted x y x_fine y_fine ordered))
+  where
+    plain : (x : Float) → IsFinite x → canonicalize x ≡ x
+    plain (nan _ _ _) never = absurd never
+    plain (inf _) never = absurd never
+    plain (fin _ _ _) _ = refl
+
+pub plus : (x y r : Float) → IsNotNegative x → IsNotNegative y → canonicalize r ≡ add binary64 (canonicalize x) (canonicalize y) → IsNotNegative r
+plus x y r x_fine y_fine is = as_made r (subst⁻¹ IsNotNegative is (summed _ _ (made x x_fine) (made y y_fine)))
+
+pub times : (x y r : Float) → IsNotNegative x → IsNotNegative y → canonicalize r ≡ mul binary64 (canonicalize x) (canonicalize y) → IsNotNegative r
+times x y r x_fine y_fine is = as_made r (subst⁻¹ IsNotNegative is (multiplied _ _ (made x x_fine) (made y y_fine)))
+
+both_none : (s : Bool) (a b : ℕ) → a ≡ 0 → b ≡ 0 → level s a false b ≡ true
+both_none false a b is is' = rw (is, is') refl
+both_none true a b is is' = rw (is, is') refl
+
+pub over : (x y r : Float) → IsNotNegative x → IsNotNegative y → eq y (fin false 0 (pos 0)) ≡ false
+    → canonicalize r ≡ div binary64 (canonicalize x) (canonicalize y)
+    → IsNotNegative r
+over x y r x_fine y_fine nonzero is =
+    as_made r (subst⁻¹ IsNotNegative is (divided _ _ (made x x_fine) (made y y_fine) (not_zero y nonzero)))
+  where
+    not_zero : (y : Float) → eq y (fin false 0 (pos 0)) ≡ false → IsNotZero (canonicalize y)
+    not_zero (nan _ _ _) _ = tt
+    not_zero (inf _) _ = tt
+    not_zero (fin false m e) nonzero = λ zeros. absurd (cc only (nonzero, both_none false (m * up e * down (pos 0)) (0 * up (pos 0) * down e) (nothing m (up e) (down (pos 0)) zeros) (nothing 0 (up (pos 0)) (down e) refl)))
+    not_zero (fin true m e) nonzero = λ zeros. absurd (cc only (nonzero, both_none true (m * up e * down (pos 0)) (0 * up (pos 0) * down e) (nothing m (up e) (down (pos 0)) zeros) (nothing 0 (up (pos 0)) (down e) refl)))
+
+-- ---- Lists
+
+pushed : (done : List Float) (x : Float) → AreNotNegative (length done) done → IsNotNegative x
+    → AreNotNegative (suc (length done)) (done ++ x ∷ [])
+pushed [] x _ fine zero y _ at = subst IsNotNegative (the_same refl at) fine
+pushed [] x _ fine (suc i) y less at = absurd omega
+pushed (z ∷ done) x all fine zero y _ at = all zero y omega at
+pushed (z ∷ done) x all fine (suc i) y less at = pushed done x (λ i y less at. all (suc i) y omega at) fine i y omega at
+
+pub fine_set : (values : List Float) (j : ℕ) (x : Float) → AreNotNegative j values → IsNotNegative x
+    → AreNotNegative (suc j) (set values j x)
+fine_set [] j x all fine i y less at = absurd (cc only at)
+fine_set (z ∷ values) zero x all fine zero y less at = subst IsNotNegative (the_same refl at) fine
+fine_set (z ∷ values) zero x all fine (suc i) y less at = absurd omega
+fine_set (z ∷ values) (suc j) x all fine zero y less at = all zero y omega at
+fine_set (z ∷ values) (suc j) x all fine (suc i) y less at =
+    fine_set values j x (λ i y less at. all (suc i) y omega at) fine i y omega at
+
+after_one : (done : List Float) (x : Float) (rest : List Float) → (done ++ x ∷ []) ++ rest ≡ done ++ x ∷ rest
+after_one [] x rest = refl
+after_one (y ∷ done) x rest = ap (λ l. y ∷ l) (after_one done x rest)
+
+one_more : (done : List Float) (x : Float) → length (done ++ x ∷ []) ≡ suc (length done)
+one_more [] x = refl
+one_more (y ∷ done) x = ap suc (one_more done x)
+
+-- ---- The loop over the values
+
+mod _ {ℓ} ⦃this_target : ThisTarget⦄ (before after : Counting (Enumerating (Lending Float))) where
+  pub given : (r : ℕ) (x : MutValue Float)
+      → Limits (Enumerates (Lifted {ℓ} (YieldsFirstMut {A = Float}))) before (some (r, x)) after
+      → (before.source.source.rest.old ≡ x.old ∷ after.source.source.rest.old)
+        × (before.source.source.rest.new ≡ x.new ∷ after.source.source.rest.new)
+        × (r ≡ before.source.count) × IsSum before.source.count 1 after.source.count
+        × (after.count + 1 ≡ before.count)
+  given r x (inl (_, never, _)) = absurd (cc only never)
+  given r x (inr ((step, is, sum), left)) = let (old, new, _) = step.lower in (old, new, is, sum, left)
+
+  pub ended : Limits (Enumerates (Lifted {ℓ} (YieldsFirstMut {A = Float}))) before none after
+      → (before.count ≡ 0) ⊎ (before.source.source.rest.new ≡ [])
+  ended (inl (none_left, _, _)) = inl none_left
+  ended (inr ((step, _), _)) = let (_, new, _) = step.lower in inr new.0
+
+pub lent_on : (knots : List Float) (span : ℕ) (t : Float) (whole : List Float) (before after : MutValue (List Float))
+    (x : MutValue Float) (saved next : Float) (r r' left left' j : ℕ)
+    → r' ≡ r + 1
+    → left' + 1 ≡ left
+    → before.old ≡ x.old ∷ after.old
+    → before.new ≡ x.new ∷ after.new
+    → (IsAscending knots → IsIn knots span t → r < j → IsNotNegative saved → IsNotNegative x.old → IsNotNegative x.new × IsNotNegative next)
+    → Lends knots span t whole before saved r left j
+    → Lends knots span t whole after next r' left' j
+lent_on knots span t whole before after x saved next r r' left left' j more less old new makes (sum, done, size, parts, fine) =
+    (omega, done ++ x.new ∷ [], one_more done x.new ∙ omega,
+      parts ∙ ap (λ l. done ++ l) new ∙ sym (after_one done x.new after.new),
+      λ ascending inside.
+        let (saved_fine, done_fine, rest_fine) = fine ascending inside in
+        let x_fine = rest_fine 0 x.old omega (ap (λ l. get_elem? l 0) old) in
+        let (made_fine, next_fine) = makes ascending inside omega saved_fine x_fine in
+        let count : r' ≡ suc (length done) = omega in
+        (next_fine,
+          subst⁻¹ (λ n. AreNotNegative n (done ++ x.new ∷ [])) count
+            (pushed done x.new (subst⁻¹ (λ n. AreNotNegative n done) size done_fine) made_fine),
+          λ i y inside at. rest_fine (suc i) y omega (ap (λ l. get_elem? l (suc i)) old ∙ at)))
+
+-- All of the first j are done.
+pub all_lent : (knots : List Float) (span : ℕ) (t : Float) (whole : List Float) (rest : MutValue (List Float)) (saved : Float)
+    (r left j : ℕ)
+    → (left ≡ 0) ⊎ (rest.new ≡ [])
+    → Lends knots span t whole rest saved r left j
+    → IsAscending knots
+    → IsIn knots span t
+    → IsNotNegative saved × AreNotNegative j whole
+all_lent knots span t whole rest saved r left j over (sum, done, size, parts, fine) ascending inside =
+    let (saved_fine, done_fine, _) = fine ascending inside in
+    (saved_fine, λ i x less at. of_all over i x less (subst (λ l. HasAt l i x) parts at) done_fine)
+  where
+    in_front : (front back : List Float) (i : ℕ) (x : Float) → i < length front → HasAt (front ++ back) i x → HasAt front i x
+    in_front [] back i x less at = absurd omega
+    in_front (y ∷ front) back zero x less at = at
+    in_front (y ∷ front) back (suc i) x less at = in_front front back i x omega at
+    of_all : (left ≡ 0) ⊎ (rest.new ≡ []) → (i : ℕ) (x : Float) → i < j → HasAt (done ++ rest.new) i x → AreNotNegative r done → IsNotNegative x
+    of_all (inl none_left) i x less at done_fine = done_fine i x omega (in_front done rest.new i x omega at)
+    of_all (inr nothing) i x less at done_fine =
+        let at = subst (λ l. HasAt l i x) (ap (λ l. done ++ l) nothing ∙ no_more done) at in
+        done_fine i x (subst (λ n. i < n) size (at_bound done i at)) at
+      where
+        no_more : (done : List Float) → done ++ [] ≡ done
+        no_more [] = refl
+        no_more (y ∷ done) = ap (λ l. y ∷ l) (no_more done)
+
+-- ---- The loop over the degrees
+
+pub next_made : (knots : List Float) (span p : ℕ) (t : Float) (values values' : List Float) (start end start' end' j : ℕ) (was is : Bool)
+    → CountsThrough Compares Follows start end was (some j) start' end' is
+    → (IsAscending knots → IsIn knots span t → AreNotNegative (suc j) values')
+    → HasMade knots span p t values start end was
+    → HasMade knots span p t values' start' end' is
+next_made knots span p t values values' start end start' end' j was is (_, within, given, same, way) fine (last, positive, _, _) =
+    elim way [
+      | inl (inside, moved, going) ↦
+          (omega, omega, omega, λ ascending inside.
+            let count : cond is (end' + 1) start' ≡ suc j = ap (λ b. cond b (end' + 1) start') going ∙ omega in
+            subst⁻¹ (λ n. AreNotNegative n values') count (fine ascending inside))
+      | inr (last_one, stays, done) ↦
+          (omega, omega, omega, λ ascending inside.
+            let count : cond is (end' + 1) start' ≡ suc j = ap (λ b. cond b (end' + 1) start') done ∙ omega in
+            subst⁻¹ (λ n. AreNotNegative n values') count (fine ascending inside))
+    ]
+
+-- The value that `get_mut` lends goes to its place.
+pub put : (values after : List Float) (j : ℕ) (r : Option (MutValue Float)) (x : MutValue Float) (saved : Float) {Fits Otherwise : Type 0}
+    → GetsOr Fits (LendsAt (record { old = values; new = after }) j) Otherwise r
+    → r ≡ some x
+    → x.new ≡ saved
+    → AreNotNegative j values
+    → IsNotNegative saved
+    → AreNotNegative (suc j) after
+put values after j none x saved gets is new all fine = absurd (cc only is)
+put values after j (some y) x saved (_, (_, whole)) is new all fine =
+    let same : y ≡ x = the_same refl is in
+    subst⁻¹ (AreNotNegative (suc j)) (whole ∙ ap (λ y. set values j y.new) same)
+      (fine_set values j x.new all (subst⁻¹ IsNotNegative new fine))
+
+-- ---- What the code reads
+
+pub read : (knots : List Float) (i : ℕ) (r : Option (RefValue Float)) (copy : Option Float) (x : Float) {Fits : Type 0}
+    → Gets Fits (λ it. HasAt knots i it.now) r
+    → copy ≡ elim r [ some it ↦ some it.now | none ↦ none ]
+    → copy ≡ some x
+    → HasAt knots i x
+read knots i none copy x _ is found = absurd (cc only (is, found))
+read knots i (some it) copy x (_, at) is found = at ∙ sym is ∙ found
+
+-- The knots around the span lie on both sides of the parameter.
+pub past : (knots : List Float) (span i : ℕ) (t a : Float) → IsAscending knots → IsIn knots span t → span + 1 ≤ i → HasAt knots i a
+    → IsFinite t × IsFinite a × Q.◌≤◌ (val t) (val a)
+past knots span i t a ascending (start, end, start_is, end_is, t_fine, low, high) after at =
+    let (_, a_fine, more) = ascending (span + 1) i end a end_is at after in
+    (t_fine, a_fine, lin (high & more) (reify atom) unfold follows in tt)
+
+pub before : (knots : List Float) (span i : ℕ) (t b : Float) → IsAscending knots → IsIn knots span t → i ≤ span → HasAt knots i b
+    → IsFinite t × IsFinite b × Q.◌≤◌ (val b) (val t)
+before knots span i t b ascending (start, end, start_is, end_is, t_fine, low, high) within at =
+    let (b_fine, _, less) = ascending i span b start at start_is within in
+    (t_fine, b_fine, lin (less & low) (reify atom) unfold follows in tt)
+
+pub no_wrap : ⦃this_target : ThisTarget⦄ (a b sum most : ℕ) → IsSum a b sum → most ≡ 2 ^ usize_bits → a + b < most → sum ≡ a + b
+no_wrap a b sum most (inl is) _ _ = is
+no_wrap a b sum most (inr large) is less = absurd omega
+
+-- An operation rounds its operands first, which changes nothing in numbers that fit.
+pub kept : (op : Float → Float → Float) (x y r : Float) → T (fits binary64 x) → T (fits binary64 y)
+    → canonicalize r ≡ op (rounded binary64 x) (rounded binary64 y) → canonicalize r ≡ op (canonicalize x) (canonicalize y)
+kept op x y r x_fits y_fits is = is ∙ ap₂ op (rounded_same binary64 x x_fits) (rounded_same binary64 y y_fits)

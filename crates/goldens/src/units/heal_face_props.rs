@@ -41,6 +41,9 @@
 //! direction with a `SM_CD_POLE_NO_VERTEX` classify curve end; a surface closed both ways
 //! classifies its ends as seams) and the bad closed-loop counts (every built loop has a
 //! closed vertex chain).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -199,26 +202,24 @@ pub(crate) enum GenIn {
 }
 
 impl ::serde::Serialize for GenIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             GenIn::Line { a, b } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("GenIn", 3)?;
-                __state.serialize_field("kind", &"line")?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"line")?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()
             }
             GenIn::Circle { c, x, y, d, r } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("GenIn", 6)?;
-                __state.serialize_field("kind", &"circle")?;
-                __state.serialize_field("c", c)?;
-                __state.serialize_field("x", x)?;
-                __state.serialize_field("y", y)?;
-                __state.serialize_field("d", d)?;
-                __state.serialize_field("r", r)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"circle")?;
+                ::serde::ser::entry(__sink, "c", c)?;
+                ::serde::ser::entry(__sink, "x", x)?;
+                ::serde::ser::entry(__sink, "y", y)?;
+                ::serde::ser::entry(__sink, "d", d)?;
+                ::serde::ser::entry(__sink, "r", r)?;
+                __sink.close_object()
             }
         }
     }
@@ -292,18 +293,17 @@ pub(crate) enum SurfIn {
 }
 
 impl ::serde::Serialize for SurfIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SurfIn::Revolution { gen, point, axis, swap, sweep } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfIn", 6)?;
-                __state.serialize_field("kind", &"revolution")?;
-                __state.serialize_field("gen", gen)?;
-                __state.serialize_field("point", point)?;
-                __state.serialize_field("axis", axis)?;
-                __state.serialize_field("swap", swap)?;
-                __state.serialize_field("sweep", sweep)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"revolution")?;
+                ::serde::ser::entry(__sink, "gen", gen)?;
+                ::serde::ser::entry(__sink, "point", point)?;
+                ::serde::ser::entry(__sink, "axis", axis)?;
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                ::serde::ser::entry(__sink, "sweep", sweep)?;
+                __sink.close_object()
             }
         }
     }
@@ -357,28 +357,25 @@ pub(crate) enum LoopsIn {
 }
 
 impl ::serde::Serialize for LoopsIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             LoopsIn::Vertex { at } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LoopsIn", 2)?;
-                __state.serialize_field("kind", &"vertex")?;
-                __state.serialize_field("at", at)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"vertex")?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                __sink.close_object()
             }
             LoopsIn::Edges { loops } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LoopsIn", 2)?;
-                __state.serialize_field("kind", &"edges")?;
-                __state.serialize_field("loops", loops)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"edges")?;
+                ::serde::ser::entry(__sink, "loops", loops)?;
+                __sink.close_object()
             }
             LoopsIn::Circles { circles } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LoopsIn", 2)?;
-                __state.serialize_field("kind", &"circles")?;
-                __state.serialize_field("circles", circles)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"circles")?;
+                ::serde::ser::entry(__sink, "circles", circles)?;
+                __sink.close_object()
             }
         }
     }
@@ -449,15 +446,14 @@ pub(crate) struct CircleIn {
 }
 
 impl ::serde::Serialize for CircleIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CircleIn", 5)?;
-        __state.serialize_field("c", &self.c)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.serialize_field("y", &self.y)?;
-        __state.serialize_field("d", &self.d)?;
-        __state.serialize_field("r", &self.r)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "c", &self.c)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        ::serde::ser::entry(__sink, "y", &self.y)?;
+        ::serde::ser::entry(__sink, "d", &self.d)?;
+        ::serde::ser::entry(__sink, "r", &self.r)?;
+        __sink.close_object()
     }
 }
 
@@ -507,17 +503,16 @@ pub(crate) struct FaceIn {
 }
 
 impl ::serde::Serialize for FaceIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("FaceIn", 7)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("o", &self.o)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.serialize_field("y", &self.y)?;
-        __state.serialize_field("domain", &self.domain)?;
-        __state.serialize_field("surf", &self.surf)?;
-        __state.serialize_field("loops", &self.loops)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "o", &self.o)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        ::serde::ser::entry(__sink, "y", &self.y)?;
+        ::serde::ser::entry(__sink, "domain", &self.domain)?;
+        ::serde::ser::entry(__sink, "surf", &self.surf)?;
+        ::serde::ser::entry(__sink, "loops", &self.loops)?;
+        __sink.close_object()
     }
 }
 
@@ -581,25 +576,23 @@ enum CaseIn {
 }
 
 impl ::serde::Serialize for CaseIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CaseIn::Props { face, ops, expect_rejected } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CaseIn", 4)?;
-                __state.serialize_field("kind", &"props")?;
-                __state.serialize_field("face", face)?;
-                __state.serialize_field("ops", ops)?;
-                __state.serialize_field("expect_rejected", expect_rejected)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"props")?;
+                ::serde::ser::entry(__sink, "face", face)?;
+                ::serde::ser::entry(__sink, "ops", ops)?;
+                ::serde::ser::entry(__sink, "expect_rejected", expect_rejected)?;
+                __sink.close_object()
             }
             CaseIn::Tree { items, links, finds } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CaseIn", 4)?;
-                __state.serialize_field("kind", &"tree")?;
-                __state.serialize_field("items", items)?;
-                __state.serialize_field("links", links)?;
-                __state.serialize_field("finds", finds)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"tree")?;
+                ::serde::ser::entry(__sink, "items", items)?;
+                ::serde::ser::entry(__sink, "links", links)?;
+                ::serde::ser::entry(__sink, "finds", finds)?;
+                __sink.close_object()
             }
         }
     }

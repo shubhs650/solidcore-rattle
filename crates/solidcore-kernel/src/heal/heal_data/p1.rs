@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::heal_data::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::heal_data::p1::*;
+pub use ::solidcore_brep7::heal::heal_data::p1::*;
 
 use crate::error::heal::HealFailure;
 use crate::error::{Result, SolidError};
@@ -20,6 +20,7 @@ use super::p2::{FacePropsId, HealData, PropsStore, EDGELEN_BUCKET_CNT, GAPSIZE_B
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::intersect::point_class::{ClassObject, ClassObjectKind};

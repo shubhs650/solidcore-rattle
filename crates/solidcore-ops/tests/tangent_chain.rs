@@ -19,7 +19,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 use solidcore_ops::blend::tangent_chain;
 use solidcore_ops::boolean::{boolean, BooleanOp};

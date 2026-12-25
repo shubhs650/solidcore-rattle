@@ -9,9 +9,9 @@ autotests = false
 description = "The solidcore kernel's code; the solidcore crate re-exports it"
 
 [features]
-attempts = ["solidcore-base/attempts", "solidcore-brep/attempts", "solidcore-geom/attempts", "solidcore-geometry/attempts", "solidcore-intersect/attempts"]
-profile = ["solidcore-base/profile", "solidcore-brep/profile", "solidcore-geom/profile", "solidcore-geometry/profile", "solidcore-intersect/profile"]
-test-support = ["solidcore-base/test-support", "solidcore-brep/test-support", "solidcore-geom/test-support", "solidcore-geometry/test-support", "solidcore-intersect/test-support"]
+attempts = ["solidcore-base/attempts", "solidcore-brep1/attempts", "solidcore-brep2/attempts", "solidcore-brep3/attempts", "solidcore-brep4/attempts", "solidcore-brep5/attempts", "solidcore-brep6/attempts", "solidcore-brep7/attempts", "solidcore-brep8/attempts", "solidcore-geom/attempts", "solidcore-geometry1/attempts", "solidcore-geometry10/attempts", "solidcore-geometry2/attempts", "solidcore-geometry3/attempts", "solidcore-geometry4/attempts", "solidcore-geometry5/attempts", "solidcore-geometry6/attempts", "solidcore-geometry7/attempts", "solidcore-geometry8/attempts", "solidcore-geometry9/attempts", "solidcore-intersect/attempts"]
+profile = ["solidcore-base/profile", "solidcore-brep1/profile", "solidcore-brep2/profile", "solidcore-brep3/profile", "solidcore-brep4/profile", "solidcore-brep5/profile", "solidcore-brep6/profile", "solidcore-brep7/profile", "solidcore-brep8/profile", "solidcore-geom/profile", "solidcore-geometry1/profile", "solidcore-geometry10/profile", "solidcore-geometry2/profile", "solidcore-geometry3/profile", "solidcore-geometry4/profile", "solidcore-geometry5/profile", "solidcore-geometry6/profile", "solidcore-geometry7/profile", "solidcore-geometry8/profile", "solidcore-geometry9/profile", "solidcore-intersect/profile"]
+test-support = ["solidcore-base/test-support", "solidcore-brep1/test-support", "solidcore-brep2/test-support", "solidcore-brep3/test-support", "solidcore-brep4/test-support", "solidcore-brep5/test-support", "solidcore-brep6/test-support", "solidcore-brep7/test-support", "solidcore-brep8/test-support", "solidcore-geom/test-support", "solidcore-geometry1/test-support", "solidcore-geometry10/test-support", "solidcore-geometry2/test-support", "solidcore-geometry3/test-support", "solidcore-geometry4/test-support", "solidcore-geometry5/test-support", "solidcore-geometry6/test-support", "solidcore-geometry7/test-support", "solidcore-geometry8/test-support", "solidcore-geometry9/test-support", "solidcore-intersect/test-support"]
 
 [dependencies]
 cad-geom = { workspace = true }
@@ -20,10 +20,26 @@ cad-values = { workspace = true }
 rayon = { workspace = true }
 serde = { workspace = true }
 solidcore-base = { workspace = true }
-solidcore-brep = { workspace = true }
+solidcore-brep1 = { workspace = true }
+solidcore-brep2 = { workspace = true }
+solidcore-brep3 = { workspace = true }
+solidcore-brep4 = { workspace = true }
+solidcore-brep5 = { workspace = true }
+solidcore-brep6 = { workspace = true }
+solidcore-brep7 = { workspace = true }
+solidcore-brep8 = { workspace = true }
 solidcore-failure = { workspace = true }
 solidcore-geom = { workspace = true }
-solidcore-geometry = { workspace = true }
+solidcore-geometry1 = { workspace = true }
+solidcore-geometry10 = { workspace = true }
+solidcore-geometry2 = { workspace = true }
+solidcore-geometry3 = { workspace = true }
+solidcore-geometry4 = { workspace = true }
+solidcore-geometry5 = { workspace = true }
+solidcore-geometry6 = { workspace = true }
+solidcore-geometry7 = { workspace = true }
+solidcore-geometry8 = { workspace = true }
+solidcore-geometry9 = { workspace = true }
 solidcore-intersect = { workspace = true }
 solidcore-nurbs = { workspace = true }
 solidcore-par = { workspace = true }
@@ -35,7 +51,23 @@ unstable = { workspace = true }
 caught = { workspace = true }
 serde_json = { workspace = true }
 solidcore-base = { workspace = true, features = ["test-support"] }
-solidcore-brep = { workspace = true, features = ["test-support"] }
+solidcore-brep1 = { workspace = true, features = ["test-support"] }
+solidcore-brep2 = { workspace = true, features = ["test-support"] }
+solidcore-brep3 = { workspace = true, features = ["test-support"] }
+solidcore-brep4 = { workspace = true, features = ["test-support"] }
+solidcore-brep5 = { workspace = true, features = ["test-support"] }
+solidcore-brep6 = { workspace = true, features = ["test-support"] }
+solidcore-brep7 = { workspace = true, features = ["test-support"] }
+solidcore-brep8 = { workspace = true, features = ["test-support"] }
 solidcore-geom = { workspace = true, features = ["test-support"] }
-solidcore-geometry = { workspace = true, features = ["test-support"] }
+solidcore-geometry1 = { workspace = true, features = ["test-support"] }
+solidcore-geometry10 = { workspace = true, features = ["test-support"] }
+solidcore-geometry2 = { workspace = true, features = ["test-support"] }
+solidcore-geometry3 = { workspace = true, features = ["test-support"] }
+solidcore-geometry4 = { workspace = true, features = ["test-support"] }
+solidcore-geometry5 = { workspace = true, features = ["test-support"] }
+solidcore-geometry6 = { workspace = true, features = ["test-support"] }
+solidcore-geometry7 = { workspace = true, features = ["test-support"] }
+solidcore-geometry8 = { workspace = true, features = ["test-support"] }
+solidcore-geometry9 = { workspace = true, features = ["test-support"] }
 solidcore-intersect = { workspace = true, features = ["test-support"] }

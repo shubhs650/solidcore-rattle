@@ -56,19 +56,18 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 9)?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("start", &self.start)?;
-        __state.serialize_field("target", &self.target)?;
-        __state.serialize_field("mask", &self.mask)?;
-        __state.serialize_field("want", &self.want)?;
-        __state.serialize_field("pre", &self.pre)?;
-        __state.serialize_field("prefill", &self.prefill)?;
-        __state.serialize_field("repeat", &self.repeat)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "start", &self.start)?;
+        ::serde::ser::entry(__sink, "target", &self.target)?;
+        ::serde::ser::entry(__sink, "mask", &self.mask)?;
+        ::serde::ser::entry(__sink, "want", &self.want)?;
+        ::serde::ser::entry(__sink, "pre", &self.pre)?;
+        ::serde::ser::entry(__sink, "prefill", &self.prefill)?;
+        ::serde::ser::entry(__sink, "repeat", &self.repeat)?;
+        __sink.close_object()
     }
 }
 
@@ -423,6 +422,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

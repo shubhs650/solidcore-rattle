@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! API copies retain real caller bindings through later public transforms.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::geom::attribute::ObjectKey;
 use solidcore::geom::context::NotifyCallback;
 use solidcore::geom::object::{NotifyOperation, ObjectRef};

@@ -24,6 +24,9 @@
 //! `not-enclosed`, and every such entry of these rows must be reached.
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

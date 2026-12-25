@@ -6,7 +6,10 @@
 //! copies the surface, and the copy constructor's knot fix-up (`sm_FixupKnotVector`)
 //! spreads near-coincident knots, so the offset's base was other geometry than the
 //! face's when the face surface carries knots closer than `SM_EFF_ZERO_PARAM`.
-#![allow(clippy::unwrap_used)] // test helpers
+#![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 use solidcore::blend::fillet_geom::p1::{FilletBrep, FilletSolverId};
 use solidcore::blend::fillet_standard_solver::p1::{
     constant_radius_from_edgeuse, ConstantDistanceFs,

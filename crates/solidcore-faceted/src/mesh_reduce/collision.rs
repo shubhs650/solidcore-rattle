@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Conservative intersection checks and a refittable index of stable face IDs.
 //! Deviations: BVH arrangement recursion is bounded by `usize::BITS`.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     buffer, check_cancel, check_stride, difference, filled, grow, invalid, invariant, product,
@@ -798,6 +801,9 @@ pub(super) fn conflicts(ai: [usize; 3], a: Triangle, bi: [usize; 3], b: Triangle
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

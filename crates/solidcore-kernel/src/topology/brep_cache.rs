@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep_cache` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep_cache::*;
+pub use ::solidcore_brep2::topology::brep_cache::*;
 
 use crate::error::topology::TopologyFailure;
 use crate::error::{Failure, Result, SolidError, SM_ERR_NULL_POINTER};

@@ -11,6 +11,9 @@
 //!
 //! The goldens WR-56 moved (#17467) are certified with it: each moved drop answer is enclosed,
 //! and an old answer outside the enclosure was wrong.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use solidcore::math::det;
 
 pub(crate) mod tube;

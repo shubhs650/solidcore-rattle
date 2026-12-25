@@ -12,6 +12,9 @@
 //! case) or with `SmApiIntersectBrepWithPlane`, and records the status (`status`) and the
 //! record (`record`): the count and samples of every 3D and UV section curve (type code,
 //! natural interval, five evaluated points) and the `GetFaces` index of each face.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 use solidcore::curve::curve::Curve;
@@ -59,27 +62,30 @@ enum Body {
 }
 
 impl ::serde::Serialize for Body {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Body::File { file } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 0, "file", 1)?;
-                __state.serialize_field("file", file)?;
-                __state.end()
+                __sink.open_variant("file")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::Box { size, fillet } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 1, "box", 2)?;
-                __state.serialize_field("size", size)?;
-                __state.serialize_field("fillet", fillet)?;
-                __state.end()
+                __sink.open_variant("box")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                ::serde::ser::entry(__sink, "fillet", fillet)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::BoxStrut { size, strut } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 2, "box_strut", 2)?;
-                __state.serialize_field("size", size)?;
-                __state.serialize_field("strut", strut)?;
-                __state.end()
+                __sink.open_variant("box_strut")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                ::serde::ser::entry(__sink, "strut", strut)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -179,24 +185,23 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 14)?;
-        __state.serialize_field("body", &self.body)?;
-        __state.serialize_field("api", &self.api)?;
-        __state.serialize_field("faces", &self.faces)?;
-        __state.serialize_field("forced", &self.forced)?;
-        __state.serialize_field("point", &self.point)?;
-        __state.serialize_field("normal", &self.normal)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("ang_tol", &self.ang_tol)?;
-        __state.serialize_field("want_3d", &self.want_3d)?;
-        __state.serialize_field("want_uv", &self.want_uv)?;
-        __state.serialize_field("want_faces", &self.want_faces)?;
-        __state.serialize_field("force_uv_classify", &self.force_uv_classify)?;
-        __state.serialize_field("translate", &self.translate)?;
-        __state.serialize_field("plane_walk", &self.plane_walk)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "body", &self.body)?;
+        ::serde::ser::entry(__sink, "api", &self.api)?;
+        ::serde::ser::entry(__sink, "faces", &self.faces)?;
+        ::serde::ser::entry(__sink, "forced", &self.forced)?;
+        ::serde::ser::entry(__sink, "point", &self.point)?;
+        ::serde::ser::entry(__sink, "normal", &self.normal)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "ang_tol", &self.ang_tol)?;
+        ::serde::ser::entry(__sink, "want_3d", &self.want_3d)?;
+        ::serde::ser::entry(__sink, "want_uv", &self.want_uv)?;
+        ::serde::ser::entry(__sink, "want_faces", &self.want_faces)?;
+        ::serde::ser::entry(__sink, "force_uv_classify", &self.force_uv_classify)?;
+        ::serde::ser::entry(__sink, "translate", &self.translate)?;
+        ::serde::ser::entry(__sink, "plane_walk", &self.plane_walk)?;
+        __sink.close_object()
     }
 }
 
@@ -834,6 +839,9 @@ mod section_certificate {
     //!   Bernstein coefficients, rounding counted), here between nodes at stations along the
     //!   curve. The nodes are projections and are not trusted: the bound holds for any
     //!   correspondence. Each piece of the curve then lies within the bound of the surface.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::curve::curve::CurveKind;
     use solidcore::geom::certified::{gamma, unit, unit_error};

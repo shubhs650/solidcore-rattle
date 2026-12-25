@@ -10,7 +10,10 @@
     clippy::expect_used,
     clippy::indexing_slicing,
     clippy::disallowed_methods
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 use serde_json::Value;
 use solidcore_ops::blend::{blend, Blend, Corners};

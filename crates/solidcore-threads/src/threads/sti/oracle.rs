@@ -5,6 +5,9 @@
 //! Compiled for the tests only: what is here exists only because of how the database wrote its files (its
 //! series ids, the precision it stored a diameter with, its words for the evidence and the publishers). A program
 //! that uses the library has no need of it.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{all_threads, Series, Sz, Thread};
 use crate::error::threads::ThreadFailure;

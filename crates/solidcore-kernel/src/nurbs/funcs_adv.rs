@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::funcs_adv` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::funcs_adv::*;
+pub use ::solidcore_geometry1::nurbs::funcs_adv::*;
 
 // Index arithmetic follows upstream's signed `NL_INDEX` (`isize` here); every access
 // goes through `nurbs::index::{get, set}`, which reject negative or too-large indices.

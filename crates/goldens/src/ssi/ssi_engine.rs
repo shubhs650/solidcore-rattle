@@ -8,6 +8,9 @@
 //! crate has no curve type to sample at 4001 parameters), each point with both patches'
 //! parameters and each patch evaluated there; the points are the touch points and then the
 //! curves' vertices (crossings and meetings).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::time::Instant;
 

@@ -22,6 +22,9 @@
 //! most `MAX_LEVEL + 1` entries per knot span, and each knot span yields at most `2^MAX_LEVEL` spans.
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::certificate::{curve_derivs_over, NurbsCurve};
 use crate::blend::fillet_section::interval::{sin_cos_certified, Ivl};
@@ -311,6 +314,9 @@ pub fn develop_cone_edge(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::develop::chart::Chart;
     use crate::develop::edge::FlatSpan;

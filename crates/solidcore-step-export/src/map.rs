@@ -17,6 +17,9 @@
 //!
 //! Every reference is checked to exist, reference chains are bounded by
 //! [`Limits::max_ref_depth`], and no allocation is sized from a value in the file.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -1891,6 +1894,9 @@ pub fn map_file(file: &StepFile, limits: &Limits) -> Model {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore_record::step::p21::parse;
 

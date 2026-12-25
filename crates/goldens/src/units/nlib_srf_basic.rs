@@ -22,6 +22,9 @@
 //! A surface the Rust constructors refuse (its control points in use mix rational and
 //! non-rational ones) makes the case `rejected` with the constructor's reason; no op
 //! runs on it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -57,18 +60,17 @@ struct InlineSrf {
 }
 
 impl ::serde::Serialize for InlineSrf {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineSrf", 5 + usize::from(!Option::is_none(&self.used)))?;
-        __state.serialize_field("net", &self.net)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("q", &self.q)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.serialize_field("v", &self.v)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "q", &self.q)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
         if !Option::is_none(&self.used) {
-            __state.serialize_field("used", &self.used)?;
+            ::serde::ser::entry(__sink, "used", &self.used)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -118,15 +120,16 @@ enum SrfIn {
 }
 
 impl ::serde::Serialize for SrfIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SrfIn::File { sms } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SrfIn", 1)?;
-                __state.serialize_field("sms", sms)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "sms", sms)?;
+                __sink.close_object()
             }
-            SrfIn::Inline(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            SrfIn::Inline(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -176,72 +179,62 @@ enum Kind {
 }
 
 impl ::serde::Serialize for Kind {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Kind::Compress => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 1)?;
-                __state.serialize_field("kind", &"compress")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"compress")?;
+                __sink.close_object()
             }
             Kind::SwapUv => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 1)?;
-                __state.serialize_field("kind", &"swap_uv")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"swap_uv")?;
+                __sink.close_object()
             }
             Kind::NonRatToRat => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 1)?;
-                __state.serialize_field("kind", &"non_rat_to_rat")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"non_rat_to_rat")?;
+                __sink.close_object()
             }
             Kind::MakeNonRat => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 1)?;
-                __state.serialize_field("kind", &"make_non_rat")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"make_non_rat")?;
+                __sink.close_object()
             }
             Kind::PruneRat => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 1)?;
-                __state.serialize_field("kind", &"prune_rat")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"prune_rat")?;
+                __sink.close_object()
             }
             Kind::Reparam { rect, dir } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 3)?;
-                __state.serialize_field("kind", &"reparam")?;
-                __state.serialize_field("rect", rect)?;
-                __state.serialize_field("dir", dir)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"reparam")?;
+                ::serde::ser::entry(__sink, "rect", rect)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                __sink.close_object()
             }
             Kind::SetSize { idx } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 2)?;
-                __state.serialize_field("kind", &"set_size")?;
-                __state.serialize_field("idx", idx)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"set_size")?;
+                ::serde::ser::entry(__sink, "idx", idx)?;
+                __sink.close_object()
             }
             Kind::CopyNull => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 1)?;
-                __state.serialize_field("kind", &"copy_null")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"copy_null")?;
+                __sink.close_object()
             }
             Kind::CopyInto { dst } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 2)?;
-                __state.serialize_field("kind", &"copy_into")?;
-                __state.serialize_field("dst", dst)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"copy_into")?;
+                ::serde::ser::entry(__sink, "dst", dst)?;
+                __sink.close_object()
             }
             Kind::SizeArrays { idx } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Kind", 2)?;
-                __state.serialize_field("kind", &"size_arrays")?;
-                __state.serialize_field("idx", idx)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"size_arrays")?;
+                ::serde::ser::entry(__sink, "idx", idx)?;
+                __sink.close_object()
             }
         }
     }
@@ -350,51 +343,44 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Inspect { sur, eps, sized } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"inspect")?;
-                __state.serialize_field("sur", sur)?;
-                __state.serialize_field("eps", eps)?;
-                __state.serialize_field("sized", sized)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"inspect")?;
+                ::serde::ser::entry(__sink, "sur", sur)?;
+                ::serde::ser::entry(__sink, "eps", eps)?;
+                ::serde::ser::entry(__sink, "sized", sized)?;
+                __sink.close_object()
             }
             Inputs::Enet { sur, idx } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"enet")?;
-                __state.serialize_field("sur", sur)?;
-                __state.serialize_field("idx", idx)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"enet")?;
+                ::serde::ser::entry(__sink, "sur", sur)?;
+                ::serde::ser::entry(__sink, "idx", idx)?;
+                __sink.close_object()
             }
             Inputs::Modify { sur, kind } => {
-                use ::serde::ser::SerializeMap as _;
-                let mut __state = __serializer.serialize_map(None)?;
-                __state.serialize_entry(&"op", &"modify")?;
-                __state.serialize_entry(&"sur", sur)?;
-                {
-                    ::serde::Serialize::serialize(kind, ::serde::__private::FlatSerializer(&mut __state))?;
-                }
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"modify")?;
+                ::serde::ser::entry(__sink, "sur", sur)?;
+                ::serde::__private::flat(__sink, kind)?;
+                __sink.close_object()
             }
             Inputs::Equal { a, b, tol3d, tol1d } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"equal")?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.serialize_field("tol3d", tol3d)?;
-                __state.serialize_field("tol1d", tol1d)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"equal")?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                ::serde::ser::entry(__sink, "tol3d", tol3d)?;
+                ::serde::ser::entry(__sink, "tol1d", tol1d)?;
+                __sink.close_object()
             }
             Inputs::RatCompatible { surfaces } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"rat_compatible")?;
-                __state.serialize_field("surfaces", surfaces)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"rat_compatible")?;
+                ::serde::ser::entry(__sink, "surfaces", surfaces)?;
+                __sink.close_object()
             }
         }
     }

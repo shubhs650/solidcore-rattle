@@ -1,0 +1,149 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The factor gamma_n of Higham's error bounds
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.solidcore_base.specs use IsGamma
+from RattleFloats.Proofs.ErrorFree use Good, Held-val, canonicalize_finite, div-fits, in_range, mul_good, sub_good
+from RattleFloats.Proofs.Exact use fl_of_Multiple
+from RattleFloats.Proofs.FloatOps use div_val
+from RattleFloats.Proofs.Fractions use //_le_iff, //_mono, //_pos, //_same, sub-//
+from RattleFloats.Proofs.Rounding use fl_mono, nat-mul-//
+from RattleFloats.Proofs.Signed use signed-div-//
+from RattleFloats.Proofs.Whole use of_int_exact
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌
+from RattleFloats.Value use IsFinite, fl, step, val
+from RattleIeee.Arithmetic use div, mul, sub
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Convert use of_int, rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+from RattleIntegers.Integer use pos
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Floats use rounded_same
+from native.Decide use ℕ_discrete
+from native.Nat use mul-le-mul_left, mul-one, mul-pos
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, 𝟙, ◌*◌, ◌-◌, ◌/◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra, ≤_trans
+from reals.Solver.Linear use ≤_of_≡
+from reals.Solver.Order use abs_of_nonneg, ≤_refl
+from std.Bool use false
+from std.Path use ap, ap₂, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+as_finite : (r y : Float) → canonicalize r ≡ y → IsFinite r → r ≡ y
+as_finite (fin _ _ _) _ same _ = same
+as_finite (nan _ _ _) _ _ never = absurd never
+as_finite (inf _) _ _ never = absurd never
+
+fine_if : (x : Float) → IsFinite (canonicalize x) → IsFinite x
+fine_if (fin _ _ _) _ = tt
+fine_if (inf _) never = absurd never
+fine_if (nan _ _ _) never = absurd never
+
+gave : (r y : Float) → canonicalize r ≡ y → Good y → r ≡ y
+gave r y is good = as_finite r y is (fine_if r (subst IsFinite (sym is) good.0))
+
+plain : (x : Float) → Good x → rounded binary64 x ≡ x
+plain x good = rounded_same binary64 x good.1 ∙ canonicalize_finite x good.0
+
+abbrev pub unit : Float
+unit = float_of_bits binary64 4368491638549381120
+
+abbrev pub one : Float
+one = float_of_bits binary64 4607182418800017408
+
+unit_is : val unit ≡ 1 // (2 ^ 53)
+unfolding val
+unit_is = //_same _ _ _ _ omega omega omega
+
+unit_good : Good unit
+unfolding fits
+unit_good = (tt, tt)
+
+one_good : Good one
+unfolding fits
+one_good = (tt, tt)
+
+one_is : val one ≡ (2 ^ 53) // (2 ^ 53)
+unfolding val
+one_is = //_same _ _ _ _ omega omega omega
+
+-- Up to 2 ^ 53 steps of 2 ^ -53 are held as they are.
+held : (n : ℕ) → n N.< 2 ^ 53 → fl binary64 (n // (2 ^ 53)) ≡ n // (2 ^ 53)
+held n few = fl_of_Multiple binary64 1021 _ (n, 0, whole ∙ less_none _ _) short
+  where
+    whole : n // (2 ^ 53) ≡ nat n * step binary64 1021
+    whole = sym (nat-mul-// n (2 ^ 1021) (2 ^ 1074) ∙ //_same _ _ _ _ omega omega omega)
+    less_none : (n s : ℚ) → n * s ≡ (n - nat 0) * s
+    less_none n s = ring (reify atom) unfold alike in tt
+    -- 1 is 2 ^ 53 steps, and n of them are less.
+    all : nat (2 ^ 53) * step binary64 1021 ≡ (2 ^ 53) // (2 ^ 53)
+    all = nat-mul-// _ _ _ ∙ //_same _ _ _ _ omega omega omega
+    left : 𝟘 < (2 ^ 53 N.- n) // (2 ^ 53)
+    left = //_pos _ _ (omega only few) omega
+    short : abs (n // (2 ^ 53)) < nat (2 ^ 53) * step binary64 1021
+    short = subst₂ ◌<◌ (sym (abs_of_nonneg ℚ_algebra _ (//_nonneg _ _))) (sym all)
+        (lin (left & sub-// (2 ^ 53) n (2 ^ 53) (omega only few)) (reify atom) unfold follows in tt)
+
+held_or_one : (n : ℕ) → n N.≤ 2 ^ 53 → fl binary64 (n // (2 ^ 53)) ≡ n // (2 ^ 53)
+held_or_one n few = elim (ℕ_discrete n (2 ^ 53)) [
+  | yes all ↦ subst (λ (m : ℕ). fl binary64 (m // (2 ^ 53)) ≡ m // (2 ^ 53)) (sym all) (subst (λ q. fl binary64 q ≡ q) one_is (Held-val one one_good))
+  | no less ↦ held n (omega only (few, less))
+]
+
+mod _ (n : ℕ) (few : n N.< 2 ^ 52) (nu d r : Float)
+    (nu_gave : canonicalize nu ≡ mul binary64 (rounded binary64 (of_int binary64 (pos n))) (rounded binary64 unit))
+    (d_gave : canonicalize d ≡ sub binary64 (rounded binary64 one) (rounded binary64 nu))
+    (r_gave : canonicalize r ≡ div binary64 (rounded binary64 nu) (rounded binary64 d)) where
+  one_whole : (2 ^ 53) // (2 ^ 53) ≡ 𝟙
+  one_whole = //_same _ _ 1 1 omega omega omega
+
+  part : (m : ℕ) → m N.≤ 2 ^ 53 → abs (m // (2 ^ 53)) ≤ nat (2 ^ 1020)
+  part m few =
+      subst (λ z. z ≤ nat (2 ^ 1020)) (sym (abs_of_nonneg ℚ_algebra _ (//_nonneg _ _)))
+        (≤_trans _ _ _ (//_mono m (2 ^ 53) (2 ^ 53) few) (lin one_whole (reify atom) unfold follows in tt))
+
+  nu_good : Good nu × (val nu ≡ n // (2 ^ 53))
+  nu_good =
+      let (k_good, k_is) = of_int_exact (pos n) (omega only few) in
+      let product : val (of_int binary64 (pos n)) * val unit ≡ n // (2 ^ 53) =
+        ap₂ ◌*◌ k_is unit_is ∙ nat-mul-// n 1 (2 ^ 53) ∙ ap (λ (m : ℕ). m // (2 ^ 53)) (mul-one n) in
+      let (good, value) = mul_good _ unit k_good unit_good
+          (subst (λ z. abs z ≤ nat (2 ^ 1020)) (sym product) (part n (omega only few))) in
+      let same = gave nu _ (nu_gave ∙ ap₂ (mul binary64) (plain _ k_good) (plain unit unit_good)) good in
+      (subst Good (sym same) good, ap val same ∙ value ∙ ap (fl binary64) product ∙ held n (omega only few))
+
+  d_good : Good d × (val d ≡ (2 ^ 53 N.- n) // (2 ^ 53))
+  d_good =
+      let difference : val one - val nu ≡ (2 ^ 53 N.- n) // (2 ^ 53) =
+        ap₂ ◌-◌ one_is nu_good.1 ∙ sym (sub-// (2 ^ 53) n (2 ^ 53) (omega only few)) in
+      let (good, value) = sub_good one nu one_good nu_good.0
+          (subst (λ z. abs z ≤ nat (2 ^ 1020)) (sym difference) (part (2 ^ 53 N.- n) omega)) in
+      let same = gave d _ (d_gave ∙ ap₂ (sub binary64) (plain one one_good) (plain nu nu_good.0)) good in
+      (subst Good (sym same) good, ap val same ∙ value ∙ ap (fl binary64) difference ∙ held_or_one (2 ^ 53 N.- n) omega)
+
+  by_order : (m : ℕ) → n N.* 2 ^ 53 N.* m ≡ n N.* (m N.* 2 ^ 53)
+  by_order m = grind_qf
+
+  quotient : val nu / val d ≡ n // (2 ^ 53 N.- n)
+  quotient =
+      let rest : 0 N.< 2 ^ 53 N.- n = omega only few in
+      ap₂ ◌/◌ nu_good.1 d_good.1
+      ∙ signed-div-// {b = 2 ^ 53 N.- n} {d = 2 ^ 53} (omega only few) omega false n omega false
+      ∙ //_same _ _ _ _ (mul-pos rest omega) rest (by_order _)
+
+  pub gamma_is : IsGamma n r
+  gamma_is _ =
+      let some_left = //_pos (2 ^ 53 N.- n) (2 ^ 53) (omega only few) omega in
+      let apart : ¬ (val d ≡ 𝟘) = λ none. some_left (≤_of_≡ ℚ_algebra _ _ (sym d_good.1 ∙ none)) in
+      let least : n // (2 ^ 53 N.- n) ≤ 1 // 1 = (//_le_iff n (2 ^ 53 N.- n) 1 1 (omega only few) omega).1 (omega only few) in
+      let range : abs (val nu / val d) ≤ nat (2 ^ 1020) =
+        subst (λ z. z ≤ nat (2 ^ 1020)) (sym (ap abs quotient ∙ abs_of_nonneg ℚ_algebra _ (//_nonneg _ _)))
+          (≤_trans _ _ _ least (lin (≤_refl ℚ_algebra 𝟘) (reify atom) unfold follows in tt)) in
+      let (fine, value) = div_val binary64 nu d nu_good.0.0 d_good.0.0 apart (in_range _ range) in
+      let same = gave r _ (r_gave ∙ ap₂ (div binary64) (plain nu nu_good.0) (plain d d_good.0)) (fine, div-fits binary64 nu d) in
+      let is = ap val same ∙ value ∙ ap (fl binary64) quotient in
+      let smaller : 2 ^ 53 N.- n N.≤ 2 ^ 53 = omega in
+      let above : n // (2 ^ 53) ≤ n // (2 ^ 53 N.- n) =
+        (//_le_iff n (2 ^ 53) n (2 ^ 53 N.- n) omega (omega only few)).1 (mul-le-mul_left n smaller) in
+      (subst IsFinite (sym same) fine, is,
+        subst₂ ◌≤◌ (held n (omega only few)) (sym is) (fl_mono binary64 _ _ above))

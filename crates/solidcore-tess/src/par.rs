@@ -3,6 +3,9 @@
 //! its worker pool through `solidcore_par`, or the calling thread without one).
 //! Each item runs under [`guard`], so a panic in one item is that item's error and never reaches
 //! the pool.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::{Result, TessError};
 

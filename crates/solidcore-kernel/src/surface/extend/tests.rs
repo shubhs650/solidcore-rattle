@@ -1,4 +1,5 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+use crate::methods::*;
 pub(crate) use super::test_support::{round_blend, round_blend_with};
 use super::*;
 use crate::geom::axis2_placement::Axis2Placement;

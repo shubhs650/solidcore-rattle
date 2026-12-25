@@ -295,6 +295,9 @@ pub fn boundary_surface_with_sides(
 // The tests check against closed forms; ops itself computes none.
 #[allow(clippy::disallowed_methods)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::eval::SurfaceEval;
 

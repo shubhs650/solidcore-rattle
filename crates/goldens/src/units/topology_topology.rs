@@ -122,14 +122,13 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-        __state.serialize_field("n_objs", &self.n_objs)?;
-        __state.serialize_field("user_cb", &self.user_cb)?;
-        __state.serialize_field("kind_ts", &self.kind_ts)?;
-        __state.serialize_field("ops", &self.ops)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "n_objs", &self.n_objs)?;
+        ::serde::ser::entry(__sink, "user_cb", &self.user_cb)?;
+        ::serde::ser::entry(__sink, "kind_ts", &self.kind_ts)?;
+        ::serde::ser::entry(__sink, "ops", &self.ops)?;
+        __sink.close_object()
     }
 }
 

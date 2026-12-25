@@ -4,6 +4,9 @@
 //! (`BSplineCurve::trim_gap_intersection`), and the paths are certified by the library's
 //! `curves_stay_within` (a Lipschitz bound from the curves' own data). No acceptance here
 //! is decided by samples.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::curve::p2::Curve;
 use solidcore::curve::curve::p8::curves_stay_within;

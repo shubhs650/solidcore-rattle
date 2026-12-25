@@ -59,15 +59,14 @@ struct Operand {
 }
 
 impl ::serde::Serialize for Operand {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Operand", 2 + usize::from(!Option::is_none(&self.surface)))?;
-        __state.serialize_field("point", &self.point)?;
-        __state.serialize_field("size", &self.size)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "point", &self.point)?;
+        ::serde::ser::entry(__sink, "size", &self.size)?;
         if !Option::is_none(&self.surface) {
-            __state.serialize_field("surface", &self.surface)?;
+            ::serde::ser::entry(__sink, "surface", &self.surface)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -107,19 +106,21 @@ enum SurfaceOperand {
 }
 
 impl ::serde::Serialize for SurfaceOperand {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SurfaceOperand::Plane { normal } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("SurfaceOperand", 0, "plane", 1)?;
-                __state.serialize_field("normal", normal)?;
-                __state.end()
+                __sink.open_variant("plane")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "normal", normal)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             SurfaceOperand::Sphere { radius } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("SurfaceOperand", 1, "sphere", 1)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_variant("sphere")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -179,19 +180,18 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 6 + usize::from(!Option::is_none(&self.expected_refusal)))?;
-        __state.serialize_field("family", &self.family)?;
-        __state.serialize_field("operation", &self.operation)?;
-        __state.serialize_field("options", &self.options)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("tree", &self.tree)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "family", &self.family)?;
+        ::serde::ser::entry(__sink, "operation", &self.operation)?;
+        ::serde::ser::entry(__sink, "options", &self.options)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "tree", &self.tree)?;
         if !Option::is_none(&self.expected_refusal) {
-            __state.serialize_field("expected_refusal", &self.expected_refusal)?;
+            ::serde::ser::entry(__sink, "expected_refusal", &self.expected_refusal)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 

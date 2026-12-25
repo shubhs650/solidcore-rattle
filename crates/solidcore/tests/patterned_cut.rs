@@ -3,6 +3,9 @@
 //! patterned cut does (SolidCraft #1717): the copy's surfaces carry their faces'
 //! tolerances, and the second cut's curve classification makes the moved face's
 //! trimmed surface cache on the lent B-rep instead of deferring.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::boolean::api_brep::boolean_difference;
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::geom::object::ObjectRef;

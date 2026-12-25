@@ -29,6 +29,9 @@
 //! evaluations now. `init` cases with `rbDoSurf2Calcs` also wait on the point solves
 //! (`surface.surface_p4`, `surface.surface_p5`). Every run has at least
 //! [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -82,13 +85,12 @@ struct InlineCrv {
 }
 
 impl ::serde::Serialize for InlineCrv {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineCrv", 3)?;
-        __state.serialize_field("cpts", &self.cpts)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "cpts", &self.cpts)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        __sink.close_object()
     }
 }
 
@@ -131,15 +133,14 @@ struct InlineSrf {
 }
 
 impl ::serde::Serialize for InlineSrf {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineSrf", 5)?;
-        __state.serialize_field("net", &self.net)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("q", &self.q)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "q", &self.q)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        __sink.close_object()
     }
 }
 
@@ -191,19 +192,18 @@ struct SolverIn {
 }
 
 impl ::serde::Serialize for SolverIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SolverIn", 6 + usize::from(!Option::is_none(&self.b)))?;
-        __state.serialize_field("a", &self.a)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
         if !Option::is_none(&self.b) {
-            __state.serialize_field("b", &self.b)?;
+            ::serde::ser::entry(__sink, "b", &self.b)?;
         }
-        __state.serialize_field("r", &self.r)?;
-        __state.serialize_field("o", &self.o)?;
-        __state.serialize_field("angle", &self.angle)?;
-        __state.serialize_field("ext", &self.ext)?;
-        __state.serialize_field("sing", &self.sing)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "r", &self.r)?;
+        ::serde::ser::entry(__sink, "o", &self.o)?;
+        ::serde::ser::entry(__sink, "angle", &self.angle)?;
+        ::serde::ser::entry(__sink, "ext", &self.ext)?;
+        ::serde::ser::entry(__sink, "sing", &self.sing)?;
+        __sink.close_object()
     }
 }
 
@@ -261,10 +261,10 @@ enum Kind {
 }
 
 impl ::serde::Serialize for Kind {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Kind::Eiffel => __serializer.serialize_unit_variant("Kind", 0, "eiffel"),
-            Kind::Secant => __serializer.serialize_unit_variant("Kind", 1, "secant"),
+            Kind::Eiffel => __sink.put_variant("eiffel"),
+            Kind::Secant => __sink.put_variant("secant"),
         }
     }
 }
@@ -327,52 +327,49 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Create { tol, rail1, rail2, points } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"create")?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("rail1", rail1)?;
-                __state.serialize_field("rail2", rail2)?;
-                __state.serialize_field("points", points)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"create")?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "rail1", rail1)?;
+                ::serde::ser::entry(__sink, "rail2", rail2)?;
+                ::serde::ser::entry(__sink, "points", points)?;
+                __sink.close_object()
             }
             Inputs::Jac { kind, solver, rail, ne, np, sel1, off1, sel2, off2, x, f, jac } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 12 + usize::from(!Option::is_none(jac)))?;
-                __state.serialize_field("op", &"jac")?;
-                __state.serialize_field("kind", kind)?;
-                __state.serialize_field("solver", solver)?;
-                __state.serialize_field("rail", rail)?;
-                __state.serialize_field("ne", ne)?;
-                __state.serialize_field("np", np)?;
-                __state.serialize_field("sel1", sel1)?;
-                __state.serialize_field("off1", off1)?;
-                __state.serialize_field("sel2", sel2)?;
-                __state.serialize_field("off2", off2)?;
-                __state.serialize_field("x", x)?;
-                __state.serialize_field("f", f)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"jac")?;
+                ::serde::ser::entry(__sink, "kind", kind)?;
+                ::serde::ser::entry(__sink, "solver", solver)?;
+                ::serde::ser::entry(__sink, "rail", rail)?;
+                ::serde::ser::entry(__sink, "ne", ne)?;
+                ::serde::ser::entry(__sink, "np", np)?;
+                ::serde::ser::entry(__sink, "sel1", sel1)?;
+                ::serde::ser::entry(__sink, "off1", off1)?;
+                ::serde::ser::entry(__sink, "sel2", sel2)?;
+                ::serde::ser::entry(__sink, "off2", off2)?;
+                ::serde::ser::entry(__sink, "x", x)?;
+                ::serde::ser::entry(__sink, "f", f)?;
                 if !Option::is_none(jac) {
-                    __state.serialize_field("jac", jac)?;
+                    ::serde::ser::entry(__sink, "jac", jac)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Inputs::Init { kind, solver, do2, rail, sel1, s1_index, intervals, per, guess } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 10)?;
-                __state.serialize_field("op", &"init")?;
-                __state.serialize_field("kind", kind)?;
-                __state.serialize_field("solver", solver)?;
-                __state.serialize_field("do2", do2)?;
-                __state.serialize_field("rail", rail)?;
-                __state.serialize_field("sel1", sel1)?;
-                __state.serialize_field("s1_index", s1_index)?;
-                __state.serialize_field("intervals", intervals)?;
-                __state.serialize_field("per", per)?;
-                __state.serialize_field("guess", guess)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"init")?;
+                ::serde::ser::entry(__sink, "kind", kind)?;
+                ::serde::ser::entry(__sink, "solver", solver)?;
+                ::serde::ser::entry(__sink, "do2", do2)?;
+                ::serde::ser::entry(__sink, "rail", rail)?;
+                ::serde::ser::entry(__sink, "sel1", sel1)?;
+                ::serde::ser::entry(__sink, "s1_index", s1_index)?;
+                ::serde::ser::entry(__sink, "intervals", intervals)?;
+                ::serde::ser::entry(__sink, "per", per)?;
+                ::serde::ser::entry(__sink, "guess", guess)?;
+                __sink.close_object()
             }
         }
     }
@@ -1552,6 +1549,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use std::collections::BTreeMap;
 

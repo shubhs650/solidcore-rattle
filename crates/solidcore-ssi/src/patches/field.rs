@@ -10,6 +10,9 @@
 //! coefficient of one sign: the piece is apart from it. Both verdicts are read
 //! off the coefficients, a proof up to rounding, and neither looks at a sampled
 //! point's distance.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::Cell;
 

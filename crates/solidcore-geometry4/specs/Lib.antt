@@ -1,0 +1,35 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- What an arena promises: an id names one entity for good.
+from Prim.Native.Nat use ℕ
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleOwnership.References use MutValue, RefValue
+from native.List use get_elem?, length, set
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- What slot n holds; nothing if there is no such slot, or if its item was removed.
+abbrev pub at : {T : Type 0} (slots : List (Option T)) (n : ℕ) → Option T
+at slots n = elim (get_elem? slots n) [ some slot ↦ slot | none ↦ none ]
+
+-- A new item gets a slot after all others, and the id of that slot. All others stay as they are.
+abbrev pub IsInserted : {I T E : Type 0} (number : I → ℕ) (old new : List (Option T)) (item : T) (result : Result I E) → Type 0
+IsInserted number old new item result = elim result [
+  | Ok id ↦ (number id ≡ length old) × (new ≡ old ++ some item ∷ [])
+  | Err _ ↦ new ≡ old
+]
+
+-- The item of that slot is given out, and the slot is empty from then on. All others stay as they are.
+abbrev pub IsRemoved : {T : Type 0} (n : ℕ) (old new : List (Option T)) (result : Option T) → Type 0
+IsRemoved n old new result = (result ≡ at old n) × (new ≡ set old n none)
+
+-- What is lent is the item of that slot.
+abbrev pub IsRead : {T : Type 0} (n : ℕ) (slots : List (Option T)) (result : Option (RefValue T)) → Type 0
+IsRead n slots result = elim result [ none ↦ at slots n ≡ none | some lent ↦ at slots n ≡ some lent.now ]
+
+-- Only that slot's item can change, and the slot stays full.
+abbrev pub IsLent : {T : Type 0} (n : ℕ) (old new : List (Option T)) (result : Option (MutValue T)) → Type 0
+IsLent n old new result = elim result [
+  | none ↦ (at old n ≡ none) × (new ≡ old)
+  | some lent ↦ (at old n ≡ some lent.old) × (new ≡ set old n (some lent.new))
+]

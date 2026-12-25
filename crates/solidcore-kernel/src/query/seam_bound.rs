@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::seam_bound` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::seam_bound::*;
+pub use ::solidcore_brep2::query::seam_bound::*;
 
 use crate::blend::fillet_section::certificate::{curve_derivs_over, NurbsCurve};
 use crate::blend::fillet_section::interval::{round_down, round_up, Ivl};
@@ -20,8 +20,8 @@ use crate::topology::{Brep, EdgeId};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::math::Point3;
     use crate::nurbs::b_spline_surface::BSplineSurface;

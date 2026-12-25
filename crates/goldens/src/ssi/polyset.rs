@@ -8,6 +8,9 @@
 //!
 //! Deviations: the segment hash is a `HashMap` of cell -> segment indices (only looked up,
 //! never iterated, so results do not depend on its order); the per-cell sets become lists.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 
@@ -530,6 +533,9 @@ pub fn signature(curves: &[Vec<P3>], points: &[P3], join_tol: f64) -> Vec<String
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::math::det;
 

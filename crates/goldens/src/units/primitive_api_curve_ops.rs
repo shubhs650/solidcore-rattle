@@ -13,6 +13,9 @@
 //! upstream cannot produce), then the result, reported as the values `rec`. A
 //! continuity parameter given as `relative` is the curve's natural interval evaluated
 //! there (`SmExtent1d::Evaluate`). A case that reaches an unported unit is deferred.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
@@ -45,6 +48,10 @@ pub struct Runner;
 struct F(f64);
 
 impl Serialize for F {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        ::serde::Serialize::serialize(self, ::serde::ser::To(__sink))
+    }
+
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         if self.0.is_nan() {
             s.serialize_str("NaN")
@@ -87,57 +94,51 @@ enum Crv {
 }
 
 impl ::serde::Serialize for Crv {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Crv::Curve { points } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Crv", 2)?;
-                __state.serialize_field("kind", &"curve")?;
-                __state.serialize_field("points", points)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"curve")?;
+                ::serde::ser::entry(__sink, "points", points)?;
+                __sink.close_object()
             }
             Crv::Circle { center, radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Crv", 3)?;
-                __state.serialize_field("kind", &"circle")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"circle")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             Crv::Arc { center, radius, start_deg, end_deg } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Crv", 5)?;
-                __state.serialize_field("kind", &"arc")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("start_deg", start_deg)?;
-                __state.serialize_field("end_deg", end_deg)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"arc")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "start_deg", start_deg)?;
+                ::serde::ser::entry(__sink, "end_deg", end_deg)?;
+                __sink.close_object()
             }
             Crv::Segment { start, end } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Crv", 3)?;
-                __state.serialize_field("kind", &"segment")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"segment")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                __sink.close_object()
             }
             Crv::AnalyticCircle { center, radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Crv", 3)?;
-                __state.serialize_field("kind", &"analytic_circle")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"analytic_circle")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             Crv::Rectangle { center, length, width } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Crv", 4)?;
-                __state.serialize_field("kind", &"rectangle")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("length", length)?;
-                __state.serialize_field("width", width)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"rectangle")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "length", length)?;
+                ::serde::ser::entry(__sink, "width", width)?;
+                __sink.close_object()
             }
         }
     }
@@ -288,46 +289,41 @@ enum In {
 }
 
 impl ::serde::Serialize for In {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             In::Interp { points, parameterization } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 3)?;
-                __state.serialize_field("op", &"interp")?;
-                __state.serialize_field("points", points)?;
-                __state.serialize_field("parameterization", parameterization)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"interp")?;
+                ::serde::ser::entry(__sink, "points", points)?;
+                ::serde::ser::entry(__sink, "parameterization", parameterization)?;
+                __sink.close_object()
             }
             In::Offset { curve, distance } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 3)?;
-                __state.serialize_field("op", &"offset")?;
-                __state.serialize_field("curve", curve)?;
-                __state.serialize_field("distance", distance)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"offset")?;
+                ::serde::ser::entry(__sink, "curve", curve)?;
+                ::serde::ser::entry(__sink, "distance", distance)?;
+                __sink.close_object()
             }
             In::Continuity { curve, parameter, relative } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 4)?;
-                __state.serialize_field("op", &"continuity")?;
-                __state.serialize_field("curve", curve)?;
-                __state.serialize_field("parameter", parameter)?;
-                __state.serialize_field("relative", relative)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"continuity")?;
+                ::serde::ser::entry(__sink, "curve", curve)?;
+                ::serde::ser::entry(__sink, "parameter", parameter)?;
+                ::serde::ser::entry(__sink, "relative", relative)?;
+                __sink.close_object()
             }
             In::Compatible { curves } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 2)?;
-                __state.serialize_field("op", &"compatible")?;
-                __state.serialize_field("curves", curves)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"compatible")?;
+                ::serde::ser::entry(__sink, "curves", curves)?;
+                __sink.close_object()
             }
             In::Order { curves } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 2)?;
-                __state.serialize_field("op", &"order")?;
-                __state.serialize_field("curves", curves)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"order")?;
+                ::serde::ser::entry(__sink, "curves", curves)?;
+                __sink.close_object()
             }
         }
     }

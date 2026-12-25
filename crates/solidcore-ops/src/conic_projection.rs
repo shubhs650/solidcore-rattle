@@ -3,6 +3,9 @@
 //!
 //! Every geometric computation is a kernel primitive. This layer converts the
 //! record data and chooses the sketch's representation and control budget.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::error::status;
 use crate::prism::{PlanarPiece, PlanarSpline};

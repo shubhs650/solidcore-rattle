@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner::proved_trim` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::blend::blend_corner::proved_trim::*;
+pub use ::solidcore_brep1::blend::blend_corner::proved_trim::*;
 
 use crate::blend::blend_corner::patch::foot_on_surface;
 use crate::curve::curve::Curve;
@@ -21,6 +21,7 @@ use crate::surface::surface::{Surface, SurfaceKind};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::curve::CurveKind;

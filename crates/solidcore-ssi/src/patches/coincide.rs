@@ -11,6 +11,9 @@
 //! point finds the Bézier piece, then Newton runs on that piece, past its
 //! boundary if it must, where the exact surface goes on), and its parameters
 //! are compared with the patch's domain. No distance decides anything.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::field::{relate_field, Field, Relation};
 use crate::patches::intersect::{Arc, CurveKind, CurvePoint, Param};

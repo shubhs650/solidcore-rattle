@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface::p2::*;
+pub use ::solidcore_geometry10::surface::surface::p2::*;
 use crate::methods::*;
 
 use std::borrow::Cow;
@@ -83,7 +83,7 @@ use crate::topology::database_io::DatabaseReader;
 use crate::topology::FaceId;
 
 /// Methods of [`Surface`] that need more than its own crate has.
-pub trait SurfaceInIntersect2: Sized {
+pub trait SurfaceInIntersectPart2: Sized {
     fn global_surface_intersect(
         &self,
         k: &Kernel,
@@ -171,7 +171,7 @@ pub trait SurfaceInIntersect2: Sized {
     ) -> Result<PointIntersection>;
 }
 
-impl SurfaceInIntersect2 for Surface {
+impl SurfaceInIntersectPart2 for Surface {
     /// The intersection curves of this surface over `uv_domain` with `other` over
     /// `other_uv_domain` (`GlobalSurfaceIntersect`): the `SmPlane` override (the
     /// plane/plane special case first) or the `SmSurfOfRevolution` override, else

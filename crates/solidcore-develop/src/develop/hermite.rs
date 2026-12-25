@@ -23,7 +23,10 @@
 //! Deviations: none (no upstream counterpart). No recursion: [`nodes`] halves on an explicit
 //! stack, at most `MAX_PIECES` pieces.
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)] // NaN-refusing tests, kept as written
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // NaN-refusing tests, kept as written
 
 use crate::eval::query::bezier_spans;
 use crate::eval::vec::{v3, VecExt};
@@ -446,6 +449,9 @@ pub fn cubic(p0: Vec2, d0: Vec2, p3: Vec2, d3: Vec2, h: f64) -> Seg2 {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use std::f64::consts::{FRAC_1_SQRT_2, SQRT_2};
 
     use super::{cubic, fourth, nodes, remainder, smooth_pieces, ROUNDING};

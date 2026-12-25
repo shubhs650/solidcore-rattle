@@ -36,6 +36,7 @@
 //! accepted it; there it runs on while its steps shrink linearly, and a system that turns
 //! singular after a step has reached the root, which the acceptance's gap and normal tests
 //! then judge (`tp_newton`).
+use crate::methods::*;
 
 #[path = "contact_identity.rs"]
 pub mod identity;

@@ -10,7 +10,10 @@
 //! face-owned surface with point testing off (`m_bPointTestEnabled = FALSE`), so it
 //! never classifies on the face. Before the solve switched the test off, the round
 //! stopped at `Unported(SmFace::PointClassify, query.face_p2)`.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+ // test helpers
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::blend::fillet_standard_solver::p1::FilletLaw;
 use solidcore::geom::extent1d::Extent1d;

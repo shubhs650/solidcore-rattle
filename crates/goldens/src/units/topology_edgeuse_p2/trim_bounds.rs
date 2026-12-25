@@ -27,6 +27,9 @@
 //!
 //! A second test bounds every trim on a found face of the 9 files, so that the rows reading
 //! those trims rest on a certificate too: [`trims_on_found_faces_are_bounded`].
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

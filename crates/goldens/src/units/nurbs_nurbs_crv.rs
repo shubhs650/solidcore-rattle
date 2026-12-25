@@ -18,6 +18,9 @@
 //! upstream `.smc` file (`{"smc": {"$upstream_file": "curve0.smc"}}`, read as
 //! `N_CrvReadFromFilePtr` does). Parameters may name a knot of the case's curve
 //! (`{"knot": i}`). Every run has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -50,13 +53,12 @@ struct InlineCrv {
 }
 
 impl ::serde::Serialize for InlineCrv {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineCrv", 3)?;
-        __state.serialize_field("cpts", &self.cpts)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "cpts", &self.cpts)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        __sink.close_object()
     }
 }
 
@@ -97,15 +99,16 @@ enum CrvIn {
 }
 
 impl ::serde::Serialize for CrvIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CrvIn::File { smc } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CrvIn", 1)?;
-                __state.serialize_field("smc", smc)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "smc", smc)?;
+                __sink.close_object()
             }
-            CrvIn::Inline(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            CrvIn::Inline(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -150,14 +153,15 @@ enum Param {
 }
 
 impl ::serde::Serialize for Param {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Param::Value(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            Param::Value(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
             Param::Knot { knot } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Param", 1)?;
-                __state.serialize_field("knot", knot)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "knot", knot)?;
+                __sink.close_object()
             }
         }
     }
@@ -215,10 +219,10 @@ enum SideIn {
 }
 
 impl ::serde::Serialize for SideIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            SideIn::Left => __serializer.serialize_unit_variant("SideIn", 0, "left"),
-            SideIn::Right => __serializer.serialize_unit_variant("SideIn", 1, "right"),
+            SideIn::Left => __sink.put_variant("left"),
+            SideIn::Right => __sink.put_variant("right"),
         }
     }
 }
@@ -356,184 +360,164 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Knots { u, ivl } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"knots")?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("ivl", ivl)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"knots")?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "ivl", ivl)?;
+                __sink.close_object()
             }
             Inputs::Copy { crv } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"copy")?;
-                __state.serialize_field("crv", crv)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"copy")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                __sink.close_object()
             }
             Inputs::Fixup { u, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"fixup")?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"fixup")?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::Bez { crv } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"bez")?;
-                __state.serialize_field("crv", crv)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"bez")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                __sink.close_object()
             }
             Inputs::Split { crv, u } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"split")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("u", u)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"split")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                __sink.close_object()
             }
             Inputs::Trim { crv, ul, ur } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"trim")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("ul", ul)?;
-                __state.serialize_field("ur", ur)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"trim")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "ul", ul)?;
+                ::serde::ser::entry(__sink, "ur", ur)?;
+                __sink.close_object()
             }
             Inputs::Epolygon { crv, k, l } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"epolygon")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("k", k)?;
-                __state.serialize_field("l", l)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"epolygon")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "k", k)?;
+                ::serde::ser::entry(__sink, "l", l)?;
+                __sink.close_object()
             }
             Inputs::BasisDerivs { crv, u, side, der } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"basis_derivs")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("side", side)?;
-                __state.serialize_field("der", der)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"basis_derivs")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "side", side)?;
+                ::serde::ser::entry(__sink, "der", der)?;
+                __sink.close_object()
             }
             Inputs::RatDerivs { crv, u, side, der } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"rat_derivs")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("side", side)?;
-                __state.serialize_field("der", der)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"rat_derivs")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "side", side)?;
+                ::serde::ser::entry(__sink, "der", der)?;
+                __sink.close_object()
             }
             Inputs::CrvDerivs { crv, u, side, der } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"crv_derivs")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("side", side)?;
-                __state.serialize_field("der", der)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"crv_derivs")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "side", side)?;
+                ::serde::ser::entry(__sink, "der", der)?;
+                __sink.close_object()
             }
             Inputs::BasisEval { crv, u, side } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"basis_eval")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("side", side)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"basis_eval")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "side", side)?;
+                __sink.close_object()
             }
             Inputs::CrvEval { crv, u, side } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"crv_eval")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("side", side)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"crv_eval")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "side", side)?;
+                __sink.close_object()
             }
             Inputs::RemoveKnots { crv, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"remove_knots")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"remove_knots")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::SpanMaxima { crv, i, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"span_maxima")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("i", i)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"span_maxima")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "i", i)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::BasisIEval { crv, i, u, side } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"basis_i_eval")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("i", i)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("side", side)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"basis_i_eval")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "i", i)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "side", side)?;
+                __sink.close_object()
             }
             Inputs::MaxErr { crv, r, s } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"max_err")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("r", r)?;
-                __state.serialize_field("s", s)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"max_err")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "r", r)?;
+                ::serde::ser::entry(__sink, "s", s)?;
+                __sink.close_object()
             }
             Inputs::BasisIDerivs { crv, i, u, side, der } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"basis_i_derivs")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("i", i)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("side", side)?;
-                __state.serialize_field("der", der)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"basis_i_derivs")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "i", i)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "side", side)?;
+                ::serde::ser::entry(__sink, "der", der)?;
+                __sink.close_object()
             }
             Inputs::GlobalMax { crv, i, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"global_max")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("i", i)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"global_max")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "i", i)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::Degenerate { crv, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"degenerate")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"degenerate")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::Frame { o, x, y } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"frame")?;
-                __state.serialize_field("o", o)?;
-                __state.serialize_field("x", x)?;
-                __state.serialize_field("y", y)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"frame")?;
+                ::serde::ser::entry(__sink, "o", o)?;
+                ::serde::ser::entry(__sink, "x", x)?;
+                ::serde::ser::entry(__sink, "y", y)?;
+                __sink.close_object()
             }
         }
     }

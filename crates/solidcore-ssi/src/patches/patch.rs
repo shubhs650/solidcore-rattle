@@ -6,6 +6,9 @@
 //! `poles[i * v_count + j]` with i along u, optional weights (all 1 when
 //! absent) and full knot vectors. Its domain is `[u_knots[p], u_knots[n + 1]]`
 //! by the same in v, clamped or not.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::piece::{
     add_dn, add_up, div_dn, div_up, mul_dn, mul_up, next_dn_1ulp, next_up_1ulp, sub_dn, sub_up,
@@ -585,6 +588,9 @@ fn decompose_curve(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

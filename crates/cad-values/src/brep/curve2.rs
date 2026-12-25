@@ -19,23 +19,21 @@ pub enum Curve2 {
 }
 
 impl ::serde::Serialize for Curve2 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Curve2::Spline { knots, points } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Curve2", 3)?;
-                __state.serialize_field("kind", &"spline")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("points", points)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"spline")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "points", points)?;
+                __sink.close_object()
             }
             Curve2::RationalSpline { knots, homogeneous } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Curve2", 3)?;
-                __state.serialize_field("kind", &"rational_spline")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("homogeneous", homogeneous)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"rational_spline")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "homogeneous", homogeneous)?;
+                __sink.close_object()
             }
         }
     }

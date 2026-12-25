@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::contact` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::contact::*;
+pub use ::solidcore_brep7::query::contact::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::math::det;

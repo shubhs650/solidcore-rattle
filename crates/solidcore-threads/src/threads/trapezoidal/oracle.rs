@@ -4,6 +4,9 @@
 //!
 //! Built for the tests only: what is here exists only because of how the database wrote its files (in what order
 //! it lists the threads, its ids, its note). A program that uses the library has no need of it.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{crest_clearance_um, Class, ClassLimits, Pitch, Series, Source, Thread};
 use crate::threads::num::py_round;

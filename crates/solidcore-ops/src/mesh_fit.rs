@@ -4,6 +4,9 @@
 //! mesh repaired toward a closed one ([`crate::faceted_exchange::repair`]). This module converts
 //! positions on the way in and the solid on the way out; the fitting and certification are the
 //! kernel's.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::mesh_reconstruction::{
     reconstruct_with_diagnostics, ReconstructionError, MAX_TRIANGLES,
@@ -151,6 +154,9 @@ fn limit_refusal(triangles: usize) -> String {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

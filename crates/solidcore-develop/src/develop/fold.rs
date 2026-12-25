@@ -27,7 +27,10 @@
 //! | [`fold_face`]        | (none)   |
 //!
 //! Deviations: no upstream counterpart. No recursion.
-#![allow(clippy::neg_cmp_op_on_partial_ord)] // NaN-refusing comparisons, kept as written
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // NaN-refusing comparisons, kept as written
 
 use crate::develop::chart::Chart;
 use crate::develop::rigid::Rigid2;

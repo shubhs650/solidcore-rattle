@@ -4,6 +4,9 @@
 //! The rounded value retains reconstruction's original arithmetic and input order.
 //! A requested enclosure uses the existing outward-rounded interval primitives,
 //! including coordinate subtraction, so no sign follows from a guessed tolerance.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::{blend::fillet_section::interval::Ivl, math::Vec3};
 

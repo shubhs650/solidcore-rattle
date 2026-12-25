@@ -13,6 +13,9 @@
 //! point under a map ([`apply_point`]), parallelograms on a plane ([`rect_of_aspect`],
 //! [`fit_aspect`], [`offset_quad`], [`parallelogram_point`]), and a direction turned to the
 //! sense of another ([`same_sense`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::affine_fit;
 use solidcore::geom::certified::Verdict;

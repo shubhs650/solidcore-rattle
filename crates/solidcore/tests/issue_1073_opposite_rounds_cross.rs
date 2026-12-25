@@ -7,7 +7,10 @@
 //! edited, naming the largest radius that builds. (The crossing-rails refusal
 //! `fillet_refuse_crossing_rails`, which refused it with a bare 1001 after the fillet's
 //! B-rep was built, is retired: the band test is the one test of two bands on a face.)
-#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+ // test helpers
 
 #[path = "support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;

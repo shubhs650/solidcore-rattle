@@ -2,6 +2,9 @@
 //! Pull a Form's points onto a target body: the kernel's landing walk
 //! (`solidcore::form_cage::pull`) in portable coordinates. The caller measures the
 //! target on its exact geometry and hands each measurement in as a [`Probe`].
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::form_cage::pull as kernel;
 use solidcore_convert::{record_vec3, vec3};

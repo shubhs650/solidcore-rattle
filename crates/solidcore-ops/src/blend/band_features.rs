@@ -20,6 +20,9 @@
 //! Only rounds of one size along each edge (constant radius, chord length, and
 //! curvature-continuous, solidcraft#36692) without setbacks or edge turns are watched, and only
 //! when an island reaches into a band. Every round that keeps its islands, and every refusal, is as before.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::band_islands::{chord_radius, holds_more, islands_in_band};
 use solidcore::query::api_queries::face_get_boundary_loops;

@@ -19,6 +19,9 @@
 //! ([`crate::script::from_body`], run by [`crate::constructor`]): shared edges
 //! joined by the importer, face orientations from the file, no stitching; the stages
 //! after construction are the same (`construct` replaces `faces` and `stitch`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

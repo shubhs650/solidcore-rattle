@@ -1,0 +1,101 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Products that are added to an expansion, error first
+from Rattle.solidcore_geom.specs use
+    Expands, IsPartAdded, MayAddScaled, MayBeTwoProduct, MayGrow, MayGrowBy, total
+from Rattle.core.specs.Traits.Iterator use YieldsFirstRef
+from RattleFloats.Proofs.FloatOps use neg_val
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Float use Float, neg
+from RattleOwnership.References use RefValue
+from reals.Rational.Rat use ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌
+use reals.Rational.Rat as Q
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+pub nothing : (list : List Float) → list ≡ [] → Expands list 𝟘
+nothing list empty = subst (λ list. Expands list 𝟘) (sym empty) (tt, refl)
+
+mod _ (before between after : List Float) (a b : Float) (pair : Option (Float × Float)) (e p : Float)
+    (product : MayBeTwoProduct a b pair) (is : pair ≡ some (e, p)) where
+  value : IsFinite e × IsFinite p × (val e + val p ≡ val a * val b)
+  value =
+      let (_, _, ((e_fine, _, (p_fine, _, _)), sum)) = subst (MayBeTwoProduct a b) is product in
+      (e_fine, p_fine, lin sum (reify atom) unfold follows in tt)
+
+  pub added : (first second : Option (Unit {0})) → MayGrow before between e first → first ≡ some tt
+      → MayGrow between after p second → second ≡ some tt
+      → (q : ℚ) → Expands before q → Expands after (q + val a * val b)
+  added first second one one_is other other_is q given =
+      let (_, moves) = subst (MayGrow before between e) one_is one in
+      let (_, moves_on) = subst (MayGrow between after p) other_is other in
+      subst (Expands after) (lin (value.2) (reify atom) unfold follows in tt) (moves_on _ (moves q given))
+
+  pub taken : (first second : Option (Unit {0})) → MayGrow before between (neg e) first → first ≡ some tt
+      → MayGrow between after (neg p) second → second ≡ some tt
+      → (q : ℚ) → Expands before q → Expands after (q - val a * val b)
+  taken first second one one_is other other_is q given =
+      let (_, moves) = subst (MayGrow before between (neg e)) one_is one in
+      let (_, moves_on) = subst (MayGrow between after (neg p)) other_is other in
+      let (e_fine, p_fine, together) = value in
+      subst (Expands after)
+        (lin (together & (neg_val e e_fine).1 & (neg_val p p_fine).1) (reify atom) unfold follows in tt)
+        (moves_on _ (moves q given))
+
+-- ---- Loops over what is still to come
+
+pub before_all : (before all rest : List Float) (factor : ℚ) → all ≡ rest → IsPartAdded before before all rest factor
+before_all before all rest factor same q given =
+    subst (Expands before) (lin (ap total same & multiple factor (ap total same))
+        (reify atom) unfold follows in tt) given
+
+pub after_all : (before now after all rest : List Float) (factor : ℚ) → rest ≡ [] → after ≡ now
+    → IsPartAdded before now all rest factor → (q : ℚ) → Expands before q → Expands after (q + total all * factor)
+after_all before now after all rest factor empty same so_far q given =
+    subst₂ Expands (sym same) (lin (ap total empty & multiple factor (ap total empty))
+        (reify atom) unfold follows in tt) (so_far q given)
+
+pub one_added : (before now later all rest others : List Float) (c : Float) (factor : ℚ) → rest ≡ c ∷ others
+    → ((q : ℚ) → Expands now q → Expands later (q + val c * factor))
+    → IsPartAdded before now all rest factor → IsPartAdded before later all others factor
+one_added before now later all rest others c factor is step so_far q given =
+    subst (Expands later) (lin (ap total is & multiple factor (ap total is))
+        (reify atom) unfold follows in tt) (step _ (so_far q given))
+
+pub may_be_nothing : (before after : List Float) (p : ℚ) → after ≡ before → p ≡ 𝟘
+    → (result : Option (Unit {0})) → MayGrowBy before after p result
+may_be_nothing before after p same gone none = tt
+may_be_nothing before after p same gone (some _) = λ q given.
+    subst₂ Expands (sym same) (lin gone (reify atom) unfold follows in tt) given
+
+-- ---- What an iterator over a slice gave
+
+pub first_of : (rest : List Float) (item : Option (RefValue Float)) (others : List Float) (c : RefValue Float)
+    → YieldsFirstRef rest item others → item ≡ some c → rest ≡ c.now ∷ others
+first_of rest (some x) others c gave is = gave ∙ ap (λ o. elim o [ some y ↦ y.now ∷ others | none ↦ rest ]) is
+first_of rest none others c _ is = absurd (cc only is)
+
+pub none_left : (rest : List Float) (item : Option (RefValue Float)) (others : List Float)
+    → YieldsFirstRef rest item others → item ≡ none → rest ≡ []
+none_left rest none others gave _ = gave.0
+none_left rest (some _) others _ is = absurd (cc only is)
+
+pub scaled : (before after e : List Float) (b : Float) (result : Option (Unit {0}))
+    → MayAddScaled before after e b result
+    → result ≡ some tt → (q : ℚ) → Expands before q → Expands after (q + total e * val b)
+scaled before after e b result adds is = subst (MayAddScaled before after e b) is adds
+
+-- ---- The three parts of a cross product, taken one by one
+
+pub three_parts : (whole : List (List Float)) (x y z : List Float) (first second third : List (List Float)) (u v w : List Float)
+    → whole ≡ x ∷ (y ∷ (z ∷ [])) → whole ≡ u ∷ first → first ≡ v ∷ second → second ≡ w ∷ third
+    → (u ≡ x) × (v ≡ y) × (w ≡ z)
+three_parts whole x y z first second third u v w is one two three = (cc, cc, cc)
+
+pub either_way : (b : Bool) → (b ≡ true) ⊎ (b ≡ false)
+either_way true = inl refl
+either_way false = inr refl

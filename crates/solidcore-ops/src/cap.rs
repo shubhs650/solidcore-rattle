@@ -8,6 +8,9 @@
 //! the part's planar faces, and the section's edges on the target's face, each curve lying on
 //! the face's surface and inside its trim by the kernel's
 //! [`solidcore::topology::face::curve_on::curve_lies_on_face`] (#16713).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::plane_height::{
     is_face_on_plane_at, is_point_at, is_square_plane_at, line_planes_meet, three_planes_meet,
@@ -235,6 +238,9 @@ pub fn prism_part(
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::{make_box, make_cylinder};
 

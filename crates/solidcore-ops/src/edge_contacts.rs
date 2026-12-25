@@ -8,6 +8,9 @@
 //! and computes nothing itself: [`contacts`] gives every such place between two bodies, and
 //! [`Body::open_stretches`] (or [`open_stretches_among`] for several) tells it where a third
 //! part stands on one.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 

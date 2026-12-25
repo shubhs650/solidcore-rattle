@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::offset_box` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::fillet_section::offset_box::*;
+pub use ::solidcore_geometry1::blend::fillet_section::offset_box::*;
 
 use super::certificate::partials_hull;
 use super::interval::Ivl;
@@ -12,8 +12,8 @@ use crate::geom::nurbs_enclosure::{partials_over_piece, Shift};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::nurbs::b_spline_surface::BSplineSurface;
     use crate::nurbs::math::{CPoint, NOW};

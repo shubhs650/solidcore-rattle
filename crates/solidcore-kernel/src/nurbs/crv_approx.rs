@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::crv_approx` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::crv_approx::*;
+pub use ::solidcore_geometry2::nurbs::crv_approx::*;
 
 use crate::error::{nurbs::NurbsFailure, Result, SolidError};
 use crate::math::det;

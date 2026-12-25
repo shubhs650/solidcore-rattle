@@ -12,6 +12,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::blend_surface::{
     blend_edges, fillet_crossing, fillet_sheets, BlendEdges, BlendSide, FilletCrossing,

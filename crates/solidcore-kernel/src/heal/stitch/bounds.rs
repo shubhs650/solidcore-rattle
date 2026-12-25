@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::stitch::bounds` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::stitch::bounds::*;
+pub use ::solidcore_brep1::heal::stitch::bounds::*;
 
 use crate::blend::fillet_section::certificate::{
     curve_derivs_over, knot_cuts, nurbs_partials_within_span_centred, partials_hull, NurbsCurve,
@@ -29,8 +29,9 @@ use crate::{Result, SolidError};
 
 #[cfg(test)]
 pub mod tests {
+pub use ::solidcore_brep1::heal::stitch::bounds::tests::*;
+use crate::methods::*;
 
-pub use ::solidcore_brep::heal::stitch::bounds::tests::*;
     use super::*;
     use crate::curve::crv_in_volume::CrvInVolume;
     use crate::geom::transform::Transform;

@@ -24,6 +24,9 @@ pub(super) fn eval_face(face: &brep::Face) -> Result<(EvalSurface, Params)> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::eval::vec::VecExt;
 

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::proximity` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::proximity::*;
+pub use ::solidcore_geometry9::curve::proximity::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::curve::length_bound::Span;
@@ -20,6 +20,7 @@ use crate::nurbs::math::gamma;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::ellipse::{Ellipse, EllipseOptions};

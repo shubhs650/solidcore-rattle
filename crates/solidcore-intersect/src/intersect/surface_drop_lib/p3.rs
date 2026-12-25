@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_drop_lib::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::intersect::surface_drop_lib::p3::*;
+pub use ::solidcore_geometry8::intersect::surface_drop_lib::p3::*;
+use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
 use crate::curve::curve::p5::make_curve_cache;

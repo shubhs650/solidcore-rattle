@@ -742,8 +742,8 @@ impl Context {
     #[must_use]
     pub fn new(model_size_estimate: f64, large_small_size_ratio: f64) -> Self {
         Self {
-            current_marks: [1; 5].map(AtomicU64::new),
-            mark_locks: [false; 5].map(AtomicBool::new),
+            current_marks: [1; 5].map(|value| AtomicU64::new(value)),
+            mark_locks: [false; 5].map(|value| AtomicBool::new(value)),
             doing_boolean: false,
             model_size_estimate,
             large_small_size_ratio,

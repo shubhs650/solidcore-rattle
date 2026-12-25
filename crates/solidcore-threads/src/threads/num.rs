@@ -46,6 +46,9 @@
 //!   9.2e18, [`format_g`] magnitudes from 1e-15 to 1e15, and a [`Decimal`] at most 36 decimals and 38 digits
 //!   (the result of an operation at most 28 digits, the precision of Python's default context).
 //!   Outside them the helpers give `None` where Python would still give a number.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use core::cmp::Ordering;

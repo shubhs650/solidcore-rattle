@@ -1,0 +1,267 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Growing an expansion by a float: each sum's error goes behind what is done, and the sum is carried on.
+from Prim.Native.Nat use ℕ, suc, zero, ◌%◌, ◌<◌, ◌≤◌
+from native.Nat use mod-eq_of_lt
+from native.List use drop, drop-drop, drop_of_length-le, get_elem?, length, length-set, set, take
+from Rattle.solidcore_geom.crate.proofs.Residual use apart, bounded
+from Rattle.solidcore_geom.specs use
+    AreMultiples, CarriesOn, Expands, IsExpansion, IsMultiple, IsPartGrown, IsTwoSum, LieBelow,
+    MayGrow, total
+from RattleFloats.Proofs.ErrorFree use Held-val
+from RattleFloats.Proofs.Exact use Multiple-add, Multiple_finer
+from RattleFloats.Proofs.Held use Multiple-fl_at, Multiple-sub, fl_nearest
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, ring, ◌&◌
+from RattleFloats.Value use IsFinite, fl, step, val
+from RattleIeee.Float use Float, binary64
+from reals.Rational.Rat use abs, ℚ, 𝟘, ◌+◌, ◌-◌
+use Prim.Native.Nat as N
+use reals.Rational.Rat as Q
+from reals.Rational.RatLaws use ≤_trans, ℚ_algebra
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Solver.Order use abs-neg
+from std.List use List, [], append-nil, ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from Rattle.core.specs.Sequences.Slice use Gets, GetsOr
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- ---- Lists
+
+total-append : (xs ys : List Float) → total (xs ++ ys) ≡ total xs + total ys
+total-append [] ys = ring (reify atom) unfold alike in tt
+total-append (x ∷ xs) ys = lin (total-append xs ys) (reify atom) unfold follows in tt
+
+multiples-append : (j : ℕ) (xs ys : List Float) → AreMultiples j xs → AreMultiples j ys → AreMultiples j (xs ++ ys)
+multiples-append j [] ys _ others = others
+multiples-append j (x ∷ xs) ys (own, more) others = (own, multiples-append j xs ys more others)
+
+multiples_finer : (i j : ℕ) (xs : List Float) → i ≤ j → AreMultiples j xs → AreMultiples i xs
+multiples_finer i j [] _ _ = tt
+multiples_finer i j (x ∷ xs) finer (own, more) =
+    (Multiple_finer binary64 i j (val x) finer own, multiples_finer i j xs finer more)
+
+-- A new tail that is a multiple of whatever the old one was
+pub replace_tail : (xs old new : List Float)
+    → ((j : ℕ) → AreMultiples j old → AreMultiples j new)
+    → LieBelow xs old
+    → LieBelow xs new
+replace_tail [] old new _ _ = tt
+replace_tail (x ∷ xs) old new moves (fine, (j, small, inner, outer), others) =
+    (fine, (j, small, inner, moves j outer), replace_tail xs old new moves others)
+
+-- One more float at the end of what is done
+pub one_more : (xs : List Float) (h : Float) (tail : List Float)
+    → LieBelow xs (h ∷ tail)
+    → LieBelow (h ∷ []) tail
+    → LieBelow (xs ++ (h ∷ [])) tail
+one_more [] h tail _ own = own
+one_more (x ∷ xs) h tail (fine, (j, small, inner, (h_whole, outer)), others) own =
+    (fine, (j, small, multiples-append j xs (h ∷ []) inner (h_whole, tt), outer), one_more xs h tail others own)
+
+-- What is done, with the carry behind it, is an expansion.
+pub closed : (xs ys : List Float) → LieBelow xs ys → IsExpansion ys → IsExpansion (xs ++ ys)
+closed [] ys _ rest = rest
+closed (x ∷ xs) ys (fine, (j, small, inner, outer), others) rest =
+    (fine, (j, small, multiples-append j xs ys inner outer), closed xs ys others rest)
+
+pub alone : (x : Float) → IsFinite x → IsExpansion (x ∷ [])
+alone x fine = let (j, small) = bounded (val x) in (fine, (j, small, tt), tt)
+
+-- ---- What `get` and `get_mut` gave
+
+mod _ {A : Type 0} {Fits : Type 0} {Picks : A → Type 0} where
+  pub picked : (r : Option A) (part : A) → Gets Fits Picks r → r ≡ some part → Picks part
+  picked (some x) part (_, held) is = subst Picks (ap (λ o. elim o [ some y ↦ y | none ↦ x ]) is) held
+  picked none part _ is = absurd (cc only is)
+
+  pub refused : (r : Option A) → Gets Fits Picks r → r ≡ none → Fits → ⊥
+  refused none held _ = held
+  refused (some _) _ is = absurd (cc only is)
+
+mod _ {A : Type 0} {Fits Otherwise : Type 0} {Picks : A → Type 0} where
+  pub lent : (r : Option A) (part : A) → GetsOr Fits Picks Otherwise r → r ≡ some part → Picks part
+  lent (some x) part (_, held) is = subst Picks (ap (λ o. elim o [ some y ↦ y | none ↦ x ]) is) held
+  lent none part _ is = absurd (cc only is)
+
+  pub not_lent : (r : Option A) → GetsOr Fits Picks Otherwise r → r ≡ none → Fits → ⊥
+  not_lent none held _ = held.0
+  not_lent (some _) _ is = absurd (cc only is)
+
+-- ---- The vector, read at one place and written at an earlier one
+
+pub read_at : (xs : List Float) (n : ℕ) (x : Float) → get_elem? xs n ≡ some x → drop n xs ≡ x ∷ drop (suc n) xs
+read_at [] n x is = absurd (cc only is)
+read_at (y ∷ ys) zero x is = grind
+read_at (y ∷ ys) (suc n) x is = read_at ys n x is
+
+pub take_written : (xs : List Float) (n : ℕ) (x : Float) → n < length xs
+    → take (suc n) (set xs n x) ≡ take n xs ++ (x ∷ [])
+take_written [] n x fits = absurd omega
+take_written (y ∷ ys) zero x fits = refl
+take_written (y ∷ ys) (suc n) x fits = ap (λ rest. y ∷ rest) (take_written ys n x omega)
+
+pub drop_written : (xs : List Float) (n m : ℕ) (x : Float) → n < m → drop m (set xs n x) ≡ drop m xs
+drop_written [] n m x earlier = refl
+drop_written (y ∷ ys) n zero x earlier = absurd omega
+drop_written (y ∷ ys) zero (suc m) x earlier = refl
+drop_written (y ∷ ys) (suc n) (suc m) x earlier = drop_written ys n m x omega
+
+-- ---- One step
+
+mod _ (q c s h : Float) (rest : List Float) (q_fine : IsFinite q) (q_fit : T (fits binary64 q)) (h_fine : IsFinite h)
+    (s_is : val s ≡ fl binary64 (val q + val c)) (whole : val s + val h ≡ val q + val c) where
+  h_is : val h ≡ val q + val c - val s
+  h_is = lin whole (reify atom) unfold follows in tt
+
+  s_whole : (j : ℕ) → IsMultiple j (val q) → IsMultiple j (val c) → IsMultiple j (val s)
+  s_whole j q_whole c_whole =
+      subst (IsMultiple j) (sym s_is) (Multiple-fl_at binary64 j _ (Multiple-add binary64 j _ _ q_whole c_whole))
+
+  h_whole : (j : ℕ) → IsMultiple j (val q) → IsMultiple j (val c) → IsMultiple j (val h)
+  h_whole j q_whole c_whole =
+      subst (IsMultiple j) (sym h_is)
+        (Multiple-sub binary64 j _ _ (Multiple-add binary64 j _ _ q_whole c_whole) (s_whole j q_whole c_whole))
+
+  -- The error is no larger than c, since q itself is a float.
+  small_error : abs (val h) Q.≤ abs (val c)
+  small_error =
+      let near = fl_nearest binary64 (val q + val c) (val q) (Held-val q (q_fine, q_fit)) in
+      let left : fl binary64 (val q + val c) - (val q + val c) ≡ Q.neg (val h) =
+        lin (h_is & s_is) (reify atom) unfold follows in tt in
+      let right : val q - (val q + val c) ≡ Q.neg (val c) = ring (reify atom) unfold alike in tt in
+      subst₂ Q.◌≤◌ (ap abs left ∙ abs-neg ℚ_algebra (val h)) (ap abs right ∙ abs-neg ℚ_algebra (val c)) near
+
+  carried : IsExpansion (c ∷ rest) → LieBelow (h ∷ []) (s ∷ rest)
+  carried (_, (i, c_small, rest_whole), _) =
+      let (j, left, s_multiple) = apart (val q + val c) in
+      let h_small : abs (val h) Q.< step binary64 j =
+        subst (λ z. abs z Q.< step binary64 j) (sym (h_is ∙ ap (λ z. val q + val c - z) s_is)) left in
+      let s_own : IsMultiple j (val s) = subst (IsMultiple j) (sym s_is) s_multiple in
+      let either : (i ≤ j) ⊎ (j ≤ i) = omega in
+      (h_fine,
+        elim either [
+          | inl finer ↦
+              (i, (λ reached. c_small (≤_trans _ _ _ reached small_error)), tt,
+                (Multiple_finer binary64 i j (val s) finer s_own, rest_whole))
+          | inr finer ↦ (j, h_small, tt, (s_own, multiples_finer j i rest finer rest_whole))
+        ],
+        tt)
+
+  pub step_on : (done : List Float) (p : ℚ) → CarriesOn done q (c ∷ rest) p → CarriesOn (done ++ (h ∷ [])) s rest p
+  step_on done p (below, expansion, sum) =
+      let moved = replace_tail done (q ∷ (c ∷ rest)) (h ∷ (s ∷ rest))
+        (λ j (q_whole, (c_whole, others)). (h_whole j q_whole c_whole, (s_whole j q_whole c_whole, others))) below in
+      (one_more done h (s ∷ rest) moved (carried expansion), expansion.2,
+        lin (total-append done (h ∷ []) & sum & whole) (reify atom) unfold follows in tt)
+
+  -- No error is kept that is zero.
+  pub step_on_exactly : (done : List Float) (p : ℚ) → val h ≡ 𝟘 → CarriesOn done q (c ∷ rest) p
+      → CarriesOn done s rest p
+  step_on_exactly done p gone (below, expansion, sum) =
+      (replace_tail done (q ∷ (c ∷ rest)) (s ∷ rest)
+          (λ j (q_whole, (c_whole, others)). (s_whole j q_whole c_whole, others)) below,
+        expansion.2, lin (sum & whole & gone) (reify atom) unfold follows in tt)
+
+pub skip_zero : (q c : Float) (rest done : List Float) (p : ℚ) → val c ≡ 𝟘 → CarriesOn done q (c ∷ rest) p
+    → CarriesOn done q rest p
+skip_zero q c rest done p gone (below, expansion, sum) =
+    (replace_tail done (q ∷ (c ∷ rest)) (q ∷ rest) (λ j (q_whole, (_, others)). (q_whole, others)) below,
+      expansion.2, lin (sum & gone) (reify atom) unfold follows in tt)
+
+-- ---- Before and after
+
+pub begin : (before : List Float) (b : Float) (q : ℚ) → Expands before q → CarriesOn [] b before (q + val b)
+begin before b q (expansion, sum) = (tt, expansion, lin sum (reify atom) unfold follows in tt)
+
+pub finish : (done : List Float) (carry : Float) (p : ℚ) → IsFinite carry → CarriesOn done carry [] p
+    → Expands (done ++ (carry ∷ [])) p
+finish done carry p fine (below, _, sum) =
+    (closed done (carry ∷ []) below (alone carry fine),
+      lin (total-append done (carry ∷ []) & sum) (reify atom) unfold follows in tt)
+
+pub finish_exactly : (done : List Float) (carry : Float) (p : ℚ) → val carry ≡ 𝟘 → CarriesOn done carry [] p
+    → Expands done p
+finish_exactly done carry p gone (below, _, sum) =
+    (subst IsExpansion (append-nil done)
+        (closed done [] (replace_tail done (carry ∷ []) [] (λ _ _. tt) below) tt),
+      lin (sum & gone) (reify atom) unfold follows in tt)
+
+-- ---- How the loop stands, step by step
+
+pub start : (before : List Float) (b : Float) → IsFinite b → IsPartGrown before before b b 0 0
+start before b fine = (fine, omega, refl, refl, λ q given. begin before b q given)
+
+mod _ (before now : List Float) (b carry : Float) (w r : ℕ) (so_far : IsPartGrown before now b carry w r) where
+  mod _ (c : Float) (read : get_elem? now r ≡ some c) where
+    tail : drop r now ≡ c ∷ drop (suc r) now
+    tail = read_at now r c read
+
+    here : (q : ℚ) → Expands before q → CarriesOn (take w now) carry (c ∷ drop (suc r) now) (q + val b)
+    here q given = subst (λ rest. CarriesOn (take w now) carry rest (q + val b)) tail (so_far.4 q given)
+
+    still : drop (suc r) now ≡ drop (suc r) before
+    still =
+        let next : r N.+ 1 ≡ suc r = omega in
+        ap (λ n. drop n now) (sym next) ∙ sym (drop-drop 1 r now) ∙ ap (drop 1) so_far.3 ∙ drop-drop 1 r before
+          ∙ ap (λ n. drop n before) next
+
+    pub skipped : val c ≡ 𝟘 → IsPartGrown before now b carry w (suc r)
+    skipped gone =
+        (so_far.0, omega, so_far.2, still, λ q given. skip_zero carry c _ (take w now) (q + val b) gone (here q given))
+
+    mod _ (s h : Float) (carry_fit : T (fits binary64 carry)) (sums : IsTwoSum carry c (s, h)) (s_fine : IsFinite s)
+        (h_fine : IsFinite h) where
+      summed : (q : ℚ) → Expands before q
+          → (val s ≡ fl binary64 (val carry + val c)) × (val s + val h ≡ val carry + val c)
+      summed q given = let (_, expansion, _) = here q given in sums so_far.0 expansion.0 s_fine h_fine
+
+      pub exactly : val h ≡ 𝟘 → IsPartGrown before now b s w (suc r)
+      exactly gone =
+          (s_fine, omega, so_far.2, still, λ q given.
+              let (s_is, whole) = summed q given in
+              step_on_exactly carry c s h _ so_far.0 carry_fit h_fine s_is whole (take w now) (q + val b) gone (here q given))
+
+      pub kept : (later : List Float) → w < length now → later ≡ set now w h
+          → IsPartGrown before later b s (suc w) (suc r)
+      kept later fits written =
+          let same_tail : drop (suc r) later ≡ drop (suc r) now =
+            ap (drop (suc r)) written ∙ drop_written now w (suc r) h omega in
+          let done : take (suc w) later ≡ take w now ++ (h ∷ []) =
+            ap (take (suc w)) written ∙ take_written now w h fits in
+          (s_fine, omega, ap length written ∙ length-set now w h ∙ so_far.2, same_tail ∙ still, λ q given.
+              let (s_is, whole) = summed q given in
+              subst₂ (λ done rest. CarriesOn done s rest (q + val b)) (sym done) (sym same_tail)
+                (step_on carry c s h _ so_far.0 carry_fit h_fine s_is whole (take w now) (q + val b) (here q given)))
+
+  mod _ (read_all : length now ≤ r) (after : List Float) (b_fine : IsFinite b) where
+    at_end : (q : ℚ) → Expands before q → CarriesOn (take w now) carry [] (q + val b)
+    at_end q given =
+        subst (λ rest. CarriesOn (take w now) carry rest (q + val b)) (drop_of_length-le now read_all) (so_far.4 q given)
+
+    pub ends_with : after ≡ take w now ++ (carry ∷ []) → MayGrow before after b (some tt)
+    ends_with is = (b_fine, λ q given.
+        subst (λ list. Expands list (q + val b)) (sym is) (finish (take w now) carry (q + val b) so_far.0 (at_end q given)))
+
+    pub ends_exactly : after ≡ take w now → val carry ≡ 𝟘 → MayGrow before after b (some tt)
+    ends_exactly is gone = (b_fine, λ q given.
+        subst (λ list. Expands list (q + val b)) (sym is) (finish_exactly (take w now) carry (q + val b) gone (at_end q given)))
+
+-- The same, as the loop's variables have it
+pub settle : (before now later : List Float) (b carry : Float) (w v r n : ℕ) → IsPartGrown before later b carry w r
+    → now ≡ later → v ≡ w → n ≡ r → IsPartGrown before now b carry v n
+settle before now later b carry w v r n holds same_list same_write same_read =
+    subst (λ list. IsPartGrown before list b carry v n) (sym same_list)
+      (subst₂ (λ w r. IsPartGrown before later b carry w r) (sym same_write) (sym same_read) holds)
+
+pub next_index : (r end size : ℕ) → r < end → end < size → (r N.+ 1) % size ≡ suc r
+next_index r end size first second =
+    let same : r N.+ 1 ≡ suc r = omega in
+    mod-eq_of_lt omega ∙ same
+
+pub room : (w r n before now : ℕ) → w ≤ r → now ≡ before → r < n → n ≡ before → w < now
+room w r n before now first same_length second is_length = omega
+
+pub is_all : (r n before now : ℕ) → now ≡ before → n ≤ r → n ≡ before → now ≤ r
+is_all r n before now same_length passed is_length = omega

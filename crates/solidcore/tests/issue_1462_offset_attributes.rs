@@ -8,7 +8,10 @@
 //! Each source face and edge gets its own attribute id, so a result object's origins are
 //! its attribute ids.
 
-#![allow(clippy::expect_used, clippy::indexing_slicing, clippy::panic)] // test helpers
+#![allow(clippy::expect_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::attribute::{Attribute, Behavior};
 use solidcore::math::Point3;

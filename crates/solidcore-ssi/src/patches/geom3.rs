@@ -2,6 +2,9 @@
 //! Points, directions and frames in space, and the knot insertion that
 //! B-spline surfaces are clamped and cut into Bézier pieces with: the exact
 //! geometry `surface3` is written in.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::ops::{Add, Mul, Neg, Sub};
 

@@ -333,7 +333,7 @@ fn sheet_regions(
         }
         Err(Error::Exception)
     }
-    if std::ptr::eq(body, sheet) {
+    if std::ptr::eq(core::ptr::from_ref(body), core::ptr::from_ref(sheet)) {
         return Err(Error::Argument);
     }
     let (cut, common, tolerance) = run_on(name, &[("brep", body), ("sheet", sheet)], |k| {

@@ -26,6 +26,9 @@
 //! General infeasible cells without an opposite-plane certificate remain open work.
 //!
 //! Deviations: no recursion; component walks visit each source face at most once.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod cell;
 

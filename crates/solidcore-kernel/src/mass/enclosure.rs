@@ -9,7 +9,7 @@
     clippy::single_match_else
 )]
 
-pub use ::solidcore_brep::mass::enclosure::*;
+pub use ::solidcore_brep3::mass::enclosure::*;
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap, HashMap};
@@ -88,6 +88,7 @@ fn curve_series(d: &[V3<Ivl>], c: usize, n: usize) -> (Ivl, Bs) {
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

@@ -1,0 +1,61 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- One operation on finite floats, and how near its float is to the exact number.
+from Prim.Native.Nat use ◌^◌
+from RattleFloats.Proofs.ErrorFree use Good, add_good, canonicalize_finite, mul_good, sub_good
+from RattleFloats.Proofs.Rounding use fl_error, fl_nonneg
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Arithmetic use add, mul, sub
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+from RattleSep.Proofs.Floats use rounded_same
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from std.Path use ap₂, subst, sym, ◌∙◌, ◌≡◌
+
+-- What the compiler says of an operation's result: a NaN's bits are open.
+abbrev pub Gave : Float → Float → Type 0
+Gave result y = canonicalize result ≡ y
+
+abbrev error : ℚ → ℚ
+error q = 1 // (2 ^ 53) * abs q + 1 // (2 ^ 1075)
+
+abbrev pub Near : Float → ℚ → Type 0
+Near r q = IsFinite r × (val r ≤ q + error q) × (q ≤ val r + error q) × (𝟘 ≤ q → 𝟘 ≤ val r)
+
+settled : (r y : Float) → canonicalize r ≡ y → IsFinite y → r ≡ y
+settled (nan _ _ _) y same fine = absurd (subst IsFinite (sym same) fine)
+settled (inf _) y same fine = absurd (subst IsFinite (sym same) fine)
+settled (fin _ _ _) y same _ = same
+
+near : (r y : Float) (q : ℚ) → canonicalize r ≡ y → IsFinite y → val y ≡ fl binary64 q → Near r q
+near r y q same fine value =
+    let own : IsFinite r × (val r ≡ fl binary64 q) = rw (settled r y same fine) (fine, value) in
+    let (low, high) = fl_error binary64 q in
+    (own.0, lin (own.1 & low) (reify atom) unfold follows in tt, lin (own.1 & high) (reify atom) unfold follows in tt,
+      λ above. rw own.1 (fl_nonneg binary64 q above))
+
+mod _ (x y r : Float) (x_good : Good x) (y_good : Good y) where
+  operand : (z : Float) → Good z → rounded binary64 z ≡ z
+  operand z it = rounded_same binary64 z it.1 ∙ canonicalize_finite z it.0
+
+  pub plus : abs (val x + val y) ≤ nat (2 ^ 1020)
+      → Gave r (add binary64 (rounded binary64 x) (rounded binary64 y))
+      → Near r (val x + val y)
+  plus small gave =
+      let ((fine, _), value) = add_good x y x_good y_good small in
+      near r _ _ (gave ∙ ap₂ (add binary64) (operand x x_good) (operand y y_good)) fine value
+
+  pub less : abs (val x - val y) ≤ nat (2 ^ 1020)
+      → Gave r (sub binary64 (rounded binary64 x) (rounded binary64 y))
+      → Near r (val x - val y)
+  less small gave =
+      let ((fine, _), value) = sub_good x y x_good y_good small in
+      near r _ _ (gave ∙ ap₂ (sub binary64) (operand x x_good) (operand y y_good)) fine value
+
+  pub times : abs (val x * val y) ≤ nat (2 ^ 1020)
+      → Gave r (mul binary64 (rounded binary64 x) (rounded binary64 y))
+      → Near r (val x * val y)
+  times small gave =
+      let ((fine, _), value) = mul_good x y x_good y_good small in
+      near r _ _ (gave ∙ ap₂ (mul binary64) (operand x x_good) (operand y y_good)) fine value

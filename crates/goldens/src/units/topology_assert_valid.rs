@@ -38,43 +38,39 @@ enum Prim {
 }
 
 impl ::serde::Serialize for Prim {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Prim::Sphere { origin, radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Prim", 3)?;
-                __state.serialize_field("kind", &"sphere")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"sphere")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             Prim::Cylinder { origin, radius, height } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Prim", 4)?;
-                __state.serialize_field("kind", &"cylinder")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cylinder")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()
             }
             Prim::Cone { origin, radius_base, radius_top, height } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Prim", 5)?;
-                __state.serialize_field("kind", &"cone")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius_base", radius_base)?;
-                __state.serialize_field("radius_top", radius_top)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cone")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius_base", radius_base)?;
+                ::serde::ser::entry(__sink, "radius_top", radius_top)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()
             }
             Prim::Torus { origin, major, minor } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Prim", 4)?;
-                __state.serialize_field("kind", &"torus")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("major", major)?;
-                __state.serialize_field("minor", minor)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"torus")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "major", major)?;
+                ::serde::ser::entry(__sink, "minor", minor)?;
+                __sink.close_object()
             }
         }
     }
@@ -179,10 +175,14 @@ enum Src {
 }
 
 impl ::serde::Serialize for Src {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Src::Prim(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
-            Src::Brep(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            Src::Prim(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
+            Src::Brep(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -236,21 +236,20 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 11)?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.serialize_field("level", &self.level)?;
-        __state.serialize_field("walk", &self.walk)?;
-        __state.serialize_field("capi", &self.capi)?;
-        __state.serialize_field("tests", &self.tests)?;
-        __state.serialize_field("copy", &self.copy)?;
-        __state.serialize_field("copy_op", &self.copy_op)?;
-        __state.serialize_field("update", &self.update)?;
-        __state.serialize_field("mutation", &self.mutation)?;
-        __state.serialize_field("index", &self.index)?;
-        __state.serialize_field("value", &self.value)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "level", &self.level)?;
+        ::serde::ser::entry(__sink, "walk", &self.walk)?;
+        ::serde::ser::entry(__sink, "capi", &self.capi)?;
+        ::serde::ser::entry(__sink, "tests", &self.tests)?;
+        ::serde::ser::entry(__sink, "copy", &self.copy)?;
+        ::serde::ser::entry(__sink, "copy_op", &self.copy_op)?;
+        ::serde::ser::entry(__sink, "update", &self.update)?;
+        ::serde::ser::entry(__sink, "mutation", &self.mutation)?;
+        ::serde::ser::entry(__sink, "index", &self.index)?;
+        ::serde::ser::entry(__sink, "value", &self.value)?;
+        __sink.close_object()
     }
 }
 

@@ -8,7 +8,10 @@
     clippy::unwrap_used,
     clippy::indexing_slicing,
     clippy::float_arithmetic
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 use solidcore_ops::Body;
 use solidcore_ops::surface::ruled;

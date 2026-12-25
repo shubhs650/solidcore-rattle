@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p5` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface::p5::*;
+pub use ::solidcore_geometry10::surface::surface::p5::*;
 
 use crate::curve::curve::p1::ApproximateCurveOptions;
 use crate::curve::curve::p2::evaluate_geometric as curve_evaluate_geometric;
@@ -42,6 +42,7 @@ use super::{Surface, SurfaceKind};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::line::Line;

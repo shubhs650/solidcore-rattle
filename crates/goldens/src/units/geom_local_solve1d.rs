@@ -24,6 +24,9 @@
 // Fixed-size parameter arrays and shim output records are indexed with constant
 // offsets checked against their lengths above each use.
 #![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -76,18 +79,17 @@ struct Func {
 }
 
 impl ::serde::Serialize for Func {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Func", 8)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("found_tol", &self.found_tol)?;
-        __state.serialize_field("fail_lo", &self.fail_lo)?;
-        __state.serialize_field("fail_hi", &self.fail_hi)?;
-        __state.serialize_field("fail_first", &self.fail_first)?;
-        __state.serialize_field("partial", &self.partial)?;
-        __state.serialize_field("zero_on_failure", &self.zero_on_failure)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "found_tol", &self.found_tol)?;
+        ::serde::ser::entry(__sink, "fail_lo", &self.fail_lo)?;
+        ::serde::ser::entry(__sink, "fail_hi", &self.fail_hi)?;
+        ::serde::ser::entry(__sink, "fail_first", &self.fail_first)?;
+        ::serde::ser::entry(__sink, "partial", &self.partial)?;
+        ::serde::ser::entry(__sink, "zero_on_failure", &self.zero_on_failure)?;
+        __sink.close_object()
     }
 }
 
@@ -201,53 +203,49 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::SolveIt { func, interval, periodic, algorithm, desired, acceptable, guesses } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-                __state.serialize_field("op", &"solve_it")?;
-                __state.serialize_field("func", func)?;
-                __state.serialize_field("interval", interval)?;
-                __state.serialize_field("periodic", periodic)?;
-                __state.serialize_field("algorithm", algorithm)?;
-                __state.serialize_field("desired", desired)?;
-                __state.serialize_field("acceptable", acceptable)?;
-                __state.serialize_field("guesses", guesses)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"solve_it")?;
+                ::serde::ser::entry(__sink, "func", func)?;
+                ::serde::ser::entry(__sink, "interval", interval)?;
+                ::serde::ser::entry(__sink, "periodic", periodic)?;
+                ::serde::ser::entry(__sink, "algorithm", algorithm)?;
+                ::serde::ser::entry(__sink, "desired", desired)?;
+                ::serde::ser::entry(__sink, "acceptable", acceptable)?;
+                ::serde::ser::entry(__sink, "guesses", guesses)?;
+                __sink.close_object()
             }
             Inputs::Bisection { func, level, lo_t, hi_t, lo_f, hi_f } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-                __state.serialize_field("op", &"bisection")?;
-                __state.serialize_field("func", func)?;
-                __state.serialize_field("level", level)?;
-                __state.serialize_field("lo_t", lo_t)?;
-                __state.serialize_field("hi_t", hi_t)?;
-                __state.serialize_field("lo_f", lo_f)?;
-                __state.serialize_field("hi_f", hi_f)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"bisection")?;
+                ::serde::ser::entry(__sink, "func", func)?;
+                ::serde::ser::entry(__sink, "level", level)?;
+                ::serde::ser::entry(__sink, "lo_t", lo_t)?;
+                ::serde::ser::entry(__sink, "hi_t", hi_t)?;
+                ::serde::ser::entry(__sink, "lo_f", lo_f)?;
+                ::serde::ser::entry(__sink, "hi_f", hi_f)?;
+                __sink.close_object()
             }
             Inputs::Brent { func, ax, bx, cx, tol, maximize } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-                __state.serialize_field("op", &"brent")?;
-                __state.serialize_field("func", func)?;
-                __state.serialize_field("ax", ax)?;
-                __state.serialize_field("bx", bx)?;
-                __state.serialize_field("cx", cx)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("maximize", maximize)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"brent")?;
+                ::serde::ser::entry(__sink, "func", func)?;
+                ::serde::ser::entry(__sink, "ax", ax)?;
+                ::serde::ser::entry(__sink, "bx", bx)?;
+                ::serde::ser::entry(__sink, "cx", cx)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "maximize", maximize)?;
+                __sink.close_object()
             }
             Inputs::Queue { size, step, steps } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"queue")?;
-                __state.serialize_field("size", size)?;
-                __state.serialize_field("step", step)?;
-                __state.serialize_field("steps", steps)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"queue")?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                ::serde::ser::entry(__sink, "step", step)?;
+                ::serde::ser::entry(__sink, "steps", steps)?;
+                __sink.close_object()
             }
         }
     }

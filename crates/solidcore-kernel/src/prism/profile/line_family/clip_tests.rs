@@ -5,6 +5,7 @@
     clippy::indexing_slicing,
     clippy::float_cmp
 )]
+use crate::methods::*;
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI, SQRT_2, TAU};
 
 use super::budget::{Budget, Limits};

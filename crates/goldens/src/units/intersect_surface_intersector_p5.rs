@@ -27,6 +27,9 @@
 //! `SmSurfaceIntersector::ComputePointValues` (`intersect.surface_intersector_p2`); curves
 //! coincident with the other surface (`SmSurfaceDropCurve::DoTrace`,
 //! `intersect.surface_drop_curve`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -107,36 +110,33 @@ enum SurfaceIn {
 }
 
 impl ::serde::Serialize for SurfaceIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SurfaceIn::Plane { o, x, y, scale, domain } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfaceIn", 6)?;
-                __state.serialize_field("kind", &"plane")?;
-                __state.serialize_field("o", o)?;
-                __state.serialize_field("x", x)?;
-                __state.serialize_field("y", y)?;
-                __state.serialize_field("scale", scale)?;
-                __state.serialize_field("domain", domain)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"plane")?;
+                ::serde::ser::entry(__sink, "o", o)?;
+                ::serde::ser::entry(__sink, "x", x)?;
+                ::serde::ser::entry(__sink, "y", y)?;
+                ::serde::ser::entry(__sink, "scale", scale)?;
+                ::serde::ser::entry(__sink, "domain", domain)?;
+                __sink.close_object()
             }
             SurfaceIn::BSpline { p, q, net, u, v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfaceIn", 6)?;
-                __state.serialize_field("kind", &"b_spline")?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("q", q)?;
-                __state.serialize_field("net", net)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"b_spline")?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "q", q)?;
+                ::serde::ser::entry(__sink, "net", net)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             SurfaceIn::CurveBounded { basis } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfaceIn", 2)?;
-                __state.serialize_field("kind", &"curve_bounded")?;
-                __state.serialize_field("basis", basis)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"curve_bounded")?;
+                ::serde::ser::entry(__sink, "basis", basis)?;
+                __sink.close_object()
             }
         }
     }
@@ -236,18 +236,17 @@ struct NodeIn {
 }
 
 impl ::serde::Serialize for NodeIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("NodeIn", 8)?;
-        __state.serialize_field("parent", &self.parent)?;
-        __state.serialize_field("c1", &self.c1)?;
-        __state.serialize_field("c2", &self.c2)?;
-        __state.serialize_field("aux", &self.aux)?;
-        __state.serialize_field("bbox", &self.bbox)?;
-        __state.serialize_field("dom", &self.dom)?;
-        __state.serialize_field("polar", &self.polar)?;
-        __state.serialize_field("pseudo", &self.pseudo)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "parent", &self.parent)?;
+        ::serde::ser::entry(__sink, "c1", &self.c1)?;
+        ::serde::ser::entry(__sink, "c2", &self.c2)?;
+        ::serde::ser::entry(__sink, "aux", &self.aux)?;
+        ::serde::ser::entry(__sink, "bbox", &self.bbox)?;
+        ::serde::ser::entry(__sink, "dom", &self.dom)?;
+        ::serde::ser::entry(__sink, "polar", &self.polar)?;
+        ::serde::ser::entry(__sink, "pseudo", &self.pseudo)?;
+        __sink.close_object()
     }
 }
 
@@ -312,21 +311,20 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8 + usize::from(!no_raw_knots(&self.raw_knots)))?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("dom1", &self.dom1)?;
-        __state.serialize_field("dom2", &self.dom2)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("ang", &self.ang)?;
-        __state.serialize_field("trees", &self.trees)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "dom1", &self.dom1)?;
+        ::serde::ser::entry(__sink, "dom2", &self.dom2)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "ang", &self.ang)?;
+        ::serde::ser::entry(__sink, "trees", &self.trees)?;
         if !no_raw_knots(&self.raw_knots) {
-            __state.serialize_field("raw_knots", &self.raw_knots)?;
+            ::serde::ser::entry(__sink, "raw_knots", &self.raw_knots)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -1404,6 +1402,9 @@ pub(crate) fn assert_certified_components(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::curve::curve_cache::{BezierAux1d, BezierSpan};
     use solidcore::geom::polar_box::PolarBoxState;

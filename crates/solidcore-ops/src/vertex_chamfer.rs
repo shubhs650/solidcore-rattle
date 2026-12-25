@@ -2,6 +2,9 @@
 //! Chamfered vertices, from the kernel's [`solidcore::vertex_chamfer`] (which computes every
 //! point, plane, volume and area): the application cuts each corner's tool from the body with a
 //! boolean. This module only takes and gives coordinates as plain arrays.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::vertex_chamfer as k;
 use solidcore::Vec3;

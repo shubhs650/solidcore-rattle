@@ -11,7 +11,10 @@
 //! cover raised the four circle edges to it and `to_record` refused their tolerance. The trims
 //! lie within 2e-13 of their edges (MEASURED); the same tube at (0, 0) read back unraised.
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use solidcore_ops::Body;
 use solidcore_record::brep::Brep as Record;

@@ -19,6 +19,9 @@
     clippy::unwrap_used,
     dead_code
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use solidcore::math::det;
 
 #[path = "included/support/solidcraft_fixes.rs"]

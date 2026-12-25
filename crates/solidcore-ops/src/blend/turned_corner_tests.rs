@@ -8,7 +8,10 @@
     clippy::unwrap_used,
     clippy::indexing_slicing,
     clippy::disallowed_methods
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 use super::*;
 use crate::affine::rotation;

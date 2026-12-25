@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::p3::*;
+pub use ::solidcore_brep7::topology::brep::p3::*;
 
 use std::borrow::Cow;
 
@@ -52,8 +52,8 @@ use crate::error::SM_TRUE as TRUE;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
 
     /// One ray of `orient_ray_votes`: its distinct face hits less the one at its start, odd
@@ -1775,8 +1775,8 @@ use crate::methods::*;
 /// Test fixtures shared with the callers' tests.
 #[cfg(test)]
 pub mod test_support {
-
 use crate::methods::*;
+
     use crate::curve::curve::Curve;
     use crate::curve::line::Line;
     use crate::geom::extent1d::Extent1d;

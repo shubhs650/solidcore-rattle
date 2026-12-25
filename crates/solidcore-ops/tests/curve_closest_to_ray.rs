@@ -10,6 +10,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::curve::{closest_point, closest_to_ray};
 use solidcore_ops::curve_fit::ep_curve;

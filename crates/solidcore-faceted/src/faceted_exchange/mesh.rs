@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Operations on source facets in their original units.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::geometry::{bounds_of, relative, Bounds};
 use crate::math::det;
@@ -457,10 +460,16 @@ impl Mesh {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     /// The kernel's mass properties before they moved to `cad_geom::mass`, verbatim.
     mod oracle {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
         use crate::Vec3;
 
         /// Integrate over an indexed mesh whose edges each occur once in both directions.

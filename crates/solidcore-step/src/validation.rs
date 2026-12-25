@@ -19,6 +19,9 @@
 //! Anything else is not read: a property of a shape aspect (some of a part's solids) or of an
 //! occurrence, a figure of faces or curves, a figure in a unit that cannot be read. Nothing here
 //! fails.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

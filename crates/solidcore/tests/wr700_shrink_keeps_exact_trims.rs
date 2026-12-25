@@ -18,7 +18,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::float_cmp
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::curve::curve::Curve;
 use solidcore::error::EntityRef;

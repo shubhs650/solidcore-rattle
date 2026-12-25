@@ -174,7 +174,7 @@ pub fn gather(bodies: &[&Body]) -> Result<Body> {
         let mut tightest = gathered.tolerance();
         let mut taken: Vec<&Body> = vec![*first];
         for body in rest {
-            if taken.iter().any(|t| std::ptr::eq(*t, *body)) {
+            if taken.iter().any(|t| std::ptr::eq(core::ptr::from_ref(*t), core::ptr::from_ref(*body))) {
                 continue;
             }
             taken.push(*body);

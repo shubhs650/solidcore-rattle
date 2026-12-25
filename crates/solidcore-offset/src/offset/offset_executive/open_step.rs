@@ -25,6 +25,9 @@
 //! - O's offset: its rim cut at P' and Q' and closed by Q'P'.
 //!
 //! The merge joins them. Deviations: none (no upstream counterpart).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::open_lens::{chain_orientations, ends, outward_plane, Slot};
 use super::p1::OffsetExecutive;

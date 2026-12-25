@@ -10,6 +10,9 @@
 //! still meet. A station's section curves have few control points (a line has two), so
 //! [`refine`] gives each curve spans first (at least [`WARP_SPANS`]), the curve's points and
 //! parameters unchanged.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{invalid, wire_point, Plain};
 use crate::error::Result;
@@ -409,6 +412,9 @@ fn insert_knots(plain: &Plain, new_knots: &[f64]) -> Result<Plain> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::{at_wires, refine_column, warp_station, Plain, WARP_SPANS};
     use crate::math::{Point3, Vec3};
 

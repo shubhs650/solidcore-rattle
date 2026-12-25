@@ -2,6 +2,9 @@
 //! The hose coupling threads against the database: every row of `all/limits-hose.csv`, the NPSH rows of
 //! `catalogue/threads.csv`, the handbook's table as `all/tables-all.csv` holds it (a cross-check), the kept cell by
 //! name, the series and designations, and hostile input to every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common::{
     self, compare, failure, read_csv, Comparison, Covered, Table, HOSTILE_F64, HOSTILE_TEXT,

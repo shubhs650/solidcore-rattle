@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::poly_properties` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::poly_properties::*;
+pub use ::solidcore_brep1::query::poly_properties::*;
 
 use crate::error::query::QueryFailure;
 use crate::error::{Result, SolidError};

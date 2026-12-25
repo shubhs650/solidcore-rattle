@@ -6,7 +6,13 @@
 //! an operation creates record no caller key; they are named by the scheme's default
 //! identity, by the binders and by the check alike (`Brep::owner_identity`), so the
 //! check finds the result valid instead of refusing it with `InvalidInput`.
-#![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+ // test helpers
 
 #[path = "support/offset_fixture.rs"]
 mod offset_fixture;

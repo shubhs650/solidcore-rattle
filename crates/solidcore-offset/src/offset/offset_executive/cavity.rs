@@ -15,6 +15,9 @@
 //! `RemoveExcessFaces` uses it);
 //! a failed internal point, point solve or normal skips the face as the fork does, but an
 //! unported dependency still propagates. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::p1::{solve_original_brep_point, OriginalKeys};
 use crate::error::offset::OffsetFailure;

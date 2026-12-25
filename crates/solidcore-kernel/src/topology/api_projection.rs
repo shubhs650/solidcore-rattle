@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::api_projection` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::api_projection::*;
+pub use ::solidcore_brep7::topology::api_projection::*;
 
 use crate::blend::hcr::{Hcr, HcrOptions};
 use crate::curve::crv_on_surf::CrvOnSurf;
@@ -28,6 +28,7 @@ use crate::EntityRef;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::error::SM_ERR_INVALID_INPUT;

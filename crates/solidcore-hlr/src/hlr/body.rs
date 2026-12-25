@@ -7,6 +7,9 @@
 //! by ε: its curves' accuracy, and its ray tests (a hit on B decides only where the ray lies more
 //! than ε from B on either side of it; a ray within ε of B that never crosses it is not seen)
 //! (docs/definitions-and-certificates.md §3.7, §7 invariant 2).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::eval::{Curve, Surface};
 use crate::math::{Transform, Vec3};

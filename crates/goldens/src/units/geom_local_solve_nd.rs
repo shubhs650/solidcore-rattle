@@ -16,6 +16,9 @@
 //! solution size / scaled zero for `IsConverged`. Every `Evaluate` call is traced (its
 //! `x` and flags: 1 = Jacobian requested, 2 = failed), so the whole iteration path is
 //! compared, not only the result. Failures are normalised to `status_<SmStatus>`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -72,14 +75,13 @@ struct Ivl {
 }
 
 impl ::serde::Serialize for Ivl {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Ivl", 4)?;
-        __state.serialize_field("lo", &self.lo)?;
-        __state.serialize_field("hi", &self.hi)?;
-        __state.serialize_field("unbounded", &self.unbounded)?;
-        __state.serialize_field("periodic", &self.periodic)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "lo", &self.lo)?;
+        ::serde::ser::entry(__sink, "hi", &self.hi)?;
+        ::serde::ser::entry(__sink, "unbounded", &self.unbounded)?;
+        ::serde::ser::entry(__sink, "periodic", &self.periodic)?;
+        __sink.close_object()
     }
 }
 
@@ -151,36 +153,35 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 26)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("n", &self.n)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("c", &self.c)?;
-        __state.serialize_field("d", &self.d)?;
-        __state.serialize_field("e", &self.e)?;
-        __state.serialize_field("guess", &self.guess)?;
-        __state.serialize_field("jac_scale", &self.jac_scale)?;
-        __state.serialize_field("fail_radius", &self.fail_radius)?;
-        __state.serialize_field("found_tol", &self.found_tol)?;
-        __state.serialize_field("size_scale", &self.size_scale)?;
-        __state.serialize_field("scaled_zero", &self.scaled_zero)?;
-        __state.serialize_field("desired", &self.desired)?;
-        __state.serialize_field("acceptable", &self.acceptable)?;
-        __state.serialize_field("jac_mode", &self.jac_mode)?;
-        __state.serialize_field("has_intervals", &self.has_intervals)?;
-        __state.serialize_field("set_intervals_ok", &self.set_intervals_ok)?;
-        __state.serialize_field("max_iter", &self.max_iter)?;
-        __state.serialize_field("step_cutting", &self.step_cutting)?;
-        __state.serialize_field("handler", &self.handler)?;
-        __state.serialize_field("max_hits", &self.max_hits)?;
-        __state.serialize_field("ivl", &self.ivl)?;
-        __state.serialize_field("use_intervals", &self.use_intervals)?;
-        __state.serialize_field("use_periodic", &self.use_periodic)?;
-        __state.serialize_field("fail_calls", &self.fail_calls)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "n", &self.n)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "c", &self.c)?;
+        ::serde::ser::entry(__sink, "d", &self.d)?;
+        ::serde::ser::entry(__sink, "e", &self.e)?;
+        ::serde::ser::entry(__sink, "guess", &self.guess)?;
+        ::serde::ser::entry(__sink, "jac_scale", &self.jac_scale)?;
+        ::serde::ser::entry(__sink, "fail_radius", &self.fail_radius)?;
+        ::serde::ser::entry(__sink, "found_tol", &self.found_tol)?;
+        ::serde::ser::entry(__sink, "size_scale", &self.size_scale)?;
+        ::serde::ser::entry(__sink, "scaled_zero", &self.scaled_zero)?;
+        ::serde::ser::entry(__sink, "desired", &self.desired)?;
+        ::serde::ser::entry(__sink, "acceptable", &self.acceptable)?;
+        ::serde::ser::entry(__sink, "jac_mode", &self.jac_mode)?;
+        ::serde::ser::entry(__sink, "has_intervals", &self.has_intervals)?;
+        ::serde::ser::entry(__sink, "set_intervals_ok", &self.set_intervals_ok)?;
+        ::serde::ser::entry(__sink, "max_iter", &self.max_iter)?;
+        ::serde::ser::entry(__sink, "step_cutting", &self.step_cutting)?;
+        ::serde::ser::entry(__sink, "handler", &self.handler)?;
+        ::serde::ser::entry(__sink, "max_hits", &self.max_hits)?;
+        ::serde::ser::entry(__sink, "ivl", &self.ivl)?;
+        ::serde::ser::entry(__sink, "use_intervals", &self.use_intervals)?;
+        ::serde::ser::entry(__sink, "use_periodic", &self.use_periodic)?;
+        ::serde::ser::entry(__sink, "fail_calls", &self.fail_calls)?;
+        __sink.close_object()
     }
 }
 

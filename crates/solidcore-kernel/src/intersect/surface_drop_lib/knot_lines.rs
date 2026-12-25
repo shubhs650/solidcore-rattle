@@ -17,8 +17,8 @@ use crate::surface::surface::Surface;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::geom::vector2d::Vec2;
     use crate::math::det;

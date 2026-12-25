@@ -15,9 +15,9 @@ pub struct Vec2 {
 }
 
 impl ::serde::Serialize for Vec2 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         let value: [f64; 2] = ::std::convert::Into::into(self.clone());
-        ::serde::Serialize::serialize(&value, __serializer)
+        ::serde::Serialize::to_sink(&value, __sink)
     }
 }
 
@@ -40,9 +40,9 @@ pub struct Vec3 {
 }
 
 impl ::serde::Serialize for Vec3 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         let value: [f64; 3] = ::std::convert::Into::into(self.clone());
-        ::serde::Serialize::serialize(&value, __serializer)
+        ::serde::Serialize::to_sink(&value, __sink)
     }
 }
 

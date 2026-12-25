@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::reach` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::reach::*;
+pub use ::solidcore_geometry10::surface::reach::*;
 
 use crate::blend::fillet_section::station::{as_b_spline, Nurbs};
 use crate::curve::curve::Curve;
@@ -21,6 +21,7 @@ use crate::surface::surface::Surface;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::math::{CPoint, NOW};

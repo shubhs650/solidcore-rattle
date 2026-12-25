@@ -1146,6 +1146,9 @@ fn starting(body: Body) -> Result<Option<Kept>> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::sweep::{extrude, Curve, DraftCorner};
     use crate::{make_box, make_cone, make_cylinder, session};

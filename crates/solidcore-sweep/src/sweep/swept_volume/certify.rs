@@ -47,6 +47,9 @@
 //! Upstream: none (not in SMLib).
 //!
 //! Deviations: no upstream counterpart.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::arrange::{cross2, len2, signed_depth, sub2};
 use super::planar::{after, Flat, Seg, P2};
@@ -1357,6 +1360,9 @@ fn shown(check: &mut Check<'_, '_>, polygon: &[P2], grid: &[f64]) -> Option<()> 
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::super::moves::Moves;
     use super::super::planar::Plane;
     use super::super::Motion;

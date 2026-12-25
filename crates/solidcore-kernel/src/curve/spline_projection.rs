@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::spline_projection` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::spline_projection::*;
+pub use ::solidcore_geometry10::curve::spline_projection::*;
 
 use crate::error::{Result, SolidError};
 use crate::eval::{Curve, Frame};

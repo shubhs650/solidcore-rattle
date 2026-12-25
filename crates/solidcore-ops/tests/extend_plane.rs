@@ -13,6 +13,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2};
 

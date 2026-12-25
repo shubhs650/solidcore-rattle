@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Physical exclusion of stationary faces outside the edited thread.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{boxed, dot, Box3, Kernel, Result, Vec3};
 use crate::geom::{extent1d::Extent1d, extent2d::Extent2d, extent3d::Extent3d, vector2d::Point2};

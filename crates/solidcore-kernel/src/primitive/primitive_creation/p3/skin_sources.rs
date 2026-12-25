@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `primitive::primitive_creation::p3::skin_sources` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::primitive::primitive_creation::p3::skin_sources::*;
+pub use ::solidcore_brep3::primitive::primitive_creation::p3::skin_sources::*;
 
 use crate::curve::composite_curve::CompositeCurve;
 use crate::curve::curve::CurveKind;

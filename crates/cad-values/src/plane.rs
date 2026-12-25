@@ -18,13 +18,12 @@ pub struct Plane {
 }
 
 impl ::serde::Serialize for Plane {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Plane", 3)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("x_dir", &self.x)?;
-        __state.serialize_field("y_dir", &self.y)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "x_dir", &self.x)?;
+        ::serde::ser::entry(__sink, "y_dir", &self.y)?;
+        __sink.close_object()
     }
 }
 

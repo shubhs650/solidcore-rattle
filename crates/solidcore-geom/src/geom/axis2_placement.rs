@@ -447,7 +447,7 @@ impl Axis2Placement {
     #[must_use]
     pub fn approx_eq(&self, other: &Self) -> bool {
         // when objects are equivalent
-        if core::ptr::eq(self, other) {
+        if core::ptr::eq(core::ptr::from_ref(self), core::ptr::from_ref(other)) {
             return true;
         }
         let pairs = [

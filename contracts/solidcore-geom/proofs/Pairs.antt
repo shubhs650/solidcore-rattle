@@ -1,0 +1,184 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The error-free sum and product of two floats, over their whole range.
+from RattleFloats.Proofs.ErrorFree use Held-val, canonicalize_finite
+from RattleFloats.Proofs.ExactSteps use Leads, Leads-of_≤, exact_sum, fast_step_held, sum_error_held
+from RattleFloats.Proofs.Compare use le_iff
+from RattleFloats.Proofs.FloatOps use Made, abs_val, add_made, round_gives, sub_made
+from RattleFloats.Proofs.Held use Held, Held-neg
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, ring, ◌&◌
+from RattleFloats.Value use HasVal, IsFinite, fl, val
+from RattleIeee.Arithmetic use add, sub
+from RattleIeee.Compare use le
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan, with_sign
+use RattleIeee.Float as F
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, neg, ℚ, ◌+◌, ◌-◌, ◌≤◌
+from std.Bool use false, true
+from reals.Rational.RatLaws use total
+from std.Logic use inr, ◌↔◌
+from std.Path use ap, ap₂, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- ---- One operation whose result is finite
+
+abbrev pub Gave : Float → Float → Type 0
+Gave result y = canonicalize result ≡ y
+
+pub as_finite : (r y : Float) → canonicalize r ≡ y → IsFinite r → r ≡ y
+as_finite (fin _ _ _) _ same _ = same
+as_finite (nan _ _ _) _ _ never = absurd never
+as_finite (inf _) _ _ never = absurd never
+
+pub made_value : {r : Float} {q : ℚ} → Made binary64 r q → IsFinite r → val r ≡ fl binary64 q
+made_value (s, a, c, positive, result, value) fine =
+    (subst₂ (λ r q. IsFinite r → HasVal r (fl binary64 q)) (sym result) (sym value)
+      (λ fine. round_gives binary64 s a c positive (inr fine)) fine).1
+
+-- A finite sum has finite parts.
+pub parts : (x y : Float) → IsFinite (add binary64 x y) → IsFinite x × IsFinite y
+parts (fin _ _ _) (fin _ _ _) _ = (tt, tt)
+parts (fin _ _ _) (inf _) never = absurd never
+parts (fin _ _ _) (nan _ _ _) never = absurd never
+parts (inf _) (fin _ _ _) never = absurd never
+parts (inf false) (inf false) never = absurd never
+parts (inf false) (inf true) never = absurd never
+parts (inf true) (inf false) never = absurd never
+parts (inf true) (inf true) never = absurd never
+parts (inf _) (nan _ _ _) never = absurd never
+parts (nan _ _ _) _ never = absurd never
+
+pub both : (x y : Float) → IsFinite (sub binary64 x y) → IsFinite x × IsFinite y
+both x y fine = let (x_fine, y_fine) = parts x (F.neg y) fine in (x_fine, positive y y_fine)
+  where
+    positive : (y : Float) → IsFinite (F.neg y) → IsFinite y
+    positive (fin _ _ _) _ = tt
+    positive (inf _) never = absurd never
+    positive (nan _ _ _) never = absurd never
+
+pub fine_if : (x : Float) → IsFinite (canonicalize x) → IsFinite x
+fine_if (fin _ _ _) _ = tt
+fine_if (inf _) never = absurd never
+fine_if (nan _ _ _) never = absurd never
+
+mod _ (x y r : Float) (x_fit : T (fits binary64 x)) (y_fit : T (fits binary64 y)) (fine : IsFinite r) where
+  mod _ (gave : Gave r (add binary64 (rounded binary64 x) (rounded binary64 y))) where
+    is_sum : r ≡ add binary64 (canonicalize x) (canonicalize y)
+    is_sum = as_finite r _ (gave ∙ ap₂ (add binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)) fine
+
+    pub sum_value : IsFinite x → IsFinite y → val r ≡ fl binary64 (val x + val y)
+    sum_value x_fine y_fine =
+        let own = is_sum ∙ ap₂ (add binary64) (canonicalize_finite x x_fine) (canonicalize_finite y y_fine) in
+        made_value (subst (λ r. Made binary64 r (val x + val y)) (sym own) (add_made binary64 x y x_fine y_fine)) fine
+
+    pub sum_parts : IsFinite x × IsFinite y
+    sum_parts = let (x_fine, y_fine) = parts _ _ (subst IsFinite is_sum fine) in (fine_if x x_fine, fine_if y y_fine)
+
+  mod _ (gave : Gave r (sub binary64 (rounded binary64 x) (rounded binary64 y))) where
+    is_difference : r ≡ sub binary64 (canonicalize x) (canonicalize y)
+    is_difference =
+        as_finite r _ (gave ∙ ap₂ (sub binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)) fine
+
+    pub difference_value : IsFinite x → IsFinite y → val r ≡ fl binary64 (val x - val y)
+    difference_value x_fine y_fine =
+        let own = is_difference ∙ ap₂ (sub binary64) (canonicalize_finite x x_fine) (canonicalize_finite y y_fine) in
+        made_value (subst (λ r. Made binary64 r (val x - val y)) (sym own) (sub_made binary64 x y x_fine y_fine)) fine
+
+    pub difference_parts : IsFinite x × IsFinite y
+    difference_parts =
+        let (x_fine, y_fine) = both _ _ (subst IsFinite is_difference fine) in (fine_if x x_fine, fine_if y y_fine)
+
+-- ---- Knuth's sum
+
+pub two_sum_holds : (a b s v d c f e : Float)
+    → T (fits binary64 a)
+    → T (fits binary64 b)
+    → T (fits binary64 s)
+    → T (fits binary64 v)
+    → T (fits binary64 d)
+    → T (fits binary64 c)
+    → T (fits binary64 f)
+    → IsFinite a
+    → IsFinite b
+    → IsFinite s
+    → IsFinite e
+    → Gave s (add binary64 (rounded binary64 a) (rounded binary64 b))
+    → Gave v (sub binary64 (rounded binary64 s) (rounded binary64 a))
+    → Gave d (sub binary64 (rounded binary64 s) (rounded binary64 v))
+    → Gave c (sub binary64 (rounded binary64 a) (rounded binary64 d))
+    → Gave f (sub binary64 (rounded binary64 b) (rounded binary64 v))
+    → Gave e (add binary64 (rounded binary64 c) (rounded binary64 f))
+    → (val s ≡ fl binary64 (val a + val b)) × (val s + val e ≡ val a + val b)
+two_sum_holds a b s v d c f e a_fit b_fit s_fit v_fit d_fit c_fit f_fit A B S E s_gave v_gave d_gave c_gave f_gave e_gave =
+    let (C, G) = sum_parts c f e c_fit f_fit E e_gave in
+    let (_, D) = difference_parts a d c a_fit d_fit C c_gave in
+    let (_, V) = difference_parts b v f b_fit v_fit G f_gave in
+    let s_is = sum_value a b s a_fit b_fit S s_gave A B in
+    let v_is = difference_value s a v s_fit a_fit V v_gave S A in
+    let d_is = difference_value s v d s_fit v_fit D d_gave S V in
+    let c_is = difference_value a d c a_fit d_fit C c_gave A D in
+    let f_is = difference_value b v f b_fit v_fit G f_gave B V in
+    let e_is = sum_value c f e c_fit f_fit E e_gave C G in
+    let x = exact_sum binary64 (val a) (val b) (Held-val a (A, a_fit)) (Held-val b (B, b_fit)) in
+    let turned : fl binary64 (fl binary64 (val a + val b) - val a) ≡ val v =
+      sym (v_is ∙ ap (λ z. fl binary64 (z - val a)) s_is) in
+    let d_exact : val d ≡ val s - val v =
+      d_is ∙ subst₂ (λ y z. Held binary64 (y - z)) (sym s_is) turned x.back in
+    let c_exact : val c ≡ val a - (val s - val v) =
+      c_is ∙ ap (λ z. fl binary64 (val a - z)) d_exact
+      ∙ subst₂ (λ y z. Held binary64 (val a - (y - z))) (sym s_is) turned x.first in
+    let f_exact : val f ≡ val b - val v = f_is ∙ subst (λ z. Held binary64 (val b - z)) turned x.second in
+    let whole : val c + val f ≡ val a + val b - val s =
+      lin (c_exact & f_exact) (reify atom) unfold follows in tt in
+    let e_exact : val e ≡ val a + val b - val s =
+      e_is ∙ ap (fl binary64) whole ∙ subst (λ z. Held binary64 (val a + val b - z)) (sym s_is) x.error in
+    (s_is, lin e_exact (reify atom) unfold follows in tt)
+
+-- ---- Dekker's, with the larger number first
+
+mod _ (a b : Float) (a_fine : IsFinite a) (b_fine : IsFinite b) where
+  sizes : (T (le (with_sign false b) (with_sign false a))) ↔ (abs (val b) ≤ abs (val a))
+  sizes =
+      let (a_size, a_is) = abs_val a a_fine in
+      let (b_size, b_is) = abs_val b b_fine in
+      subst₂ (λ x y. T (le (with_sign false b) (with_sign false a)) ↔ (x ≤ y)) b_is a_is
+        (le_iff (with_sign false b) (with_sign false a) b_size a_size)
+
+  pub in_order : le (with_sign false b) (with_sign false a) ≡ true → abs (val b) ≤ abs (val a)
+  in_order is = sizes.0 (subst T (sym is) tt)
+
+  pub out_of_order : le (with_sign false b) (with_sign false a) ≡ false → abs (val a) ≤ abs (val b)
+  out_of_order is = total _ _ λ order. subst T is (sizes.1 order)
+
+pub fast_sum_holds : (large small s d e : Float)
+    → T (fits binary64 large)
+    → T (fits binary64 small)
+    → T (fits binary64 s)
+    → T (fits binary64 d)
+    → IsFinite large
+    → IsFinite small
+    → IsFinite s
+    → IsFinite e
+    → abs (val small) ≤ abs (val large)
+    → val s ≡ fl binary64 (val large + val small)
+    → Gave d (sub binary64 (rounded binary64 s) (rounded binary64 large))
+    → Gave e (sub binary64 (rounded binary64 small) (rounded binary64 d))
+    → val s + val e ≡ val large + val small
+fast_sum_holds a b s d e a_fit b_fit s_fit d_fit A B S E order s_is d_gave e_gave =
+    let (_, D) = difference_parts b d e b_fit d_fit E e_gave in
+    let d_is = difference_value s a d s_fit a_fit D d_gave S A in
+    let e_is = difference_value b d e b_fit d_fit E e_gave B D in
+    let leads = Leads-of_≤ binary64 (val a) (val b) (Held-val a (A, a_fit)) (Held-val b (B, b_fit)) order in
+    let step : Held binary64 (val a - val s) =
+      subst (λ z. Held binary64 (val a - z)) (sym s_is) (fast_step_held binary64 _ _ (Held-val a (A, a_fit)) leads) in
+    let turned : val s - val a ≡ neg (val a - val s) = ring (reify atom) unfold alike in tt in
+    let d_exact : val d ≡ val s - val a =
+      d_is ∙ ap (fl binary64) turned ∙ Held-neg binary64 _ step ∙ sym turned in
+    let whole : val b - val d ≡ val a + val b - val s = lin d_exact (reify atom) unfold follows in tt in
+    let e_exact : val e ≡ val a + val b - val s =
+      e_is ∙ ap (fl binary64) whole
+      ∙ subst (λ z. Held binary64 (val a + val b - z)) (sym s_is)
+          (sum_error_held binary64 _ _ (Held-val a (A, a_fit)) leads) in
+    lin e_exact (reify atom) unfold follows in tt

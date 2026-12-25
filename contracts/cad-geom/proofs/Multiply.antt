@@ -1,0 +1,164 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- An interval's product: from the four rounded products of the ends to the product of any two numbers inside.
+from Prim.Native.Nat use suc, zero
+from Rattle.cad_geom.crate.proofs.Corners use CornerAbove, CornerBelow, product_above, product_below
+from Rattle.cad_geom.specs use
+    ComesAbove, ComesBelow, Holds, IsRoundedProduct, Over, Spans, StandsFor, Under, slack
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Proofs.Patterns use Good_in_range
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Arithmetic use mul
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Numbers use eqb-suc-zero
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, neg, ℚ, ◌*◌, ◌+◌, ◌-◌, ◌≤◌
+from reals.Rational.RatLaws use ℚ_algebra
+from reals.Solver.Order use abs-≤, abs_nonneg, neg-≤-abs, ≤-abs
+from std.Bool use Bool, false, true
+from std.Path use subst, sym, ◌≡◌
+
+-- ---- An end with its slack keeps its order
+
+apart : (x y : ℚ) → x ≤ y → (abs y ≤ abs x + (y - x)) × (abs x ≤ abs y + (y - x))
+apart x y order =
+    let x_top = ≤-abs ℚ_algebra x in
+    let x_bottom = neg-≤-abs ℚ_algebra x in
+    let y_top = ≤-abs ℚ_algebra y in
+    let y_bottom = neg-≤-abs ℚ_algebra y in
+    (abs-≤ ℚ_algebra y _
+        (lin x_top (reify atom) unfold follows in tt) (lin (order & x_bottom) (reify atom) unfold follows in tt),
+      abs-≤ ℚ_algebra x _
+        (lin (order & y_top) (reify atom) unfold follows in tt) (lin y_bottom (reify atom) unfold follows in tt))
+
+pub shrunk : (x y : ℚ) → x ≤ y → x - slack x ≤ y - slack y
+shrunk x y order = lin (order & (apart x y order).0) (reify atom) unfold follows in tt
+
+pub grown : (x y : ℚ) → x ≤ y → x + slack x ≤ y + slack y
+grown x y order = lin (order & (apart x y order).1) (reify atom) unfold follows in tt
+
+-- ---- A product that isn't finite
+
+inf_times : (s : Bool) (y : Float) → IsFinite (mul binary64 (inf s) y) → ⊥
+inf_times _ (inf _) never = never
+inf_times _ (nan _ _ _) never = never
+inf_times _ (fin _ zero _) never = never
+inf_times s (fin t (suc n) d) never = rw (eqb-suc-zero n) at never
+
+times_inf : (x : Float) (t : Bool) → IsFinite (mul binary64 x (inf t)) → ⊥
+times_inf (inf _) _ never = never
+times_inf (nan _ _ _) _ never = never
+times_inf (fin _ zero _) _ never = never
+times_inf (fin s (suc m) e) t never = rw (eqb-suc-zero m) at never
+
+top_of : (p y low : Float) → IsFinite low → Under low p → canonicalize p ≡ y → (IsFinite y → ⊥) → y ≡ inf false
+top_of _ _ (nan _ _ _) never _ _ _ = absurd never
+top_of _ _ (inf _) never _ _ _ = absurd never
+top_of (fin _ _ _) _ (fin _ _ _) _ _ is endless = absurd (endless (subst IsFinite is tt))
+top_of (nan _ _ _) _ (fin _ _ _) _ never _ _ = absurd never
+top_of (inf true) _ (fin _ _ _) _ never _ _ = absurd never
+top_of (inf false) _ (fin _ _ _) _ _ is _ = sym is
+
+bottom_of : (p y high : Float) → IsFinite high → Over high p → canonicalize p ≡ y → (IsFinite y → ⊥) → y ≡ inf true
+bottom_of _ _ (nan _ _ _) never _ _ _ = absurd never
+bottom_of _ _ (inf _) never _ _ _ = absurd never
+bottom_of (fin _ _ _) _ (fin _ _ _) _ _ is endless = absurd (endless (subst IsFinite is tt))
+bottom_of (nan _ _ _) _ (fin _ _ _) _ never _ _ = absurd never
+bottom_of (inf false) _ (fin _ _ _) _ never _ _ = absurd never
+bottom_of (inf true) _ (fin _ _ _) _ _ is _ = sym is
+
+-- ---- One corner
+
+mod _ (p end : Float) (fit : T (fits binary64 end)) (fine : IsFinite end) where
+  below_product : (q : ℚ) → Under end p → StandsFor p q → val end - slack (val end) ≤ q
+  below_product q under stands = by_kind p end fit fine under stands
+    where
+      by_kind : (p end : Float) → T (fits binary64 end) → IsFinite end → Under end p → StandsFor p q
+          → val end - slack (val end) ≤ q
+      by_kind _ (nan _ _ _) _ never _ _ = absurd never
+      by_kind _ (inf _) _ never _ _ = absurd never
+      by_kind (nan _ _ _) (fin _ _ _) _ _ never _ = absurd never
+      by_kind (inf true) (fin _ _ _) _ _ never _ = absurd never
+      by_kind (inf false) (fin s m e) fit fine _ stands =
+          lin (stands & (Good_in_range (fin s m e) (fine, fit)).1 & abs_nonneg ℚ_algebra (val (fin s m e)))
+              (reify atom) unfold follows in tt
+      by_kind (fin t n d) (fin s m e) _ _ under stands =
+          lin (stands.0 & shrunk _ _ under) (reify atom) unfold follows in tt
+
+  above_product : (q : ℚ) → Over end p → StandsFor p q → q ≤ val end + slack (val end)
+  above_product q over stands = by_kind p end fit fine over stands
+    where
+      by_kind : (p end : Float) → T (fits binary64 end) → IsFinite end → Over end p → StandsFor p q
+          → q ≤ val end + slack (val end)
+      by_kind _ (nan _ _ _) _ never _ _ = absurd never
+      by_kind _ (inf _) _ never _ _ = absurd never
+      by_kind (nan _ _ _) (fin _ _ _) _ _ never _ = absurd never
+      by_kind (inf false) (fin _ _ _) _ _ never _ = absurd never
+      by_kind (inf true) (fin s m e) fit fine _ stands =
+          lin (stands & (Good_in_range (fin s m e) (fine, fit)).0 & abs_nonneg ℚ_algebra (val (fin s m e)))
+              (reify atom) unfold follows in tt
+      by_kind (fin t n d) (fin s m e) _ _ over stands =
+          lin (stands.1 & grown _ _ over) (reify atom) unfold follows in tt
+
+corner_below : (x y p end : Float) → T (fits binary64 end) → IsFinite end → IsRoundedProduct x y p → Under end p
+    → CornerBelow x y (val end - slack (val end))
+corner_below (fin s m e) (fin t n d) p end fit fine product under =
+    below_product p end fit fine _ under product
+corner_below (fin s m e) (inf t) p end fit fine product under =
+    top_of p _ end fine under product (times_inf (fin s m e) t)
+corner_below (inf s) (fin t n d) p end fit fine product under =
+    top_of p _ end fine under product (inf_times s (fin t n d))
+corner_below (inf s) (inf t) p end fit fine product under =
+    top_of p _ end fine under product (inf_times s (inf t))
+corner_below (fin _ _ _) (nan _ _ _) p end fit fine product under =
+    absurd (cc only (top_of p _ end fine under product λ never. never))
+corner_below (inf _) (nan _ _ _) p end fit fine product under =
+    absurd (cc only (top_of p _ end fine under product λ never. never))
+corner_below (nan _ _ _) _ p end fit fine product under =
+    absurd (cc only (top_of p _ end fine under product λ never. never))
+
+corner_above : (x y p end : Float) → T (fits binary64 end) → IsFinite end → IsRoundedProduct x y p → Over end p
+    → CornerAbove x y (val end + slack (val end))
+corner_above (fin s m e) (fin t n d) p end fit fine product over =
+    above_product p end fit fine _ over product
+corner_above (fin s m e) (inf t) p end fit fine product over =
+    bottom_of p _ end fine over product (times_inf (fin s m e) t)
+corner_above (inf s) (fin t n d) p end fit fine product over =
+    bottom_of p _ end fine over product (inf_times s (fin t n d))
+corner_above (inf s) (inf t) p end fit fine product over =
+    bottom_of p _ end fine over product (inf_times s (inf t))
+corner_above (fin _ _ _) (nan _ _ _) p end fit fine product over =
+    absurd (cc only (bottom_of p _ end fine over product λ never. never))
+corner_above (inf _) (nan _ _ _) p end fit fine product over =
+    absurd (cc only (bottom_of p _ end fine over product λ never. never))
+corner_above (nan _ _ _) _ p end fit fine product over =
+    absurd (cc only (bottom_of p _ end fine over product λ never. never))
+
+-- ---- All four
+
+pub by_corners :
+    (a b : Ivl) (p0 p1 p2 p3 lo hi : Float)
+    → IsRoundedProduct a.lo b.lo p0
+    → IsRoundedProduct a.lo b.hi p1
+    → IsRoundedProduct a.hi b.lo p2
+    → IsRoundedProduct a.hi b.hi p3
+    → T (fits binary64 lo)
+    → T (fits binary64 hi)
+    → Spans lo hi p0 × Spans lo hi p1 × Spans lo hi p2 × Spans lo hi p3
+    → (p q : ℚ)
+    → Holds a p
+    → Holds b q
+    → ComesBelow lo (p * q) × ComesAbove hi (p * q)
+by_corners a b p0 p1 p2 p3 lo hi ll lh hl hh lo_fit hi_fit (s0, s1, s2, s3) p q (a_low, a_high) (b_low, b_high) =
+    (λ fine.
+        lin
+          (product_below a.lo a.hi b.lo b.hi p q _ a_low a_high b_low b_high
+            (corner_below _ _ p0 lo lo_fit fine ll s0.0) (corner_below _ _ p1 lo lo_fit fine lh s1.0)
+            (corner_below _ _ p2 lo lo_fit fine hl s2.0) (corner_below _ _ p3 lo lo_fit fine hh s3.0))
+          (reify atom) unfold follows in tt,
+      λ fine.
+        product_above a.lo a.hi b.lo b.hi p q _ a_low a_high b_low b_high
+          (corner_above _ _ p0 hi hi_fit fine ll s0.1) (corner_above _ _ p1 hi hi_fit fine lh s1.1)
+          (corner_above _ _ p2 hi hi_fit fine hl s2.1) (corner_above _ _ p3 hi hi_fit fine hh s3.1))

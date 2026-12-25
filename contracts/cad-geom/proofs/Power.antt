@@ -1,0 +1,17 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The bits of a power of two.
+from Prim.Native.Nat use ℕ, ◌%◌, ◌*◌, ◌^◌, ◌≤◌
+from RattleIntegers.Integer use modulo, negsuc, pos, positive_part, ℤ, ◌≤ℤ◌
+from std.Path use ◌≡◌
+
+pub shifted_in : (exponent : ℤ)
+    → pos 0 ≤ℤ exponent
+    → exponent ≤ℤ pos 2046
+    → modulo exponent (2 ^ 64) * 2 ^ 52 % 2 ^ 64 ≡ positive_part exponent * 2 ^ 52
+shifted_in (pos n) _ high = omega
+shifted_in (negsuc n) never _ = absurd (omega only never.by_parts)
+
+-- The exponents in use lie in range.
+pub in_range : (n : ℕ) → n ≤ 2046 → (pos 0 ≤ℤ pos n) × (pos n ≤ℤ pos 2046)
+in_range n small = (record { by_parts = omega }, record { by_parts = omega })

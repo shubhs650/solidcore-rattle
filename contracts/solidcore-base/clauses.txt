@@ -1,0 +1,10 @@
+# The contracts of solidcore-base. `port generate` adds them to a copy of each file: docs/PORTING-RULES.md, rule 21.
+src/topology/ids.rs
+ArenaId: ghost number: { Self → ℕ };
+ArenaId::from_index: ensures { number result ≡ index }
+ArenaId::index: ensures { result ≡ number self }
+src/nurbs/math.rs
+gamma: ensures { specs.IsGamma n result }
+src/geom/certified.rs
+Bounded::at_most: ensures { specs.TellsAtMost self tol result }
+Bounded::above: ensures { specs.TellsAbove self tol result }

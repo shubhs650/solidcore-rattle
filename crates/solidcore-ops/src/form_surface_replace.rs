@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Portable data adapter for exact support-based planar-face replacement.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use solidcore::eval::plan::EvalSurface;
 use solidcore::geom::form_surface_replace as kernel;
 use solidcore_convert::vec3;

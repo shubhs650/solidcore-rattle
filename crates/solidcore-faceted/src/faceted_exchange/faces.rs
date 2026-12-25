@@ -2,6 +2,9 @@
 //! Recover planar polygons from source facets at the consumer's precision, including
 //! open sheets. An ambiguous boundary remains as its original facets; an analytic
 //! surface is never inferred from samples.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::boundary::{coincident_vertices, resolvable_rings};
 use crate::Vec3;

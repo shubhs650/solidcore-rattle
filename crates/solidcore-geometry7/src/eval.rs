@@ -1,0 +1,20 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! What `eval` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_geometry5::eval::*;
+
+pub mod agreement;
+pub mod pcurve;
+/// The plan evaluator, `solidcore-nurbs`' (it takes and gives the plain value vector,
+/// `cad_values::Vec3`; the kernel's [`crate::Vec3`] converts with `From`).
+pub use solidcore_nurbs::plan;
+
+pub use collapse::{Collapse, OntoKnots};
+pub use curve::{CurveEval, CurveJet};
+pub use geometry::{Curve, Curve2, Curve2Eval, Frame, Surface};
+pub use spline::{
+    EvalCurve, EvalSurface, Partials, MAX_EVAL_KNOTS, MAX_EVAL_POINTS, MAX_PARTIAL_ORDER,
+    MAX_SPLINE_DEGREE,
+};
+pub use surface::{face_flux, face_flux_resolved, Axes, MatchSide, MatchSideError, SurfaceEval};
+pub use uv::{Domain, Starts};

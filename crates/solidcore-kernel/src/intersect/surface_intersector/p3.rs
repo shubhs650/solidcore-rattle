@@ -53,8 +53,8 @@ use super::tangent_curves::remove_curve;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::geom::vector3d::Vec3;
     use crate::nurbs::crv_basic::Curve as NurbCurve;

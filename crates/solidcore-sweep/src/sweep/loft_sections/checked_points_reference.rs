@@ -2,6 +2,9 @@
 //! The order checks of [`checked_points`](super::checked_points) as they were before the
 //! meeting pairs and the cyclic orders were ranked: every pair of connectors on every section,
 //! every triple of points on every section. Kept as the reference the parity tests compare to.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::*;
 use std::cell::Cell;
@@ -156,6 +159,9 @@ pub(super) fn checked_points_reference(
 
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod parity {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::math::Vec2;
 

@@ -33,8 +33,8 @@ use super::p3::{split_span_with, test_point_with, NextPoint};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::surface::plane::Plane;
 

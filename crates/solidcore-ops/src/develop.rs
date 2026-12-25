@@ -10,6 +10,9 @@
 //! Upstream: none. SMLib has no development of a face.
 //!
 //! Deviations: no upstream counterpart. No call recurses.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::develop::chart::Chart;
 use solidcore::develop::face as kf;

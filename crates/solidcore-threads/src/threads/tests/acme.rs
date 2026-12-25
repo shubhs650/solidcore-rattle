@@ -2,6 +2,9 @@
 //! The Acme family against the database: every row of `all/limits-acme.csv`, the Acme and Stub Acme rows of
 //! `catalogue/threads.csv`, the kept cells and misprints by name, which classes go together, and hostile input to
 //! every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common::{
     self, compare, failure, read_csv, Comparison, Covered, Table, HOSTILE_F64, HOSTILE_TEXT,

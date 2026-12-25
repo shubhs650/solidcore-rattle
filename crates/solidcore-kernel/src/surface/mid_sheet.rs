@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::mid_sheet` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::mid_sheet::*;
+pub use ::solidcore_geometry3::surface::mid_sheet::*;
 
 use crate::error::{Result, SolidError};
 use crate::geom::vector3d::{Point3, Vec3};

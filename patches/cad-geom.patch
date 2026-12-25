@@ -20,3 +20,86 @@ diff -ruN a/crates/cad-geom/src/cage_symmetry/settling.rs b/crates/cad-geom/src/
      };
      // The axis passes through the face, clear of its edges: its corners lead once around the axis.
      // Every turned copy then passes through the same point of the axis, so the face has to be
+diff -ruN a/crates/cad-geom/src/interval/rounded.rs b/crates/cad-geom/src/interval/rounded.rs
+--- a/crates/cad-geom/src/interval/rounded.rs
++++ b/crates/cad-geom/src/interval/rounded.rs
+@@ -313,6 +313,12 @@
+         self.lo.is_finite() && self.hi.is_finite() && self.lo <= self.hi
+     }
+ 
++    /// What the derived `==` gives. The proofs can't use that one: a method of the dialect's `PartialEq` promises nothing.
++    #[inline]
++    fn is_same(self, b: Self) -> bool {
++        self.lo == b.lo && self.hi == b.hi
++    }
++
+     /// `[lo, hi]` moved outward by one ulp at each end, or the whole line unless both
+     /// ends are finite and in order.
+     ///
+@@ -356,9 +362,9 @@
+     pub fn add_ulp(self, b: Self) -> Self {
+         if !self.is_finite() || !b.is_finite() {
+             Self::whole()
+-        } else if self == Self::from(0.0) {
++        } else if self.is_same(Self::from(0.0)) {
+             b
+-        } else if b == Self::from(0.0) {
++        } else if b.is_same(Self::from(0.0)) {
+             self
+         } else {
+             Self::outward_ulp(self.lo + b.lo, self.hi + b.hi)
+@@ -372,9 +378,9 @@
+     pub fn sub_ulp(self, b: Self) -> Self {
+         if !self.is_finite() || !b.is_finite() {
+             Self::whole()
+-        } else if self.lo == self.hi && self == b {
++        } else if self.lo == self.hi && self.is_same(b) {
+             Self::from(0.0)
+-        } else if b == Self::from(0.0) {
++        } else if b.is_same(Self::from(0.0)) {
+             self
+         } else {
+             Self::outward_ulp(self.lo - b.hi, self.hi - b.lo)
+@@ -388,13 +394,13 @@
+         if !self.is_finite() || !b.is_finite() {
+             return Self::whole();
+         }
+-        if self == Self::from(0.0) || b == Self::from(0.0) {
++        if self.is_same(Self::from(0.0)) || b.is_same(Self::from(0.0)) {
+             return Self::from(0.0);
+         }
+-        if self == Self::from(1.0) {
++        if self.is_same(Self::from(1.0)) {
+             return b;
+         }
+-        if b == Self::from(1.0) {
++        if b.is_same(Self::from(1.0)) {
+             return self;
+         }
+         // Finite operands: a product overflows to infinity but is never NaN.
+@@ -419,10 +425,10 @@
+         if !self.is_finite() || !b.is_finite() || !excludes_zero {
+             return Self::whole();
+         }
+-        if self == Self::from(0.0) || b == Self::from(1.0) {
++        if self.is_same(Self::from(0.0)) || b.is_same(Self::from(1.0)) {
+             return self;
+         }
+-        if self.lo == self.hi && self == b {
++        if self.lo == self.hi && self.is_same(b) {
+             return Self::from(1.0);
+         }
+         let quotients = [
+diff -ruN a/crates/cad-geom/src/vector.rs b/crates/cad-geom/src/vector.rs
+--- a/crates/cad-geom/src/vector.rs
++++ b/crates/cad-geom/src/vector.rs
+@@ -290,7 +290,8 @@
+ #[must_use]
+ #[inline]
+ pub fn non_negative_sqrt(x: f64) -> f64 {
+-    if x <= 0.0 { 0.0 } else { crate::det::sqrt(x) }
++    // `det::sqrt` is this call. Its file has a module below it, so it can't hold the contract that this needs.
++    if x <= 0.0 { 0.0 } else { x.sqrt() }
+ }
+ 
+ /// How far `p` is from the axis-aligned box `lo`..`hi` (0 inside or on it), less `margin` for the

@@ -16,6 +16,9 @@
 //! status only the status is compared. `add_point` / `add_closest_point` (the static
 //! helpers) report `[status, state...]` whatever the status.
 //! Every run uses at least [`MIN_GENERATED`] generated inputs (more with `--seeds`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -187,15 +190,14 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 2 + usize::from(!Vec::is_empty(&self.pts)))?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("x", &self.x)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
         if !Vec::is_empty(&self.pts) {
-            __state.serialize_field("pts", &self.pts)?;
+            ::serde::ser::entry(__sink, "pts", &self.pts)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 

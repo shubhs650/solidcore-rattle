@@ -7,6 +7,9 @@
 //! shim call. [`Reader`] walks such a record the way those wrappers' readers did; each
 //! runner keeps its own block checks. A check returns `None` where the wrapper refused the
 //! record.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 /// Sequential reader over a flat input record.
 pub struct Reader<'a> {

@@ -13,6 +13,9 @@
 //!
 //! Ops sequences the calls and compares: the kernel builds and checks, and the arithmetic is
 //! `solidcore-nurbs`' and the kernel's.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::assert_array::labels::{DEGENERATE_FACES, INTERNAL_POLES};
 use solidcore::kernel::Kernel;

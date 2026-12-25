@@ -33,6 +33,9 @@
 //! the executive to ask again where the rows narrow along a side (#2908; the measurements and
 //! the choice of asking again are `MarkusReichart`'s on #2926). Analytic faces are left as
 //! they were.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::certificate::{
     curve_derivs_over, curve_derivs_over_about, NurbsCurve,
@@ -5290,7 +5293,7 @@ fn extension_within(
         return Ok(None);
     };
     let mut more = vec![form_gap_from(k, &extension, new)?];
-    if !std::ptr::eq(new, surface) {
+    if !std::ptr::eq(core::ptr::from_ref(new), core::ptr::from_ref(surface)) {
         more.push(form_gap(k, new)?);
     }
     for g in more {

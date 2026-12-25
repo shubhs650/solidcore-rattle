@@ -1,0 +1,191 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The operations on Taylor models: what each does to the numbers that its operands stand for.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use suc, zero, ℕ
+from Rattle.solidcore_geometry1.crate.proofs.Taylor use zero_float, holds_nothing_else
+from Rattle.cad_geom.specs.Lemmas use holds_zero
+from Rattle.cad_geom.specs use Differences, Holds, Products, Sums
+from Rattle.solidcore_geometry1.specs use
+    AreIn, ArePairwise, IsInUnit, KeepsPairwise, Models, polynomial, power
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from Rattle.core.specs.Sequences.Array use Steps
+from RattleOwnership.References use MutValue
+from RattleFloats.Solve.Rat use alike, atom, ring
+from native.List use get_elem?, length, replicate, set
+from reals.Rational.Rat use ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use ap, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+abbrev pub zeros : Ivl
+zeros = record { lo = zero_float; hi = zero_float; }
+
+pub in_zeros : (p : ℚ) → p ≡ 𝟘 → Holds zeros p
+in_zeros p is = holds_zero zeros p (refl, refl) is
+
+pub only_nothing : (p : ℚ) → Holds zeros p → p ≡ 𝟘
+only_nothing p inside = holds_nothing_else zeros refl refl p inside
+
+-- ---- A constant
+
+pub so_many : (n : ℕ) (i : Ivl) → length (replicate n i) ≡ n
+unfolding replicate
+so_many zero _ = refl
+so_many (suc n) i = ap suc (so_many n i)
+
+pub all_nothing : (n : ℕ) → (nothing : List ℚ) × AreIn (replicate n zeros) nothing × ((t : ℚ) → polynomial nothing t ≡ 𝟘)
+unfolding polynomial replicate
+all_nothing zero = ([], tt, λ _. refl)
+all_nothing (suc n) =
+    let (nothing, inside, is) = all_nothing n in
+    (𝟘 ∷ nothing, (in_zeros 𝟘 refl, inside), λ t. ap (λ y. 𝟘 + t * y) (is t) ∙ still t)
+  where
+    still : (t : ℚ) → 𝟘 + t * 𝟘 ≡ 𝟘
+    still t = ring (reify atom) unfold alike in tt
+
+pub constant_is : (n : ℕ) (x : Ivl) (t y : ℚ) → N.◌<◌ 0 n → Holds x y → Models (set (replicate n zeros) 0 x) zeros t y
+unfolding polynomial replicate set
+constant_is zero _ _ _ never _ = absurd (omega only never)
+constant_is (suc n) x t y _ inside =
+    let (nothing, all_in, is) = all_nothing n in
+    (y ∷ nothing, 𝟘, (inside, all_in), in_zeros 𝟘 refl, start y t ∙ ap (λ z. y + t * z + 𝟘) (sym (is t)))
+  where
+    start : (y t : ℚ) → y ≡ y + t * 𝟘 + 𝟘
+    start y t = ring (reify atom) unfold alike in tt
+
+-- ---- A number more
+
+pub rest_grows : (c : List Ivl) (rem r new : Ivl) (t y q : ℚ) → Sums rem r new → Models c rem t y → Holds r q → Models c new t (y + q)
+rest_grows c rem r new t y q sums (numbers, rest, inside, left, is) more =
+    (numbers, rest + q, inside, sums rest q left more, ap (λ y. y + q) is ∙ moved (polynomial numbers t) rest q)
+  where
+    moved : (p rest q : ℚ) → p + rest + q ≡ p + (rest + q)
+    moved p rest q = ring (reify atom) unfold alike in tt
+
+pub first_grows : (c : List Ivl) (rem x was new : Ivl) (t y q : ℚ) → get_elem? c 0 ≡ some was → Sums was x new
+    → Models c rem t y → Holds x q → Models (set c 0 new) rem t (y + q)
+unfolding get_elem? polynomial set
+first_grows [] _ _ _ _ _ _ _ never _ _ _ = absurd (cc only never)
+first_grows (first ∷ more) rem x was new t y q first_is sums ([], _, never, _, _) _ = absurd never
+first_grows (first ∷ more) rem x was new t y q first_is sums (number ∷ numbers, rest, (one_in, inside), left, is) more_in =
+    ((number + q) ∷ numbers, rest,
+      (sums number q (subst (λ i. Holds i number) (cc only first_is) one_in) more_in, inside), left,
+      ap (λ y. y + q) is ∙ moved number (t * polynomial numbers t) rest q)
+  where
+    moved : (n p rest q : ℚ) → n + p + rest + q ≡ n + q + p + rest
+    moved n p rest q = ring (reify atom) unfold alike in tt
+
+-- ---- Each number times another
+
+mod _ {ℓ} {State : Type 0} (gives : State → Ivl → Ivl → State → Type ℓ) (is_good : State → Type 0) (x : Ivl)
+    (each : (state next : State) (item result : Ivl) → is_good state → gives state item result next → is_good next × Products item x result) where
+  pub all_scaled : (state : State) (c new : List Ivl) → is_good state → Steps gives state c new
+      → (numbers : List ℚ) (q : ℚ) → AreIn c numbers → Holds x q
+      → (scaled : List ℚ) × AreIn new scaled × ((t : ℚ) → polynomial scaled t ≡ polynomial numbers t * q)
+  unfolding polynomial
+  all_scaled state [] [] _ _ [] q _ _ = ([], tt, λ t. nothing q)
+    where
+      nothing : (q : ℚ) → 𝟘 ≡ 𝟘 * q
+      nothing q = ring (reify atom) unfold alike in tt
+  all_scaled state (i ∷ c) (n ∷ new) good (next, step, steps) (number ∷ numbers) q (one_in, inside) q_in =
+      let (still_good, product) = each state next i n good step in
+      let (scaled, all_in, is) = all_scaled next c new still_good steps numbers q inside q_in in
+      (number * q ∷ scaled, (product number q one_in q_in, all_in), λ t. ap (λ y. number * q + t * y) (is t) ∙ moved number t (polynomial numbers t) q)
+    where
+      moved : (n t p q : ℚ) → n * q + t * (p * q) ≡ (n + t * p) * q
+      moved n t p q = ring (reify atom) unfold alike in tt
+  all_scaled state [] [] _ _ (_ ∷ _) _ never _ = absurd never
+  all_scaled state (_ ∷ _) (_ ∷ _) _ _ [] _ never _ = absurd never
+  all_scaled state [] (_ ∷ _) _ never _ _ _ _ = absurd (never.lower)
+  all_scaled state (_ ∷ _) [] _ never _ _ _ _ = absurd (never.lower)
+
+pub model_scales : (c new : List Ivl) (rem x new_rem : Ivl) (t y q : ℚ)
+    → ((numbers : List ℚ) (q : ℚ) → AreIn c numbers → Holds x q
+      → (scaled : List ℚ) × AreIn new scaled × ((t : ℚ) → polynomial scaled t ≡ polynomial numbers t * q))
+    → Products rem x new_rem → Models c rem t y → Holds x q → Models new new_rem t (y * q)
+model_scales c new rem x new_rem t y q scales products (numbers, rest, inside, left, is) q_in =
+    let (scaled, all_in, same) = scales numbers q inside q_in in
+    (scaled, rest * q, all_in, products rest q left q_in,
+      ap (λ y. y * q) is ∙ over (polynomial numbers t) rest q ∙ ap (λ y. y + rest * q) (sym (same t)))
+  where
+    over : (p rest q : ℚ) → (p + rest) * q ≡ p * q + rest * q
+    over p rest q = ring (reify atom) unfold alike in tt
+
+-- ---- Two models, place by place
+
+pub none_left : (list : List Ivl) → length list ≡ 0 → list ≡ []
+none_left [] _ = refl
+none_left (_ ∷ _) never = absurd (omega only never)
+
+mod _ (gives : Ivl → Ivl → Ivl → Type 0) where
+  pub pairs_on : (rest next : MutValue (List Ivl)) (a_rest b_rest a_next b_next a b new : List Ivl) (item : MutValue Ivl) (x y : Ivl)
+      → rest.old ≡ item.old ∷ next.old
+      → rest.new ≡ item.new ∷ next.new
+      → a_rest ≡ x ∷ a_next
+      → b_rest ≡ y ∷ b_next
+      → gives x y item.new
+      → KeepsPairwise gives rest a_rest b_rest a b new
+      → KeepsPairwise gives next a_next b_next a b new
+  pairs_on rest next a_rest b_rest a_next b_next a b new item x y old_is new_is a_is b_is one (a_long, b_long, so_far) =
+      let old_long : length rest.old ≡ suc (length next.old) = ap length old_is in
+      let a_longer : length a_rest ≡ suc (length a_next) = ap length a_is in
+      let b_longer : length b_rest ≡ suc (length b_next) = ap length b_is in
+      (omega only (a_long, a_longer, old_long), omega only (b_long, b_longer, old_long), λ all. so_far (rw (a_is, b_is, new_is) (one, all)))
+
+  pub pairs_end : (rest : MutValue (List Ivl)) (a_rest b_rest a b new : List Ivl)
+      → rest.old ≡ [] → rest.new ≡ []
+      → KeepsPairwise gives rest a_rest b_rest a b new
+      → ArePairwise gives a b new
+  pairs_end rest a_rest b_rest a b new old_is new_is (a_long, b_long, so_far) =
+      let old_long : length rest.old ≡ 0 = ap length old_is in
+      so_far (rw (none_left a_rest (a_long ∙ old_long), none_left b_rest (b_long ∙ old_long), new_is) tt)
+
+-- What a sum and a difference have in common
+mod _ (op : ℚ → ℚ → ℚ) (gives : Ivl → Ivl → Ivl → Type 0)
+    (holds : (x y z : Ivl) → gives x y z → (p q : ℚ) → Holds x p → Holds y q → Holds z (op p q))
+    (nothing : 𝟘 ≡ op 𝟘 𝟘)
+    (apart : (p q r s : ℚ) → op (p + r) (q + s) ≡ op p q + op r s)
+    (scaled : (t p q : ℚ) → t * op p q ≡ op (t * p) (t * q)) where
+  pub pairs_in : (a b new : List Ivl) → ArePairwise gives a b new → (ps qs : List ℚ) → AreIn a ps → AreIn b qs
+      → (rs : List ℚ) × AreIn new rs × ((t : ℚ) → polynomial rs t ≡ op (polynomial ps t) (polynomial qs t))
+  unfolding polynomial
+  pairs_in [] [] [] _ [] [] _ _ = ([], tt, λ _. nothing)
+  pairs_in (x ∷ a) (y ∷ b) (z ∷ new) (one, all) (p ∷ ps) (q ∷ qs) (p_in, ps_in) (q_in, qs_in) =
+      let (rs, inside, is) = pairs_in a b new all ps qs ps_in qs_in in
+      (op p q ∷ rs, (holds x y z one p q p_in q_in, inside),
+        λ t. ap (λ y. op p q + t * y) (is t) ∙ ap (λ y. op p q + y) (scaled t (polynomial ps t) (polynomial qs t))
+          ∙ sym (apart p q (t * polynomial ps t) (t * polynomial qs t)))
+  pairs_in [] [] [] _ (_ ∷ _) _ never _ = absurd never
+  pairs_in [] [] [] _ [] (_ ∷ _) _ never = absurd never
+  pairs_in (_ ∷ _) (_ ∷ _) (_ ∷ _) _ [] _ never _ = absurd never
+  pairs_in (_ ∷ _) (_ ∷ _) (_ ∷ _) _ (_ ∷ _) [] _ never = absurd never
+  pairs_in [] [] (_ ∷ _) never _ _ _ _ = absurd never
+  pairs_in [] (_ ∷ _) _ never _ _ _ _ = absurd never
+  pairs_in (_ ∷ _) [] _ never _ _ _ _ = absurd never
+  pairs_in (_ ∷ _) (_ ∷ _) [] never _ _ _ _ = absurd never
+
+  pub models_pair : (a b new : List Ivl) (a_rem b_rem new_rem : Ivl) (t p q : ℚ)
+      → ArePairwise gives a b new → gives a_rem b_rem new_rem → Models a a_rem t p → Models b b_rem t q → Models new new_rem t (op p q)
+  models_pair a b new a_rem b_rem new_rem t p q all last (ps, r, ps_in, r_in, p_is) (qs, s, qs_in, s_in, q_is) =
+      let (rs, inside, is) = pairs_in a b new all ps qs ps_in qs_in in
+      (rs, op r s, inside, holds a_rem b_rem new_rem last r s r_in s_in,
+        rw (p_is, q_is) (apart (polynomial ps t) (polynomial qs t) r s) ∙ ap (λ y. y + op r s) (sym (is t)))
+
+pub sums_model : (a b new : List Ivl) (a_rem b_rem new_rem : Ivl) (t p q : ℚ)
+    → ArePairwise Sums a b new → Sums a_rem b_rem new_rem → Models a a_rem t p → Models b b_rem t q → Models new new_rem t (p + q)
+sums_model = models_pair ◌+◌ Sums (λ x y z gives. gives) (ring (reify atom) unfold alike in tt)
+    (λ p q r s. ring (reify atom) unfold alike in tt) (λ t p q. ring (reify atom) unfold alike in tt)
+
+pub differences_model : (a b new : List Ivl) (a_rem b_rem new_rem : Ivl) (t p q : ℚ)
+    → ArePairwise Differences a b new → Differences a_rem b_rem new_rem → Models a a_rem t p → Models b b_rem t q → Models new new_rem t (p - q)
+differences_model = models_pair ◌-◌ Differences (λ x y z gives. gives) (ring (reify atom) unfold alike in tt)
+    (λ p q r s. ring (reify atom) unfold alike in tt) (λ t p q. ring (reify atom) unfold alike in tt)
+
+pub all_models : (n : ℕ) (rem : Ivl) (t y : ℚ) → Holds rem y → Models (replicate n zeros) rem t y
+all_models n rem t y inside =
+    let (nothing, all_in, is) = all_nothing n in
+    (nothing, y, all_in, inside, start y ∙ ap (λ p. p + y) (sym (is t)))
+  where
+    start : (y : ℚ) → y ≡ 𝟘 + y
+    start y = ring (reify atom) unfold alike in tt

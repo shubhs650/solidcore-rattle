@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p10` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface::p10::*;
+pub use ::solidcore_geometry8::surface::surface::p10::*;
 
 use core::cell::RefCell;
 use std::sync::Arc;
@@ -41,6 +41,7 @@ use crate::topology::ObjectHandle;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::solution_array::ObjectKind;

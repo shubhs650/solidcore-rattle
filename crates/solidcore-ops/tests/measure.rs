@@ -2,6 +2,9 @@
 //! The measure family on closed forms: mass properties, area, box, point class, gap samples, and
 //! the picks' distances and normals.
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::PI;
 

@@ -7,6 +7,9 @@
 //! ([`sides_along`]). Ops converts the arrays; the kernel computes. [`join_on_circles`] is the
 //! construction of a flat sheet's circle joints: the kernel's regions about each circle and its
 //! coverage test, sequenced with the exact planar booleans.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::prism::profile as kp;
 use solidcore::surface::face_pair::OutwardPlane as KernelPlane;
@@ -641,6 +644,9 @@ pub fn join_on_circles(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

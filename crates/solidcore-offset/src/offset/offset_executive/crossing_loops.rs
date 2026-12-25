@@ -86,6 +86,9 @@
 //! the face is bounded by their union: the stretch they share bounds it once
 //! (`SharedRuns::join`), and the ends of the two holes inside one another go. Holes that run
 //! along one another in opposite directions, or along the outer loop, are still refused.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 

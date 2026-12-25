@@ -15,6 +15,9 @@
 //! `(cos(t angle), sin(t angle))` for a turn, and the coefficients are held exactly.
 //!
 //! Deviations: none.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::interval::{sin_cos_certified, Ivl};
 use crate::geom::expansion as ex;
@@ -1122,6 +1125,9 @@ fn event_key(kind: &EventKind) -> (u8, u32) {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::math::Point3;
     use crate::primitive::api_primitives::create_box;

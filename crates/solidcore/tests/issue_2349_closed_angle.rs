@@ -16,6 +16,9 @@
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 
 use solidcore::blend::blend_corner::{BlendCorner, BlendCornerEvent, BlendTurn};
 use solidcore::blend::fillet_corner::p3::{FilletCorner, FilletCornerKind};

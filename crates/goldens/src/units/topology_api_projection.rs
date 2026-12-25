@@ -10,6 +10,9 @@
 //! (`create_curve`); a bilinear surface from four corners (`CreateBilinearSurface`). The
 //! output array may start with null entries (`prefill`), as upstream's tests append to
 //! arrays holding curves. Recorded: the status (`status`) and the record (`record`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 use solidcore::curve::curve::Curve;
@@ -64,21 +67,23 @@ enum Body {
 }
 
 impl ::serde::Serialize for Body {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Body::Null => __serializer.serialize_unit_variant("Body", 0, "null"),
+            Body::Null => __sink.put_variant("null"),
             Body::File { file } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 1, "file", 1)?;
-                __state.serialize_field("file", file)?;
-                __state.end()
+                __sink.open_variant("file")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::Box { size, fillet } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 2, "box", 2)?;
-                __state.serialize_field("size", size)?;
-                __state.serialize_field("fillet", fillet)?;
-                __state.end()
+                __sink.open_variant("box")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                ::serde::ser::entry(__sink, "fillet", fillet)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -147,12 +152,12 @@ enum Op {
 }
 
 impl ::serde::Serialize for Op {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Op::ProjectBrep => __serializer.serialize_unit_variant("Op", 0, "project_brep"),
-            Op::Silhouette => __serializer.serialize_unit_variant("Op", 1, "silhouette"),
-            Op::ProjectCurveBrep => __serializer.serialize_unit_variant("Op", 2, "project_curve_brep"),
-            Op::ProjectCurveSurface => __serializer.serialize_unit_variant("Op", 3, "project_curve_surface"),
+            Op::ProjectBrep => __sink.put_variant("project_brep"),
+            Op::Silhouette => __sink.put_variant("silhouette"),
+            Op::ProjectCurveBrep => __sink.put_variant("project_curve_brep"),
+            Op::ProjectCurveSurface => __sink.put_variant("project_curve_surface"),
         }
     }
 }
@@ -206,20 +211,19 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 10)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("body", &self.body)?;
-        __state.serialize_field("translate", &self.translate)?;
-        __state.serialize_field("point", &self.point)?;
-        __state.serialize_field("normal", &self.normal)?;
-        __state.serialize_field("prefill", &self.prefill)?;
-        __state.serialize_field("points", &self.points)?;
-        __state.serialize_field("corners", &self.corners)?;
-        __state.serialize_field("want_2d", &self.want_2d)?;
-        __state.serialize_field("want_3d", &self.want_3d)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "body", &self.body)?;
+        ::serde::ser::entry(__sink, "translate", &self.translate)?;
+        ::serde::ser::entry(__sink, "point", &self.point)?;
+        ::serde::ser::entry(__sink, "normal", &self.normal)?;
+        ::serde::ser::entry(__sink, "prefill", &self.prefill)?;
+        ::serde::ser::entry(__sink, "points", &self.points)?;
+        ::serde::ser::entry(__sink, "corners", &self.corners)?;
+        ::serde::ser::entry(__sink, "want_2d", &self.want_2d)?;
+        ::serde::ser::entry(__sink, "want_3d", &self.want_3d)?;
+        __sink.close_object()
     }
 }
 

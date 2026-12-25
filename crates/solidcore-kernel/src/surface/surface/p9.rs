@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p9` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface::p9::*;
+pub use ::solidcore_geometry9::surface::surface::p9::*;
 
 use std::borrow::Cow;
 
@@ -33,6 +33,7 @@ use crate::surface::surface_cache::{BezierPatch, SolveModes};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     fn plane() -> Surface {

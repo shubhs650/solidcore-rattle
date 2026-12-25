@@ -50,6 +50,9 @@
 //! face's attributes and places in the maps; the merge joins them.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::open_lens::{ends, OffsetLoop, Slot};
 use super::p1::OffsetExecutive;

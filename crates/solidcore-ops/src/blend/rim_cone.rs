@@ -6,6 +6,9 @@
 //! ([`solidcore::blend::rim_cone`]); this turns the section about the axis, checks that the
 //! part's material within it is the ring the chamfer takes off the bore as it was before it
 //! was threaded and nothing else, and cuts it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::rim_cone::{plan, threaded_rim, RimCone};
 use solidcore::math::{Point3, Vec3};
@@ -294,6 +297,9 @@ fn tool(cone: &RimCone) -> Result<Body> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::blend::{blend, Blend, Corners};
     use crate::session;

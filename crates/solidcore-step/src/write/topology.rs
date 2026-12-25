@@ -27,6 +27,9 @@
 //! void's faces into the void, its ORIENTED_CLOSED_SHELL orientation .T.). A face is written with
 //! the side its first use needs (its same_sense, and its loops run counter-clockwise about that
 //! side's normal); a later use of the other side refers to it through an ORIENTED_FACE.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::vec::Vec3Geom as _;
 use std::borrow::Cow;

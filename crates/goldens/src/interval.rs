@@ -4,6 +4,9 @@
 //! unit and is monotone, so an interval result holds both the exact result and the
 //! floating-point result (rounded to nearest, in the same order of operations) of the same
 //! operations on any operands inside the operand intervals.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::nurbs::math::CPoint;
 use solidcore::nurbs::math::{gamma, NOW};

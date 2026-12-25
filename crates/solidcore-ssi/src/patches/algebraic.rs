@@ -16,6 +16,9 @@
 //! for a merely close fit). Then proved: composed with every piece, each
 //! coefficient within 1e-11 of the terms' scale (`PROOF`). The fit proposes F; the
 //! composition decides.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::field::Bern;
 use crate::patches::patch::Patch;

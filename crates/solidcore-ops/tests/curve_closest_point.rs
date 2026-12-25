@@ -10,6 +10,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::curve::{circle, closest_point, closest_point_over, curve_comb, cv_curve};
 use solidcore_ops::measure::point_distance;

@@ -1,7 +1,36 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! What `intersect::surface_intersector::sphere_span` has in this crate, besides all that the crates below have under this name.
-
-pub use ::solidcore_geometry::intersect::surface_intersector::sphere_span::*;
+//! Not upstream (#16669): a certificate that a traced span's UV image on an analytic
+//! sphere stays within a tolerance of the span's 3D curve.
+//!
+//! Upstream: none. `TestSpanAccuracy` (`source/SMLib/src/SmSurfaceIntersector.cpp`) samples
+//! five interior parameters, and evaluates each UV point clamped to the domain. Near a
+//! sphere's pole a span's UV Hermite cubic can leave the domain far behind (a span 0.37
+//! long began at the seam crossing 3.3e-5 from the pole, with the exact chain-rule tangent
+//! `u' ≈ δ/ρ²`, and its second control point was at u = −18.5). The clamped samples landed
+//! near the pole and passed, but the trim made from the span missed its 3D curve by up to
+//! 0.66.
+//!
+//! | Rust                       | Upstream |
+//! |----------------------------|----------|
+//! | [`sphere_span_image`]      | none     |
+//! | [`sphere_bezier_image`]    | none     |
+//! | `net_box` (private)        | none     |
+//! | [`sphere_span_sweep`], [`sphere_bezier_sweep`], [`SpanSweep`] (#17110) | none |
+//! | [`fit_monotone_sweep`], [`SweepRefusal`] (#17110) | none |
+//!
+//! Deviations: the bisection of the span's parameter is bounded at [`MAX_DEPTH`] levels (at
+//! most `2^MAX_DEPTH − 1` bisections, so at most 511 piece bounds and 257 point values per
+//! span, an explicit queue, no recursion). A span the bisection does not certify by then is
+//! not certified, and the trace shortens its step. That fixed budget (at most 511 piece
+//! bounds, 257 point values and one pass over the net's double knots per span) is why the
+//! certificate does not poll for cancellation (`Kernel::check_cancelled`); its callers do,
+//! once per trace step or try. The monotone-sweep fit (#17110) makes at most `spans + 1`
+//! passes over a flushed curve's spans and certifies each changed span: its work grows
+//! with the square of the trace's point count, so it polls once per pass and once per
+//! certified span. Its longitude test takes the sphere's frame axes as exact
+//! (point intervals); the net is built from that frame, and a span the test decides by a
+//! margin below the frame's rounding is one passing within rounding of the axis (ARGUED).
+pub use ::solidcore_geometry7::intersect::surface_intersector::sphere_span::*;
 use crate::methods::*;
 
 use std::collections::VecDeque;

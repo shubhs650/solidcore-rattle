@@ -96,6 +96,9 @@
 //! Deviations: no upstream counterpart. At most `MAX_PIECES` pieces, `MAX_STATIONS`
 //! stations, `MAX_TURNS` turns of an arc or helix; the root isolation's bounds are
 //! `bernstein_roots`'.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::curve::curve::Curve;
 use crate::error::mass::MassFailure;
@@ -1490,6 +1493,9 @@ fn spline_at(c: &NurbCurve, f: f64) -> Result<(Point3, Vec3, Map)> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::nurbs::math::{CPoint, NOW};
 

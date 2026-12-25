@@ -5,6 +5,9 @@
 //!
 //! The kernel keeps the original piece indices, admission rules and precision checks.
 //! Arc fitting remains the caller's existing workflow; this module computes no geometry.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::prism::arc_conversion as kernel;
 use solidcore::prism::profile::Loop2 as KernelLoop;

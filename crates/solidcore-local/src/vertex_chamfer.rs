@@ -25,6 +25,9 @@
 //! distance that is not finite, not positive or longer than its edge, a pick that is not at its
 //! vertex, a vertex picked twice, and two corners whose cuts overlap on the edge between them are
 //! refused with the reason ([`Refusal`]).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::eval::vec::VecExt as _;
 use crate::math::Vec3;

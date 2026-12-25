@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::plane::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::plane::p1::*;
+pub use ::solidcore_geometry9::surface::plane::p1::*;
 
 use std::borrow::Cow;
 
@@ -49,6 +49,7 @@ use crate::surface::surface_cache::p1::SurfaceCache;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::error::SM_ERR_INVALID_INPUT;

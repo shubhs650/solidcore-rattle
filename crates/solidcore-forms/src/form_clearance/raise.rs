@@ -11,6 +11,9 @@
 //! Kortanek 1993).
 //!
 //! Nothing here proves anything: the caller makes the raises and asks [`super::clearance`].
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

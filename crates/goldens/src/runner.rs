@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The [`UnitDiff`] trait and the Rust-side driver of a unit's cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 

@@ -11,6 +11,9 @@
 //! matches), then on success a curve as `dims = [n, p, m]`, `cpts` (x y z w) and
 //! `u`, or for `circ_weights` the weight count `count` and the weights `w`. Every run
 //! has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -42,16 +45,15 @@ struct CircIn {
 }
 
 impl ::serde::Serialize for CircIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CircIn", 6)?;
-        __state.serialize_field("c", &self.c)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.serialize_field("y", &self.y)?;
-        __state.serialize_field("r", &self.r)?;
-        __state.serialize_field("as", &self.a_s)?;
-        __state.serialize_field("ae", &self.ae)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "c", &self.c)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        ::serde::ser::entry(__sink, "y", &self.y)?;
+        ::serde::ser::entry(__sink, "r", &self.r)?;
+        ::serde::ser::entry(__sink, "as", &self.a_s)?;
+        ::serde::ser::entry(__sink, "ae", &self.ae)?;
+        __sink.close_object()
     }
 }
 
@@ -104,17 +106,16 @@ struct EllIn {
 }
 
 impl ::serde::Serialize for EllIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("EllIn", 7)?;
-        __state.serialize_field("c", &self.c)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.serialize_field("y", &self.y)?;
-        __state.serialize_field("r1", &self.r1)?;
-        __state.serialize_field("r2", &self.r2)?;
-        __state.serialize_field("as", &self.a_s)?;
-        __state.serialize_field("ae", &self.ae)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "c", &self.c)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        ::serde::ser::entry(__sink, "y", &self.y)?;
+        ::serde::ser::entry(__sink, "r1", &self.r1)?;
+        ::serde::ser::entry(__sink, "r2", &self.r2)?;
+        ::serde::ser::entry(__sink, "as", &self.a_s)?;
+        ::serde::ser::entry(__sink, "ae", &self.ae)?;
+        __sink.close_object()
     }
 }
 
@@ -199,90 +200,68 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::QuadraticArcTol { arc, at } => {
-                use ::serde::ser::SerializeMap as _;
-                let mut __state = __serializer.serialize_map(None)?;
-                __state.serialize_entry(&"op", &"quadratic_arc_tol")?;
-                {
-                    ::serde::Serialize::serialize(arc, ::serde::__private::FlatSerializer(&mut __state))?;
-                }
-                __state.serialize_entry(&"at", at)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"quadratic_arc_tol")?;
+                ::serde::__private::flat(__sink, arc)?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                __sink.close_object()
             }
             Inputs::QuarticArcTol { arc, at } => {
-                use ::serde::ser::SerializeMap as _;
-                let mut __state = __serializer.serialize_map(None)?;
-                __state.serialize_entry(&"op", &"quartic_arc_tol")?;
-                {
-                    ::serde::Serialize::serialize(arc, ::serde::__private::FlatSerializer(&mut __state))?;
-                }
-                __state.serialize_entry(&"at", at)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"quartic_arc_tol")?;
+                ::serde::__private::flat(__sink, arc)?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                __sink.close_object()
             }
             Inputs::QuinticArcTol { arc, at } => {
-                use ::serde::ser::SerializeMap as _;
-                let mut __state = __serializer.serialize_map(None)?;
-                __state.serialize_entry(&"op", &"quintic_arc_tol")?;
-                {
-                    ::serde::Serialize::serialize(arc, ::serde::__private::FlatSerializer(&mut __state))?;
-                }
-                __state.serialize_entry(&"at", at)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"quintic_arc_tol")?;
+                ::serde::__private::flat(__sink, arc)?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                __sink.close_object()
             }
             Inputs::CircArc { arc, ctp } => {
-                use ::serde::ser::SerializeMap as _;
-                let mut __state = __serializer.serialize_map(None)?;
-                __state.serialize_entry(&"op", &"circ_arc")?;
-                {
-                    ::serde::Serialize::serialize(arc, ::serde::__private::FlatSerializer(&mut __state))?;
-                }
-                __state.serialize_entry(&"ctp", ctp)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"circ_arc")?;
+                ::serde::__private::flat(__sink, arc)?;
+                ::serde::ser::entry(__sink, "ctp", ctp)?;
+                __sink.close_object()
             }
             Inputs::CircArcTol { arc, at, ctp } => {
-                use ::serde::ser::SerializeMap as _;
-                let mut __state = __serializer.serialize_map(None)?;
-                __state.serialize_entry(&"op", &"circ_arc_tol")?;
-                {
-                    ::serde::Serialize::serialize(arc, ::serde::__private::FlatSerializer(&mut __state))?;
-                }
-                __state.serialize_entry(&"at", at)?;
-                __state.serialize_entry(&"ctp", ctp)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"circ_arc_tol")?;
+                ::serde::__private::flat(__sink, arc)?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                ::serde::ser::entry(__sink, "ctp", ctp)?;
+                __sink.close_object()
             }
             Inputs::CircWeights { a_s, ae, ctp } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"circ_weights")?;
-                __state.serialize_field("as", a_s)?;
-                __state.serialize_field("ae", ae)?;
-                __state.serialize_field("ctp", ctp)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"circ_weights")?;
+                ::serde::ser::entry(__sink, "as", a_s)?;
+                ::serde::ser::entry(__sink, "ae", ae)?;
+                ::serde::ser::entry(__sink, "ctp", ctp)?;
+                __sink.close_object()
             }
             Inputs::EllipticalArcTol { ell, at, ctp } => {
-                use ::serde::ser::SerializeMap as _;
-                let mut __state = __serializer.serialize_map(None)?;
-                __state.serialize_entry(&"op", &"elliptical_arc_tol")?;
-                {
-                    ::serde::Serialize::serialize(ell, ::serde::__private::FlatSerializer(&mut __state))?;
-                }
-                __state.serialize_entry(&"at", at)?;
-                __state.serialize_entry(&"ctp", ctp)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"elliptical_arc_tol")?;
+                ::serde::__private::flat(__sink, ell)?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                ::serde::ser::entry(__sink, "ctp", ctp)?;
+                __sink.close_object()
             }
             Inputs::EllipticalArcAngTypeTol { ell, at, atp, ctp } => {
-                use ::serde::ser::SerializeMap as _;
-                let mut __state = __serializer.serialize_map(None)?;
-                __state.serialize_entry(&"op", &"elliptical_arc_ang_type_tol")?;
-                {
-                    ::serde::Serialize::serialize(ell, ::serde::__private::FlatSerializer(&mut __state))?;
-                }
-                __state.serialize_entry(&"at", at)?;
-                __state.serialize_entry(&"atp", atp)?;
-                __state.serialize_entry(&"ctp", ctp)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"elliptical_arc_ang_type_tol")?;
+                ::serde::__private::flat(__sink, ell)?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                ::serde::ser::entry(__sink, "atp", atp)?;
+                ::serde::ser::entry(__sink, "ctp", ctp)?;
+                __sink.close_object()
             }
         }
     }

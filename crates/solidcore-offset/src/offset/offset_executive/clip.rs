@@ -8,6 +8,9 @@
 //! cutter's other five planes lie outside a hull of the source geometry. No recursion.
 //!
 //! Upstream: none (regularized inner offsets).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeSet;
 

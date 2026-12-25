@@ -3,7 +3,13 @@ load("@rattle//bazel:rules.bzl", "rattle_library")
 
 rattle_library(
     name = "solidcore_offset",
+    const_eval = True,
     crate_edition = "2021",
+    crate_env = {
+        "CARGO_MANIFEST_DIR": "crates/solidcore-offset",
+        "CARGO_PKG_NAME": "solidcore-offset",
+        "CARGO_PKG_VERSION": "0.0.0",
+    },
     root = "src/lib.rs",
     deps = [
         "//crates/solidcore-blend:solidcore_blend",

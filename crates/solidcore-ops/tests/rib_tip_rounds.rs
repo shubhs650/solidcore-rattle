@@ -26,7 +26,10 @@
 //! is of the order of `r^3`, and is bounded by a fifth of it here. A radius the rib's side face
 //! has no room for is refused at both ends alike.
 
-#![allow(clippy::unwrap_used, clippy::panic)] // test
+#![allow(clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 mod common;
 

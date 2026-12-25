@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Display paths embedded in certified rectangular native surface charts.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::*;
 use solidcore::eval::{CurveEval, plan::uv as eval_uv};
 use solidcore::math::det;
@@ -476,6 +479,9 @@ fn qualify(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     fn surface_guide(face: u32) -> DisplayGuide {

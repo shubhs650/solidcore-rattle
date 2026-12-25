@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::cone::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::cone::p1::*;
+pub use ::solidcore_geometry9::surface::cone::p1::*;
 
 use crate::curve::curve::p2::{CIRCLE_TYPE, LINE_TYPE};
 use crate::curve::curve::{Curve, CurveKind};
@@ -38,6 +38,7 @@ use crate::error::surface::SurfaceFailure;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::curve::p2::ELLIPSE_TYPE;

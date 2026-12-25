@@ -2,6 +2,9 @@
 //! Small dense linear solves, on the stack: every Newton step and velocity
 //! here is a system of at most 4 rows and 4 columns. Heap vectors for these
 //! cost more than the arithmetic, at a dozen per marching step.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 pub(crate) const MAX: usize = 4;
 

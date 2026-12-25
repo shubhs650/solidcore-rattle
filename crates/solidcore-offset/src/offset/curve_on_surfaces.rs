@@ -1486,6 +1486,9 @@ use ::solidcore_kernel::methods::*;
     }
 
     mod analytic_kinds {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
         use super::super::*;
         use crate::curve::ellipse::{Ellipse, EllipseOptions};
         use crate::curve::line::Line;

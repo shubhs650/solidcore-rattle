@@ -1,0 +1,355 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the contracts of solidcore-geom say. A finite float x stands for the rational `val x`.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ, suc, ◌^◌
+from Rattle.core.specs.Traits.Cmp use Equal, Greater, Less, Ordering
+from Rattle.cad_geom.specs use IsAbove, IsBelow
+pub from Rattle.cad_geom.specs use IsSignOfDifference, IsSignificand
+from Rattle.solidcore_base.specs use Allows
+from Rattle.solidcore_base.types use geom-certified-Bounded as Bounded, geom-vector3d-Vec3 as Vec3
+from Rattle.solidcore_numerics.specs use IsMirrored, IsNextDown, IsNextUp
+from RattleFloats.Proofs.FloatOps use InRange
+from RattleFloats.Value use IsFinite, fl, step, val
+from RattleIeee.Float use Float, binary64, is_sign_negative
+from RattleIntegers.Integer use neg_ℤ, pos, ℤ
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, ◌+◌, ◌-◌, ◌*◌, ◌//◌, ◌<◌, ◌≤◌
+from std.Bool use Bool, false, not, true
+from native.List use drop, length, take
+from std.List use List, [], ◌∷◌
+from std.Logic use ◌↔◌, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- ---- Expansions
+
+-- A whole number of steps of 2 ^ (j - 1074)
+abbrev pub IsMultiple : (j : ℕ) → ℚ → Type 0
+IsMultiple j x = (p : ℕ) × (n : ℕ) × (x ≡ (nat p - nat n) * step binary64 j)
+
+abbrev pub AreMultiples : (j : ℕ) → List Float → Type 0
+AreMultiples j [] = Unit
+AreMultiples j (x ∷ xs) = IsMultiple j (val x) × AreMultiples j xs
+
+-- Finite floats, least first. The digits of each lie below those of all that follow it: x is less than one step
+-- of which they are whole numbers. A zero can stand anywhere.
+abbrev pub IsExpansion : List Float → Type 0
+IsExpansion [] = Unit
+IsExpansion (x ∷ xs) = IsFinite x × ((j : ℕ) × (abs (val x) < step binary64 j) × AreMultiples j xs) × IsExpansion xs
+
+abbrev pub total : List Float → ℚ
+total [] = 𝟘
+total (x ∷ xs) = val x + total xs
+
+-- The expansion stands for q exactly.
+abbrev pub Expands : List Float → ℚ → Type 0
+Expands xs q = IsExpansion xs × (total xs ≡ q)
+
+abbrev pub MayExpand : Option (List Float) → ℚ → Type 0
+MayExpand none _ = Unit
+MayExpand (some xs) q = Expands xs q
+
+-- ---- Sums and products of two
+
+-- The rounded sum and its error, which together are the sum. Either can overflow.
+abbrev pub IsTwoSum : (a b : Float) (result : Float × Float) → Type 0
+IsTwoSum a b (sum, error) =
+    IsFinite a → IsFinite b → IsFinite sum → IsFinite error
+    → (val sum ≡ fl binary64 (val a + val b)) × (val sum + val error ≡ val a + val b)
+
+-- a * b - p, rounded once
+abbrev pub IsResidual : (a b p result : Float) → Type 0
+IsResidual a b p result =
+    IsFinite a → IsFinite b → IsFinite p → InRange binary64 (val a * val b - val p)
+    → IsFinite result × (val result ≡ fl binary64 (val a * val b - val p))
+
+-- The error of the rounded product, and that product
+abbrev pub MayBeTwoProduct : (a b : Float) (result : Option (Float × Float)) → Type 0
+MayBeTwoProduct a b none = Unit
+MayBeTwoProduct a b (some (error, product)) =
+    IsFinite a × IsFinite b × Expands (error ∷ (product ∷ [])) (val a * val b)
+
+-- ---- Growing an expansion in place
+
+-- If there is a result, what `before` stood for has grown by b.
+abbrev pub MayGrow : (before after : List Float) → Float → Option (Unit {0}) → Type 0
+MayGrow before after b none = Unit
+MayGrow before after b (some _) = IsFinite b × ((q : ℚ) → Expands before q → Expands after (q + val b))
+
+-- If there is a result, what `before` stood for has grown by p.
+abbrev pub MayGrowBy : (before after : List Float) → ℚ → Option (Unit {0}) → Type 0
+MayGrowBy before after p none = Unit
+MayGrowBy before after p (some _) = (q : ℚ) → Expands before q → Expands after (q + p)
+
+abbrev pub MayAddScaled : (before after e : List Float) → Float → Option (Unit {0}) → Type 0
+MayAddScaled before after e b = MayGrowBy before after (total e * val b)
+
+abbrev pub MayAddProduct : (before after e f : List Float) → Option (Unit {0}) → Type 0
+MayAddProduct before after e f = MayGrowBy before after (total e * total f)
+
+-- ---- What the expansions that are returned stand for
+
+abbrev pub MayBeProduct : (a b : Float) → Option (List Float) → Type 0
+MayBeProduct a b result = MayExpand result (val a * val b)
+
+abbrev pub MayBeScaled : (e : List Float) (b : Float) → Option (List Float) → Type 0
+MayBeScaled e b result = MayExpand result (total e * val b)
+
+abbrev pub MayBeDifference : (a1 b1 a2 b2 : Float) → Option (List Float) → Type 0
+MayBeDifference a1 b1 a2 b2 result = MayExpand result (val a1 * val b1 - val a2 * val b2)
+
+-- Each component of u × v
+abbrev pub MayBeCross : (u v : Vec3) → Option (List (List Float)) → Type 0
+MayBeCross u v none = Unit
+MayBeCross u v (some parts) =
+    (x y z : List Float)
+    × (parts ≡ x ∷ (y ∷ (z ∷ [])))
+    × Expands x (val u.y * val v.z - val u.z * val v.y)
+    × Expands y (val u.z * val v.x - val u.x * val v.z)
+    × Expands z (val u.x * val v.y - val u.y * val v.x)
+
+abbrev pub MayBeDot : (u v : Vec3) → Option (List Float) → Type 0
+MayBeDot u v result = MayExpand result (val u.x * val v.x + (val u.y * val v.y + val u.z * val v.z))
+
+-- (a × b) · c
+abbrev pub MayBeDeterminant : (a b c : Vec3) → Option (List Float) → Type 0
+MayBeDeterminant a b c result =
+    MayExpand result
+      ((val a.y * val b.z - val a.z * val b.y) * val c.x
+        + ((val a.z * val b.x - val a.x * val b.z) * val c.y + (val a.x * val b.y - val a.y * val b.x) * val c.z))
+
+-- ---- Its sign
+
+abbrev pub IsSignOf : ℤ → ℚ → Type 0
+IsSignOf sign q =
+    ((sign ≡ neg_ℤ (pos 1)) × (q < 𝟘)) ⊎ ((sign ≡ pos 0) × (q ≡ 𝟘)) ⊎ ((sign ≡ pos 1) × (𝟘 < q))
+
+abbrev pub IsSign : (e : List Float) (result : ℤ) → Type 0
+IsSign e result = (q : ℚ) → Expands e q → IsSignOf result q
+
+abbrev pub IsZeroExactly : (e : List Float) (result : Bool) → Type 0
+IsZeroExactly e result = (q : ℚ) → Expands e q → (result ≡ true) ↔ (q ≡ 𝟘)
+
+-- ---- How the loop of `grow_into_checked` stands
+
+-- Finite floats, the digits of each of them below those of all that follow it, up to the end of `tail`
+abbrev pub LieBelow : (done tail : List Float) → Type 0
+LieBelow [] tail = Unit
+LieBelow (x ∷ xs) tail =
+    IsFinite x × ((j : ℕ) × (abs (val x) < step binary64 j) × AreMultiples j xs × AreMultiples j tail) × LieBelow xs tail
+
+-- What is written so far, the sum that is carried and what is still to be read: together they stand for p + b.
+abbrev pub CarriesOn : (done : List Float) (carry : Float) (rest : List Float) → ℚ → Type 0
+CarriesOn done carry rest q =
+    LieBelow done (carry ∷ rest) × IsExpansion rest × (total done + (val carry + total rest) ≡ q)
+
+abbrev pub IsPartGrown : (before now : List Float) (b carry : Float) (write read : ℕ) → Type 0
+IsPartGrown before now b carry write read =
+    IsFinite carry
+    × N.◌≤◌ write read
+    × (length now ≡ length before)
+    × (drop read now ≡ drop read before)
+    × ((q : ℚ) → Expands before q → CarriesOn (take write now) carry (drop read now) (q + val b))
+
+-- ---- How the loops of `add_scaled_into` and `add_mul_into` stand, with `rest` still to come
+
+abbrev pub IsPartAdded : (before now all rest : List Float) → ℚ → Type 0
+IsPartAdded before now all rest factor = (q : ℚ) → Expands before q
+    → Expands now (q + (total all - total rest) * factor)
+
+-- ---- On which side of a surface a point lies: contracts of `geom::analytic_sign`
+
+abbrev pub factor : (negate : Bool) → ℚ
+factor true = 𝟘 - nat 1
+factor false = nat 1
+
+-- If there is a result, what `before` stood for has grown by all of e, or shrunk by it if `negate`.
+abbrev pub MayGrowAll : (before after e : List Float) (negate : Bool) → Option (Unit {0}) → Type 0
+MayGrowAll before after e negate = MayGrowBy before after (total e * factor negate)
+
+abbrev pub MayBeSum : (e f : List Float) → Option (List Float) → Type 0
+MayBeSum e f result = MayExpand result (total e + total f)
+
+abbrev pub MayBeDiff : (e f : List Float) → Option (List Float) → Type 0
+MayBeDiff e f result = MayExpand result (total e - total f)
+
+abbrev pub MayBeTimes : (e f : List Float) → Option (List Float) → Type 0
+MayBeTimes e f result = MayExpand result (total e * total f)
+
+abbrev pub IsSideOf : Ordering → ℚ → Type 0
+IsSideOf Less q = q < 𝟘
+IsSideOf Equal q = q ≡ 𝟘
+IsSideOf Greater q = 𝟘 < q
+
+abbrev pub MayBeSideOf : Option Ordering → ℚ → Type 0
+MayBeSideOf none q = Unit
+MayBeSideOf (some side) q = IsSideOf side q
+
+abbrev pub IsSide : (e : List Float) → Ordering → Type 0
+IsSide e side = (q : ℚ) → Expands e q → IsSideOf side q
+
+-- Three expansions, which stand for x, y and z
+abbrev pub Expand3 : List (List Float) → (x y z : ℚ) → Type 0
+Expand3 parts x y z =
+    (a b c : List Float) × (parts ≡ a ∷ (b ∷ (c ∷ []))) × Expands a x × Expands b y × Expands c z
+
+abbrev pub MayBeOffset : (x o : Vec3) → Option (List (List Float)) → Type 0
+MayBeOffset x o none = Unit
+MayBeOffset x o (some parts) = Expand3 parts (val x.x - val o.x) (val x.y - val o.y) (val x.z - val o.z)
+
+abbrev pub MayBeDotOf : (u : List (List Float)) (v : Vec3) → Option (List Float) → Type 0
+MayBeDotOf u v result = (x y z : ℚ) → Expand3 u x y z
+    → MayExpand result ((x * val v.x + y * val v.y) + z * val v.z)
+
+abbrev pub MayBeSquareOf : (u : List (List Float)) → Option (List Float) → Type 0
+MayBeSquareOf u result = (x y z : ℚ) → Expand3 u x y z → MayExpand result ((x * x + y * y) + z * z)
+
+-- The height of x over o along the axis, and the square of its distance from o
+abbrev pub height : (x o axis : Vec3) → ℚ
+height x o axis =
+    ((val x.x - val o.x) * val axis.x + (val x.y - val o.y) * val axis.y) + (val x.z - val o.z) * val axis.z
+
+abbrev pub distance2 : (x o : Vec3) → ℚ
+distance2 x o =
+    ((val x.x - val o.x) * (val x.x - val o.x) + (val x.y - val o.y) * (val x.y - val o.y))
+      + (val x.z - val o.z) * (val x.z - val o.z)
+
+-- Each is above zero outside of its surface, below zero inside and zero on it.
+abbrev pub above_plane : (x origin normal : Vec3) → ℚ
+above_plane = height
+
+abbrev pub outside_sphere : (x centre : Vec3) (radius : Float) → ℚ
+outside_sphere x centre radius = distance2 x centre - val radius * val radius
+
+abbrev pub cone_radius : (x origin axis : Vec3) (radius tan_angle : Float) → ℚ
+cone_radius x origin axis radius tan_angle = val radius + val tan_angle * height x origin axis
+
+-- Where the cone's radius isn't below zero
+abbrev pub outside_cone : (x origin axis : Vec3) (radius tan_angle : Float) → ℚ
+outside_cone x origin axis radius tan_angle =
+    (distance2 x origin - height x origin axis * height x origin axis)
+      - cone_radius x origin axis radius tan_angle * cone_radius x origin axis radius tan_angle
+
+-- Past the apex every point is outside.
+abbrev pub MayBeConeSide : (x origin axis : Vec3) (radius tan_angle : Float) → Option Ordering → Type 0
+MayBeConeSide x origin axis radius tan_angle none = Unit
+MayBeConeSide x origin axis radius tan_angle (some side) =
+    ((cone_radius x origin axis radius tan_angle < 𝟘) × (side ≡ Greater))
+    ⊎ ((𝟘 ≤ cone_radius x origin axis radius tan_angle)
+      × IsSideOf side (outside_cone x origin axis radius tan_angle))
+
+abbrev pub torus_sum : (x centre : Vec3) (major minor : Float) → ℚ
+torus_sum x centre major minor = (distance2 x centre + val major * val major) - val minor * val minor
+
+abbrev pub outside_torus : (x centre axis : Vec3) (major minor : Float) → ℚ
+outside_torus x centre axis major minor =
+    torus_sum x centre major minor * torus_sum x centre major minor
+      - ((nat 4 * (val major * val major)) * (distance2 x centre - height x centre axis * height x centre axis))
+
+abbrev pub MayBeConeParts : (x origin axis : Vec3) (radius tan_angle : Float)
+    → Option (List Float × List Float × List Float) → Type 0
+MayBeConeParts x origin axis radius tan_angle none = Unit
+MayBeConeParts x origin axis radius tan_angle (some (h, rad, dd)) =
+    Expands h (height x origin axis)
+    × Expands rad (cone_radius x origin axis radius tan_angle)
+    × Expands dd (distance2 x origin)
+
+
+-- ---- Their fast versions: a value with a bound on its rounding error
+
+-- (n + 1) * 2 ^ -53
+abbrev pub IsErrorFactor : (n : ℕ) (result : Float) → Type 0
+IsErrorFactor n result = N.◌<◌ n 1000 → IsFinite result × (val result ≡ N.◌+◌ n 1 // (2 ^ 53))
+
+-- Finite, and zero or of a size from 2 ^ -64 to 2 ^ 64
+abbrev pub InWindow : Float → Type 0
+InWindow x =
+    IsFinite x × ((val x ≡ 𝟘) ⊎ (step binary64 1010 ≤ abs (val x))) × (abs (val x) ≤ step binary64 1138)
+
+abbrev pub TellsWindow : (x : Float) (result : Bool) → Type 0
+TellsWindow x result = result ≡ true → InWindow x
+
+abbrev pub TellsWindow3 : (v : Vec3) (result : Bool) → Type 0
+TellsWindow3 v result = result ≡ true → InWindow v.x × InWindow v.y × InWindow v.z
+
+-- A side is given only if f is farther from zero than the bound, and then it is the sign of f. (With a bound below
+-- zero it could be `Less` for a zero.)
+abbrev pub Decides : (f bound : Float) (result : Option Ordering) → Type 0
+Decides f bound none = Unit
+Decides f bound (some side) = IsFinite f → IsFinite bound → 𝟘 ≤ val bound
+    → (val bound < abs (val f)) × IsSideOf side (val f)
+
+-- ---- Which way three points turn: contracts of `expansion::orient2d_sign`
+
+-- (b - a) × (c - a), which is twice the area of the triangle
+abbrev pub turn : (a b c : List Float) → ℚ
+turn (ax ∷ (ay ∷ [])) (bx ∷ (by ∷ [])) (cx ∷ (cy ∷ [])) =
+    (val bx - val ax) * (val cy - val ay) - (val by - val ay) * (val cx - val ax)
+turn _ _ _ = 𝟘
+
+-- A whole number in words of 64 bits, the least first
+abbrev pub number : List ℕ → ℕ
+number [] = 0
+number (w ∷ ws) = N.◌+◌ w (N.◌*◌ (2 ^ 64) (number ws))
+
+-- What 66 words have room for is given in full.
+abbrev pub AddsShifted : (before after : List ℕ) (part offset : ℕ) → Type 0
+AddsShifted before after part offset =
+    N.◌<◌ (N.◌+◌ (number before) (N.◌*◌ part (2 ^ offset))) (2 ^ 4224)
+    → number after ≡ N.◌+◌ (number before) (N.◌*◌ part (2 ^ offset))
+
+-- After k products: the sums of those above zero and of those below, in units of 2 ^ -2148, make up q.
+abbrev pub MakeUp : (k : ℕ) (positive negative : List ℕ) → ℚ → Type 0
+MakeUp k positive negative q =
+    N.◌≤◌ (number positive) (N.◌*◌ k (2 ^ 4196))
+    × N.◌≤◌ (number negative) (N.◌*◌ k (2 ^ 4196))
+    × (q ≡ number positive // (2 ^ 2148) - number negative // (2 ^ 2148))
+
+abbrev pub with_product : (subtract : Bool) (q p : ℚ) → ℚ
+with_product false q p = q + p
+with_product true q p = q - p
+
+abbrev pub AddsProduct : (positive negative positive' negative' : List ℕ) (x y : Float) (subtract : Bool) → Type 0
+AddsProduct positive negative positive' negative' x y subtract =
+    IsFinite x → IsFinite y → (k : ℕ) (q : ℚ) → N.◌≤◌ k 5 → MakeUp k positive negative q
+    → MakeUp (suc k) positive' negative' (with_product subtract q (val x * val y))
+
+abbrev pub TellsOrder : (a b : List ℕ) → Ordering → Type 0
+TellsOrder a b Less = N.◌<◌ (number a) (number b)
+TellsOrder a b Equal = number a ≡ number b
+TellsOrder a b Greater = N.◌<◌ (number b) (number a)
+
+-- ---- Bounds on the error of rounding: contracts of `certified`
+
+abbrev pub BoundsDifference : (a b : Float) → Bounded → Type 0
+BoundsDifference a b result = IsFinite a → IsFinite b → Allows result (abs (val a - val b))
+
+-- Neither overflows if the two numbers are at most 2 ^ 1000, about 1.07e301.
+abbrev pub StaysFinite : (a b : Float) (result : Float × Float) → Type 0
+StaysFinite a b (sum, error) =
+    IsFinite a → IsFinite b → abs (val a) ≤ nat (2 ^ 1000) → abs (val b) ≤ nat (2 ^ 1000)
+    → IsFinite sum × IsFinite error
+
+-- q lies between the ends, of which one can be an infinity.
+abbrev pub LiesBetween : (ends : Float × Float) → ℚ → Type 0
+LiesBetween (lo, hi) q = IsBelow lo q × IsAbove hi q
+
+abbrev pub EnclosesSum : (a b : Float) (result : Float × Float) → Type 0
+EnclosesSum a b result = IsFinite a → IsFinite b → LiesBetween result (val a + val b)
+
+abbrev pub EnclosesProduct : (a b : Float) (result : Float × Float) → Type 0
+EnclosesProduct a b result = IsFinite a → IsFinite b → LiesBetween result (val a * val b)
+
+abbrev pub EnclosesQuotient : (a b : Float) (result : Float × Float) → Type 0
+EnclosesQuotient a b result =
+    IsFinite a → IsFinite b → (val b ≡ 𝟘 → ⊥) → (q : ℚ) → q * val b ≡ val a → LiesBetween result q
+
+-- The next numbers on both sides
+abbrev pub ArePlaced : (x : Float) (result : Float × Float) → Type 0
+ArePlaced x (lo, hi) = IsMirrored x lo × IsNextUp x hi
+
+-- Between zero and the least number beside it, on the side of the product's sign
+abbrev pub AreAtZero : (a b : Float) (result : Float × Float) → Type 0
+AreAtZero a b (lo, hi) =
+    ((is_sign_negative a ≡ is_sign_negative b) × (val lo ≡ 𝟘) × IsFinite lo × (val hi ≡ 1 // (2 ^ 1074)) × IsFinite hi)
+    ⊎ ((is_sign_negative a ≡ not (is_sign_negative b)) × (val lo ≡ neg (1 // (2 ^ 1074))) × IsFinite lo × (val hi ≡ 𝟘) × IsFinite hi)

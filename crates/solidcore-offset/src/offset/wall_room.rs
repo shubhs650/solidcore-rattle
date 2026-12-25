@@ -1051,6 +1051,9 @@ fn certified(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::primitive::api_primitives::{create_box, create_sphere};
     use crate::query::api_queries::face_bounding_box;

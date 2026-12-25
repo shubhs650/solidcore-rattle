@@ -7,6 +7,9 @@
 //! and non-rational B-splines, surfaces of revolution, curve-bounded and STEP surfaces.
 //! The wire result compares statuses, found flags, reasons, iterations, UV, distance,
 //! object identity and restoration of the out-of-bounds flag. No absolute floor.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 use solidcore::geom::extent2d::Extent2d;
@@ -45,15 +48,16 @@ enum Geometry {
 }
 
 impl ::serde::Serialize for Geometry {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Geometry::Rev { rev } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Geometry", 1)?;
-                __state.serialize_field("rev", rev)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "rev", rev)?;
+                __sink.close_object()
             }
-            Geometry::Base(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            Geometry::Base(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -100,19 +104,16 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeMap as _;
-        let mut __state = __serializer.serialize_map(None)?;
-        __state.serialize_entry(&"wrap", &self.wrap)?;
-        __state.serialize_entry(&"surf", &self.surf)?;
-        __state.serialize_entry(&"dom", &self.dom)?;
-        __state.serialize_entry(&"solver", &self.solver)?;
-        __state.serialize_entry(&"test", &self.test)?;
-        __state.serialize_entry(&"tol", &self.tol)?;
-        {
-            ::serde::Serialize::serialize(&self.op, ::serde::__private::FlatSerializer(&mut __state))?;
-        }
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "wrap", &self.wrap)?;
+        ::serde::ser::entry(__sink, "surf", &self.surf)?;
+        ::serde::ser::entry(__sink, "dom", &self.dom)?;
+        ::serde::ser::entry(__sink, "solver", &self.solver)?;
+        ::serde::ser::entry(__sink, "test", &self.test)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::__private::flat(__sink, &self.op)?;
+        __sink.close_object()
     }
 }
 
@@ -172,35 +173,32 @@ enum Operation {
 }
 
 impl ::serde::Serialize for Operation {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Operation::Global { target, request } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Operation", 3)?;
-                __state.serialize_field("op", &"global")?;
-                __state.serialize_field("target", target)?;
-                __state.serialize_field("request", request)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"global")?;
+                ::serde::ser::entry(__sink, "target", target)?;
+                ::serde::ser::entry(__sink, "request", request)?;
+                __sink.close_object()
             }
             Operation::Local { guess } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Operation", 2)?;
-                __state.serialize_field("op", &"local")?;
-                __state.serialize_field("guess", guess)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"local")?;
+                ::serde::ser::entry(__sink, "guess", guess)?;
+                __sink.close_object()
             }
             Operation::Stepper { mode, uv, tight, next, iteration, hu, hv } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Operation", 8)?;
-                __state.serialize_field("op", &"stepper")?;
-                __state.serialize_field("mode", mode)?;
-                __state.serialize_field("uv", uv)?;
-                __state.serialize_field("tight", tight)?;
-                __state.serialize_field("next", next)?;
-                __state.serialize_field("iteration", iteration)?;
-                __state.serialize_field("hu", hu)?;
-                __state.serialize_field("hv", hv)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"stepper")?;
+                ::serde::ser::entry(__sink, "mode", mode)?;
+                ::serde::ser::entry(__sink, "uv", uv)?;
+                ::serde::ser::entry(__sink, "tight", tight)?;
+                ::serde::ser::entry(__sink, "next", next)?;
+                ::serde::ser::entry(__sink, "iteration", iteration)?;
+                ::serde::ser::entry(__sink, "hu", hu)?;
+                ::serde::ser::entry(__sink, "hv", hv)?;
+                __sink.close_object()
             }
         }
     }
@@ -714,6 +712,9 @@ impl UnitDiff for Runner {
 /// challenge may still be wrong between the points tried.
 #[cfg(test)]
 pub(crate) mod witness {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use solidcore::geom::global_solver::SolverOperation;
     use solidcore::kernel::Kernel;
     use solidcore::surface::surface::Surface;
@@ -933,6 +934,9 @@ pub(crate) mod witness {
 
 #[cfg(test)]
 mod review_geometry_tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::geom::global_solver::SolverOperation;
 

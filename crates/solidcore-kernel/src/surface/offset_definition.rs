@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::offset_definition` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::offset_definition::*;
+pub use ::solidcore_geometry9::surface::offset_definition::*;
 
 use crate::blend::fillet_section::interval::{round_up, Ivl};
 use crate::blend::fillet_section::recertify::transform_rounding;
@@ -24,6 +24,7 @@ use crate::surface::surface::p2::{Surface, SurfaceKind};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::kernel::KernelOptions;

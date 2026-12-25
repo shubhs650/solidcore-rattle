@@ -3,6 +3,9 @@
 //! tolerance, by the same rules the mesher samples a body's edges with (each chord within the
 //! tolerance of the curve, within the facet angle, never spanning more than a quarter turn).
 //! For a curve that bounds no face: a wire, a sketch line, a curve being modelled.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::Vec3;
 use solidcore::eval::CurveEval;
@@ -91,6 +94,9 @@ pub fn curve_points(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::math::det;
 

@@ -583,6 +583,9 @@ pub fn tangent_face_chain_ordered(
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use std::cell::Cell;
 
     use super::tangent_face_chain_ordered;

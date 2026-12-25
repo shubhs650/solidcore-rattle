@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::conic` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::conic::*;
+pub use ::solidcore_geometry1::curve::conic::*;
 
 use crate::curve::curve::p2::{self as curve_p2, CONIC_TYPE};
 use crate::error::curve::CurveFailure;
@@ -18,6 +18,7 @@ use crate::topology::database_io::{DatabaseReader, FileType, InputStream};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::curve::{Curve, CurveEvaluate};

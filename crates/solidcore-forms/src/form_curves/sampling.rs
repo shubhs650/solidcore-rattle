@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! A bounded polygon of a positive-weight spline. Each subcurve lies in
 //! its Euclidean Bézier control hull, and distance to a chord is convex.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore_kernel::eval::ray_tensor::{halve_curve, Control, Interval};
 use solidcore_kernel::Vec3;
 

@@ -4,6 +4,12 @@
 //! setback on that corner. Since solidcore#2933 the marked corner is the blend corner's
 //! Setback, whose certified fill stays inside the box (the N x N patch's fix, WR-461; that
 //! patch bulged 0.08 past the faces at a setback of 13 without it).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::math::det;

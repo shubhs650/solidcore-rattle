@@ -46,6 +46,9 @@ pub fn charge(mesh: &Mesh, remaining: &mut usize) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore_record::Vec3;
 

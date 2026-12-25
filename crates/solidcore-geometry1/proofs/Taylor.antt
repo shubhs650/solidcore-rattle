@@ -1,0 +1,265 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Numbers from -1 to 1, their powers, and an interval that is exactly zero.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌
+from Rattle.cad_geom.specs.Lemmas use above_value, at_itself, below_value, enclosed, holds_zero, less, not_less, one, one_value
+from Rattle.cad_geom.specs use
+    Encloses, HasEnds, Holds, IsAbove, IsBelow, Products, Sums, slack, smaller
+from Rattle.solidcore_geometry1.specs use
+    AreIn, HoldsTerms, IsInUnit, IsPowerRange, KeepsCount, polynomial, power
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Proofs.Compare use eq_iff
+from RattleFloats.Proofs.FloatOps use neg_val
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Bits use of_bits
+from RattleIeee.Compare use eq, lt
+from RattleIeee.Float use Float, binary64, fin, inf, nan
+use RattleIeee.Float as F
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, neg, ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use ≤_antisymm, ℚ_algebra
+from reals.Solver.Linear use square_nonneg
+from reals.Solver.Order use abs_nonneg, neg-neg, neg-≤-abs, ≤-abs
+from std.Bool use Bool, cond, false, true
+from native.List use length
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- ---- Exactly zero
+
+abbrev pub zero_float : Float
+zero_float = of_bits binary64 0
+
+pub zero_value : val zero_float ≡ 𝟘
+unfolding reals.Rational.Rat.◌//◌ val
+zero_value = refl
+
+is_zero : (x : Float) → eq x zero_float ≡ true → IsFinite x × (val x ≡ 𝟘)
+is_zero (nan _ _ _) never = absurd (cc only never)
+is_zero (inf _) never = absurd (cc only never)
+is_zero (fin s m e) is = (tt, (eq_iff (fin s m e) zero_float tt tt).0 (subst T (sym is) tt) ∙ zero_value)
+
+pub holds_nothing_else : (i : Ivl) → eq i.lo zero_float ≡ true → eq i.hi zero_float ≡ true
+    → (q : ℚ) → Holds i q → q ≡ 𝟘
+holds_nothing_else i low high q inside =
+    let (lo_fine, lo_is) = is_zero i.lo low in
+    let (hi_fine, hi_is) = is_zero i.hi high in
+    ≤_antisymm _ _
+      (lin (above_value i.hi q hi_fine inside.1 & hi_is) (reify atom) unfold follows in tt)
+      (lin (below_value i.lo q lo_fine inside.0 & lo_is) (reify atom) unfold follows in tt)
+
+-- ---- Turned over
+
+pub neg_above : (x r : Float) (q : ℚ) → r ≡ F.neg x → IsBelow x q → IsAbove r (neg q)
+neg_above (nan _ _ _) r q is _ = subst⁻¹ (λ r. IsAbove r (neg q)) is tt
+neg_above (inf true) r q is _ = subst⁻¹ (λ r. IsAbove r (neg q)) is tt
+neg_above (inf false) r q is never = absurd never
+neg_above (fin s m e) r q is below =
+    let turned = (neg_val (fin s m e) tt).1 in
+    subst⁻¹ (λ r. IsAbove r (neg q)) is
+      (lin (below & turned) (reify atom) unfold follows in tt)
+
+pub neg_below : (x r : Float) (q : ℚ) → r ≡ F.neg x → IsAbove x q → IsBelow r (neg q)
+neg_below (nan _ _ _) r q is _ = subst⁻¹ (λ r. IsBelow r (neg q)) is tt
+neg_below (inf false) r q is _ = subst⁻¹ (λ r. IsBelow r (neg q)) is tt
+neg_below (inf true) r q is never = absurd never
+neg_below (fin s m e) r q is above =
+    let turned = (neg_val (fin s m e) tt).1 in
+    subst⁻¹ (λ r. IsBelow r (neg q)) is
+      (lin (above & turned) (reify atom) unfold follows in tt)
+
+-- ---- Powers
+
+mod _ (t : ℚ) (small : IsInUnit t) where
+  pub power_small : (j : ℕ) → IsInUnit (power t j)
+  unfolding power
+  power_small zero = (lin tt (reify atom) unfold follows in tt, lin tt (reify atom) unfold follows in tt)
+  power_small (suc j) =
+      let p = power t j in
+      let (low, high) = power_small j in
+      let below : 𝟘 ≤ t + 1 // 1 = lin (small.0) (reify atom) unfold follows in tt in
+      let above : 𝟘 ≤ 1 // 1 - t = lin (small.1) (reify atom) unfold follows in tt in
+      let p_below : 𝟘 ≤ p + 1 // 1 = lin low (reify atom) unfold follows in tt in
+      let p_above : 𝟘 ≤ 1 // 1 - p = lin high (reify atom) unfold follows in tt in
+      (lin (above ✕ p_above & below ✕ p_below) (reify atom) unfold follows in tt,
+        lin (above ✕ p_below & below ✕ p_above) (reify atom) unfold follows in tt)
+
+  pub power_even : (j : ℕ) → j % 2 ≡ 0 → 𝟘 ≤ power t j
+  unfolding power
+  power_even zero _ = lin tt (reify atom) unfold follows in tt
+  power_even (suc zero) odd = absurd (omega only odd)
+  power_even (suc (suc j)) even =
+      let own = power_even j (omega only even) in
+      let square = square_nonneg ℚ_algebra t in
+      lin (square ✕ own) (reify atom) unfold follows in tt
+
+-- ---- The ends -1, 0 and 1
+
+abbrev pub minus_one : Float
+minus_one = of_bits binary64 13830554455654793216
+
+minus_one_value : val minus_one ≡ neg (1 // 1)
+unfolding reals.Rational.Rat.◌//◌ val
+minus_one_value = refl
+
+pub in_unit : (i : Ivl) (p : ℚ) → (i.lo ≡ minus_one) × (i.hi ≡ one) → IsInUnit p → Holds i p
+in_unit i p (low, high) (below, above) =
+    (subst⁻¹ (λ x. IsBelow x p) low (lin (below & minus_one_value) (reify atom) unfold follows in tt),
+      subst⁻¹ (λ x. IsAbove x p) high (lin (above & one_value) (reify atom) unfold follows in tt))
+
+pub from_nothing : (i : Ivl) (p : ℚ) → (i.lo ≡ zero_float) × (i.hi ≡ one) → 𝟘 ≤ p → p ≤ 1 // 1 → Holds i p
+from_nothing i p (low, high) below above =
+    (subst⁻¹ (λ x. IsBelow x p) low (lin (below & zero_value) (reify atom) unfold follows in tt),
+      subst⁻¹ (λ x. IsAbove x p) high (lin (above & one_value) (reify atom) unfold follows in tt))
+
+pub just_one : (t : ℚ) → power t 0 ≡ 1 // 1
+unfolding power
+just_one _ = refl
+
+-- ---- A sum, a difference or a product with nothing
+
+pub nothing_plus : (p q : ℚ) → p ≡ 𝟘 → p + q ≡ q
+nothing_plus p q is = subst⁻¹ (λ p. p + q ≡ q) is (ring (reify atom) unfold alike in tt)
+
+pub plus_nothing : (p q : ℚ) → q ≡ 𝟘 → p + q ≡ p
+plus_nothing p q is = subst⁻¹ (λ q. p + q ≡ p) is (ring (reify atom) unfold alike in tt)
+
+pub minus_nothing : (p q : ℚ) → q ≡ 𝟘 → p - q ≡ p
+minus_nothing p q is = subst⁻¹ (λ q. p - q ≡ p) is (ring (reify atom) unfold alike in tt)
+
+pub nothing_minus : (p q : ℚ) → p ≡ 𝟘 → p - q ≡ neg q
+nothing_minus p q is = subst⁻¹ (λ p. p - q ≡ neg q) is (ring (reify atom) unfold alike in tt)
+
+pub nothing_times : (p q : ℚ) → p ≡ 𝟘 → p * q ≡ 𝟘
+nothing_times p q is = subst⁻¹ (λ p. p * q ≡ 𝟘) is (ring (reify atom) unfold alike in tt)
+
+pub times_nothing : (p q : ℚ) → q ≡ 𝟘 → p * q ≡ 𝟘
+times_nothing p q is = subst⁻¹ (λ q. p * q ≡ 𝟘) is (ring (reify atom) unfold alike in tt)
+
+-- ---- A number times a power, between ends that are numbers
+
+pub smaller_is : (a b r : Float) → r ≡ smaller a b → IsFinite a → IsFinite b
+    → IsFinite r × (val r ≤ val a) × (val r ≤ val b)
+smaller_is a b r is a_fine b_fine = subst⁻¹ (λ r. IsFinite r × (val r ≤ val a) × (val r ≤ val b)) is (by_test _ refl)
+  where
+    by_test : (test : Bool) → lt b a ≡ test
+        → IsFinite (cond test b a) × (val (cond test b a) ≤ val a) × (val (cond test b a) ≤ val b)
+    by_test true less_is =
+        (b_fine, lin (less b a b_fine a_fine less_is) (reify atom) unfold follows in tt, lin tt (reify atom) unfold follows in tt)
+    by_test false less_is = (a_fine, lin tt (reify atom) unfold follows in tt, not_less b a b_fine a_fine less_is)
+
+pub chosen_by : {A : Type 0} (test : Bool) (r then other : A)
+    → ((test ≡ true) × (r ≡ then)) ⊎ ((test ≡ false) × (r ≡ other)) → r ≡ cond test then other
+chosen_by test r then other either = elim either [
+  | inl (is, r_is) ↦ r_is ∙ sym (ap (λ t. cond t then other) is)
+  | inr (is, r_is) ↦ r_is ∙ sym (ap (λ t. cond t then other) is)
+]
+
+slack_side : (x : Float) → 𝟘 ≤ slack (val x)
+slack_side x = lin (abs_nonneg ℚ_algebra (val x)) (reify atom) unfold follows in tt
+
+pub lets_in : (a b : Float) (result : Ivl) (q : ℚ) → Encloses a b result → val a ≤ q → q ≤ val b → Holds result q
+lets_in a b result q encloses low high =
+    enclosed encloses q
+      (λ _. lin (low & slack_side a) (reify atom) unfold follows in tt)
+      (λ _. lin (high & slack_side b) (reify atom) unfold follows in tt)
+
+pub finite_ends : (i : Ivl) (q : ℚ) → IsFinite i.lo → IsFinite i.hi → Holds i q → HasEnds i
+finite_ends i q lo_fine hi_fine inside =
+    (lo_fine, hi_fine,
+      lin (below_value i.lo q lo_fine inside.0 & above_value i.hi q hi_fine inside.1) (reify atom) unfold follows in tt)
+
+pub odd_power : (q p m : ℚ) → abs q ≤ m → IsInUnit p → (neg m ≤ q * p) × (q * p ≤ m)
+odd_power q p m size (low, high) =
+    let above : 𝟘 ≤ m - q = lin (size & ≤-abs ℚ_algebra q) (reify atom) unfold follows in tt in
+    let below : 𝟘 ≤ m + q = lin (size & neg-≤-abs ℚ_algebra q) (reify atom) unfold follows in tt in
+    let p_below : 𝟘 ≤ p + 1 // 1 = lin low (reify atom) unfold follows in tt in
+    let p_above : 𝟘 ≤ 1 // 1 - p = lin high (reify atom) unfold follows in tt in
+    (lin (above ✕ p_above & below ✕ p_below) (reify atom) unfold follows in tt,
+      lin (above ✕ p_below & below ✕ p_above) (reify atom) unfold follows in tt)
+
+pub even_power : (q p lo hi : ℚ) → lo ≤ 𝟘 → lo ≤ q → 𝟘 ≤ hi → q ≤ hi → 𝟘 ≤ p → p ≤ 1 // 1 → (lo ≤ q * p) × (q * p ≤ hi)
+even_power q p lo hi lo_side low hi_side high p_side p_top =
+    let from_lo : 𝟘 ≤ q - lo = lin low (reify atom) unfold follows in tt in
+    let to_hi : 𝟘 ≤ hi - q = lin high (reify atom) unfold follows in tt in
+    let lo_less : 𝟘 ≤ neg lo = lin lo_side (reify atom) unfold follows in tt in
+    let left : 𝟘 ≤ 1 // 1 - p = lin p_top (reify atom) unfold follows in tt in
+    (lin (from_lo ✕ p_side & lo_less ✕ left) (reify atom) unfold follows in tt,
+      lin (to_hi ✕ p_side & hi_side ✕ left) (reify atom) unfold follows in tt)
+
+-- ---- A polynomial, term by term
+
+mod _ (t : ℚ) where
+  pub no_terms : (c : List Ivl) (r : Ivl) → ((p : ℚ) → p ≡ 𝟘 → Holds r p) → HoldsTerms c c 0 r t
+  unfolding power
+  no_terms c r zero_in numbers inside = (𝟘, numbers, zero_in 𝟘 refl, inside, start (polynomial numbers t))
+    where
+      start : (y : ℚ) → y ≡ 𝟘 + power t 0 * y
+      start y = ring (reify atom) unfold alike in tt
+
+  pub one_term : (c source rest : List Ivl) (i r term next : Ivl) (n m : ℕ)
+      → source ≡ i ∷ rest
+      → m ≡ suc n
+      → ((q : ℚ) → Holds i q → Holds term (q * power t n))
+      → Sums r term next
+      → HoldsTerms c source n r t
+      → HoldsTerms c rest m next t
+  unfolding power polynomial
+  one_term c source rest i r term next n m source_is m_is of_term sums so_far numbers inside =
+      let (sum, others, in_r, left, same) = so_far numbers inside in
+      subst⁻¹ (λ m. Σ-of m) m_is (take sum others in_r (subst (λ s. AreIn s others) source_is left) same)
+    where
+      Σ-of : ℕ → Type 0
+      Σ-of m = (sum : ℚ) × (others : List ℚ) × Holds next sum × AreIn rest others
+        × (polynomial numbers t ≡ sum + power t m * polynomial others t)
+
+      step : (sum q p power : ℚ) → sum + power * (q + t * p) ≡ (sum + q * power) + (t * power) * p
+      step sum q p power = ring (reify atom) unfold alike in tt
+
+      take : (sum : ℚ) (others : List ℚ) → Holds r sum → AreIn (i ∷ rest) others
+          → polynomial numbers t ≡ sum + power t n * polynomial others t
+          → Σ-of (suc n)
+      take sum [] _ never _ = absurd never
+      take sum (q ∷ more) in_r (first, left) same =
+          (sum + q * power t n, more, sums sum _ in_r (of_term q first), left,
+            same ∙ step sum q (polynomial more t) (power t n))
+
+  pub all_terms : (c left : List Ivl) (n : ℕ) (r : Ivl) → left ≡ [] → HoldsTerms c left n r t
+      → (numbers : List ℚ) → AreIn c numbers → Holds r (polynomial numbers t)
+  unfolding polynomial
+  all_terms c left n r ended so_far numbers inside =
+      let (sum, others, in_r, rest, same) = so_far numbers inside in
+      subst⁻¹ (Holds r) (same ∙ ap (λ y. sum + power t n * y) (nothing others (subst (λ s. AreIn s others) ended rest)) ∙ end sum (power t n)) in_r
+    where
+      nothing : (others : List ℚ) → AreIn [] others → polynomial others t ≡ 𝟘
+      nothing [] _ = refl
+      nothing (_ ∷ _) never = absurd never
+
+      end : (sum p : ℚ) → sum + p * 𝟘 ≡ sum
+      end sum p = ring (reify atom) unfold alike in tt
+
+pub another_power : (t : ℚ) (last by next : Ivl) (n : ℕ) → N.◌<◌ 0 n → Holds last (power t (N.◌-◌ n 1)) → Holds by t
+    → Products last by next → Holds next (power t n)
+unfolding power
+another_power t last by next zero never _ _ _ = absurd (omega only never)
+another_power t last by next (suc n) _ in_last in_by gives =
+    subst (Holds next) (turned (power t n)) (gives _ t (subst (λ j. Holds last (power t j)) (omega only) in_last) in_by)
+  where
+    turned : (p : ℚ) → p * t ≡ t * p
+    turned p = ring (reify atom) unfold alike in tt
+
+pub same_start : (n : ℕ) → N.◌≤◌ n 0 → N.◌-◌ n 1 ≡ n
+same_start n none = omega only none
+
+-- A counter that would only stop at the end of the memory goes up by one.
+pub counted_on : (c source rest : List Ivl) (i : Ivl) (n m size top : ℕ) → source ≡ i ∷ rest → (m ≡ N.◌+◌ n 1) ⊎ N.◌≤◌ top (N.◌+◌ n 1)
+    → KeepsCount c source n → length c ≡ size → N.◌<◌ size top → (m ≡ suc n) × KeepsCount c rest m
+counted_on c source rest i n m size top source_is sum counts all fits =
+    let left : length source ≡ suc (length rest) = ap length source_is in
+    elim sum [
+      | inl is ↦ (omega only is, omega only (is, counts, left))
+      | inr over ↦ absurd (omega only (over, counts, left, all, fits))
+    ]

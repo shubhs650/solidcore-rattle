@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::hermite_curve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::hermite_curve::*;
+pub use ::solidcore_geometry9::curve::hermite_curve::*;
 
 use crate::curve::curve::p2::HERMITE_CURVE_TYPE;
 use crate::error::Result;
@@ -24,6 +24,7 @@ use crate::topology::database_io::{DatabaseReader, DatabaseWriter, FileType};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     #[test]
     fn cubic_chord_bound_covers_closed_and_overshooting_control_hulls() {

@@ -3,6 +3,9 @@
 //! each face's definition as the record keeps it ([`definitions`]), and the definitions a record
 //! holds given back to the faces of the body built from it, rebuilt and their nets certified again
 //! ([`adopt`]). The kernel reads and rebuilds; `solidcore-convert` copies the fields.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::kernel::Kernel;
 use solidcore::surface::procedural_blend::convert::{

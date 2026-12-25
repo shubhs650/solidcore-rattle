@@ -11,6 +11,9 @@
 //! tenth of the tolerance (see [`lift_bound`]). Each loop's uses
 //! are then moved by whole turns (four parameters each) so that every one starts where the one
 //! before it ends and the loop lies on the form.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_8, TAU};
 
@@ -695,6 +698,9 @@ fn shift_u(c: &mut Curve2, by: f64) {
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// A straight pcurve from `a` to `b` in the form's (u, v).

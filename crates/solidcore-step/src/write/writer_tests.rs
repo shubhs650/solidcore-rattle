@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! [`Writer`] against the writer it replaced, which made a `String` for each entity's line and
 //! one more to find an identical entity by: the same ids and the same text, byte for byte.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 use std::fmt::Write as _;

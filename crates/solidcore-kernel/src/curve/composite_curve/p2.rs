@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::composite_curve::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::composite_curve::p2::*;
+pub use ::solidcore_geometry9::curve::composite_curve::p2::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;
 use crate::curve::curve::p2::{Curve, CurveKind, CurvePropertyType};
@@ -34,6 +34,7 @@ use super::p1::{
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::topology::database_io::DatabaseReader;

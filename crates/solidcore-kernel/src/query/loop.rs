@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::loop` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::r#loop::*;
+pub use ::solidcore_brep1::query::r#loop::*;
 
 use crate::curve::curve::p3::PointSolveOptions;
 use crate::curve::curve::Curve;
@@ -23,6 +23,7 @@ use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, LoopId};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::line::Line;

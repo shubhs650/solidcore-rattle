@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Where points fall along a line segment: the cut parameters of a profile edge that other edges
 //! run along (touching profiles are joined by cutting each edge where its neighbours start and end).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 /// The parameters (0 to 1 along `a` to `b`, ascending, two within `tol` of each other counted
 /// once) of the `points` that lie on the segment, at least `tol` from either end and within `tol`

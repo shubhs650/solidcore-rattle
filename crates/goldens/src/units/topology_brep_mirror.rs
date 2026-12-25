@@ -75,18 +75,17 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-        __state.serialize_field("file", &self.file)?;
-        __state.serialize_field("rebuild", &self.rebuild)?;
-        __state.serialize_field("editing", &self.editing)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.serialize_field("y", &self.y)?;
-        __state.serialize_field("matrix", &self.matrix)?;
-        __state.serialize_field("scale_tol", &self.scale_tol)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "file", &self.file)?;
+        ::serde::ser::entry(__sink, "rebuild", &self.rebuild)?;
+        ::serde::ser::entry(__sink, "editing", &self.editing)?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        ::serde::ser::entry(__sink, "y", &self.y)?;
+        ::serde::ser::entry(__sink, "matrix", &self.matrix)?;
+        ::serde::ser::entry(__sink, "scale_tol", &self.scale_tol)?;
+        __sink.close_object()
     }
 }
 

@@ -514,7 +514,7 @@ pub fn split_body_by_sheet(
     sheet_order: &Order,
     face: usize,
 ) -> Result<Option<(Body, Body)>> {
-    if std::ptr::eq(body, sheet) {
+    if std::ptr::eq(core::ptr::from_ref(body), core::ptr::from_ref(sheet)) {
         return Err(Error::Argument);
     }
     let picked = *sheet_order.faces.get(face).ok_or(Error::Argument)?;

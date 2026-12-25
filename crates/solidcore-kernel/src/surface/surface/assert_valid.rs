@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::assert_valid` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::surface::surface::assert_valid::*;
+pub use ::solidcore_brep2::surface::surface::assert_valid::*;
 
 use crate::math::det;
 use std::borrow::Cow;
@@ -62,8 +62,8 @@ use super::{Surface, SurfaceKind};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::nurbs::math::{CPoint, NOW};
     use crate::nurbs::srf_basic::Surface as NlSurface;
@@ -2246,8 +2246,8 @@ use crate::methods::*;
 
 #[cfg(test)]
 pub mod curve_bounded_tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::composite_curve::CompositeCurve;
     use crate::geom::extent2d::Extent2d;

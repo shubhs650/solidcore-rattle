@@ -9,6 +9,9 @@
 //! Newton supplies only the centre: acceptance is strict interval inclusion, for every
 //! section in the piece, followed by both cones' nappe checks. A tangent, separated or
 //! otherwise unproved meeting is refused. No recursion; the shared solvers have fixed caps.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{mean_value, round_up, Di, Dv, Implicit, Ivl, Kernel, Result, Vec3, LOCAL_OP};
 use crate::geom::expansion as exact;

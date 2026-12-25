@@ -6,12 +6,14 @@ pub use ::solidcore_base::geom::*;
 pub mod a_object;
 pub mod affine_fit;
 pub mod analytic_contact;
+#[cfg_attr(target_feature = "sse2", path = "geom/analytic_sign.rustc.rs")]
 pub mod analytic_sign;
 pub mod assert_array;
 pub mod attribute;
 pub mod axial_section;
 pub mod axis2_placement;
 pub mod certificates;
+#[cfg_attr(target_feature = "sse2", path = "geom/certified.rustc.rs")]
 pub mod certified;
 pub mod check_memo;
 pub mod content;
@@ -20,6 +22,7 @@ pub mod curve_sweep;
 pub mod datum;
 /// Planar endpoint incidence through a tolerance grid: cad-geom's, on its plain points.
 pub use cad_geom::endpoint_incidence;
+#[cfg_attr(target_feature = "sse2", path = "geom/expansion.rustc.rs")]
 pub mod expansion;
 pub mod extended_levels;
 pub mod extent1d;

@@ -1,0 +1,9 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! What `surface::surf_of_extrusion` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_geometry7::surface::surf_of_extrusion::*;
+
+pub mod p1;
+
+pub use p1::{CurveOrientType, GeneratorIntersection, SurfOfExtrusion};
+pub use p2::{ExtrusionIntersection, IntersectTarget};

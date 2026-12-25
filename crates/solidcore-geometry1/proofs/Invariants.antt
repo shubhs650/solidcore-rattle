@@ -1,0 +1,65 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ◌*◌, ◌+◌, ◌-◌
+from Rattle.cad_geom.specs use Differences, Holds, Sums
+from Rattle.solidcore_geometry1.crate.given use
+    blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-given,
+    blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-given,
+    blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-given,
+    blend-fillet_section-taylor_model-impl-TmN-N-at-given,
+    blend-fillet_section-taylor_model-impl-TmN-N-poly_range-given
+from Rattle.solidcore_geometry1.crate.proofs.Models use zeros
+from Rattle.solidcore_geometry1.specs use
+    HoldsCut, HoldsRow, HoldsRows, HoldsTerms, IsInUnit, IsUntouched, KeepsCount, KeepsPairwise, power
+from RattleFloats.Value use IsFinite, val
+from native.List use take
+from reals.Rational.Rat use ℚ
+from std.Path use ◌≡◌
+
+abbrev pub blend-fillet_section-taylor_model-impl-TmN-N-poly_range {𝓁} : (generics : _) → blend-fillet_section-taylor_model-impl-TmN-N-poly_range-given {𝓁, _} generics
+blend-fillet_section-taylor_model-impl-TmN-N-poly_range generics = record {
+  loop-j = λ now.
+    KeepsCount now.self.now.c now.j-iterator.source now.j-iterator.count
+    × ((t : ℚ) → IsInUnit t → HoldsTerms now.self.now.c now.j-iterator.source now.j-iterator.count now.r t);
+}
+
+-- `pow` holds the last power that was used.
+abbrev pub blend-fillet_section-taylor_model-impl-TmN-N-at {𝓁} : (generics : _) → blend-fillet_section-taylor_model-impl-TmN-N-at-given {𝓁, _} generics
+blend-fillet_section-taylor_model-impl-TmN-N-at generics = record {
+  loop-j = λ now.
+    KeepsCount now.self.now.c now.j-iterator.source now.j-iterator.count
+    × (IsFinite now.t
+      → HoldsTerms now.self.now.c now.j-iterator.source now.j-iterator.count now.r (val now.t)
+        × Holds now.pow (power (val now.t) (now.j-iterator.count - 1)));
+}
+
+abbrev pub blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add {𝓁} : (generics : _) → blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-given {𝓁, _} generics
+blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add generics = record {
+  loop-ci = λ now.
+    KeepsPairwise Sums now.ci-iterator.left.rest now.ci-iterator.right.left now.ci-iterator.right.right
+      now.self.c now.b.c now.ci-iterator-initial.left.rest.new;
+}
+
+abbrev pub blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub {𝓁} : (generics : _) → blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-given {𝓁, _} generics
+blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub generics = record {
+  loop-ci = λ now.
+    KeepsPairwise Differences now.ci-iterator.left.rest now.ci-iterator.right.left now.ci-iterator.right.right
+      now.self.c now.b.c now.ci-iterator-initial.left.rest.new;
+}
+
+-- What `full` holds in its first 2N - 1 places
+abbrev pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul {𝓁} : (generics : _) → blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-given {𝓁, _} generics
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul generics = record {
+  loop-i = λ now.
+    KeepsCount now.self.c now.i-iterator.source now.i-iterator.count
+    × HoldsRows (2 * generics.N - 1) now.self.c now.b.c now.full now.i-iterator.source now.i-iterator.count;
+  loop-j = λ now.
+    KeepsCount now.b.c now.j-iterator.source now.j-iterator.count
+    × HoldsRow (2 * generics.N - 1) now.i now.ai now.b.c now.full-initial now.full now.j-iterator.source now.j-iterator.count;
+  loop-n = λ now.
+    (now.n-iterator.source.count + now.n-iterator.count ≡ 2 * generics.N - 1)
+    × IsUntouched zeros now.c now.n-iterator.source.count
+    × HoldsCut (2 * generics.N - 1) now.full now.c now.rem (take now.n-iterator.count now.n-iterator.source.source) now.n-iterator.source.count;
+}

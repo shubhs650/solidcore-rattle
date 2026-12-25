@@ -23,6 +23,7 @@ use crate::surface::surface::p2::TsectCurveType;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::kernel::CancelToken;

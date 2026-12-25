@@ -2,6 +2,9 @@
 //! One case of jyviko's SSI corpus (`cases/data/<id>.json` of
 //! <https://github.com/jyviko/ssi-corpus>, commit `b04c8a6`, MIT OR Apache-2.0): the two
 //! typed surfaces, the true surfaces for exact distances and the expected topology.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::path::Path;
 

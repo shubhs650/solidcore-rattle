@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `primitive::primitive_creation::p2::planar_path` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::primitive::primitive_creation::p2::planar_path::*;
+pub use ::solidcore_brep8::primitive::primitive_creation::p2::planar_path::*;
 
 use super::{as_bspline, PrimitiveCreationAccess};
 use crate::curve::curve::p9::CurveSolveOptions;
@@ -27,8 +27,8 @@ use crate::topology::BrepId;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::math::Point3;
     use crate::primitive::api_curves;

@@ -3,6 +3,9 @@
 //! none on an edge or off the body; and a pick grown across the edges where the kernel proves
 //! the two faces continue one surface.
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::split::{split_faces, Tool};
 use solidcore_ops::{make_box, session, Body, Order};

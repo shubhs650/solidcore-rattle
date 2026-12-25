@@ -1,392 +1,300 @@
 // SPDX-License-Identifier: Apache-2.0
 //! What the generated impls call, and no one else.
 //!
-//! `TaggedSerializer` and `FlatSerializer` follow serde 1.0.230 (MIT OR Apache-2.0, David Tolnay and Erick Tryzelaar).
+//! The messages of `Tagged` and `Flat` follow serde 1.0.230 (MIT OR Apache-2.0, David Tolnay and Erick Tryzelaar).
 
-use crate::ser::{Error, Impossible, Serialize, SerializeMap, SerializeStruct, Serializer};
+use crate::ser::{Serialize, Sink, SinkError, Written};
 
 /// Writes an enum's variant that holds one value and names itself beside that value's fields.
-pub fn serialize_tagged_newtype<S: Serializer, T: Serialize>(
-    serializer: S,
+pub fn tagged<T: Serialize>(
+    sink: &mut dyn Sink,
     type_name: &'static str,
     variant_name: &'static str,
     tag: &'static str,
     variant: &'static str,
     value: &T,
-) -> Result<S::Ok, S::Error> {
-    value.serialize(TaggedSerializer { type_name, variant_name, tag, variant, inner: serializer })
+) -> Written {
+    let tag = Tag { type_name, variant_name, tag, variant };
+    value.to_sink(&mut Tagged { inner: sink, tag: Some(tag), depth: 0, is_variant: false })
 }
 
-struct TaggedSerializer<S> {
+/// Writes a flattened field: its entries go into the object that is open.
+pub fn flat<T: Serialize>(sink: &mut dyn Sink, value: &T) -> Written {
+    value.to_sink(&mut Flat { inner: sink, depth: 0 })
+}
+
+#[derive(Clone, Copy)]
+struct Tag {
     type_name: &'static str,
     variant_name: &'static str,
     tag: &'static str,
     variant: &'static str,
-    inner: S,
 }
 
-impl<S: Serializer> TaggedSerializer<S> {
-    fn refuse(self, what: &str) -> S::Error {
-        <S::Error as Error>::custom(format!(
-            "cannot serialize tagged newtype variant {}::{} containing {what}",
-            self.type_name, self.variant_name
-        ))
-    }
-
-    fn only_tag(self) -> Result<S::Ok, S::Error> {
-        let mut map = self.inner.serialize_map(Some(1))?;
-        map.serialize_entry(&self.tag, &self.variant)?;
-        map.end()
-    }
+/// Puts a tag before the first entry of the object that is written through it, and passes the rest on.
+struct Tagged<'s> {
+    inner: &'s mut dyn Sink,
+    /// The tag, until it is written.
+    tag: Option<Tag>,
+    /// How many arrays, objects and variants are open.
+    depth: usize,
+    /// Whether the outermost of them came as a variant, which goes on as an entry beside the tag.
+    is_variant: bool,
 }
 
-impl<S: Serializer> Serializer for TaggedSerializer<S> {
-    type Ok = S::Ok;
-    type Error = S::Error;
-    type SerializeSeq = Impossible<S::Ok, S::Error>;
-    type SerializeTuple = Impossible<S::Ok, S::Error>;
-    type SerializeTupleStruct = Impossible<S::Ok, S::Error>;
-    type SerializeTupleVariant = Impossible<S::Ok, S::Error>;
-    type SerializeMap = S::SerializeMap;
-    type SerializeStruct = S::SerializeStruct;
-    type SerializeStructVariant = Impossible<S::Ok, S::Error>;
-
-    fn serialize_bool(self, _: bool) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("a boolean"))
+impl Tagged<'_> {
+    /// Refuses a value that can't hold the tag.
+    fn no_tag_in(&self, what: &str) -> Written {
+        match self.tag {
+            None => Ok(()),
+            Some(it) => Err(SinkError::new(&format!(
+                "cannot serialize tagged newtype variant {}::{} containing {what}",
+                it.type_name, it.variant_name
+            ))),
+        }
     }
 
-    fn serialize_i8(self, _: i8) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an integer"))
-    }
-
-    fn serialize_i16(self, _: i16) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an integer"))
-    }
-
-    fn serialize_i32(self, _: i32) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an integer"))
-    }
-
-    fn serialize_i64(self, _: i64) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an integer"))
-    }
-
-    fn serialize_u8(self, _: u8) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an integer"))
-    }
-
-    fn serialize_u16(self, _: u16) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an integer"))
-    }
-
-    fn serialize_u32(self, _: u32) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an integer"))
-    }
-
-    fn serialize_u64(self, _: u64) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an integer"))
-    }
-
-    fn serialize_f32(self, _: f32) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("a float"))
-    }
-
-    fn serialize_f64(self, _: f64) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("a float"))
-    }
-
-    fn serialize_char(self, _: char) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("a char"))
-    }
-
-    fn serialize_str(self, _: &str) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("a string"))
-    }
-
-    fn serialize_bytes(self, _: &[u8]) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("a byte array"))
-    }
-
-    fn serialize_none(self) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an optional"))
-    }
-
-    fn serialize_some<T: ?Sized + Serialize>(self, _: &T) -> Result<S::Ok, S::Error> {
-        Err(self.refuse("an optional"))
-    }
-
-    fn serialize_unit(self) -> Result<S::Ok, S::Error> {
-        self.only_tag()
-    }
-
-    fn serialize_unit_struct(self, _: &'static str) -> Result<S::Ok, S::Error> {
-        self.only_tag()
-    }
-
-    fn serialize_unit_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        inner: &'static str,
-    ) -> Result<S::Ok, S::Error> {
-        let mut map = self.inner.serialize_map(Some(2))?;
-        map.serialize_entry(&self.tag, &self.variant)?;
-        map.serialize_entry(&inner, &())?;
-        map.end()
-    }
-
-    fn serialize_newtype_struct<T: ?Sized + Serialize>(
-        self,
-        _: &'static str,
-        value: &T,
-    ) -> Result<S::Ok, S::Error> {
-        value.serialize(self)
-    }
-
-    fn serialize_newtype_variant<T: ?Sized + Serialize>(
-        self,
-        _: &'static str,
-        _: u32,
-        inner: &'static str,
-        value: &T,
-    ) -> Result<S::Ok, S::Error> {
-        let mut map = self.inner.serialize_map(Some(2))?;
-        map.serialize_entry(&self.tag, &self.variant)?;
-        map.serialize_entry(&inner, value)?;
-        map.end()
-    }
-
-    fn serialize_seq(self, _: Option<usize>) -> Result<Self::SerializeSeq, S::Error> {
-        Err(self.refuse("a sequence"))
-    }
-
-    fn serialize_tuple(self, _: usize) -> Result<Self::SerializeTuple, S::Error> {
-        Err(self.refuse("a tuple"))
-    }
-
-    fn serialize_tuple_struct(
-        self,
-        _: &'static str,
-        _: usize,
-    ) -> Result<Self::SerializeTupleStruct, S::Error> {
-        Err(self.refuse("a tuple struct"))
-    }
-
-    fn serialize_tuple_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        _: &'static str,
-        _: usize,
-    ) -> Result<Self::SerializeTupleVariant, S::Error> {
-        Err(self.refuse("a tuple variant (not ported)"))
-    }
-
-    fn serialize_map(self, length: Option<usize>) -> Result<S::SerializeMap, S::Error> {
-        let mut map = self.inner.serialize_map(length.map(|length| length + 1))?;
-        map.serialize_entry(&self.tag, &self.variant)?;
-        Ok(map)
-    }
-
-    fn serialize_struct(
-        self,
-        name: &'static str,
-        length: usize,
-    ) -> Result<S::SerializeStruct, S::Error> {
-        let mut state = self.inner.serialize_struct(name, length + 1)?;
-        state.serialize_field(self.tag, &self.variant)?;
-        Ok(state)
-    }
-
-    fn serialize_struct_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        _: &'static str,
-        _: usize,
-    ) -> Result<Self::SerializeStructVariant, S::Error> {
-        Err(self.refuse("a struct variant (not ported)"))
+    /// Opens the object that holds the tag, unless the tag is written already.
+    fn open_with_tag(&mut self) -> Result<bool, SinkError> {
+        let Some(it) = self.tag.take() else {
+            return Ok(false);
+        };
+        self.inner.open_object()?;
+        self.inner.key(it.tag)?;
+        self.inner.put_text(it.variant)?;
+        Ok(true)
     }
 }
 
-fn refuse_flat<E: Error>(what: &str) -> E {
-    E::custom(format!("can only flatten structs and maps (got {what})"))
-}
-
-/// Writes a flattened field: its entries go into the map of the struct that holds it.
-pub struct FlatSerializer<'m, M>(pub &'m mut M);
-
-/// The entries of a map or a struct that is being flattened.
-pub struct FlatEntries<'m, M>(&'m mut M);
-
-impl<'m, M: SerializeMap> Serializer for FlatSerializer<'m, M> {
-    type Ok = ();
-    type Error = M::Error;
-    type SerializeSeq = Impossible<(), M::Error>;
-    type SerializeTuple = Impossible<(), M::Error>;
-    type SerializeTupleStruct = Impossible<(), M::Error>;
-    type SerializeTupleVariant = Impossible<(), M::Error>;
-    type SerializeMap = FlatEntries<'m, M>;
-    type SerializeStruct = FlatEntries<'m, M>;
-    type SerializeStructVariant = Impossible<(), M::Error>;
-
-    fn serialize_bool(self, _: bool) -> Result<(), M::Error> {
-        Err(refuse_flat("a boolean"))
+impl Sink for Tagged<'_> {
+    fn put_bool(&mut self, v: bool) -> Written {
+        self.no_tag_in("a boolean")?;
+        self.inner.put_bool(v)
     }
 
-    fn serialize_i8(self, _: i8) -> Result<(), M::Error> {
-        Err(refuse_flat("an integer"))
+    fn put_signed(&mut self, v: i64) -> Written {
+        self.no_tag_in("an integer")?;
+        self.inner.put_signed(v)
     }
 
-    fn serialize_i16(self, _: i16) -> Result<(), M::Error> {
-        Err(refuse_flat("an integer"))
+    fn put_unsigned(&mut self, v: u64) -> Written {
+        self.no_tag_in("an integer")?;
+        self.inner.put_unsigned(v)
     }
 
-    fn serialize_i32(self, _: i32) -> Result<(), M::Error> {
-        Err(refuse_flat("an integer"))
+    fn put_i128(&mut self, v: i128) -> Written {
+        self.no_tag_in("an integer")?;
+        self.inner.put_i128(v)
     }
 
-    fn serialize_i64(self, _: i64) -> Result<(), M::Error> {
-        Err(refuse_flat("an integer"))
+    fn put_u128(&mut self, v: u128) -> Written {
+        self.no_tag_in("an integer")?;
+        self.inner.put_u128(v)
     }
 
-    fn serialize_u8(self, _: u8) -> Result<(), M::Error> {
-        Err(refuse_flat("an integer"))
+    fn put_f32(&mut self, v: f32) -> Written {
+        self.no_tag_in("a float")?;
+        self.inner.put_f32(v)
     }
 
-    fn serialize_u16(self, _: u16) -> Result<(), M::Error> {
-        Err(refuse_flat("an integer"))
+    fn put_f64(&mut self, v: f64) -> Written {
+        self.no_tag_in("a float")?;
+        self.inner.put_f64(v)
     }
 
-    fn serialize_u32(self, _: u32) -> Result<(), M::Error> {
-        Err(refuse_flat("an integer"))
+    fn put_text(&mut self, v: &str) -> Written {
+        self.no_tag_in("a string")?;
+        self.inner.put_text(v)
     }
 
-    fn serialize_u64(self, _: u64) -> Result<(), M::Error> {
-        Err(refuse_flat("an integer"))
+    fn put_none(&mut self) -> Written {
+        self.no_tag_in("an optional")?;
+        self.inner.put_none()
     }
 
-    fn serialize_f32(self, _: f32) -> Result<(), M::Error> {
-        Err(refuse_flat("a float"))
+    fn some(&mut self) -> Written {
+        self.no_tag_in("an optional")?;
+        self.inner.some()
     }
 
-    fn serialize_f64(self, _: f64) -> Result<(), M::Error> {
-        Err(refuse_flat("a float"))
+    fn put_unit(&mut self) -> Written {
+        if self.open_with_tag()? { self.inner.close_object() } else { self.inner.put_unit() }
     }
 
-    fn serialize_char(self, _: char) -> Result<(), M::Error> {
-        Err(refuse_flat("a char"))
+    fn put_variant(&mut self, variant: &'static str) -> Written {
+        if self.open_with_tag()? {
+            self.inner.key(variant)?;
+            self.inner.put_unit()?;
+            self.inner.close_object()
+        } else {
+            self.inner.put_variant(variant)
+        }
     }
 
-    fn serialize_str(self, _: &str) -> Result<(), M::Error> {
-        Err(refuse_flat("a string"))
+    fn open_variant(&mut self, variant: &'static str) -> Written {
+        self.depth += 1;
+        if self.open_with_tag()? {
+            self.is_variant = true;
+            self.inner.key(variant)
+        } else {
+            self.inner.open_variant(variant)
+        }
     }
 
-    fn serialize_bytes(self, _: &[u8]) -> Result<(), M::Error> {
-        Err(refuse_flat("a byte array"))
+    fn close_variant(&mut self) -> Written {
+        self.depth -= 1;
+        if self.depth == 0 && self.is_variant { self.inner.close_object() } else { self.inner.close_variant() }
     }
 
-    fn serialize_none(self) -> Result<(), M::Error> {
-        Ok(())
+    fn open_array(&mut self) -> Written {
+        self.no_tag_in("a sequence")?;
+        self.depth += 1;
+        self.inner.open_array()
     }
 
-    fn serialize_some<T: ?Sized + Serialize>(self, value: &T) -> Result<(), M::Error> {
-        value.serialize(self)
+    fn item(&mut self) -> Written {
+        self.inner.item()
     }
 
-    fn serialize_unit(self) -> Result<(), M::Error> {
-        Ok(())
+    fn close_array(&mut self) -> Written {
+        self.depth -= 1;
+        self.inner.close_array()
     }
 
-    fn serialize_unit_struct(self, _: &'static str) -> Result<(), M::Error> {
-        Ok(())
+    fn open_object(&mut self) -> Written {
+        self.depth += 1;
+        if self.open_with_tag()? { Ok(()) } else { self.inner.open_object() }
     }
 
-    fn serialize_unit_variant(self, _: &'static str, _: u32, _: &'static str) -> Result<(), M::Error> {
-        Err(refuse_flat("an enum"))
+    fn key(&mut self, key: &str) -> Written {
+        self.inner.key(key)
     }
 
-    fn serialize_newtype_struct<T: ?Sized + Serialize>(self, _: &'static str, value: &T) -> Result<(), M::Error> {
-        value.serialize(self)
+    fn map_key(&mut self, key: &dyn Serialize) -> Written {
+        self.inner.map_key(key)
     }
 
-    fn serialize_newtype_variant<T: ?Sized + Serialize>(
-        self,
-        _: &'static str,
-        _: u32,
-        variant: &'static str,
-        value: &T,
-    ) -> Result<(), M::Error> {
-        self.0.serialize_entry(&variant, value)
-    }
-
-    fn serialize_seq(self, _: Option<usize>) -> Result<Self::SerializeSeq, M::Error> {
-        Err(refuse_flat("a sequence"))
-    }
-
-    fn serialize_tuple(self, _: usize) -> Result<Self::SerializeTuple, M::Error> {
-        Err(refuse_flat("a tuple"))
-    }
-
-    fn serialize_tuple_struct(self, _: &'static str, _: usize) -> Result<Self::SerializeTupleStruct, M::Error> {
-        Err(refuse_flat("a tuple struct"))
-    }
-
-    fn serialize_tuple_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        _: &'static str,
-        _: usize,
-    ) -> Result<Self::SerializeTupleVariant, M::Error> {
-        Err(refuse_flat("a tuple variant, which is not ported"))
-    }
-
-    fn serialize_map(self, _: Option<usize>) -> Result<FlatEntries<'m, M>, M::Error> {
-        Ok(FlatEntries(self.0))
-    }
-
-    fn serialize_struct(self, _: &'static str, _: usize) -> Result<FlatEntries<'m, M>, M::Error> {
-        Ok(FlatEntries(self.0))
-    }
-
-    fn serialize_struct_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        _: &'static str,
-        _: usize,
-    ) -> Result<Self::SerializeStructVariant, M::Error> {
-        Err(refuse_flat("a struct variant, which is not ported"))
+    fn close_object(&mut self) -> Written {
+        self.depth -= 1;
+        self.inner.close_object()
     }
 }
 
-impl<M: SerializeMap> SerializeMap for FlatEntries<'_, M> {
-    type Ok = ();
-    type Error = M::Error;
+/// Leaves out the outermost object, or a variant's, so that its entries join those of the object that is open already.
+struct Flat<'s> {
+    inner: &'s mut dyn Sink,
+    /// How many arrays, objects and variants are open.
+    depth: usize,
+}
 
-    fn serialize_key<T: ?Sized + Serialize>(&mut self, key: &T) -> Result<(), M::Error> {
-        self.0.serialize_key(key)
-    }
-
-    fn serialize_value<T: ?Sized + Serialize>(&mut self, value: &T) -> Result<(), M::Error> {
-        self.0.serialize_value(value)
-    }
-
-    fn end(self) -> Result<(), M::Error> {
-        Ok(())
+impl Flat<'_> {
+    /// Refuses a value that has no entries.
+    fn no_entries_in(&self, what: &str) -> Written {
+        if self.depth > 0 {
+            return Ok(());
+        }
+        Err(SinkError::new(&format!("can only flatten structs and maps (got {what})")))
     }
 }
 
-impl<M: SerializeMap> SerializeStruct for FlatEntries<'_, M> {
-    type Ok = ();
-    type Error = M::Error;
-
-    fn serialize_field<T: ?Sized + Serialize>(&mut self, key: &'static str, value: &T) -> Result<(), M::Error> {
-        self.0.serialize_entry(&key, value)
+impl Sink for Flat<'_> {
+    fn put_bool(&mut self, v: bool) -> Written {
+        self.no_entries_in("a boolean")?;
+        self.inner.put_bool(v)
     }
 
-    fn end(self) -> Result<(), M::Error> {
-        Ok(())
+    fn put_signed(&mut self, v: i64) -> Written {
+        self.no_entries_in("an integer")?;
+        self.inner.put_signed(v)
+    }
+
+    fn put_unsigned(&mut self, v: u64) -> Written {
+        self.no_entries_in("an integer")?;
+        self.inner.put_unsigned(v)
+    }
+
+    fn put_i128(&mut self, v: i128) -> Written {
+        self.no_entries_in("an integer")?;
+        self.inner.put_i128(v)
+    }
+
+    fn put_u128(&mut self, v: u128) -> Written {
+        self.no_entries_in("an integer")?;
+        self.inner.put_u128(v)
+    }
+
+    fn put_f32(&mut self, v: f32) -> Written {
+        self.no_entries_in("a float")?;
+        self.inner.put_f32(v)
+    }
+
+    fn put_f64(&mut self, v: f64) -> Written {
+        self.no_entries_in("a float")?;
+        self.inner.put_f64(v)
+    }
+
+    fn put_text(&mut self, v: &str) -> Written {
+        self.no_entries_in("a string")?;
+        self.inner.put_text(v)
+    }
+
+    fn put_none(&mut self) -> Written {
+        if self.depth == 0 { Ok(()) } else { self.inner.put_none() }
+    }
+
+    fn some(&mut self) -> Written {
+        if self.depth == 0 { Ok(()) } else { self.inner.some() }
+    }
+
+    fn put_unit(&mut self) -> Written {
+        if self.depth == 0 { Ok(()) } else { self.inner.put_unit() }
+    }
+
+    fn put_variant(&mut self, variant: &'static str) -> Written {
+        self.no_entries_in("an enum")?;
+        self.inner.put_variant(variant)
+    }
+
+    fn open_variant(&mut self, variant: &'static str) -> Written {
+        self.depth += 1;
+        if self.depth == 1 { self.inner.key(variant) } else { self.inner.open_variant(variant) }
+    }
+
+    fn close_variant(&mut self) -> Written {
+        self.depth -= 1;
+        if self.depth == 0 { Ok(()) } else { self.inner.close_variant() }
+    }
+
+    fn open_array(&mut self) -> Written {
+        self.no_entries_in("a sequence")?;
+        self.depth += 1;
+        self.inner.open_array()
+    }
+
+    fn item(&mut self) -> Written {
+        self.inner.item()
+    }
+
+    fn close_array(&mut self) -> Written {
+        self.depth -= 1;
+        self.inner.close_array()
+    }
+
+    fn open_object(&mut self) -> Written {
+        self.depth += 1;
+        if self.depth == 1 { Ok(()) } else { self.inner.open_object() }
+    }
+
+    fn key(&mut self, key: &str) -> Written {
+        self.inner.key(key)
+    }
+
+    fn map_key(&mut self, key: &dyn Serialize) -> Written {
+        self.inner.map_key(key)
+    }
+
+    fn close_object(&mut self) -> Written {
+        self.depth -= 1;
+        if self.depth == 0 { Ok(()) } else { self.inner.close_object() }
     }
 }

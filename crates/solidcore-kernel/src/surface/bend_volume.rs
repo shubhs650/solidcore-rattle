@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::bend_volume` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::bend_volume::*;
+pub use ::solidcore_geometry9::surface::bend_volume::*;
 
 use crate::curve::curve::p2::Curve;
 use crate::curve::ellipse::{Ellipse, EllipseOptions};
@@ -37,6 +37,7 @@ pub use crate::surface::volume::p1::BEND_VOLUME_TYPE;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::solution_array::ObjectKind;

@@ -7,7 +7,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test code
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test code
 use solidcore::math::det;
 
 #[path = "support/volume_leak.rs"]

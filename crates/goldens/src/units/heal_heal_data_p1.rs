@@ -58,11 +58,10 @@ struct Api {
 }
 
 impl ::serde::Serialize for Api {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Api", 1)?;
-        __state.serialize_field("box_size", &self.box_size)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "box_size", &self.box_size)?;
+        __sink.close_object()
     }
 }
 
@@ -94,15 +93,16 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Api { api } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 1)?;
-                __state.serialize_field("api", api)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "api", api)?;
+                __sink.close_object()
             }
-            Inputs::Script(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            Inputs::Script(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }

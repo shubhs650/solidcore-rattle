@@ -12,6 +12,9 @@
 //! Pinned: the round is certified within its tolerance in at most a ceiling of spans (28
 //! measured; the fork's form takes 32, the unstretched plate 16).
 #![allow(clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::fillet_section::section::{ArcSection, GnSectionFsg};
 use solidcore::geom::vector3d::Point3;

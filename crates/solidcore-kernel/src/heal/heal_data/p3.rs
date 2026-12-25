@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::heal_data::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::heal_data::p3::*;
+pub use ::solidcore_brep6::heal::heal_data::p3::*;
 
 use crate::error::heal::HealFailure;
 use crate::error::topology::TopologyFailure;
@@ -49,8 +49,8 @@ fn glue_vertices(k: &mut Kernel, b: &mut Brep, a: VertexId, d: VertexId) -> Resu
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::error::SM_ERR;
     use crate::heal::face_props::Tri;

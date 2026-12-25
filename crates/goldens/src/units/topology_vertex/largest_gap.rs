@@ -11,6 +11,9 @@
 //! charged); every edge gap is at its curve's clamped end, its end control point.
 //! `delta <= 4e-16`, and every listed gap and the largest lie in `[0, delta]`: the
 //! reported largest is the true largest gap, 0, to the rounding.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

@@ -144,13 +144,12 @@ struct PlacementIn {
 }
 
 impl ::serde::Serialize for PlacementIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("PlacementIn", 3)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.serialize_field("d", &self.d)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        ::serde::ser::entry(__sink, "d", &self.d)?;
+        __sink.close_object()
     }
 }
 
@@ -202,16 +201,15 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("w", &self.w)?;
-        __state.serialize_field("s", &self.s)?;
-        __state.serialize_field("t", &self.t)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "w", &self.w)?;
+        ::serde::ser::entry(__sink, "s", &self.s)?;
+        ::serde::ser::entry(__sink, "t", &self.t)?;
+        __sink.close_object()
     }
 }
 

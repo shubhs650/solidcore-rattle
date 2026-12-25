@@ -11,6 +11,9 @@
 //! for now: the kernel's knot routines take clamped knots. A curve's joints, where its knots make
 //! it at most continuous ([`joints`]), are read from its knots as they are, clamped or not.
 //! Loose Bézier pieces are sorted into the chains that run on smoothly ([`bezier_chains`], the kernel's).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::error::nurbs::NurbsFailure;
 use solidcore::nurbs::crv_basic::Curve as NurbCurve;

@@ -315,6 +315,9 @@ pub fn point_outcome_status(o: solidcore::intersect::surface_drop_lib::p2::Point
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::{blend_status, float_bits};
     use solidcore::curve::hyperbola::Hyperbola;
     use solidcore::geom::axis2_placement::Axis2Placement;

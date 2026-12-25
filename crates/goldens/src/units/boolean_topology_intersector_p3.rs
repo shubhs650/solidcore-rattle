@@ -96,12 +96,11 @@ struct PcIn {
 }
 
 impl ::serde::Serialize for PcIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("PcIn", 2)?;
-        __state.serialize_field("cls", &self.cls)?;
-        __state.serialize_field("h", &self.h)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "cls", &self.cls)?;
+        ::serde::ser::entry(__sink, "h", &self.h)?;
+        __sink.close_object()
     }
 }
 
@@ -143,17 +142,16 @@ struct ClassIn {
 }
 
 impl ::serde::Serialize for ClassIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ClassIn", 7)?;
-        __state.serialize_field("curve", &self.curve)?;
-        __state.serialize_field("f0", &self.f0)?;
-        __state.serialize_field("f1", &self.f1)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("start", &self.start)?;
-        __state.serialize_field("mid", &self.mid)?;
-        __state.serialize_field("end", &self.end)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "curve", &self.curve)?;
+        ::serde::ser::entry(__sink, "f0", &self.f0)?;
+        ::serde::ser::entry(__sink, "f1", &self.f1)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "start", &self.start)?;
+        ::serde::ser::entry(__sink, "mid", &self.mid)?;
+        ::serde::ser::entry(__sink, "end", &self.end)?;
+        __sink.close_object()
     }
 }
 
@@ -222,38 +220,35 @@ enum MergeIn {
 }
 
 impl ::serde::Serialize for MergeIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             MergeIn::CurveOnSurfaces { s1, s2, tol, curve, edge1, edge2, uv1, uv2 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("MergeIn", 9)?;
-                __state.serialize_field("merge", &"curve_on_surfaces")?;
-                __state.serialize_field("s1", s1)?;
-                __state.serialize_field("s2", s2)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("curve", curve)?;
-                __state.serialize_field("edge1", edge1)?;
-                __state.serialize_field("edge2", edge2)?;
-                __state.serialize_field("uv1", uv1)?;
-                __state.serialize_field("uv2", uv2)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "merge", &"curve_on_surfaces")?;
+                ::serde::ser::entry(__sink, "s1", s1)?;
+                ::serde::ser::entry(__sink, "s2", s2)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "curve", curve)?;
+                ::serde::ser::entry(__sink, "edge1", edge1)?;
+                ::serde::ser::entry(__sink, "edge2", edge2)?;
+                ::serde::ser::entry(__sink, "uv1", uv1)?;
+                ::serde::ser::entry(__sink, "uv2", uv2)?;
+                __sink.close_object()
             }
             MergeIn::CurveClasses { merge_singularities, c1, c2 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("MergeIn", 4)?;
-                __state.serialize_field("merge", &"curve_classes")?;
-                __state.serialize_field("merge_singularities", merge_singularities)?;
-                __state.serialize_field("c1", c1)?;
-                __state.serialize_field("c2", c2)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "merge", &"curve_classes")?;
+                ::serde::ser::entry(__sink, "merge_singularities", merge_singularities)?;
+                ::serde::ser::entry(__sink, "c1", c1)?;
+                ::serde::ser::entry(__sink, "c2", c2)?;
+                __sink.close_object()
             }
             MergeIn::CoincidentSurfaces { s1, s2 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("MergeIn", 3)?;
-                __state.serialize_field("merge", &"coincident_surfaces")?;
-                __state.serialize_field("s1", s1)?;
-                __state.serialize_field("s2", s2)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "merge", &"coincident_surfaces")?;
+                ::serde::ser::entry(__sink, "s1", s1)?;
+                ::serde::ser::entry(__sink, "s2", s2)?;
+                __sink.close_object()
             }
         }
     }
@@ -355,18 +350,17 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-        __state.serialize_field("brep_a", &self.brep_a)?;
-        __state.serialize_field("brep_b", &self.brep_b)?;
-        __state.serialize_field("approx", &self.approx)?;
-        __state.serialize_field("ang", &self.ang)?;
-        __state.serialize_field("doing_fillets", &self.doing_fillets)?;
-        __state.serialize_field("ignore_tangency", &self.ignore_tangency)?;
-        __state.serialize_field("relates", &self.relates)?;
-        __state.serialize_field("merge", &self.merge)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep_a", &self.brep_a)?;
+        ::serde::ser::entry(__sink, "brep_b", &self.brep_b)?;
+        ::serde::ser::entry(__sink, "approx", &self.approx)?;
+        ::serde::ser::entry(__sink, "ang", &self.ang)?;
+        ::serde::ser::entry(__sink, "doing_fillets", &self.doing_fillets)?;
+        ::serde::ser::entry(__sink, "ignore_tangency", &self.ignore_tangency)?;
+        ::serde::ser::entry(__sink, "relates", &self.relates)?;
+        ::serde::ser::entry(__sink, "merge", &self.merge)?;
+        __sink.close_object()
     }
 }
 

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_drop_lib::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::intersect::surface_drop_lib::p1::*;
+pub use ::solidcore_geometry8::intersect::surface_drop_lib::p1::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::curve::hermite_curve::HermiteCurve;

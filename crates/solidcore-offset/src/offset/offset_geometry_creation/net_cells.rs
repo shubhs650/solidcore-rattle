@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Conservative rejection of tensor-product knot cells using their actual homogeneous controls.
 //! Strict inequalities alone remove cells. Every retained cell is passed on to the native solver.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use crate::blend::fillet_section::interval::Ivl;
 use crate::curve::curve::p2::{Curve, CurveKind};
 use crate::error::{nurbs::NurbsFailure, Failure};
@@ -610,6 +613,9 @@ fn separated_footprints(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::blend::fillet_section::interval::Ivl;
     use crate::geom::extent2d::Extent2d;

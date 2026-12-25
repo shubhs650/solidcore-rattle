@@ -10,7 +10,10 @@
 //! tolerance at most the B-rep's, the same for every edge: the four walls are decided alike,
 //! 8 faces, 14 edges, 4 vertices (the goldens' `offset.offset_executive_p2` case
 //! `shell_boundary_negative_exactly_two_tol`, as upstream).
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 #[path = "support/offset_fixture.rs"]
 mod offset_fixture;

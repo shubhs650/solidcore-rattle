@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::face::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::face::p2::*;
+pub use ::solidcore_brep6::topology::face::p2::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
 use crate::curve::curve::p2::CurveKind;
@@ -53,6 +53,7 @@ pub use crate::error::SM_UNSURE as UNSURE;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::attribute::ObjectKey;

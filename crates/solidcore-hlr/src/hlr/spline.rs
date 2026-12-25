@@ -3,6 +3,9 @@
 //! parameters and its Bézier pieces (the kernel's knot insertion, segment extraction and Bézier
 //! decomposition), a Bézier piece's part (its segment extraction), the binomials of Bernstein
 //! products, and a rational spline surface's points (the evaluator).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::eval::ray_spline::{Grid, MAX_CONTROLS};
 use crate::eval::ray_tensor::Interval;

@@ -78,6 +78,9 @@
 
 // The range tests refuse NaN by negation (`!(x > y)`), kept as written.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::nonminimal_bool)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use std::collections::{BTreeMap, BTreeSet};
@@ -4585,6 +4588,9 @@ fn started_at(l: &Traced, e: usize, t: f64) -> Option<Traced> {
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use std::f64::consts::PI;
 
     use super::*;

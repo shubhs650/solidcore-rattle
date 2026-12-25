@@ -2,6 +2,9 @@
 //! How far to revolve a planar profile so it meets a plane. Solidcore decides it
 //! ([`solidcore::geom::revolve_plane::sweep_to_plane`]); ops only copies the record's numbers
 //! through, the outer loop and not its holes.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::revolve_plane::{self, ProfileSeg as KSeg};
 use solidcore_record::{Plane, Region2, Seg2, Vec2, Vec3};

@@ -125,6 +125,12 @@ name = "solidcore-blend"
 version = "0.0.0"
 dependencies = [
  "serde_json",
+ "solidcore-blend1",
+ "solidcore-blend2",
+ "solidcore-blend3",
+ "solidcore-blend4",
+ "solidcore-blend5",
+ "solidcore-blend6",
  "solidcore-kernel",
  "solidcore-sweep",
  "solidcore-weld-values",
@@ -132,18 +138,264 @@ dependencies = [
 ]
 
 [[package]]
-name = "solidcore-brep"
+name = "solidcore-blend1"
+version = "0.0.0"
+dependencies = [
+ "solidcore-kernel",
+ "solidcore-sweep",
+ "solidcore-weld-values",
+]
+
+[[package]]
+name = "solidcore-blend2"
+version = "0.0.0"
+dependencies = [
+ "solidcore-blend1",
+ "solidcore-kernel",
+ "solidcore-sweep",
+]
+
+[[package]]
+name = "solidcore-blend3"
+version = "0.0.0"
+dependencies = [
+ "solidcore-blend1",
+ "solidcore-blend2",
+ "solidcore-kernel",
+ "solidcore-sweep",
+]
+
+[[package]]
+name = "solidcore-blend4"
+version = "0.0.0"
+dependencies = [
+ "solidcore-blend1",
+ "solidcore-blend2",
+ "solidcore-blend3",
+ "solidcore-kernel",
+ "solidcore-sweep",
+]
+
+[[package]]
+name = "solidcore-blend5"
+version = "0.0.0"
+dependencies = [
+ "solidcore-blend1",
+ "solidcore-blend2",
+ "solidcore-blend3",
+ "solidcore-blend4",
+ "solidcore-kernel",
+ "solidcore-sweep",
+ "unstable",
+]
+
+[[package]]
+name = "solidcore-blend6"
+version = "0.0.0"
+dependencies = [
+ "solidcore-blend1",
+ "solidcore-blend2",
+ "solidcore-blend3",
+ "solidcore-blend4",
+ "solidcore-blend5",
+ "solidcore-kernel",
+ "solidcore-sweep",
+ "solidcore-weld-values",
+]
+
+[[package]]
+name = "solidcore-brep1"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
+ "solidcore-intersect",
+ "solidcore-nurbs",
+]
+
+[[package]]
+name = "solidcore-brep2"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-base",
+ "solidcore-brep1",
+ "solidcore-failure",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
+ "solidcore-intersect",
+ "solidcore-nurbs",
+ "unstable",
+]
+
+[[package]]
+name = "solidcore-brep3"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-base",
+ "solidcore-brep1",
+ "solidcore-brep2",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
+ "solidcore-intersect",
+]
+
+[[package]]
+name = "solidcore-brep4"
 version = "0.0.0"
 dependencies = [
  "cad-geom",
  "cad-values",
  "solidcore-base",
- "solidcore-failure",
+ "solidcore-brep1",
+ "solidcore-brep2",
+ "solidcore-brep3",
  "solidcore-geom",
- "solidcore-geometry",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
+ "solidcore-intersect",
+]
+
+[[package]]
+name = "solidcore-brep5"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-base",
+ "solidcore-brep1",
+ "solidcore-brep2",
+ "solidcore-brep3",
+ "solidcore-brep4",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
  "solidcore-intersect",
  "solidcore-nurbs",
- "unstable",
+]
+
+[[package]]
+name = "solidcore-brep6"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-base",
+ "solidcore-brep1",
+ "solidcore-brep2",
+ "solidcore-brep3",
+ "solidcore-brep4",
+ "solidcore-brep5",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
+ "solidcore-intersect",
+ "solidcore-nurbs",
+]
+
+[[package]]
+name = "solidcore-brep7"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-base",
+ "solidcore-brep1",
+ "solidcore-brep2",
+ "solidcore-brep3",
+ "solidcore-brep4",
+ "solidcore-brep5",
+ "solidcore-brep6",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
+ "solidcore-intersect",
+]
+
+[[package]]
+name = "solidcore-brep8"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-base",
+ "solidcore-brep1",
+ "solidcore-brep2",
+ "solidcore-brep3",
+ "solidcore-brep4",
+ "solidcore-brep5",
+ "solidcore-brep6",
+ "solidcore-brep7",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
+ "solidcore-intersect",
 ]
 
 [[package]]
@@ -204,19 +456,162 @@ dependencies = [
 ]
 
 [[package]]
-name = "solidcore-geometry"
+name = "solidcore-geometry1"
 version = "0.0.0"
 dependencies = [
  "cad-geom",
  "cad-values",
- "rayon",
  "serde",
  "solidcore-base",
  "solidcore-failure",
  "solidcore-geom",
  "solidcore-nurbs",
+]
+
+[[package]]
+name = "solidcore-geometry10"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
+ "solidcore-nurbs",
+ "solidcore-par",
+]
+
+[[package]]
+name = "solidcore-geometry2"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-nurbs",
  "solidcore-par",
  "solidcore-weld-values",
+]
+
+[[package]]
+name = "solidcore-geometry3"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry2",
+ "solidcore-nurbs",
+]
+
+[[package]]
+name = "solidcore-geometry4"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-nurbs",
+]
+
+[[package]]
+name = "solidcore-geometry5"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-nurbs",
+]
+
+[[package]]
+name = "solidcore-geometry6"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "rayon",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-nurbs",
+ "solidcore-par",
+]
+
+[[package]]
+name = "solidcore-geometry7"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "cad-values",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-nurbs",
+]
+
+[[package]]
+name = "solidcore-geometry8"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-nurbs",
+]
+
+[[package]]
+name = "solidcore-geometry9"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore-base",
+ "solidcore-geom",
+ "solidcore-geometry1",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-nurbs",
 ]
 
 [[package]]
@@ -233,7 +628,16 @@ version = "0.0.0"
 dependencies = [
  "solidcore-base",
  "solidcore-geom",
- "solidcore-geometry",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
 ]
 
 [[package]]
@@ -248,10 +652,26 @@ dependencies = [
  "serde",
  "serde_json",
  "solidcore-base",
- "solidcore-brep",
+ "solidcore-brep1",
+ "solidcore-brep2",
+ "solidcore-brep3",
+ "solidcore-brep4",
+ "solidcore-brep5",
+ "solidcore-brep6",
+ "solidcore-brep7",
+ "solidcore-brep8",
  "solidcore-failure",
  "solidcore-geom",
- "solidcore-geometry",
+ "solidcore-geometry1",
+ "solidcore-geometry10",
+ "solidcore-geometry2",
+ "solidcore-geometry3",
+ "solidcore-geometry4",
+ "solidcore-geometry5",
+ "solidcore-geometry6",
+ "solidcore-geometry7",
+ "solidcore-geometry8",
+ "solidcore-geometry9",
  "solidcore-intersect",
  "solidcore-nurbs",
  "solidcore-par",

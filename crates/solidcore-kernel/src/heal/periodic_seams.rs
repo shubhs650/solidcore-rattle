@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::periodic_seams` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::periodic_seams::*;
+pub use ::solidcore_brep7::heal::periodic_seams::*;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{PI, TAU};
@@ -53,6 +53,7 @@ use crate::topology::{
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::mass::integrator::properties::face_area;

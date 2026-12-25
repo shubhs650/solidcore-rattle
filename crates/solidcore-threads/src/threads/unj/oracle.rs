@@ -5,6 +5,9 @@
 //! Compiled for the tests only: what is here exists only because of how the database wrote its files (which
 //! rows it collected before it read the specification, the spelling and series id of a row, the precision a
 //! collection stored a pitch with). A program that uses the library has no need of it.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     tpi_text, ClassLimits, Series, Thread, COL_7, COL_8, K_MINOR_EXTERNAL, K_MINOR_INTERNAL,

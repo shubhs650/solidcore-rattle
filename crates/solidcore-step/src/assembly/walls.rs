@@ -22,6 +22,9 @@
 //! (as a step's wall meets the face above it). A face whose surface only lies off its edges, as a
 //! lid written off the rim of its can, would get a wall that carries the can's own wall on past
 //! the rim: that is no step, and like any other floor it keeps the refusal.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 

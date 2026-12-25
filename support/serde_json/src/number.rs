@@ -2,7 +2,8 @@
 //! A JSON number: an integer that fits in 64 bits, or a finite float.
 
 use serde::de::{Content, ContentError, Deserialize, float_text};
-use serde::{Serialize, Serializer};
+use serde::Serialize;
+use serde::ser::{Sink, Written};
 use std::fmt::{self, Display};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -134,11 +135,11 @@ impl fmt::Debug for Number {
 }
 
 impl Serialize for Number {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+    fn to_sink(&self, sink: &mut dyn Sink) -> Written {
         match self.kind {
-            Kind::Unsigned(n) => serializer.serialize_u64(n),
-            Kind::Signed(n) => serializer.serialize_i64(n),
-            Kind::Float(x) => serializer.serialize_f64(x),
+            Kind::Unsigned(n) => sink.put_unsigned(n),
+            Kind::Signed(n) => sink.put_signed(n),
+            Kind::Float(x) => sink.put_f64(x),
         }
     }
 }

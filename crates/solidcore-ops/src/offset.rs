@@ -26,6 +26,9 @@
 //!
 //! Each changes the body it is given, as the kernel does; a refused or failed one leaves it as
 //! it came in ([`crate::session`]'s edit wrapper).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::error::offset::OffsetFailure;
 use solidcore::error::{ErrorKind, Reason};

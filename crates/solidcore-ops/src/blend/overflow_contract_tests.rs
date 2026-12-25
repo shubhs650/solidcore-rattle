@@ -11,7 +11,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::disallowed_methods
-)] // Independent closed-form oracle and corpus test data, not ops geometry.
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // Independent closed-form oracle and corpus test data, not ops geometry.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};

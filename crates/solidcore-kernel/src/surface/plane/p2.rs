@@ -46,8 +46,8 @@ use super::p1::{is_grazing_intersection, Plane};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::error::SM_ERR_WARNING;
 

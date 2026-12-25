@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::grid` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::geom::grid::*;
+pub use ::solidcore_geometry10::geom::grid::*;
 
 use crate::error::geom::GeomFailure;
 use crate::error::{Result, SolidError};
@@ -20,8 +20,8 @@ use crate::surface::surface_cache::SurfaceCache;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::geom::polar_box::PolarBoxState;
     use crate::geom::vector2d::{Point2, Vec2};

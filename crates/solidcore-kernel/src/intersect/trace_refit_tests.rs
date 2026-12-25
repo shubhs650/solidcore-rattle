@@ -1,4 +1,5 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+use crate::methods::*;
 use super::*;
 use crate::math::{det, Vec3};
 use crate::nurbs::b_spline_surface::BSplineSurface;

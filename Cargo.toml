@@ -24,9 +24,25 @@ members = [
     "crates/solidcore-record",
     "crates/solidcore-base",
     "crates/solidcore-geom",
-    "crates/solidcore-geometry",
+    "crates/solidcore-geometry1",
+    "crates/solidcore-geometry2",
+    "crates/solidcore-geometry3",
+    "crates/solidcore-geometry4",
+    "crates/solidcore-geometry5",
+    "crates/solidcore-geometry6",
+    "crates/solidcore-geometry7",
+    "crates/solidcore-geometry8",
+    "crates/solidcore-geometry9",
+    "crates/solidcore-geometry10",
     "crates/solidcore-intersect",
-    "crates/solidcore-brep",
+    "crates/solidcore-brep1",
+    "crates/solidcore-brep2",
+    "crates/solidcore-brep3",
+    "crates/solidcore-brep4",
+    "crates/solidcore-brep5",
+    "crates/solidcore-brep6",
+    "crates/solidcore-brep7",
+    "crates/solidcore-brep8",
     "crates/solidcore-kernel",
     "crates/solidcore-sweep",
     "crates/solidcore-deform",
@@ -36,6 +52,12 @@ members = [
     "crates/solidcore-threads",
     "crates/solidcore-local",
     "crates/solidcore-meshfit",
+    "crates/solidcore-blend1",
+    "crates/solidcore-blend2",
+    "crates/solidcore-blend3",
+    "crates/solidcore-blend4",
+    "crates/solidcore-blend5",
+    "crates/solidcore-blend6",
     "crates/solidcore-blend",
     "crates/solidcore-offset",
     "crates/solidcore-forms",
@@ -74,9 +96,25 @@ solidcore-nurbs = { path = "crates/solidcore-nurbs" }
 solidcore-record = { path = "crates/solidcore-record" }
 solidcore-base = { path = "crates/solidcore-base" }
 solidcore-geom = { path = "crates/solidcore-geom" }
-solidcore-geometry = { path = "crates/solidcore-geometry" }
+solidcore-geometry1 = { path = "crates/solidcore-geometry1" }
+solidcore-geometry2 = { path = "crates/solidcore-geometry2" }
+solidcore-geometry3 = { path = "crates/solidcore-geometry3" }
+solidcore-geometry4 = { path = "crates/solidcore-geometry4" }
+solidcore-geometry5 = { path = "crates/solidcore-geometry5" }
+solidcore-geometry6 = { path = "crates/solidcore-geometry6" }
+solidcore-geometry7 = { path = "crates/solidcore-geometry7" }
+solidcore-geometry8 = { path = "crates/solidcore-geometry8" }
+solidcore-geometry9 = { path = "crates/solidcore-geometry9" }
+solidcore-geometry10 = { path = "crates/solidcore-geometry10" }
 solidcore-intersect = { path = "crates/solidcore-intersect" }
-solidcore-brep = { path = "crates/solidcore-brep" }
+solidcore-brep1 = { path = "crates/solidcore-brep1" }
+solidcore-brep2 = { path = "crates/solidcore-brep2" }
+solidcore-brep3 = { path = "crates/solidcore-brep3" }
+solidcore-brep4 = { path = "crates/solidcore-brep4" }
+solidcore-brep5 = { path = "crates/solidcore-brep5" }
+solidcore-brep6 = { path = "crates/solidcore-brep6" }
+solidcore-brep7 = { path = "crates/solidcore-brep7" }
+solidcore-brep8 = { path = "crates/solidcore-brep8" }
 solidcore-kernel = { path = "crates/solidcore-kernel" }
 solidcore-sweep = { path = "crates/solidcore-sweep" }
 solidcore-deform = { path = "crates/solidcore-deform" }
@@ -86,6 +124,12 @@ solidcore-develop = { path = "crates/solidcore-develop" }
 solidcore-threads = { path = "crates/solidcore-threads" }
 solidcore-local = { path = "crates/solidcore-local" }
 solidcore-meshfit = { path = "crates/solidcore-meshfit" }
+solidcore-blend1 = { path = "crates/solidcore-blend1" }
+solidcore-blend2 = { path = "crates/solidcore-blend2" }
+solidcore-blend3 = { path = "crates/solidcore-blend3" }
+solidcore-blend4 = { path = "crates/solidcore-blend4" }
+solidcore-blend5 = { path = "crates/solidcore-blend5" }
+solidcore-blend6 = { path = "crates/solidcore-blend6" }
 solidcore-blend = { path = "crates/solidcore-blend" }
 solidcore-offset = { path = "crates/solidcore-offset" }
 solidcore-forms = { path = "crates/solidcore-forms" }

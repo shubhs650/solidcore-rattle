@@ -5,6 +5,9 @@
 //! enum codes in their upstream ranges, indices inside the block and the magnitude bounds
 //! of an op. The generators redraw until their contract holds, so their cases stay on the
 //! working path; hostile data is covered by the fixture and fuzz files.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::nurbs::math::{NOW, NOZ};
 
@@ -396,6 +399,9 @@ pub fn block_and_solvers(rd: &mut Reader<'_>) -> Option<Block> {
 /// and one rationality, intersection points of [`solver::POINT_LEN`] values with their type
 /// codes in range.
 pub mod solver {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use solidcore::nurbs::math::NOW;
 
     /// Largest magnitude of a value.

@@ -39,6 +39,9 @@
 )]
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
  // test helpers
 
 use solidcore::blend::blend_corner::end::ROLLS_INTO_SMOOTH_END;

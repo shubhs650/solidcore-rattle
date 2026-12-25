@@ -1,0 +1,256 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A subnormal product, worked out on numbers scaled into the normal range.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use bit_and, bit_or, bit_xor, suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.cad_geom.specs.Lemmas.Fields use of_small_bits, size_by_field, steps_are
+from Rattle.cad_geom.specs.Lemmas.Signs use differs, joined, signed_product, split
+from Rattle.cad_geom.crate.proofs.Tiny use good_powers, power, powers, scaled
+from Rattle.cad_geom.specs use
+    AreSmall, IsNear, IsProduct, IsRoundedProduct, IsWithin, LiesIn, StandsFor, exponent_of, slack
+from RattleFloats.Proofs.ErrorFree use Good
+from RattleFloats.Proofs.Compare use le_iff
+from RattleFloats.Proofs.Exact use //_same
+from RattleFloats.Proofs.Fractions use //_le_iff, add-//, nat-mul-//
+from RattleFloats.Proofs.Patterns use steps
+from RattleFloats.Proofs.Signed use signed-mul-//
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, signed, val
+from RattleIeee.Bits use of_bits, to_bits
+from RattleIeee.Compare use le
+from RattleIeee.Convert use to_signed
+from RattleIeee.Float use Float, binary64, down, fin, inf, is_sign_negative, nan, up, with_sign
+from RattleIntegers.Integer use positive_part
+from RattleIntegers.Proofs.Integer use positive_part-negative
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Fits use down_pos
+from RattleSep.Proofs.Ieee.Numbers use is_true
+from RattleTriples.Tests use T
+from native.Nat use div-mul-le_self, lt-mul-div-succ, mul-le-mul, pow-add, pow-le-pow_right
+from reals.Rational.Rat use nat, neg, ℚ, 𝟘, ◌//◌
+use reals.Rational.Rat as Q
+from reals.Rational.RatLaws use //_nonneg, nat_reflects, stable, ℚ_algebra
+from reals.Solver.Order use abs_nonneg
+from std.Bool use Bool, cond, false, false≢true, true
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+infix 50 ◌≤ℚ◌
+abbrev ◌≤ℚ◌ : ℚ → ℚ → Type 0
+◌≤ℚ◌ = Q.◌≤◌
+
+-- ---- How large two normal numbers with small exponents are
+
+pub one_at_most : (n k : ℕ) → n < 2 ^ 53 → k ≤ 1021 → steps n k ≤ℚ nat 1
+one_at_most n k few small =
+    let power : 2 ^ k ≤ 2 ^ 1021 = pow-le-pow_right omega small in
+    let digits : n ≤ 2 ^ 53 = omega only few in
+    let whole : n * 2 ^ k ≤ 2 ^ 53 * 2 ^ 1021 = mul-le-mul digits power in
+    subst (λ q. q ≤ℚ nat 1) (sym (steps_are n k))
+      ((//_le_iff _ _ 1 1 omega omega).1 (omega only whole))
+
+pub product_at_most : (n m k l : ℕ) → n < 2 ^ 53 → m < 2 ^ 53 → k + l ≤ 1021
+    → Q.◌*◌ (steps n k) (steps m l) ≤ℚ 1 // (2 ^ 1021)
+product_at_most n m k l few few' small =
+    let power : 2 ^ k * 2 ^ l ≤ 2 ^ 1021 =
+      subst (λ p. p ≤ 2 ^ 1021) (pow-add 2 k l) (pow-le-pow_right omega small) in
+    let first : n ≤ 2 ^ 53 = omega only few in
+    let second : m ≤ 2 ^ 53 = omega only few' in
+    let digits : n * m ≤ 2 ^ 53 * 2 ^ 53 = mul-le-mul first second in
+    let whole : (n * m) * (2 ^ k * 2 ^ l) ≤ (2 ^ 53 * 2 ^ 53) * 2 ^ 1021 = mul-le-mul digits power in
+    subst (λ q. q ≤ℚ 1 // (2 ^ 1021))
+      (sym (ap₂ Q.◌*◌ (steps_are n k) (steps_are m l) ∙ signed-mul-// omega omega false (n * 2 ^ k) false (m * 2 ^ l)))
+      ((//_le_iff _ _ 1 (2 ^ 1021) omega omega).1 (omega only whole))
+
+-- ---- The whole number that a float is cast to
+
+pub cast_near : (x : Float) (c : ℕ)
+    → IsFinite x
+    → neg (nat 2) ≤ℚ val x
+    → val x ≤ℚ nat (2 ^ 52 + 3)
+    → c ≡ positive_part (to_signed 64 x)
+    → (c < 2 ^ 53) × (nat c ≤ℚ Q.◌+◌ (val x) (nat 2)) × (val x ≤ℚ Q.◌+◌ (nat c) (nat 1))
+unfolding val
+cast_near (nan _ _ _) _ never _ _ _ = absurd never
+cast_near (inf _) _ never _ _ _ = absurd never
+cast_near (fin true m e) c _ low high is =
+    let none : c ≡ 0 = is ∙ positive_part-negative _ in
+    let size = //_nonneg (m * up e) (down e) in
+    (omega only none,
+      rw none (lin (low & size) (reify atom) unfold follows in tt),
+      rw none (lin (low & size) (reify atom) unfold follows in tt))
+cast_near (fin false m e) c _ low high is =
+    let positive = down_pos e in
+    let q = m * up e / down e in
+    let whole : nat q ≤ℚ (m * up e) // down e =
+      (//_le_iff q 1 (m * up e) (down e) omega positive).1
+        (omega only (div-mul-le_self (m * up e) (down e))) in
+    let next : (m * up e) // down e ≤ℚ nat (suc q) =
+      (//_le_iff (m * up e) (down e) (suc q) 1 positive omega).1
+        (omega only (lt-mul-div-succ (m * up e) positive)) in
+    let few : q ≤ 2 ^ 52 + 3 =
+      nat_reflects q (2 ^ 52 + 3) (lin (whole & high) (reify atom) unfold follows in tt) in
+    let same : c ≡ q = omega only (is, few) in
+    let step : nat (suc q) ≡ Q.◌+◌ (nat q) (nat 1) =
+      ap (λ (n : ℕ). nat n) omega ∙ add-// q 1 1 in
+    (omega only (same, few),
+      rw same (lin whole (reify atom) unfold follows in tt),
+      rw same (lin (next & step) (reify atom) unfold follows in tt))
+
+-- ---- The product in steps of the least float
+
+abbrev size_of : Float → ℚ → Type 0
+size_of x q = Good x × (val x ≡ q) × (𝟘 ≤ℚ q) × (q ≤ℚ nat 1)
+
+raise_is : val (power 1323) ≡ nat (2 ^ 300)
+unfolding val
+raise_is = //_same _ _ _ _ omega omega omega
+
+good_raise : Good (power 1323)
+unfolding fits
+good_raise = (tt, tt)
+
+mod _ (a b x y p units : Float) (A B : ℚ)
+    (a_is : size_of a A) (b_is : size_of b B) (small : Q.◌*◌ A B ≤ℚ 1 // (2 ^ 1021))
+    (x_fit : T (fits binary64 x)) (y_fit : T (fits binary64 y)) (p_fit : T (fits binary64 p))
+    (x_is : IsProduct a (power 1323) x) (y_is : IsProduct b (power 1323) y)
+    (p_is : IsProduct x y p) (units_is : IsProduct p (power 1497) units) where
+  pub units_near :
+      IsFinite units
+      × (𝟘 ≤ℚ val units)
+      × (val units ≤ℚ Q.◌+◌ (Q.◌*◌ (Q.◌*◌ A B) (nat (2 ^ 1074))) (nat 5))
+      × (Q.◌*◌ (Q.◌*◌ A B) (nat (2 ^ 1074)) ≤ℚ Q.◌+◌ (val units) (nat 5))
+  units_near =
+      let (a_good, a_val, a_low, a_high) = a_is in
+      let (b_good, b_val, b_low, b_high) = b_is in
+      let zero_step = //_nonneg 1 1 in
+      let (x_fine, x_most, x_least, x_nonneg) =
+        scaled a (power 1323) x (nat (2 ^ 300)) a_good good_raise
+          (lin (a_val & a_low) (reify atom) unfold follows in tt) raise_is
+          (lin zero_step (reify atom) unfold follows in tt)
+          (lin (a_val & a_high) (reify atom) unfold follows in tt) x_is in
+      let (y_fine, y_most, y_least, y_nonneg) =
+        scaled b (power 1323) y (nat (2 ^ 300)) b_good good_raise
+          (lin (b_val & b_low) (reify atom) unfold follows in tt) raise_is
+          (lin zero_step (reify atom) unfold follows in tt)
+          (lin (b_val & b_high) (reify atom) unfold follows in tt) y_is in
+      let ends = a_val & b_val & a_low & a_high & b_low & b_high & small in
+      let above = x_most ✕ y_nonneg & y_most ✕ a_low & multiple (val y) a_val & multiple A b_val & y_most in
+      let below = x_least ✕ y_nonneg & y_least ✕ a_low & multiple (val y) a_val & multiple A b_val & y_most in
+      let (p_fine, p_most, p_least, p_nonneg) =
+        scaled x y p (val y) (x_fine, x_fit) (y_fine, y_fit) x_nonneg refl y_nonneg
+          (lin (ends & above) (reify atom) unfold follows in tt) p_is in
+      let (units_fine, units_most, units_least, units_nonneg) =
+        scaled p (power 1497) units (nat (2 ^ 474)) (p_fine, p_fit) good_powers.1 p_nonneg powers.1
+          (lin zero_step (reify atom) unfold follows in tt)
+          (lin (ends & above & p_most) (reify atom) unfold follows in tt) units_is in
+      (units_fine, units_nonneg,
+        lin (ends & above & p_most & units_most) (reify atom) unfold follows in tt,
+        lin (ends & below & p_least & units_least) (reify atom) unfold follows in tt)
+
+-- ---- The float that comes of it
+
+stands_finite : (r : Float) (q : ℚ)
+    → IsFinite r
+    → val r ≤ℚ Q.◌+◌ q (slack (val r))
+    → q ≤ℚ Q.◌+◌ (val r) (slack (val r))
+    → StandsFor r q
+stands_finite (fin _ _ _) _ _ most least = (most, least)
+stands_finite (nan _ _ _) _ never _ _ = absurd never
+stands_finite (inf _) _ never _ _ = absurd never
+
+as_product : (a b r : Float) → IsFinite a → IsFinite b → StandsFor r (Q.◌*◌ (val a) (val b)) → IsRoundedProduct a b r
+as_product (fin _ _ _) (fin _ _ _) _ _ _ it = it
+as_product (fin _ _ _) (nan _ _ _) _ _ never _ = absurd never
+as_product (fin _ _ _) (inf _) _ _ never _ = absurd never
+as_product (nan _ _ _) _ _ never _ _ = absurd never
+as_product (inf _) _ _ never _ _ = absurd never
+
+unsigned_finite : (x : Float) → IsFinite (with_sign false x) → IsFinite x
+unsigned_finite (fin _ _ _) _ = tt
+unsigned_finite (nan _ _ _) never = absurd never
+unsigned_finite (inf _) never = absurd never
+
+signed_near : (s : Bool) (c size far : ℚ)
+    → c ≤ℚ Q.◌+◌ size far
+    → size ≤ℚ Q.◌+◌ c far
+    → (signed s c ≤ℚ Q.◌+◌ (signed s size) far) × (signed s size ≤ℚ Q.◌+◌ (signed s c) far)
+signed_near false _ _ _ above below = (above, below)
+signed_near true _ _ _ above below =
+    (lin (above & below) (reify atom) unfold follows in tt, lin (above & below) (reify atom) unfold follows in tt)
+
+limit_is : val (power 1075) ≡ nat (2 ^ 52)
+unfolding val
+limit_is = //_same _ _ _ _ omega omega omega
+
+under_limit : (limit units : Float)
+    → limit ≡ power 1075
+    → IsFinite units
+    → le limit units ≡ false
+    → val units ≤ℚ nat (2 ^ 52)
+under_limit limit units is fine passed =
+    stable _ _ λ beyond.
+      false≢true (
+        sym passed
+        ∙ is_true (le limit units)
+            ((le_iff limit units (rw is tt) fine).1
+              (lin (beyond & ap val is & limit_is) (reify atom) unfold follows in tt)))
+
+-- What the scaled computation makes of two small normal numbers.
+mod _ (a b x y p units limit g r : Float) (c : ℕ)
+    (a_fit : T (fits binary64 a)) (b_fit : T (fits binary64 b)) (small : AreSmall a b)
+    (x_fit : T (fits binary64 x)) (y_fit : T (fits binary64 y)) (p_fit : T (fits binary64 p))
+    (x_is : IsProduct (with_sign false a) (power 1323) x)
+    (y_is : IsProduct (with_sign false b) (power 1323) y)
+    (p_is : IsProduct x y p) (units_is : IsProduct p (power 1497) units)
+    (limit_bits : limit ≡ power 1075) (short : le limit units ≡ false)
+    (g_is : LiesIn 0 (2 ^ 52) units → IsWithin 2 (2 ^ 53) g × IsNear 3 units g)
+    (c_is : c ≡ positive_part (to_signed 64 g))
+    (r_is : r
+      ≡ of_bits binary64
+          (bit_or (bit_and (bit_xor (to_bits binary64 a) (to_bits binary64 b)) (2 ^ 63)) c)) where
+  pub small_product : IsRoundedProduct a b r
+  small_product =
+      let k = exponent_of a - 1 in
+      let l = exponent_of b - 1 in
+      let k_is : exponent_of a ≡ suc k = omega only small.0 in
+      let l_is : exponent_of b ≡ suc l = omega only small.1 in
+      let few : k + l ≤ 1021 = omega only (small, k_is, l_is) in
+      let (n, n_few, a_good, a_val) = size_by_field a k a_fit k_is (omega only few) in
+      let (m, m_few, b_good, b_val) = size_by_field b l b_fit l_is (omega only few) in
+      let A = steps n k in
+      let B = steps m l in
+      let a_low : 𝟘 ≤ℚ A = subst (λ q. 𝟘 ≤ℚ q) (sym (steps_are n k)) (//_nonneg _ _) in
+      let b_low : 𝟘 ≤ℚ B = subst (λ q. 𝟘 ≤ℚ q) (sym (steps_are m l)) (//_nonneg _ _) in
+      let own : Q.◌*◌ A B ≤ℚ 1 // (2 ^ 1021) = product_at_most n m k l n_few m_few few in
+      let (units_fine, units_low, units_most, units_least) =
+        units_near (with_sign false a) (with_sign false b) x y p units A B
+          (a_good, a_val, a_low, one_at_most n k n_few (omega only few))
+          (b_good, b_val, b_low, one_at_most m l m_few (omega only few))
+          own x_fit y_fit p_fit x_is y_is p_is units_is in
+      let units_high = under_limit limit units limit_bits units_fine short in
+      let ((g_fine, g_low, _), (g_most, g_least)) = g_is (units_fine, units_low, units_high) in
+      let (c_few, c_most, c_least) =
+        cast_near g c g_fine g_low (lin (g_most & units_high) (reify atom) unfold follows in tt) c_is in
+      let s = differs (is_sign_negative a) (is_sign_negative b) in
+      let bits : r ≡ of_bits binary64 (cond s (2 ^ 63) 0 + c) =
+        r_is ∙ ap (of_bits binary64) (joined a b c a_fit b_fit (omega only c_few)) in
+      let (fine, value) = of_small_bits s c c_few in
+      let count : c // (2 ^ 1074) ≡ Q.◌*◌ (nat c) (1 // (2 ^ 1074)) =
+        sym (nat-mul-// c 1 (2 ^ 1074) ∙ ap (λ (m : ℕ). m // (2 ^ 1074)) omega) in
+      let far = 11 // (2 ^ 1074) in
+      let (above, below) =
+        signed_near s (c // (2 ^ 1074)) (Q.◌*◌ A B) far
+          (lin (count & c_most & g_most & units_most) (reify atom) unfold follows in tt)
+          (lin (count & c_least & g_least & units_least) (reify atom) unfold follows in tt) in
+      let a_fine = unsigned_finite a a_good.0 in
+      let b_fine = unsigned_finite b b_good.0 in
+      let product : Q.◌*◌ (val a) (val b) ≡ signed s (Q.◌*◌ A B) =
+        ap₂ Q.◌*◌ (split a a_fine ∙ ap (signed (is_sign_negative a)) a_val)
+          (split b b_fine ∙ ap (signed (is_sign_negative b)) b_val)
+        ∙ signed_product (is_sign_negative a) (is_sign_negative b) A B in
+      let r_val : val r ≡ signed s (c // (2 ^ 1074)) = ap val bits ∙ value in
+      let some_slack = abs_nonneg ℚ_algebra (val r) in
+      as_product a b r a_fine b_fine
+        (stands_finite r _ (subst IsFinite (sym bits) fine)
+          (lin (above & product & r_val & some_slack) (reify atom) unfold follows in tt)
+          (lin (below & product & r_val & some_slack) (reify atom) unfold follows in tt))

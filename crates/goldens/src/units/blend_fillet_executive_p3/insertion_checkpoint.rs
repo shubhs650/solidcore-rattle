@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! One call to the actual retained insertion endpoint under its production scope.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::{
     insertion_state, intermediate_faces, original_deletion, original_merge, original_selection,
     section, status, Checkpoint, FilletSession, RealSolid, SolidResult,

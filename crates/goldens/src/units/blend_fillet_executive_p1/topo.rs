@@ -26,13 +26,12 @@ pub(super) struct TopoIn {
 }
 
 impl ::serde::Serialize for TopoIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("TopoIn", 3)?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("editing", &self.editing)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "editing", &self.editing)?;
+        __sink.close_object()
     }
 }
 
@@ -159,6 +158,9 @@ pub(super) fn generate(rng: &mut Rng) -> Option<Value> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::topology::brep::validation::{check_brep, CheckLevel};
     use solidcore::Brep;

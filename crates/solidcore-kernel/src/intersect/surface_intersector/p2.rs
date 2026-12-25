@@ -36,6 +36,7 @@ use super::sphere_span;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::surface::plane::Plane;

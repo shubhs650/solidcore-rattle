@@ -27,6 +27,9 @@
 //! What stays open is a surface that bounds no solid in the interchange file: a
 //! surface model, an open shell, a tube without its ends, faces whose
 //! edges do not meet.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -1814,6 +1817,9 @@ fn exactly_welded(mesh: &Mesh) -> Mesh {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::faceted_exchange::geometry::{Placement, ProfileExtrusion};
 

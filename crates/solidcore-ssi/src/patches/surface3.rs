@@ -17,6 +17,9 @@
 //! the foot lies in the face and on the face's boundary otherwise. B-spline
 //! surfaces can have several; their closest point is a certified branch and
 //! bound over Bezier patches.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::sync::Arc;
 

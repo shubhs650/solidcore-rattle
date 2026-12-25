@@ -45,6 +45,9 @@
 //! [`mass_bands`]: super::round_definition_proof::mass_bands
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::round_definition_proof::{mass_bands, volume_band};
 use super::round_definition_rows::{counts, inputs};
 use super::*;

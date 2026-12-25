@@ -1,9 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! The fillet executive (`SmFilletExecutive`): drives the fillet solvers over a B-rep,
-//! and the fillet laws (`SmFilletLaw`) that give the radius along a filleted edge.
-//! Split by plan unit.
-//!
-//! Upstream: `source/SMLib/inc/SmFilletExecutive.h`, `source/SMLib/src/SmFilletExecutive.cpp`.
+//! What `blend::fillet_executive` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_blend6::blend::fillet_executive::*;
 
 pub mod api;
 pub mod p1;

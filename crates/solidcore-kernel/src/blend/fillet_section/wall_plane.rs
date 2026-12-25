@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::wall_plane` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::fillet_section::wall_plane::*;
+pub use ::solidcore_geometry10::blend::fillet_section::wall_plane::*;
 
 use crate::error::Result;
 use crate::kernel::Kernel;
@@ -19,6 +19,7 @@ use crate::surface::surface::{Surface, SurfaceKind};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::surface::plane::Plane;

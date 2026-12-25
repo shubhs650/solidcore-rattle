@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::volume::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::volume::p2::*;
+pub use ::solidcore_geometry9::surface::volume::p2::*;
 
 use crate::error::surface::SurfaceFailure;
 use crate::error::{ignore_status, ignored, Failure, Result, SolidError};
@@ -32,6 +32,7 @@ use super::p1::{
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

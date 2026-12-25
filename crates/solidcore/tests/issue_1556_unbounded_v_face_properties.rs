@@ -6,6 +6,9 @@
 //! the thin cylinder's side). solidcore starts the integrals at the lowest v of the face's
 //! UV trim curves instead.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::mass::integrator::properties::face_centroid;
 use solidcore::math::{Point3, INFINITE_PARAMETER};
 use solidcore::primitive::api_primitives::create_cylinder;

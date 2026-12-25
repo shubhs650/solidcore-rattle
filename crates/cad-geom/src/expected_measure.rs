@@ -26,10 +26,14 @@ pub enum ExpectedMeasure {
 }
 
 impl ::serde::Serialize for ExpectedMeasure {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ExpectedMeasure::Value(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
-            ExpectedMeasure::Range(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            ExpectedMeasure::Value(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
+            ExpectedMeasure::Range(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }

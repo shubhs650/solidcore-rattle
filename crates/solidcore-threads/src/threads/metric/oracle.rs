@@ -5,6 +5,9 @@
 //! Compiled for the tests only: what is here exists only because of how the database wrote its files (the
 //! order its collection holds the sizes in, its spelling of an MJ designation, its ids, the order it lists the
 //! classes in, and its note on a row). A program that uses the library has no need of it.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::iso965::{self, Position, Tolerance};
 use super::{

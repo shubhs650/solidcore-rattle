@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The tests of `surface::extend` that build blends: they run above the blend layer.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::geom::vector3d::Vec3;
 use crate::surface::extend::*;

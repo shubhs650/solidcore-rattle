@@ -3,13 +3,20 @@ load("@rattle//bazel:rules.bzl", "rattle_library")
 
 rattle_library(
     name = "solidcore_geom",
+    const_eval = True,
     crate_edition = "2021",
+    crate_env = {
+        "CARGO_MANIFEST_DIR": "crates/solidcore-geom",
+        "CARGO_PKG_NAME": "solidcore-geom",
+        "CARGO_PKG_VERSION": "0.0.0",
+    },
     root = "src/lib.rs",
     deps = [
         "//crates/solidcore-base:solidcore_base",
         "//crates/cad-geom:cad_geom",
         "//crates/cad-values:cad_values",
         "//crates/solidcore-nurbs:solidcore_nurbs",
+        "//crates/solidcore-numerics:solidcore_numerics",
         "@rattle//library/std",
     ],
 )

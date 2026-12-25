@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::extend::analytic` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::extend::analytic::*;
+pub use ::solidcore_geometry10::surface::extend::analytic::*;
 
 use super::ball::{knot_box, reach, source_iso, Built, Probe};
 use super::sides::{round_the_axis, AxisRun, ExtendedSides, SideExtension};
@@ -28,13 +28,13 @@ use std::f64::consts::{FRAC_PI_2, PI};
 
 #[cfg(test)]
 pub mod tests {
-
     #![allow(
         clippy::unwrap_used,
         clippy::expect_used,
         clippy::panic,
         clippy::indexing_slicing
     )]
+
 
     use super::*;
     use crate::surface::cone::p1::Cone;

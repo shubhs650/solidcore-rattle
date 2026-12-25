@@ -14,7 +14,10 @@
 //! Deviations: none (no upstream counterpart). No recursion; the search over a free-form span
 //! is bounded by [`MAX_HALVINGS`] and [`MAX_PIECES`] and refuses past them.
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)] // NaN-refusing tests
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // NaN-refusing tests
 
 use crate::math::det;
 use std::f64::consts::{PI, TAU};

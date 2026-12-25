@@ -15,6 +15,9 @@
 //! is made ([`MAX_EXTENSION`] of the end span), and none of a direction the patch closes in (its
 //! two boundaries meet: a trim past that range wraps round instead), or where a weight of the
 //! continued patch would not be positive.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use solidcore_record::brep::Surface as BSurface;

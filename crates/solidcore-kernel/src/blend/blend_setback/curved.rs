@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_setback::curved` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::blend_setback::curved::*;
+pub use ::solidcore_geometry10::blend::blend_setback::curved::*;
 
 use super::certify::{
     affine_fundamentals, affine_net, fundamentals, minor_without, t_axpy, t_det3, t_du, t_dv,

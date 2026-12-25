@@ -168,7 +168,7 @@ impl<'a> View<'a> {
         let dir = usize::from(!(self.net.extent(0) >= self.net.extent(1)));
         let pending = match self.tile {
             Some(t) if t.path < (1u64 << 62) => Some((&t.children, t.path)),
-            None if std::ptr::eq(self.net, root) => Some((cache, 1)),
+            None if std::ptr::eq(core::ptr::from_ref(self.net), core::ptr::from_ref(root)) => Some((cache, 1)),
             _ => None,
         };
         if let Some((slot, path)) = pending {

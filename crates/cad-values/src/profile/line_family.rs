@@ -44,15 +44,14 @@ pub struct LineFamily {
 }
 
 impl ::serde::Serialize for LineFamily {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("LineFamily", 5)?;
-        __state.serialize_field("angle", &self.angle)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("delta_x", &self.delta_x)?;
-        __state.serialize_field("delta_y", &self.delta_y)?;
-        __state.serialize_field("dashes", &self.dashes)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "angle", &self.angle)?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "delta_x", &self.delta_x)?;
+        ::serde::ser::entry(__sink, "delta_y", &self.delta_y)?;
+        ::serde::ser::entry(__sink, "dashes", &self.dashes)?;
+        __sink.close_object()
     }
 }
 
@@ -107,20 +106,22 @@ pub enum Mark {
 }
 
 impl ::serde::Serialize for Mark {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Mark::Line { a, b } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Mark", 0, "line", 2)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_variant("line")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Mark::Dot { at } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Mark", 1, "dot", 1)?;
-                __state.serialize_field("at", at)?;
-                __state.end()
+                __sink.open_variant("dot")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }

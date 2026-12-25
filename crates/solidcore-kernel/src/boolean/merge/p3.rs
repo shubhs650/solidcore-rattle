@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::merge::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::boolean::merge::p3::*;
+pub use ::solidcore_brep8::boolean::merge::p3::*;
 
 use super::p1::{MergeOptions, MergeState};
 use super::p2::MergeOperand;
@@ -23,6 +23,7 @@ use crate::topology::{Brep, FaceId};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::extent2d::Extent2d;

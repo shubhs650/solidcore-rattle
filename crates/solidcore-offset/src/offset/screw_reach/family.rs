@@ -5,6 +5,9 @@
 //! coefficients, signed offsets and charts are compared literally. A shared
 //! station is an exact chart endpoint, not a snapped trim coordinate.
 //! Deviations: new construction; iteration is bounded by the input members.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{bad, Result, Surface, Vec3};
 use crate::kernel::Kernel;

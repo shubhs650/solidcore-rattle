@@ -2,7 +2,8 @@
 //! A JSON object, sorted by its keys.
 
 use crate::value::Value;
-use serde::{Serialize, Serializer};
+use serde::Serialize;
+use serde::ser::{Sink, Written, entry};
 use std::collections::{BTreeMap, btree_map};
 use std::fmt;
 
@@ -172,7 +173,11 @@ impl Extend<(String, Value)> for Map<String, Value> {
 }
 
 impl Serialize for Map<String, Value> {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.collect_map(self.entries.iter())
+    fn to_sink(&self, sink: &mut dyn Sink) -> Written {
+        sink.open_object()?;
+        for (key, value) in self.entries.iter() {
+            entry(sink, key, value)?;
+        }
+        sink.close_object()
     }
 }

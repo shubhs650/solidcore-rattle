@@ -18,6 +18,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::blend_surface::{fillet_sheets, Fillet, FilletSheets, Section};
 use solidcore_ops::continuity::ContinuityTolerances;

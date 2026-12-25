@@ -33,7 +33,10 @@
 //! zone tolerance (`1e-5`, a toe within it of the boundary is on the face) or the strip's
 //! margin (the fit tolerance, at the toe) past the distance to the boundary.
 
-#![allow(clippy::unwrap_used, clippy::panic)] // test
+#![allow(clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test
 
 use solidcore::blend::foot_blend::{FootBlend, WELD_FIT_TOLERANCE};
 use solidcore::curve::curve::Curve;

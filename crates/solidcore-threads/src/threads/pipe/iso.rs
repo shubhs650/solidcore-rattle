@@ -16,6 +16,9 @@
 //!   to 0.1 mm), the fitting allowance and the useful thread lengths.
 //! - Rp: [`rp_limits`] gives the pitch and minor diameter limits, the gauge diameters plus and minus the
 //!   diametral tolerance (T2/2 turns x P/16).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{exact, float, Class, ClassLimits, Series, Size, Unit, ARITH};
 use crate::threads::num::{q, Ratio, Tie, Q};

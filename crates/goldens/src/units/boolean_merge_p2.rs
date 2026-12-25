@@ -14,6 +14,9 @@
 //! Tolerances may be the strings `"NaN"`, `"inf"`, `"-inf"` (JSON has no non-finite
 //! numbers). Failures are `status_<SmStatus>`-style integers in the first output slot
 //! as upstream reports them.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::boolean_merge_p5::{self as p5, Spec};
 use super::boolean_topology_intersector_p1::{brep_h, hd, Two, H, K_EDGE, K_FACE, K_VERTEX};
@@ -60,13 +63,12 @@ struct MatesIn {
 }
 
 impl ::serde::Serialize for MatesIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("MatesIn", 3)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("vertices", &self.vertices)?;
-        __state.serialize_field("faces", &self.faces)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "vertices", &self.vertices)?;
+        ::serde::ser::entry(__sink, "faces", &self.faces)?;
+        __sink.close_object()
     }
 }
 
@@ -131,47 +133,42 @@ enum Op {
 }
 
 impl ::serde::Serialize for Op {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Op::Construct => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 1)?;
-                __state.serialize_field("op", &"construct")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"construct")?;
+                __sink.close_object()
             }
             Op::MergeEdge { edgeuse, region } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 3)?;
-                __state.serialize_field("op", &"merge_edge")?;
-                __state.serialize_field("edgeuse", edgeuse)?;
-                __state.serialize_field("region", region)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"merge_edge")?;
+                ::serde::ser::entry(__sink, "edgeuse", edgeuse)?;
+                ::serde::ser::entry(__sink, "region", region)?;
+                __sink.close_object()
             }
             Op::MakeFaceuse { faceuse, region, new_faces } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 4)?;
-                __state.serialize_field("op", &"make_faceuse")?;
-                __state.serialize_field("faceuse", faceuse)?;
-                __state.serialize_field("region", region)?;
-                __state.serialize_field("new_faces", new_faces)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"make_faceuse")?;
+                ::serde::ser::entry(__sink, "faceuse", faceuse)?;
+                ::serde::ser::entry(__sink, "region", region)?;
+                ::serde::ser::entry(__sink, "new_faces", new_faces)?;
+                __sink.close_object()
             }
             Op::MergeAddedTopology { faces, edges, vertices, flags } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 5)?;
-                __state.serialize_field("op", &"merge_added_topology")?;
-                __state.serialize_field("faces", faces)?;
-                __state.serialize_field("edges", edges)?;
-                __state.serialize_field("vertices", vertices)?;
-                __state.serialize_field("flags", flags)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"merge_added_topology")?;
+                ::serde::ser::entry(__sink, "faces", faces)?;
+                ::serde::ser::entry(__sink, "edges", edges)?;
+                ::serde::ser::entry(__sink, "vertices", vertices)?;
+                ::serde::ser::entry(__sink, "flags", flags)?;
+                __sink.close_object()
             }
             Op::MergeAddedFace { face } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 2)?;
-                __state.serialize_field("op", &"merge_added_face")?;
-                __state.serialize_field("face", face)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"merge_added_face")?;
+                ::serde::ser::entry(__sink, "face", face)?;
+                __sink.close_object()
             }
         }
     }
@@ -284,19 +281,16 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeMap as _;
-        let mut __state = __serializer.serialize_map(None)?;
-        __state.serialize_entry(&"primary", &self.primary)?;
-        __state.serialize_entry(&"other", &self.other)?;
-        __state.serialize_entry(&"tol", &self.tol)?;
-        __state.serialize_entry(&"ang", &self.ang)?;
-        __state.serialize_entry(&"options", &self.options)?;
-        __state.serialize_entry(&"mates", &self.mates)?;
-        {
-            ::serde::Serialize::serialize(&self.op, ::serde::__private::FlatSerializer(&mut __state))?;
-        }
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "primary", &self.primary)?;
+        ::serde::ser::entry(__sink, "other", &self.other)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "ang", &self.ang)?;
+        ::serde::ser::entry(__sink, "options", &self.options)?;
+        ::serde::ser::entry(__sink, "mates", &self.mates)?;
+        ::serde::__private::flat(__sink, &self.op)?;
+        __sink.close_object()
     }
 }
 

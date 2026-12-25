@@ -5,7 +5,6 @@
 
 use crate::Outcome;
 use crate::edit::text_of;
-use std::fmt::Write;
 use syn::{Attribute, Data, DeriveInput, Fields, GenericParam, LitStr};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -97,7 +96,6 @@ struct Field {
     /// Its name, or its position in a tuple.
     member: String,
     key: String,
-    ty: String,
     default: Default_,
     skip_if: Option<String>,
     with: Option<String>,
@@ -190,7 +188,7 @@ fn container_attrs(attrs: &[Attribute]) -> Outcome<ContainerAttrs> {
     Ok(found)
 }
 
-fn shape(source: &str, fields: &Fields, rename_all: Option<Case>) -> Outcome<Shape> {
+fn shape(fields: &Fields, rename_all: Option<Case>) -> Outcome<Shape> {
     let form = match fields {
         Fields::Unit => Form::Unit,
         Fields::Named(_) => Form::Struct,
@@ -207,7 +205,6 @@ fn shape(source: &str, fields: &Fields, rename_all: Option<Case>) -> Outcome<Sha
         let mut it = Field {
             key: rename_all.map_or_else(|| plain.to_owned(), |case| case.field(plain)),
             member,
-            ty: text_of(source, &field.ty).to_owned(),
             default: Default_::Required,
             skip_if: None,
             with: None,
@@ -239,7 +236,7 @@ impl Container {
     pub fn read(source: &str, input: &DeriveInput) -> Outcome<Container> {
         let attrs = container_attrs(&input.attrs)?;
         let body = match &input.data {
-            Data::Struct(data) => Body::Struct(shape(source, &data.fields, attrs.rename_all)?),
+            Data::Struct(data) => Body::Struct(shape(&data.fields, attrs.rename_all)?),
             Data::Enum(data) => {
                 let mut variants = Vec::new();
                 for variant in &data.variants {
@@ -253,7 +250,7 @@ impl Container {
                         }
                         _ => refuse("variant", name),
                     })?;
-                    variants.push(Variant { name, key, shape: shape(source, &variant.fields, None)? });
+                    variants.push(Variant { name, key, shape: shape(&variant.fields, None)? });
                 }
                 Body::Enum(variants)
             }
@@ -321,15 +318,16 @@ impl Container {
     pub fn serialize(&self) -> Outcome<String> {
         let mut out = Code::new();
         out.open(&self.header(None, "::serde::Serialize"));
-        out.open(
-            "fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {",
-        );
+        out.open("fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {");
         if let Some(into) = &self.attrs.into {
             out.line(&format!("let value: {into} = ::std::convert::Into::into(self.clone());"));
-            out.line("::serde::Serialize::serialize(&value, __serializer)");
+            out.line("::serde::Serialize::to_sink(&value, __sink)");
         } else {
             match &self.body {
-                Body::Struct(shape) => self.serialize_struct(&mut out, shape)?,
+                Body::Struct(shape) => {
+                    let place = |field: &Field| format!("&self.{}", field.member);
+                    self.put_shape(&mut out, shape, None, place)?;
+                }
                 Body::Enum(variants) => self.serialize_enum(&mut out, variants)?,
             }
         }
@@ -338,88 +336,51 @@ impl Container {
         Ok(out.text)
     }
 
-    fn serialize_struct(&self, out: &mut Code, shape: &Shape) -> Outcome<()> {
-        let name = &self.name;
+    /// Puts what a struct or a variant holds, with the variant's `tag` and its key as an object's first entry.
+    fn put_shape(
+        &self,
+        out: &mut Code,
+        shape: &Shape,
+        tag: Option<(&str, &str)>,
+        place: impl Fn(&Field) -> String,
+    ) -> Outcome<()> {
         match shape.form {
-            Form::Unit => out.line(&format!("__serializer.serialize_unit_struct({name:?})")),
-            Form::Newtype => {
-                out.line(&format!("__serializer.serialize_newtype_struct({name:?}, &self.0)"));
-            }
+            Form::Unit if tag.is_none() => out.line("__sink.put_unit()"),
+            Form::Newtype => out.line(&format!("::serde::Serialize::to_sink({}, __sink)", place(&shape.fields[0]))),
             Form::Tuple => {
-                let count = shape.fields.len();
-                out.line("use ::serde::ser::SerializeTupleStruct as _;");
-                out.line(&format!(
-                    "let mut __state = __serializer.serialize_tuple_struct({name:?}, {count})?;"
-                ));
+                out.line("__sink.open_array()?;");
                 for field in &shape.fields {
-                    out.line(&format!("__state.serialize_field(&self.{})?;", field.member));
+                    out.line(&format!("::serde::ser::element(__sink, {})?;", place(field)));
                 }
-                out.line("__state.end()");
+                out.line("__sink.close_array()");
             }
-            Form::Struct if shape.fields.iter().any(|field| field.flatten) => {
-                out.line("use ::serde::ser::SerializeMap as _;");
-                out.line("let mut __state = __serializer.serialize_map(None)?;");
-                self.write_fields(out, &shape.fields, "serialize_entry", |field| format!("&self.{}", field.member))?;
-                out.line("__state.end()");
-            }
-            Form::Struct => {
-                out.line("use ::serde::ser::SerializeStruct as _;");
-                let length = length(&shape.fields, 0, |field| format!("&self.{}", field.member));
-                out.line(&format!(
-                    "let mut __state = __serializer.serialize_struct({name:?}, {length})?;"
-                ));
-                self.write_fields(out, &shape.fields, "serialize_field", |field| format!("&self.{}", field.member))?;
-                out.line("__state.end()");
+            Form::Unit | Form::Struct => {
+                out.line("__sink.open_object()?;");
+                if let Some((tag, key)) = tag {
+                    out.line(&format!("::serde::ser::entry(__sink, {tag:?}, &{key:?})?;"));
+                }
+                self.put_entries(out, &shape.fields, place)?;
+                out.line("__sink.close_object()");
             }
         }
         Ok(())
     }
 
-    fn write_fields(
-        &self,
-        out: &mut Code,
-        fields: &[Field],
-        method: &str,
-        place: impl Fn(&Field) -> String,
-    ) -> Outcome<()> {
+    fn put_entries(&self, out: &mut Code, fields: &[Field], place: impl Fn(&Field) -> String) -> Outcome<()> {
         for field in fields.iter().filter(|field| !field.skip) {
             let place = place(field);
-            if field.flatten {
-                if method != "serialize_entry" || field.with.is_some() {
-                    return Err("this flattened field has no rule".to_owned());
-                }
-                let condition = field.skip_if.as_ref().map_or(String::new(), |skip| format!("if !{skip}({place}) "));
-                out.open(&format!("{condition}{{"));
-                out.line(&format!(
-                    "::serde::Serialize::serialize({place}, ::serde::__private::FlatSerializer(&mut __state))?;"
-                ));
-                out.close("}");
-                continue;
-            }
             let key = &field.key;
-            let mut value = place.clone();
             if let Some(skip) = &field.skip_if {
                 out.open(&format!("if !{skip}({place}) {{"));
             }
-            if let Some(with) = &field.with {
-                if !self.params.is_empty() {
-                    return Err("serde's with in a generic type has no rule".to_owned());
+            match &field.with {
+                Some(_) if field.flatten => return Err("this flattened field has no rule".to_owned()),
+                None if field.flatten => out.line(&format!("::serde::__private::flat(__sink, {place})?;")),
+                None => out.line(&format!("::serde::ser::entry(__sink, {key:?}, {place})?;")),
+                Some(with) => {
+                    out.line(&format!("__sink.key({key:?})?;"));
+                    out.line(&format!("{with}::serialize({place}, ::serde::ser::To(__sink))?;"));
                 }
-                out.open("{");
-                out.line(&format!("struct __With<'a>(&'a {});", field.ty));
-                out.open("impl ::serde::Serialize for __With<'_> {");
-                out.open(
-                    "fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {",
-                );
-                out.line(&format!("{with}::serialize(self.0, __serializer)"));
-                out.close("}");
-                out.close("}");
-                value = format!("&__With({place})");
-            }
-            let key = if method == "serialize_entry" { format!("&{key:?}") } else { format!("{key:?}") };
-            out.line(&format!("__state.{method}({key}, {value})?;"));
-            if field.with.is_some() {
-                out.close("}");
             }
             if field.skip_if.is_some() {
                 out.close("}");
@@ -435,12 +396,13 @@ impl Container {
             return Ok(());
         }
         out.open("match self {");
-        for (index, variant) in variants.iter().enumerate() {
+        for variant in variants {
             let Variant { name: variant_name, key, shape } = variant;
-            let bound: Vec<String> = match shape.form {
-                Form::Struct => shape.fields.iter().map(|field| field.member.clone()).collect(),
-                _ => shape.fields.iter().map(|field| format!("__field{}", field.member)).collect(),
+            let place = |field: &Field| match shape.form {
+                Form::Struct => field.member.clone(),
+                _ => format!("__field{}", field.member),
             };
+            let bound: Vec<String> = shape.fields.iter().map(place).collect();
             let pattern = match shape.form {
                 Form::Unit => String::new(),
                 Form::Struct if shape.fields.is_empty() => " {}".to_owned(),
@@ -457,131 +419,50 @@ impl Container {
                 _ => format!("({})", bound.join(", ")),
             };
             let arm = format!("{name}::{variant_name}{pattern} =>");
-            let place = |field: &Field| field.member.clone();
 
-            if let (Some(tag), Some(content)) = (&self.attrs.tag, &self.attrs.content) {
-                let length = match shape.form {
-                    Form::Unit => 1,
-                    Form::Newtype => 2,
-                    _ => return Err("a tuple or a struct beside a tag and a content has no rule".to_owned()),
-                };
-                out.open(&format!("{arm} {{"));
-                out.line("use ::serde::ser::SerializeStruct as _;");
-                out.line(&format!("let mut __state = __serializer.serialize_struct({name:?}, {length})?;"));
-                out.line(&format!("__state.serialize_field({tag:?}, &{key:?})?;"));
-                if shape.form == Form::Newtype {
-                    out.line(&format!("__state.serialize_field({content:?}, __field0)?;"));
-                }
-                out.line("__state.end()");
-                out.close("}");
-                continue;
-            }
-            if let Some(tag) = &self.attrs.tag {
-                match shape.form {
-                    Form::Struct if shape.fields.iter().any(|field| field.flatten) => {
-                        out.open(&format!("{arm} {{"));
-                        out.line("use ::serde::ser::SerializeMap as _;");
-                        out.line("let mut __state = __serializer.serialize_map(None)?;");
-                        out.line(&format!("__state.serialize_entry(&{tag:?}, &{key:?})?;"));
-                        self.write_fields(out, &shape.fields, "serialize_entry", place)?;
-                        out.line("__state.end()");
-                        out.close("}");
+            match (&self.attrs.tag, &self.attrs.content) {
+                (Some(tag), Some(content)) => {
+                    out.open(&format!("{arm} {{"));
+                    out.line("__sink.open_object()?;");
+                    out.line(&format!("::serde::ser::entry(__sink, {tag:?}, &{key:?})?;"));
+                    match shape.form {
+                        Form::Unit => {}
+                        Form::Newtype => out.line(&format!("::serde::ser::entry(__sink, {content:?}, __field0)?;")),
+                        _ => return Err("a tuple or a struct beside a tag and a content has no rule".to_owned()),
                     }
+                    out.line("__sink.close_object()");
+                    out.close("}");
+                }
+                (Some(tag), None) => match shape.form {
                     Form::Unit | Form::Struct => {
                         out.open(&format!("{arm} {{"));
-                        out.line("use ::serde::ser::SerializeStruct as _;");
-                        let length = length(&shape.fields, 1, place);
-                        out.line(&format!(
-                            "let mut __state = __serializer.serialize_struct({name:?}, {length})?;"
-                        ));
-                        out.line(&format!("__state.serialize_field({tag:?}, &{key:?})?;"));
-                        self.write_fields(out, &shape.fields, "serialize_field", place)?;
-                        out.line("__state.end()");
+                        self.put_shape(out, shape, Some((tag, key)), place)?;
                         out.close("}");
                     }
                     Form::Newtype => out.line(&format!(
-                        "{arm} ::serde::__private::serialize_tagged_newtype(__serializer, {name:?}, {variant_name:?}, {tag:?}, {key:?}, __field0),"
+                        "{arm} ::serde::__private::tagged(__sink, {name:?}, {variant_name:?}, {tag:?}, {key:?}, __field0),"
                     )),
-                    Form::Tuple => {
-                        return Err("serde refuses a tuple variant beside a tag".to_owned());
-                    }
+                    Form::Tuple => return Err("serde refuses a tuple variant beside a tag".to_owned()),
+                },
+                _ if self.attrs.untagged => {
+                    out.open(&format!("{arm} {{"));
+                    self.put_shape(out, shape, None, place)?;
+                    out.close("}");
                 }
-                continue;
-            }
-
-            if self.attrs.untagged {
-                match shape.form {
-                    Form::Unit => out.line(&format!("{arm} __serializer.serialize_unit(),")),
+                _ => match shape.form {
+                    Form::Unit => out.line(&format!("{arm} __sink.put_variant({key:?}),")),
                     Form::Newtype => {
-                        out.line(&format!("{arm} ::serde::Serialize::serialize(__field0, __serializer),"));
+                        out.line(&format!("{arm} ::serde::ser::variant(__sink, {key:?}, __field0),"));
                     }
-                    Form::Tuple => {
+                    Form::Tuple | Form::Struct => {
                         out.open(&format!("{arm} {{"));
-                        out.line("use ::serde::ser::SerializeTuple as _;");
-                        out.line(&format!(
-                            "let mut __state = __serializer.serialize_tuple({})?;",
-                            bound.len()
-                        ));
-                        for field in &bound {
-                            out.line(&format!("__state.serialize_element({field})?;"));
-                        }
-                        out.line("__state.end()");
+                        out.line(&format!("__sink.open_variant({key:?})?;"));
+                        self.put_shape(out, shape, None, place)?;
+                        out.append("?;");
+                        out.line("__sink.close_variant()");
                         out.close("}");
                     }
-                    Form::Struct if shape.fields.iter().any(|field| field.flatten) => {
-                        out.open(&format!("{arm} {{"));
-                        out.line("use ::serde::ser::SerializeMap as _;");
-                        out.line("let mut __state = __serializer.serialize_map(None)?;");
-                        self.write_fields(out, &shape.fields, "serialize_entry", place)?;
-                        out.line("__state.end()");
-                        out.close("}");
-                    }
-                    Form::Struct => {
-                        out.open(&format!("{arm} {{"));
-                        out.line("use ::serde::ser::SerializeStruct as _;");
-                        let length = length(&shape.fields, 0, place);
-                        out.line(&format!(
-                            "let mut __state = __serializer.serialize_struct({name:?}, {length})?;"
-                        ));
-                        self.write_fields(out, &shape.fields, "serialize_field", place)?;
-                        out.line("__state.end()");
-                        out.close("}");
-                    }
-                }
-                continue;
-            }
-
-            match shape.form {
-                Form::Unit => out.line(&format!(
-                    "{arm} __serializer.serialize_unit_variant({name:?}, {index}, {key:?}),"
-                )),
-                Form::Newtype => out.line(&format!(
-                    "{arm} __serializer.serialize_newtype_variant({name:?}, {index}, {key:?}, __field0),"
-                )),
-                Form::Tuple => {
-                    out.open(&format!("{arm} {{"));
-                    out.line("use ::serde::ser::SerializeTupleVariant as _;");
-                    out.line(&format!(
-                        "let mut __state = __serializer.serialize_tuple_variant({name:?}, {index}, {key:?}, {})?;",
-                        bound.len()
-                    ));
-                    for field in &bound {
-                        out.line(&format!("__state.serialize_field({field})?;"));
-                    }
-                    out.line("__state.end()");
-                    out.close("}");
-                }
-                Form::Struct => {
-                    out.open(&format!("{arm} {{"));
-                    out.line("use ::serde::ser::SerializeStructVariant as _;");
-                    let length = length(&shape.fields, 0, place);
-                    out.line(&format!(
-                        "let mut __state = __serializer.serialize_struct_variant({name:?}, {index}, {key:?}, {length})?;"
-                    ));
-                    self.write_fields(out, &shape.fields, "serialize_field", place)?;
-                    out.line("__state.end()");
-                    out.close("}");
-                }
+                },
             }
         }
         out.close("}");
@@ -922,18 +803,6 @@ fn keys(fields: &[Field]) -> String {
 }
 
 /// How many fields will be written, as an expression.
-fn length(fields: &[Field], more: usize, place: impl Fn(&Field) -> String) -> String {
-    let always =
-        more + fields.iter().filter(|field| !field.skip && field.skip_if.is_none()).count();
-    let mut text = always.to_string();
-    for field in fields.iter().filter(|field| !field.skip) {
-        if let Some(skip) = &field.skip_if {
-            let _ = write!(text, " + usize::from(!{skip}({}))", place(field));
-        }
-    }
-    text
-}
-
 /// Code that is being written, with its indentation.
 struct Code {
     text: String,
@@ -943,6 +812,13 @@ struct Code {
 impl Code {
     fn new() -> Code {
         Code { text: String::new(), depth: 0 }
+    }
+
+    /// Adds to the end of the last line.
+    fn append(&mut self, more: &str) {
+        self.text.truncate(self.text.trim_end().len());
+        self.text.push_str(more);
+        self.text.push('\n');
     }
 
     fn line(&mut self, line: &str) {

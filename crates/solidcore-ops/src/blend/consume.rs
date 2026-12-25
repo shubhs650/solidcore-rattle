@@ -20,6 +20,9 @@
 //!
 //! Every face is the kernel's own (the heal's extensions, the blend's surfaces); nothing here
 //! computes geometry.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeSet;
 

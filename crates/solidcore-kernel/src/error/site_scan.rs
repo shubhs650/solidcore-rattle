@@ -34,7 +34,7 @@
 //! its calls elsewhere would not be seen: make it private, or list it as a
 //! [`Builder::Shared`] helper of the files that call it.
 
-use super::bare_scan::{crate_library_files, is_ident, library_code, match_close};
+use super::bare_scan::{crate_library_files, cut_crates, is_ident, library_code, match_close};
 use std::ops::Range;
 use std::path::Path;
 use std::sync::OnceLock;
@@ -912,13 +912,16 @@ fn crate_sources() -> &'static [(String, String)] {
         let local = solidcore.join("../solidcore-local");
         let meshfit = solidcore.join("../solidcore-meshfit");
         let mut out = Vec::new();
+        // The kernel's library code is in the crates that tools/port cut from it.
+        for dir in cut_crates() {
+            let name = dir.file_name().unwrap().to_string_lossy().into_owned();
+            for (relative, text) in crate_library_files(&dir, 1) {
+                out.push((format!("{name}/src/{relative}"), library_code(&text)));
+            }
+        }
+        assert!(out.len() >= 680, "{} files of the cut crates", out.len());
         for (name, dir, least) in [
             ("solidcore", solidcore, 200),
-            ("solidcore-base", &*solidcore.join("../solidcore-base"), 80),
-            ("solidcore-geom", &*solidcore.join("../solidcore-geom"), 80),
-            ("solidcore-geometry", &*solidcore.join("../solidcore-geometry"), 300),
-            ("solidcore-intersect", &*solidcore.join("../solidcore-intersect"), 20),
-            ("solidcore-brep", &*solidcore.join("../solidcore-brep"), 200),
             ("solidcore-blend", &*blend, 100),
             ("solidcore-deform", &*deform, 3),
             ("solidcore-forms", &*forms, 10),

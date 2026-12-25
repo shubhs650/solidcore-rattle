@@ -21,13 +21,12 @@ pub struct CurvePoint {
 }
 
 impl ::serde::Serialize for CurvePoint {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CurvePoint", 3)?;
-        __state.serialize_field("parameter", &self.parameter)?;
-        __state.serialize_field("point", &self.point)?;
-        __state.serialize_field("distance", &self.distance)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "parameter", &self.parameter)?;
+        ::serde::ser::entry(__sink, "point", &self.point)?;
+        ::serde::ser::entry(__sink, "distance", &self.distance)?;
+        __sink.close_object()
     }
 }
 
@@ -72,14 +71,13 @@ pub struct CurveRayPoint {
 }
 
 impl ::serde::Serialize for CurveRayPoint {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CurveRayPoint", 4)?;
-        __state.serialize_field("parameter", &self.parameter)?;
-        __state.serialize_field("point", &self.point)?;
-        __state.serialize_field("on_ray", &self.on_ray)?;
-        __state.serialize_field("distance", &self.distance)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "parameter", &self.parameter)?;
+        ::serde::ser::entry(__sink, "point", &self.point)?;
+        ::serde::ser::entry(__sink, "on_ray", &self.on_ray)?;
+        ::serde::ser::entry(__sink, "distance", &self.distance)?;
+        __sink.close_object()
     }
 }
 
@@ -128,14 +126,13 @@ pub struct Crossing {
 }
 
 impl ::serde::Serialize for Crossing {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Crossing", 4)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("on_a", &self.on_a)?;
-        __state.serialize_field("on_b", &self.on_b)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "on_a", &self.on_a)?;
+        ::serde::ser::entry(__sink, "on_b", &self.on_b)?;
+        __sink.close_object()
     }
 }
 
@@ -187,15 +184,16 @@ pub enum PlaneSection {
 }
 
 impl ::serde::Serialize for PlaneSection {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            PlaneSection::InPlane => __serializer.serialize_unit_variant("PlaneSection", 0, "in_plane"),
+            PlaneSection::InPlane => __sink.put_variant("in_plane"),
             PlaneSection::Meets { points, in_plane } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("PlaneSection", 1, "meets", 2)?;
-                __state.serialize_field("points", points)?;
-                __state.serialize_field("in_plane", in_plane)?;
-                __state.end()
+                __sink.open_variant("meets")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "points", points)?;
+                ::serde::ser::entry(__sink, "in_plane", in_plane)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -246,12 +244,11 @@ pub struct PlanePart {
 }
 
 impl ::serde::Serialize for PlanePart {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("PlanePart", 2)?;
-        __state.serialize_field("interval", &self.interval)?;
-        __state.serialize_field("ends", &self.ends)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "interval", &self.interval)?;
+        ::serde::ser::entry(__sink, "ends", &self.ends)?;
+        __sink.close_object()
     }
 }
 
@@ -294,11 +291,11 @@ pub enum CubicStanding {
 }
 
 impl ::serde::Serialize for CubicStanding {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            CubicStanding::Chord => __serializer.serialize_unit_variant("CubicStanding", 0, "chord"),
-            CubicStanding::Curve => __serializer.serialize_unit_variant("CubicStanding", 1, "curve"),
-            CubicStanding::Refused => __serializer.serialize_unit_variant("CubicStanding", 2, "refused"),
+            CubicStanding::Chord => __sink.put_variant("chord"),
+            CubicStanding::Curve => __sink.put_variant("curve"),
+            CubicStanding::Refused => __sink.put_variant("refused"),
         }
     }
 }
@@ -339,12 +336,11 @@ pub struct CubicPiece {
 }
 
 impl ::serde::Serialize for CubicPiece {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CubicPiece", 2)?;
-        __state.serialize_field("points", &self.points)?;
-        __state.serialize_field("standing", &self.standing)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "points", &self.points)?;
+        ::serde::ser::entry(__sink, "standing", &self.standing)?;
+        __sink.close_object()
     }
 }
 
@@ -384,12 +380,11 @@ pub struct FitSplineBounds {
 }
 
 impl ::serde::Serialize for FitSplineBounds {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("FitSplineBounds", 2)?;
-        __state.serialize_field("deviation", &self.deviation)?;
-        __state.serialize_field("bulge", &self.bulge)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "deviation", &self.deviation)?;
+        ::serde::ser::entry(__sink, "bulge", &self.bulge)?;
+        __sink.close_object()
     }
 }
 
@@ -509,48 +504,43 @@ pub enum EllipseTarget {
 }
 
 impl ::serde::Serialize for EllipseTarget {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             EllipseTarget::Point { point } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EllipseTarget", 2)?;
-                __state.serialize_field("kind", &"point")?;
-                __state.serialize_field("point", point)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"point")?;
+                ::serde::ser::entry(__sink, "point", point)?;
+                __sink.close_object()
             }
             EllipseTarget::Segment { start, end } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EllipseTarget", 3)?;
-                __state.serialize_field("kind", &"segment")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"segment")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                __sink.close_object()
             }
             EllipseTarget::Arc { center, normal, start, radius, angle } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EllipseTarget", 6)?;
-                __state.serialize_field("kind", &"arc")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("normal", normal)?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("angle", angle)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"arc")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "normal", normal)?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "angle", angle)?;
+                __sink.close_object()
             }
             EllipseTarget::Plane { point, normal } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EllipseTarget", 3)?;
-                __state.serialize_field("kind", &"plane")?;
-                __state.serialize_field("point", point)?;
-                __state.serialize_field("normal", normal)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"plane")?;
+                ::serde::ser::entry(__sink, "point", point)?;
+                ::serde::ser::entry(__sink, "normal", normal)?;
+                __sink.close_object()
             }
             EllipseTarget::Ellipse { curve } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EllipseTarget", 2)?;
-                __state.serialize_field("kind", &"ellipse")?;
-                __state.serialize_field("curve", curve)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"ellipse")?;
+                ::serde::ser::entry(__sink, "curve", curve)?;
+                __sink.close_object()
             }
         }
     }
@@ -676,16 +666,15 @@ pub struct EllipseClosest {
 }
 
 impl ::serde::Serialize for EllipseClosest {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("EllipseClosest", 6)?;
-        __state.serialize_field("parameter", &self.parameter)?;
-        __state.serialize_field("on_ellipse", &self.on_ellipse)?;
-        __state.serialize_field("on_target", &self.on_target)?;
-        __state.serialize_field("distance", &self.distance)?;
-        __state.serialize_field("certified", &self.certified)?;
-        __state.serialize_field("gap", &self.gap)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "parameter", &self.parameter)?;
+        ::serde::ser::entry(__sink, "on_ellipse", &self.on_ellipse)?;
+        ::serde::ser::entry(__sink, "on_target", &self.on_target)?;
+        ::serde::ser::entry(__sink, "distance", &self.distance)?;
+        ::serde::ser::entry(__sink, "certified", &self.certified)?;
+        ::serde::ser::entry(__sink, "gap", &self.gap)?;
+        __sink.close_object()
     }
 }
 

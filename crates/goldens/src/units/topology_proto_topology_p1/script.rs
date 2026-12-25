@@ -3,6 +3,9 @@
 //! wrapper and its shim. The generators of units `topology.proto_topology_p1` to `_p3`
 //! redraw a script until its encoding ([`super::cpp_input`]) keeps the contract
 //! ([`keeps_contract`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::nurbs::math::NOW;
 

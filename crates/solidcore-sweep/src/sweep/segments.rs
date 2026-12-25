@@ -657,6 +657,9 @@ fn walls_along(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use std::f64::consts::FRAC_PI_2;
 
     use super::*;

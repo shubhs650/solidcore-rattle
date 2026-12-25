@@ -29,6 +29,9 @@
 //!
 //! Bounded work: at most [`PIECE_BUDGET`] halvings over one wall and its edges, each piece
 //! halved at most [`MAX_DEPTH`] times, no recursion (a work list).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::certificate::NurbsCurve;
 use crate::blend::fillet_section::interval::Ivl;
@@ -422,6 +425,9 @@ pub fn clear_of(h: &[Grid; 4], o: Point3, x: Vec3, y: Vec3, budget: &mut usize) 
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     /// The patch of a cylinder of radius `r` about Z: a rational quadratic quarter arc in u

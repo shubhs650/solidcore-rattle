@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::cylinder_wall` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::cylinder_wall::*;
+pub use ::solidcore_geometry2::surface::cylinder_wall::*;
 
 use crate::math::det;
 

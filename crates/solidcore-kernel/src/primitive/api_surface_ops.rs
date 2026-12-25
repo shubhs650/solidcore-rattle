@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `primitive::api_surface_ops` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::primitive::api_surface_ops::*;
+pub use ::solidcore_brep8::primitive::api_surface_ops::*;
 
 use crate::curve::curve::Curve;
 use crate::error::primitive::PrimitiveFailure;
@@ -16,6 +16,7 @@ use crate::surface::surface::Surface;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

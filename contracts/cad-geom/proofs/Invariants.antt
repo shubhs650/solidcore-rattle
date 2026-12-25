@@ -1,0 +1,12 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.cad_geom.crate.given use interval-rounded-impl-Mul-for-Ivl-mul-given
+from Rattle.cad_geom.specs use HaveSpanned, Spans
+
+-- lo and hi span the products that the loop has seen, and the first one before it.
+abbrev pub interval-rounded-impl-Mul-for-Ivl-mul {𝓁} : interval-rounded-impl-Mul-for-Ivl-mul-given {𝓁, _}
+interval-rounded-impl-Mul-for-Ivl-mul = record {
+  loop-pi = λ now. Spans now.lo now.hi now.lo-initial × HaveSpanned now.lo now.hi now.pi-iterator-initial now.pi-iterator;
+}

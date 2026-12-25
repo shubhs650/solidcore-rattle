@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::planar_section` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::planar_section::*;
+pub use ::solidcore_brep6::topology::brep::planar_section::*;
 
 use crate::curve::curve::Curve;
 use crate::error::topology::TopologyFailure;
@@ -32,8 +32,8 @@ use crate::topology::{Brep, FaceId};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::math::det;
 

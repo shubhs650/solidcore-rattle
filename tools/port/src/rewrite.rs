@@ -286,14 +286,14 @@ pub fn catches(source: &str, is_test_file: bool) -> Outcome<String> {
     fn search(tokens: TokenStream, in_tests: bool, edits: &mut Edits) {
         let tokens: Vec<TokenTree> = tokens.into_iter().collect();
         let text = |at: Option<usize>| at.and_then(|at| tokens.get(at)).map(ToString::to_string).unwrap_or_default();
-        // Whether the item that is being read has `#[cfg(test)]`.
+        // Whether the item that is being read has `#[cfg(test)]` or `#[test]`.
         let mut only_tests = false;
         for (at, token) in tokens.iter().enumerate() {
             match token {
                 TokenTree::Group(group) => {
                     let inside = group.stream().to_string().replace(' ', "");
                     if at > 0 && text(at.checked_sub(1)) == "#" {
-                        only_tests |= inside == "cfg(test)";
+                        only_tests |= inside == "cfg(test)" || inside == "test";
                         continue;
                     }
                     search(group.stream(), in_tests || only_tests, edits);
@@ -453,5 +453,24 @@ impl<'ast> Visit<'ast> for Rewriter<'_> {
     fn visit_item_enum(&mut self, item: &'ast syn::ItemEnum) {
         self.item(&item.attrs, item);
         syn::visit::visit_item_enum(self, item);
+    }
+
+    /// Joins an `impl Serialize` that is written by hand to `support/serde`, whose values write themselves to a sink.
+    fn visit_item_impl(&mut self, item: &'ast syn::ItemImpl) {
+        syn::visit::visit_item_impl(self, item);
+        let is_serialize = item.trait_.as_ref().and_then(|(_, path, _)| path.segments.last()).is_some_and(|it| it.ident == "Serialize");
+        let Some(first) = item.items.first().filter(|_| is_serialize) else { return };
+        let start = range_of(first).start;
+        let indent = indentation(self.source, start);
+        self.edits.insert(
+            line_start(self.source, start),
+            format!(
+                "{indent}fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {{
+{indent}    ::serde::Serialize::serialize(self, ::serde::ser::To(__sink))
+{indent}}}
+
+"
+            ),
+        );
     }
 }

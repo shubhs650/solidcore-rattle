@@ -2,6 +2,9 @@
 //! The UNJ family against the database: every row of `all/limits-unj.csv`, the UNJ rows of `catalogue/threads.csv`,
 //! the kept cells and the misprints by name, the ties, the sizes once filed under another series in the series of
 //! the tables that print them, and hostile input to every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common::{
     self, compare, failure, read_csv, Comparison, Covered, Table, HOSTILE_F64, HOSTILE_TEXT,

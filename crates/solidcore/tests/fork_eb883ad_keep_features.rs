@@ -7,7 +7,10 @@
 //! of radius r takes the band y < r off the top and z > 20 - r off the front, so at r 8 the
 //! footprint lies inside the band, at r 1.9 the band stops short of it. Mirrored in z = 10 the
 //! boss hangs under the block and the bottom front edge is rounded.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 use solidcore::math::det;
 
 #[path = "support/volume_leak.rs"]

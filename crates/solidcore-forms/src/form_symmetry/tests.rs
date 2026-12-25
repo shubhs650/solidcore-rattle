@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Expected positions are the cage before it was pulled apart, or written out by hand.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use super::*;
 use crate::form_cage::{build, CageGeometry, Primitive};
 use cad_geom::det;

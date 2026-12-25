@@ -1,22 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Brings the traits into scope that the cut of the kernel makes of methods (see `cut.rs`), wherever a crate above
-//! the kernel calls one of them.
+//! Brings the traits into scope that a cut makes of methods (see `cut.rs`), wherever a crate above calls one of them.
 
 use crate::Outcome;
 use crate::edit::{Edits, range_of};
 use std::ops::Range;
 use syn::Item;
-
-/// The methods that `tools/port/cut.txt` moves above their type, each with the type's name.
-pub fn moved(cut: &str) -> Vec<(String, String)> {
-    let mut found = Vec::new();
-    for key in cut.lines().filter_map(|line| line.strip_prefix("above impl ")) {
-        let (ty, method) = key.rsplit_once("::").unwrap_or_default();
-        let ty = ty.split('<').next().unwrap_or_default();
-        found.push((ty.to_owned(), method.split('#').next().unwrap_or_default().to_owned()));
-    }
-    found
-}
 
 fn is_part(it: char) -> bool {
     it.is_alphanumeric() || it == '_'
@@ -58,7 +46,7 @@ fn module(source: &str, items: &[Item], region: Range<usize>, start: usize, abou
     }
 }
 
-/// `kernel` is how the file names the crate that has the traits.
+/// `moved` has the methods, each with its type, and `kernel` is how the file names the crate that has the traits.
 pub fn methods(source: String, moved: &[(String, String)], kernel: &str) -> Outcome<String> {
     let about = |text: &str| moved.iter().any(|(ty, method)| calls(text, ty, method));
     if !about(&source) {
@@ -80,7 +68,7 @@ mod tests {
 
     #[test]
     fn only_a_module_that_calls_one_gets_the_import() {
-        let moved = moved("module a base\nabove impl Brep::check\nabove impl Tree<T>::new\n");
+        let moved = [("Brep", "check"), ("Tree", "new")].map(|(ty, method)| (ty.to_owned(), method.to_owned()));
         let text = "//! Docs.\n\nfn a() { b.recheck(); b.check_all(); }\nmod x {\n    //! More.\n    fn f(b: &Brep) { b.check(); }\n    mod y { fn f() { Tree::new(); } }\n}\n";
         let new = methods(text.to_owned(), &moved, "::k").unwrap();
         assert_eq!(new.matches("use ::k::methods::*;").count(), 2, "{new}");

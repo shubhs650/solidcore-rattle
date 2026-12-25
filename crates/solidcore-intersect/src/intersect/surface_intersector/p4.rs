@@ -123,6 +123,7 @@
 //!   distance. The forward value is restored after the extension.
 //! - **Not ported here.** The `SM_DEBUG_CODE` blocks (graphics, dumps), the
 //!   `SM_ASSERT`s and the point-count warnings (`MSG`).
+use crate::methods::*;
 
 use crate::blend::fillet_law::FilletLaw;
 use crate::curve::curve::p5::make_curve_cache;

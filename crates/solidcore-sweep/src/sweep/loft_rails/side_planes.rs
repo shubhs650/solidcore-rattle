@@ -171,6 +171,9 @@
 //! refused first, by the turn, in its words.
 //!
 //! Upstream: none (SMLib has no loft along rails; SolidCraft's station map turned the station).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::Affine;
 use crate::math::{Point3, Vec3};
@@ -666,6 +669,9 @@ fn other(k: f64, fit: RailFit) -> f64 {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::super::{move_rail_station, station_map, turn_map};
     use super::{side_planes, SidePlane, FLAT, ROUNDING};
     use crate::math::{Point3, Vec3};

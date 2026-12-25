@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::approximate` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface::approximate::*;
+pub use ::solidcore_geometry9::surface::surface::approximate::*;
 
 use std::borrow::Cow;
 
@@ -28,6 +28,7 @@ use super::p2::{Surface, SurfaceKind, B_SPLINE_SURFACE_TYPE, MAX_GEOMETRY_NESTIN
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::math::EFF_ZERO;

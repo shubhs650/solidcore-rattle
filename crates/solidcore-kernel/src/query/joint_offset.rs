@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::joint_offset` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::joint_offset::*;
+pub use ::solidcore_brep2::query::joint_offset::*;
 
 use crate::error::{Result, SolidError};
 use crate::math::Vec3;

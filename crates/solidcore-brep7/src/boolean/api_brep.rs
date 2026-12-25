@@ -1,0 +1,2010 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! High-level boolean entry points (`SM_API`): two-B-rep booleans (union, difference,
+//! intersection, merge, with or without merge options, non-manifold, with the
+//! intersection edges, piecewise), planar 2D booleans, N-ary booleans over a list of
+//! B-reps, booleans between lists of B-reps or surfaces, and CSG trees in postfix
+//! notation.
+//!
+//! Upstream: `source/SM_API/src/SmApiBrep.cpp`, `source/SM_API/inc/SmApiBrep.h`.
+//!
+//! | Rust                                          | Upstream                                     |
+//! |-----------------------------------------------|----------------------------------------------|
+//! | `merge_breps_inputs_are_valid` (private)      | `SmApiMergeBrepsInputsAreValid` (static)     |
+//! | `merge_breps_kernel_operation` (private)      | `SmApiMergeBrepsKernelOperation` (static)    |
+//! | `validate_boolean_operands` (private)         | `SmApiValidateBooleanOperands` (static)      |
+//! | `merge_boolean` (private)                     | the shared body of the two-B-rep entry points |
+//! | [`boolean`], [`BooleanOutcome`]               | `SmApiBoolean`                               |
+//! | [`boolean_union`]                             | `SmApiBooleanUnion`                          |
+//! | [`boolean_difference`]                        | `SmApiBooleanDifference`                     |
+//! | [`boolean_intersection`]                      | `SmApiBooleanIntersection`                   |
+//! | [`boolean_merge`]                             | `SmApiBooleanMerge`                          |
+//! | [`merge_breps`]                               | `SmApiMergeBreps`                            |
+//! | [`boolean_with_options`]                      | `SmApiBooleanWithOptions`                    |
+//! | [`boolean_with_curves`], [`BooleanWithCurves`] | `SmApiBooleanWithCurves`                    |
+//! | [`boolean_2d`], [`Boolean2dOutcome`]          | `SmApiBoolean2d`                             |
+//! | [`non_manifold_boolean`]                      | `SmApiNonManifoldBoolean`                    |
+//! | [`piecewise_merge`], [`PiecewiseMergeOutcome`] | `SmApiPiecewiseMerge`                       |
+//! | [`boolean_lists`], [`BooleanListsResult`]     | `SmApiBooleanLists`                          |
+//! | [`boolean_trees`]                             | `SmApiBooleanTrees`                          |
+//! | [`tessellate_boundaries`]                     | `SmApiTessellateBoundaries`                  |
+//!
+//! Deviations:
+//! - **Ownership.** Upstream passes `SmBrep*` operands that the kernel modifies in
+//!   place (the first becomes `rpResult`) or deletes (the second). The port takes the
+//!   operands by value and returns the result; a second operand upstream keeps
+//!   (`SM_BO_PARTIAL_MERGE`, `SM_BO_IMPRINT_CLASSIFY`, `bKeepOtherBrep`) is handed
+//!   back in [`BooleanOutcome::other`]. A `NULL` operand, the same B-rep passed twice
+//!   (`SmApiValidateBooleanOperands`) and a `NULL` or duplicate list entry
+//!   (`SmApiMergeBrepsInputsAreValid`) cannot be expressed with owned values, so those
+//!   checks reduce to the remaining ones. Operands rejected by a two-B-rep entry point
+//!   are dropped (upstream leaves them with the caller); [`merge_breps`] takes the list
+//!   `&mut` and leaves it untouched on rejection, as upstream. [`boolean_2d`] hands both
+//!   operands back when upstream leaves them unassigned (an operand without faces);
+//!   [`piecewise_merge`] always hands the second operand back (upstream imprints but
+//!   does not delete it).
+//! - **Intersection edges.** [`boolean_with_curves`] returns `SmMerge::m_vEdges` (the
+//!   common edges `ManifoldBoolean` collected on the first B-rep, which
+//!   `NonManifoldBoolean` also runs) as ids into the result, in that order. Upstream
+//!   copies the non-null pointers without checking that the edges survived the rest of
+//!   the merge; an id may likewise name an edge the result no longer has.
+//! - **Out-params.** `rpResult`, `rResultBreps` / `rResultSurfaces` are return values;
+//!   on failure there is none (upstream clears `rpResult`).
+//! - **Context.** `SmApiGetOrCreateContext()` is the caller's [`Kernel`], taken by
+//!   every entry point (the merge engine reads its tolerances).
+//! - **Statuses.** `SM_ERR_INVALID_INPUT` is [`SolidError::InvalidInput`]; `SM_ERR`
+//!   is a [`SolidError::Failed`] whose comparison status is [`crate::error::SM_ERR`].
+//! - **2D booleans.** [`boolean_2d`] runs `SmPrimitiveCreation::Boolean2D` (static
+//!   upstream) on a [`PrimitiveCreation`] without primitive B-rep, as `merge::p3` does
+//!   for planar list operands, with the operands' marks and an arena-only notification
+//!   store ([`CopyNotifyState`]).
+//! - **Piecewise merge.** [`piecewise_merge`] builds `SmMerge(*pContext, pBrep1,
+//!   pBrep2)` as a merge session of a [`PrimitiveModel`] over both operands and runs its
+//!   `PiecewiseMerge(NULL, FALSE, bCreateNewBrepsForFaces, rpResult)`.
+//! - **Dependencies.** List folding and tree evaluation call `merge::p3`; its
+//!   construction and topology calls retain narrowly scoped dependency errors. The
+//!   two-B-rep entry points build the merge (`boolean.merge_p2`, through
+//!   `merge::p3`'s `DependencyMerge`, which keeps it as the `boolean.merge_p4` engine),
+//!   then call `SmBrep::IsManifoldSolid` (`topology.brep_p2`) and `ManifoldBoolean`
+//!   (`boolean.merge_p4`) or `NonManifoldBoolean` (`boolean.merge_p3`).
+//! - **List context.** `boolean_lists` takes a mutable kernel for the connected
+//!   component traversal's mark locks.
+//! - **Nullable tree output.** Tree operands are `Option<Brep>` slots, preserving
+//!   consumed entries on failure and defined null outputs of repeated leaves.
+//! - **Attributes.** Upstream's attributes live on the operands' objects, which the merge
+//!   edits in place. Here each [`Brep`] owns its attributes ([`Brep::add_attribute`]):
+//!   the two-B-rep entry points move both operands' attributes into the merge's store
+//!   under the merge's names of their objects, the merge's notifications propagate them
+//!   with SMLib's handlers, and the attributes left on the result's (and a kept other
+//!   B-rep's) objects go back to those B-reps; those of objects the merge deleted are
+//!   cleared as upstream's destructors do. A reference attribute on objects of both
+//!   returned B-reps becomes one attribute per B-rep. [`merge_breps`] and
+//!   [`boolean_trees`] do the same for every merge they run. [`boolean_lists`] carries
+//!   each list B-rep's attributes into its operand copies (`SM_NO_COPY`), through the
+//!   merge and to every component B-rep it returns; a reference attribute shared by
+//!   several output B-reps (or with the inputs, which keep theirs) becomes one per
+//!   B-rep. `SM_BO_EXTRACT_SEPARATE`'s component B-reps are not returned by any entry
+//!   point here (it is rejected), so their attributes stay in the merge's store.
+//! - The debug drawing (`SM_DEBUG_CODE`) and `SM_ASSERT_VALID` checks are not ported.
+//! - **`SmApiTessellateBoundaries`.** The B-rep is a reference (no `NULL` check); its
+//!   out-arrays are the returned [`BoundaryTessellation`], whose `complete` flag is
+//!   upstream's `SM_ERR` with partial output. An invalid angle tolerance is
+//!   [`SolidError::InvalidInput`] (upstream clears the arrays).
+//! - **Cached topology.** Every returned B-rep has the port's own cached fields
+//!   ([`crate::topology::Edge::vertices`], `Face::shell`, ..., which topology edits
+//!   inside the merge do not maintain) rewritten from its use links by
+//!   [`Brep::refresh_cached_topology`]; nothing else changes.
+pub use ::solidcore_brep6::boolean::api_brep::*;
+use crate::methods::*;
+
+use crate::boolean::merge::MergeOptions;
+use crate::error::boolean::{BooleanFailure, BooleanStage};
+use crate::error::{Result, SolidError};
+use crate::geom::a_object::BooleanOperation;
+use crate::kernel::Kernel;
+use crate::surface::surface::Surface;
+use crate::topology::brep::p1::{self as brep_p1, BoundaryTessellation};
+use crate::topology::brep::p2::CopyNotifyState;
+use crate::topology::{Brep, EdgeId};
+
+/// The planar 2D boolean operations of [`boolean_2d`] (`Sm2DBooleanOperationType`).
+pub use crate::primitive::primitive_creation::p1::Boolean2d;
+
+/// The outcome of [`boolean_with_curves`].
+#[derive(Debug)]
+pub struct BooleanWithCurves {
+    /// The result and the second operand when kept, as [`boolean`]'s.
+    pub outcome: BooleanOutcome,
+    /// `rIntersectionEdges`: the merge's common edges on the first B-rep
+    /// (`SmMerge::m_vEdges`), ids into [`BooleanOutcome::result`].
+    pub intersection_edges: Vec<EdgeId>,
+}
+
+/// The outputs of [`boolean_lists`].
+pub use crate::boolean::merge::p3::BooleanListsResult;
+
+/// The edges to glue, `(surviving, to_delete, orientation)`: in each bucket of edges that
+/// share their vertices (indices into `touches`), each edge not yet glued away keeps every
+/// later edge that [`TouchingEdge::may_copy`] it, shares no face with it **or with any copy
+/// already glued into it**, and whose curve `coincide` proves within the tolerance. So no
+/// face ever ends up on both sides of the glued edge (the crack-glued form the kernel's check
+/// refuses), however many copies a bucket holds.
+///
+/// # Errors
+///
+/// Those of `coincide`.
+pub fn copy_pairs(
+    touches: &[TouchingEdge],
+    crowded: &[Vec<usize>],
+    mut coincide: impl FnMut(EdgeId, EdgeId) -> Result<bool>,
+) -> Result<
+    Vec<(
+        EdgeId,
+        EdgeId,
+        crate::nurbs::b_spline_surface_n_lib::p2::OrientType,
+    )>,
+> {
+    use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
+    use std::collections::BTreeSet;
+
+    let mut pairs = Vec::new();
+    let mut taken: BTreeSet<EdgeId> = BTreeSet::new();
+    for bucket in crowded {
+        for (n, &i) in bucket.iter().enumerate() {
+            let Some(first) = touches.get(i) else {
+                continue;
+            };
+            if taken.contains(&first.edge) {
+                continue;
+            }
+            // the faces of the glued edge so far: this edge's and every accepted copy's
+            let mut faces: BTreeSet<crate::topology::FaceId> =
+                first.faces.iter().copied().collect();
+            for &j in bucket.iter().skip(n + 1) {
+                let Some(other) = touches.get(j) else {
+                    continue;
+                };
+                if taken.contains(&other.edge)
+                    || !first.may_copy(other)
+                    || other.faces.iter().any(|f| faces.contains(f))
+                    || !coincide(first.edge, other.edge)?
+                {
+                    continue;
+                }
+                let orientation = if first.start == other.start {
+                    OrientType::Same
+                } else {
+                    OrientType::Opposite
+                };
+                pairs.push((first.edge, other.edge, orientation));
+                taken.insert(other.edge);
+                faces.extend(other.faces.iter().copied());
+            }
+        }
+    }
+    Ok(pairs)
+}
+
+/// Not upstream (WR-754): the coincident edges along which a solid touches itself, glued back
+/// into one edge each.
+///
+/// A solid touching itself along a line (a hole's bottom meeting two pocket walls along a
+/// segment of their corner edge) is one edge of four faces in the form the merge handles. The
+/// record format writes such an edge as one edge per face pair (`split_touching`), and the
+/// merge of an operand in that form gives a body that is not a closed solid, or
+/// fails in `topology_intersector::p1::relate` (1001). So each group of edges with the same
+/// two vertices and curve kind, whose faces are all distinct and whose curves are proved
+/// within the B-rep tolerance of each other over their whole intervals
+/// ([`coincidence_bound`]: a bound over the whole edge, never samples; a pair with no bound,
+/// or a NaN, is not glued), is glued into its first edge (`GlueEdgesGeneral`, no gap, with
+/// region nesting), whether the copies lie in one shell or in two shells that touch along the
+/// line (the round trip leaves a self-touching solid in two). Edges whose faces repeat (a
+/// face on both sides of the line: the kernel's crack edges, which its check refuses glued)
+/// are left alone, and a copy sharing a face with the edge or with a copy already glued into
+/// it is not glued ([`copy_pairs`]). Returns the number of edges glued away.
+///
+/// The edges are bucketed by their vertex pair; only a bucket of two or more edges has its
+/// pairs compared, so a body without self-touch costs one pass over its edges.
+///
+/// Not upstream (#15449): copies that do not share their vertices, each end written as two
+/// vertices at one point, have those vertices glued first ([`split_end_joins`]), so that they
+/// share them; when the copies are then not all glued, the operand is put back as it was
+/// before the vertex glues and only the copies that shared their vertices are glued.
+///
+/// # Errors
+///
+/// Those of the topology walk and the coincidence checks; those of `GlueEdgesGeneral`, and of
+/// the vertex glues (`GlueVertices`), that stand for no upstream status ([`crate::error::native_failure`]: a port invariant, a stale
+/// id, an unported call, cancellation).
+///
+/// **A gluing that fails leaves the operand as given.** The glue is all or nothing
+/// ([`glue_all_or_none`]): the operand and `k.upstream_ub_passed` are saved before
+/// the first pair, and any other failure of `GlueEdgesGeneral` restores them exactly, so the
+/// merge then runs as main does (0 is returned). `GlueEdgesGeneral` can fail on a valid operand, both before its
+/// first change to the topology (`b.remove_from_edge_list(del)`) and after it:
+/// - before: the notifications (`PreEdit`, `MergeInBrep`, each face's `PreEdit`), the
+///   intervals and `curve_max_distance_between` of the same-geometry test (orientation
+///   `Same`, equal intervals), the vertex reads and the shared-vertex precondition;
+/// - after, for each moved use pair: the radial-sector search and its `InvalidInput` errors
+///   (an edge or mate without edge use, shell, radial or region), `set_uv_trim_curve`,
+///   `edge_remove` of the pair, the sector's mate and loop tests, `set_orientation`,
+///   `add_oriented_eu_pair`, a surviving wire's `edge_remove` and vertex-use unlinking, the
+///   surviving edge's `set_tolerance` and `destroy` of the deleted edge; then `merge_shells`,
+///   `test_closure_split_region_attempt` (whose status is ignored, as upstream), `is_spine`
+///   and `test_closure_split_region_edge`.
+///
+/// A failure at an "after" site would leave the operand half glued, so a check up front
+/// cannot replace the snapshot. A snapshot the B-rep cannot take (a cleared surface owner,
+/// or nesting past the copy bound) means no gluing at all.
+pub(crate) fn glue_self_touching_edges(k: &mut Kernel, b: &mut Brep) -> Result<usize> {
+    let joins = split_end_joins(k, b)?;
+    if joins.vertices.is_empty() {
+        return Ok(glue_copies_sharing_ends(k, b)?.len());
+    }
+    // all or nothing over both steps: the operand as given when the copies are not all glued
+    let Ok(saved) = b.snapshot() else {
+        return Ok(glue_copies_sharing_ends(k, b)?.len());
+    };
+    let ub = k.upstream_ub_passed.clone();
+    let mut glued = None;
+    let mut failure = None;
+    {
+        // the vertex glues notify as the edge glue does (`glue_all_or_none`): through a
+        // state holding the operand's attributes, and no context
+        let mut state = crate::topology::brep::p2::ArenaNotifyState::with_attributes_of(b);
+        for &(keep, delete) in &joins.vertices {
+            if let Err(e) = crate::topology::brep::p5::glue_with_notifications(
+                k,
+                b,
+                Some(keep),
+                Some(delete),
+                None,
+                Some(&mut state.env(None)),
+            ) {
+                failure = Some(e);
+                break;
+            }
+        }
+        // after a failure the snapshot puts the attributes back with the rest
+        if failure.is_none() {
+            if let Err(e) = state.restore_attributes(b) {
+                failure = Some(e);
+            }
+        }
+    }
+    if failure.is_none() {
+        b.refresh_cached_topology();
+        match glue_copies_sharing_ends(k, b) {
+            Ok(pairs) => glued = Some(pairs),
+            Err(e) => failure = Some(e),
+        }
+    }
+    if let Some(pairs) = glued.as_ref() {
+        if copies_all_glued(&joins.edges, pairs) {
+            return Ok(pairs.len());
+        }
+    }
+    b.restore(saved);
+    k.upstream_ub_passed = ub;
+    if let Some(e) = failure {
+        // a port defect or a cancellation goes on; an ordinary failure merges as given
+        crate::error::native_failure::<()>(Err(e))?;
+    }
+    Ok(glue_copies_sharing_ends(k, b)?.len())
+}
+
+/// Not upstream (#15449): the vertices to glue so that two copies of a line a solid touches
+/// itself along share their ends, for [`glue_copies_sharing_ends`] to glue the copies.
+///
+/// A solid that touches itself along a line can be written with a copy of the line per face
+/// pair, and with a copy of each end vertex too: two vertices at one point, each the end of one
+/// copy. The record format gives each shell vertices of its own, so a solid whose two shells
+/// touch along a line comes back from any record round trip in that form (SolidCraft's body
+/// between features; `split_touching` shares the ends only within one shell): a housing whose
+/// wall meets its floor plate along the wall's inner edge, in the report. The copies then share
+/// no vertex, so [`glue_copies_sharing_ends`], which buckets edges by their vertex pair, never
+/// compares them, and the merge goes on with the two copies: it relates the other operand's
+/// edge along the line to one of them only, its faces flood across the other, and a union that
+/// fills the notch beside the line deleted the wall's underside and lost the wall's solid to the
+/// outside (refused by WR-619).
+///
+/// Two vertices coincide when their distance, every rounding included ([`norm_up`]), is
+/// within the tolerance of each; the glue grows the kept vertex's tolerance to cover the
+/// glued one's (`GlueVertices`), which is no change for the bit-identical copies a round trip
+/// writes. Only vertices that two copies need are glued: two edges on faces, neither a crack
+/// edge, of one curve kind, sharing no face, whose ends coincide pairwise (or are one vertex)
+/// with at least one pair two vertices, and whose curves [`coincidence_bound`] proves within the
+/// B-rep tolerance, as [`TouchingEdge::may_copy`] and [`copy_pairs`] compare a bucket's edges.
+/// The vertices a glue joins are a class (copies share ends with copies); every two vertices of a
+/// class must coincide, not only those of one copy pair, so a chain whose ends lie apart is not
+/// glued. Coincident vertices that no such pair of copies needs (a solid touching itself at a
+/// point only) are left as they are, and no vertex is glued when a glue would put both ends of
+/// an edge in one class (an edge shorter than the tolerances, which would close on itself).
+///
+/// The search is a grid per tolerance scale ([`tolerance_scale`]): each vertex is entered in
+/// the grids of every scale up to its own and looks for partners in its own grid, in its cell
+/// and the 26 around it, so a pair is found by its vertex of the smaller tolerance in cells
+/// sized to it, and one loose vertex does not make every vertex a candidate. A vertex of zero
+/// tolerance, or whose coordinates are too far out for its cells, pairs only with vertices at
+/// its exact point. The search polls cancellation once per vertex.
+///
+/// # Errors
+///
+/// Those of the topology walk; [`SolidError::Cancelled`] when the boolean is cancelled.
+pub fn split_end_joins(k: &Kernel, b: &Brep) -> Result<SplitEndJoins> {
+    use crate::nurbs::crv_deviation::norm_up;
+    use crate::topology::{edge, vertex, VertexId};
+    use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+    const OP: &str = "boolean::api_brep::split_end_joins";
+    let none = || SplitEndJoins {
+        vertices: Vec::new(),
+        edges: Vec::new(),
+    };
+    // every vertex with its point, tolerance and grid scale
+    let mut points = Vec::new();
+    for &v in b.vertex_list() {
+        let data = b.vertex(v)?;
+        let (p, tol) = (data.point, data.tolerance);
+        if !tol.is_finite() || tol < 0.0 || !(p.x.is_finite() && p.y.is_finite() && p.z.is_finite())
+        {
+            continue;
+        }
+        points.push((p, tol, tolerance_scale(tol, p), v));
+    }
+    if points.is_empty() {
+        return Ok(none());
+    }
+    if points.len() == 1 {
+        k.check_cancelled(OP)?;
+        return Ok(none());
+    }
+    let mut scales: Vec<Option<i32>> = points.iter().map(|&(_, _, s, _)| s).collect();
+    scales.sort_unstable();
+    scales.dedup();
+    // the coincident vertex pairs (lower index first); lookup-only hash grids feed this
+    // deterministic `BTreeSet` so pair discovery order never affects downstream output.
+    let mut close: BTreeSet<(VertexId, VertexId)> = BTreeSet::new();
+    if scales.len() == 1 {
+        // Every vertex shares one tolerance scale: cache each vertex's cell once and probe
+        // `(0, 0, 0)` with `j > i` plus only the 13 lexicographically positive neighbor
+        // offsets so every pair of adjacent cells is checked once instead of twice.
+        const FORWARD_OFFSETS: [[i64; 3]; 13] = [
+            [0, 0, 1],
+            [0, 1, -1],
+            [0, 1, 0],
+            [0, 1, 1],
+            [1, -1, -1],
+            [1, -1, 0],
+            [1, -1, 1],
+            [1, 0, -1],
+            [1, 0, 0],
+            [1, 0, 1],
+            [1, 1, -1],
+            [1, 1, 0],
+            [1, 1, 1],
+        ];
+        if let Some(&own) = scales.first() {
+            let mut grid: HashMap<[i64; 3], Vec<usize>> = HashMap::new();
+            let mut cells: Vec<[i64; 3]> = Vec::new();
+            for (i, &(p, _, _, _)) in points.iter().enumerate() {
+                let cell = grid_cell(own, p);
+                cells.push(cell);
+                grid.entry(cell).or_default().push(i);
+            }
+            for (i, (&(p, tp, _, v), &cell)) in points.iter().zip(&cells).enumerate() {
+                k.check_cancelled(OP)?;
+                if let Some(bucket) = grid.get(&cell) {
+                    for &j in bucket {
+                        if j <= i {
+                            continue;
+                        }
+                        let Some(&(q, tq, _, w)) = points.get(j) else {
+                            continue;
+                        };
+                        let Some(d) = norm_up(q.x - p.x, q.y - p.y, q.z - p.z) else {
+                            continue;
+                        };
+                        if d <= tp.min(tq) {
+                            close.insert((v.min(w), v.max(w)));
+                        }
+                    }
+                }
+                if own.is_some() {
+                    let [cx, cy, cz] = cell;
+                    for [dx, dy, dz] in FORWARD_OFFSETS {
+                        let key = [
+                            cx.saturating_add(dx),
+                            cy.saturating_add(dy),
+                            cz.saturating_add(dz),
+                        ];
+                        if let Some(bucket) = grid.get(&key) {
+                            for &j in bucket {
+                                let Some(&(q, tq, _, w)) = points.get(j) else {
+                                    continue;
+                                };
+                                let Some(d) = norm_up(q.x - p.x, q.y - p.y, q.z - p.z) else {
+                                    continue;
+                                };
+                                if d <= tp.min(tq) {
+                                    close.insert((v.min(w), v.max(w)));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    } else {
+        // each scale's grid holds the vertices of that scale and of every coarser one
+        let mut grids: Vec<HashMap<[i64; 3], Vec<usize>>> =
+            (0..scales.len()).map(|_| HashMap::new()).collect();
+        for (i, &(p, _, own, _)) in points.iter().enumerate() {
+            for (&s, grid) in scales.iter().zip(grids.iter_mut()) {
+                if s > own {
+                    break;
+                }
+                grid.entry(grid_cell(s, p)).or_default().push(i);
+            }
+        }
+        for (i, &(p, tp, own, v)) in points.iter().enumerate() {
+            k.check_cancelled(OP)?;
+            let Ok(scale_idx) = scales.binary_search(&own) else {
+                continue;
+            };
+            let Some(grid) = grids.get(scale_idx) else {
+                continue;
+            };
+            let [cx, cy, cz] = grid_cell(own, p);
+            let reach: i64 = i64::from(own.is_some());
+            for dx in -reach..=reach {
+                for dy in -reach..=reach {
+                    for dz in -reach..=reach {
+                        let key = [
+                            cx.saturating_add(dx),
+                            cy.saturating_add(dy),
+                            cz.saturating_add(dz),
+                        ];
+                        for &j in grid.get(&key).into_iter().flatten() {
+                            if j == i {
+                                continue;
+                            }
+                            let Some(&(q, tq, _, w)) = points.get(j) else {
+                                continue;
+                            };
+                            let Some(d) = norm_up(q.x - p.x, q.y - p.y, q.z - p.z) else {
+                                continue;
+                            };
+                            if d <= tp.min(tq) {
+                                close.insert((v.min(w), v.max(w)));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if close.is_empty() {
+        return Ok(none());
+    }
+    let coincide = |x: VertexId, y: VertexId| x == y || close.contains(&(x.min(y), x.max(y)));
+    let tol = b.tolerance();
+    let mut pairs: BTreeMap<(EdgeId, EdgeId), [(VertexId, VertexId); 2]> = BTreeMap::new();
+    for &(v, w) in &close {
+        for e in vertex::edges(b, v, None)? {
+            for f in vertex::edges(b, w, None)? {
+                if e == f || pairs.contains_key(&(e.min(f), e.max(f))) {
+                    continue;
+                }
+                let (Some(ve), Some(wf)) = (
+                    edge::other_vertex(b, e, Some(v))?,
+                    edge::other_vertex(b, f, Some(w))?,
+                ) else {
+                    continue;
+                };
+                if ve == v || wf == w || !coincide(ve, wf) {
+                    continue;
+                }
+                let (Some(x), Some(y)) = (copy_of(b, e)?, copy_of(b, f)?) else {
+                    continue;
+                };
+                if x.kind != y.kind || x.faces.iter().any(|g| y.faces.contains(g)) {
+                    continue;
+                }
+                let (de, df) = (b.edge(e)?, b.edge(f)?);
+                let (Some(ce), Some(cf)) = (de.curve.as_ref(), df.curve.as_ref()) else {
+                    continue;
+                };
+                // written so that a NaN bound or tolerance refuses
+                if !coincidence_bound(ce, &de.interval, cf, &df.interval).is_some_and(|d| d <= tol)
+                {
+                    continue;
+                }
+                pairs.insert((e.min(f), e.max(f)), [(v, w), (ve, wf)]);
+            }
+        }
+    }
+    // each vertex a pair needs glued into the lowest index of its join class
+    let mut root: BTreeMap<VertexId, VertexId> = BTreeMap::new();
+    for ends in pairs.values() {
+        for &(x, y) in ends {
+            let (rx, ry) = (join_root(&root, x), join_root(&root, y));
+            if rx != ry {
+                root.insert(rx.max(ry), rx.min(ry));
+            }
+        }
+    }
+    if !classes_coincide(&root, coincide) {
+        return Ok(none());
+    }
+    // no edge may end up closed on itself: both its ends in one class
+    for &e in b.edge_list() {
+        let Some(start) = edge::start_vertex(b, e)? else {
+            continue;
+        };
+        let Some(end) = edge::other_vertex(b, e, Some(start))? else {
+            continue;
+        };
+        if start != end && join_root(&root, start) == join_root(&root, end) {
+            return Ok(none());
+        }
+    }
+    let mut vertices: Vec<(VertexId, VertexId)> = root
+        .keys()
+        .map(|&v| (join_root(&root, v), v))
+        .filter(|&(r, v)| r != v)
+        .collect();
+    vertices.sort_unstable_by_key(|&(_, v)| v);
+    Ok(SplitEndJoins {
+        vertices,
+        edges: pairs.into_keys().collect(),
+    })
+}
+
+/// Whether every two vertices of each join class of `root` ([`split_end_joins`]) coincide:
+/// a class joined through a shared neighbour (A with B, B with C) holds pairs no copy pair
+/// compared (A with C), and gluing it would put a vertex past another's tolerance.
+pub fn classes_coincide(
+    root: &std::collections::BTreeMap<crate::topology::VertexId, crate::topology::VertexId>,
+    coincide: impl Fn(crate::topology::VertexId, crate::topology::VertexId) -> bool,
+) -> bool {
+    use std::collections::BTreeMap;
+
+    let mut classes: BTreeMap<crate::topology::VertexId, Vec<crate::topology::VertexId>> =
+        BTreeMap::new();
+    for &v in root.keys().chain(root.values()) {
+        let members = classes.entry(join_root(root, v)).or_default();
+        if !members.contains(&v) {
+            members.push(v);
+        }
+    }
+    classes.values().all(|members| {
+        members
+            .iter()
+            .enumerate()
+            .all(|(i, &x)| members.iter().skip(i + 1).all(|&y| coincide(x, y)))
+    })
+}
+
+/// The grid scale of a vertex of tolerance `tol` at `p` ([`split_end_joins`]): `s` such that
+/// the cells, 2^s wide, are at least twice the tolerance, so a partner within the tolerance lies
+/// at most one cell away on each axis (the quotients' roundings are far below a cell's half).
+/// `None` (exact points only) for a zero or subnormal tolerance, and where a coordinate over the
+/// cell size passes 2^62, past which the cell indices would saturate.
+pub fn tolerance_scale(tol: f64, p: crate::math::Point3) -> Option<i32> {
+    let twice = 2.0 * tol;
+    if !(twice.is_normal() && twice > 0.0) {
+        return None;
+    }
+    // the binary exponent of `twice` (a normal number), so twice < 2^(e + 1)
+    let e = i32::try_from((twice.to_bits() >> 52) & 0x7ff).ok()? - 1023;
+    let s = e.checked_add(1)?;
+    let cell = power_of_two(s)?;
+    let far = 4.611_686_018_427_388e18; // 2^62
+    [p.x, p.y, p.z]
+        .iter()
+        .all(|c| (c / cell).abs() < far)
+        .then_some(s)
+}
+
+/// The cell of `p` in the grid of scale `s` ([`tolerance_scale`]); at `None`, its exact point
+/// (`+ 0.0` makes -0 and 0 one).
+pub fn grid_cell(s: Option<i32>, p: crate::math::Point3) -> [i64; 3] {
+    match s.and_then(power_of_two) {
+        // a saturating cast; `tolerance_scale` keeps the quotients below 2^62
+        #[allow(clippy::cast_possible_truncation)]
+        Some(cell) => [p.x, p.y, p.z].map(|c| (c / cell).floor() as i64),
+        None => [p.x, p.y, p.z].map(|c| i64::from_ne_bytes((c + 0.0).to_bits().to_ne_bytes())),
+    }
+}
+
+/// An edge as [`split_end_joins`] compares it with another: its faces and curve kind, `None`
+/// for a wire edge, an edge without a curve, or a crack edge, as [`TouchingEdge::may_copy`]
+/// refuses them.
+fn copy_of(b: &Brep, e: EdgeId) -> Result<Option<TouchingEdge>> {
+    let Some(curve) = b.edge(e)?.curve.as_ref() else {
+        return Ok(None);
+    };
+    let kind = Some(core::mem::discriminant(curve.kind()));
+    let Some(start) = crate::topology::edge::start_vertex(b, e)? else {
+        return Ok(None);
+    };
+    let (shell, faces, crack) = edge_faces(b, e)?;
+    Ok((shell.is_some() && !crack).then_some(TouchingEdge {
+        edge: e,
+        start,
+        ends: (0, 0),
+        shell,
+        faces,
+        crack,
+        kind,
+    }))
+}
+
+/// [`glue_self_touching_edges`] of the copies that share their two vertices: the pairs glued,
+/// `(surviving, deleted)`, all of them or none ([`glue_all_or_none`]).
+fn glue_copies_sharing_ends(k: &mut Kernel, b: &mut Brep) -> Result<Vec<(EdgeId, EdgeId)>> {
+    use std::collections::BTreeMap;
+
+    use crate::topology::brep::p7::glue_edges_general;
+    use crate::topology::edge;
+
+    let tol = b.tolerance();
+    // Every edge with a curve and two vertices, by vertex pair.
+    let mut touches: Vec<TouchingEdge> = Vec::new();
+    let mut buckets: BTreeMap<(u32, u32), Vec<usize>> = BTreeMap::new();
+    for &e in b.edge_list() {
+        let data = b.edge(e)?;
+        if data.curve.is_none() {
+            continue;
+        }
+        let Some(start) = edge::start_vertex(b, e)? else {
+            continue;
+        };
+        let Some(end) = edge::other_vertex(b, e, Some(start))? else {
+            continue;
+        };
+        if start == end {
+            continue;
+        }
+        let (a, z) = (start.index(), end.index());
+        let ends = (a.min(z), a.max(z));
+        buckets.entry(ends).or_default().push(touches.len());
+        touches.push(TouchingEdge {
+            edge: e,
+            start,
+            ends,
+            shell: None,
+            faces: Vec::new(),
+            crack: false,
+            kind: None,
+        });
+    }
+    let crowded: Vec<Vec<usize>> = buckets.into_values().filter(|v| v.len() > 1).collect();
+    // The shells, faces and curve kinds of the edges that share their vertices.
+    for &i in crowded.iter().flatten() {
+        let Some(touch) = touches.get_mut(i) else {
+            continue;
+        };
+        let data = b.edge(touch.edge)?;
+        let Some(curve) = data.curve.as_ref() else {
+            continue;
+        };
+        touch.kind = Some(core::mem::discriminant(curve.kind()));
+        (touch.shell, touch.faces, touch.crack) = edge_faces(b, touch.edge)?;
+    }
+    // Whether the two edges' curves are proved within `tol` of each other.
+    let coincide = |b: &Brep, x: EdgeId, y: EdgeId| -> Result<bool> {
+        let (dx, dy) = (b.edge(x)?, b.edge(y)?);
+        let (Some(cx), Some(cy)) = (dx.curve.as_ref(), dy.curve.as_ref()) else {
+            return Ok(false);
+        };
+        // written so that a NaN bound or tolerance refuses
+        Ok(coincidence_bound(cx, &dx.interval, cy, &dy.interval).is_some_and(|d| d <= tol))
+    };
+    let pairs = copy_pairs(&touches, &crowded, |x, y| coincide(b, x, y))?;
+    let glued = glue_all_or_none(
+        k,
+        b,
+        &pairs,
+        |k, b, &(surviving, to_delete, orientation), env| {
+            glue_edges_general(
+                k,
+                b,
+                Some(surviving),
+                orientation,
+                0.0,
+                true,
+                Some(to_delete),
+                None,
+                env,
+            )
+        },
+    )?;
+    // all or none: every pair, or none when a pair failed
+    Ok(if glued == pairs.len() {
+        pairs
+            .iter()
+            .map(|&(surviving, deleted, _)| (surviving, deleted))
+            .collect()
+    } else {
+        Vec::new()
+    })
+}
+
+/// The body shared by the two-B-rep entry points after validation: build the merge
+/// (`SmMerge sMerge(*pContext, pBrep1, pBrep2)`, or with `0, 0, &sOptions` when
+/// `options` is given), then run `ManifoldBoolean` when both operands are manifold
+/// solids (`SmBrep::IsManifoldSolid`) and `NonManifoldBoolean` otherwise.
+fn merge_boolean(
+    k: &mut Kernel,
+    brep1: Brep,
+    brep2: Brep,
+    operation: BooleanOperation,
+    options: Option<MergeOptions>,
+) -> Result<BooleanOutcome> {
+    merge_boolean_by(k, brep1, brep2, operation, options, MergeMethod::ByOperands)
+        .map(|(outcome, _)| outcome)
+}
+
+/// [`merge_boolean`] running `method`, with the merge's common edges on the first
+/// B-rep (`SmMerge::m_vEdges`) as it left them.
+fn merge_boolean_by(
+    k: &mut Kernel,
+    brep1: Brep,
+    brep2: Brep,
+    operation: BooleanOperation,
+    options: Option<MergeOptions>,
+    method: MergeMethod,
+) -> Result<(BooleanOutcome, Vec<EdgeId>)> {
+    merge_boolean_with_driver(
+        k,
+        brep1,
+        brep2,
+        operation,
+        options,
+        method,
+        crate::boolean::merge::p3::DependencyMerge::carrying_attributes(),
+    )
+    .map(|(outcome, edges, _)| (outcome, edges))
+}
+
+fn merge_boolean_with_driver(
+    k: &mut Kernel,
+    mut brep1: Brep,
+    mut brep2: Brep,
+    operation: BooleanOperation,
+    options: Option<MergeOptions>,
+    method: MergeMethod,
+    driver: crate::boolean::merge::p3::DependencyMerge,
+) -> Result<MergeOutcome> {
+    use crate::geom::tol::{MODEL_SIZE_ESTIMATE, USE_DEFAULT, ZONE_TOL_3D};
+
+    // A model with its own finer scale can supply the scale of a default operand
+    // that cuts it. Leave the sizing of two default operands to the caller.
+    if matches!(method, MergeMethod::ByOperands)
+        && options.is_none()
+        && matches!(
+            operation,
+            BooleanOperation::Union | BooleanOperation::Difference | BooleanOperation::Intersection
+        )
+        && k.context.stored_model_size_estimate() == USE_DEFAULT
+        && k.tolerances.model_size_estimate == MODEL_SIZE_ESTIMATE
+        && k.tolerances.zone_tol_3d == ZONE_TOL_3D
+    {
+        crate::boolean::operand_tolerances::size_default_peer(k, &mut brep1, &mut brep2)?;
+    }
+
+    // Only snapshot operands when one carries a sub-default tolerance strictly finer than the
+    // other's: ordinary booleans pay no snapshot cost, and only a `FaceLoopsTouch` refusal
+    // retries after tightening the coarser operand to the finer one's tolerance.
+    let retry_backup = if crate::boolean::operand_tolerances::has_sub_default_finer(&brep1, &brep2)
+    {
+        let ub = k.upstream_ub_passed.clone();
+        match (brep1.snapshot(), brep2.snapshot()) {
+            (Ok(s1), Ok(s2)) => Some((s1, s2, ub, driver.fresh_copy())),
+            (Err(e), _) | (_, Err(e)) if e.is_unported_or_cancelled() => return Err(e),
+            _ => None,
+        }
+    } else {
+        None
+    };
+
+    match run_merge_boolean_with_driver(k, brep1, brep2, operation, options, method, driver) {
+        Ok(res) => Ok(res),
+        Err(err)
+            if matches!(err.boolean_failure(), Some(BooleanFailure::FaceLoopsTouch))
+                && retry_backup.is_some() =>
+        {
+            let Some((s1, s2, ub, retry_driver)) = retry_backup else {
+                return Err(err);
+            };
+            k.upstream_ub_passed = ub;
+            let mut retry1 = Brep::new();
+            retry1.restore(s1);
+            let mut retry2 = Brep::new();
+            retry2.restore(s2);
+            if crate::boolean::operand_tolerances::tighten_coarse_to_sub_default_finer(
+                k,
+                &mut retry1,
+                &mut retry2,
+            )? {
+                match run_merge_boolean_with_driver(
+                    k,
+                    retry1,
+                    retry2,
+                    operation,
+                    options,
+                    method,
+                    retry_driver,
+                ) {
+                    Ok(res) => return Ok(res),
+                    Err(retry_err) if retry_err.is_unported_or_cancelled() => {
+                        return Err(retry_err);
+                    }
+                    Err(_) => {}
+                }
+            }
+            Err(err)
+        }
+        Err(err) => Err(err),
+    }
+}
+
+/// Runs one attempt of [`merge_boolean_with_driver`] under its zone-tolerance and trim-refit
+/// scopes.
+fn run_merge_boolean_with_driver(
+    k: &mut Kernel,
+    brep1: Brep,
+    brep2: Brep,
+    operation: BooleanOperation,
+    options: Option<MergeOptions>,
+    method: MergeMethod,
+    driver: crate::boolean::merge::p3::DependencyMerge,
+) -> Result<MergeOutcome> {
+    use crate::geom::tol::{UNINIT_TOL, USE_DEFAULT};
+
+    struct RestoreZone<'a> {
+        kernel: &'a mut Kernel,
+        previous: f64,
+    }
+    impl Drop for RestoreZone<'_> {
+        fn drop(&mut self) {
+            self.kernel.tolerances.zone_tol_3d = self.previous;
+        }
+    }
+
+    // Curve intersection and trim classification use the kernel's zone for
+    // temporary geometry. The system default can collapse a shallow transverse
+    // cut onto an edge of a finer operand. Use the larger stored zone of the two
+    // operands, bounded above by the caller's zone.
+    let held = k.tolerances.zone_tol_3d;
+    let (first_zone, second_zone) = (brep1.tolerance(), brep2.tolerance());
+    if [first_zone, second_zone].into_iter().all(|zone| {
+        zone.is_finite() && zone > 0.0 && zone != UNINIT_TOL && zone != USE_DEFAULT && zone < held
+    }) {
+        k.tolerances.zone_tol_3d = first_zone.max(second_zone);
+    }
+    let scope = RestoreZone {
+        kernel: k,
+        previous: held,
+    };
+    // (not upstream, tangency-labs/solidcraft#26422) the trims the boolean rebuilds on loose
+    // edges are fitted tightly where a loose fit would raise the edge again
+    // (`Caches::refit_loose_trims`)
+    scope.kernel.with_loose_trim_refit(|k| {
+        // (not upstream, tangency-labs/solidcraft#24694) a boolean refused because a merged
+        // vertex would reach a vertex it does not bound, on an operand with a loose vertex,
+        // runs once more with a curve meeting such a vertex only within half its tolerance of
+        // its edges' ends too (`Caches::loose_vertex_reach`). Every boolean that builds today
+        // keeps its result; when the second try fails too, the first error stands.
+        // A failure to prepare it leaves the first try as it is; a cancellation passes up.
+        let second = match second_try(k, &brep1, &brep2, &driver) {
+            Err(error) if stopped(&error) => return Err(error),
+            prepared => prepared.unwrap_or(None),
+        };
+        let first =
+            merge_boolean_with_driver_in(k, brep1, brep2, operation, options, method, driver);
+        let Err(error) = first else {
+            return first;
+        };
+        let Some((brep1, brep2, driver)) = second else {
+            return Err(error);
+        };
+        if !merged_vertex_reaches(&error) {
+            return Err(error);
+        }
+        k.check_cancelled(OP_BOOLEAN)?;
+        match k.with_loose_vertex_reach(|k| {
+            merge_boolean_with_driver_in(k, brep1, brep2, operation, options, method, driver)
+        }) {
+            Err(again) if !stopped(&again) => Err(error),
+            built_or_stopped => built_or_stopped,
+        }
+    })
+}
+
+/// Copies of the operands and of the driver for a second try with
+/// [`Kernel::with_loose_vertex_reach`]; `None` when neither operand has a loose vertex.
+///
+/// # Errors
+///
+/// Those of the loose vertex search and of the copies.
+fn second_try(
+    k: &Kernel,
+    brep1: &Brep,
+    brep2: &Brep,
+    driver: &crate::boolean::merge::p3::DependencyMerge,
+) -> Result<Option<(Brep, Brep, crate::boolean::merge::p3::DependencyMerge)>> {
+    use crate::intersect::curve_class::p5::has_loose_vertex;
+
+    let Some(again) = driver.unstarted_copy() else {
+        return Ok(None);
+    };
+    if !has_loose_vertex(k, brep1)? && !has_loose_vertex(k, brep2)? {
+        return Ok(None);
+    }
+    Ok(Some((
+        brep1.clone_standing_for_self_keeping_definitions()?,
+        brep2.clone_standing_for_self_keeping_definitions()?,
+        again,
+    )))
+}
+
+/// [`merge_boolean_with_driver`] in its trim refit mode.
+fn merge_boolean_with_driver_in(
+    k: &mut Kernel,
+    mut brep1: Brep,
+    mut brep2: Brep,
+    operation: BooleanOperation,
+    options: Option<MergeOptions>,
+    method: MergeMethod,
+    mut driver: crate::boolean::merge::p3::DependencyMerge,
+) -> Result<MergeOutcome> {
+    // SmMerge sMerge(*pContext, pBrep1, pBrep2) (or 0, 0, &sOptions): tolerance and
+    // angle 0, both computed by the constructor.
+    use crate::boolean::merge::p3::BooleanDriver;
+    // (not upstream) counted, for tests of how many booleans an operation runs
+    k.work_counters.add_boolean();
+    // (not upstream: WR-754) the operands' self-touch edge copies glued first
+    glue_self_touching_edges(k, &mut brep1)?;
+    glue_self_touching_edges(k, &mut brep2)?;
+    let primary_orig_slots = u32::try_from(brep1.faces().slot_count()).unwrap_or(u32::MAX);
+    let other_orig_slots = u32::try_from(brep2.faces().slot_count()).unwrap_or(u32::MAX);
+    let mut primary = Some(brep1);
+    let mut other = Some(brep2);
+    driver.construct(k, &mut primary, &mut other, 0.0, 0.0, options.as_ref())?;
+    let manifold_solids = match (&primary, &other) {
+        (Some(_), Some(_)) if method == MergeMethod::NonManifold => false,
+        (Some(a), Some(b)) => is_manifold_solid(a)? && is_manifold_solid(b)?,
+        _ => return Err(SolidError::invalid_input(OP_BOOLEAN, "null operand")),
+    };
+    // m_bManifoldBoolean and m_vTI's lamina-edge control of the constructed merge
+    let mut manifold = true;
+    let mut lamina_edges = 0;
+    let outcome = if manifold_solids {
+        driver.manifold_boolean(
+            k,
+            &mut primary,
+            &mut other,
+            &mut manifold,
+            &mut lamina_edges,
+            operation,
+            None,
+        )
+    } else {
+        crate::boolean::merge::p3::non_manifold_boolean(
+            k,
+            &mut driver,
+            &mut primary,
+            &mut other,
+            &mut manifold,
+            &mut lamina_edges,
+            operation,
+        )
+    };
+    let result = match outcome {
+        Ok(res) => res,
+        Err(err) => {
+            return Err(maybe_operand_self_intersects(
+                k,
+                err,
+                primary.as_mut(),
+                other.as_mut(),
+                primary_orig_slots,
+                other_orig_slots,
+            ));
+        }
+    };
+    let mut result = result.ok_or_else(|| {
+        SolidError::boolean_null_defect(
+            OP_BOOLEAN,
+            BooleanStage::Merge,
+            "the Boolean returned no result B-rep, though it leaves the result unset only \
+             for an extraction, which the operand checks refused before it ran",
+        )
+    })?;
+    // (not upstream: the port's cached topology fields, true again for the caller)
+    result.refresh_cached_topology();
+    if let Some(o) = other.as_mut() {
+        o.refresh_cached_topology();
+    }
+    let edges = driver
+        .engine()
+        .map(|engine| engine.state.edges.clone())
+        .unwrap_or_default();
+    move_seams_off_new_edges(k, &mut result, &edges)?;
+    if manifold_solids {
+        if let Err(err) = solid_result_holds(k, &mut result, operation) {
+            return Err(maybe_operand_self_intersects(
+                k,
+                err,
+                Some(&mut result),
+                other.as_mut(),
+                primary_orig_slots,
+                other_orig_slots,
+            ));
+        }
+        if let Err(err) = faces_loops_apart(k, &mut result, &edges) {
+            return Err(maybe_operand_self_intersects(
+                k,
+                err,
+                Some(&mut result),
+                other.as_mut(),
+                primary_orig_slots,
+                other_orig_slots,
+            ));
+        }
+    }
+    let empty_crossing = driver
+        .engine()
+        .and_then(|engine| engine.state.empty_crossing);
+    Ok((BooleanOutcome { result, other }, edges, empty_crossing))
+}
+
+/// On a Boolean refusal path, runs a bounded probe for non-adjacent crossing faces on the
+/// surviving operand faces. Restrict the search to the original face slots. A split can narrow
+/// the trim in one of those slots, so a failed probe on the survivors leaves `err` unchanged.
+fn maybe_operand_self_intersects(
+    k: &Kernel,
+    err: SolidError,
+    primary: Option<&mut Brep>,
+    other: Option<&mut Brep>,
+    primary_orig_slots: u32,
+    other_orig_slots: u32,
+) -> SolidError {
+    use crate::query::self_intersection::{
+        face_boxes, find_non_adjacent_crossing, SelfIntersectionProbeOptions,
+        DEFAULT_MAX_PAIR_TESTS,
+    };
+    const MAX_FOCUS_BOXES: usize = 64;
+
+    if err.is_cancelled()
+        || err.is_port_failure()
+        || matches!(
+            err,
+            SolidError::InvalidInput { .. } | SolidError::Unported { .. }
+        )
+        || matches!(
+            err.boolean_failure(),
+            Some(BooleanFailure::NoRadialEdgeUse | BooleanFailure::OperandSelfIntersects { .. })
+        )
+    {
+        return err;
+    }
+
+    let focus_primary = match other.as_deref().map(|b| {
+        k.with_diagnostic_query(|query| {
+            face_boxes(query, b, Some(other_orig_slots), MAX_FOCUS_BOXES)
+        })
+    }) {
+        Some(Ok(boxes)) => boxes,
+        Some(Err(stop)) if stop.is_cancelled() => return stop,
+        None | Some(Err(_)) => Vec::new(),
+    };
+    let focus_other = match primary.as_deref().map(|b| {
+        k.with_diagnostic_query(|query| {
+            face_boxes(query, b, Some(primary_orig_slots), MAX_FOCUS_BOXES)
+        })
+    }) {
+        Some(Ok(boxes)) => boxes,
+        Some(Err(stop)) if stop.is_cancelled() => return stop,
+        None | Some(Err(_)) => Vec::new(),
+    };
+
+    for (brep, max_slot, focus, in_other) in [
+        (primary, primary_orig_slots, focus_primary, false),
+        (other, other_orig_slots, focus_other, true),
+    ] {
+        let Some(brep) = brep else {
+            continue;
+        };
+        let edit = brep.editing_enabled();
+        brep.set_editing_enabled(false);
+        let opts = SelfIntersectionProbeOptions::default()
+            .with_max_pair_tests(DEFAULT_MAX_PAIR_TESTS)
+            .with_max_face_slot(Some(max_slot))
+            .with_focus_boxes(focus);
+        let probed =
+            k.with_diagnostic_query(|query| find_non_adjacent_crossing(query, brep, &opts));
+        brep.set_editing_enabled(edit);
+        match probed {
+            Ok(Some(hit)) => {
+                let [face_a, face_b] = hit.faces();
+                return SolidError::boolean(
+                    OP_BOOLEAN,
+                    BooleanFailure::OperandSelfIntersects {
+                        face_a,
+                        face_b,
+                        in_other,
+                        at: hit.point(),
+                    },
+                );
+            }
+            Err(stop) if stop.is_cancelled() => return stop,
+            Ok(None) | Err(_) => {}
+        }
+    }
+    err
+}
+
+/// Not upstream (tangency-labs/solidcraft#4280): the seam of each periodic face along the
+/// boolean's new edges `edges` moved off the face's boundary where the face fails a seam check
+/// ([`crate::heal::periodic_seams::move_seams_of`]: the widest gap the boundary leaves round
+/// the turn, the face's topology and every point of it unchanged).
+///
+/// A seam is where the surface's parameterisation closes, not a feature of the body
+/// (docs/booleans.md, "Seams and poles"). An operand's seam can lie along the other operand's
+/// face, so the boolean's new edge runs beside it within the tolerance and ends a hair off it:
+/// a round groove swept along a flat face, whose tube's seam lies in that face, leaves the
+/// groove's edge 1.2e-5 beside the tube's seam where the flat face ends. The seam test refuses
+/// such a face (test 36, "Face Near missing Seam"), though the face is whole and its boundary
+/// stays on one side of the seam. Moved into the gap the face leaves, the seam meets no edge.
+///
+/// Only a face that a new edge runs along the seam of is checked
+/// ([`crate::heal::periodic_seams::runs_along_seam`]): an edge that crosses a seam, as a hole's
+/// circle crosses its cylinder's, leaves no such problem, and the checks cost a classification
+/// of the face's edges.
+///
+/// A face whose seam cannot be moved so (it has no gap, or the moved seam fails the checks or
+/// grows a tolerance) is left as the merge made it. Only cancellation stops the boolean: a
+/// move that fails is rolled back.
+///
+/// # Errors
+/// [`SolidError::Cancelled`] when stopped, and those of the face walk.
+fn move_seams_off_new_edges(k: &mut Kernel, b: &mut Brep, edges: &[EdgeId]) -> Result<()> {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut faces = Vec::new();
+    for &e in edges {
+        if b.edge(e).is_err() {
+            continue;
+        }
+        for f in crate::topology::edge::faces(b, e, None)? {
+            if !seen.contains(&f)
+                && matches!(
+                    crate::heal::periodic_seams::runs_along_seam(k, b, e, f),
+                    Ok(true)
+                )
+            {
+                seen.insert(f);
+                faces.push(f);
+            }
+        }
+    }
+    if faces.is_empty() {
+        return Ok(());
+    }
+    // A seam the repair can't move leaves the result as it was; only a cancel stops the boolean.
+    match crate::heal::periodic_seams::move_seams_of(k, b, &faces) {
+        Err(e) if e.is_cancelled() => Err(e),
+        Ok(_) | Err(_) => Ok(()),
+    }
+}
+
+/// Booleans two B-reps (`SmApiBoolean`): `brep1` is modified into the result; `brep2`
+/// is consumed (returned in [`BooleanOutcome::other`] for the operations upstream keeps
+/// it for).
+///
+/// # Errors
+///
+/// [`SolidError::InvalidInput`] for `SM_BO_EXTRACT_SEPARATE`; otherwise the merge's
+/// error ([`SolidError::Unported`] until `SmMerge` is ported).
+pub fn boolean(
+    k: &mut Kernel,
+    brep1: Brep,
+    brep2: Brep,
+    operation: BooleanOperation,
+) -> Result<BooleanOutcome> {
+    validate_boolean_operands(operation)?;
+    merge_boolean(k, brep1, brep2, operation, None)
+}
+
+/// Runs a Boolean for a caller that can refute an empty result from the original operands.
+/// A found crossing is evidence for that refusal and never turns an empty result into an error.
+///
+/// # Errors
+/// The same as [`boolean`].
+pub fn boolean_with_empty_crossing_diagnostic(
+    k: &mut Kernel,
+    brep1: Brep,
+    brep2: Brep,
+    operation: BooleanOperation,
+) -> Result<(Brep, Option<BooleanFailure>)> {
+    validate_boolean_operands(operation)?;
+    merge_boolean_with_driver(
+        k,
+        brep1,
+        brep2,
+        operation,
+        None,
+        MergeMethod::ByOperands,
+        crate::boolean::merge::p3::DependencyMerge::carrying_attributes()
+            .with_empty_crossing_diagnostic(),
+    )
+    .map(|(outcome, _, crossing)| (outcome.result, crossing))
+}
+
+/// Unites two B-reps (`SmApiBooleanUnion`); `brep2` is consumed.
+///
+/// # Errors
+///
+/// The merge's error ([`SolidError::Unported`] until `SmMerge` is ported).
+pub fn boolean_union(k: &mut Kernel, brep1: Brep, brep2: Brep) -> Result<Brep> {
+    validate_boolean_operands(BooleanOperation::Union)?;
+    merge_boolean(k, brep1, brep2, BooleanOperation::Union, None).map(|o| o.result)
+}
+
+/// Unions two B-reps while constraining unmated faces of `brep2` to regions bordered by
+/// every mated edge on the union's kept void side (recovery for grazing radial-sector
+/// misclassifications in `make_faceuse`).
+///
+/// # Errors
+///
+/// The merge's error.
+pub fn boolean_union_constrained(k: &mut Kernel, brep1: Brep, brep2: Brep) -> Result<Brep> {
+    validate_boolean_operands(BooleanOperation::Union)?;
+    merge_boolean_with_driver(
+        k,
+        brep1,
+        brep2,
+        BooleanOperation::Union,
+        None,
+        MergeMethod::ByOperands,
+        crate::boolean::merge::p3::DependencyMerge::carrying_attributes()
+            .with_constrain_mated_regions(true),
+    )
+    .map(|(o, _, _)| o.result)
+}
+
+/// Combines non-empty mutually disjoint closed manifold solids sharing the same B-rep tolerance
+/// into one B-rep in linear time via `SmBrep::MergeBrep`, preserving every operand's attributes
+/// and running [`crate::boolean::apart`]'s merge tail and post-boolean tolerance update once on
+/// the combined result.
+///
+/// # Errors
+///
+/// [`SolidError::InvalidInput`] for an empty list; otherwise those of tolerance matching,
+/// [`crate::topology::brep::p3::merge_brep`], or the union tail.
+pub fn combine_disjoint_breps(k: &mut Kernel, breps: Vec<Brep>) -> Result<Brep> {
+    use crate::topology::brep::p2::{
+        brep_ref, copy_source_ref, seed_brep_attributes, ArenaNotifyState,
+    };
+    use crate::topology::brep::p3::{merge_brep, reseed_records, KeyScheme};
+    use crate::topology::loopuse::{entity_of_notify_key, notify_ref};
+    use crate::topology::topology::NotifyRecords;
+
+    let mut it = breps.into_iter();
+    let Some(mut target) = it.next() else {
+        return Err(SolidError::invalid_input(
+            "boolean::api_brep::combine_disjoint_breps",
+            "combine_disjoint_breps requires at least one B-rep",
+        ));
+    };
+    if it.as_slice().is_empty() {
+        return Ok(target);
+    }
+    let mut state = ArenaNotifyState {
+        records: NotifyRecords::new(),
+        attributes: target.take_attributes(),
+    };
+    for mut source in it {
+        k.check_cancelled("boolean::api_brep::combine_disjoint_breps")?;
+        crate::boolean::operand_tolerances::matched_tolerances(k, &mut target, &mut source)?;
+        if !state.records.is_empty() {
+            let scheme = KeyScheme {
+                key_of: &notify_ref,
+                entity_of: &entity_of_notify_key,
+                brep_key: brep_ref(&target).key,
+                serial: k.context.issued_brep_serial(target.notify_identity()),
+            };
+            reseed_records(&mut state.records, &mut target, &scheme);
+        }
+        let src_store = source.take_attributes();
+        let src_keys: Vec<crate::geom::attribute::ObjectKey> = src_store
+            .attributed_objects()
+            .into_iter()
+            .filter_map(entity_of_notify_key)
+            .map(|e| copy_source_ref(e).key)
+            .collect();
+        if let Err(err) = seed_brep_attributes(&mut state.attributes, src_store, &copy_source_ref) {
+            let _ = state.restore_attributes(&mut target);
+            return Err(err);
+        }
+        let merged = merge_brep(
+            k,
+            &mut state.env(None),
+            &mut target,
+            &source,
+            &copy_source_ref,
+            None,
+            None,
+            false,
+        );
+        for key in src_keys {
+            let handles = state.attributes.attributes(key);
+            for h in handles {
+                let _ = state.attributes.remove_attribute(key, h, false);
+            }
+        }
+        if let Err(err) = merged {
+            let _ = state.restore_attributes(&mut target);
+            return Err(err);
+        }
+        k.work_counters.add_apart_union();
+    }
+    state.restore_attributes(&mut target)?;
+    crate::boolean::apart::finish_side_by_side_tail(k, &mut target)?;
+    let _ = crate::topology::brep::validation::update_tolerances_after_boolean(k, &mut target)?;
+    Ok(target)
+}
+
+/// Unites `breps` into a single B-rep using certified AABB connected-component decomposition
+/// ([`crate::boolean::apart`]), linear-time disjoint merges ([`combine_disjoint_breps`]),
+/// hub-and-spoke spoke batching, and 3D Morton spatial ordering for overlapping pairs.
+///
+/// Each pairwise or batched result gets
+/// [`crate::topology::brep::validation::update_tolerances_after_boolean`] before participating in
+/// the next level.
+///
+/// # Errors
+///
+/// Those of certified bounding-box queries, tolerance matching, disjoint merges, or pairwise
+/// unions.
+pub fn union_all_breps(k: &mut Kernel, breps: Vec<Brep>) -> Result<Option<Brep>> {
+    union_all_breps_with(k, breps, |kernel, pairs| {
+        let mut out = Vec::new();
+        for (a, b) in pairs {
+            out.push(union_two_breps_serial(kernel, a, b)?);
+        }
+        Ok(out)
+    })
+}
+
+/// Like [`union_all_breps`], but delegates each level's overlapping pairwise unions to
+/// `run_pairs` (e.g. `solidcore-ops` runs independent pairs on worker threads while `solidcore`
+/// itself stays serial).
+///
+/// Each pair `(a, b)` returned by `run_pairs` must already have had tolerance matching and
+/// [`crate::topology::brep::validation::update_tolerances_after_boolean`] applied, and the
+/// output vector must match the length and order of `pairs`.
+///
+/// # Errors
+///
+/// Those of certified bounding-box queries, disjoint merges, or `run_pairs`.
+pub fn union_all_breps_with<F>(
+    k: &mut Kernel,
+    breps: Vec<Brep>,
+    mut run_pairs: F,
+) -> Result<Option<Brep>>
+where
+    F: FnMut(&mut Kernel, Vec<(Brep, Brep)>) -> Result<Vec<Brep>>,
+{
+    if breps.len() <= 1 {
+        return Ok(breps.into_iter().next());
+    }
+    let mut items = Vec::new();
+    for (index, mut brep) in breps.into_iter().enumerate() {
+        let bbox = crate::boolean::apart::certified_union_box(k, &mut brep)?;
+        items.push(UnionItem { index, brep, bbox });
+    }
+    let Some(merged) = reduce_union_items(k, items, &mut run_pairs)? else {
+        return Ok(None);
+    };
+    Ok(Some(merged.brep))
+}
+
+fn union_two_breps_serial(k: &mut Kernel, mut a: Brep, mut b: Brep) -> Result<Brep> {
+    use crate::boolean::apart::{union_if_apart, Apart};
+    crate::boolean::operand_tolerances::matched_tolerances(k, &mut a, &mut b)?;
+    let mut brep = match union_if_apart(k, a, b)? {
+        Apart::United(r) => *r,
+        Apart::NotProved(ba, bb) => boolean(k, *ba, *bb, BooleanOperation::Union)?.result,
+    };
+    let _ = crate::topology::brep::validation::update_tolerances_after_boolean(k, &mut brep)?;
+    Ok(brep)
+}
+
+fn dsu_union(parent: &mut [usize], u: usize, v: usize) {
+    let ru = dsu_find(parent, u);
+    let rv = dsu_find(parent, v);
+    if ru != rv {
+        let (lo, hi) = (ru.min(rv), ru.max(rv));
+        if let Some(slot) = parent.get_mut(hi) {
+            *slot = lo;
+        }
+    }
+}
+
+/// Partition `items` into connected components under AABB overlap without materializing an edge
+/// list. Items with unknown (`None`) bounding boxes are conservatively connected to all other
+/// items in O(n) unions.
+fn partition_overlap_components(items: Vec<UnionItem>) -> Vec<Vec<UnionItem>> {
+    let n = items.len();
+    if n <= 1 {
+        return if n == 0 { Vec::new() } else { vec![items] };
+    }
+    if items.iter().any(|it| it.bbox.is_none()) {
+        // Any unboxed item conservatively overlaps every other item, collapsing all items into
+        // one component without scanning boxed pairs.
+        return vec![items];
+    }
+    let mut boxed: Vec<(usize, crate::geom::extent3d::Extent3d)> = Vec::new();
+    for (i, item) in items.iter().enumerate() {
+        if let Some(b) = item.bbox {
+            boxed.push((i, b));
+        }
+    }
+    boxed.sort_by(|(_, a), (_, b)| a.min().x.total_cmp(&b.min().x));
+    let mut parent: Vec<usize> = (0..n).collect();
+    for (pos, &(i, ba)) in boxed.iter().enumerate() {
+        for &(j, bb) in boxed.iter().skip(pos + 1) {
+            if bb.min().x > ba.max().x {
+                break;
+            }
+            if dsu_find(&mut parent, i) != dsu_find(&mut parent, j) && !ba.are_disjoint(&bb, 0.0) {
+                dsu_union(&mut parent, i, j);
+            }
+        }
+    }
+    let mut groups: std::collections::BTreeMap<usize, Vec<UnionItem>> =
+        std::collections::BTreeMap::new();
+    for (i, item) in items.into_iter().enumerate() {
+        let root = dsu_find(&mut parent, i);
+        groups.entry(root).or_default().push(item);
+    }
+    let mut components: Vec<Vec<UnionItem>> = groups.into_values().collect();
+    components.sort_by_key(|c| c.iter().map(|it| it.index).min().unwrap_or(usize::MAX));
+    components
+}
+
+fn sort_morton(items: &mut [UnionItem]) {
+    let mut overall = crate::geom::extent3d::Extent3d::new();
+    for it in &*items {
+        if let Some(b) = it.bbox {
+            overall = overall.union(&b);
+        }
+    }
+    if overall.has_negative_volume() {
+        items.sort_by_key(|it| it.index);
+        return;
+    }
+    items.sort_by_key(|it| match it.bbox {
+        Some(b) => (0_u8, morton_key(b.mid(), overall), it.index),
+        None => (1_u8, 0_u64, it.index),
+    });
+}
+
+fn union_two_items<F>(
+    k: &mut Kernel,
+    a: UnionItem,
+    b: UnionItem,
+    run_pairs: &mut F,
+) -> Result<UnionItem>
+where
+    F: FnMut(&mut Kernel, Vec<(Brep, Brep)>) -> Result<Vec<Brep>>,
+{
+    let index = a.index.min(b.index);
+    if boxes_disjoint_same_tol(&a, &b) {
+        let mut brep = combine_disjoint_breps(k, vec![a.brep, b.brep])?;
+        let bbox = crate::boolean::apart::certified_union_box(k, &mut brep)?;
+        return Ok(UnionItem { index, brep, bbox });
+    }
+    let mut results = run_pairs(k, vec![(a.brep, b.brep)])?;
+    let mut brep = results.pop().ok_or_else(|| {
+        SolidError::invalid_input(
+            "boolean::api_brep::union_two_items",
+            "missing pairwise union result",
+        )
+    })?;
+    let bbox = crate::boolean::apart::certified_union_box(k, &mut brep)?;
+    Ok(UnionItem { index, brep, bbox })
+}
+
+fn reduce_union_items<F>(
+    k: &mut Kernel,
+    items: Vec<UnionItem>,
+    run_pairs: &mut F,
+) -> Result<Option<UnionItem>>
+where
+    F: FnMut(&mut Kernel, Vec<(Brep, Brep)>) -> Result<Vec<Brep>>,
+{
+    if items.len() <= 1 {
+        return Ok(items.into_iter().next());
+    }
+    let components = partition_overlap_components(items);
+    if components.len() == 1 {
+        let Some(comp) = components.into_iter().next() else {
+            return Ok(None);
+        };
+        return Ok(Some(reduce_union_component(k, comp, 0, run_pairs)?));
+    }
+    let mut disjoint: Vec<UnionItem> = Vec::new();
+    for comp in components {
+        disjoint.push(reduce_union_component(k, comp, 0, run_pairs)?);
+    }
+    combine_disjoint_union_items(k, disjoint, run_pairs).map(Some)
+}
+
+fn combine_disjoint_union_items<F>(
+    k: &mut Kernel,
+    items: Vec<UnionItem>,
+    run_pairs: &mut F,
+) -> Result<UnionItem>
+where
+    F: FnMut(&mut Kernel, Vec<(Brep, Brep)>) -> Result<Vec<Brep>>,
+{
+    let mut by_tol: std::collections::BTreeMap<u64, Vec<UnionItem>> =
+        std::collections::BTreeMap::new();
+    let mut fallback = Vec::new();
+    for item in items {
+        let tol = item.brep.tolerance();
+        if item.bbox.is_some() && tol.is_finite() && tol > 0.0 {
+            by_tol.entry(tol.to_bits()).or_default().push(item);
+        } else {
+            fallback.push(item);
+        }
+    }
+    let mut merged_groups: Vec<UnionItem> = Vec::new();
+    for group in by_tol.into_values() {
+        if group.len() >= 2 {
+            let index = group.iter().map(|x| x.index).min().unwrap_or(0);
+            let breps: Vec<Brep> = group.into_iter().map(|item| item.brep).collect();
+            let mut brep = combine_disjoint_breps(k, breps)?;
+            let bbox = crate::boolean::apart::certified_union_box(k, &mut brep)?;
+            merged_groups.push(UnionItem { index, brep, bbox });
+        } else if let Some(single) = group.into_iter().next() {
+            merged_groups.push(single);
+        }
+    }
+    merged_groups.sort_by_key(|x| x.index);
+    let mut acc: Option<UnionItem> = None;
+    for item in merged_groups.into_iter().chain(fallback) {
+        acc = Some(match acc {
+            Some(prev) => union_two_items(k, prev, item, run_pairs)?,
+            None => item,
+        });
+    }
+    acc.ok_or_else(|| {
+        SolidError::invalid_input(
+            "boolean::api_brep::combine_disjoint_union_items",
+            "empty component list",
+        )
+    })
+}
+
+fn reduce_union_component<F>(
+    k: &mut Kernel,
+    mut comp: Vec<UnionItem>,
+    depth: usize,
+    run_pairs: &mut F,
+) -> Result<UnionItem>
+where
+    F: FnMut(&mut Kernel, Vec<(Brep, Brep)>) -> Result<Vec<Brep>>,
+{
+    if comp.len() == 1 {
+        if let Some(only) = comp.pop() {
+            return Ok(only);
+        }
+    }
+    if depth < MAX_HUB_SPLIT_DEPTH && comp.len() >= 5 {
+        let hub_threshold = (comp.len() >> 1).max(4);
+        let degree = saturated_overlap_degrees(&comp, hub_threshold);
+        let has_hub = degree.iter().any(|&d| d >= hub_threshold);
+        let has_spoke = degree.iter().any(|&d| d < hub_threshold);
+        if has_hub && has_spoke {
+            let mut hubs = Vec::new();
+            let mut spokes = Vec::new();
+            for (item, deg) in comp.into_iter().zip(degree) {
+                if deg >= hub_threshold {
+                    hubs.push(item);
+                } else {
+                    spokes.push(item);
+                }
+            }
+            let spoke_components = partition_overlap_components(spokes);
+            if spoke_components.len() > 1 {
+                let mut reduced_spokes = Vec::new();
+                for sc in spoke_components {
+                    reduced_spokes.push(reduce_union_component(k, sc, depth + 1, run_pairs)?);
+                }
+                let combined_spokes = combine_disjoint_union_items(k, reduced_spokes, run_pairs)?;
+                let mut all = hubs;
+                all.push(combined_spokes);
+                return reduce_pairwise_morton(k, all, run_pairs);
+            }
+            let mut restored = hubs;
+            for sc in spoke_components {
+                restored.extend(sc);
+            }
+            comp = restored;
+        }
+    }
+    reduce_pairwise_morton(k, comp, run_pairs)
+}
+
+fn reduce_pairwise_morton<F>(
+    k: &mut Kernel,
+    mut level: Vec<UnionItem>,
+    run_pairs: &mut F,
+) -> Result<UnionItem>
+where
+    F: FnMut(&mut Kernel, Vec<(Brep, Brep)>) -> Result<Vec<Brep>>,
+{
+    if level.len() >= 5 {
+        sort_morton(&mut level);
+    }
+    while level.len() > 1 {
+        let mut next: Vec<UnionItem> = Vec::new();
+        let mut bool_indices: Vec<usize> = Vec::new();
+        let mut bool_pairs: Vec<(Brep, Brep)> = Vec::new();
+        let mut it = level.into_iter();
+        while let Some(a) = it.next() {
+            match it.next() {
+                Some(b) => {
+                    if boxes_disjoint_same_tol(&a, &b) {
+                        let index = a.index.min(b.index);
+                        let mut brep = combine_disjoint_breps(k, vec![a.brep, b.brep])?;
+                        let bbox = crate::boolean::apart::certified_union_box(k, &mut brep)?;
+                        next.push(UnionItem { index, brep, bbox });
+                    } else {
+                        bool_indices.push(a.index.min(b.index));
+                        bool_pairs.push((a.brep, b.brep));
+                    }
+                }
+                None => next.push(a),
+            }
+        }
+        if !bool_pairs.is_empty() {
+            let results = run_pairs(k, bool_pairs)?;
+            if results.len() != bool_indices.len() {
+                return Err(SolidError::invalid_input(
+                    "boolean::api_brep::reduce_pairwise_morton",
+                    "pairwise union runner returned mismatched count",
+                ));
+            }
+            for (index, mut brep) in bool_indices.into_iter().zip(results) {
+                let bbox = crate::boolean::apart::certified_union_box(k, &mut brep)?;
+                next.push(UnionItem { index, brep, bbox });
+            }
+        }
+        next.sort_by_key(|it| it.index);
+        level = next;
+    }
+    level.pop().ok_or_else(|| {
+        SolidError::invalid_input(
+            "boolean::api_brep::reduce_pairwise_morton",
+            "empty union level",
+        )
+    })
+}
+
+/// Subtracts `brep2` from `brep1` (`SmApiBooleanDifference`); `brep2` is consumed.
+///
+/// # Errors
+///
+/// The merge's error ([`SolidError::Unported`] until `SmMerge` is ported).
+pub fn boolean_difference(k: &mut Kernel, brep1: Brep, brep2: Brep) -> Result<Brep> {
+    validate_boolean_operands(BooleanOperation::Difference)?;
+    merge_boolean(k, brep1, brep2, BooleanOperation::Difference, None).map(|o| o.result)
+}
+
+/// Intersects two B-reps (`SmApiBooleanIntersection`); `brep2` is consumed.
+///
+/// # Errors
+///
+/// The merge's error ([`SolidError::Unported`] until `SmMerge` is ported).
+pub fn boolean_intersection(k: &mut Kernel, brep1: Brep, brep2: Brep) -> Result<Brep> {
+    validate_boolean_operands(BooleanOperation::Intersection)?;
+    merge_boolean(k, brep1, brep2, BooleanOperation::Intersection, None).map(|o| o.result)
+}
+
+/// Merges `brep2` into `brep1` (`SmApiBooleanMerge`); `brep2` is consumed.
+///
+/// # Errors
+///
+/// The merge's error ([`SolidError::Unported`] until `SmMerge` is ported).
+pub fn boolean_merge(k: &mut Kernel, brep1: Brep, brep2: Brep) -> Result<Brep> {
+    validate_boolean_operands(BooleanOperation::Merge)?;
+    merge_boolean(k, brep1, brep2, BooleanOperation::Merge, None).map(|o| o.result)
+}
+
+/// Applies one boolean operation across a list of at least two B-reps
+/// (`SmApiMergeBreps`). The list is validated first and left untouched on rejection;
+/// once validation passes the B-reps are consumed (the list is drained), as upstream.
+///
+/// # Errors
+///
+/// [`SolidError::InvalidInput`] for fewer than two B-reps or an operation other than
+/// union, intersection, difference or merge; otherwise the merge's error
+/// (including [`SolidError::Unported`] for missing merge-engine dependencies).
+#[allow(clippy::ptr_arg)] // the list is drained on success, as upstream consumes it
+pub fn merge_breps(
+    k: &mut Kernel,
+    breps: &mut Vec<Brep>,
+    operation: BooleanOperation,
+) -> Result<Brep> {
+    // The output is valid only on success. Reject every unsafe list shape before the
+    // kernel has a chance to consume it.
+    let kernel_operation = match merge_breps_kernel_operation(operation) {
+        Some(op) if merge_breps_inputs_are_valid(breps) => op,
+        _ => {
+            return Err(SolidError::invalid_input(
+                OP_MERGE_BREPS,
+                "fewer than two B-reps or an operation other than union, intersection, difference or merge",
+            ))
+        }
+    };
+    // `SmMerge::merge_breps(rBreps, lKernelOperation, rpResult)`, then `SM_ERR` when it
+    // succeeds without a result.
+    let mut result = crate::boolean::merge::p3::merge_breps(
+        k,
+        breps,
+        kernel_operation,
+        None,
+        &mut crate::boolean::merge::p3::DependencyMerge::carrying_attributes(),
+    )?;
+    // (not upstream: the port's cached topology fields, true again for the caller)
+    result.refresh_cached_topology();
+    Ok(result)
+}
+
+/// Booleans two B-reps with full merge-option control (`SmApiBooleanWithOptions`):
+/// cookie cutter, imprinting, post-processing, imprint-and-classify and keeping the
+/// second operand.
+///
+/// # Errors
+///
+/// [`SolidError::InvalidInput`] for `SM_BO_EXTRACT_SEPARATE`; otherwise the merge's
+/// error ([`SolidError::Unported`] until `SmMerge` is ported).
+pub fn boolean_with_options(
+    k: &mut Kernel,
+    brep1: Brep,
+    brep2: Brep,
+    operation: BooleanOperation,
+    options: MergeOptions,
+) -> Result<BooleanOutcome> {
+    validate_boolean_operands(operation)?;
+    merge_boolean(k, brep1, brep2, operation, Some(options))
+}
+
+/// Booleans two B-reps and returns the intersection edges on the result
+/// (`SmApiBooleanWithCurves`): as [`boolean`], plus `SmMerge::m_vEdges`, the common
+/// edges the merge found on the first B-rep, in its order.
+///
+/// # Errors
+///
+/// [`SolidError::InvalidInput`] for `SM_BO_EXTRACT_SEPARATE`; otherwise the merge's
+/// error.
+pub fn boolean_with_curves(
+    k: &mut Kernel,
+    brep1: Brep,
+    brep2: Brep,
+    operation: BooleanOperation,
+) -> Result<BooleanWithCurves> {
+    validate_boolean_operands(operation)?;
+    let (outcome, edges) =
+        merge_boolean_by(k, brep1, brep2, operation, None, MergeMethod::ByOperands)?;
+    Ok(BooleanWithCurves {
+        outcome,
+        intersection_edges: edges,
+    })
+}
+
+/// Booleans two B-reps with `NonManifoldBoolean` whatever their kind
+/// (`SmApiNonManifoldBoolean`): `brep1` is modified into the result; `brep2` is
+/// consumed (returned in [`BooleanOutcome::other`] for the operations upstream keeps it
+/// for).
+///
+/// # Errors
+///
+/// [`SolidError::InvalidInput`] for `SM_BO_EXTRACT_SEPARATE`; otherwise the merge's
+/// error.
+pub fn non_manifold_boolean(
+    k: &mut Kernel,
+    brep1: Brep,
+    brep2: Brep,
+    operation: BooleanOperation,
+) -> Result<BooleanOutcome> {
+    validate_boolean_operands(operation)?;
+    merge_boolean_by(k, brep1, brep2, operation, None, MergeMethod::NonManifold)
+        .map(|(outcome, _)| outcome)
+}
+
+/// Not upstream (#27249): the faces of `faces` (faces of `b`) that touch with their boundaries
+/// apart, directly or through others, as groups of indices into `faces`. Two faces touch so
+/// when they share no vertex and an edge of one meets an edge of the other within `b`'s
+/// tolerance. Their tight boxes ([`crate::query::api_queries::face_bounding_box`]) and those
+/// of the two edges, each grown by the tolerance, must not be disjoint (`AreDisjoint`, a
+/// prefilter on numeric boxes). A pair of edges whose curves are proved apart by the
+/// tolerance ([`Curve::proved_apart`] on their outward native hulls, never samples) does not
+/// meet; any other pair is intersected (`GlobalCurveIntersect` within the tolerance), and
+/// meets when that finds a point or a range. So a group holds only faces that meet, and two
+/// close edges the proof cannot settle cost an intersection, not a union.
+///
+/// Faces that share a vertex are taken to be related where they meet (an earlier boolean
+/// gave them that vertex) and are not grouped by that pair; a face wholly inside another,
+/// its boundary away from the other's, is not grouped either (whether the 2D boolean takes
+/// such an operand right is not settled here).
+///
+/// The 2D boolean (`SmApiBoolean2d`) relates the entities of its two operands, never those of
+/// one operand to each other, so an operand whose faces touch with their boundaries apart (a
+/// sheet of one face per closed outline) gives a wrong result or is refused there; uniting
+/// each group first gives the faces one vertex at each touch. Each face is in exactly one
+/// group, the groups in the order of their least index. Per-vertex and per-edge tolerances
+/// larger than `b`'s are not taken. Every two faces' boxes are compared, so the test grows
+/// with the square of the number of faces.
+///
+/// # Errors
+///
+/// Those of the box queries, the proofs and the intersections;
+/// `BooleanFailure::EdgeWithoutCurve` (class `invalid_input`) for an edge with no curve;
+/// [`SolidError::Cancelled`] when the call is cancelled.
+pub fn faces_that_meet(
+    k: &Kernel,
+    b: &Brep,
+    faces: &[crate::topology::FaceId],
+) -> Result<Vec<Vec<usize>>> {
+    const OP: &str = "boolean::api_brep::faces_that_meet";
+    // the root of `i`, halving the path on the way (each face linked to its grandparent);
+    // at most as many steps as there are faces, as a root always links to a smaller index
+    fn root(parent: &mut [usize], mut i: usize) -> usize {
+        for _ in 0..parent.len() {
+            let Some(&up) = parent.get(i) else { break };
+            if up == i {
+                break;
+            }
+            let grand = parent.get(up).copied().unwrap_or(up);
+            if let Some(slot) = parent.get_mut(i) {
+                *slot = grand;
+            }
+            i = grand;
+        }
+        i
+    }
+    let grow = b.tolerance();
+    // each face's grown box, vertices, and edges with their grown boxes
+    let mut boxes = Vec::new();
+    let mut corners = Vec::new();
+    let mut rims = Vec::new();
+    for &f in faces {
+        k.check_cancelled(OP)?;
+        let mut tight = crate::query::api_queries::face_bounding_box(k, b, f, true)?;
+        tight.expand_absolute(grow);
+        boxes.push(tight);
+        let mut own = crate::topology::face::p4::vertices(b, f, None, false, None)?;
+        own.sort_unstable();
+        own.dedup();
+        corners.push(own);
+        let mut edges = Vec::new();
+        for e in crate::topology::face::p4::edges(b, f, None, false, None)? {
+            if edges.iter().any(|&(seen, _)| seen == e) {
+                continue;
+            }
+            let mut edge_box = crate::query::api_queries::edge_bounding_box(k, b, e, true)?;
+            edge_box.expand_absolute(grow);
+            edges.push((e, edge_box));
+        }
+        rims.push(edges);
+    }
+    // whether faces `i` and `j` touch with their boundaries apart
+    let touch = |i: usize, j: usize| -> Result<bool> {
+        let (Some(vi), Some(vj)) = (corners.get(i), corners.get(j)) else {
+            return Ok(false);
+        };
+        if vi.iter().any(|v| vj.binary_search(v).is_ok()) {
+            return Ok(false);
+        }
+        let (Some(ei), Some(ej)) = (rims.get(i), rims.get(j)) else {
+            return Ok(false);
+        };
+        for &(e, ref ebox) in ei {
+            for &(h, ref hbox) in ej {
+                if ebox.are_disjoint(hbox, 0.0) {
+                    continue;
+                }
+                let (de, dh) = (b.edge(e)?, b.edge(h)?);
+                let (Some(ce), Some(ch)) = (de.curve.as_ref(), dh.curve.as_ref()) else {
+                    return Err(SolidError::boolean(OP, BooleanFailure::EdgeWithoutCurve));
+                };
+                // the proof settles most near pairs cheaply; the rest are intersected
+                if ce.proved_apart(k, de.interval, ch, dh.interval, grow)? {
+                    continue;
+                }
+                let met = ce.global_curve_intersect::<crate::topology::ObjectHandle>(
+                    k,
+                    &de.interval,
+                    ch,
+                    &dh.interval,
+                    grow,
+                    &crate::curve::curve::p8::CurveIntersectOptions::default(),
+                )?;
+                if !met.is_empty() {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    };
+    let n = boxes.len();
+    let mut parent: Vec<usize> = (0..n).collect();
+    for (i, x) in boxes.iter().enumerate() {
+        k.check_cancelled(OP)?;
+        for (j, y) in boxes.iter().enumerate().skip(i + 1) {
+            if x.are_disjoint(y, 0.0) || !touch(i, j)? {
+                continue;
+            }
+            let (ri, rj) = (root(&mut parent, i), root(&mut parent, j));
+            if ri != rj {
+                if let Some(slot) = parent.get_mut(ri.max(rj)) {
+                    *slot = ri.min(rj);
+                }
+            }
+        }
+    }
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    let mut group_of: Vec<Option<usize>> = vec![None; n];
+    for i in 0..n {
+        let r = root(&mut parent, i);
+        let at = if let Some(at) = group_of.get(r).copied().flatten() {
+            at
+        } else {
+            groups.push(Vec::new());
+            let at = groups.len() - 1;
+            if let Some(slot) = group_of.get_mut(r) {
+                *slot = Some(at);
+            }
+            at
+        };
+        if let Some(group) = groups.get_mut(at) {
+            group.push(i);
+        }
+    }
+    Ok(groups)
+}
+
+/// Combines B-reps by CSG trees in postfix notation (`SmApiBooleanTrees`, wrapping
+/// `SmMerge::BooleanTrees`): a node `>= 0` is an index into `breps`, `-1` to `-6` are
+/// union, intersection, difference, merge, exclusive or and slice. On success
+/// `breps` holds one result per tree followed by the unused B-reps.
+///
+/// # Errors
+///
+/// Dependency errors, or `InvalidInput` for an out-of-range executed leaf or
+/// a binary operation that would dereference a null operand upstream.
+pub fn boolean_trees(
+    k: &mut Kernel,
+    breps: &mut Vec<Option<Brep>>,
+    post_fix_trees: &[i64],
+) -> Result<()> {
+    crate::boolean::merge::p3::boolean_trees(
+        k,
+        breps,
+        post_fix_trees,
+        None,
+        &mut crate::boolean::merge::p3::DependencyMerge::carrying_attributes(),
+    )?;
+    // (not upstream: the port's cached topology fields, true again for the caller)
+    for b in breps.iter_mut().flatten() {
+        b.refresh_cached_topology();
+    }
+    Ok(())
+}

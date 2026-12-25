@@ -36,16 +36,15 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("cone", &self.cone)?;
-        __state.serialize_field("other", &self.other)?;
-        __state.serialize_field("domains", &self.domains)?;
-        __state.serialize_field("tolerance", &self.tolerance)?;
-        __state.serialize_field("same", &self.same)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "cone", &self.cone)?;
+        ::serde::ser::entry(__sink, "other", &self.other)?;
+        ::serde::ser::entry(__sink, "domains", &self.domains)?;
+        ::serde::ser::entry(__sink, "tolerance", &self.tolerance)?;
+        ::serde::ser::entry(__sink, "same", &self.same)?;
+        __sink.close_object()
     }
 }
 

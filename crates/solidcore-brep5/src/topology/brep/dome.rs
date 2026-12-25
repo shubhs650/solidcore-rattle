@@ -1,0 +1,726 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! A dome on a planar face (#19532): the face raised along its outward normal into a cap of
+//! height `h` whose outline is the face's own edges.
+//!
+//! The cap is one face per smooth run of the outline, each on the full box of its own rational
+//! tensor product, the same shape a sphere or a cone has at its pole. A face's surface must be
+//! G1 across its knots, and a corner of the outline is a kink of the `s = 0` iso line, so the
+//! runs between corners meet along meridians instead. With `C` the face's centroid, `n` its
+//! outward unit normal, `B(t)`
+//! the outline (its edges chained end to end, each trimmed to its interval) and a meridian of
+//! three weighted points `(x_j, y_j, w_j)`, the cap is
+//!
+//! ```text
+//! S(t, s) = C + x(s) (B(t) - C) + y(s) n
+//! ```
+//!
+//! so at `s = 0` it is the outline itself (the face's edges), and at `s = 1` every row meets the
+//! apex `C + h n`, the degenerate pole the sphere convention drops. The meridian is the quarter
+//! ellipse `(1, 0) (1, h) (0, h)` for an elliptical dome, which on a circle is the half
+//! ellipsoid, and the arc from the rim to the apex of the sphere through them for a spherical
+//! dome on a circle. Each row's weight is `w_i w_j`, so the surface is exact and rational.
+//!
+//! Star-shaped about `C`. Write `g(t) = ((B(t) - C) x B'(t)) . n`. A simple closed outline
+//! whose polar angle about `C` is strictly monotone winds once about `C`, so every ray from `C`
+//! meets it once: `g` must keep one strict sign along every edge, the same sign on all of them.
+//! That is decided exactly per edge. A conic's `g` is a trigonometric polynomial
+//! `K + L cos t + M sin t`, whose extremes are closed forms. A B-spline's `g` is a polynomial
+//! on each Bezier span, and its Bernstein coefficients bound it (the convex hull property,
+//! Piegl & Tiller, *The NURBS Book*, 2nd ed., sec. 2.4 and A2.2): all coefficients of one sign
+//! prove the sign. A span whose coefficients disagree is split in two, down to
+//! [`MAX_SUBDIVISIONS`]; a span still undecided there is refused as not star-shaped.
+//!
+//! The volume of a dome is `(2/3) A h` for any star-shaped outline, because the section at
+//! height `h sin s` is the outline scaled by `cos s` about `C`.
+pub use ::solidcore_base::topology::brep::dome::*;
+use crate::methods::*;
+
+use crate::curve::curve::p2::evaluate_continuity;
+use crate::curve::curve::{Curve, CurveKind};
+pub use crate::error::dome::{DomeRefusal, DomeShape};
+use crate::error::EntityRef;
+use crate::geom::extent1d::Extent1d;
+use crate::geom::geom_utility::p2::ContinuityType;
+use crate::geom::tol::ANG_TOL_DEG;
+use crate::geom::tol::USE_DEFAULT;
+use crate::kernel::Kernel;
+use crate::mass::integrator::properties::face_centroid;
+use crate::nurbs::b_spline_curve::BSplineCurve;
+use crate::nurbs::b_spline_curve_n_lib::TrimMode;
+use crate::nurbs::b_spline_surface::BSplineSurface;
+use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
+use crate::nurbs::math::{CPoint, NOW};
+use crate::query::api_queries::{edge_curve_copy, face_normal_at_edge};
+use crate::surface::surface::Surface;
+use crate::topology::brep::p2::ArenaNotifyState;
+use crate::topology::brep::p3::new_brep;
+use crate::topology::brep::p7::FaceCurvesInput;
+use crate::topology::face::p2 as face_p2;
+use crate::topology::loopuse;
+use crate::topology::{Brep, FaceId};
+use crate::{Result, SolidError};
+
+pub const OP: &str = "topology::brep::dome";
+
+/// The relative accuracy the face's centroid is asked for.
+pub const CENTROID_ACCURACY: f64 = 1e-12;
+
+/// The v-knots of the cap's rational quadratic meridian.
+const MERIDIAN_KNOTS: [f64; 6] = [0.0, 0.0, 0.0, 1.0, 1.0, 1.0];
+
+/// A homogeneous control point: its weighted coordinates `H` and its weight `w`.
+type HPoint = ([f64; 3], f64);
+
+/// How many times a Bezier span whose sign is not yet proved is split in two, at most.
+const MAX_SUBDIVISIONS: usize = 8;
+
+/// A dome's cap: one face per smooth run of the outline, each on the full box of its surface,
+/// with the outline the face's own.
+#[derive(Debug)]
+pub struct DomeCap {
+    /// The cap as a sheet of one face per smooth run.
+    pub sheet: Brep,
+    /// The apex, `h` above the centroid along the outward normal.
+    pub apex: [f64; 3],
+}
+
+/// The sign of `g` along an edge, in the edge's direction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Turn {
+    Positive,
+    Negative,
+}
+
+impl Turn {
+    fn flipped(self) -> Turn {
+        match self {
+            Turn::Positive => Turn::Negative,
+            Turn::Negative => Turn::Positive,
+        }
+    }
+}
+
+/// The outline of a planar face, chained end to end and trimmed to its edges.
+pub struct Outline {
+    /// The chained outline's pieces, each trimmed to its edge and turned to run on from the one
+    /// before.
+    pub pieces: Vec<BSplineCurve>,
+    /// The radius, when the outline is one whole circle about the centroid.
+    pub circle_radius: Option<f64>,
+}
+
+/// The outline of the outer loop of `f`, its edges chained in order, each trimmed to its
+/// interval and turned to run on from the one before. Refused as not star-shaped when `g` does
+/// not keep one strict sign over every edge.
+pub fn outline(
+    k: &mut Kernel,
+    b: &mut Brep,
+    f: FaceId,
+    centre: [f64; 3],
+    normal: [f64; 3],
+) -> Result<std::result::Result<Outline, DomeRefusal>> {
+    let Some(&lp) = face_p2::loops(b, f, false, None)?.first() else {
+        return Ok(Err(DomeRefusal::OpenOutline));
+    };
+    let mut edges = Vec::new();
+    for e in loopuse::loop_edges(b, lp)? {
+        let Some(e) = e else {
+            return Ok(Err(DomeRefusal::OpenOutline));
+        };
+        edges.push(e);
+    }
+    let tol = b.tolerance();
+    let mut parts: Vec<BSplineCurve> = Vec::new();
+    let mut turns: Vec<Option<Turn>> = Vec::new();
+    let mut circle_radius = None;
+    for &e in &edges {
+        let (curve, interval) = edge_curve_copy(k, b, e)?;
+        let Some((mut part, turn)) = natural_turn(k, &curve, interval, centre, normal)? else {
+            return Ok(Err(DomeRefusal::OpenOutline));
+        };
+        if let ([first], [first_turn]) = (parts.as_mut_slice(), turns.as_mut_slice()) {
+            // the second edge may meet the first at the first's start: the first then runs the
+            // other way round the loop
+            let head = first.ends()?;
+            let ends = part.ends()?;
+            let meets_start =
+                distance(head.start, ends.start) <= tol || distance(head.start, ends.end) <= tol;
+            let meets_end =
+                distance(head.end, ends.start) <= tol || distance(head.end, ends.end) <= tol;
+            if meets_start && !meets_end {
+                let natural = first.natural_interval();
+                first.reverse_parameterization(&natural)?;
+                *first_turn = (*first_turn).map(Turn::flipped);
+            }
+        }
+        if let Some(last) = parts.last() {
+            let end = last.ends()?.end;
+            let ends = part.ends()?;
+            if distance(end, ends.start) > tol {
+                if distance(end, ends.end) > tol {
+                    return Ok(Err(DomeRefusal::OpenOutline));
+                }
+                let natural = part.natural_interval();
+                part.reverse_parameterization(&natural)?;
+                turns.push(turn.map(Turn::flipped));
+            } else {
+                turns.push(turn);
+            }
+        } else {
+            turns.push(turn);
+        }
+        parts.push(part);
+    }
+    if edges.len() == 1 {
+        circle_radius = circle_about(&edges, k, b, centre)?;
+    }
+    let (Some(first), Some(last)) = (parts.first(), parts.last()) else {
+        return Ok(Err(DomeRefusal::OpenOutline));
+    };
+    if distance(last.ends()?.end, first.ends()?.start) > tol {
+        return Ok(Err(DomeRefusal::OpenOutline));
+    }
+    let Some(sign) = turns.first().copied().flatten() else {
+        return Ok(Err(DomeRefusal::NotStar));
+    };
+    if turns.iter().any(|t| *t != Some(sign)) {
+        return Ok(Err(DomeRefusal::NotStar));
+    }
+    Ok(Ok(Outline {
+        pieces: parts,
+        circle_radius,
+    }))
+}
+
+/// The radius of the one edge of the outline when it is a whole circle about `centre`.
+fn circle_about(
+    edges: &[crate::topology::EdgeId],
+    k: &Kernel,
+    b: &Brep,
+    centre: [f64; 3],
+) -> Result<Option<f64>> {
+    let [edge] = edges else {
+        return Ok(None);
+    };
+    let (curve, _) = edge_curve_copy(k, b, *edge)?;
+    let CurveKind::Ellipse(ell) = curve.kind() else {
+        return Ok(None);
+    };
+    let origin = point_of(ell.position.origin());
+    let radius = ell.radius_x;
+    let off = sub(origin, centre);
+    let round = (ell.radius_y - radius).abs() <= radius * RADIUS_SLACK
+        && dot(off, off).sqrt() <= radius * RADIUS_SLACK;
+    Ok(round.then_some(radius))
+}
+
+/// Relative slack on a circle's radius and centre, for rounding only.
+const RADIUS_SLACK: f64 = 1e-9;
+
+/// The edge's curve trimmed to its interval, as a B-spline, and the sign of `g` along it in its
+/// own direction. `None` for an edge the kernel reads as no curve it can check.
+fn natural_turn(
+    k: &Kernel,
+    curve: &Curve,
+    interval: Extent1d,
+    centre: [f64; 3],
+    normal: [f64; 3],
+) -> Result<Option<(BSplineCurve, Option<Turn>)>> {
+    let mut part = match curve.kind() {
+        CurveKind::BSpline(b) => b.clone(),
+        CurveKind::Line(l) => l.base_with_nurb()?.into_owned(),
+        CurveKind::Ellipse(e) => e.base().clone(),
+        _ => return Ok(None),
+    };
+    let mut interval = interval;
+    part.trim(k, &mut interval, TrimMode::Silent)?;
+    let turn = bezier_turn(&mut part.clone(), centre, normal)?;
+    Ok(Some((part, turn)))
+}
+
+/// The sign of `g` on a B-spline, from the Bernstein coefficients of `g` on each Bezier span.
+/// The spans are made by inserting every interior knot up to the curve's degree; `None` when a
+/// span stays undecided, or when the curve is not clamped, so it has no Bezier spans to read.
+fn bezier_turn(
+    part: &mut BSplineCurve,
+    centre: [f64; 3],
+    normal: [f64; 3],
+) -> Result<Option<Turn>> {
+    let degree = part.degree()?;
+    if degree == 0 {
+        return Err(SolidError::invalid_input(OP, "an edge curve of degree 0"));
+    }
+    let (knots, multiplicities) = part.knots(None)?;
+    let (Some(&first), Some(&last)) = (knots.first(), knots.last()) else {
+        return Ok(None);
+    };
+    let mut new_knots = Vec::new();
+    for (&value, &mult) in knots.iter().zip(&multiplicities) {
+        if value == first || value == last {
+            if mult != degree + 1 {
+                return Ok(None);
+            }
+        } else {
+            new_knots.extend(std::iter::repeat_n(value, degree.saturating_sub(mult)));
+        }
+    }
+    part.insert_knots(&new_knots)?;
+    let points: Vec<([f64; 3], f64)> = part.control_points()?.iter().map(homogeneous).collect();
+    let mut sign = None;
+    // the spans start every `degree` points and run `degree + 1` points, the last one ending at
+    // the curve's end; `get` stops the walk at the first span that would run past it
+    let mut start = 0;
+    while let Some(span) = points.get(start..=start + degree) {
+        match piece_turn(span, centre, normal, 0) {
+            Some(turn) if sign.is_none_or(|s| s == turn) => sign = Some(turn),
+            _ => return Ok(None),
+        }
+        start += degree;
+    }
+    Ok(sign)
+}
+
+/// A control point as `(H, w)`: its weighted coordinates and weight (`1` for a non-rational
+/// point).
+fn homogeneous(p: &CPoint) -> ([f64; 3], f64) {
+    let w = if p.w == NOW { 1.0 } else { p.w };
+    ([p.x, p.y, p.z], w)
+}
+
+/// The sign of `g` on a Bezier piece of homogeneous control points `pts` (degree `p = len - 1`),
+/// from the Bernstein coefficients of its numerator, of degree `3p - 1`:
+/// `N(t) = sum b_i H_i`, `W(t) = sum b_i w_i`, `g = (N - C W) x (N' W - N W') / W^3`, and
+/// `N' W - N W' = p sum_j b^{p-1}_j sum_m b_m [(H_{j+1} - H_j) w_m - H_m (w_{j+1} - w_j)]`.
+/// The triple product of Bernstein bases is a Bernstein basis of degree `3p - 1` with the
+/// coefficient `C(p,i) C(p-1,j) C(p,m) / C(3p-1,k)`, `k = i + j + m`; the convex hull property
+/// gives the sign. Undecided pieces are split in two, to [`MAX_SUBDIVISIONS`].
+fn piece_turn(pts: &[HPoint], centre: [f64; 3], normal: [f64; 3], depth: usize) -> Option<Turn> {
+    let p = pts.len().checked_sub(1)?;
+    if p == 0 || pts.iter().any(|&(_, w)| w <= 0.0) {
+        return None;
+    }
+    let total = 3 * p - 1;
+    let mut lo = f64::INFINITY;
+    let mut hi = f64::NEG_INFINITY;
+    for k in 0..=total {
+        let mut sum = 0.0;
+        for i in 0..=p {
+            for j in 0..p {
+                if k < i + j || k - i - j > p {
+                    continue;
+                }
+                let m = k - i - j;
+                let coeff =
+                    binomial(p, i) * binomial(p - 1, j) * binomial(p, m) / binomial(total, k);
+                let &(hi, wi) = pts.get(i)?;
+                let &(h0, w0) = pts.get(j)?;
+                let &(h1, w1) = pts.get(j + 1)?;
+                let &(hm, wm) = pts.get(m)?;
+                let [hix, hiy, hiz] = hi;
+                let [h0x, h0y, h0z] = h0;
+                let [h1x, h1y, h1z] = h1;
+                let [hmx, hmy, hmz] = hm;
+                let [cx, cy, cz] = centre;
+                let dw = w1 - w0;
+                let rel = [hix - cx * wi, hiy - cy * wi, hiz - cz * wi];
+                let diff = [
+                    (h1x - h0x) * wm - hmx * dw,
+                    (h1y - h0y) * wm - hmy * dw,
+                    (h1z - h0z) * wm - hmz * dw,
+                ];
+                sum += coeff * dot(cross(rel, diff), normal);
+            }
+        }
+        let value = p as f64 * sum;
+        lo = lo.min(value);
+        hi = hi.max(value);
+    }
+    if lo > 0.0 {
+        return Some(Turn::Positive);
+    }
+    if hi < 0.0 {
+        return Some(Turn::Negative);
+    }
+    if depth >= MAX_SUBDIVISIONS {
+        return None;
+    }
+    let (left, right) = split_piece(pts)?;
+    let a = piece_turn(&left, centre, normal, depth + 1)?;
+    let b = piece_turn(&right, centre, normal, depth + 1)?;
+    (a == b).then_some(a)
+}
+
+/// The two Bezier pieces of `pts` split at the middle of its parameter range (de Casteljau).
+/// Homogeneous points split linearly, so the weights go with the points. `None` for no points.
+fn split_piece(pts: &[HPoint]) -> Option<(Vec<HPoint>, Vec<HPoint>)> {
+    let mut row = pts.to_vec();
+    let mut left = vec![*row.first()?];
+    let mut right = vec![*row.last()?];
+    while row.len() > 1 {
+        row = row
+            .iter()
+            .zip(row.iter().skip(1))
+            .map(|(&(a, aw), &(b, bw))| {
+                let [ax, ay, az] = a;
+                let [bx, by, bz] = b;
+                let point = [0.5 * (ax + bx), 0.5 * (ay + by), 0.5 * (az + bz)];
+                (point, 0.5 * (aw + bw))
+            })
+            .collect();
+        left.push(*row.first()?);
+        right.push(*row.last()?);
+    }
+    right.reverse();
+    Some((left, right))
+}
+
+/// The binomial coefficient `C(n, k)` as a float, for the small degrees a dome uses.
+fn binomial(n: usize, k: usize) -> f64 {
+    if k > n {
+        return 0.0;
+    }
+    let mut out = 1.0;
+    for i in 0..k {
+        out = out * (n - i) as f64 / (i + 1) as f64;
+    }
+    out
+}
+
+/// The outward unit normal of the planar face `f`, as the body's own sense gives it.
+pub fn outward_normal(k: &Kernel, b: &mut Brep, f: FaceId) -> Result<[f64; 3]> {
+    let e = *crate::topology::face::edges(b, f, None, false, None)?
+        .first()
+        .ok_or_else(|| SolidError::invalid_input(OP, "a planar face with no edge"))?;
+    let fu = face_p2::outer_faceuse(b, f)?
+        .ok_or_else(|| SolidError::invalid_input(OP, "a face without its outer use"))?;
+    let frame = face_normal_at_edge(k, b, e, f, fu)?;
+    Ok(point_of_vec(frame.normal.value))
+}
+
+/// The meridian of the elliptical dome: the quarter ellipse from the rim to the apex, as the
+/// control points `(x, y, w)` of the cap (`x` scales the outline about the centroid, `y` is the
+/// height along the normal).
+pub fn elliptical_meridian(height: f64) -> [[f64; 3]; 3] {
+    [
+        [1.0, 0.0, 1.0],
+        [1.0, height, std::f64::consts::FRAC_1_SQRT_2],
+        [0.0, height, 1.0],
+    ]
+}
+
+/// The meridian of the spherical dome on a circle of radius `radius`: the arc of the sphere
+/// through the rim and the apex, as a rational quadratic whose middle weight is `cos(alpha/2)`
+/// for the arc's span `alpha`.
+pub fn spherical_meridian(radius: f64, height: f64) -> [[f64; 3]; 3] {
+    // the sphere through the rim (radius, 0) and the apex (0, height), centred on the axis
+    let big = (radius * radius + height * height) / (2.0 * height);
+    let centre = [0.0, height - big];
+    let v0 = [radius, -centre[1]];
+    let v1 = [0.0, big];
+    let cos_span = ((v0[0] * v1[0] + v0[1] * v1[1]) / (big * big)).clamp(-1.0, 1.0);
+    let half = (0.5 * (1.0 + cos_span)).sqrt();
+    let mid = [v0[0] / big + v1[0] / big, v0[1] / big + v1[1] / big];
+    let mid_len = (mid[0] * mid[0] + mid[1] * mid[1]).sqrt();
+    let control = [
+        centre[0] + big * mid[0] / mid_len / half,
+        centre[1] + big * mid[1] / mid_len / half,
+    ];
+    [
+        [1.0, 0.0, 1.0],
+        [control[0] / radius, control[1], half],
+        [0.0, height, 1.0],
+    ]
+}
+
+/// The cap surface: the rational tensor product of the outline with the meridian. Row `i` of
+/// the net is the outline's control point `P_i` (weight `w_i`), placed on each meridian point
+/// `j` as `C + x_j (P_i - C) + y_j n`, with weight `w_i w_j`.
+pub fn cap_surface(
+    outline: &BSplineCurve,
+    centre: [f64; 3],
+    normal: [f64; 3],
+    meridian: &[[f64; 3]; 3],
+) -> Result<BSplineSurface> {
+    let points = outline.control_points()?;
+    let degree = outline.degree()?;
+    let knots = full_knots(outline)?;
+    let rows: Vec<Vec<CPoint>> = points
+        .iter()
+        .map(|p| {
+            let (h, w) = homogeneous(p);
+            meridian
+                .iter()
+                .map(|&m| cap_point(h, w, centre, normal, m))
+                .collect()
+        })
+        .collect();
+    let (Some(n), Some(r)) = (points.len().checked_sub(1), knots.len().checked_sub(1)) else {
+        return Err(SolidError::invalid_input(
+            OP,
+            "an outline without control points or knots",
+        ));
+    };
+    BSplineSurface::from_data(n, 2, degree, 2, r, 5, &rows, &knots, &MERIDIAN_KNOTS)
+}
+
+pub fn point_of(p: crate::geom::vector3d::Point3) -> [f64; 3] {
+    [p.x, p.y, p.z]
+}
+
+fn point_of_vec(v: crate::geom::vector3d::Vec3) -> [f64; 3] {
+    [v.x, v.y, v.z]
+}
+
+fn distance(a: crate::geom::vector3d::Point3, b: crate::geom::vector3d::Point3) -> f64 {
+    let (a, b) = (point_of(a), point_of(b));
+    dot(sub(a, b), sub(a, b)).sqrt()
+}
+
+fn sub(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+fn dot(a: [f64; 3], b: [f64; 3]) -> f64 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+fn cross(a: [f64; 3], b: [f64; 3]) -> [f64; 3] {
+    [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ]
+}
+
+/// The cap's control point on meridian point `[x, y, mw]` for the outline's control point with
+/// homogeneous coordinates `h` and weight `w`: `mw (w C + x (h - w C) + y w n)`, weight `mw w`.
+fn cap_point(
+    h: [f64; 3],
+    w: f64,
+    centre: [f64; 3],
+    normal: [f64; 3],
+    [x, y, mw]: [f64; 3],
+) -> CPoint {
+    let [hx, hy, hz] = h;
+    let [cx, cy, cz] = centre;
+    let [nx, ny, nz] = normal;
+    let lane = |h: f64, c: f64, n: f64| mw * (w * c + x * (h - w * c) + y * w * n);
+    CPoint {
+        x: lane(hx, cx, nx),
+        y: lane(hy, cy, ny),
+        z: lane(hz, cz, nz),
+        w: mw * w,
+    }
+}
+
+/// The outline's pieces grouped into its smooth runs: a run ends where the outline turns a
+/// corner, a joint the kernel does not read as G1 ([`ANG_TOL_DEG`], the angle of the surface
+/// check a face's surface must pass across its knots). An outline with corners starts its
+/// first run at one; an outline without any is one run.
+pub fn smooth_runs(k: &Kernel, pieces: Vec<BSplineCurve>) -> Result<Vec<Vec<BSplineCurve>>> {
+    if pieces.is_empty() {
+        return Err(SolidError::invalid_input(OP, "an outline without pieces"));
+    }
+    let mut corner_after = Vec::new();
+    for (piece, next) in pieces.iter().zip(pieces.iter().cycle().skip(1)) {
+        let joint = evaluate_continuity(
+            k,
+            piece,
+            piece.natural_interval().max(),
+            true,
+            next,
+            next.natural_interval().min(),
+            false,
+            ANG_TOL_DEG,
+        )?;
+        corner_after.push((joint.continuity as i32) < (ContinuityType::G1 as i32));
+    }
+    // the outline turned to start just after its last corner
+    let start = corner_after
+        .iter()
+        .rposition(|&corner| corner)
+        .map_or(0, |i| i + 1);
+    let turn = if start < pieces.len() { start } else { 0 };
+    let (before, from_turn): (Vec<_>, Vec<_>) = pieces
+        .into_iter()
+        .zip(corner_after)
+        .enumerate()
+        .partition(|(i, _)| *i < turn);
+    let mut runs = Vec::new();
+    let mut run = Vec::new();
+    for (piece, corner) in from_turn.into_iter().chain(before).map(|(_, pc)| pc) {
+        run.push(piece);
+        if corner {
+            runs.push(std::mem::take(&mut run));
+        }
+    }
+    if !run.is_empty() {
+        runs.push(run);
+    }
+    Ok(runs)
+}
+
+/// The cap's meridian through the outline's control point `point`: an iso curve of the cap
+/// at a run's end.
+pub fn meridian_curve(
+    point: &CPoint,
+    centre: [f64; 3],
+    normal: [f64; 3],
+    meridian: &[[f64; 3]; 3],
+) -> Result<BSplineCurve> {
+    let (h, w) = homogeneous(point);
+    let points: Vec<CPoint> = meridian
+        .iter()
+        .map(|&m| cap_point(h, w, centre, normal, m))
+        .collect();
+    bspline(&points, 2, &MERIDIAN_KNOTS)
+}
+
+/// A run's pieces joined into one curve over `[0, m]` (the piece `i` on `[i, i+1]`),
+/// by an affine reparametrisation of each piece and the knot and control point layout of a
+/// clamped B-spline: the joints are knots of multiplicity `degree` (continuous), and each
+/// later piece scales its homogeneous control points to match the previous piece's end weight
+/// before dropping its shared first control point. Returns the joined curve and the pieces,
+/// reparametrised the same way.
+pub fn join_pieces(mut pieces: Vec<BSplineCurve>) -> Result<(BSplineCurve, Vec<BSplineCurve>)> {
+    let mut degree = 0;
+    for piece in &pieces {
+        degree = degree.max(piece.degree()?);
+    }
+    for (i, piece) in pieces.iter_mut().enumerate() {
+        if piece.degree()? < degree {
+            piece.degree_elevate(degree)?;
+        }
+        piece.edit_parameterization(&Extent1d::from_min_max(i as f64, (i + 1) as f64))?;
+    }
+    let count = pieces.len();
+    let mut points: Vec<CPoint> = Vec::new();
+    let mut knots: Vec<f64> = Vec::new();
+    for (i, piece) in pieces.iter().enumerate() {
+        let full = full_knots(piece)?;
+        let first_knot = if i == 0 { 0 } else { degree + 1 };
+        let end_knot = if i + 1 == count {
+            full.len()
+        } else {
+            full.len().saturating_sub(1)
+        };
+        let Some(run) = full.get(first_knot..end_knot) else {
+            return Err(SolidError::invalid_input(OP, "a piece without knots"));
+        };
+        knots.extend_from_slice(run);
+        let ctrl = piece.control_points()?;
+        if i == 0 {
+            if ctrl.is_empty() {
+                return Err(SolidError::invalid_input(
+                    OP,
+                    "a piece without control points",
+                ));
+            }
+            points.extend(ctrl.iter().map(rational));
+        } else {
+            let (Some(prev), Some((first, tail))) = (points.last(), ctrl.split_first()) else {
+                return Err(SolidError::invalid_input(
+                    OP,
+                    "a piece without control points",
+                ));
+            };
+            let prev_w = prev.w;
+            let first_w = rational(first).w;
+            if !prev_w.is_finite() || prev_w <= 0.0 || !first_w.is_finite() || first_w <= 0.0 {
+                return Err(SolidError::invalid_input(
+                    OP,
+                    "a piece with a non-positive weight",
+                ));
+            }
+            let scale = prev_w / first_w;
+            if !scale.is_finite() || scale <= 0.0 {
+                return Err(SolidError::invalid_input(
+                    OP,
+                    "a piece with an invalid weight ratio",
+                ));
+            }
+            for p in tail {
+                let scaled = scale_rational(p, scale);
+                if !scaled.x.is_finite()
+                    || !scaled.y.is_finite()
+                    || !scaled.z.is_finite()
+                    || !scaled.w.is_finite()
+                    || scaled.w <= 0.0
+                {
+                    return Err(SolidError::invalid_input(
+                        OP,
+                        "a piece with an invalid scaled weight",
+                    ));
+                }
+                points.push(scaled);
+            }
+        }
+    }
+    let joined = bspline(&points, degree, &knots)?;
+    Ok((joined, pieces))
+}
+
+/// A curve's knot vector with each knot repeated by its multiplicity.
+fn full_knots(curve: &BSplineCurve) -> Result<Vec<f64>> {
+    let (unique, multiplicities) = curve.knots(None)?;
+    Ok(unique
+        .iter()
+        .zip(multiplicities)
+        .flat_map(|(&value, mult)| std::iter::repeat_n(value, mult))
+        .collect())
+}
+
+/// A control point with its weight made explicit (`1` for a non-rational point).
+fn rational(p: &CPoint) -> CPoint {
+    if p.w == NOW {
+        CPoint {
+            x: p.x,
+            y: p.y,
+            z: p.z,
+            w: 1.0,
+        }
+    } else {
+        *p
+    }
+}
+
+/// A control point made explicit-rational and homogeneously scaled by `scale`.
+fn scale_rational(p: &CPoint, scale: f64) -> CPoint {
+    let p = rational(p);
+    CPoint {
+        x: p.x * scale,
+        y: p.y * scale,
+        z: p.z * scale,
+        w: p.w * scale,
+    }
+}
+
+/// A straight parameter-space segment from `a` to `b` over `[t0, t1]`, as a pcurve.
+pub fn uv_line(a: [f64; 2], b: [f64; 2], t0: f64, t1: f64) -> Result<Curve> {
+    let points = vec![
+        CPoint {
+            x: a[0],
+            y: a[1],
+            z: 0.0,
+            w: 1.0,
+        },
+        CPoint {
+            x: b[0],
+            y: b[1],
+            z: 0.0,
+            w: 1.0,
+        },
+    ];
+    Ok(Curve::from(bspline(&points, 1, &[t0, t0, t1, t1])?))
+}
+
+/// The B-spline of `points` (homogeneous, `dim` 3) of `degree` over `knots`, clamped.
+pub fn bspline(points: &[CPoint], degree: usize, knots: &[f64]) -> Result<BSplineCurve> {
+    let (Some(n), Some(r)) = (points.len().checked_sub(1), knots.len().checked_sub(1)) else {
+        return Err(SolidError::invalid_input(
+            OP,
+            "a B-spline without control points or knots",
+        ));
+    };
+    BSplineCurve::from_data(3, n, r, degree, points, knots)
+}

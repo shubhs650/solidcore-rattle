@@ -2,6 +2,10 @@
 //! Control-flow tests for executive p3. Dependency responses are deliberately
 //! scripted here; these tests do not establish C++ geometric parity.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+use crate::methods::*;
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::*;
 use crate::boolean::topology_intersector::p1::{IntersectionResults, IntersectionTable};

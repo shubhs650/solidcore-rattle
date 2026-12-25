@@ -1,0 +1,7 @@
+# The contracts of solidcore-geometry4. `port generate` adds them to a copy of each file: docs/PORTING-RULES.md, rule 21.
+src/topology/arena.rs
+Arena<I, T>::insert: ensures { specs.IsInserted I-ArenaId.number self.old.items self.new.items item result }
+Arena<I, T>::remove: ensures { specs.IsRemoved (I-ArenaId.number id) self.old.items self.new.items result }
+Arena<I, T>::get: ensures { specs.IsRead (I-ArenaId.number id) self.now.items result }
+Arena<I, T>::get_mut: ensures { specs.IsLent (I-ArenaId.number id) self.old.items self.new.items result }
+Arena<I, T>::slot_count: ensures { result ≡ length self.now.items }

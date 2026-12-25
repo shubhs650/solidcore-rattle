@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_overflow::shallow_bore` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::blend::fillet_overflow::shallow_bore::*;
+pub use ::solidcore_brep8::blend::fillet_overflow::shallow_bore::*;
 
 use super::ContinuedWall;
 use crate::curve::curve::Curve;
@@ -14,6 +14,7 @@ use crate::surface::implicit::Implicit;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::kernel::Kernel;

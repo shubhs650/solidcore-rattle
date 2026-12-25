@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::proto_topology::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::proto_topology::p2::*;
+pub use ::solidcore_brep6::topology::proto_topology::p2::*;
 
 use cad_geom::interval::{box3, Ivl};
 
@@ -46,6 +46,7 @@ use super::p1::{
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::line::Line;

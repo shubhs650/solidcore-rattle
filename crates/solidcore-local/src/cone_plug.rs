@@ -277,6 +277,9 @@ pub fn plug(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     const Z: Vec3 = Vec3::new(0.0, 0.0, 1.0);

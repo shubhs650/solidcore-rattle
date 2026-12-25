@@ -28,6 +28,9 @@
 //! curves/orientations are compared; no analytic sphere or preseeded cap is used.
 //! Cache metadata tracks identities after successful calls,
 //! never substitutes a saved surface for a call. Every numeric key has zero floor.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 
@@ -99,23 +102,22 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Inputs::Config(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Config", "op", "config", __field0),
-            Inputs::Synchronize(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Synchronize", "op", "synchronize", __field0),
-            Inputs::Extend(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Extend", "op", "extend", __field0),
-            Inputs::Vertex(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Vertex", "op", "vertex", __field0),
+            Inputs::Config(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Config", "op", "config", __field0),
+            Inputs::Synchronize(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Synchronize", "op", "synchronize", __field0),
+            Inputs::Extend(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Extend", "op", "extend", __field0),
+            Inputs::Vertex(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Vertex", "op", "vertex", __field0),
             Inputs::Probe { branch, approx_tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"probe")?;
-                __state.serialize_field("branch", branch)?;
-                __state.serialize_field("approx_tol", approx_tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"probe")?;
+                ::serde::ser::entry(__sink, "branch", branch)?;
+                ::serde::ser::entry(__sink, "approx_tol", approx_tol)?;
+                __sink.close_object()
             }
-            Inputs::FaceTail(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "FaceTail", "op", "face_tail", __field0),
-            Inputs::MapTwin(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "MapTwin", "op", "map_twin", __field0),
-            Inputs::Replace(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Replace", "op", "replace", __field0),
+            Inputs::FaceTail(__field0) => ::serde::__private::tagged(__sink, "Inputs", "FaceTail", "op", "face_tail", __field0),
+            Inputs::MapTwin(__field0) => ::serde::__private::tagged(__sink, "Inputs", "MapTwin", "op", "map_twin", __field0),
+            Inputs::Replace(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Replace", "op", "replace", __field0),
         }
     }
 }
@@ -180,14 +182,13 @@ struct ReplaceIn {
 }
 
 impl ::serde::Serialize for ReplaceIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ReplaceIn", 4)?;
-        __state.serialize_field("base", &self.base)?;
-        __state.serialize_field("offset_distance", &self.offset_distance)?;
-        __state.serialize_field("approx_tol", &self.approx_tol)?;
-        __state.serialize_field("samples", &self.samples)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "base", &self.base)?;
+        ::serde::ser::entry(__sink, "offset_distance", &self.offset_distance)?;
+        ::serde::ser::entry(__sink, "approx_tol", &self.approx_tol)?;
+        ::serde::ser::entry(__sink, "samples", &self.samples)?;
+        __sink.close_object()
     }
 }
 
@@ -236,25 +237,23 @@ enum OffsetBaseIn {
 }
 
 impl ::serde::Serialize for OffsetBaseIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             OffsetBaseIn::Surface { surface } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OffsetBaseIn", 2)?;
-                __state.serialize_field("kind", &"surface")?;
-                __state.serialize_field("surface", surface)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"surface")?;
+                ::serde::ser::entry(__sink, "surface", surface)?;
+                __sink.close_object()
             }
             OffsetBaseIn::Extrusion { generator, origin, direction, domain, swap_uv } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OffsetBaseIn", 6)?;
-                __state.serialize_field("kind", &"extrusion")?;
-                __state.serialize_field("generator", generator)?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("direction", direction)?;
-                __state.serialize_field("domain", domain)?;
-                __state.serialize_field("swap_uv", swap_uv)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"extrusion")?;
+                ::serde::ser::entry(__sink, "generator", generator)?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "direction", direction)?;
+                ::serde::ser::entry(__sink, "domain", domain)?;
+                ::serde::ser::entry(__sink, "swap_uv", swap_uv)?;
+                __sink.close_object()
             }
         }
     }
@@ -330,19 +329,18 @@ struct FaceTailIn {
 }
 
 impl ::serde::Serialize for FaceTailIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("FaceTailIn", 9)?;
-        __state.serialize_field("offset_distance", &self.offset_distance)?;
-        __state.serialize_field("approx_tol", &self.approx_tol)?;
-        __state.serialize_field("domain", &self.domain)?;
-        __state.serialize_field("local", &self.local)?;
-        __state.serialize_field("extend_convex", &self.extend_convex)?;
-        __state.serialize_field("merge_results", &self.merge_results)?;
-        __state.serialize_field("mate", &self.mate)?;
-        __state.serialize_field("self_intersection", &self.self_intersection)?;
-        __state.serialize_field("second_uv", &self.second_uv)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "offset_distance", &self.offset_distance)?;
+        ::serde::ser::entry(__sink, "approx_tol", &self.approx_tol)?;
+        ::serde::ser::entry(__sink, "domain", &self.domain)?;
+        ::serde::ser::entry(__sink, "local", &self.local)?;
+        ::serde::ser::entry(__sink, "extend_convex", &self.extend_convex)?;
+        ::serde::ser::entry(__sink, "merge_results", &self.merge_results)?;
+        ::serde::ser::entry(__sink, "mate", &self.mate)?;
+        ::serde::ser::entry(__sink, "self_intersection", &self.self_intersection)?;
+        ::serde::ser::entry(__sink, "second_uv", &self.second_uv)?;
+        __sink.close_object()
     }
 }
 
@@ -409,16 +407,15 @@ struct MapTwinIn {
 }
 
 impl ::serde::Serialize for MapTwinIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("MapTwinIn", 6)?;
-        __state.serialize_field("offset_distance", &self.offset_distance)?;
-        __state.serialize_field("original", &self.original)?;
-        __state.serialize_field("offset", &self.offset)?;
-        __state.serialize_field("flip", &self.flip)?;
-        __state.serialize_field("mate", &self.mate)?;
-        __state.serialize_field("split_bottom", &self.split_bottom)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "offset_distance", &self.offset_distance)?;
+        ::serde::ser::entry(__sink, "original", &self.original)?;
+        ::serde::ser::entry(__sink, "offset", &self.offset)?;
+        ::serde::ser::entry(__sink, "flip", &self.flip)?;
+        ::serde::ser::entry(__sink, "mate", &self.mate)?;
+        ::serde::ser::entry(__sink, "split_bottom", &self.split_bottom)?;
+        __sink.close_object()
     }
 }
 
@@ -479,24 +476,23 @@ struct Config {
 }
 
 impl ::serde::Serialize for Config {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Config", 14)?;
-        __state.serialize_field("offset_distance", &self.offset_distance)?;
-        __state.serialize_field("approx_tol", &self.approx_tol)?;
-        __state.serialize_field("tangency_tol_radians", &self.tangency_tol_radians)?;
-        __state.serialize_field("operation", &self.operation)?;
-        __state.serialize_field("inset", &self.inset)?;
-        __state.serialize_field("extend_convex", &self.extend_convex)?;
-        __state.serialize_field("merge_results", &self.merge_results)?;
-        __state.serialize_field("create_solid", &self.create_solid)?;
-        __state.serialize_field("install_offset_brep", &self.install_offset_brep)?;
-        __state.serialize_field("original_edges", &self.original_edges)?;
-        __state.serialize_field("offset_edges", &self.offset_edges)?;
-        __state.serialize_field("face_count", &self.face_count)?;
-        __state.serialize_field("shell_face_sets", &self.shell_face_sets)?;
-        __state.serialize_field("relations", &self.relations)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "offset_distance", &self.offset_distance)?;
+        ::serde::ser::entry(__sink, "approx_tol", &self.approx_tol)?;
+        ::serde::ser::entry(__sink, "tangency_tol_radians", &self.tangency_tol_radians)?;
+        ::serde::ser::entry(__sink, "operation", &self.operation)?;
+        ::serde::ser::entry(__sink, "inset", &self.inset)?;
+        ::serde::ser::entry(__sink, "extend_convex", &self.extend_convex)?;
+        ::serde::ser::entry(__sink, "merge_results", &self.merge_results)?;
+        ::serde::ser::entry(__sink, "create_solid", &self.create_solid)?;
+        ::serde::ser::entry(__sink, "install_offset_brep", &self.install_offset_brep)?;
+        ::serde::ser::entry(__sink, "original_edges", &self.original_edges)?;
+        ::serde::ser::entry(__sink, "offset_edges", &self.offset_edges)?;
+        ::serde::ser::entry(__sink, "face_count", &self.face_count)?;
+        ::serde::ser::entry(__sink, "shell_face_sets", &self.shell_face_sets)?;
+        ::serde::ser::entry(__sink, "relations", &self.relations)?;
+        __sink.close_object()
     }
 }
 
@@ -580,25 +576,23 @@ enum CurveIn {
 }
 
 impl ::serde::Serialize for CurveIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CurveIn::Line { start, end, domain } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 4)?;
-                __state.serialize_field("kind", &"line")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.serialize_field("domain", domain)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"line")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                ::serde::ser::entry(__sink, "domain", domain)?;
+                __sink.close_object()
             }
             CurveIn::Bspline { degree, control_points, knots } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 4)?;
-                __state.serialize_field("kind", &"bspline")?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("control_points", control_points)?;
-                __state.serialize_field("knots", knots)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"bspline")?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "control_points", control_points)?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                __sink.close_object()
             }
         }
     }
@@ -696,12 +690,11 @@ struct EdgeIn {
 }
 
 impl ::serde::Serialize for EdgeIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("EdgeIn", 2)?;
-        __state.serialize_field("curve", &self.curve)?;
-        __state.serialize_field("interval", &self.interval)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "curve", &self.curve)?;
+        ::serde::ser::entry(__sink, "interval", &self.interval)?;
+        __sink.close_object()
     }
 }
 
@@ -738,14 +731,13 @@ struct Synchronize {
 }
 
 impl ::serde::Serialize for Synchronize {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Synchronize", 4)?;
-        __state.serialize_field("first", &self.first)?;
-        __state.serialize_field("second", &self.second)?;
-        __state.serialize_field("null_original", &self.null_original)?;
-        __state.serialize_field("null_other", &self.null_other)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "first", &self.first)?;
+        ::serde::ser::entry(__sink, "second", &self.second)?;
+        ::serde::ser::entry(__sink, "null_original", &self.null_original)?;
+        ::serde::ser::entry(__sink, "null_other", &self.null_other)?;
+        __sink.close_object()
     }
 }
 
@@ -801,31 +793,29 @@ enum SurfaceIn {
 }
 
 impl ::serde::Serialize for SurfaceIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SurfaceIn::Plane { origin, x_axis, y_axis, scale, domain } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfaceIn", 6)?;
-                __state.serialize_field("kind", &"plane")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("x_axis", x_axis)?;
-                __state.serialize_field("y_axis", y_axis)?;
-                __state.serialize_field("scale", scale)?;
-                __state.serialize_field("domain", domain)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"plane")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "x_axis", x_axis)?;
+                ::serde::ser::entry(__sink, "y_axis", y_axis)?;
+                ::serde::ser::entry(__sink, "scale", scale)?;
+                ::serde::ser::entry(__sink, "domain", domain)?;
+                __sink.close_object()
             }
             SurfaceIn::Bspline { u_degree, v_degree, u_count, v_count, control_points, u_knots, v_knots } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfaceIn", 8)?;
-                __state.serialize_field("kind", &"bspline")?;
-                __state.serialize_field("u_degree", u_degree)?;
-                __state.serialize_field("v_degree", v_degree)?;
-                __state.serialize_field("u_count", u_count)?;
-                __state.serialize_field("v_count", v_count)?;
-                __state.serialize_field("control_points", control_points)?;
-                __state.serialize_field("u_knots", u_knots)?;
-                __state.serialize_field("v_knots", v_knots)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"bspline")?;
+                ::serde::ser::entry(__sink, "u_degree", u_degree)?;
+                ::serde::ser::entry(__sink, "v_degree", v_degree)?;
+                ::serde::ser::entry(__sink, "u_count", u_count)?;
+                ::serde::ser::entry(__sink, "v_count", v_count)?;
+                ::serde::ser::entry(__sink, "control_points", control_points)?;
+                ::serde::ser::entry(__sink, "u_knots", u_knots)?;
+                ::serde::ser::entry(__sink, "v_knots", v_knots)?;
+                __sink.close_object()
             }
         }
     }
@@ -960,15 +950,14 @@ struct Extension {
 }
 
 impl ::serde::Serialize for Extension {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Extension", 5)?;
-        __state.serialize_field("surfaces", &self.surfaces)?;
-        __state.serialize_field("offset_distance", &self.offset_distance)?;
-        __state.serialize_field("approx_tol", &self.approx_tol)?;
-        __state.serialize_field("actions", &self.actions)?;
-        __state.serialize_field("samples", &self.samples)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "surfaces", &self.surfaces)?;
+        ::serde::ser::entry(__sink, "offset_distance", &self.offset_distance)?;
+        ::serde::ser::entry(__sink, "approx_tol", &self.approx_tol)?;
+        ::serde::ser::entry(__sink, "actions", &self.actions)?;
+        ::serde::ser::entry(__sink, "samples", &self.samples)?;
+        __sink.close_object()
     }
 }
 
@@ -1018,17 +1007,16 @@ struct VertexFixture {
 }
 
 impl ::serde::Serialize for VertexFixture {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("VertexFixture", 7)?;
-        __state.serialize_field("point", &self.point)?;
-        __state.serialize_field("offset_distance", &self.offset_distance)?;
-        __state.serialize_field("approx_tol", &self.approx_tol)?;
-        __state.serialize_field("original_tolerance", &self.original_tolerance)?;
-        __state.serialize_field("result_tolerance", &self.result_tolerance)?;
-        __state.serialize_field("strut", &self.strut)?;
-        __state.serialize_field("samples", &self.samples)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "point", &self.point)?;
+        ::serde::ser::entry(__sink, "offset_distance", &self.offset_distance)?;
+        ::serde::ser::entry(__sink, "approx_tol", &self.approx_tol)?;
+        ::serde::ser::entry(__sink, "original_tolerance", &self.original_tolerance)?;
+        ::serde::ser::entry(__sink, "result_tolerance", &self.result_tolerance)?;
+        ::serde::ser::entry(__sink, "strut", &self.strut)?;
+        ::serde::ser::entry(__sink, "samples", &self.samples)?;
+        __sink.close_object()
     }
 }
 
@@ -1079,13 +1067,12 @@ struct VertexStrut {
 }
 
 impl ::serde::Serialize for VertexStrut {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("VertexStrut", 3)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("height", &self.height)?;
-        __state.serialize_field("map_mate", &self.map_mate)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "height", &self.height)?;
+        ::serde::ser::entry(__sink, "map_mate", &self.map_mate)?;
+        __sink.close_object()
     }
 }
 
@@ -1135,21 +1122,21 @@ enum Probe {
 }
 
 impl ::serde::Serialize for Probe {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Probe::ReplaceEmpty => __serializer.serialize_unit_variant("Probe", 0, "replace_empty"),
-            Probe::RemoveNoMerge => __serializer.serialize_unit_variant("Probe", 1, "remove_no_merge"),
-            Probe::RemoveEmpty => __serializer.serialize_unit_variant("Probe", 2, "remove_empty"),
-            Probe::SideWallNull => __serializer.serialize_unit_variant("Probe", 3, "side_wall_null"),
-            Probe::SideWallUnmapped => __serializer.serialize_unit_variant("Probe", 4, "side_wall_unmapped"),
-            Probe::FillEmpty => __serializer.serialize_unit_variant("Probe", 5, "fill_empty"),
-            Probe::VertexNull => __serializer.serialize_unit_variant("Probe", 6, "vertex_null"),
-            Probe::VertexIsolated => __serializer.serialize_unit_variant("Probe", 7, "vertex_isolated"),
-            Probe::FaceuseNull => __serializer.serialize_unit_variant("Probe", 8, "faceuse_null"),
-            Probe::FaceuseNoSurface => __serializer.serialize_unit_variant("Probe", 9, "faceuse_no_surface"),
-            Probe::PiecewiseEmpty => __serializer.serialize_unit_variant("Probe", 10, "piecewise_empty"),
-            Probe::MapPlane => __serializer.serialize_unit_variant("Probe", 11, "map_plane"),
-            Probe::EdgeusesUnmapped => __serializer.serialize_unit_variant("Probe", 12, "edgeuses_unmapped"),
+            Probe::ReplaceEmpty => __sink.put_variant("replace_empty"),
+            Probe::RemoveNoMerge => __sink.put_variant("remove_no_merge"),
+            Probe::RemoveEmpty => __sink.put_variant("remove_empty"),
+            Probe::SideWallNull => __sink.put_variant("side_wall_null"),
+            Probe::SideWallUnmapped => __sink.put_variant("side_wall_unmapped"),
+            Probe::FillEmpty => __sink.put_variant("fill_empty"),
+            Probe::VertexNull => __sink.put_variant("vertex_null"),
+            Probe::VertexIsolated => __sink.put_variant("vertex_isolated"),
+            Probe::FaceuseNull => __sink.put_variant("faceuse_null"),
+            Probe::FaceuseNoSurface => __sink.put_variant("faceuse_no_surface"),
+            Probe::PiecewiseEmpty => __sink.put_variant("piecewise_empty"),
+            Probe::MapPlane => __sink.put_variant("map_plane"),
+            Probe::EdgeusesUnmapped => __sink.put_variant("edgeuses_unmapped"),
         }
     }
 }

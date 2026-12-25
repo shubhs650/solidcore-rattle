@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::tolerance_defects` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::tolerance_defects::*;
+pub use ::solidcore_brep7::heal::tolerance_defects::*;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
@@ -111,6 +111,7 @@ fn multiplicity(u: &[f64], index: usize) -> (usize, usize) {
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::{multiplicities, multiplicity, multiplicity_in, root};
 

@@ -22,6 +22,9 @@
 //! non-rational, `z` = `NOZ` for 2D), control points with a uniform clamped knot
 //! vector (`{"pts": [[x, y, z]...], "deg", "range"?}`), or a full rational circle
 //! (`{"circle": r, "plane": "yz" | "xy", "center"?}`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -53,13 +56,12 @@ struct InlineCrv {
 }
 
 impl ::serde::Serialize for InlineCrv {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineCrv", 3)?;
-        __state.serialize_field("cpts", &self.cpts)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "cpts", &self.cpts)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        __sink.close_object()
     }
 }
 
@@ -111,25 +113,25 @@ enum CrvIn {
 }
 
 impl ::serde::Serialize for CrvIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CrvIn::Ctrl { pts, deg, range } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CrvIn", 3)?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("deg", deg)?;
-                __state.serialize_field("range", range)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "deg", deg)?;
+                ::serde::ser::entry(__sink, "range", range)?;
+                __sink.close_object()
             }
             CrvIn::Circle { circle, plane, center } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CrvIn", 3)?;
-                __state.serialize_field("circle", circle)?;
-                __state.serialize_field("plane", plane)?;
-                __state.serialize_field("center", center)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "circle", circle)?;
+                ::serde::ser::entry(__sink, "plane", plane)?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                __sink.close_object()
             }
-            CrvIn::Inline(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            CrvIn::Inline(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -208,20 +210,19 @@ struct SweepIn {
 }
 
 impl ::serde::Serialize for SweepIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SweepIn", 10)?;
-        __state.serialize_field("traj", &self.traj)?;
-        __state.serialize_field("sect", &self.sect)?;
-        __state.serialize_field("z0", &self.z0)?;
-        __state.serialize_field("cur_z", &self.cur_z)?;
-        __state.serialize_field("cur_s", &self.cur_s)?;
-        __state.serialize_field("tflg", &self.tflg)?;
-        __state.serialize_field("tc", &self.tc)?;
-        __state.serialize_field("deg", &self.deg)?;
-        __state.serialize_field("dir", &self.dir)?;
-        __state.serialize_field("e", &self.e)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "traj", &self.traj)?;
+        ::serde::ser::entry(__sink, "sect", &self.sect)?;
+        ::serde::ser::entry(__sink, "z0", &self.z0)?;
+        ::serde::ser::entry(__sink, "cur_z", &self.cur_z)?;
+        ::serde::ser::entry(__sink, "cur_s", &self.cur_s)?;
+        ::serde::ser::entry(__sink, "tflg", &self.tflg)?;
+        ::serde::ser::entry(__sink, "tc", &self.tc)?;
+        ::serde::ser::entry(__sink, "deg", &self.deg)?;
+        ::serde::ser::entry(__sink, "dir", &self.dir)?;
+        ::serde::ser::entry(__sink, "e", &self.e)?;
+        __sink.close_object()
     }
 }
 
@@ -283,14 +284,13 @@ struct FillIn {
 }
 
 impl ::serde::Serialize for FillIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("FillIn", 4)?;
-        __state.serialize_field("curves", &self.curves)?;
-        __state.serialize_field("der", &self.der)?;
-        __state.serialize_field("eps", &self.eps)?;
-        __state.serialize_field("center", &self.center)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "curves", &self.curves)?;
+        ::serde::ser::entry(__sink, "der", &self.der)?;
+        ::serde::ser::entry(__sink, "eps", &self.eps)?;
+        ::serde::ser::entry(__sink, "center", &self.center)?;
+        __sink.close_object()
     }
 }
 
@@ -331,10 +331,10 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Inputs::Sweep(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Sweep", "op", "sweep", __field0),
-            Inputs::Fill(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Fill", "op", "fill", __field0),
+            Inputs::Sweep(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Sweep", "op", "sweep", __field0),
+            Inputs::Fill(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Fill", "op", "fill", __field0),
         }
     }
 }

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::p2::*;
+pub use ::solidcore_brep6::topology::brep::p2::*;
 
 use std::collections::BTreeMap;
 
@@ -73,8 +73,8 @@ use crate::topology::{
 /// touched a B-rep while the measuring test ran (#29786).
 #[cfg(test)]
 pub mod seeded {
+pub use ::solidcore_brep1::topology::brep::p2::seeded::*;
 
-pub use ::solidcore_brep::topology::brep::p2::seeded::*;
     use std::cell::Cell;
 
     /// The calls and the entities this thread visited since the last [`take`].
@@ -88,6 +88,7 @@ pub use ::solidcore_brep::topology::brep::p2::seeded::*;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::surface::plane::Plane;

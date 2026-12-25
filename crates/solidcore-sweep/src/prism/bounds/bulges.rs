@@ -2,6 +2,9 @@
 //! Bounded admission and conservative bounds for the real X1 `BulgedPolyline`.
 //! Bounds contain each whole supporting circle, not only the directed arc.
 //! No trig/hypot, sampling, output array, topology repair or physical stroke width.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::geom::certified::next_up;
 use crate::math::Vec2;

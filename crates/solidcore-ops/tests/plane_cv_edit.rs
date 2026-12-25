@@ -11,6 +11,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::surface_cvs::{control_net, move_cvs};
 use solidcore_ops::sweep::{loft, Curve};

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface_point_solve::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface_point_solve::p3::*;
+pub use ::solidcore_geometry9::surface::surface_point_solve::p3::*;
 
 use super::p1::ErrorNormType;
 use super::p2::with_out_of_bounds_enabled_in_place;
@@ -29,6 +29,7 @@ use crate::surface::surface::{Surface, SurfaceKind};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::b_spline_surface::BSplineSurface;

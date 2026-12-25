@@ -10,6 +10,9 @@
 //! Deviations: this first construction covers a seam adjoining one closed rim.
 //! Other seam incidence graphs are refused; they are never joined by projection.
 //! No recursion; walks are bounded by the source and result topology sizes.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

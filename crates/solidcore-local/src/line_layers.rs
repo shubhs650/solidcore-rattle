@@ -75,6 +75,9 @@ pub fn layers(direction: Vec3, met: &[(f64, Vec3)], tol: f64) -> Option<[i32; 2]
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::{layers, line};
     use crate::math::Vec3;
 

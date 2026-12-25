@@ -8,7 +8,10 @@
 //! representation. The instance `foot_24` sits at (52.125, -662.908, 0) turned a
 //! quarter turn about Z; reading the transformation backwards put it at the opposite sign.
 
-#![allow(clippy::expect_used, clippy::panic, clippy::float_arithmetic)] // test
+#![allow(clippy::expect_used, clippy::panic, clippy::float_arithmetic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use solidcore::geom::step_matrix::Matrix4;
 use solidcore_ops::{placed_bodies, PlacedBody};

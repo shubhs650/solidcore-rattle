@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! WR-46: the simple twist's mixed derivative follows its first derivative.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::geom::vector3d::Vec3;
 use solidcore::kernel::Kernel;
 use solidcore::math::det;

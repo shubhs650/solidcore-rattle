@@ -18,6 +18,9 @@
 //!
 //! Work that starts threads hands them [`current`] and runs each [`within`] it. Scopes nest: work
 //! within one token entered within another stops when either is cancelled.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::RefCell;
 

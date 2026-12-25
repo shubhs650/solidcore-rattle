@@ -67,23 +67,22 @@ struct SpecIn {
 }
 
 impl ::serde::Serialize for SpecIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SpecIn", 13)?;
-        __state.serialize_field("reporter", &self.reporter)?;
-        __state.serialize_field("test_index", &self.test_index)?;
-        __state.serialize_field("test_class", &self.test_class)?;
-        __state.serialize_field("owner", &self.owner)?;
-        __state.serialize_field("owner_type", &self.owner_type)?;
-        __state.serialize_field("other", &self.other)?;
-        __state.serialize_field("other_type", &self.other_type)?;
-        __state.serialize_field("list_index", &self.list_index)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("value", &self.value)?;
-        __state.serialize_field("owner_ts", &self.owner_ts)?;
-        __state.serialize_field("other_ts", &self.other_ts)?;
-        __state.serialize_field("message", &self.message)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "reporter", &self.reporter)?;
+        ::serde::ser::entry(__sink, "test_index", &self.test_index)?;
+        ::serde::ser::entry(__sink, "test_class", &self.test_class)?;
+        ::serde::ser::entry(__sink, "owner", &self.owner)?;
+        ::serde::ser::entry(__sink, "owner_type", &self.owner_type)?;
+        ::serde::ser::entry(__sink, "other", &self.other)?;
+        ::serde::ser::entry(__sink, "other_type", &self.other_type)?;
+        ::serde::ser::entry(__sink, "list_index", &self.list_index)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "value", &self.value)?;
+        ::serde::ser::entry(__sink, "owner_ts", &self.owner_ts)?;
+        ::serde::ser::entry(__sink, "other_ts", &self.other_ts)?;
+        ::serde::ser::entry(__sink, "message", &self.message)?;
+        __sink.close_object()
     }
 }
 
@@ -156,11 +155,11 @@ enum SeqIn {
 }
 
 impl ::serde::Serialize for SeqIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            SeqIn::Add(__field0) => __serializer.serialize_newtype_variant("SeqIn", 0, "add", __field0),
-            SeqIn::SetLastAdd(__field0) => __serializer.serialize_newtype_variant("SeqIn", 1, "set_last_add", __field0),
-            SeqIn::Contains(__field0) => __serializer.serialize_newtype_variant("SeqIn", 2, "contains", __field0),
+            SeqIn::Add(__field0) => ::serde::ser::variant(__sink, "add", __field0),
+            SeqIn::SetLastAdd(__field0) => ::serde::ser::variant(__sink, "set_last_add", __field0),
+            SeqIn::Contains(__field0) => ::serde::ser::variant(__sink, "contains", __field0),
         }
     }
 }
@@ -203,23 +202,21 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Report { spec, set_value, owner_param } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"report")?;
-                __state.serialize_field("spec", spec)?;
-                __state.serialize_field("set_value", set_value)?;
-                __state.serialize_field("owner_param", owner_param)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"report")?;
+                ::serde::ser::entry(__sink, "spec", spec)?;
+                ::serde::ser::entry(__sink, "set_value", set_value)?;
+                ::serde::ser::entry(__sink, "owner_param", owner_param)?;
+                __sink.close_object()
             }
             Inputs::Sequence { ops } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"sequence")?;
-                __state.serialize_field("ops", ops)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"sequence")?;
+                ::serde::ser::entry(__sink, "ops", ops)?;
+                __sink.close_object()
             }
         }
     }

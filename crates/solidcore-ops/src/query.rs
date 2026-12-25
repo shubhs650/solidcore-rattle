@@ -4,6 +4,9 @@
 //! which faces a ray meets. The record's curves, surfaces and pcurves are copied into the
 //! kernel's evaluation types through `solidcore-convert` once, when the query is made, and every
 //! answer is the kernel's ([`solidcore::eval::query`]); nothing here computes.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::eval::query as k;
 pub use solidcore::eval::query::AxialExtent;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::deviation` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::deviation::*;
+pub use ::solidcore_brep2::query::deviation::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::query::QueryFailure;

@@ -2,6 +2,9 @@
 //! SMS reader regressions runnable without linking the C++ reference.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use goldens::HarnessError;
 use solidcore::math::det;

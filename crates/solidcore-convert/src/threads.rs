@@ -3,6 +3,9 @@
 //! item, a side, a class, a fit rule, a custom profile and a groove go to the kernel, and an item
 //! with the facts of its series, a thread with what its designation says, its limits in a class,
 //! its tap drills and its default drill, its basic groove and a refusal come back.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::threads::catalogue as kc;
 use solidcore::threads::custom as kcustom;

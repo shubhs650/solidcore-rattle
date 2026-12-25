@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::point_class` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::point_class::*;
+pub use ::solidcore_brep6::intersect::point_class::*;
 
 use crate::curve::curve::p2::Curve;
 use crate::error::intersect::IntersectFailure;
@@ -30,8 +30,8 @@ use crate::topology::{
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::error::SM_ERR;
     use crate::math::Vec2;

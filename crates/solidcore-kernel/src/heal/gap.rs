@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::gap` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::gap::*;
+pub use ::solidcore_brep1::heal::gap::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
 use crate::curve::curve::p2::BSPLINE_CURVE_TYPE;
@@ -33,8 +33,8 @@ use crate::error::heal::HealFailure;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::line::Line;
     use crate::math::det;

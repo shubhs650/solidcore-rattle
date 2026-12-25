@@ -19,6 +19,9 @@
 //! compares `SmApiCreateOffsetProfile`'s B-rep record; its generated cases run on their
 //! own seed stream (`offset0000`, ...: [`MIN_GENERATED_OFFSET`]), so each `gen` case stays
 //! the one the baseline has.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
@@ -71,6 +74,10 @@ pub struct Runner;
 struct F(f64);
 
 impl Serialize for F {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        ::serde::Serialize::serialize(self, ::serde::ser::To(__sink))
+    }
+
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         if self.0.is_nan() {
             s.serialize_str("NaN")
@@ -127,30 +134,30 @@ enum OpName {
 }
 
 impl ::serde::Serialize for OpName {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            OpName::PlaneSurface => __serializer.serialize_unit_variant("OpName", 0, "plane_surface"),
-            OpName::CylinderSurface => __serializer.serialize_unit_variant("OpName", 1, "cylinder_surface"),
-            OpName::ConeSurface => __serializer.serialize_unit_variant("OpName", 2, "cone_surface"),
-            OpName::TorusSurface => __serializer.serialize_unit_variant("OpName", 3, "torus_surface"),
-            OpName::PlaneBrep => __serializer.serialize_unit_variant("OpName", 4, "plane_brep"),
-            OpName::PlanarCircle => __serializer.serialize_unit_variant("OpName", 5, "planar_circle"),
-            OpName::Box => __serializer.serialize_unit_variant("OpName", 6, "box"),
-            OpName::Sphere => __serializer.serialize_unit_variant("OpName", 7, "sphere"),
-            OpName::Cylinder => __serializer.serialize_unit_variant("OpName", 8, "cylinder"),
-            OpName::Cone => __serializer.serialize_unit_variant("OpName", 9, "cone"),
-            OpName::Torus => __serializer.serialize_unit_variant("OpName", 10, "torus"),
-            OpName::Pyramid => __serializer.serialize_unit_variant("OpName", 11, "pyramid"),
-            OpName::CylindricalBox => __serializer.serialize_unit_variant("OpName", 12, "cylindrical_box"),
-            OpName::PartialSphere => __serializer.serialize_unit_variant("OpName", 13, "partial_sphere"),
-            OpName::SphereNoPole => __serializer.serialize_unit_variant("OpName", 14, "sphere_no_pole"),
-            OpName::PartialCone => __serializer.serialize_unit_variant("OpName", 15, "partial_cone"),
-            OpName::ConeEllipticEnds => __serializer.serialize_unit_variant("OpName", 16, "cone_elliptic_ends"),
-            OpName::PartialCylinder => __serializer.serialize_unit_variant("OpName", 17, "partial_cylinder"),
-            OpName::PartialTorus => __serializer.serialize_unit_variant("OpName", 18, "partial_torus"),
-            OpName::Swung => __serializer.serialize_unit_variant("OpName", 19, "swung"),
-            OpName::BlendPrimitive => __serializer.serialize_unit_variant("OpName", 20, "blend_primitive"),
-            OpName::OffsetProfile => __serializer.serialize_unit_variant("OpName", 21, "offset_profile"),
+            OpName::PlaneSurface => __sink.put_variant("plane_surface"),
+            OpName::CylinderSurface => __sink.put_variant("cylinder_surface"),
+            OpName::ConeSurface => __sink.put_variant("cone_surface"),
+            OpName::TorusSurface => __sink.put_variant("torus_surface"),
+            OpName::PlaneBrep => __sink.put_variant("plane_brep"),
+            OpName::PlanarCircle => __sink.put_variant("planar_circle"),
+            OpName::Box => __sink.put_variant("box"),
+            OpName::Sphere => __sink.put_variant("sphere"),
+            OpName::Cylinder => __sink.put_variant("cylinder"),
+            OpName::Cone => __sink.put_variant("cone"),
+            OpName::Torus => __sink.put_variant("torus"),
+            OpName::Pyramid => __sink.put_variant("pyramid"),
+            OpName::CylindricalBox => __sink.put_variant("cylindrical_box"),
+            OpName::PartialSphere => __sink.put_variant("partial_sphere"),
+            OpName::SphereNoPole => __sink.put_variant("sphere_no_pole"),
+            OpName::PartialCone => __sink.put_variant("partial_cone"),
+            OpName::ConeEllipticEnds => __sink.put_variant("cone_elliptic_ends"),
+            OpName::PartialCylinder => __sink.put_variant("partial_cylinder"),
+            OpName::PartialTorus => __sink.put_variant("partial_torus"),
+            OpName::Swung => __sink.put_variant("swung"),
+            OpName::BlendPrimitive => __sink.put_variant("blend_primitive"),
+            OpName::OffsetProfile => __sink.put_variant("offset_profile"),
         }
     }
 }
@@ -288,14 +295,13 @@ struct ArcIn {
 }
 
 impl ::serde::Serialize for ArcIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ArcIn", 4)?;
-        __state.serialize_field("center", &self.center)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("start_deg", &self.start_deg)?;
-        __state.serialize_field("end_deg", &self.end_deg)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "center", &self.center)?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "start_deg", &self.start_deg)?;
+        ::serde::ser::entry(__sink, "end_deg", &self.end_deg)?;
+        __sink.close_object()
     }
 }
 
@@ -357,53 +363,48 @@ enum CurveIn {
 }
 
 impl ::serde::Serialize for CurveIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CurveIn::Line { start, end } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 3)?;
-                __state.serialize_field("kind", &"line")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"line")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                __sink.close_object()
             }
             CurveIn::Arc { center, radius, start_deg, end_deg } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 5)?;
-                __state.serialize_field("kind", &"arc")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("start_deg", start_deg)?;
-                __state.serialize_field("end_deg", end_deg)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"arc")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "start_deg", start_deg)?;
+                ::serde::ser::entry(__sink, "end_deg", end_deg)?;
+                __sink.close_object()
             }
             CurveIn::Circle { center, radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 3)?;
-                __state.serialize_field("kind", &"circle")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"circle")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             CurveIn::BsplineLine { start, end } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 3)?;
-                __state.serialize_field("kind", &"bspline_line")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"bspline_line")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                __sink.close_object()
             }
             CurveIn::BsplineCircle { origin, x_axis, y_axis, radius, start_deg, end_deg } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 7)?;
-                __state.serialize_field("kind", &"bspline_circle")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("x_axis", x_axis)?;
-                __state.serialize_field("y_axis", y_axis)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("start_deg", start_deg)?;
-                __state.serialize_field("end_deg", end_deg)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"bspline_circle")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "x_axis", x_axis)?;
+                ::serde::ser::entry(__sink, "y_axis", y_axis)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "start_deg", start_deg)?;
+                ::serde::ser::entry(__sink, "end_deg", end_deg)?;
+                __sink.close_object()
             }
         }
     }
@@ -582,21 +583,20 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 2 + usize::from(!Vec::is_empty(&self.xy)) + usize::from(!Vec::is_empty(&self.xz)) + usize::from(!Vec::is_empty(&self.profile)))?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("args", &self.args)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "args", &self.args)?;
         if !Vec::is_empty(&self.xy) {
-            __state.serialize_field("xy", &self.xy)?;
+            ::serde::ser::entry(__sink, "xy", &self.xy)?;
         }
         if !Vec::is_empty(&self.xz) {
-            __state.serialize_field("xz", &self.xz)?;
+            ::serde::ser::entry(__sink, "xz", &self.xz)?;
         }
         if !Vec::is_empty(&self.profile) {
-            __state.serialize_field("profile", &self.profile)?;
+            ::serde::ser::entry(__sink, "profile", &self.profile)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -1770,6 +1770,9 @@ impl UnitDiff for Runner {
 #[cfg(test)]
 mod moved_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::math::EFF_ZERO;
     use solidcore::topology::brep::validation::{check_brep, CheckLevel};
@@ -2122,6 +2125,9 @@ mod moved_rows {
 #[cfg(test)]
 mod revolve_analytic_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::interval::Iv;
     use std::f64::consts::PI;

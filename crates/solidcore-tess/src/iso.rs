@@ -7,6 +7,9 @@
 //! shaded triangles, never behind them where the surface curves away from the chords (a concave
 //! neck), and stop where the face's triangles do. Display points, not geometry: drawn, never
 //! measured or modelled with.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_record::Vec3;
 use solidcore_record::brep::Brep;
@@ -318,6 +321,9 @@ impl Triangles<'_> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::fixtures::{fixture, size_of};
     use solidcore::math::det;

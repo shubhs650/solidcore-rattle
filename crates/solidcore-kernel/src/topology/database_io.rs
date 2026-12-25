@@ -8,6 +8,7 @@ use crate::error::{Result, SolidError};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

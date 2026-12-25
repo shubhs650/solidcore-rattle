@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Pass ordered Match samples and their control responses to the kernel.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use solidcore::eval::plan::SurfaceJet;
 use solidcore::form_match as kernel;
 use solidcore_convert::{record_list, vec3};

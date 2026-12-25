@@ -42,7 +42,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::field_reassign_with_default
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test
 
 use solidcore::boolean::api_brep::boolean_difference;
 use solidcore::curve::curve::Curve;

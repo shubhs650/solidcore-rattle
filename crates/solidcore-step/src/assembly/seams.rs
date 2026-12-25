@@ -4639,6 +4639,9 @@ impl Blocked {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// An arc that runs past the whole turn over the first arcs takes them in, and with them

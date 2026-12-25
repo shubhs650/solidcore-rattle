@@ -242,14 +242,13 @@ pub struct Rigid3 {
 }
 
 impl ::serde::Serialize for Rigid3 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Rigid3", 4)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.serialize_field("y", &self.y)?;
-        __state.serialize_field("z", &self.z)?;
-        __state.serialize_field("shift", &self.shift)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        ::serde::ser::entry(__sink, "y", &self.y)?;
+        ::serde::ser::entry(__sink, "z", &self.z)?;
+        ::serde::ser::entry(__sink, "shift", &self.shift)?;
+        __sink.close_object()
     }
 }
 

@@ -1,0 +1,121 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The neighbours of a rounded number lie on either side of the exact one, also where it overflowed.
+from Rattle.core.specs.Numbers.F64.Methods use IsNextUp
+from Rattle.cad_geom.specs.Lemmas.Neighbours use lets_in, lets_in_below
+from Rattle.cad_geom.specs.Words use IsAbove, IsBelow
+from RattleFloats.Ordered use root_slack
+from RattleFloats.Proofs.ErrorFree use Good
+from RattleFloats.Proofs.FloatOps use Gives, Made, neg_val, round_gives
+from RattleFloats.Proofs.Patterns use Good_in_range
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, fl, largest, val
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan, with_sign
+from RattleIeee.Float use neg as neg_float
+from RattleIeee.Round use round
+from RattleIntegers.Integer use pos, ℤ, ◌+ℤ◌
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Fits use neg-fits
+from RattleSep.Proofs.Ieee.Signs use with_sign-round
+from RattleTriples.Tests use T
+from reals.Rational.Rat use neg, ℚ, 𝟘, ◌+◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, stable, ≤_dec
+from std.Bool use false, true
+from std.Logic use inl, inr
+from std.Path use ap, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+gives : {r : Float} {q : ℚ} → Made binary64 r q → Gives binary64 r q
+gives (s, a, c, positive, result, value) =
+    subst₂ (Gives binary64) (sym result) (sym value) (round_gives binary64 s a c positive)
+
+-- An infinity is made only from a number beyond the largest float on its side.
+pub overflowed_down : (q : ℚ) → Made binary64 (inf true) q → neg (largest binary64) ≤ q → ⊥
+overflowed_down q made least = elim (≤_dec q (largest binary64)) [
+  | inl most ↦ (gives made (inl (least, most))).0
+  | inr beyond ↦ wrong_side made beyond
+]
+  where
+    wrong_side : Made binary64 (inf true) q → (q ≤ largest binary64 → ⊥) → ⊥
+    wrong_side (true, a, c, _, _, value) beyond =
+        beyond (lin (value & //_nonneg a c) (reify atom) unfold follows in tt)
+    wrong_side (false, a, c, _, result, _) _ =
+        let same : with_sign false (inf true) ≡ inf true =
+          ap (with_sign false) result ∙ with_sign-round false binary64 false a c ∙ sym result in
+        cc only same
+
+pub overflowed_up : (q : ℚ) → Made binary64 (inf false) q → q ≤ largest binary64 → ⊥
+overflowed_up q made most = elim (≤_dec (neg (largest binary64)) q) [
+  | inl least ↦ (gives made (inl (least, most))).0
+  | inr beyond ↦ wrong_side made beyond
+]
+  where
+    wrong_side : Made binary64 (inf false) q → (neg (largest binary64) ≤ q → ⊥) → ⊥
+    wrong_side (false, a, c, _, _, value) beyond =
+        beyond (lin (value & //_nonneg a c) (reify atom) unfold follows in tt)
+    wrong_side (true, a, c, _, result, _) _ =
+        let same : with_sign true (inf false) ≡ inf false =
+          ap (with_sign true) result ∙ with_sign-round true binary64 true a c ∙ sym result in
+        cc only same
+
+not_its_own_next : (r : ℤ) → r ≡ r +ℤ pos 1 → ⊥
+not_its_own_next r is = grind_qf
+
+-- The value of a finite result
+pub made_value : (r y : Float) (q : ℚ) → canonicalize r ≡ y → Made binary64 y q → IsFinite r → val r ≡ fl binary64 q
+made_value (fin s m e) y q is made _ = (gives (subst (λ z. Made binary64 z q) (sym is) made) (inr tt)).1
+made_value (inf _) _ _ _ _ never = absurd never
+made_value (nan _ _ _) _ _ _ _ never = absurd never
+
+no_slack : (q : ℚ) → q ≤ q + root_slack
+no_slack q = lin tt (reify atom) unfold follows in tt
+
+pub next_is_above : (r y next : Float) (q : ℚ) → canonicalize r ≡ y → Made binary64 y q
+    → T (fits binary64 r) → T (fits binary64 next) → IsNextUp binary64 r next → IsAbove next q
+next_is_above (fin s m e) y next q is made fit next_fit up =
+    let value = made_value (fin s m e) y q is made tt in
+    lets_in (fin s m e) next fit next_fit tt up q q (no_slack q) (lin value (reify atom) unfold follows in tt)
+next_is_above (nan _ _ _) y next q _ _ _ _ up = subst (λ z. IsAbove z q) (sym up) tt
+next_is_above (inf false) y next q _ _ _ _ up = subst (λ z. IsAbove z q) (sym up) tt
+next_is_above (inf true) y next q is made _ next_fit up = placed next next_fit up
+  where
+    placed : (next : Float) → T (fits binary64 next) → IsNextUp binary64 (inf true) next → IsAbove next q
+    placed (nan _ _ _) _ _ = tt
+    placed (inf false) _ _ = tt
+    placed (inf true) _ never = absurd (not_its_own_next _ never)
+    placed (fin s m e) next_fit _ = stable _ _ λ beyond.
+        overflowed_down q (subst (λ z. Made binary64 z q) (sym is) made)
+          (lin ((Good_in_range (fin s m e) (tt, next_fit)).0 & beyond) (reify atom) unfold follows in tt)
+
+pub turned_twice : (x : Float) → neg_float (neg_float x) ≡ x
+turned_twice (nan true _ _) = refl
+turned_twice (nan false _ _) = refl
+turned_twice (inf true) = refl
+turned_twice (inf false) = refl
+turned_twice (fin true _ _) = refl
+turned_twice (fin false _ _) = refl
+
+-- The same below, from what the mirror image promises
+pub next_is_below : (r y next : Float) (q : ℚ) → canonicalize r ≡ y → Made binary64 y q
+    → T (fits binary64 r) → T (fits binary64 next) → IsNextUp binary64 (neg_float r) (neg_float next) → IsBelow next q
+next_is_below (fin s m e) y next q is made fit next_fit up =
+    let value = made_value (fin s m e) y q is made tt in
+    subst (λ z. IsBelow z q) (turned_twice next)
+      (lets_in_below (fin s m e) (neg_float next) fit (neg-fits binary64 next next_fit) tt up q q (no_slack q)
+        (lin value (reify atom) unfold follows in tt))
+next_is_below (nan s k m) y next q _ _ _ _ up =
+    subst (λ z. IsBelow z q) (sym (ap neg_float up) ∙ turned_twice next) (turned_nan s)
+  where
+    turned_nan : (s : _) → IsBelow (neg_float (neg_float (nan s k m))) q
+    turned_nan true = tt
+    turned_nan false = tt
+next_is_below (inf true) y next q _ _ _ _ up =
+    subst (λ z. IsBelow z q) (sym (ap neg_float up) ∙ turned_twice next) tt
+next_is_below (inf false) y next q is made _ next_fit up = placed next next_fit up
+  where
+    placed : (next : Float) → T (fits binary64 next) → IsNextUp binary64 (inf true) (neg_float next) → IsBelow next q
+    placed (nan _ _ _) _ _ = tt
+    placed (inf true) _ _ = tt
+    placed (inf false) _ never = absurd (not_its_own_next _ never)
+    placed (fin s m e) next_fit _ = stable _ _ λ beyond.
+        overflowed_up q (subst (λ z. Made binary64 z q) (sym is) made)
+          (lin ((Good_in_range (fin s m e) (tt, next_fit)).1 & beyond) (reify atom) unfold follows in tt)

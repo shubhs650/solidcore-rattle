@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::shared_profile` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::fillet_section::shared_profile::*;
+pub use ::solidcore_geometry8::blend::fillet_section::shared_profile::*;
 
 use super::series::{GnScalar, Ser, Trunc};
 use super::station::{as_b_spline, surface_partials, vec3, Nurbs};
@@ -15,8 +15,8 @@ use crate::surface::surface::{Surface, SurfaceKind};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::super::certificate::{gn_certify_span, gn_enclose, GnLaw, NurbsCurve};
     use super::super::station::{
         gn_solve_station_with, nurbs_partials, span, vec3, GnStation, StationOptions,

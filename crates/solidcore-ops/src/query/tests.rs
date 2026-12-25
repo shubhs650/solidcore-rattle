@@ -10,6 +10,9 @@
     clippy::explicit_iter_loop, // the cases as written in SolidCraft
     clippy::single_match_else
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 

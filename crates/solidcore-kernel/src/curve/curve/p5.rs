@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::p5` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::curve::p5::*;
+pub use ::solidcore_geometry9::curve::curve::p5::*;
 
 use crate::curve::curve::p2::{
     convert_to_parameter_delta, evaluate_geometric, evaluate_step, unitize_tangent, Curve,
@@ -43,6 +43,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::hermite_curve::HermiteCurve;

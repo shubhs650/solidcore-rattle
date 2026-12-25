@@ -35,6 +35,9 @@
 //! candidate line once.
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::certificate::{curve_derivs_over, NurbsCurve, SPAN_MAX_LEVEL};
 use crate::blend::fillet_section::interval::Ivl;

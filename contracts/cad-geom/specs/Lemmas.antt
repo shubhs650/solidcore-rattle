@@ -1,0 +1,130 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Lemmas about an interval's ends and what lies between them, for the proofs here and in the crates above.
+pub mod Fields
+pub mod Signs
+pub mod Neighbours
+pub mod Outward
+from Rattle.cad_geom.specs.Words use
+    ComesAbove, ComesBelow, Encloses, HasEnds, Holds, HoldsRounded, IsAbove, IsBelow, IsWhole, RoundsFrom, RoundsTo, larger
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from Rattle.core.specs.Numbers.F64.Plain use is_finite
+from RattleFloats.Proofs.Compare use le_iff, lt_iff
+from RattleFloats.Proofs.FloatOps use abs_val
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Bits use of_bits
+from RattleIeee.Compare use le, lt
+from RattleIeee.Float use Float, binary64, fin, inf, nan, with_sign
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ℚ_algebra
+from reals.Solver.Order use abs-≤, abs_nonneg, neg-≤-abs, ≤-abs
+from std.Bool use Bool, cond, false, true
+from std.Path use refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+pub below_value : (x : Float) (p : ℚ) → IsFinite x → IsBelow x p → val x ≤ p
+below_value (fin _ _ _) _ _ it = it
+below_value (nan _ _ _) _ never _ = absurd never
+below_value (inf _) _ never _ = absurd never
+
+pub above_value : (x : Float) (p : ℚ) → IsFinite x → IsAbove x p → p ≤ val x
+above_value (fin _ _ _) _ _ it = it
+above_value (nan _ _ _) _ never _ = absurd never
+above_value (inf _) _ never _ = absurd never
+
+pub finite : {b : Bool} {u : Float} → b ≡ is_finite u → b ≡ true → IsFinite u
+finite same is = subst T (sym (sym same ∙ is)) tt
+
+pub in_order : (x y : Float) → IsFinite x → IsFinite y → le x y ≡ true → val x ≤ val y
+in_order x y x_fine y_fine is = (le_iff x y x_fine y_fine).0 (subst T (sym is) tt)
+
+pub less : (x y : Float) → IsFinite x → IsFinite y → lt x y ≡ true → val x < val y
+less x y x_fine y_fine is = (lt_iff x y x_fine y_fine).0 (subst T (sym is) tt)
+
+pub not_less : (x y : Float) → IsFinite x → IsFinite y → lt x y ≡ false → val y ≤ val x
+not_less x y x_fine y_fine is = stable _ _ λ beyond. subst T is ((lt_iff x y x_fine y_fine).1 λ no_more. beyond no_more)
+
+-- ---- The greatest size: the greater of the ends'
+
+mod _ (i : Ivl) (ends : HasEnds i) (q : ℚ) (inside : Holds i q) where
+  pub from_low : val i.lo ≤ q
+  from_low = below_value i.lo q ends.0 inside.0
+
+  pub to_high : q ≤ val i.hi
+  to_high = above_value i.hi q ends.1 inside.1
+
+  pub within : (r : ℚ) → abs (val i.lo) ≤ r → abs (val i.hi) ≤ r → abs q ≤ r
+  within r low high =
+      abs-≤ ℚ_algebra q r
+        (lin (to_high & high & ≤-abs ℚ_algebra (val i.hi)) (reify atom) unfold follows in tt)
+        (lin (from_low & low & neg-≤-abs ℚ_algebra (val i.lo)) (reify atom) unfold follows in tt)
+
+pub larger_is : (a b r : Float) → r ≡ larger a b → IsFinite a → IsFinite b
+    → IsFinite r × (val a ≤ val r) × (val b ≤ val r)
+larger_is a b r is a_fine b_fine = subst⁻¹ (λ r. IsFinite r × (val a ≤ val r) × (val b ≤ val r)) is (by_test _ refl)
+  where
+    by_test : (test : Bool) → lt a b ≡ test
+        → IsFinite (cond test b a) × (val a ≤ val (cond test b a)) × (val b ≤ val (cond test b a))
+    by_test true less_is =
+        (b_fine, lin (less a b a_fine b_fine less_is) (reify atom) unfold follows in tt, lin tt (reify atom) unfold follows in tt)
+    by_test false less_is = (a_fine, lin tt (reify atom) unfold follows in tt, not_less a b a_fine b_fine less_is)
+
+pub most_size : (i : Ivl) (a b r : Float) → a ≡ with_sign false i.lo → b ≡ with_sign false i.hi → r ≡ larger a b → HasEnds i
+    → IsFinite r × (𝟘 ≤ val r) × ((q : ℚ) → Holds i q → abs q ≤ val r)
+most_size i a b r a_is b_is is ends =
+    let (a_fine, a_value) = subst⁻¹ (λ a. IsFinite a × (val a ≡ abs (val i.lo))) a_is (abs_val i.lo ends.0) in
+    let (b_fine, b_value) = subst⁻¹ (λ b. IsFinite b × (val b ≡ abs (val i.hi))) b_is (abs_val i.hi ends.1) in
+    let (r_fine, over_a, over_b) = larger_is a b r is a_fine b_fine in
+    (r_fine,
+      lin (over_a & a_value & abs_nonneg ℚ_algebra (val i.lo)) (reify atom) unfold follows in tt,
+      λ q inside. within i ends q inside (val r)
+        (lin (over_a & a_value) (reify atom) unfold follows in tt)
+        (lin (over_b & b_value) (reify atom) unfold follows in tt))
+
+abbrev pub none : Float
+none = of_bits binary64 0
+
+pub none_value : val none ≡ 𝟘
+unfolding reals.Rational.Rat.◌//◌ val
+none_value = refl
+
+pub at_itself : (x : Float) (i : Ivl) → (i.lo ≡ x) × (i.hi ≡ x) → IsFinite x → Holds i (val x)
+at_itself x i (low, high) fine =
+    (subst⁻¹ (λ y. IsBelow y (val x)) low (own x fine).0, subst⁻¹ (λ y. IsAbove y (val x)) high (own x fine).1)
+  where
+    own : (x : Float) → IsFinite x → IsBelow x (val x) × IsAbove x (val x)
+    own (fin _ _ _) _ = (lin tt (reify atom) unfold follows in tt, lin tt (reify atom) unfold follows in tt)
+    own (nan _ _ _) never = absurd never
+    own (inf _) never = absurd never
+
+-- ---- Exactly zero, and exactly one
+
+abbrev pub one : Float
+one = of_bits binary64 4607182418800017408
+
+pub one_value : val one ≡ nat 1
+unfolding reals.Rational.Rat.◌//◌ val
+one_value = refl
+
+pub holds_zero : (i : Ivl) (p : ℚ) → (i.lo ≡ none) × (i.hi ≡ none) → p ≡ 𝟘 → Holds i p
+holds_zero i p ends is = subst⁻¹ (Holds i) (is ∙ sym none_value) (at_itself none i ends tt)
+
+pub holds_one : (i : Ivl) (p : ℚ) → (i.lo ≡ one) × (i.hi ≡ one) → p ≡ nat 1 → Holds i p
+holds_one i p ends is = subst⁻¹ (Holds i) (is ∙ sym one_value) (at_itself one i ends tt)
+
+-- ---- The whole line
+
+pub whole_holds : (i : Ivl) (q : ℚ) → IsWhole i → Holds i q
+whole_holds i q (low, high) = (subst (λ x. IsBelow x q) (sym low) tt, subst (λ x. IsAbove x q) (sym high) tt)
+
+-- ---- An interval from its two ends
+
+pub enclosed : {a b : Float} {result : Ivl} → Encloses a b result
+    → (q : ℚ) → ComesBelow a q → ComesAbove b q → Holds result q
+enclosed (below, above) q from to = (below q from, above q to)
+
+pub rounded_in : {a b : Float} {result : Ivl} → HoldsRounded a b result
+    → (q : ℚ) → RoundsFrom a q → RoundsTo b q → Holds result q
+rounded_in (below, above) q from to =
+    (below q q (lin tt (reify atom) unfold follows in tt) from, above q q (lin tt (reify atom) unfold follows in tt) to)

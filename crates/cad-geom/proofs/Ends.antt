@@ -1,0 +1,155 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- An operation's float, as the end of an interval.
+use Prim.Native.Nat as N
+from Rattle.cad_geom.crate.proofs.Steps use Gave
+from Rattle.cad_geom.specs use
+    ComesAbove, ComesBelow, IsAbove, IsBelow, IsWidth, StaysAbove, StaysBelow, least_width, slack
+from RattleFloats.Proofs.ErrorFree use canonicalize_finite
+from RattleFloats.Proofs.FloatOps use Gives, Made, add_made, round_gives, sub_made
+from RattleFloats.Proofs.Patterns use Good_in_range
+from RattleFloats.Proofs.Rounding use fl_error
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use fl, largest, val
+from RattleIeee.Arithmetic use add, sub
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan, with_sign
+from RattleIeee.Convert use rounded
+from RattleIeee.Round use round
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Signs use with_sign-round
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, neg, ℚ, 𝟘, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra, ≤_dec
+from reals.Solver.Order use abs-add, abs-neg, abs_nonneg, abs_of_nonneg
+from std.Bool use false, true
+from std.Logic use inl, inr
+from std.Path use ap, ap₂, subst, subst⁻¹, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- ---- What rounding can do to an end, and by how much an end moves
+
+mod _ (s x w r : ℚ) (wide : least_width x ≤ w) where
+  forward : 𝟘 ≤ w
+  forward = lin (wide & abs_nonneg ℚ_algebra x) (reify atom) unfold follows in tt
+
+  moved_down : x ≤ s + slack x → r ≡ fl binary64 (x - w) → r ≤ s
+  moved_down near result =
+      lin (result & near & wide & (fl_error binary64 (x - w)).0
+          & abs-add ℚ_algebra x (neg w) & abs-neg ℚ_algebra w & abs_of_nonneg ℚ_algebra w forward
+          & abs_nonneg ℚ_algebra x)
+        (reify atom) unfold follows in tt
+
+  moved_up : s ≤ x + slack x → r ≡ fl binary64 (x + w) → s ≤ r
+  moved_up near result =
+      lin (result & near & wide & (fl_error binary64 (x + w)).1
+          & abs-add ℚ_algebra x w & abs_of_nonneg ℚ_algebra w forward
+          & abs_nonneg ℚ_algebra x)
+        (reify atom) unfold follows in tt
+
+-- ---- A rounded number as an end: an overflow away from the number is an infinity that lets it in
+
+pub gives : {r : Float} {q : ℚ} → Made binary64 r q → Gives binary64 r q
+gives (s, a, c, positive, result, value) =
+    subst₂ (Gives binary64) (sym result) (sym value) (round_gives binary64 s a c positive)
+
+pub lower_end : (y : Float) (q s : ℚ)
+    → Made binary64 y q
+    → q ≤ largest binary64
+    → ((r : ℚ) → r ≡ fl binary64 q → r ≤ s)
+    → IsBelow y s
+lower_end (nan _ _ _) _ _ _ _ _ = tt
+lower_end (fin t m e) q s made _ below = below _ (gives made (inr tt)).1
+lower_end (inf true) _ _ _ _ _ = tt
+lower_end (inf false) q s made most _ = elim (≤_dec (neg (largest binary64)) q) [
+  | inl least ↦ absurd (gives made (inl (least, most))).0
+  | inr beyond ↦ no_top made beyond
+]
+  where
+    no_top : Made binary64 (inf false) q → (neg (largest binary64) ≤ q → ⊥) → T false
+    no_top (false, a, c, _, _, value) beyond =
+        beyond (lin (value & //_nonneg a c) (reify atom) unfold follows in tt)
+    no_top (true, a, c, _, result, _) _ =
+        let same : with_sign true (inf false) ≡ inf false =
+          ap (with_sign true) result ∙ with_sign-round true binary64 true a c ∙ sym result in
+        absurd (cc only same)
+
+pub upper_end : (y : Float) (q s : ℚ)
+    → Made binary64 y q
+    → neg (largest binary64) ≤ q
+    → ((r : ℚ) → r ≡ fl binary64 q → s ≤ r)
+    → IsAbove y s
+upper_end (nan _ _ _) _ _ _ _ _ = tt
+upper_end (fin t m e) q s made _ above = above _ (gives made (inr tt)).1
+upper_end (inf false) _ _ _ _ _ = tt
+upper_end (inf true) q s made least _ = elim (≤_dec q (largest binary64)) [
+  | inl most ↦ absurd (gives made (inl (least, most))).0
+  | inr beyond ↦ no_bottom made beyond
+]
+  where
+    no_bottom : Made binary64 (inf true) q → (q ≤ largest binary64 → ⊥) → T false
+    no_bottom (true, a, c, _, _, value) beyond =
+        beyond (lin (value & //_nonneg a c) (reify atom) unfold follows in tt)
+    no_bottom (false, a, c, _, result, _) _ =
+        let same : with_sign false (inf true) ≡ inf true =
+          ap (with_sign false) result ∙ with_sign-round false binary64 false a c ∙ sym result in
+        absurd (cc only same)
+
+-- ---- The ends that `round_down` and `round_up` make
+
+below_as_made : (r : Float) (s : ℚ) → IsBelow (canonicalize r) s → IsBelow r s
+below_as_made (nan _ _ _) _ _ = tt
+below_as_made (inf _) _ it = it
+below_as_made (fin _ _ _) _ it = it
+
+above_as_made : (r : Float) (s : ℚ) → IsAbove (canonicalize r) s → IsAbove r s
+above_as_made (nan _ _ _) _ _ = tt
+above_as_made (inf _) _ it = it
+above_as_made (fin _ _ _) _ it = it
+
+lower : (x w : Float) (s : ℚ)
+    → T (fits binary64 x)
+    → IsWidth x w
+    → ComesBelow x s
+    → IsBelow (sub binary64 (canonicalize x) (canonicalize w)) s
+lower (nan _ _ _) _ _ _ _ _ = tt
+lower (inf true) w s _ wide _ = rw wide tt
+lower (inf false) w s _ wide _ = rw wide tt
+lower (fin t m e) w s fit (fine, wide) nearest =
+    let x = val (fin t m e) in
+    rw (canonicalize_finite w fine) (
+      lower_end _ _ s (sub_made binary64 (fin t m e) w tt fine)
+        (lin ((Good_in_range (fin t m e) (tt, fit)).1 & forward s x (val w) x wide)
+          (reify atom) unfold follows in tt)
+        λ r. moved_down s x (val w) r wide (nearest tt))
+
+upper : (x w : Float) (s : ℚ)
+    → T (fits binary64 x)
+    → IsWidth x w
+    → ComesAbove x s
+    → IsAbove (add binary64 (canonicalize x) (canonicalize w)) s
+upper (nan _ _ _) _ _ _ _ _ = tt
+upper (inf true) w s _ wide _ = rw wide tt
+upper (inf false) w s _ wide _ = rw wide tt
+upper (fin t m e) w s fit (fine, wide) nearest =
+    let x = val (fin t m e) in
+    rw (canonicalize_finite w fine) (
+      upper_end _ _ s (add_made binary64 (fin t m e) w tt fine)
+        (lin ((Good_in_range (fin t m e) (tt, fit)).0 & forward s x (val w) x wide)
+          (reify atom) unfold follows in tt)
+        λ r. moved_up s x (val w) r wide (nearest tt))
+
+mod _ (x w r : Float)
+    (fit : T (fits binary64 x)) (w_fit : T (fits binary64 w)) (wide : IsWidth x w) where
+  pub round_down_is_below : Gave r (sub binary64 (rounded binary64 x) (rounded binary64 w)) → StaysBelow x r
+  round_down_is_below gave s comes =
+      below_as_made r s (
+        subst⁻¹ (λ y. IsBelow y s)
+          (gave ∙ ap₂ (sub binary64) (rounded_same binary64 x fit) (rounded_same binary64 w w_fit))
+          (lower x w s fit wide comes))
+
+  pub round_up_is_above : Gave r (add binary64 (rounded binary64 x) (rounded binary64 w)) → StaysAbove x r
+  round_up_is_above gave s comes =
+      above_as_made r s (
+        subst⁻¹ (λ y. IsAbove y s)
+          (gave ∙ ap₂ (add binary64) (rounded_same binary64 x fit) (rounded_same binary64 w w_fit))
+          (upper x w s fit wide comes))

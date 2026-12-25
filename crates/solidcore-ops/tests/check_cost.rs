@@ -12,6 +12,9 @@
 //! (`topology::face::seam_loop_crossings`).
 #![cfg(feature = "profile")]
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::TAU;
 

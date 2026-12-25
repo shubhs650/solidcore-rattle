@@ -27,6 +27,7 @@ use super::{InteriorCurves, NoSurfaceHandle};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::math::Vec2;

@@ -16,6 +16,8 @@ compares those with the real crate, bit for bit.
 - Some calls name their types, where Rattle can't settle them (`docs/RATTLE-SUPPORT.md`).
 - The tests have their own random numbers and near-equality checks, with the limits of the crate `approx`, in place of
   `rand`, `approx`, `anyhow` and `proptest`. The two property tests are still ignored by default, as in spade.
+- For the proof of memory safety: the fixed iterators have no `nth` and `nth_back` of their own, so those take a step for each element;
+  `bulk_load` matches on an `Option` where it called `and_then`; and the metric's default method `is_handle_inside` is a function.
 
 `bulk_load` sorts with `sort_unstable_by_key`, whose order of equal elements differs in Rattle, so its triangulation may differ from
 spade's where points are equally far from the centre. solidcore doesn't call it.

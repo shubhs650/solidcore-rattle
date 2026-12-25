@@ -18,6 +18,9 @@
 //!
 //! `read_db` reads the members and the base-class data (`SmVolume::ReadFromDB`, unit
 //! `surface.volume_p2`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -66,15 +69,14 @@ struct Ctor {
 }
 
 impl ::serde::Serialize for Ctor {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Ctor", 5)?;
-        __state.serialize_field("o", &self.o)?;
-        __state.serialize_field("axis", &self.axis)?;
-        __state.serialize_field("mid", &self.mid)?;
-        __state.serialize_field("period", &self.period)?;
-        __state.serialize_field("min", &self.min)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "o", &self.o)?;
+        ::serde::ser::entry(__sink, "axis", &self.axis)?;
+        ::serde::ser::entry(__sink, "mid", &self.mid)?;
+        ::serde::ser::entry(__sink, "period", &self.period)?;
+        ::serde::ser::entry(__sink, "min", &self.min)?;
+        __sink.close_object()
     }
 }
 
@@ -120,16 +122,15 @@ struct TwistIn {
 }
 
 impl ::serde::Serialize for TwistIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("TwistIn", 0 + usize::from(!Option::is_none(&self.ctor)) + usize::from(!Option::is_none(&self.next)))?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
         if !Option::is_none(&self.ctor) {
-            __state.serialize_field("ctor", &self.ctor)?;
+            ::serde::ser::entry(__sink, "ctor", &self.ctor)?;
         }
         if !Option::is_none(&self.next) {
-            __state.serialize_field("next", &self.next)?;
+            ::serde::ser::entry(__sink, "next", &self.next)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -217,110 +218,99 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Info { twist, types } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"info")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("types", types)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"info")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "types", types)?;
+                __sink.close_object()
             }
             Inputs::Eval { twist, p, n, comp } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"eval")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("n", n)?;
-                __state.serialize_field("comp", comp)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"eval")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "n", n)?;
+                ::serde::ser::entry(__sink, "comp", comp)?;
+                __sink.close_object()
             }
             Inputs::EvalSimple { twist, p, n } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"eval_simple")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("n", n)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"eval_simple")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "n", n)?;
+                __sink.close_object()
             }
             Inputs::BBox { twist, a, b, want_box, want_pseudo } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"b_box")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.serialize_field("want_box", want_box)?;
-                __state.serialize_field("want_pseudo", want_pseudo)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"b_box")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                ::serde::ser::entry(__sink, "want_box", want_box)?;
+                ::serde::ser::entry(__sink, "want_pseudo", want_pseudo)?;
+                __sink.close_object()
             }
             Inputs::InvGuess { twist, p } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"inv_guess")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("p", p)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"inv_guess")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                __sink.close_object()
             }
             Inputs::Global { twist, p, dom } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3 + usize::from(!Option::is_none(dom)))?;
-                __state.serialize_field("op", &"global")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("p", p)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"global")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "p", p)?;
                 if !Option::is_none(dom) {
-                    __state.serialize_field("dom", dom)?;
+                    ::serde::ser::entry(__sink, "dom", dom)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Inputs::Local { twist, p, g, dom } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4 + usize::from(!Option::is_none(dom)))?;
-                __state.serialize_field("op", &"local")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("g", g)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"local")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "g", g)?;
                 if !Option::is_none(dom) {
-                    __state.serialize_field("dom", dom)?;
+                    ::serde::ser::entry(__sink, "dom", dom)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Inputs::Preds { twist, p, a, b } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"preds")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"preds")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()
             }
             Inputs::Copy { twist, simple } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"copy")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("simple", simple)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"copy")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "simple", simple)?;
+                __sink.close_object()
             }
             Inputs::Equal { twist, other, self_cmp } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"equal")?;
-                __state.serialize_field("twist", twist)?;
-                __state.serialize_field("other", other)?;
-                __state.serialize_field("self_cmp", self_cmp)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"equal")?;
+                ::serde::ser::entry(__sink, "twist", twist)?;
+                ::serde::ser::entry(__sink, "other", other)?;
+                ::serde::ser::entry(__sink, "self_cmp", self_cmp)?;
+                __sink.close_object()
             }
             Inputs::ReadDb { data } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"read_db")?;
-                __state.serialize_field("data", data)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"read_db")?;
+                ::serde::ser::entry(__sink, "data", data)?;
+                __sink.close_object()
             }
         }
     }

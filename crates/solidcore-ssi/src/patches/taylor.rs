@@ -12,6 +12,9 @@
 //! themselves, so neighboring cells' polynomials never disagree where it
 //! matters (`ImplicitCAM`'s lesson: per-cell formulas, read one per point, made
 //! its field jump where neighbors met, `docs/FREP_GLUING.md` there).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::field::{casteljau_level, Bern};
 use crate::patches::piece::{cross, dot, norm, scale, sub, unit, Piece, V3};
@@ -860,6 +863,9 @@ pub(crate) fn normal(piece: &Piece, s: f64, t: f64) -> V3 {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

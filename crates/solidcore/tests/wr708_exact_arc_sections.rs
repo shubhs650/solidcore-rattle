@@ -24,7 +24,13 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::cast_precision_loss
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+ // test helpers
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 use solidcore::blend::fillet_standard_solver::p1::FilletLaw;

@@ -26,6 +26,9 @@
 //! where the three curves pass through one point.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::eliminated_strip::neighbour;
 use crate::curve::curve::{Curve, CurveKind};
@@ -481,6 +484,9 @@ fn beyond(b: &Brep, f: FaceId, e: EdgeId, v: Vec3, slack: f64) -> Result<Option<
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     /// The issue's wall: the pocket's side x = 7.1 from its corner at y = 0 to the hole of

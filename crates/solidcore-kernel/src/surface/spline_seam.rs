@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::spline_seam` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::spline_seam::*;
+pub use ::solidcore_geometry10::surface::spline_seam::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::{Result, SolidError};
@@ -19,13 +19,14 @@ use crate::surface::surface::{Surface, SurfaceKind};
 
 #[cfg(test)]
 pub mod tests {
-
     #![allow(
         clippy::unwrap_used,
         clippy::expect_used,
         clippy::panic,
         clippy::indexing_slicing
     )]
+
+use crate::methods::*;
     use super::*;
     use crate::math::Point2;
 

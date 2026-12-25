@@ -4,6 +4,9 @@
 //! one planar patch and one line span, so both subdivision trees have one leaf.
 //! Cylinder and cone cases (`analytic_cone` 1 and 2) take the domain as fractions
 //! of the surface's natural domain.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::{Case, CaseContext, HarnessError, Output, Rng, UnitDiff};
 use serde_json::Value;
 use solidcore::curve::curve::Curve;
@@ -69,20 +72,19 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 10)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("analytic_plane", &self.analytic_plane)?;
-        __state.serialize_field("analytic_revolution", &self.analytic_revolution)?;
-        __state.serialize_field("analytic_cone", &self.analytic_cone)?;
-        __state.serialize_field("net", &self.net)?;
-        __state.serialize_field("domain", &self.domain)?;
-        __state.serialize_field("direction", &self.direction)?;
-        __state.serialize_field("controls", &self.controls)?;
-        __state.serialize_field("diagonals", &self.diagonals)?;
-        __state.serialize_field("line", &self.line)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "analytic_plane", &self.analytic_plane)?;
+        ::serde::ser::entry(__sink, "analytic_revolution", &self.analytic_revolution)?;
+        ::serde::ser::entry(__sink, "analytic_cone", &self.analytic_cone)?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        ::serde::ser::entry(__sink, "domain", &self.domain)?;
+        ::serde::ser::entry(__sink, "direction", &self.direction)?;
+        ::serde::ser::entry(__sink, "controls", &self.controls)?;
+        ::serde::ser::entry(__sink, "diagonals", &self.diagonals)?;
+        ::serde::ser::entry(__sink, "line", &self.line)?;
+        __sink.close_object()
     }
 }
 

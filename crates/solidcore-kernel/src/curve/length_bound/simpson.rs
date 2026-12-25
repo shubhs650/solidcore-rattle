@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::length_bound::simpson` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::length_bound::simpson::*;
+pub use ::solidcore_geometry2::curve::length_bound::simpson::*;
 
 use super::H;
 use cad_geom::interval::Ivl;

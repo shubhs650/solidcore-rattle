@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `primitive::primitive_creation::p3::ruled` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::primitive::primitive_creation::p3::ruled::*;
+pub use ::solidcore_brep4::primitive::primitive_creation::p3::ruled::*;
 
 use crate::curve::composite_curve::OffsetMapAttribute;
 use crate::curve::curve::Curve;
@@ -20,6 +20,7 @@ use crate::primitive::primitive_creation::p1::find_pivot_point;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::extent1d::Extent1d;

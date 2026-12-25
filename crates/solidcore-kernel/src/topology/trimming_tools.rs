@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::trimming_tools` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::trimming_tools::*;
+pub use ::solidcore_brep7::topology::trimming_tools::*;
 
 pub mod curve_loops;
 
@@ -43,8 +43,8 @@ use crate::topology::brep::p1::HealLoopHandle;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::nurbs::crv_basic::Curve as NlCurve;
     use crate::nurbs::math::{CPoint, NOW, NOZ};

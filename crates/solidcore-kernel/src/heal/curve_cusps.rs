@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::curve_cusps` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::curve_cusps::*;
+pub use ::solidcore_brep4::heal::curve_cusps::*;
 
 use std::collections::BTreeSet;
 
@@ -42,6 +42,7 @@ use crate::topology::{
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

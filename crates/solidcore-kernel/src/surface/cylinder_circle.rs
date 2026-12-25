@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::cylinder_circle` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::cylinder_circle::*;
+pub use ::solidcore_geometry1::surface::cylinder_circle::*;
 
 use std::f64::consts::TAU;
 

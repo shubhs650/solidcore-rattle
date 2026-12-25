@@ -1,0 +1,39 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! What `surface::extend` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_base::surface::extend::*;
+
+use crate::math::det;
+use std::cell::Cell;
+
+use crate::error::surface::SurfaceFailure;
+use crate::error::{Failure, Result, SolidError, SM_ERR};
+use crate::geom::extent2d::Extent2d;
+use crate::geom::tol::scaled_zero2;
+use crate::geom::vector2d::Point2;
+use crate::geom::vector3d::Vec3;
+use crate::math::EFF_ZERO_PARAM;
+use crate::nurbs::b_spline_surface::BSplineSurface;
+use crate::nurbs::bezier::product_matrix;
+use crate::nurbs::crv_basic::Curve;
+use crate::nurbs::knots::MAX_DEGREE;
+use crate::nurbs::math::gamma;
+use crate::nurbs::math::{CPoint, RealMatrix, NOW};
+use crate::nurbs::srf_basic::{Direction, Surface as Net};
+use crate::nurbs::srf_tool::p1::insert_knot;
+use crate::surface::side::BoxSide;
+
+pub const OP: &str = "surface::extend::Surface::extended_by_distance";
+
+pub fn not_exact(distance: Option<f64>) -> SolidError {
+    SolidError::ExtendRefused {
+        operation: OP,
+        refusal: ExtendRefusal::NotExact,
+        distance,
+    }
+}
+
+pub fn op_err() -> SolidError {
+    SolidError::port_invariant(OP, "an index past the net")
+}
+pub mod measure;

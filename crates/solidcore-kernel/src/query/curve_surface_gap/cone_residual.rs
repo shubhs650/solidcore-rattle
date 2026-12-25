@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::curve_surface_gap::cone_residual` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::query::curve_surface_gap::cone_residual::*;
+pub use ::solidcore_geometry7::query::curve_surface_gap::cone_residual::*;
 
 use super::polynomial_pieces::{
     add_scaled, curve_taylor_with_ders, inverse_factorial, magnitude, mul, range, square_poly,
@@ -38,6 +38,7 @@ pub(super) fn cone_net_residual(k: &Kernel, cone: &Cone, net: &Nurbs) -> Result<
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::super::{net_to_surface_bound, NetSurface};
     use crate::kernel::Kernel;

@@ -5,6 +5,9 @@
 //! enters by, how that face bends, where the material it enters ends and on what face, and
 //! whether the space after a wall is a tube's enclosed hollow. Along scan lines the places where
 //! the answer changes are found by bisection to [`LINE_TOLERANCE`].
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 

@@ -1,5 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Blends the unit tests build on, here and in the layer crates above (`test-support`).
+use crate::methods::*;
 
 use super::*;
 use crate::surface::procedural_blend::ProceduralBlend;

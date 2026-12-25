@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::merge::p4` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::boolean::merge::p4::*;
+pub use ::solidcore_brep7::boolean::merge::p4::*;
 
 use crate::math::det;
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
@@ -40,8 +40,8 @@ pub use notification_keys::ManifoldNotificationKeys;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
 
     #[test]

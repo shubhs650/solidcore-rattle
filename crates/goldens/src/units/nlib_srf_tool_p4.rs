@@ -58,16 +58,17 @@ enum Keep {
 }
 
 impl ::serde::Serialize for Keep {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Keep::Pick { pick, ends } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Keep", 2)?;
-                __state.serialize_field("pick", pick)?;
-                __state.serialize_field("ends", ends)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "pick", pick)?;
+                ::serde::ser::entry(__sink, "ends", ends)?;
+                __sink.close_object()
             }
-            Keep::List(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            Keep::List(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -121,26 +122,24 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::RemoveConstrained { sur, keep_u, keep_v, tol, dir, inplace } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-                __state.serialize_field("op", &"remove_constrained")?;
-                __state.serialize_field("sur", sur)?;
-                __state.serialize_field("keep_u", keep_u)?;
-                __state.serialize_field("keep_v", keep_v)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("dir", dir)?;
-                __state.serialize_field("inplace", inplace)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"remove_constrained")?;
+                ::serde::ser::entry(__sink, "sur", sur)?;
+                ::serde::ser::entry(__sink, "keep_u", keep_u)?;
+                ::serde::ser::entry(__sink, "keep_v", keep_v)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                ::serde::ser::entry(__sink, "inplace", inplace)?;
+                __sink.close_object()
             }
             Inputs::CompatibleUv { surs } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"compatible_uv")?;
-                __state.serialize_field("surs", surs)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"compatible_uv")?;
+                ::serde::ser::entry(__sink, "surs", surs)?;
+                __sink.close_object()
             }
         }
     }

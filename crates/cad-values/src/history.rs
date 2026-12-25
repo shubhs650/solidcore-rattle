@@ -47,40 +47,45 @@ pub enum FaceOrigin {
 }
 
 impl ::serde::Serialize for FaceOrigin {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             FaceOrigin::Face { operand, face } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("FaceOrigin", 0, "Face", 2)?;
-                __state.serialize_field("operand", operand)?;
-                __state.serialize_field("face", face)?;
-                __state.end()
+                __sink.open_variant("Face")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "operand", operand)?;
+                ::serde::ser::entry(__sink, "face", face)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             FaceOrigin::Profile { segment } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("FaceOrigin", 1, "Profile", 1)?;
-                __state.serialize_field("segment", segment)?;
-                __state.end()
+                __sink.open_variant("Profile")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "segment", segment)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             FaceOrigin::Cap { end } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("FaceOrigin", 2, "Cap", 1)?;
-                __state.serialize_field("end", end)?;
-                __state.end()
+                __sink.open_variant("Cap")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             FaceOrigin::Edge { operand, edge } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("FaceOrigin", 3, "Edge", 2)?;
-                __state.serialize_field("operand", operand)?;
-                __state.serialize_field("edge", edge)?;
-                __state.end()
+                __sink.open_variant("Edge")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "operand", operand)?;
+                ::serde::ser::entry(__sink, "edge", edge)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             FaceOrigin::Offset { operand, face } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("FaceOrigin", 4, "Offset", 2)?;
-                __state.serialize_field("operand", operand)?;
-                __state.serialize_field("face", face)?;
-                __state.end()
+                __sink.open_variant("Offset")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "operand", operand)?;
+                ::serde::ser::entry(__sink, "face", face)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -199,13 +204,13 @@ pub enum Change {
 }
 
 impl ::serde::Serialize for Change {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Change::Kept => __serializer.serialize_unit_variant("Change", 0, "Kept"),
-            Change::Modified => __serializer.serialize_unit_variant("Change", 1, "Modified"),
-            Change::Split => __serializer.serialize_unit_variant("Change", 2, "Split"),
-            Change::Merged => __serializer.serialize_unit_variant("Change", 3, "Merged"),
-            Change::Generated => __serializer.serialize_unit_variant("Change", 4, "Generated"),
+            Change::Kept => __sink.put_variant("Kept"),
+            Change::Modified => __sink.put_variant("Modified"),
+            Change::Split => __sink.put_variant("Split"),
+            Change::Merged => __sink.put_variant("Merged"),
+            Change::Generated => __sink.put_variant("Generated"),
         }
     }
 }
@@ -250,12 +255,11 @@ pub struct FaceProv {
 }
 
 impl ::serde::Serialize for FaceProv {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("FaceProv", 2)?;
-        __state.serialize_field("origins", &self.origins)?;
-        __state.serialize_field("change", &self.change)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "origins", &self.origins)?;
+        ::serde::ser::entry(__sink, "change", &self.change)?;
+        __sink.close_object()
     }
 }
 
@@ -290,8 +294,8 @@ impl<'de> ::serde::Deserialize<'de> for FaceProv {
 pub struct Side(Vec<FaceOrigin>);
 
 impl ::serde::Serialize for Side {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        __serializer.serialize_newtype_struct("Side", &self.0)
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        ::serde::Serialize::to_sink(&self.0, __sink)
     }
 }
 
@@ -369,21 +373,23 @@ pub enum EdgeOrigin {
 }
 
 impl ::serde::Serialize for EdgeOrigin {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             EdgeOrigin::Edge { operand, edge } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("EdgeOrigin", 0, "Edge", 2)?;
-                __state.serialize_field("operand", operand)?;
-                __state.serialize_field("edge", edge)?;
-                __state.end()
+                __sink.open_variant("Edge")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "operand", operand)?;
+                ::serde::ser::entry(__sink, "edge", edge)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             EdgeOrigin::Meet { a, b } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("EdgeOrigin", 1, "Meet", 2)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_variant("Meet")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -448,12 +454,11 @@ pub struct EdgeProv {
 }
 
 impl ::serde::Serialize for EdgeProv {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("EdgeProv", 2)?;
-        __state.serialize_field("faces", &self.faces)?;
-        __state.serialize_field("origins", &self.origins)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "faces", &self.faces)?;
+        ::serde::ser::entry(__sink, "origins", &self.origins)?;
+        __sink.close_object()
     }
 }
 
@@ -491,13 +496,12 @@ pub struct History {
 }
 
 impl ::serde::Serialize for History {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("History", 3)?;
-        __state.serialize_field("operands", &self.operands)?;
-        __state.serialize_field("faces", &self.faces)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "operands", &self.operands)?;
+        ::serde::ser::entry(__sink, "faces", &self.faces)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        __sink.close_object()
     }
 }
 

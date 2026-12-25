@@ -1,0 +1,223 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A bound on a vector's length: its coordinates are divided by the largest, squared, added, and the root is multiplied back.
+from Rattle.cad_geom.crate.proofs.Finite use AllFinite
+from Rattle.cad_geom.crate.proofs.Roots use no_more
+from Rattle.cad_geom.crate.proofs.Sizes use at_itself, less, none, none_value, not_less, upper_still
+from Rattle.cad_geom.specs use Holds, IsAbove, IsBelow, IsLengthBound, Products, Quotients, Roots, Sums
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from Rattle.core.specs.Numbers.F64.Plain use greatest
+from RattleFloats.Proofs.Compare use eq_iff
+from RattleFloats.Proofs.FloatOps use abs_val
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Compare use eq, lt
+from RattleIeee.Float use Float, fin, inf, is_nan, nan, with_sign
+from RattleTriples.Tests use T
+from native.List use get_elem?
+from reals.Rational.Rat use abs, inv, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use mul-inv, mul_comm, stable, ≤_dec, ℚ_algebra
+from reals.Solver.Order use abs-square, abs_nonneg
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr
+from std.Option use some
+from std.Path use refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- ---- A number that the root's interval holds and that isn't below r
+
+mod _ (i root : Ivl) (roots : Roots i root) (q r : ℚ) (inside : Holds i q) (side : 𝟘 ≤ r) (less : r * r ≤ q) where
+  over : (t : ℚ) → 𝟘 ≤ t → t * t ≤ q → IsAbove root.hi t
+  over t t_side is = (roots q t inside t_side).1 is
+
+  under : (t : ℚ) → 𝟘 ≤ t → q ≤ t * t → IsBelow root.lo t
+  under t t_side is = (roots q t inside t_side).0 is
+
+  top : IsAbove root.hi r
+  top = over r side less
+
+  q_side : 𝟘 ≤ q
+  q_side = lin (less & side ✕ side) (reify atom) unfold follows in tt
+
+  -- The lower end isn't above the upper one: a number halfway would be on the wrong side of the root.
+  in_order : (lo hi : ℚ) → 𝟘 ≤ lo → 𝟘 ≤ hi
+      → ((t : ℚ) → 𝟘 ≤ t → t * t ≤ q → t ≤ hi) → ((t : ℚ) → 𝟘 ≤ t → q ≤ t * t → lo ≤ t) → lo ≤ hi
+  in_order lo hi lo_side hi_side above below =
+      stable _ _ λ beyond.
+        let half = (lo + hi) * 1 // 2 in
+        let half_side : 𝟘 ≤ half = lin (lo_side & hi_side) (reify atom) unfold follows in tt in
+        elim (≤_dec (half * half) q) [
+          | inl small ↦ lin (above half half_side small & beyond) (reify atom) unfold follows in tt
+          | inr large ↦
+              lin (below half half_side (lin large (reify atom) unfold follows in tt) & beyond) (reify atom) unfold follows in tt
+        ]
+
+  held : (lo hi : Float) → ((t : ℚ) → 𝟘 ≤ t → t * t ≤ q → IsAbove hi t) → ((t : ℚ) → 𝟘 ≤ t → q ≤ t * t → IsBelow lo t)
+      → (p : ℚ) × (r ≤ p) × IsBelow lo p × IsAbove hi p
+  held (nan _ _ _) hi above _ = (r, lin tt (reify atom) unfold follows in tt, tt, above r side less)
+  held (inf true) hi above _ = (r, lin tt (reify atom) unfold follows in tt, tt, above r side less)
+  held (inf false) hi _ below =
+      absurd (below (q + 𝟙) (lin q_side (reify atom) unfold follows in tt)
+        (lin (q_side & q_side ✕ q_side) (reify atom) unfold follows in tt))
+  held (fin s m e) hi above below =
+      elim (≤_dec (val (fin s m e)) r) [
+        | inl near ↦ (r, lin tt (reify atom) unfold follows in tt, near, above r side less)
+        | inr far ↦
+            let lo = fin s m e in
+            let lo_side : 𝟘 ≤ val lo = lin (far & side) (reify atom) unfold follows in tt in
+            (val lo, lin far (reify atom) unfold follows in tt, lin tt (reify atom) unfold follows in tt, by_top hi above lo_side)
+      ]
+    where
+      by_top : (hi : Float) → ((t : ℚ) → 𝟘 ≤ t → t * t ≤ q → IsAbove hi t) → 𝟘 ≤ val (fin s m e) → IsAbove hi (val (fin s m e))
+      by_top (nan _ _ _) _ _ = tt
+      by_top (inf false) _ _ = tt
+      by_top (inf true) above _ = absurd (above r side less)
+      by_top (fin s' m' e') above lo_side =
+          in_order _ _ lo_side (lin (above r side less & side) (reify atom) unfold follows in tt) above below
+
+  pub root_held : (p : ℚ) × (r ≤ p) × Holds root p
+  root_held = let (p, more, low, high) = held root.lo root.hi over under in (p, more, (low, high))
+
+-- ---- The largest size
+
+greatest_is : (a b r : Float) → r ≡ greatest a b → IsFinite a → IsFinite b
+    → IsFinite r × (val a ≤ val r) × (val b ≤ val r)
+greatest_is a b r is a_fine b_fine = subst⁻¹ (λ r. IsFinite r × (val a ≤ val r) × (val b ≤ val r)) is (by_test _ refl (number b b_fine))
+  where
+    number : (b : Float) → IsFinite b → is_nan b ≡ false
+    number (fin _ _ _) _ = refl
+    number (nan _ _ _) never = absurd never
+    number (inf _) never = absurd never
+    chosen : (test : Bool) → lt b a ≡ test → is_nan b ≡ false → cond (lt b a || is_nan b) a b ≡ cond test a b
+    chosen true less_is number = cc only (less_is, number)
+    chosen false less_is number = cc only (less_is, number)
+    by_test : (test : Bool) → lt b a ≡ test → is_nan b ≡ false
+        → IsFinite (greatest a b) × (val a ≤ val (greatest a b)) × (val b ≤ val (greatest a b))
+    by_test true less_is number =
+        subst⁻¹ (λ r. IsFinite r × (val a ≤ val r) × (val b ≤ val r)) (chosen true less_is number)
+          (a_fine, lin tt (reify atom) unfold follows in tt, lin (less b a b_fine a_fine less_is) (reify atom) unfold follows in tt)
+    by_test false less_is number =
+        subst⁻¹ (λ r. IsFinite r × (val a ≤ val r) × (val b ≤ val r)) (chosen false less_is number)
+          (b_fine, not_less b a b_fine a_fine less_is, lin tt (reify atom) unfold follows in tt)
+
+-- The three sizes, their largest, and what is known of them
+pub record Sized (x y z a b c m : Float) : Type 0 where
+  pub a_is : IsFinite a × (val a ≡ abs (val x))
+  pub b_is : IsFinite b × (val b ≡ abs (val y))
+  pub c_is : IsFinite c × (val c ≡ abs (val z))
+  pub fine : IsFinite m
+  pub a_under : val a ≤ val m
+  pub b_under : val b ≤ val m
+  pub c_under : val c ≤ val m
+
+pub sized : (x y z a b c m n : Float) → a ≡ with_sign false x → b ≡ with_sign false y → c ≡ with_sign false z
+    → n ≡ greatest a b → m ≡ greatest n c → IsFinite x → IsFinite y → IsFinite z → Sized x y z a b c m
+sized x y z a b c m n a_is b_is c_is n_is m_is x_fine y_fine z_fine =
+    let a_abs = subst⁻¹ (λ a. IsFinite a × (val a ≡ abs (val x))) a_is (abs_val x x_fine) in
+    let b_abs = subst⁻¹ (λ b. IsFinite b × (val b ≡ abs (val y))) b_is (abs_val y y_fine) in
+    let c_abs = subst⁻¹ (λ c. IsFinite c × (val c ≡ abs (val z))) c_is (abs_val z z_fine) in
+    let (n_fine, a_n, b_n) = greatest_is a b n n_is a_abs.0 b_abs.0 in
+    let (m_fine, n_m, c_m) = greatest_is n c m m_is n_fine c_abs.0 in
+    record {
+      a_is = a_abs; b_is = b_abs; c_is = c_abs; fine = m_fine;
+      a_under = lin (a_n & n_m) (reify atom) unfold follows in tt;
+      b_under = lin (b_n & n_m) (reify atom) unfold follows in tt;
+      c_under = c_m
+    }
+
+mod _ {x y z a b c m : Float} (sizes : Sized x y z a b c m) where
+  a_side : 𝟘 ≤ val a
+  a_side = lin (sizes.a_is.1 & abs_nonneg ℚ_algebra (val x)) (reify atom) unfold follows in tt
+  b_side : 𝟘 ≤ val b
+  b_side = lin (sizes.b_is.1 & abs_nonneg ℚ_algebra (val y)) (reify atom) unfold follows in tt
+  c_side : 𝟘 ≤ val c
+  c_side = lin (sizes.c_is.1 & abs_nonneg ℚ_algebra (val z)) (reify atom) unfold follows in tt
+
+  square_of : (x a : ℚ) → a ≡ abs x → a * a ≡ x * x
+  square_of x a is = subst⁻¹ (λ a. a * a ≡ x * x) is (abs-square ℚ_algebra x)
+
+  -- The same sum from the sizes
+  sum_is : val x * val x + val y * val y + val z * val z ≡ val a * val a + val b * val b + val c * val c
+  sum_is =
+      lin (square_of _ _ sizes.a_is.1 & square_of _ _ sizes.b_is.1 & square_of _ _ sizes.c_is.1) (reify atom) unfold follows in tt
+
+  pub all_none : eq m none ≡ true → (r : ℚ) → r * r ≤ val x * val x + val y * val y + val z * val z → r ≤ 𝟘
+  all_none is r less =
+      let m_none : val m ≡ 𝟘 = (eq_iff m none sizes.fine tt).0 (subst⁻¹ T is tt) ∙ none_value in
+      let a_none : val a ≤ 𝟘 = lin (sizes.a_under & m_none) (reify atom) unfold follows in tt in
+      let b_none : val b ≤ 𝟘 = lin (sizes.b_under & m_none) (reify atom) unfold follows in tt in
+      let c_none : val c ≤ 𝟘 = lin (sizes.c_under & m_none) (reify atom) unfold follows in tt in
+      no_more r (lin (less & sum_is & a_none ✕ a_side & b_none ✕ b_side & c_none ✕ c_side) (reify atom) unfold follows in tt)
+
+  mod _ (scale i j k ij sum root back : Ivl) (scale_is : (scale.lo ≡ m) × (scale.hi ≡ m)) (not_none : eq m none ≡ false)
+      (i_is : (t : ℚ) → t * val m ≡ val a → Holds i (t * t))
+      (j_is : (t : ℚ) → t * val m ≡ val b → Holds j (t * t))
+      (k_is : (t : ℚ) → t * val m ≡ val c → Holds k (t * t))
+      (ij_is : Sums i j ij) (sum_holds : Sums ij k sum) (root_is : Roots sum root) (back_is : Products root scale back) where
+    nonzero : val m ≡ 𝟘 → ⊥
+    nonzero is = subst T not_none ((eq_iff m none sizes.fine tt).1 (is ∙ sym none_value))
+
+    abbrev u : ℚ
+    u = inv (val m)
+
+    unit : val m * u ≡ 𝟙
+    unit = mul-inv (val m) nonzero
+
+    by : (a : ℚ) → a * u * val m ≡ a
+    by a = lin (multiple a unit) (reify atom) unfold follows in tt
+
+    whole : Holds sum (val a * u * (val a * u) + val b * u * (val b * u) + val c * u * (val c * u))
+    whole = sum_holds _ _ (ij_is _ _ (i_is (val a * u) (by (val a))) (j_is (val b * u) (by (val b)))) (k_is (val c * u) (by (val c)))
+
+    u_side : 𝟘 ≤ u
+    u_side = stable _ _ λ below.
+        lin (unit & below ✕ m_side) (reify atom) unfold follows in tt
+      where
+        m_side : 𝟘 ≤ val m
+        m_side = lin (a_side & sizes.a_under) (reify atom) unfold follows in tt
+
+    pub is_bound : (r : ℚ) → 𝟘 ≤ r → r * r ≤ val x * val x + val y * val y + val z * val z → IsAbove back.hi r
+    is_bound r side less =
+        let sum = val a * val a + val b * val b + val c * val c in
+        let shrunk : r * u * (r * u) ≤ val a * u * (val a * u) + val b * u * (val b * u) + val c * u * (val c * u) =
+          let less : r * r ≤ sum = lin (less & sum_is) (reify atom) unfold follows in tt in
+          lin (less ✕ squared) (reify atom) unfold follows in tt in
+        let (p, more, held) = root_held _ root root_is _ (r * u) whole (lin (side ✕ u_side) (reify atom) unfold follows in tt) shrunk in
+        upper_still back.hi (p * val m) r
+          (lin (more ✕ m_side & by r) (reify atom) unfold follows in tt)
+          (back_is p (val m) held (at_itself m scale scale_is sizes.fine)).1
+      where
+        m_side : 𝟘 ≤ val m
+        m_side = lin (a_side & sizes.a_under) (reify atom) unfold follows in tt
+        squared : 𝟘 ≤ u * u
+        squared = lin (u_side ✕ u_side) (reify atom) unfold follows in tt
+
+-- One coordinate, divided and squared
+pub squared_is : (x a own m : Float) (from scale t made result : Ivl) → a ≡ with_sign false x → own ≡ with_sign false x
+    → IsFinite a → IsFinite m → (from.lo ≡ own) × (from.hi ≡ own) → (scale.lo ≡ m) × (scale.hi ≡ m)
+    → Quotients from scale t → Products t t made → result ≡ made
+    → (q : ℚ) → q * val m ≡ val a → Holds result (q * q)
+squared_is x a own m from scale t made result a_is own_is a_fine m_fine from_is scale_is quotient product is q parts =
+    let same : own ≡ a = own_is ∙ sym a_is in
+    let part = quotient (val a) (val m) q (at_itself a from (from_is.0 ∙ same, from_is.1 ∙ same) a_fine)
+      (at_itself m scale scale_is m_fine) parts in
+    subst⁻¹ (λ i. Holds i (q * q)) is (product q q part part)
+
+-- ---- The list of three
+
+pub by_three : (v : List Float) (result : Float)
+    → ((x y z : Float) → v ≡ x ∷ y ∷ z ∷ [] → IsLengthBound (x ∷ y ∷ z ∷ []) result) → IsLengthBound v result
+by_three (x ∷ y ∷ z ∷ []) _ its = its x y z refl
+by_three [] _ _ = tt
+by_three (_ ∷ []) _ _ = tt
+by_three (_ ∷ _ ∷ []) _ _ = tt
+by_three (_ ∷ _ ∷ _ ∷ _ ∷ _) _ _ = tt
+
+pub these : (v : List Float) (x y z x' y' z' : Float) → v ≡ x ∷ y ∷ z ∷ []
+    → get_elem? v 0 ≡ some x' → get_elem? v 1 ≡ some y' → get_elem? v 2 ≡ some z' → (x' ≡ x) × (y' ≡ y) × (z' ≡ z)
+unfolding get_elem?
+these v x y z x' y' z' is x_is y_is z_is =
+    let first : some x ≡ some x' = subst (λ v. get_elem? v 0 ≡ some x') is x_is in
+    let second : some y ≡ some y' = subst (λ v. get_elem? v 1 ≡ some y') is y_is in
+    let third : some z ≡ some z' = subst (λ v. get_elem? v 2 ≡ some z') is z_is in
+    (cc only first, cc only second, cc only third)

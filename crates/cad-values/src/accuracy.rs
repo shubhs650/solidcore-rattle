@@ -22,27 +22,24 @@ pub enum CurveAccuracy {
 }
 
 impl ::serde::Serialize for CurveAccuracy {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CurveAccuracy::Analytic => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveAccuracy", 1)?;
-                __state.serialize_field("kind", &"analytic")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"analytic")?;
+                __sink.close_object()
             }
             CurveAccuracy::Bounded { max_deviation_mm } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveAccuracy", 2)?;
-                __state.serialize_field("kind", &"bounded")?;
-                __state.serialize_field("max_deviation_mm", max_deviation_mm)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"bounded")?;
+                ::serde::ser::entry(__sink, "max_deviation_mm", max_deviation_mm)?;
+                __sink.close_object()
             }
             CurveAccuracy::Sampled { max_sample_deviation_mm } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveAccuracy", 2)?;
-                __state.serialize_field("kind", &"sampled")?;
-                __state.serialize_field("max_sample_deviation_mm", max_sample_deviation_mm)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"sampled")?;
+                ::serde::ser::entry(__sink, "max_sample_deviation_mm", max_sample_deviation_mm)?;
+                __sink.close_object()
             }
         }
     }

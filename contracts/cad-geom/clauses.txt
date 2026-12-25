@@ -1,0 +1,53 @@
+# The contracts of cad-geom. `port generate` adds them to a copy of each file: docs/PORTING-RULES.md, rule 21.
+src/exact.rs
+use std::lang::rust::native::Ord;
+significand_exponent: ensures { specs.IsSignificand value result }
+diff_products_sign::product_key: ensures { specs.IsProductKey a b result }
+diff_products_sign: ensures { specs.IsSignOfDifference a1 b1 a2 b2 result }
+src/interval/rounded.rs
+round_down: ensures { specs.StaysBelow x result }
+round_up: ensures { specs.StaysAbove x result }
+widening: ensures { specs.IsWidth x result }
+pow2: ensures { specs.IsPower n result }
+two_product: ensures { specs.IsProduct x y result.0 }
+grid_rounded: ensures { specs.LiesIn 0 (2 ^ 52) p → specs.IsWithin 2 (2 ^ 53) result × specs.IsNear 3 p result }
+product: ensures { specs.IsRoundedProduct a b result }
+product_subnormal: ensures { specs.AreSmall a b → specs.MayBeProduct a b result }
+cmin: ensures { result ≡ specs.smaller a b }
+cmax: ensures { result ≡ specs.larger a b }
+widening_tiny: ensures { specs.IsTiny a → specs.IsWidth a result }
+From<f64> for Ivl: ghost from_gives = { λ x result. (result.lo ≡ x) × (result.hi ≡ x) };
+Ivl::new: ensures { (result.lo ≡ lo) × (result.hi ≡ hi) }
+Ivl::whole: ensures { specs.IsWhole result }
+Ivl::checked: ensures { specs.Encloses a b result }
+Ivl::mul_f64: ensures { specs.Scales self s result }
+Ivl::is_positive: ensures { specs.TellsPositive self result }
+Ivl::square: ensures { specs.Squares self result }
+Ivl::mag: ensures { specs.IsMostSize self result }
+Ivl::mig: ensures { specs.IsLeastSize self result }
+Ivl::hull: ensures { specs.HoldsBoth self b result }
+Ivl::is_finite: ensures { specs.TellsFinite self result }
+Ivl::is_same: ensures { specs.TellsSame self b result }
+Ivl::outward_ulp: ensures { specs.HoldsRounded lo hi result }
+Ivl::add_ulp: ensures { specs.Sums self b result }
+Ivl::sub_ulp: ensures { specs.Differences self b result }
+Ivl::mul_ulp: ensures { specs.Products self b result }
+Ivl::div_ulp: ensures { specs.Quotients self b result }
+Add for Ivl: ghost gives = { λ a b result. specs.Sums a b result };
+Sub for Ivl: ghost gives = { λ a b result. specs.Differences a b result };
+Mul for Ivl: ghost gives = { λ a b result. specs.Products a b result };
+Div for Ivl: ghost gives = { λ a b result. specs.Quotients a b result };
+Ivl::sqrt: ensures { specs.Roots self result }
+Ivl::sqrt_ulp: ensures { specs.Roots self result }
+norm3_upper: ensures { specs.IsLengthBound v result }
+src/interval/box3.rs
+boxed: ensures { specs.BoxesPoint coordinates result }
+add: ensures { specs.SumsVector parameter_1 parameter_2 result }
+subtract: ensures { specs.SubtractsVector parameter_1 parameter_2 result }
+scale: ensures { specs.ScalesVector vector scalar result }
+dot: ensures { specs.IsDot parameter_1 parameter_2 result }
+cross: ensures { specs.IsCross parameter_1 parameter_2 result }
+norm_squared: ensures { specs.IsSquaredLength vector result }
+norm: ensures { specs.IsLength vector result }
+src/vector.rs
+non_negative_sqrt: ensures { specs.IsRoot x result }

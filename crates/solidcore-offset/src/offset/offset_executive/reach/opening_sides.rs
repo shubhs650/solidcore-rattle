@@ -44,6 +44,9 @@
 //! decision to `holds`.
 //!
 //! Bounds: no recursion; at most [`MAX_LINKS`] pieces and [`MAX_LOOKS`] intervals a side.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeSet, VecDeque};
 

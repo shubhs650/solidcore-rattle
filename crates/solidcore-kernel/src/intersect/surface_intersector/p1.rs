@@ -34,6 +34,7 @@ use super::sphere_span;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::error::SM_ERR_NULL_POINTER;

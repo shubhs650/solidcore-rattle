@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::implicit` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::implicit::*;
+pub use ::solidcore_geometry10::surface::implicit::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::error::surface::SurfaceFailure;
@@ -76,8 +76,8 @@ pub(crate) fn spine_offsets_rounding(
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::math::Point3;
     use crate::nurbs::b_spline_curve::KnotType;

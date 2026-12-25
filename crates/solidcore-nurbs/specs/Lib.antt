@@ -1,0 +1,123 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the contracts of solidcore-nurbs say. A finite float x stands for the rational `val x`.
+from Prim.Native.Nat use ℕ, zero, ◌≤◌, ◌<◌, ◌+◌
+from Rattle.core.specs.Sequences.Slice use HasAt
+from RattleFloats.Value use IsFinite, val
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleIeee.Float use Float, fin, inf, nan
+from RattleOwnership.References use MutValue
+use reals.Rational.Rat as Q
+from native.List use drop, length, take
+from std.Bool use Bool, cond, false, true
+from std.List use List, ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ◌≡◌
+
+-- ---- Knot vectors
+
+-- Finite knots, none smaller than one before it
+abbrev pub IsAscending : List Float → Type 0
+IsAscending knots =
+    (i j : ℕ) (a b : Float) → HasAt knots i a → HasAt knots j b → i ≤ j → IsFinite a × IsFinite b × Q.◌≤◌ (val a) (val b)
+
+abbrev pub IsRefused : {A E : Type 0} (result : Result A E) → Type 0
+IsRefused result = elim result [ Ok _ ↦ ⊥ | Err _ ↦ Unit ]
+
+-- A check of a knot vector that passes: its knots ascend.
+abbrev pub IsChecked : {E : Type 0} (knots : List Float) (result : Result Unit E) → Type 0
+IsChecked knots result = elim result [ Ok _ ↦ IsAscending knots | Err _ ↦ Unit ]
+
+-- The k-th span, from the k-th knot to the next, is the one of u in the domain of a spline of degree p with n control
+-- points, which goes from the p-th knot to the n-th. It isn't empty, unless it is the first. It starts at or before
+-- u, or where the domain starts, and it ends after u, or where the domain ends.
+abbrev pub IsSpanAt : (knots : List Float) (p n k : ℕ) (u : Float) → Type 0
+IsSpanAt knots p n k u =
+    (first last start end : Float)
+    × HasAt knots p first
+    × HasAt knots n last
+    × HasAt knots k start
+    × HasAt knots (k + 1) end
+    × ((k ≡ p) ⊎ Q.◌<◌ (val start) (val end))
+    × ((val start ≡ val first) ⊎ Q.◌≤◌ (val start) (val u))
+    × ((val end ≡ val last) ⊎ Q.◌<◌ (val u) (val end))
+
+abbrev pub IsSpanOf : (knots : List Float) (p n : ℕ) (u : Float) (result : Option ℕ) → Type 0
+IsSpanOf knots p n u none = Unit
+IsSpanOf knots p n u (some k) =
+    (length knots ≡ n + p + 1) × p ≤ k × k < n × IsFinite u × (IsAscending knots → IsSpanAt knots p n k u)
+
+-- One more knot u, in its place, and one more point. If u is in the domain, the knots still ascend.
+abbrev pub IsInsertion : {P E : Type 0} (knots : List Float) (p : ℕ) (points : List P) (u : Float)
+    (result : Result (List Float × List P) E) → Type 0
+IsInsertion knots p points u result = elim result [
+  | Ok (more, moved) ↦
+      (length moved ≡ length points + 1)
+      × (length more ≡ length moved + p + 1)
+      × ((at : ℕ) × (more ≡ take at knots ++ u ∷ drop at knots))
+      × ((first last : Float) → HasAt knots p first → HasAt knots (length points) last
+        → Q.◌≤◌ (val first) (val u) → Q.◌≤◌ (val u) (val last)
+        → IsAscending more)
+  | Err _ ↦ Unit
+]
+
+-- ---- How the loop of `find_span` stands: u is in the domain now, and lies in the k-th span or before it.
+
+abbrev pub MayEndAt : (knots : List Float) (p n k : ℕ) (u : Float) → Type 0
+MayEndAt knots p n k u =
+    p ≤ k × k < n
+    × (IsAscending knots
+      → ((start : Float) → HasAt knots k start → Q.◌≤◌ (val start) (val u))
+        × ((last end : Float) → HasAt knots n last → HasAt knots (k + 1) end
+          → (val end ≡ val last) ⊎ Q.◌<◌ (val u) (val end)))
+
+-- How the loop over `0..=n` in `insert_knot_with` stands: it has written a point for each number that has passed.
+abbrev pub CountsPoints : {A : Type 0} (points : List A) (start end : ℕ) (is_exhausted : Bool) (n : ℕ) → Type 0
+CountsPoints points start end is_exhausted n =
+    (end ≡ n) × start ≤ end × (length points ≡ cond is_exhausted (end + 1) start)
+
+-- ---- Basis functions
+
+-- A NaN, or a number that isn't below zero
+abbrev pub IsNotNegative : Float → Type 0
+IsNotNegative (nan _ _ _) = Unit
+IsNotNegative (inf s) = s ≡ false
+IsNotNegative (fin false _ _) = Unit
+IsNotNegative (fin true m _) = m ≡ 0
+
+-- t lies in the span-th span of the knots.
+abbrev pub IsIn : (knots : List Float) (span : ℕ) (t : Float) → Type 0
+IsIn knots span t =
+    (start end : Float)
+    × HasAt knots span start
+    × HasAt knots (span + 1) end
+    × IsFinite t
+    × Q.◌≤◌ (val start) (val t)
+    × Q.◌≤◌ (val t) (val end)
+
+-- The first `count` values
+abbrev pub AreNotNegative : (count : ℕ) (values : List Float) → Type 0
+AreNotNegative count values = (i : ℕ) (x : Float) → i < count → HasAt values i x → IsNotNegative x
+
+-- The p + 1 basis functions that aren't zero on the span aren't negative there.
+abbrev pub HasNoNegative : {R : Type 0} (knots : List Float) (span p : ℕ) (t : Float) (values : List Float) (result : Option R) → Type 0
+HasNoNegative knots span p t values none = Unit
+HasNoNegative knots span p t values (some _) = IsAscending knots → IsIn knots span t → AreNotNegative (p + 1) values
+
+-- ---- The loops of `basis_funs`
+
+-- The one over `1..=p`: as many values are made as numbers have passed, and one more.
+abbrev pub HasMade : (knots : List Float) (span p : ℕ) (t : Float) (values : List Float) (start end : ℕ) (is_exhausted : Bool) → Type 0
+HasMade knots span p t values start end is_exhausted =
+    (end ≡ p) × 0 < start × start ≤ end + 1
+    × (IsAscending knots → IsIn knots span t → AreNotNegative (cond is_exhausted (end + 1) start) values)
+
+-- The one over the values made so far, of which `r` are done and `left` are still lent.
+abbrev pub Lends : (knots : List Float) (span : ℕ) (t : Float) (whole : List Float) (rest : MutValue (List Float)) (saved : Float)
+    (r left j : ℕ) → Type 0
+Lends knots span t whole rest saved r left j =
+    (r + left ≡ j)
+    × (done : List Float) × (length done ≡ r) × (whole ≡ done ++ rest.new)
+    × (IsAscending knots → IsIn knots span t →
+        IsNotNegative saved × AreNotNegative r done × AreNotNegative left rest.old)

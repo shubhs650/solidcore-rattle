@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::trim_extend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::trim_extend::*;
+pub use ::solidcore_brep8::topology::brep::trim_extend::*;
 
 pub mod corner;
 pub mod curved;
@@ -37,6 +37,7 @@ use crate::EntityRef;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::primitive::api_curves::create_arc;

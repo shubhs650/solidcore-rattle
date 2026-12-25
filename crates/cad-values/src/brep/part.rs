@@ -28,11 +28,11 @@ pub enum Contact {
 }
 
 impl ::serde::Serialize for Contact {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Contact::Vertex => __serializer.serialize_unit_variant("Contact", 0, "vertex"),
-            Contact::Edge => __serializer.serialize_unit_variant("Contact", 1, "edge"),
-            Contact::Face => __serializer.serialize_unit_variant("Contact", 2, "face"),
+            Contact::Vertex => __sink.put_variant("vertex"),
+            Contact::Edge => __sink.put_variant("edge"),
+            Contact::Face => __sink.put_variant("face"),
         }
     }
 }
@@ -71,12 +71,11 @@ pub struct RegionContact {
 }
 
 impl ::serde::Serialize for RegionContact {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("RegionContact", 2)?;
-        __state.serialize_field("regions", &self.regions)?;
-        __state.serialize_field("contact", &self.contact)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "regions", &self.regions)?;
+        ::serde::ser::entry(__sink, "contact", &self.contact)?;
+        __sink.close_object()
     }
 }
 

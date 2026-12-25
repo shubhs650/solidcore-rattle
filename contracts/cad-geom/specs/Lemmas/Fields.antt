@@ -1,0 +1,139 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The size of a normal float by its exponent's field, and the bits of a subnormal one.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use suc, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.cad_geom.specs.Words use exponent_of
+from RattleFloats.Proofs.ErrorFree use Good
+from RattleFloats.Proofs.FloatOps use HasVal-of_HasValue
+from RattleFloats.Proofs.Patterns use of_bits_normal, steps
+from RattleFloats.Proofs.Rounding use nat-mul-//
+from RattleFloats.Value use IsFinite, signed, val
+from RattleIeee.Bits use of_bits, of_fields, quiet, to_bits
+from RattleIeee.Float use Float, binary64, inf, nan, with_sign
+from RattleIeee.Round use odd
+from RattleSep.Proofs.Ieee.Bits use of_bits-to_bits, to_bits-lt
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Exact use odd_sign
+from RattleTriples.Tests use T
+from native.Bool use eqb, leb
+from reals.Rational.Rat use ◌//◌
+use reals.Rational.Rat as Q
+from std.Bool use Bool, cond, false, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+without_sign : (s : Bool) (x t : ℕ) → with_sign false (of_fields binary64 s x t) ≡ of_fields binary64 false x t
+without_sign s x t = grind_qf
+
+pub steps_are : (n k : ℕ) → steps n k ≡ (n * 2 ^ k) // (2 ^ 1074)
+steps_are n k = nat-mul-// n (2 ^ k) (2 ^ 1074)
+
+-- A normal float's size, in steps of its binade.
+pub digits_by_field : (x : Float) (k : ℕ)
+    → T (fits binary64 x)
+    → exponent_of x ≡ suc k
+    → k ≤ 2045
+    → Good (with_sign false x) × (val (with_sign false x) ≡ steps (2 ^ 52 + to_bits binary64 x % 2 ^ 52) k)
+digits_by_field x k fit field small =
+    let b = to_bits binary64 x in
+    let below : b < 2 ^ 64 = to_bits-lt binary64 x fit in
+    let n = 2 ^ 52 + b % 2 ^ 52 in
+    let sign = leb (2 ^ 63) b in
+    let low : b % 2 ^ 63 / 2 ^ 52 ≡ suc k = omega (field, below) in
+    let own_field : (k * 2 ^ 52 + n) % 2 ^ 63 / 2 ^ 52 ≡ suc k = omega in
+    let own_digits : (k * 2 ^ 52 + n) % 2 ^ 52 ≡ b % 2 ^ 52 = omega in
+    let positive : leb (2 ^ 63) (k * 2 ^ 52 + n) ≡ false = grind_qf in
+    let mine : of_bits binary64 (k * 2 ^ 52 + n) ≡ of_fields binary64 false (suc k) (b % 2 ^ 52) =
+      rw (positive, own_field, own_digits) refl in
+    let same : with_sign false x ≡ of_bits binary64 (k * 2 ^ 52 + n) =
+      ap (with_sign false) (sym (of_bits-to_bits binary64 x fit))
+      ∙ without_sign sign (b % 2 ^ 63 / 2 ^ 52) (b % 2 ^ 52)
+      ∙ ap (λ y. of_fields binary64 false y (b % 2 ^ 52)) low
+      ∙ sym mine in
+    let (good, value) = of_bits_normal k n omega omega small in
+    (subst Good (sym same) good, ap val same ∙ value)
+
+pub size_by_field : (x : Float) (k : ℕ)
+    → T (fits binary64 x)
+    → exponent_of x ≡ suc k
+    → k ≤ 2045
+    → (n : ℕ) × (n < 2 ^ 53) × Good (with_sign false x) × (val (with_sign false x) ≡ steps n k)
+size_by_field x k fit field small =
+    let (good, value) = digits_by_field x k fit field small in
+    (2 ^ 52 + to_bits binary64 x % 2 ^ 52, omega, good, value)
+
+-- ---- The bits of a number of least steps, up to the least normal number and a little more
+
+split_bits : (s : Bool) (n : ℕ) → n < 2 ^ 53
+    → (leb (2 ^ 63) (cond s (2 ^ 63) 0 + n) ≡ s)
+      × ((cond s (2 ^ 63) 0 + n) % 2 ^ 63 ≡ n)
+      × ((cond s (2 ^ 63) 0 + n) % 2 ^ 52 ≡ n % 2 ^ 52)
+split_bits true n few = (grind_qf, omega, omega)
+split_bits false n few = (grind_qf, omega, omega)
+
+small_fields : (s : Bool) (n : ℕ) → n < 2 ^ 53
+    → of_bits binary64 (cond s (2 ^ 63) 0 + n) ≡ odd 53 s n 0 1074
+small_fields s n few =
+    let (sign, rest, digits) = split_bits s n few in
+    let order : (n < 2 ^ 52) ⊎ (2 ^ 52 ≤ n) = omega in
+    elim order [
+      | inl tiny ↦
+          let field : (cond s (2 ^ 63) 0 + n) % 2 ^ 63 / 2 ^ 52 ≡ 0 = omega only (rest, tiny) in
+          let own : (cond s (2 ^ 63) 0 + n) % 2 ^ 52 ≡ n = omega only (digits, tiny) in
+          rw (sign, field, own) refl
+      | inr carried ↦
+          let field : (cond s (2 ^ 63) 0 + n) % 2 ^ 63 / 2 ^ 52 ≡ 1 = omega only (rest, carried, few) in
+          let own : 2 ^ 52 + (cond s (2 ^ 63) 0 + n) % 2 ^ 52 ≡ n = omega only (digits, carried, few) in
+          rw (sign, field, own) refl
+    ]
+
+pub of_small_bits : (s : Bool) (n : ℕ) → n < 2 ^ 53
+    → IsFinite (of_bits binary64 (cond s (2 ^ 63) 0 + n))
+      × (val (of_bits binary64 (cond s (2 ^ 63) 0 + n)) ≡ signed s (n // (2 ^ 1074)))
+of_small_bits s n few =
+    let (number, value) = HasVal-of_HasValue _ _ _ _ omega (odd_sign 53 s n 0 1074) in
+    rw (small_fields s n few) (number, value ∙ ap (λ (m : ℕ). signed s (m // (2 ^ 1074))) omega)
+
+-- A subnormal float's size
+pub digits_of_small : (x : Float) → T (fits binary64 x) → exponent_of x ≡ 0
+    → val (with_sign false x) ≡ (to_bits binary64 x % 2 ^ 52) // (2 ^ 1074)
+digits_of_small x fit field =
+    let b = to_bits binary64 x in
+    let below : b < 2 ^ 64 = to_bits-lt binary64 x fit in
+    let n = b % 2 ^ 52 in
+    let sign = leb (2 ^ 63) b in
+    let low : b % 2 ^ 63 / 2 ^ 52 ≡ 0 = omega (field, below) in
+    let few : n < 2 ^ 53 = omega in
+    let positive : leb (2 ^ 63) n ≡ false = grind_qf in
+    let own_field : n % 2 ^ 63 / 2 ^ 52 ≡ 0 = omega in
+    let own_digits : n % 2 ^ 52 ≡ n = omega in
+    let mine : of_bits binary64 n ≡ of_fields binary64 false 0 n = rw (positive, own_field, own_digits) refl in
+    let same : with_sign false x ≡ of_bits binary64 n =
+      ap (with_sign false) (sym (of_bits-to_bits binary64 x fit))
+      ∙ without_sign sign (b % 2 ^ 63 / 2 ^ 52) n
+      ∙ ap (λ y. of_fields binary64 false y n) low
+      ∙ sym mine in
+    let bits : cond false (2 ^ 63) 0 + n ≡ n = omega in
+    ap val same ∙ subst (λ m. val (of_bits binary64 m) ≡ n // (2 ^ 1074)) bits (of_small_bits false n few).1
+
+-- The field of an infinity and of a NaN
+endless : (s : Bool) (t : ℕ) → IsFinite (of_fields binary64 s 2047 t) → ⊥
+endless s t = by_digits (eqb t 0)
+  where
+    by_digits : (none : Bool) → IsFinite (cond none (inf s) (nan s (leb (quiet binary64) t) (t % quiet binary64))) → ⊥
+    by_digits true never = never
+    by_digits false never = never
+
+pub finite_field : (x : Float) → T (fits binary64 x) → IsFinite x → exponent_of x < 2047
+finite_field x fit fine =
+    let b = to_bits binary64 x in
+    let below : b < 2 ^ 64 = to_bits-lt binary64 x fit in
+    let order : (exponent_of x < 2047) ⊎ (b % 2 ^ 63 / 2 ^ 52 ≡ 2047) = omega in
+    elim order [
+      | inl it ↦ it
+      | inr is ↦
+          let same : x ≡ of_fields binary64 (leb (2 ^ 63) b) 2047 (b % 2 ^ 52) =
+            sym (of_bits-to_bits binary64 x fit) ∙ ap (λ y. of_fields binary64 (leb (2 ^ 63) b) y (b % 2 ^ 52)) is in
+          absurd (endless _ _ (subst IsFinite same fine))
+    ]

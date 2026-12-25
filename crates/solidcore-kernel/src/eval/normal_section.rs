@@ -2,7 +2,7 @@
 //! What `eval::normal_section` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_geometry::eval::normal_section::*;
+pub use ::solidcore_geometry4::eval::normal_section::*;
  // NaN-refusing tests
 
 use super::spline::{orders, Partials, MAX_PARTIAL_ORDER};

@@ -10,6 +10,9 @@
 //!
 //! Both standards specify the ISO 68-1 basic profile, ISO 724 basic dimensions ([`metric::basic`]), and ISO 965-1
 //! tolerance classes ([`metric::limits`]). Millimetres throughout.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use core::fmt;
 

@@ -4,7 +4,10 @@
 //! extension and the face's point clamped to its edge, so the ball's radius came out 0.50094
 //! for a round of 0.5, and the exact class's check refused the net (status 1001).
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 #[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;

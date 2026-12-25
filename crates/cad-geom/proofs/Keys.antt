@@ -1,0 +1,163 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Two products compared by their signs and keys.
+from Prim.Native.Nat use suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.cad_geom.specs use IsKey, IsSignOf
+from Rattle.core.specs.Traits.Cmp use Equal, Greater, Less, Ordering, and_then, int_cmp, nat_cmp
+from RattleFloats.Proofs.Fractions use //_pos, sub-//
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleIntegers.Integer use neg_ℤ, pos, ℤ, ◌-ℤ◌
+from native.Bits use two-pow-le-two-pow, two-pow-pos
+from native.Nat use mul-le-mul, mul-lt-mul_of_pos_right, pow-add
+from reals.Rational.Rat use neg, ℚ, 𝟘, ◌//◌
+use reals.Rational.Rat as Q
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- ---- Keys
+
+abbrev pub by_key : ℤ × ℕ → ℤ × ℕ → Ordering
+by_key (e, x) (f, y) = and_then (int_cmp e f) (and_then (nat_cmp x y) Equal)
+
+ahead : (i j : ℕ) → i < j → int_cmp (pos i -ℤ pos 2148) (pos j -ℤ pos 2148) ≡ Less
+ahead i j less = grind_qf
+
+behind : (i j : ℕ) → j < i → int_cmp (pos i -ℤ pos 2148) (pos j -ℤ pos 2148) ≡ Greater
+behind i j more = grind_qf
+
+level : (e : ℤ) → int_cmp e e ≡ Equal
+level e = grind_qf
+
+fewer : (x y : ℕ) → x < y → nat_cmp x y ≡ Less
+fewer x y less = grind_qf
+
+more : (x y : ℕ) → y < x → nat_cmp x y ≡ Greater
+more x y greater = grind_qf
+
+as_many : (x : ℕ) → nat_cmp x x ≡ Equal
+as_many x = grind_qf
+
+-- What a larger exponent is worth, whatever the digits
+outweighs : (m n x y i j : ℕ) → x < 2 ^ 128 → 2 ^ 127 ≤ y → i < j
+    → m * 2 ^ 127 ≡ x * 2 ^ i
+    → n * 2 ^ 127 ≡ y * 2 ^ j
+    → m < n
+outweighs m n x y i j small large less m_is n_is =
+    let twice : 2 ^ suc i ≡ 2 ^ i * 2 ^ 1 = ap (λ (h : ℕ). 2 ^ h) one_more ∙ pow-add 2 i 1 in
+    let step : 2 ^ suc i ≤ 2 ^ j = two-pow-le-two-pow (suc i) j less in
+    let below : x * 2 ^ i < 2 ^ 128 * 2 ^ i = mul-lt-mul_of_pos_right small (two-pow-pos i) in
+    let own : 2 ^ 127 * 2 ^ suc i ≤ y * 2 ^ j = mul-le-mul large step in
+    omega only (twice, below, own, m_is, n_is)
+  where
+    one_more : suc i ≡ i + 1
+    one_more = omega
+
+more_digits : (m n x y i : ℕ) → x < y → m * 2 ^ 127 ≡ x * 2 ^ i → n * 2 ^ 127 ≡ y * 2 ^ i → m < n
+more_digits m n x y i less m_is n_is =
+    let below : x * 2 ^ i < y * 2 ^ i = mul-lt-mul_of_pos_right less (two-pow-pos i) in
+    omega only (below, m_is, n_is)
+
+-- Keys are ordered as the numbers are.
+abbrev Ordered : (m n : ℕ) → Ordering → Type 0
+Ordered m n Less = m < n
+Ordered m n Equal = m ≡ n
+Ordered m n Greater = n < m
+
+keys_ordered : (m n : ℕ) (p q : ℤ × ℕ) → IsKey m p → IsKey n q → Ordered m n (by_key p q)
+keys_ordered m n (e, x) (f, y) (i, e_is, x_large, x_small, m_is) (j, f_is, y_large, y_small, n_is) =
+    subst₂ (λ e f. Ordered m n (by_key (e, x) (f, y))) (sym e_is) (sym f_is) by_exponent
+  where
+    by_digits : i ≡ j → (x < y) ⊎ (x ≡ y) ⊎ (y < x) → Ordered m n (and_then (nat_cmp x y) Equal)
+    by_digits same (inl less) =
+        subst (λ o. Ordered m n (and_then o Equal)) (sym (fewer x y less))
+          (more_digits m n x y i less m_is (n_is ∙ ap (λ (h : ℕ). y * 2 ^ h) (sym same)))
+    by_digits same (inr (inl alike)) =
+        subst (λ (z : ℕ). Ordered m n (and_then (nat_cmp x z) Equal)) alike
+          (subst (λ o. Ordered m n (and_then o Equal)) (sym (as_many x))
+            (let own = m_is ∙ ap₂ (λ (z h : ℕ). z * 2 ^ h) alike same ∙ sym n_is in omega only own))
+    by_digits same (inr (inr greater)) =
+        subst (λ o. Ordered m n (and_then o Equal)) (sym (more x y greater))
+          (more_digits n m y x i greater (n_is ∙ ap (λ (h : ℕ). y * 2 ^ h) (sym same)) m_is)
+    three : (a b : ℕ) → (a < b) ⊎ (a ≡ b) ⊎ (b < a)
+    three a b = omega
+    by_exponent : Ordered m n (by_key (pos i -ℤ pos 2148, x) (pos j -ℤ pos 2148, y))
+    by_exponent = elim (three i j) [
+        | inl less ↦
+            subst (λ o. Ordered m n (and_then o (and_then (nat_cmp x y) Equal))) (sym (ahead i j less))
+              (outweighs m n x y i j x_small y_large less m_is n_is)
+        | inr (inl same) ↦
+            subst (λ o. Ordered m n (and_then o (and_then (nat_cmp x y) Equal)))
+              (sym (level (pos i -ℤ pos 2148)) ∙ ap (λ (h : ℕ). int_cmp (pos i -ℤ pos 2148) (pos h -ℤ pos 2148)) same)
+              (by_digits same (three x y))
+        | inr (inr greater) ↦
+            subst (λ o. Ordered m n (and_then o (and_then (nat_cmp x y) Equal))) (sym (behind i j greater))
+              (outweighs n m y x j i y_small x_large greater n_is m_is)
+      ]
+
+-- ---- Signs
+
+-- A number with this sign, whose size has this key
+abbrev pub HasKey : ℚ → ℤ × (ℤ × ℕ) → Type 0
+HasKey q (sign, key) =
+    ((sign ≡ pos 0) × (key ≡ (pos 0, 0)) × (q ≡ 𝟘))
+    ⊎ ((n : ℕ) × (0 < n) × IsKey n key
+      × (((sign ≡ pos 1) × (q ≡ n // (2 ^ 2148))) ⊎ ((sign ≡ neg_ℤ (pos 1)) × (q ≡ neg (n // (2 ^ 2148))))))
+
+-- The kernel's answer, from how the signs and the keys compare
+abbrev pub answer : Ordering → Ordering → ℤ → ℤ
+answer Less _ _ = neg_ℤ (pos 1)
+answer Greater _ _ = pos 1
+answer Equal Less sign = neg_ℤ sign
+answer Equal Equal _ = pos 0
+answer Equal Greater sign = sign
+
+some_size : (n : ℕ) → 0 < n → Q.◌<◌ 𝟘 (n // (2 ^ 2148))
+some_size n above = //_pos n (2 ^ 2148) above omega
+
+sizes_ordered : (m n : ℕ) → m < n → Q.◌<◌ (m // (2 ^ 2148)) (n // (2 ^ 2148))
+sizes_ordered m n less =
+    let apart = some_size (n - m) (omega only less) in
+    let is = sub-// n m (2 ^ 2148) (omega only less) in
+    lin (apart & is) (reify atom) unfold follows in tt
+
+mod _ (p q : ℚ) where
+  both_above : (m n : ℕ) (o : Ordering) → Ordered m n o → p ≡ m // (2 ^ 2148) → q ≡ n // (2 ^ 2148)
+      → IsSignOf (answer Equal o (pos 1)) (Q.◌-◌ p q)
+  both_above m n Less less p_is q_is =
+      inl (refl, lin (sizes_ordered m n less & p_is & q_is) (reify atom) unfold follows in tt)
+  both_above m n Equal same p_is q_is =
+      inr (inl (refl, lin (p_is & q_is & ap (λ (n : ℕ). n // (2 ^ 2148)) same) (reify atom) unfold follows in tt))
+  both_above m n Greater less p_is q_is =
+      inr (inr (refl, lin (sizes_ordered n m less & p_is & q_is) (reify atom) unfold follows in tt))
+
+  both_below : (m n : ℕ) (o : Ordering) → Ordered m n o → p ≡ neg (m // (2 ^ 2148)) → q ≡ neg (n // (2 ^ 2148))
+      → IsSignOf (answer Equal o (neg_ℤ (pos 1))) (Q.◌-◌ p q)
+  both_below m n Less less p_is q_is =
+      inr (inr (refl, lin (sizes_ordered m n less & p_is & q_is) (reify atom) unfold follows in tt))
+  both_below m n Equal same p_is q_is =
+      inr (inl (refl, lin (p_is & q_is & ap (λ (n : ℕ). n // (2 ^ 2148)) same) (reify atom) unfold follows in tt))
+  both_below m n Greater less p_is q_is =
+      inl (refl, lin (sizes_ordered n m less & p_is & q_is) (reify atom) unfold follows in tt)
+
+  pub sign_by_keys : (s t : ℤ) (key other : ℤ × ℕ) → HasKey p (s, key) → HasKey q (t, other)
+      → IsSignOf (answer (int_cmp s t) (by_key key other) s) (Q.◌-◌ p q)
+  sign_by_keys s t key other (inl (s_is, key_is, p_is)) (inl (t_is, other_is, q_is)) =
+      rw (s_is, t_is, key_is, other_is) (inr (inl (refl, lin (p_is & q_is) (reify atom) unfold follows in tt)))
+  sign_by_keys s t key other (inl (s_is, _, p_is)) (inr (n, above, _, inl (t_is, q_is))) =
+      rw (s_is, t_is) (inl (refl, lin (p_is & q_is & some_size n above) (reify atom) unfold follows in tt))
+  sign_by_keys s t key other (inl (s_is, _, p_is)) (inr (n, above, _, inr (t_is, q_is))) =
+      rw (s_is, t_is) (inr (inr (refl, lin (p_is & q_is & some_size n above) (reify atom) unfold follows in tt)))
+  sign_by_keys s t key other (inr (m, above, _, inl (s_is, p_is))) (inl (t_is, _, q_is)) =
+      rw (s_is, t_is) (inr (inr (refl, lin (p_is & q_is & some_size m above) (reify atom) unfold follows in tt)))
+  sign_by_keys s t key other (inr (m, above, _, inr (s_is, p_is))) (inl (t_is, _, q_is)) =
+      rw (s_is, t_is) (inl (refl, lin (p_is & q_is & some_size m above) (reify atom) unfold follows in tt))
+  sign_by_keys s t key other (inr (m, m_above, _, inl (s_is, p_is))) (inr (n, n_above, _, inr (t_is, q_is))) =
+      rw (s_is, t_is) (inr (inr (refl, lin (p_is & q_is & some_size m m_above & some_size n n_above)
+          (reify atom) unfold follows in tt)))
+  sign_by_keys s t key other (inr (m, m_above, _, inr (s_is, p_is))) (inr (n, n_above, _, inl (t_is, q_is))) =
+      rw (s_is, t_is) (inl (refl, lin (p_is & q_is & some_size m m_above & some_size n n_above)
+          (reify atom) unfold follows in tt))
+  sign_by_keys s t key other (inr (m, _, m_key, inl (s_is, p_is))) (inr (n, _, n_key, inl (t_is, q_is))) =
+      rw (s_is, t_is) (both_above m n (by_key key other) (keys_ordered m n key other m_key n_key) p_is q_is)
+  sign_by_keys s t key other (inr (m, _, m_key, inr (s_is, p_is))) (inr (n, _, n_key, inr (t_is, q_is))) =
+      rw (s_is, t_is) (both_below m n (by_key key other) (keys_ordered m n key other m_key n_key) p_is q_is)

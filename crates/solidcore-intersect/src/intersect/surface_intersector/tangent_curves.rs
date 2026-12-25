@@ -27,6 +27,7 @@
 //! band where the surfaces are within tolerance of each other is dropped
 //! (`covers_crossing`), so the marcher's curve is not replaced by one running on along
 //! a tangency past the point where the surfaces turn tangent.
+use crate::methods::*;
 
 use crate::curve::curve::Curve;
 use crate::error::{ignored, Result};

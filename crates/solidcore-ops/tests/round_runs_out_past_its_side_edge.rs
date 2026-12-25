@@ -14,7 +14,10 @@
     clippy::unwrap_used,
     clippy::indexing_slicing,
     clippy::disallowed_methods
-)] // test: the closed form uses roots
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test: the closed form uses roots
 use solidcore::math::det;
 
 mod common;

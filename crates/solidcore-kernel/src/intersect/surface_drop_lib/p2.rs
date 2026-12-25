@@ -52,6 +52,7 @@ pub use crate::error::SM_ERR_BAD_TANGENT_DROP;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::extent2d::Extent2d;

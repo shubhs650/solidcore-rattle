@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! [`solidcore::surface::cone_gap`] on plain numbers and record curves.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::vector3d::Vec3;
 use solidcore::surface::cone_gap as k;

@@ -97,27 +97,24 @@ pub(crate) enum Spec {
 }
 
 impl ::serde::Serialize for Spec {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Spec::Empty => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Spec", 1)?;
-                __state.serialize_field("kind", &"empty")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"empty")?;
+                __sink.close_object()
             }
             Spec::Vertex { point } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Spec", 2)?;
-                __state.serialize_field("kind", &"vertex")?;
-                __state.serialize_field("point", point)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"vertex")?;
+                ::serde::ser::entry(__sink, "point", point)?;
+                __sink.close_object()
             }
             Spec::Graph { brep } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Spec", 2)?;
-                __state.serialize_field("kind", &"graph")?;
-                __state.serialize_field("brep", brep)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"graph")?;
+                ::serde::ser::entry(__sink, "brep", brep)?;
+                __sink.close_object()
             }
         }
     }
@@ -180,21 +177,20 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 11)?;
-        __state.serialize_field("primary", &self.primary)?;
-        __state.serialize_field("other", &self.other)?;
-        __state.serialize_field("operation", &self.operation)?;
-        __state.serialize_field("primary_pre", &self.primary_pre)?;
-        __state.serialize_field("other_pre", &self.other_pre)?;
-        __state.serialize_field("primary_unmark", &self.primary_unmark)?;
-        __state.serialize_field("other_unmark", &self.other_unmark)?;
-        __state.serialize_field("mates", &self.mates)?;
-        __state.serialize_field("marks", &self.marks)?;
-        __state.serialize_field("prefill", &self.prefill)?;
-        __state.serialize_field("repeat", &self.repeat)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "primary", &self.primary)?;
+        ::serde::ser::entry(__sink, "other", &self.other)?;
+        ::serde::ser::entry(__sink, "operation", &self.operation)?;
+        ::serde::ser::entry(__sink, "primary_pre", &self.primary_pre)?;
+        ::serde::ser::entry(__sink, "other_pre", &self.other_pre)?;
+        ::serde::ser::entry(__sink, "primary_unmark", &self.primary_unmark)?;
+        ::serde::ser::entry(__sink, "other_unmark", &self.other_unmark)?;
+        ::serde::ser::entry(__sink, "mates", &self.mates)?;
+        ::serde::ser::entry(__sink, "marks", &self.marks)?;
+        ::serde::ser::entry(__sink, "prefill", &self.prefill)?;
+        ::serde::ser::entry(__sink, "repeat", &self.repeat)?;
+        __sink.close_object()
     }
 }
 

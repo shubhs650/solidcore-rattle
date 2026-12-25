@@ -24,7 +24,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::disallowed_methods
-)] // test: the oracle uses roots
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test: the oracle uses roots
 use solidcore::math::det;
 use solidcore::Vec3;
 

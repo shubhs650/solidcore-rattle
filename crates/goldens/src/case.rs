@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Test cases and the context used to produce them.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::path::{Path, PathBuf};
 

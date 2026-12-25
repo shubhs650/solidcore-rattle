@@ -28,6 +28,9 @@
 //! nothing is moved off a sheet or a rail.
 //!
 //! Upstream: none (solidcore-native, tangency-labs/solidcraft#32027).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

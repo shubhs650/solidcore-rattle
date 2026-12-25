@@ -23,6 +23,9 @@
 //! result's inner walls, floor, edges and vertices match the general shell's provenance.
 //!
 //! Deviations: none (no upstream counterpart). Recursion: none.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -614,6 +617,9 @@ fn only_face(k: &Kernel, b: &mut Brep, p: Vec3, tol: f64) -> crate::Result<Optio
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::mass::integrator::properties::brep_volume_default;
     use std::f64::consts::{FRAC_PI_2, PI};

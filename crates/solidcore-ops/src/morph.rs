@@ -6,6 +6,9 @@
 //! converts through `solidcore-convert`, sequences the kernel call, enforces the result
 //! contract via [`crate::body::finish`], and converts the result back to a
 //! [`solidcore_record::brep::Brep`]; all geometric computation lives in `solidcore`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::deform::{
     deform_brep_by_surface, is_valid_direction as core_is_valid_direction, DeformOptions,

@@ -7,6 +7,9 @@
 //! The profile is the record's 3D spline (non-rational: the stored points; rational: the stored
 //! weighted points and their weights, as `[x w, y w, z w, w]`, which is how both hold it), so
 //! nothing is divided or multiplied on the way.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::Point3;
 use solidcore::surface::procedural_blend::record::NurbsCurveRecord;

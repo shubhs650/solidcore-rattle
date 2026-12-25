@@ -12,6 +12,9 @@
 //!
 //! Built for the offset family ([`Made::Offset`], [`Made::Local`]) and usable as it is for any
 //! call that edits one body in place ([`Made::Plain`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

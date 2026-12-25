@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::normal_cone` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::normal_cone::*;
+pub use ::solidcore_geometry10::surface::normal_cone::*;
+use crate::methods::*;
 
 use crate::curve::curve::Curve;
 use crate::error::Result;
@@ -40,6 +41,7 @@ fn pieces_least_crossing_sine(
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::ellipse::{Ellipse, EllipseOptions};

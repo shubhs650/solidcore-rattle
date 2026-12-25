@@ -10,7 +10,13 @@
 //! falling in between, continuous where the ease starts. At the hole's six corners (the
 //! sections' ends) the section and the face curve both have zero curvature. An ease of 0 (the
 //! default) is today's body exactly.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::blend::fillet_section::section::GN_DEFAULT_THUMBWEIGHT;

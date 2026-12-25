@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::form_transform` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::eval::form_transform::*;
+pub use ::solidcore_geometry2::eval::form_transform::*;
 
 use super::vec::VecExt;
 use crate::math::det;

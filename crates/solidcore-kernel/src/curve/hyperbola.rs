@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::hyperbola` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::hyperbola::*;
+pub use ::solidcore_geometry9::curve::hyperbola::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;
 use crate::curve::curve::p2::{self as curve_base, at, HYPERBOLA_TYPE};
@@ -25,6 +25,7 @@ use crate::topology::database_io::{DatabaseReader, DatabaseWriter, FileType, Inp
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::topology::database_io::InputStream;

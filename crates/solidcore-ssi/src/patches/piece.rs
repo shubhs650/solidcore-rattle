@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Rational Bézier pieces: evaluation, halving, hulls, normal cones, and the
 //! tests that part two pieces or prove their pair loop-free.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use std::cell::OnceCell;
@@ -2072,6 +2075,9 @@ pub fn loop_free(a: &Piece, b: &Piece) -> bool {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

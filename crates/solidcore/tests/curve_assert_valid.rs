@@ -5,6 +5,9 @@
 //! returning `Unported`. Each kind has a valid case (no reports) and an invalid one
 //! with the reports upstream's checks produce.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::{
     curve::{

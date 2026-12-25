@@ -43,17 +43,16 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-        __state.serialize_field("primary", &self.primary)?;
-        __state.serialize_field("other", &self.other)?;
-        __state.serialize_field("operation", &self.operation)?;
-        __state.serialize_field("flags", &self.flags)?;
-        __state.serialize_field("manifold", &self.manifold)?;
-        __state.serialize_field("distinct_contexts", &self.distinct_contexts)?;
-        __state.serialize_field("caller_lock", &self.caller_lock)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "primary", &self.primary)?;
+        ::serde::ser::entry(__sink, "other", &self.other)?;
+        ::serde::ser::entry(__sink, "operation", &self.operation)?;
+        ::serde::ser::entry(__sink, "flags", &self.flags)?;
+        ::serde::ser::entry(__sink, "manifold", &self.manifold)?;
+        ::serde::ser::entry(__sink, "distinct_contexts", &self.distinct_contexts)?;
+        ::serde::ser::entry(__sink, "caller_lock", &self.caller_lock)?;
+        __sink.close_object()
     }
 }
 
@@ -438,6 +437,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::topology::VertexId;
 

@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Exact evaluation of a portable surface in its record parameters: solidcore's
 //! [`solidcore::eval::SurfaceEval`] over the record, in the record's vectors.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::eval::{Axes, EvalSurface, SurfaceEval};
 use solidcore_record::{

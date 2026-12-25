@@ -35,6 +35,9 @@
 //! span's ends are enclosed by the jets of at most the cell's polynomial degrees.
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 
@@ -1090,6 +1093,9 @@ impl FlatSpan {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::develop::chart::Chart;
     use crate::develop::flat::certify_flat;

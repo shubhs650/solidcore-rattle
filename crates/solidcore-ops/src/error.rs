@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Why an operation failed, as data. An application words these for its users; the
 //! [`std::fmt::Display`] here is a plain statement of the variant for logs and tests.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::error::blend::BlendFailure;
 pub use solidcore::error::dome::{DomeRefusal, DomeShape};
@@ -2830,6 +2833,9 @@ mod datum_tests {
 /// status number, 1025, until the status leaves the error (§7.4).
 #[cfg(test)]
 mod no_answer_tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::{is_no_answer, status, Error};
     use solidcore::blend::round_room::RoundRefusal;
     use solidcore::error::blend::{BlendFailure, BlendRefusal, FitKind, FitSize, NoRoomReason};

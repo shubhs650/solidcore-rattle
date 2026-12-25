@@ -87,16 +87,15 @@ struct At {
 }
 
 impl ::serde::Serialize for At {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("At", 6)?;
-        __state.serialize_field("mode", &self.mode)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("sel", &self.sel)?;
-        __state.serialize_field("du", &self.du)?;
-        __state.serialize_field("dv", &self.dv)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "mode", &self.mode)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "sel", &self.sel)?;
+        ::serde::ser::entry(__sink, "du", &self.du)?;
+        ::serde::ser::entry(__sink, "dv", &self.dv)?;
+        __sink.close_object()
     }
 }
 
@@ -147,13 +146,12 @@ struct Edit {
 }
 
 impl ::serde::Serialize for Edit {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Edit", 3)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("sel", &self.sel)?;
-        __state.serialize_field("value", &self.value)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "sel", &self.sel)?;
+        ::serde::ser::entry(__sink, "value", &self.value)?;
+        __sink.close_object()
     }
 }
 
@@ -193,11 +191,11 @@ enum CacheMode {
 }
 
 impl ::serde::Serialize for CacheMode {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            CacheMode::Absent => __serializer.serialize_unit_variant("CacheMode", 0, "absent"),
-            CacheMode::Valid => __serializer.serialize_unit_variant("CacheMode", 1, "valid"),
-            CacheMode::Modified => __serializer.serialize_unit_variant("CacheMode", 2, "modified"),
+            CacheMode::Absent => __sink.put_variant("absent"),
+            CacheMode::Valid => __sink.put_variant("valid"),
+            CacheMode::Modified => __sink.put_variant("modified"),
         }
     }
 }
@@ -287,63 +285,59 @@ enum OpIn {
 }
 
 impl ::serde::Serialize for OpIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             OpIn::PointClassify { cache_mode, repeats, face, at, src_tol, do_bnd, use_uv, tgt_only, has_loops, loops, pc_tol, uv_ok } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 13)?;
-                __state.serialize_field("op", &"point_classify")?;
-                __state.serialize_field("cache_mode", cache_mode)?;
-                __state.serialize_field("repeats", repeats)?;
-                __state.serialize_field("face", face)?;
-                __state.serialize_field("at", at)?;
-                __state.serialize_field("src_tol", src_tol)?;
-                __state.serialize_field("do_bnd", do_bnd)?;
-                __state.serialize_field("use_uv", use_uv)?;
-                __state.serialize_field("tgt_only", tgt_only)?;
-                __state.serialize_field("has_loops", has_loops)?;
-                __state.serialize_field("loops", loops)?;
-                __state.serialize_field("pc_tol", pc_tol)?;
-                __state.serialize_field("uv_ok", uv_ok)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"point_classify")?;
+                ::serde::ser::entry(__sink, "cache_mode", cache_mode)?;
+                ::serde::ser::entry(__sink, "repeats", repeats)?;
+                ::serde::ser::entry(__sink, "face", face)?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                ::serde::ser::entry(__sink, "src_tol", src_tol)?;
+                ::serde::ser::entry(__sink, "do_bnd", do_bnd)?;
+                ::serde::ser::entry(__sink, "use_uv", use_uv)?;
+                ::serde::ser::entry(__sink, "tgt_only", tgt_only)?;
+                ::serde::ser::entry(__sink, "has_loops", has_loops)?;
+                ::serde::ser::entry(__sink, "loops", loops)?;
+                ::serde::ser::entry(__sink, "pc_tol", pc_tol)?;
+                ::serde::ser::entry(__sink, "uv_ok", uv_ok)?;
+                __sink.close_object()
             }
             OpIn::ClassifyParam { face1, face2, at, tol, dom1, dom2 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 7)?;
-                __state.serialize_field("op", &"classify_param")?;
-                __state.serialize_field("face1", face1)?;
-                __state.serialize_field("face2", face2)?;
-                __state.serialize_field("at", at)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("dom1", dom1)?;
-                __state.serialize_field("dom2", dom2)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"classify_param")?;
+                ::serde::ser::entry(__sink, "face1", face1)?;
+                ::serde::ser::entry(__sink, "face2", face2)?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "dom1", dom1)?;
+                ::serde::ser::entry(__sink, "dom2", dom2)?;
+                __sink.close_object()
             }
             OpIn::CurveOnClassify { face, dim, from, to, tol, do_pc, big_gaps, check3d } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 9)?;
-                __state.serialize_field("op", &"curve_on_classify")?;
-                __state.serialize_field("face", face)?;
-                __state.serialize_field("dim", dim)?;
-                __state.serialize_field("from", from)?;
-                __state.serialize_field("to", to)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("do_pc", do_pc)?;
-                __state.serialize_field("big_gaps", big_gaps)?;
-                __state.serialize_field("check3d", check3d)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"curve_on_classify")?;
+                ::serde::ser::entry(__sink, "face", face)?;
+                ::serde::ser::entry(__sink, "dim", dim)?;
+                ::serde::ser::entry(__sink, "from", from)?;
+                ::serde::ser::entry(__sink, "to", to)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "do_pc", do_pc)?;
+                ::serde::ser::entry(__sink, "big_gaps", big_gaps)?;
+                ::serde::ser::entry(__sink, "check3d", check3d)?;
+                __sink.close_object()
             }
             OpIn::ProtoVertex { approx, capture, override_tol, p, tol, q } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 7)?;
-                __state.serialize_field("op", &"proto_vertex")?;
-                __state.serialize_field("approx", approx)?;
-                __state.serialize_field("capture", capture)?;
-                __state.serialize_field("override_tol", override_tol)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("q", q)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"proto_vertex")?;
+                ::serde::ser::entry(__sink, "approx", approx)?;
+                ::serde::ser::entry(__sink, "capture", capture)?;
+                ::serde::ser::entry(__sink, "override_tol", override_tol)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "q", q)?;
+                __sink.close_object()
             }
         }
     }
@@ -514,17 +508,14 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeMap as _;
-        let mut __state = __serializer.serialize_map(None)?;
-        __state.serialize_entry(&"brep", &self.brep)?;
-        __state.serialize_entry(&"validate_only", &self.validate_only)?;
-        __state.serialize_entry(&"init_gaps", &self.init_gaps)?;
-        __state.serialize_entry(&"edits", &self.edits)?;
-        {
-            ::serde::Serialize::serialize(&self.op, ::serde::__private::FlatSerializer(&mut __state))?;
-        }
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "validate_only", &self.validate_only)?;
+        ::serde::ser::entry(__sink, "init_gaps", &self.init_gaps)?;
+        ::serde::ser::entry(__sink, "edits", &self.edits)?;
+        ::serde::__private::flat(__sink, &self.op)?;
+        __sink.close_object()
     }
 }
 

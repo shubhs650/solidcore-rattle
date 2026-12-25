@@ -2,6 +2,9 @@
 //! Non-C++ tests of the exact SMS helper used by the p1 runner.
 
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use goldens::HarnessError;
 use solidcore::math::det;

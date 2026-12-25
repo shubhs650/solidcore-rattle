@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::bad_gaps` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::bad_gaps::*;
+pub use ::solidcore_brep7::heal::bad_gaps::*;
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
@@ -39,6 +39,7 @@ use crate::topology::{
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::topology::brep::p3::edit_brep;

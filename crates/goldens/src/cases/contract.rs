@@ -4,6 +4,9 @@
 //! (the wrappers' `bspline` / `line` checks), clamped knots, transforms and bounded planes.
 //! The generators redraw until their contract holds, so their cases stay on the working
 //! path; hostile data is covered by the fixture and fuzz files.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::nurbs::math::{NOW, NOZ};
 
@@ -400,6 +403,9 @@ pub fn planar_curve_block(
 /// points, and no value of the block above `1e150` other than `±f64::MAX` (HANG-29:
 /// building such a face never returns upstream). `block` must be exactly one block.
 pub mod vertexuse_block {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use std::path::Path;
 
     use solidcore::nurbs::math::{NOW, NOZ};

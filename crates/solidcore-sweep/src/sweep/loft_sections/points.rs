@@ -14,6 +14,9 @@
 //!
 //! Deviations: none (new code). Each search is of a fixed number of samples and refinement steps
 //! per piece or knot span.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     match_loft_section_runs, nearest_closely, open::match_open_loft_sections, runs,

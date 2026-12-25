@@ -66,7 +66,10 @@
     clippy::indexing_slicing,
     clippy::print_stdout,
     clippy::cast_precision_loss
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 use solidcore::math::det;
 
 #[path = "included/support/solidcraft_fixes.rs"]
@@ -160,13 +163,13 @@ enum Kind {
 }
 
 impl ::serde::Serialize for Kind {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Kind::Pass => __serializer.serialize_unit_variant("Kind", 0, "Pass"),
-            Kind::Fail => __serializer.serialize_unit_variant("Kind", 1, "Fail"),
-            Kind::Unsupported => __serializer.serialize_unit_variant("Kind", 2, "Unsupported"),
-            Kind::Unported => __serializer.serialize_unit_variant("Kind", 3, "Unported"),
-            Kind::KnownFailing => __serializer.serialize_unit_variant("Kind", 4, "KnownFailing"),
+            Kind::Pass => __sink.put_variant("Pass"),
+            Kind::Fail => __sink.put_variant("Fail"),
+            Kind::Unsupported => __sink.put_variant("Unsupported"),
+            Kind::Unported => __sink.put_variant("Unported"),
+            Kind::KnownFailing => __sink.put_variant("KnownFailing"),
         }
     }
 }
@@ -224,26 +227,18 @@ struct Graded {
 }
 
 impl ::serde::Serialize for Graded {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Graded", 8)?;
-        __state.serialize_field("area", &self.area)?;
-        __state.serialize_field("case", &self.case)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("note", &self.note)?;
-        __state.serialize_field("unported", &self.unported)?;
-        {
-            struct __With<'a>(&'a Option<f64>);
-            impl ::serde::Serialize for __With<'_> {
-                fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-                    f64_bits::serialize(self.0, __serializer)
-                }
-            }
-            __state.serialize_field("deviation", &__With(&self.deviation))?;
-        }
-        __state.serialize_field("moved", &self.moved)?;
-        __state.serialize_field("hang", &self.hang)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "area", &self.area)?;
+        ::serde::ser::entry(__sink, "case", &self.case)?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "note", &self.note)?;
+        ::serde::ser::entry(__sink, "unported", &self.unported)?;
+        __sink.key("deviation")?;
+        f64_bits::serialize(&self.deviation, ::serde::ser::To(__sink))?;
+        ::serde::ser::entry(__sink, "moved", &self.moved)?;
+        ::serde::ser::entry(__sink, "hang", &self.hang)?;
+        __sink.close_object()
     }
 }
 

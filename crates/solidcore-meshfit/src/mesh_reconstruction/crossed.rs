@@ -18,6 +18,9 @@
 //! source's facets, which the step only replaces ([`Refused::Failed`]).
 //!
 //! Deviations: no upstream counterpart. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 

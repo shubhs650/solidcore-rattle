@@ -15,7 +15,13 @@
     clippy::indexing_slicing,
     clippy::cast_precision_loss,
     clippy::needless_range_loop
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_executive::api::fillet_edges;
 use solidcore::blend::fillet_section::section::{GnFaces, GnSectionFsg};

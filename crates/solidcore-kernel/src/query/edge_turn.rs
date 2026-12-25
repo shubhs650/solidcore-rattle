@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::edge_turn` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::edge_turn::*;
+pub use ::solidcore_brep2::query::edge_turn::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::error::{Result, SolidError};

@@ -42,6 +42,7 @@
 //! passes, 24 probe directions); there is no recursion. `Step` drops the
 //! predictor component that leaves a domain by no more than the tolerance from within
 //! the tolerance of the bound (#31011, not the fork's).
+use crate::methods::*;
 
 use crate::math::det;
 use std::cell::{Cell, RefCell};

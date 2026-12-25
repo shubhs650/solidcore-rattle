@@ -37,6 +37,7 @@ use crate::error::surface::SurfaceFailure;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::vector3d::Vec3;

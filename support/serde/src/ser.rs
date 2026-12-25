@@ -1,197 +1,184 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Writing values. The traits are those of serde 1.0.230 (MIT OR Apache-2.0, David Tolnay and
-//! Erick Tryzelaar), with their documentation left out: https://docs.rs/serde/1.0.230/serde/ser.
+//! Writing values.
+//!
+//! serde's `Serialize::serialize<S>` is generic over the format, and a format's methods over the values. No proof can be
+//! generated of two generic methods that lead to each other, and each pair of them is compiled anew. So here a value writes
+//! itself to a `&mut dyn` [`Sink`], one call for each part, and a format is one [`Sink`].
+//!
+//! What a value puts is one of: a scalar, an array, an object or a variant with one value. An array is `open_array`, for each
+//! element `item` and the element, and `close_array`. An object is `open_object`, for each entry `key` or `map_key` and the
+//! value, and `close_object`. A variant that holds something is `open_variant`, the value and `close_variant`.
 
-use std::fmt::Display;
-use std::marker::PhantomData;
+use std::fmt::{self, Display};
 
 #[path = "ser_impls.rs"]
 mod impls;
 
-/// An error of a [`Serializer`].
-pub trait Error: Sized + std::error::Error {
-    fn custom<T>(msg: T) -> Self
-    where
-        T: Display;
+/// Why a value couldn't be written.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SinkError {
+    message: String,
+}
+
+impl SinkError {
+    pub fn new(message: &str) -> SinkError {
+        SinkError { message: String::from(message) }
+    }
+
+    pub fn into_message(self) -> String {
+        self.message
+    }
+}
+
+impl Display for SinkError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for SinkError {}
+
+impl Error for SinkError {
+    fn custom<T: Display>(msg: T) -> SinkError {
+        SinkError { message: msg.to_string() }
+    }
+}
+
+pub type Written = Result<(), SinkError>;
+
+/// A format, or a part of one, that is being written.
+pub trait Sink {
+    fn put_bool(&mut self, v: bool) -> Written;
+
+    fn put_signed(&mut self, v: i64) -> Written;
+
+    fn put_unsigned(&mut self, v: u64) -> Written;
+
+    fn put_i128(&mut self, v: i128) -> Written;
+
+    fn put_u128(&mut self, v: u128) -> Written;
+
+    fn put_f32(&mut self, v: f32) -> Written;
+
+    fn put_f64(&mut self, v: f64) -> Written;
+
+    fn put_text(&mut self, v: &str) -> Written;
+
+    fn put_none(&mut self) -> Written;
+
+    /// Goes before the value of an option that has one.
+    fn some(&mut self) -> Written {
+        Ok(())
+    }
+
+    fn put_unit(&mut self) -> Written;
+
+    /// Puts an enum's variant that holds nothing.
+    fn put_variant(&mut self, variant: &'static str) -> Written;
+
+    fn open_variant(&mut self, variant: &'static str) -> Written;
+
+    fn close_variant(&mut self) -> Written;
+
+    fn open_array(&mut self) -> Written;
+
+    fn item(&mut self) -> Written;
+
+    fn close_array(&mut self) -> Written;
+
+    fn open_object(&mut self) -> Written;
+
+    fn key(&mut self, key: &str) -> Written;
+
+    /// Puts a key that may be something else than text.
+    fn map_key(&mut self, key: &dyn Serialize) -> Written;
+
+    fn close_object(&mut self) -> Written;
 }
 
 pub trait Serialize {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    fn to_sink(&self, sink: &mut dyn Sink) -> Written;
+
+    /// serde's own form, for the few functions that are written by hand over a [`Serializer`].
+    fn serialize<S: Serializer>(&self, mut serializer: S) -> Result<S::Ok, S::Error>
     where
-        S: Serializer;
+        Self: Sized,
+    {
+        let written = self.to_sink(serializer.sink());
+        serializer.finish(written)
+    }
 }
 
+/// Puts one entry of an object.
+pub fn entry<T: Serialize>(sink: &mut dyn Sink, key: &str, value: &T) -> Written {
+    sink.key(key)?;
+    value.to_sink(sink)
+}
+
+/// Puts one element of an array.
+pub fn element<T: Serialize>(sink: &mut dyn Sink, value: &T) -> Written {
+    sink.item()?;
+    value.to_sink(sink)
+}
+
+/// Puts a variant that holds one value.
+pub fn variant<T: Serialize>(sink: &mut dyn Sink, variant: &'static str, value: &T) -> Written {
+    sink.open_variant(variant)?;
+    value.to_sink(sink)?;
+    sink.close_variant()
+}
+
+/// The error of a [`Serializer`].
+pub trait Error: Sized + std::error::Error {
+    fn custom<T: Display>(msg: T) -> Self;
+}
+
+/// The part of serde's `Serializer` that hand-written functions such as `fn serialize<S: Serializer>(value: &f64, s: S)` call.
 pub trait Serializer: Sized {
     type Ok;
 
     type Error: Error;
 
-    type SerializeSeq: SerializeSeq<Ok = Self::Ok, Error = Self::Error>;
+    fn sink(&mut self) -> &mut dyn Sink;
 
-    type SerializeTuple: SerializeTuple<Ok = Self::Ok, Error = Self::Error>;
+    fn finish(self, written: Written) -> Result<Self::Ok, Self::Error>;
 
-    type SerializeTupleStruct: SerializeTupleStruct<Ok = Self::Ok, Error = Self::Error>;
-
-    type SerializeTupleVariant: SerializeTupleVariant<Ok = Self::Ok, Error = Self::Error>;
-
-    type SerializeMap: SerializeMap<Ok = Self::Ok, Error = Self::Error>;
-
-    type SerializeStruct: SerializeStruct<Ok = Self::Ok, Error = Self::Error>;
-
-    type SerializeStructVariant: SerializeStructVariant<Ok = Self::Ok, Error = Self::Error>;
-
-    fn serialize_bool(self, v: bool) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_i8(self, v: i8) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_i16(self, v: i16) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_i32(self, v: i32) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_i64(self, v: i64) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_i128(self, v: i128) -> Result<Self::Ok, Self::Error> {
-        let _ = v;
-        Err(Error::custom("i128 is not supported"))
+    fn serialize_f64(mut self, v: f64) -> Result<Self::Ok, Self::Error> {
+        let written = self.sink().put_f64(v);
+        self.finish(written)
     }
 
-    fn serialize_u8(self, v: u8) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_u16(self, v: u16) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_u32(self, v: u32) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_u64(self, v: u64) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_u128(self, v: u128) -> Result<Self::Ok, Self::Error> {
-        let _ = v;
-        Err(Error::custom("u128 is not supported"))
+    fn serialize_str(mut self, v: &str) -> Result<Self::Ok, Self::Error> {
+        let written = self.sink().put_text(v);
+        self.finish(written)
     }
 
-    fn serialize_f32(self, v: f32) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_f64(self, v: f64) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_char(self, v: char) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_str(self, v: &str) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_bytes(self, v: &[u8]) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_none(self) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_some<T>(self, value: &T) -> Result<Self::Ok, Self::Error>
-    where
-        T: ?Sized + Serialize;
-
-    fn serialize_unit(self) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_unit_struct(self, name: &'static str) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_unit_variant(
-        self,
-        name: &'static str,
-        variant_index: u32,
-        variant: &'static str,
-    ) -> Result<Self::Ok, Self::Error>;
-
-    fn serialize_newtype_struct<T>(
-        self,
-        name: &'static str,
-        value: &T,
-    ) -> Result<Self::Ok, Self::Error>
-    where
-        T: ?Sized + Serialize;
-
-    fn serialize_newtype_variant<T>(
-        self,
-        name: &'static str,
-        variant_index: u32,
-        variant: &'static str,
-        value: &T,
-    ) -> Result<Self::Ok, Self::Error>
-    where
-        T: ?Sized + Serialize;
-
-    fn serialize_seq(self, len: Option<usize>) -> Result<Self::SerializeSeq, Self::Error>;
-
-    fn serialize_tuple(self, len: usize) -> Result<Self::SerializeTuple, Self::Error>;
-
-    fn serialize_tuple_struct(
-        self,
-        name: &'static str,
-        len: usize,
-    ) -> Result<Self::SerializeTupleStruct, Self::Error>;
-
-    fn serialize_tuple_variant(
-        self,
-        name: &'static str,
-        variant_index: u32,
-        variant: &'static str,
-        len: usize,
-    ) -> Result<Self::SerializeTupleVariant, Self::Error>;
-
-    fn serialize_map(self, len: Option<usize>) -> Result<Self::SerializeMap, Self::Error>;
-
-    fn serialize_struct(
-        self,
-        name: &'static str,
-        len: usize,
-    ) -> Result<Self::SerializeStruct, Self::Error>;
-
-    fn serialize_struct_variant(
-        self,
-        name: &'static str,
-        variant_index: u32,
-        variant: &'static str,
-        len: usize,
-    ) -> Result<Self::SerializeStructVariant, Self::Error>;
-
-    fn collect_seq<I>(self, iter: I) -> Result<Self::Ok, Self::Error>
-    where
-        I: IntoIterator,
-        <I as IntoIterator>::Item: Serialize,
-    {
-        let mut iter = iter.into_iter();
-        let mut serializer = self.serialize_seq(iterator_len_hint(&iter))?;
-        iter.try_for_each(|item| serializer.serialize_element(&item))?;
-        serializer.end()
-    }
-
-    fn collect_map<K, V, I>(self, iter: I) -> Result<Self::Ok, Self::Error>
-    where
-        K: Serialize,
-        V: Serialize,
-        I: IntoIterator<Item = (K, V)>,
-    {
-        let mut iter = iter.into_iter();
-        let mut serializer = self.serialize_map(iterator_len_hint(&iter))?;
-        iter.try_for_each(|(key, value)| serializer.serialize_entry(&key, &value))?;
-        serializer.end()
-    }
-
-    fn collect_str<T>(self, value: &T) -> Result<Self::Ok, Self::Error>
-    where
-        T: ?Sized + Display,
-    {
-        self.serialize_str(&value.to_string())
-    }
-
-    fn is_human_readable(&self) -> bool {
-        true
+    fn serialize_tuple(mut self, _: usize) -> Result<Tuple<Self>, Self::Error> {
+        let written = self.sink().open_array();
+        Ok(Tuple { serializer: self, written })
     }
 }
 
-pub trait SerializeSeq {
-    type Ok;
+/// The [`Serializer`] of a [`Sink`].
+pub struct To<'s>(pub &'s mut dyn Sink);
 
-    type Error: Error;
+impl Serializer for To<'_> {
+    type Ok = ();
+    type Error = SinkError;
 
-    fn serialize_element<T>(&mut self, value: &T) -> Result<(), Self::Error>
-    where
-        T: ?Sized + Serialize;
+    fn sink(&mut self) -> &mut dyn Sink {
+        &mut *self.0
+    }
 
-    fn end(self) -> Result<Self::Ok, Self::Error>;
+    fn finish(self, written: Written) -> Written {
+        written
+    }
+}
+
+/// A tuple that is being written. The first failure stays until its end.
+pub struct Tuple<S> {
+    serializer: S,
+    written: Written,
 }
 
 pub trait SerializeTuple {
@@ -199,261 +186,27 @@ pub trait SerializeTuple {
 
     type Error: Error;
 
-    fn serialize_element<T>(&mut self, value: &T) -> Result<(), Self::Error>
-    where
-        T: ?Sized + Serialize;
+    fn serialize_element<T: Serialize>(&mut self, value: &T) -> Result<(), Self::Error>;
 
     fn end(self) -> Result<Self::Ok, Self::Error>;
 }
 
-pub trait SerializeTupleStruct {
-    type Ok;
+impl<S: Serializer> SerializeTuple for Tuple<S> {
+    type Ok = S::Ok;
+    type Error = S::Error;
 
-    type Error: Error;
-
-    fn serialize_field<T>(&mut self, value: &T) -> Result<(), Self::Error>
-    where
-        T: ?Sized + Serialize;
-
-    fn end(self) -> Result<Self::Ok, Self::Error>;
-}
-
-pub trait SerializeTupleVariant {
-    type Ok;
-
-    type Error: Error;
-
-    fn serialize_field<T>(&mut self, value: &T) -> Result<(), Self::Error>
-    where
-        T: ?Sized + Serialize;
-
-    fn end(self) -> Result<Self::Ok, Self::Error>;
-}
-
-pub trait SerializeMap {
-    type Ok;
-
-    type Error: Error;
-
-    fn serialize_key<T>(&mut self, key: &T) -> Result<(), Self::Error>
-    where
-        T: ?Sized + Serialize;
-
-    fn serialize_value<T>(&mut self, value: &T) -> Result<(), Self::Error>
-    where
-        T: ?Sized + Serialize;
-
-    fn serialize_entry<K, V>(&mut self, key: &K, value: &V) -> Result<(), Self::Error>
-    where
-        K: ?Sized + Serialize,
-        V: ?Sized + Serialize,
-    {
-        self.serialize_key(key)?;
-        self.serialize_value(value)
-    }
-
-    fn end(self) -> Result<Self::Ok, Self::Error>;
-}
-
-pub trait SerializeStruct {
-    type Ok;
-
-    type Error: Error;
-
-    fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
-    where
-        T: ?Sized + Serialize;
-
-    fn skip_field(&mut self, key: &'static str) -> Result<(), Self::Error> {
-        let _ = key;
+    fn serialize_element<T: Serialize>(&mut self, value: &T) -> Result<(), S::Error> {
+        if self.written.is_ok() {
+            self.written = element(self.serializer.sink(), value);
+        }
         Ok(())
     }
 
-    fn end(self) -> Result<Self::Ok, Self::Error>;
-}
-
-pub trait SerializeStructVariant {
-    type Ok;
-
-    type Error: Error;
-
-    fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
-    where
-        T: ?Sized + Serialize;
-
-    fn skip_field(&mut self, key: &'static str) -> Result<(), Self::Error> {
-        let _ = key;
-        Ok(())
-    }
-
-    fn end(self) -> Result<Self::Ok, Self::Error>;
-}
-
-fn iterator_len_hint<I>(iter: &I) -> Option<usize>
-where
-    I: Iterator,
-{
-    match iter.size_hint() {
-        (lo, Some(hi)) if lo == hi => Some(lo),
-        _ => None,
-    }
-}
-
-/// Stands for the compound types that a serializer never makes. It has no value.
-pub struct Impossible<Ok, Error> {
-    void: Void,
-    ok: PhantomData<Ok>,
-    error: PhantomData<Error>,
-}
-
-enum Void {}
-
-impl<Ok, Error> SerializeSeq for Impossible<Ok, Error>
-where
-    Error: self::Error,
-{
-    type Ok = Ok;
-    type Error = Error;
-
-    fn serialize_element<T>(&mut self, value: &T) -> Result<(), Error>
-    where
-        T: ?Sized + Serialize,
-    {
-        let _ = value;
-        match self.void {}
-    }
-
-    fn end(self) -> Result<Ok, Error> {
-        match self.void {}
-    }
-}
-
-impl<Ok, Error> SerializeTuple for Impossible<Ok, Error>
-where
-    Error: self::Error,
-{
-    type Ok = Ok;
-    type Error = Error;
-
-    fn serialize_element<T>(&mut self, value: &T) -> Result<(), Error>
-    where
-        T: ?Sized + Serialize,
-    {
-        let _ = value;
-        match self.void {}
-    }
-
-    fn end(self) -> Result<Ok, Error> {
-        match self.void {}
-    }
-}
-
-impl<Ok, Error> SerializeTupleStruct for Impossible<Ok, Error>
-where
-    Error: self::Error,
-{
-    type Ok = Ok;
-    type Error = Error;
-
-    fn serialize_field<T>(&mut self, value: &T) -> Result<(), Error>
-    where
-        T: ?Sized + Serialize,
-    {
-        let _ = value;
-        match self.void {}
-    }
-
-    fn end(self) -> Result<Ok, Error> {
-        match self.void {}
-    }
-}
-
-impl<Ok, Error> SerializeTupleVariant for Impossible<Ok, Error>
-where
-    Error: self::Error,
-{
-    type Ok = Ok;
-    type Error = Error;
-
-    fn serialize_field<T>(&mut self, value: &T) -> Result<(), Error>
-    where
-        T: ?Sized + Serialize,
-    {
-        let _ = value;
-        match self.void {}
-    }
-
-    fn end(self) -> Result<Ok, Error> {
-        match self.void {}
-    }
-}
-
-impl<Ok, Error> SerializeMap for Impossible<Ok, Error>
-where
-    Error: self::Error,
-{
-    type Ok = Ok;
-    type Error = Error;
-
-    fn serialize_key<T>(&mut self, key: &T) -> Result<(), Error>
-    where
-        T: ?Sized + Serialize,
-    {
-        let _ = key;
-        match self.void {}
-    }
-
-    fn serialize_value<T>(&mut self, value: &T) -> Result<(), Error>
-    where
-        T: ?Sized + Serialize,
-    {
-        let _ = value;
-        match self.void {}
-    }
-
-    fn end(self) -> Result<Ok, Error> {
-        match self.void {}
-    }
-}
-
-impl<Ok, Error> SerializeStruct for Impossible<Ok, Error>
-where
-    Error: self::Error,
-{
-    type Ok = Ok;
-    type Error = Error;
-
-    fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Error>
-    where
-        T: ?Sized + Serialize,
-    {
-        let _ = key;
-        let _ = value;
-        match self.void {}
-    }
-
-    fn end(self) -> Result<Ok, Error> {
-        match self.void {}
-    }
-}
-
-impl<Ok, Error> SerializeStructVariant for Impossible<Ok, Error>
-where
-    Error: self::Error,
-{
-    type Ok = Ok;
-    type Error = Error;
-
-    fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Error>
-    where
-        T: ?Sized + Serialize,
-    {
-        let _ = key;
-        let _ = value;
-        match self.void {}
-    }
-
-    fn end(self) -> Result<Ok, Error> {
-        match self.void {}
+    fn end(mut self) -> Result<S::Ok, S::Error> {
+        let written = match self.written {
+            Ok(()) => self.serializer.sink().close_array(),
+            Err(error) => Err(error),
+        };
+        self.serializer.finish(written)
     }
 }

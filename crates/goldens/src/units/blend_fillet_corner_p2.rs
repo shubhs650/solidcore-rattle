@@ -286,11 +286,11 @@ enum CornerMethod {
 }
 
 impl ::serde::Serialize for CornerMethod {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            CornerMethod::AdjustConcave => __serializer.serialize_unit_variant("CornerMethod", 0, "adjust_concave"),
-            CornerMethod::UpdateSplitFace => __serializer.serialize_unit_variant("CornerMethod", 1, "update_split_face"),
-            CornerMethod::Analytic => __serializer.serialize_unit_variant("CornerMethod", 2, "analytic"),
+            CornerMethod::AdjustConcave => __sink.put_variant("adjust_concave"),
+            CornerMethod::UpdateSplitFace => __sink.put_variant("update_split_face"),
+            CornerMethod::Analytic => __sink.put_variant("analytic"),
         }
     }
 }
@@ -346,34 +346,31 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::FindConcave { brep, v, eus, walk } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"find_concave")?;
-                __state.serialize_field("brep", brep)?;
-                __state.serialize_field("v", v)?;
-                __state.serialize_field("eus", eus)?;
-                __state.serialize_field("walk", walk)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"find_concave")?;
+                ::serde::ser::entry(__sink, "brep", brep)?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                ::serde::ser::entry(__sink, "eus", eus)?;
+                ::serde::ser::entry(__sink, "walk", walk)?;
+                __sink.close_object()
             }
             Inputs::P1Corner { inner } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"p1_corner")?;
-                __state.serialize_field("inner", inner)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"p1_corner")?;
+                ::serde::ser::entry(__sink, "inner", inner)?;
+                __sink.close_object()
             }
             Inputs::Corner { method, model, corner, split } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"corner")?;
-                __state.serialize_field("method", method)?;
-                __state.serialize_field("model", model)?;
-                __state.serialize_field("corner", corner)?;
-                __state.serialize_field("split", split)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"corner")?;
+                ::serde::ser::entry(__sink, "method", method)?;
+                ::serde::ser::entry(__sink, "model", model)?;
+                ::serde::ser::entry(__sink, "corner", corner)?;
+                ::serde::ser::entry(__sink, "split", split)?;
+                __sink.close_object()
             }
         }
     }

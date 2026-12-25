@@ -2,6 +2,9 @@
 //! Parameters of points on a surface, on the evaluator's own surface form (so the parameters
 //! the plan stores are the ones the evaluators use), and the tolerance-driven divisions of a
 //! face's parameter box.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::OnceCell;
 

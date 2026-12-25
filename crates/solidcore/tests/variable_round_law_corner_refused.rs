@@ -11,6 +11,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 
 use solidcore::blend::fillet_executive::session::FilletSession;
 use solidcore::blend::fillet_standard_solver::p1::FilletLaw;

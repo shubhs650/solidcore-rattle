@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::step_window` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::step_window::*;
+pub use ::solidcore_geometry10::surface::step_window::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::surface::SurfaceFailure;
@@ -29,6 +29,7 @@ use crate::surface::surface_point_solve::p2::with_out_of_bounds_enabled;
     clippy::indexing_slicing
 )]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::ellipse::Ellipse;

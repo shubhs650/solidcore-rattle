@@ -4,6 +4,9 @@
 //! sides gives an interior grid in (u, v), joined to the shared edge nodes by zipped strips.
 //! A blend that folds (a strongly non-convex boundary) is refused, and the face goes to the
 //! constrained Delaunay path.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::Vec3;
 use crate::vec::VecExt as _;
@@ -352,6 +355,9 @@ fn zip(side: &Side, inner: &[u32], inner_at: &[f64], flip: bool, tris: &mut Vec<
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     fn area(uv: &[[f64; 2]], tris: &[[u32; 3]]) -> f64 {

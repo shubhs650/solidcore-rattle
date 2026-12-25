@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::trim_onto_domain` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::trim_onto_domain::*;
+pub use ::solidcore_brep2::query::trim_onto_domain::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::blend::fillet_section::series::V3;
@@ -17,6 +17,7 @@ use cad_geom::interval::next_up;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::b_spline_curve::BSplineCurve;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::certificate` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::certificate::*;
+pub use ::solidcore_geometry10::nurbs::certificate::*;
 
 use std::collections::btree_map::Entry;
 use std::collections::BTreeMap;
@@ -20,8 +20,8 @@ use crate::surface::surface::Surface;
 
 #[cfg(test)]
 pub mod turn_tests {
-
     #![allow(clippy::unwrap_used)] // test helpers
+
     use super::*;
 
     fn curve(points: &[[f64; 4]], degree: usize, knots: &[f64]) -> NurbCurve {
@@ -88,8 +88,8 @@ pub mod turn_tests {
 
 #[cfg(test)]
 pub mod circle_tests {
-
     #![allow(clippy::unwrap_used)] // test helpers
+
     use super::*;
     use crate::math::det;
 
@@ -607,8 +607,9 @@ pub mod seam_tests {
 
 #[cfg(test)]
 pub mod halving_tests {
-
     #![allow(clippy::unwrap_used)] // test helpers
+
+use crate::methods::*;
     use super::*;
     use crate::nurbs::b_spline_curve::BSplineCurve;
     use crate::nurbs::b_spline_surface::BSplineSurface;

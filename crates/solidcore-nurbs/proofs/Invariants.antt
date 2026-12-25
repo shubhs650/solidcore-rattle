@@ -1,0 +1,28 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from native.List use length
+from Rattle.solidcore_nurbs.crate.given use
+    knot_cut-insert_knot_with-given, knot_span-find_span-given, span-basis_funs-given
+from Rattle.solidcore_nurbs.specs use CountsPoints, HasMade, Lends, MayEndAt
+
+abbrev pub knot_span-find_span {𝓁} : knot_span-find_span-given {𝓁, _}
+knot_span-find_span = record {
+  loop-k = λ now. MayEndAt now.args.knots.now now.args.p now.args.n now.k now.u;
+}
+
+abbrev pub knot_cut-insert_knot_with {𝓁} : (generics : _) → knot_cut-insert_knot_with-given {𝓁, _} generics
+knot_cut-insert_knot_with generics = record {
+  loop-i = λ now. CountsPoints now.q now.i-iterator.start now.i-iterator.end now.i-iterator.is_exhausted (length now.ctrl.now);
+  loop-r = λ now. Unit;
+}
+
+abbrev pub span-basis_funs {𝓁} : span-basis_funs-given {𝓁, _}
+span-basis_funs = record {
+  loop-j = λ now.
+    HasMade now.knots.now now.span now.p now.t now.n.old now.j-iterator.start now.j-iterator.end now.j-iterator.is_exhausted;
+  loop-r = λ now.
+    Lends now.knots.now now.span now.t now.n.old now.r-iterator.source.source.rest now.saved
+      now.r-iterator.source.count now.r-iterator.count now.j;
+}

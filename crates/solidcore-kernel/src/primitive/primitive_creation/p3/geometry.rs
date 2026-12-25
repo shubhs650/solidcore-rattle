@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `primitive::primitive_creation::p3::geometry` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::primitive::primitive_creation::p3::geometry::*;
+pub use ::solidcore_brep2::primitive::primitive_creation::p3::geometry::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;
 use crate::curve::curve::p3::compute_crvs_normal_written;
@@ -23,6 +23,7 @@ use crate::primitive::primitive_creation::SweepOptions;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

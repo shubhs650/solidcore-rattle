@@ -1,0 +1,144 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- One more knot in its place
+from Prim.Native.Nat use ℕ, suc, zero, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from RattleGenerated.Prelude use Err, None, Ok, Result, Some
+from Rattle.core.specs.Lemmas.Traits.Listing use Lists
+from Rattle.core.specs.Sequences.Slice use HasAt
+from Rattle.core.specs.Traits.Iterator use Drains, Steps
+from Rattle.solidcore_nurbs.crate.proofs.Spans use the_same
+from Rattle.solidcore_nurbs.specs use CountsPoints, IsAscending, IsSpanOf
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Float use Float
+from native.List use drop, length, take
+use reals.Rational.Rat as Q
+from reals.Rational.RatLaws use ℚ_algebra
+from reals.Solver.Order use ≤_refl
+from std.Bool use Bool, false, true
+from std.List use List, map, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use Path, ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- What an iterator gives until it ends is its list.
+pub drained {ℓ} : {S A B : Type 0} {steps : Steps {ℓ} S A} {view : A → B} {source : S} {list : List B}
+    (lists : Lists steps view source list) (xs : List A)
+    → Drains steps source xs
+    → map view xs ≡ list
+drained {S} {A} {B} {steps} {view} {source} {list} lists xs all = from source list xs lists.starts all
+  where
+    from : (at : S) (left : List B) (xs : List A) → lists.Has at left → Drains steps at xs → map view xs ≡ left
+    from at left [] has (after, ended) = sym (lists.ends at left after has ended)
+    from at left (x ∷ xs) has (next, step, more) =
+        let (rest, has_rest, parts) = lists.gives at left x next has step in
+        ap (λ others. view x ∷ others) (from next rest xs has_rest more) ∙ sym parts
+
+-- Each knot of the new vector is one of the old, before the new one or after it, or the new one.
+where_from : (knots : List Float) (at i : ℕ) (u x : Float) → at ≤ length knots
+    → HasAt (take at knots ++ u ∷ drop at knots) i x
+    → (i < at × HasAt knots i x) ⊎ ((i ≡ at) × (u ≡ x)) ⊎ ((j : ℕ) × (i ≡ suc j) × at ≤ j × HasAt knots j x)
+where_from knots zero zero u x _ is = inr (inl (refl, the_same refl is))
+where_from knots zero (suc i) u x _ is = inr (inr (i, refl, omega, is))
+where_from [] (suc at) i u x within _ = absurd omega
+where_from (y ∷ knots) (suc at) zero u x _ is = inl (omega, is)
+where_from (y ∷ knots) (suc at) (suc i) u x within is =
+    elim (where_from knots at i u x omega is) [
+      | inl (before, there) ↦ inl (omega, there)
+      | inr (inl (same, new)) ↦ inr (inl (ap suc same, new))
+      | inr (inr (j, places, after, there)) ↦ inr (inr (suc j, ap suc places, omega, there))
+    ]
+
+pub still_ascends : (knots : List Float) (at : ℕ) (u start end : Float) → at < length knots → IsAscending knots
+    → IsFinite u
+    → HasAt knots at start
+    → HasAt knots (suc at) end
+    → Q.◌≤◌ (val start) (val u)
+    → Q.◌≤◌ (val u) (val end)
+    → IsAscending (take (suc at) knots ++ u ∷ drop (suc at) knots)
+still_ascends knots at u start end within ascending u_fine start_is end_is above below i j a b a_is b_is ordered =
+    elim (where_from knots (suc at) i u a omega a_is) [
+      | inl (a_before, a_there) ↦ elim (where_from knots (suc at) j u b omega b_is) [
+          | inl (_, b_there) ↦ ascending i j a b a_there b_there ordered
+          | inr (inl (_, b_new)) ↦
+              let (a_fine, _, low) = ascending i at a start a_there start_is omega in
+              (a_fine, subst IsFinite b_new u_fine,
+                subst (λ z. Q.◌≤◌ (val a) (val z)) b_new (lin (low & above) (reify atom) unfold follows in tt))
+          | inr (inr (k, places, after, b_there)) ↦ ascending i k a b a_there b_there omega
+        ]
+      | inr (inl (a_place, a_new)) ↦ elim (where_from knots (suc at) j u b omega b_is) [
+          | inl (b_before, _) ↦ absurd omega
+          | inr (inl (_, b_new)) ↦
+              (subst IsFinite a_new u_fine, subst IsFinite b_new u_fine,
+                subst (λ z. Q.◌≤◌ (val a) (val z)) (sym a_new ∙ b_new) (≤_refl ℚ_algebra _))
+          | inr (inr (k, places, after, b_there)) ↦
+              let (_, b_fine, high) = ascending (suc at) k end b end_is b_there omega in
+              (subst IsFinite a_new u_fine, b_fine,
+                subst (λ z. Q.◌≤◌ (val z) (val b)) a_new (lin (high & below) (reify atom) unfold follows in tt))
+        ]
+      | inr (inr (h, a_places, a_after, a_there)) ↦ elim (where_from knots (suc at) j u b omega b_is) [
+          | inl (b_before, _) ↦ absurd omega
+          | inr (inl (b_place, _)) ↦ absurd omega
+          | inr (inr (k, places, after, b_there)) ↦ ascending h k a b a_there b_there omega
+        ]
+    ]
+
+pub inserted : (knots : List Float) (p n k : ℕ) (u : Float) → IsAscending knots → IsSpanOf knots p n u (some k)
+    → (first last : Float)
+    → HasAt knots p first
+    → HasAt knots n last
+    → Q.◌≤◌ (val first) (val u)
+    → Q.◌≤◌ (val u) (val last)
+    → IsAscending (take (suc k) knots ++ u ∷ drop (suc k) knots)
+inserted knots p n k u ascending (size, _, inside, u_fine, is_span) first last first_is last_is low high =
+    let (lo, hi, start, end, lo_is, hi_is, start_is, end_is, _, starts, ends) = is_span ascending in
+    let lo_same = ap val (the_same lo_is first_is) in
+    let hi_same = ap val (the_same hi_is last_is) in
+    let places : k + 1 ≡ suc k = omega in
+    still_ascends knots k u start end omega ascending u_fine start_is (subst (λ i. HasAt knots i end) places end_is)
+      (elim starts [
+        | inl same ↦ lin (same & lo_same & low) (reify atom) unfold follows in tt
+        | inr under ↦ under
+      ])
+      (elim ends [
+        | inl same ↦ lin (same & hi_same & high) (reify atom) unfold follows in tt
+        | inr over ↦ lin over (reify atom) unfold follows in tt
+      ])
+
+-- `ok_or` has an answer where the option has one.
+pub found : {E : Type 0} {error : E} (o : Option ℕ) (k : ℕ) {result : Result ℕ E}
+    → result ≡ elim o [ Some value ↦ Ok value | None ↦ Err error ]
+    → result ≡ Ok k
+    → o ≡ some k
+found (some j) k same is = ap some (is_ok (sym same ∙ is))
+  where
+    is_ok : {E : Type 0} {a b : ℕ} → Path (Result ℕ E) (Ok a) (Ok b) → a ≡ b
+    is_ok {a} both = ap (λ r. elim r [ Ok j ↦ j | Err _ ↦ a ]) both
+found none k same is = absurd (cc only (sym same ∙ is))
+
+pub one_longer : (knots : List Float) (at : ℕ) (u : Float) → length (take at knots ++ u ∷ drop at knots) ≡ suc (length knots)
+one_longer knots zero u = refl
+one_longer [] (suc at) u = refl
+one_longer (x ∷ knots) (suc at) u = ap suc (one_longer knots at u)
+
+after_snoc : (xs ys : List Float) (u : Float) → (xs ++ u ∷ []) ++ ys ≡ xs ++ u ∷ ys
+after_snoc [] ys u = refl
+after_snoc (x ∷ xs) ys u = ap (λ l. x ∷ l) (after_snoc xs ys u)
+
+-- The front, the new knot and the back
+pub joined : (knots front pushed : List Float) {whole : List Float} (at : ℕ) (u : Float) → front ≡ take at knots
+    → pushed ≡ front ++ u ∷ []
+    → whole ≡ pushed ++ drop at knots
+    → whole ≡ take at knots ++ u ∷ drop at knots
+joined knots front pushed at u front_is pushed_is whole_is =
+    whole_is ∙ ap (λ l. l ++ drop at knots) (pushed_is ∙ ap (λ l. l ++ u ∷ []) front_is)
+    ∙ after_snoc (take at knots) (drop at knots) u
+
+-- The loop over `0..=n` has ended.
+pub all_counted : {A : Type 0} (points : List A) (start end : ℕ) (is_exhausted : Bool) (n : ℕ)
+    → CountsPoints points start end is_exhausted n
+    → (is_exhausted ≡ true) ⊎ (end < start)
+    → length points ≡ n + 1
+all_counted points start end true n (end_is, _, counted) _ = omega
+all_counted points start end false n (end_is, within, counted) (inl never) = absurd (cc only never)
+all_counted points start end false n (end_is, within, counted) (inr past) = absurd omega

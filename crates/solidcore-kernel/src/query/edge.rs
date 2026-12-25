@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::edge` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::edge::*;
+pub use ::solidcore_brep2::query::edge::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;
 use crate::curve::curve::p2::euclidian_step_off;
@@ -28,6 +28,7 @@ pub use super::curve::RayClosestPoint;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::line::{BoundedLineOptions, Line};

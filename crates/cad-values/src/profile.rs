@@ -48,53 +48,48 @@ pub enum Seg2 {
 }
 
 impl ::serde::Serialize for Seg2 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Seg2::Line { a, b } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Seg2", 3)?;
-                __state.serialize_field("type", &"line")?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"line")?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()
             }
             Seg2::Arc { center, radius, start, sweep } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Seg2", 5)?;
-                __state.serialize_field("type", &"arc")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("sweep", sweep)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"arc")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "sweep", sweep)?;
+                __sink.close_object()
             }
             Seg2::Cubic { p0, p1, p2, p3 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Seg2", 5)?;
-                __state.serialize_field("type", &"cubic")?;
-                __state.serialize_field("p0", p0)?;
-                __state.serialize_field("p1", p1)?;
-                __state.serialize_field("p2", p2)?;
-                __state.serialize_field("p3", p3)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"cubic")?;
+                ::serde::ser::entry(__sink, "p0", p0)?;
+                ::serde::ser::entry(__sink, "p1", p1)?;
+                ::serde::ser::entry(__sink, "p2", p2)?;
+                ::serde::ser::entry(__sink, "p3", p3)?;
+                __sink.close_object()
             }
             Seg2::Conic { a, apex, b, w } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Seg2", 5)?;
-                __state.serialize_field("type", &"conic")?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("apex", apex)?;
-                __state.serialize_field("b", b)?;
-                __state.serialize_field("w", w)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"conic")?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "apex", apex)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                ::serde::ser::entry(__sink, "w", w)?;
+                __sink.close_object()
             }
             Seg2::Bezier { n, p } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Seg2", 3)?;
-                __state.serialize_field("type", &"bezier")?;
-                __state.serialize_field("n", n)?;
-                __state.serialize_field("p", p)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"bezier")?;
+                ::serde::ser::entry(__sink, "n", n)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                __sink.close_object()
             }
         }
     }
@@ -229,11 +224,10 @@ pub struct Loop2 {
 }
 
 impl ::serde::Serialize for Loop2 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Loop2", 1)?;
-        __state.serialize_field("segs", &self.segs)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "segs", &self.segs)?;
+        __sink.close_object()
     }
 }
 
@@ -298,12 +292,11 @@ pub struct Region2 {
 }
 
 impl ::serde::Serialize for Region2 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Region2", 2)?;
-        __state.serialize_field("outer", &self.outer)?;
-        __state.serialize_field("holes", &self.holes)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "outer", &self.outer)?;
+        ::serde::ser::entry(__sink, "holes", &self.holes)?;
+        __sink.close_object()
     }
 }
 

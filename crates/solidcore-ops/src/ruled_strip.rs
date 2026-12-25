@@ -181,6 +181,9 @@ pub fn up_to_target<T, E>(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[derive(Debug, PartialEq)]

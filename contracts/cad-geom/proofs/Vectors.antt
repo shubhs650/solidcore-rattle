@@ -1,0 +1,76 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Three intervals for a point or a vector.
+from Prim.Native.Nat use ℕ
+from Rattle.cad_geom.crate.proofs.Separate use zero_float
+from Rattle.cad_geom.specs use Holds, HoldsVector, IsBelow
+from Rattle.cad_geom.specs.Lemmas use none_value
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from Rattle.core.specs.Numbers.F64.Plain use greatest
+from Rattle.core.specs.Sequences.Array use Steps
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use val
+from RattleIeee.Compare use lt
+from RattleIeee.Float use Float, is_nan
+from native.List use get_elem?, length
+from reals.Rational.Rat use ℚ, 𝟘, ◌*◌, ◌+◌, ◌≤◌
+from reals.Rational.RatLaws use ℚ_algebra
+from reals.Solver.Linear use square_nonneg
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use refl, subst, subst⁻¹, ◌≡◌
+
+-- An array of three that has been taken apart
+pub apart : (a : List Ivl) (i j k : Ivl) → get_elem? a 0 ≡ some i → get_elem? a 1 ≡ some j → get_elem? a 2 ≡ some k
+    → (x y z : ℚ) → HoldsVector a x y z → Holds i x × Holds j y × Holds k z
+unfolding get_elem?
+apart (i ∷ j ∷ k ∷ []) i' j' k' i_is j_is k_is x y z (x_in, y_in, z_in) =
+    (subst (λ i. Holds i x) (cc only i_is) x_in, subst (λ i. Holds i y) (cc only j_is) y_in, subst (λ i. Holds i z) (cc only k_is) z_in)
+apart [] _ _ _ _ _ _ _ _ _ never = absurd never
+apart (_ ∷ []) _ _ _ _ _ _ _ _ _ never = absurd never
+apart (_ ∷ _ ∷ []) _ _ _ _ _ _ _ _ _ never = absurd never
+apart (_ ∷ _ ∷ _ ∷ _ ∷ _) _ _ _ _ _ _ _ _ _ never = absurd never
+
+pub three_of : {A : Type 0} (a : List A) → length a ≡ 3 → (x y z : A) × (a ≡ x ∷ y ∷ z ∷ [])
+three_of (x ∷ y ∷ z ∷ []) _ = (x, y, z, refl)
+three_of [] never = absurd (omega only never)
+three_of (_ ∷ []) never = absurd (omega only never)
+three_of (_ ∷ _ ∷ []) never = absurd (omega only never)
+three_of (_ ∷ _ ∷ _ ∷ _ ∷ _) never = absurd (omega only never)
+
+-- What a function does to each of the three
+mod _ {ℓ} {State A : Type 0} (gives : State → A → Ivl → State → Type ℓ) (is_good : State → Type 0) (Gives : A → Ivl → Type 0)
+    (each : (state next : State) (item : A) (result : Ivl) → is_good state → gives state item result next → is_good next × Gives item result) where
+  each_of_three : (state : State) (x y z : A) (new : List Ivl) → is_good state → Steps gives state (x ∷ y ∷ z ∷ []) new
+      → (i j k : Ivl) × (new ≡ i ∷ j ∷ k ∷ []) × Gives x i × Gives y j × Gives z k
+  each_of_three state x y z (i ∷ j ∷ k ∷ []) good (one, first, (two, second, (three, third, _))) =
+      let (good, x_is) = each state one x i good first in
+      let (good, y_is) = each one two y j good second in
+      let (_, z_is) = each two three z k good third in
+      (i, j, k, refl, x_is, y_is, z_is)
+  each_of_three _ _ _ _ [] _ never = absurd (never.lower)
+  each_of_three _ _ _ _ (_ ∷ []) _ (_, _, never) = absurd (never.lower)
+  each_of_three _ _ _ _ (_ ∷ _ ∷ []) _ (_, _, (_, _, never)) = absurd (never.lower)
+  each_of_three _ _ _ _ (_ ∷ _ ∷ _ ∷ _ ∷ _) _ (_, _, (_, _, (_, _, never))) = absurd (never.lower)
+
+  pub each_of : (state : State) (old : List A) (new : List Ivl) → length old ≡ 3 → is_good state → Steps gives state old new
+      → (x y z : A) × (i j k : Ivl) × (old ≡ x ∷ y ∷ z ∷ []) × (new ≡ i ∷ j ∷ k ∷ []) × Gives x i × Gives y j × Gives z k
+  each_of state old new long good steps =
+      let (x, y, z, is) = three_of old long in
+      let (i, j, k, new_is, x_is, y_is, z_is) = each_of_three state x y z new good (subst (λ old. Steps gives state old new) is steps) in
+      (x, y, z, i, j, k, is, new_is, x_is, y_is, z_is)
+
+-- ---- The larger of a lower end and zero, for a number that isn't below zero
+
+pub not_below_zero : (a r : Float) (q : ℚ) → r ≡ greatest a zero_float → IsBelow a q → 𝟘 ≤ q → IsBelow r q
+not_below_zero a r q is below size =
+    subst⁻¹ (λ r. IsBelow r q) is (by_test (lt zero_float a || is_nan zero_float))
+  where
+    by_test : (test : Bool) → IsBelow (cond test a zero_float) q
+    by_test true = below
+    by_test false = lin (size & none_value) (reify atom) unfold follows in tt
+
+pub squares_nonneg : (x y z : ℚ) → 𝟘 ≤ x * x + y * y + z * z
+squares_nonneg x y z =
+    lin (square_nonneg ℚ_algebra x & square_nonneg ℚ_algebra y & square_nonneg ℚ_algebra z) (reify atom) unfold follows in tt

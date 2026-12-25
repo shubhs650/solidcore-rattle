@@ -2,6 +2,9 @@
 //! Analytic section certificates independent of a cylinder's tessellation phase.
 //!
 //! Deviations: no upstream counterpart. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore_kernel::math::det;
 use std::collections::BTreeMap;

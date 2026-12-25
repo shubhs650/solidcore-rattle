@@ -44,6 +44,9 @@
 //! Upstream: none (not in SMLib).
 //!
 //! Deviations: no upstream counterpart.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::super::bounds::{above_chord, one_signed, patches, Net2, Part2, Patch, Quick, Tensor};
 use super::{Motion, V};

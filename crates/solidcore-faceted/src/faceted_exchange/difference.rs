@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Difference of oriented, piecewise-planar source boundaries. The result is a
 //! faceted boundary, not a reconstruction of an editable analytic solid.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::geometry::{bounds_of, boxes_overlap};
 use crate::Vec3;

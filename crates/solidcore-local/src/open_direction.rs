@@ -12,6 +12,9 @@
 //! perpendicular plane) cross. [`open_direction`] tries those. The answer does not depend on which
 //! way the normals point as long as they all point the same way (out of the material or out of
 //! the air), since flipping every normal flips the cone.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::eval::vec::VecExt as _;
 use crate::math::Vec3;
@@ -81,6 +84,9 @@ pub fn open_direction(bounds: &[Bound], tol: f64) -> Option<Vec3> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::{open_direction, Bound};
     use crate::math::det::{cos, sin};
     use crate::math::Vec3;

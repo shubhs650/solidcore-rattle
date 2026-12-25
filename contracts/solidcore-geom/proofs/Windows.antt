@@ -1,0 +1,149 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The tests that the fast side tests start from and end with
+use Prim.Native.Nat as N
+from Prim.Native.Nat use suc, ℕ, ◌^◌
+from Rattle.core.specs.Traits.Cmp use Equal, Greater, Less, Ordering
+from Rattle.solidcore_geom.crate.proofs.Counted use gave, plain
+from Rattle.solidcore_geom.crate.proofs.Products use no_value_at_all, zero_float
+from Rattle.solidcore_geom.crate.proofs.Signs use above_zero, not_above_zero
+from Rattle.solidcore_geom.specs use
+    Decides, InWindow, IsErrorFactor, IsSideOf, MayBeConeSide, MayBeSideOf, cone_radius, outside_cone
+from Rattle.solidcore_base.types use geom-vector3d-Vec3 as Vec3
+from RattleFloats.Proofs.Compare use le_iff, lt_iff
+from RattleFloats.Proofs.ErrorFree use Good, mul_good
+from RattleFloats.Proofs.Exact use Multiple, fl_of_Multiple
+from RattleFloats.Proofs.FloatOps use abs_val
+from RattleFloats.Proofs.Fractions use //_mono, //_same
+from RattleFloats.Proofs.Rounding use nat-mul-//
+from RattleFloats.Proofs.Whole use of_int_exact
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌
+from RattleFloats.Value use IsFinite, fl, step, val
+from RattleIeee.Arithmetic use mul
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Compare use eq, le, lt
+from RattleIeee.Convert use of_int, rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan, with_sign
+from RattleIntegers.Integer use pos
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌-◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, stable, ℚ_algebra, ≤_trans
+from reals.Solver.Linear use ≤_of_≡
+from reals.Solver.Order use abs-≤, abs_nonneg, abs_of_nonneg, ≤_refl
+from std.Bool use Bool, false, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, ap₂, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+abbrev pub least : Float
+least = float_of_bits binary64 4318952042648305664
+
+abbrev pub largest : Float
+largest = float_of_bits binary64 4895412794951729152
+
+least_is : val least ≡ step binary64 1010
+unfolding val
+least_is = //_same _ _ _ _ omega omega omega
+
+largest_is : val largest ≡ step binary64 1138
+unfolding val
+largest_is = //_same _ _ _ _ omega omega omega
+
+pub in_window_zero : (x : Float) → eq x zero_float ≡ true → InWindow x
+in_window_zero (inf _) is = absurd (cc only is)
+in_window_zero (nan _ _ _) is = absurd (cc only is)
+in_window_zero (fin s m e) is =
+    let none = no_value_at_all (fin s m e) is in
+    (tt, inl none, subst (λ z. abs z ≤ step binary64 1138) (sym none)
+      (≤_trans _ _ _ (≤_of_≡ ℚ_algebra _ _ (abs_of_nonneg ℚ_algebra 𝟘 (≤_refl ℚ_algebra _))) (//_nonneg _ _)))
+
+pub in_window_some : (x size : Float) → size ≡ with_sign false x → le least size ≡ true → le size largest ≡ true → InWindow x
+in_window_some (inf _) size same low high = absurd (cc only (sym (ap (λ s. le s largest) same) ∙ high))
+in_window_some (nan _ _ _) size same low high = absurd (cc only (sym (ap (λ s. le s largest) same) ∙ high))
+in_window_some (fin s m e) size same low high =
+    let x = fin s m e in
+    let (fine, is) = abs_val x tt in
+    let from = (le_iff least (with_sign false x) tt fine).0 (subst T (sym low ∙ ap (le least) same) tt) in
+    let to = (le_iff (with_sign false x) largest fine tt).0 (subst T (sym high ∙ ap (λ s. le s largest) same) tt) in
+    (tt, inr (subst₂ ◌≤◌ least_is is from), subst₂ ◌≤◌ is largest_is to)
+
+-- ---- The factor of the error
+
+abbrev pub unit : Float
+unit = float_of_bits binary64 4368491638549381120
+
+unit_is : val unit ≡ 1 // (2 ^ 53)
+unfolding val
+unit_is = //_same _ _ _ _ omega omega omega
+
+pub factor_is : (n : ℕ) (k r : Float) → k ≡ of_int binary64 (pos (n N.+ 1))
+    → canonicalize r ≡ mul binary64 (rounded binary64 k) (rounded binary64 unit) → IsErrorFactor n r
+unfolding RattleSep.Proofs.Ieee.Class.fits
+factor_is n k r k_is r_gave small =
+    let (good, value) = of_int_exact (pos (n N.+ 1)) (omega only small) in
+    let k_good : Good k = subst Good (sym k_is) good in
+    let k_value : val k ≡ nat (n N.+ 1) = ap val k_is ∙ value in
+    let whole : (n N.+ 1) // (2 ^ 53) ≡ nat (n N.+ 1) * step binary64 1021 =
+      sym (nat-mul-// (n N.+ 1) (2 ^ 1021) (2 ^ 1074) ∙ //_same _ _ _ _ omega omega omega) in
+    let product : val k * val unit ≡ (n N.+ 1) // (2 ^ 53) =
+      ap₂ ◌*◌ k_value unit_is ∙ nat-mul-// (n N.+ 1) 1 (2 ^ 53) ∙ ap (λ (m : ℕ). m // (2 ^ 53)) (native.Nat.mul-one _) in
+    let size : abs ((n N.+ 1) // (2 ^ 53)) ≤ 1000 // (2 ^ 53) =
+      subst (λ z. z ≤ 1000 // (2 ^ 53)) (sym (abs_of_nonneg ℚ_algebra _ (//_nonneg _ _)))
+        (//_mono (n N.+ 1) 1000 (2 ^ 53) (omega only small)) in
+    let room : 1000 // (2 ^ 53) ≤ nat (2 ^ 1020) = lin (≤_refl ℚ_algebra 𝟘) (reify atom) unfold follows in tt in
+    let (r_good, r_value) = mul_good k unit k_good (tt, tt)
+      (subst (λ z. abs z ≤ nat (2 ^ 1020)) (sym product) (≤_trans _ _ _ size room)) in
+    let same = gave r _ (r_gave ∙ ap₂ (mul binary64) (plain k k_good) (plain unit (tt, tt))) r_good in
+    let held : fl binary64 ((n N.+ 1) // (2 ^ 53)) ≡ (n N.+ 1) // (2 ^ 53) =
+      fl_of_Multiple binary64 1021 _ (n N.+ 1, 0, whole ∙ less_none _ _) (short _ size) in
+    (subst IsFinite (sym same) r_good.0, ap val same ∙ r_value ∙ ap (fl binary64) product ∙ held)
+  where
+    less_none : (n s : ℚ) → n * s ≡ (n - nat 0) * s
+    less_none n s = ring (reify atom) unfold alike in tt
+    short : (q : ℚ) → abs q ≤ 1000 // (2 ^ 53) → abs q < nat (2 ^ 53) * step binary64 1021
+    short q size =
+        let one : nat (2 ^ 53) * step binary64 1021 ≡ 𝟙 = nat-mul-// _ _ _ ∙ //_same _ _ _ _ omega omega omega in
+        lin (size & one) (reify atom) unfold follows in tt
+
+-- ---- The decision
+
+under : (q : ℚ) {b : ℚ} → (𝟘 < q → ⊥) → 𝟘 ≤ b → b < abs q → q < 𝟘
+under q not_positive above clear =
+    let most : q ≤ 𝟘 = stable _ _ not_positive in
+    let size : abs q ≤ neg q = abs-≤ ℚ_algebra _ _ (lin most (reify atom) unfold follows in tt) (≤_refl ℚ_algebra _) in
+    lin (above & clear & size) (reify atom) unfold follows in tt
+
+pub decided : (f bound size : Float) (side : Ordering) (result : Option Ordering) → size ≡ with_sign false f
+    → (((lt zero_float f ≡ true) × (side ≡ Greater)) ⊎ ((lt zero_float f ≡ false) × (side ≡ Less)))
+    → result ≡ elim (lt bound size) [ true ↦ some side | false ↦ none ]
+    → Decides f bound result
+decided f bound size side result same way is = subst (Decides f bound) (sym is) (go (lt bound size) refl)
+  where
+    go : (b : Bool) → lt bound size ≡ b → Decides f bound (elim b [ true ↦ some side | false ↦ none ])
+    go false _ = tt
+    go true less = λ f_fine b_fine above.
+        let (fine, value) = abs_val f f_fine in
+        let clear : val bound < abs (val f) =
+          subst (λ z. val bound < z) value ((lt_iff bound (with_sign false f) b_fine fine).0
+            (subst T (sym less ∙ ap (lt bound) same) tt)) in
+        ( clear, elim way [
+          | inl (positive, is) ↦ subst (λ side. IsSideOf side (val f)) (sym is) (above_zero f f_fine positive)
+          | inr (negative, is) ↦ subst (λ side. IsSideOf side (val f)) (sym is) (under (val f) (not_above_zero f f_fine negative) above clear)
+          ] )
+
+-- ---- The cone's radius decides first
+
+pub side_from : (side found : Ordering) (q : ℚ) → side ≡ found → IsSideOf found q → IsSideOf side q
+side_from side found q is there = subst (λ side. IsSideOf side q) (sym is) there
+
+pub from_zero : (side : Ordering) (q : ℚ) → ((side ≡ Equal) ⊎ (side ≡ Greater)) → IsSideOf side q → 𝟘 ≤ q
+from_zero side q (inl is) there =
+    let none : q ≡ 𝟘 = subst (λ side. IsSideOf side q) is there in ≤_of_≡ ℚ_algebra _ _ (sym none)
+from_zero side q (inr is) there =
+    let above : 𝟘 < q = subst (λ side. IsSideOf side q) is there in lin above (reify atom) unfold follows in tt
+
+pub cone_from : (x origin axis : Vec3) (radius tan_angle : Float) (result : Option Ordering)
+    → 𝟘 ≤ cone_radius x origin axis radius tan_angle
+    → MayBeSideOf result (outside_cone x origin axis radius tan_angle) → MayBeConeSide x origin axis radius tan_angle result
+cone_from x origin axis radius tan_angle none not_less _ = tt
+cone_from x origin axis radius tan_angle (some side) not_less there = inr (not_less, there)

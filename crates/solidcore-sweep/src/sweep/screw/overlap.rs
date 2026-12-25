@@ -3,6 +3,9 @@
 //! by whole pitches: the arrangement the union of the turns is built from. Pure geometry: the
 //! section's curves cross each other's copies, each crossing is polished to rounding, and each
 //! stretch between crossings is classed by which side of the copy its material lies.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{bad, bspline_of, MAX_TURNS, OP};
 use crate::curve::curve::p8::CurveIntersectOptions;

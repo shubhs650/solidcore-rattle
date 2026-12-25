@@ -120,84 +120,77 @@ enum ModeIn {
 }
 
 impl ::serde::Serialize for ModeIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             ModeIn::CanonicalSemi { bot, semi, height, swap, inside } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ModeIn", 5 + usize::from(!Option::is_none(height)))?;
-                __state.serialize_field("kind", &"canonical_semi")?;
-                __state.serialize_field("bot", bot)?;
-                __state.serialize_field("semi", semi)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"canonical_semi")?;
+                ::serde::ser::entry(__sink, "bot", bot)?;
+                ::serde::ser::entry(__sink, "semi", semi)?;
                 if !Option::is_none(height) {
-                    __state.serialize_field("height", height)?;
+                    ::serde::ser::entry(__sink, "height", height)?;
                 }
-                __state.serialize_field("swap", swap)?;
-                __state.serialize_field("inside", inside)?;
-                __state.end()
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                ::serde::ser::entry(__sink, "inside", inside)?;
+                __sink.close_object()
             }
             ModeIn::Canonical { bot, top, height, swap, inside } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ModeIn", 6)?;
-                __state.serialize_field("kind", &"canonical")?;
-                __state.serialize_field("bot", bot)?;
-                __state.serialize_field("top", top)?;
-                __state.serialize_field("height", height)?;
-                __state.serialize_field("swap", swap)?;
-                __state.serialize_field("inside", inside)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"canonical")?;
+                ::serde::ser::entry(__sink, "bot", bot)?;
+                ::serde::ser::entry(__sink, "top", top)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                ::serde::ser::entry(__sink, "inside", inside)?;
+                __sink.close_object()
             }
             ModeIn::CylCanonical { radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ModeIn", 2)?;
-                __state.serialize_field("kind", &"cyl_canonical")?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cyl_canonical")?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             ModeIn::ConeUnbounded { base, semi, swap, inside } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ModeIn", 5)?;
-                __state.serialize_field("kind", &"cone_unbounded")?;
-                __state.serialize_field("base", base)?;
-                __state.serialize_field("semi", semi)?;
-                __state.serialize_field("swap", swap)?;
-                __state.serialize_field("inside", inside)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cone_unbounded")?;
+                ::serde::ser::entry(__sink, "base", base)?;
+                ::serde::ser::entry(__sink, "semi", semi)?;
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                ::serde::ser::entry(__sink, "inside", inside)?;
+                __sink.close_object()
             }
             ModeIn::ConeBounded { bot, top, start, end, height, swap, inside, make_nurb_gen } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ModeIn", 9)?;
-                __state.serialize_field("kind", &"cone_bounded")?;
-                __state.serialize_field("bot", bot)?;
-                __state.serialize_field("top", top)?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.serialize_field("height", height)?;
-                __state.serialize_field("swap", swap)?;
-                __state.serialize_field("inside", inside)?;
-                __state.serialize_field("make_nurb_gen", make_nurb_gen)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cone_bounded")?;
+                ::serde::ser::entry(__sink, "bot", bot)?;
+                ::serde::ser::entry(__sink, "top", top)?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                ::serde::ser::entry(__sink, "inside", inside)?;
+                ::serde::ser::entry(__sink, "make_nurb_gen", make_nurb_gen)?;
+                __sink.close_object()
             }
             ModeIn::CylBounded { radius, start, end, height, swap, inside, make_nurb_gen } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ModeIn", 8)?;
-                __state.serialize_field("kind", &"cyl_bounded")?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.serialize_field("height", height)?;
-                __state.serialize_field("swap", swap)?;
-                __state.serialize_field("inside", inside)?;
-                __state.serialize_field("make_nurb_gen", make_nurb_gen)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cyl_bounded")?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                ::serde::ser::entry(__sink, "inside", inside)?;
+                ::serde::ser::entry(__sink, "make_nurb_gen", make_nurb_gen)?;
+                __sink.close_object()
             }
             ModeIn::CylUnbounded { radius, swap, inside } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ModeIn", 4)?;
-                __state.serialize_field("kind", &"cyl_unbounded")?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("swap", swap)?;
-                __state.serialize_field("inside", inside)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cyl_unbounded")?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                ::serde::ser::entry(__sink, "inside", inside)?;
+                __sink.close_object()
             }
         }
     }
@@ -400,15 +393,14 @@ struct ConeIn {
 }
 
 impl ::serde::Serialize for ConeIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ConeIn", 5)?;
-        __state.serialize_field("mode", &self.mode)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.serialize_field("y", &self.y)?;
-        __state.serialize_field("oob", &self.oob)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "mode", &self.mode)?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        ::serde::ser::entry(__sink, "y", &self.y)?;
+        ::serde::ser::entry(__sink, "oob", &self.oob)?;
+        __sink.close_object()
     }
 }
 
@@ -471,51 +463,45 @@ enum EditIn {
 }
 
 impl ::serde::Serialize for EditIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             EditIn::None => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EditIn", 1)?;
-                __state.serialize_field("kind", &"none")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"none")?;
+                __sink.close_object()
             }
             EditIn::MoveLast { axis, angle, t } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EditIn", 4)?;
-                __state.serialize_field("kind", &"move_last")?;
-                __state.serialize_field("axis", axis)?;
-                __state.serialize_field("angle", angle)?;
-                __state.serialize_field("t", t)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"move_last")?;
+                ::serde::ser::entry(__sink, "axis", axis)?;
+                ::serde::ser::entry(__sink, "angle", angle)?;
+                ::serde::ser::entry(__sink, "t", t)?;
+                __sink.close_object()
             }
             EditIn::ScaleLast { f } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EditIn", 2)?;
-                __state.serialize_field("kind", &"scale_last")?;
-                __state.serialize_field("f", f)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"scale_last")?;
+                ::serde::ser::entry(__sink, "f", f)?;
+                __sink.close_object()
             }
             EditIn::MoveAll { axis, angle, t } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EditIn", 4)?;
-                __state.serialize_field("kind", &"move_all")?;
-                __state.serialize_field("axis", axis)?;
-                __state.serialize_field("angle", angle)?;
-                __state.serialize_field("t", t)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"move_all")?;
+                ::serde::ser::entry(__sink, "axis", axis)?;
+                ::serde::ser::entry(__sink, "angle", angle)?;
+                ::serde::ser::entry(__sink, "t", t)?;
+                __sink.close_object()
             }
             EditIn::Flatten => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EditIn", 1)?;
-                __state.serialize_field("kind", &"flatten")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"flatten")?;
+                __sink.close_object()
             }
             EditIn::ScaleLastXy { f } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("EditIn", 2)?;
-                __state.serialize_field("kind", &"scale_last_xy")?;
-                __state.serialize_field("f", f)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"scale_last_xy")?;
+                ::serde::ser::entry(__sink, "f", f)?;
+                __sink.close_object()
             }
         }
     }
@@ -636,53 +622,48 @@ enum OpIn {
 }
 
 impl ::serde::Serialize for OpIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             OpIn::Offset { distance, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 3)?;
-                __state.serialize_field("kind", &"offset")?;
-                __state.serialize_field("distance", distance)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"offset")?;
+                ::serde::ser::entry(__sink, "distance", distance)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             OpIn::Recognize { edit, scale } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 3)?;
-                __state.serialize_field("kind", &"recognize")?;
-                __state.serialize_field("edit", edit)?;
-                __state.serialize_field("scale", scale)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"recognize")?;
+                ::serde::ser::entry(__sink, "edit", edit)?;
+                ::serde::ser::entry(__sink, "scale", scale)?;
+                __sink.close_object()
             }
             OpIn::Rebuild { edit } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 2)?;
-                __state.serialize_field("kind", &"rebuild")?;
-                __state.serialize_field("edit", edit)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"rebuild")?;
+                ::serde::ser::entry(__sink, "edit", edit)?;
+                __sink.close_object()
             }
             OpIn::RecognizeCylinder { edit, scale } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 3)?;
-                __state.serialize_field("kind", &"recognize_cylinder")?;
-                __state.serialize_field("edit", edit)?;
-                __state.serialize_field("scale", scale)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"recognize_cylinder")?;
+                ::serde::ser::entry(__sink, "edit", edit)?;
+                ::serde::ser::entry(__sink, "scale", scale)?;
+                __sink.close_object()
             }
             OpIn::Trim { origin, x, y, rx, ry, start, end, dom, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 10)?;
-                __state.serialize_field("kind", &"trim")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("x", x)?;
-                __state.serialize_field("y", y)?;
-                __state.serialize_field("rx", rx)?;
-                __state.serialize_field("ry", ry)?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.serialize_field("dom", dom)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"trim")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "x", x)?;
+                ::serde::ser::entry(__sink, "y", y)?;
+                ::serde::ser::entry(__sink, "rx", rx)?;
+                ::serde::ser::entry(__sink, "ry", ry)?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                ::serde::ser::entry(__sink, "dom", dom)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
         }
     }
@@ -809,12 +790,11 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-        __state.serialize_field("cone", &self.cone)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "cone", &self.cone)?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        __sink.close_object()
     }
 }
 
@@ -1840,6 +1820,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use std::collections::BTreeMap;
 

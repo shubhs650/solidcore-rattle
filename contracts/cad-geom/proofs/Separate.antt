@@ -1,0 +1,160 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The product of two finite intervals that both keep to one side of zero, by two rounded products.
+from Rattle.cad_geom.crate.proofs.Intervals use above_value, below_value
+from Rattle.cad_geom.specs use ComesAbove, ComesBelow, Holds, IsRoundedProduct, StandsFor
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Proofs.Compare use le_iff, lt_iff
+from RattleFloats.Proofs.FloatOps use val-zero
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Bits use of_bits
+from RattleIeee.Compare use le, lt
+from RattleIeee.Float use Float, binary64, fin, inf, nan
+from RattleTriples.Tests use T
+from reals.Rational.Rat use ℚ, 𝟘, ◌*◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use stable
+from std.Bool use false, true
+from std.Path use subst, sym, ◌≡◌
+
+abbrev pub zero_float : Float
+zero_float = of_bits binary64 0
+
+abbrev top : Float
+top = of_bits binary64 9218868437227405312
+
+abbrev bottom : Float
+bottom = of_bits binary64 18442240474082181120
+
+pub at_most : {x y : ℚ} → x < y → x ≤ y
+at_most less = stable _ _ λ beyond. less (lin beyond (reify atom) unfold follows in tt)
+
+abbrev Ahead : (lo hi : Float) → Type 0
+Ahead lo hi = IsFinite lo × IsFinite hi × (𝟘 ≤ val lo) × (val lo ≤ val hi)
+
+abbrev Behind : (lo hi : Float) → Type 0
+Behind lo hi = IsFinite lo × IsFinite hi × (val hi ≤ 𝟘) × (val lo ≤ val hi)
+
+pub ahead : (lo hi : Float) → le lo hi ≡ true → lt zero_float lo ≡ true → lt hi top ≡ true → Ahead lo hi
+ahead (fin s m e) (fin t n d) order above _ =
+    let zero_is : val zero_float ≡ 𝟘 = val-zero _ _ in
+    (tt, tt,
+      lin (at_most ((lt_iff zero_float (fin s m e) tt tt).0 (subst T (sym above) tt)) & zero_is)
+          (reify atom) unfold follows in tt,
+      (le_iff (fin s m e) (fin t n d) tt tt).0 (subst T (sym order) tt))
+ahead (fin _ _ _) (inf true) never _ _ = absurd (cc only never)
+ahead (fin _ _ _) (inf false) _ _ never = absurd (cc only never)
+ahead (fin _ _ _) (nan _ _ _) never _ _ = absurd (cc only never)
+ahead (nan _ _ _) _ never _ _ = absurd (cc only never)
+ahead (inf true) _ _ never _ = absurd (cc only never)
+ahead (inf false) (inf true) never _ _ = absurd (cc only never)
+ahead (inf false) (inf false) _ _ never = absurd (cc only never)
+ahead (inf false) (fin _ _ _) never _ _ = absurd (cc only never)
+ahead (inf false) (nan _ _ _) never _ _ = absurd (cc only never)
+
+pub behind : (lo hi : Float) → le lo hi ≡ true → lt hi zero_float ≡ true → lt bottom lo ≡ true → Behind lo hi
+behind (fin s m e) (fin t n d) order below _ =
+    let zero_is : val zero_float ≡ 𝟘 = val-zero _ _ in
+    (tt, tt,
+      lin (at_most ((lt_iff (fin t n d) zero_float tt tt).0 (subst T (sym below) tt)) & zero_is)
+          (reify atom) unfold follows in tt,
+      (le_iff (fin s m e) (fin t n d) tt tt).0 (subst T (sym order) tt))
+behind (fin _ _ _) (inf true) never _ _ = absurd (cc only never)
+behind (fin _ _ _) (inf false) _ never _ = absurd (cc only never)
+behind (fin _ _ _) (nan _ _ _) never _ _ = absurd (cc only never)
+behind (nan _ _ _) _ never _ _ = absurd (cc only never)
+behind (inf true) _ _ _ never = absurd (cc only never)
+behind (inf false) (inf true) never _ _ = absurd (cc only never)
+behind (inf false) (inf false) _ never _ = absurd (cc only never)
+behind (inf false) (fin _ _ _) never _ _ = absurd (cc only never)
+behind (inf false) (nan _ _ _) never _ _ = absurd (cc only never)
+
+stands : (x y p : Float) → IsFinite x → IsFinite y → IsRoundedProduct x y p → StandsFor p (val x * val y)
+stands (fin _ _ _) (fin _ _ _) _ _ _ it = it
+stands (fin _ _ _) (nan _ _ _) _ _ never _ = absurd never
+stands (fin _ _ _) (inf _) _ _ never _ = absurd never
+stands (nan _ _ _) _ _ never _ _ = absurd never
+stands (inf _) _ _ never _ _ = absurd never
+
+comes_below : (p : Float) (q r : ℚ) → StandsFor p q → q ≤ r → ComesBelow p r
+comes_below (nan _ _ _) _ _ never _ _ = absurd never
+comes_below (inf _) _ _ _ _ never = absurd never
+comes_below (fin _ _ _) _ _ it order _ = lin (it.0 & order) (reify atom) unfold follows in tt
+
+comes_above : (p : Float) (q r : ℚ) → StandsFor p q → r ≤ q → ComesAbove p r
+comes_above (nan _ _ _) _ _ never _ _ = absurd never
+comes_above (inf _) _ _ _ _ never = absurd never
+comes_above (fin _ _ _) _ _ it order _ = lin (it.1 & order) (reify atom) unfold follows in tt
+
+-- p times q lies between two exact products, whose rounded ones are lo and hi.
+between : (x y u v lo hi : Float) (r : ℚ)
+    → IsFinite x × IsFinite y × IsFinite u × IsFinite v
+    → IsRoundedProduct x y lo
+    → IsRoundedProduct u v hi
+    → val x * val y ≤ r
+    → r ≤ val u * val v
+    → ComesBelow lo r × ComesAbove hi r
+between x y u v lo hi r (x_fine, y_fine, u_fine, v_fine) low high least most =
+    (comes_below lo _ r (stands x y lo x_fine y_fine low) least,
+      comes_above hi _ r (stands u v hi u_fine v_fine high) most)
+
+mod _ (a b : Ivl) (lo hi : Float) (p q : ℚ) (a_holds : Holds a p) (b_holds : Holds b q) where
+  pub ahead_ahead : Ahead a.lo a.hi → Ahead b.lo b.hi
+      → IsRoundedProduct a.lo b.lo lo
+      → IsRoundedProduct a.hi b.hi hi
+      → ComesBelow lo (p * q) × ComesAbove hi (p * q)
+  ahead_ahead (al, ah, a_side, a_order) (bl, bh, b_side, b_order) low high =
+      let p_least = below_value a.lo p al a_holds.0 in
+      let p_most = above_value a.hi p ah a_holds.1 in
+      let q_least = below_value b.lo q bl b_holds.0 in
+      let q_most = above_value b.hi q bh b_holds.1 in
+      let q_side : 𝟘 ≤ q = lin (q_least & b_side) (reify atom) unfold follows in tt in
+      let far_side : 𝟘 ≤ val a.hi = lin (a_side & a_order) (reify atom) unfold follows in tt in
+      between a.lo b.lo a.hi b.hi lo hi _ (al, bl, ah, bh) low high
+        (lin (p_least ✕ q_side & a_side ✕ q_least) (reify atom) unfold follows in tt)
+        (lin (p_most ✕ q_side & far_side ✕ q_most) (reify atom) unfold follows in tt)
+
+  pub ahead_behind : Ahead a.lo a.hi → Behind b.lo b.hi
+      → IsRoundedProduct a.hi b.lo lo
+      → IsRoundedProduct a.lo b.hi hi
+      → ComesBelow lo (p * q) × ComesAbove hi (p * q)
+  ahead_behind (al, ah, a_side, a_order) (bl, bh, b_side, b_order) low high =
+      let p_least = below_value a.lo p al a_holds.0 in
+      let p_most = above_value a.hi p ah a_holds.1 in
+      let q_least = below_value b.lo q bl b_holds.0 in
+      let q_most = above_value b.hi q bh b_holds.1 in
+      let q_side : q ≤ 𝟘 = lin (q_most & b_side) (reify atom) unfold follows in tt in
+      let far_side : 𝟘 ≤ val a.hi = lin (a_side & a_order) (reify atom) unfold follows in tt in
+      between a.hi b.lo a.lo b.hi lo hi _ (ah, bl, al, bh) low high
+        (lin (p_most ✕ q_side & far_side ✕ q_least) (reify atom) unfold follows in tt)
+        (lin (p_least ✕ q_side & a_side ✕ q_most) (reify atom) unfold follows in tt)
+
+  pub behind_behind : Behind a.lo a.hi → Behind b.lo b.hi
+      → IsRoundedProduct a.hi b.hi lo
+      → IsRoundedProduct a.lo b.lo hi
+      → ComesBelow lo (p * q) × ComesAbove hi (p * q)
+  behind_behind (al, ah, a_side, a_order) (bl, bh, b_side, b_order) low high =
+      let p_least = below_value a.lo p al a_holds.0 in
+      let p_most = above_value a.hi p ah a_holds.1 in
+      let q_least = below_value b.lo q bl b_holds.0 in
+      let q_most = above_value b.hi q bh b_holds.1 in
+      let q_side : q ≤ 𝟘 = lin (q_most & b_side) (reify atom) unfold follows in tt in
+      let far_side : val a.lo ≤ 𝟘 = lin (a_side & a_order) (reify atom) unfold follows in tt in
+      between a.hi b.hi a.lo b.lo lo hi _ (ah, bh, al, bl) low high
+        (lin (p_most ✕ q_side & a_side ✕ q_most) (reify atom) unfold follows in tt)
+        (lin (p_least ✕ q_side & far_side ✕ q_least) (reify atom) unfold follows in tt)
+
+  pub behind_ahead : Behind a.lo a.hi → Ahead b.lo b.hi
+      → IsRoundedProduct a.lo b.hi lo
+      → IsRoundedProduct a.hi b.lo hi
+      → ComesBelow lo (p * q) × ComesAbove hi (p * q)
+  behind_ahead (al, ah, a_side, a_order) (bl, bh, b_side, b_order) low high =
+      let p_least = below_value a.lo p al a_holds.0 in
+      let p_most = above_value a.hi p ah a_holds.1 in
+      let q_least = below_value b.lo q bl b_holds.0 in
+      let q_most = above_value b.hi q bh b_holds.1 in
+      let q_side : 𝟘 ≤ q = lin (q_least & b_side) (reify atom) unfold follows in tt in
+      let far_side : val a.lo ≤ 𝟘 = lin (a_side & a_order) (reify atom) unfold follows in tt in
+      between a.lo b.hi a.hi b.lo lo hi _ (al, bh, ah, bl) low high
+        (lin (p_least ✕ q_side & far_side ✕ q_most) (reify atom) unfold follows in tt)
+        (lin (p_most ✕ q_side & a_side ✕ q_least) (reify atom) unfold follows in tt)

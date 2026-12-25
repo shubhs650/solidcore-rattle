@@ -1,3 +1,6 @@
+
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 use super::*;
 use crate::form_cage::{build, Primitive};

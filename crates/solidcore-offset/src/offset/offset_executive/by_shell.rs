@@ -15,6 +15,9 @@
 //! [`shell_by_shell`]): the executive's inset of every face at once kept the region between the
 //! outer shell's inset and the cavity's, and the cavity's own walls were not in the result, so
 //! the cavity came back full of material.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::boolean::api_brep::boolean;
 use crate::geom::a_object::BooleanOperation;

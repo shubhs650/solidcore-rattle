@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The physical split between two pieces of one offset screw flank.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::thread_corner::ThreadCornerEnd;
 use super::{

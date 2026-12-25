@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::validation::pointers` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::validation::pointers::*;
+pub use ::solidcore_brep2::topology::brep::validation::pointers::*;
 use super::spatial::SpatialIndex;
 use super::{invalid, required, Object, Reports};
 use crate::curve::curve::{Curve, CurveKind};
@@ -34,6 +34,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[cfg(test)]
 pub mod issue_891_tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::curve::{Curve, CurveKind};
@@ -806,6 +807,7 @@ pub mod issue_891_tests {
     /// clockwise chord edge use in UV space and creates its trim. The port makes none,
     /// keeping the status, the reports and the existing arc trims as they were.
     pub mod wr446_tests {
+use crate::methods::*;
 
         use super::*;
 

@@ -7,6 +7,9 @@
 //! periods along, is clipped to the strip between the line and its next copy, and the parts of
 //! the two lines inside the face join the pieces into closed loops. Both lines are one curve
 //! on the surface, so their nodes are made once and shared: the face stays closed across it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::Vec3;
 use solidcore::eval::plan::EvalSurface;

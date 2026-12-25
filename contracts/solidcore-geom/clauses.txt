@@ -1,0 +1,55 @@
+# The contracts of solidcore-geom. `port generate` adds them to a copy of each file: docs/PORTING-RULES.md, rule 21.
+src/geom/expansion.rs
+use std::lang::rust::native::Ord;
+two_sum: ensures { specs.IsTwoSum a b result }
+two_sum: ensures finite { specs.StaysFinite a b result }
+product_residual: ensures { specs.IsResidual a b p result }
+product_pair: ensures { specs.MayBeTwoProduct a b result }
+grow_into_checked: ensures { specs.MayGrow acc.old acc.new b result }
+add_scaled_into: ensures { specs.MayAddScaled acc.old acc.new e.now b result }
+add_mul_into: ensures { specs.MayAddProduct acc.old acc.new e.now f.now result }
+product: ensures { specs.MayBeProduct a b result }
+scale: ensures { specs.MayBeScaled e.now b result }
+diff_products: ensures { specs.MayBeDifference a1 b1 a2 b2 result }
+cross: ensures { specs.MayBeCross u v result }
+dot: ensures { specs.MayBeDot u v result }
+det3: ensures { specs.MayBeDeterminant a b c result }
+is_zero: ensures { specs.IsZeroExactly e.now result }
+sign: ensures { specs.IsSign e.now result }
+diff_products_sign: ensures { specs.IsSignOfDifference a1 b1 a2 b2 result }
+significand_exponent: ensures { specs.IsSignificand value result }
+orient2d_sign: ensures { specs.MayBeSideOf result (specs.turn a b c) }
+add_product: ensures { specs.AddsProduct positive.old negative.old positive.new negative.new x y subtract }
+add_shifted: ensures { specs.AddsShifted words.old words.new part offset }
+compare_words: ensures { specs.TellsOrder a.now b.now result }
+src/geom/analytic_sign.rs
+use std::lang::rust::native::Ord;
+grow_all: ensures { specs.MayGrowAll acc.old acc.new e.now negate result }
+x_sum: ensures { specs.MayBeSum e.now f.now result }
+x_diff: ensures { specs.MayBeDiff e.now f.now result }
+x_mul: ensures { specs.MayBeTimes e.now f.now result }
+x_sign: ensures { specs.IsSide e.now result }
+x_diff3: ensures { specs.MayBeOffset x o result }
+x_dot: ensures { specs.MayBeDotOf u.now v result }
+x_norm2: ensures { specs.MayBeSquareOf u.now result }
+plane_side_exact: ensures { specs.MayBeSideOf result (specs.above_plane x origin normal) }
+sphere_side_exact: ensures { specs.MayBeSideOf result (specs.outside_sphere x centre radius) }
+cone_radius_x: ensures { specs.MayBeConeParts x origin axis radius tan_angle result }
+cone_radius_exact: ensures { specs.MayBeSideOf result (specs.cone_radius x origin axis radius tan_angle) }
+cone_side_exact: ensures { specs.MayBeSideOf result (specs.outside_cone x origin axis radius tan_angle) }
+torus_side_exact: ensures { specs.MayBeSideOf result (specs.outside_torus x centre axis major minor) }
+err: ensures { specs.IsErrorFactor n result }
+in_window: ensures { specs.TellsWindow x result }
+vec_in_window: ensures { specs.TellsWindow3 v result }
+decide: ensures { specs.Decides f bound result }
+plane_side: ensures { specs.MayBeSideOf result (specs.above_plane x origin normal) }
+sphere_side: ensures { specs.MayBeSideOf result (specs.outside_sphere x centre radius) }
+cone_side: ensures { specs.MayBeConeSide x origin axis radius tan_angle result }
+torus_side: ensures { specs.MayBeSideOf result (specs.outside_torus x centre axis major minor) }
+src/geom/certified.rs
+rounded_pair: ensures { specs.ArePlaced x result }
+sum_bounds: ensures { specs.EnclosesSum a b result }
+product_bounds: ensures { specs.EnclosesProduct a b result }
+quotient_bounds: ensures { specs.EnclosesQuotient a b result }
+signed_underflow: ensures { specs.AreAtZero a b result }
+difference: ensures { specs.BoundsDifference a b result }

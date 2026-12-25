@@ -26,7 +26,10 @@
     clippy::indexing_slicing,
     clippy::print_stderr,
     clippy::float_cmp
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 #[path = "moved_mass_rows/harness.rs"]
 mod harness;

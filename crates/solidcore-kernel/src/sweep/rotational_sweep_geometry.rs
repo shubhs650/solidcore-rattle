@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `sweep::rotational_sweep_geometry` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::sweep::rotational_sweep_geometry::*;
+pub use ::solidcore_brep4::sweep::rotational_sweep_geometry::*;
 
 use crate::curve::curve::p8::CurveIntersectOptions;
 use crate::curve::curve::{Curve, CurveKind};
@@ -32,6 +32,7 @@ use super::topology_sweep::{SweepCheckType, SweepGeometryCreation};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;

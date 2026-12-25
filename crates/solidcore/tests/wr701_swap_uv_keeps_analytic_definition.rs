@@ -16,7 +16,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::float_cmp
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::axis2_placement::Axis2Placement;
 use solidcore::geom::extent2d::Extent2d;

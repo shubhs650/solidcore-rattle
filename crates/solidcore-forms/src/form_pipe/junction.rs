@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! A perforated spherical quad grid attached to the ordered branch rings.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{bad, validate_branch_count};
 use crate::form_cage::{CageGeometry, MAX_FACES, MAX_POINTS};

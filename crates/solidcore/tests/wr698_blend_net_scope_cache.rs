@@ -5,6 +5,9 @@
 //! evaluated), and the boxes of the nodes it splits off a blend's subdivision surfaces
 //! are grown by the net's certified bound.
 #![allow(clippy::unwrap_used, clippy::panic, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::blend::fillet_section::section::GnSectionFsg;
 use solidcore::geom::vector3d::Point3;

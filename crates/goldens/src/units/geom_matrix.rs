@@ -12,6 +12,9 @@
 //! are normalised to `status_<SmStatus>` (`SM_ERR_INVALID_INPUT` =
 //! 1007, `SM_ERR` = 1001). Every run uses at least [`MIN_GENERATED`] generated
 //! inputs (more with `--seeds`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -101,18 +104,17 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("rows", &self.rows)?;
-        __state.serialize_field("cols", &self.cols)?;
-        __state.serialize_field("m", &self.m)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.serialize_field("i", &self.i)?;
-        __state.serialize_field("j", &self.j)?;
-        __state.serialize_field("s", &self.s)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "rows", &self.rows)?;
+        ::serde::ser::entry(__sink, "cols", &self.cols)?;
+        ::serde::ser::entry(__sink, "m", &self.m)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        ::serde::ser::entry(__sink, "i", &self.i)?;
+        ::serde::ser::entry(__sink, "j", &self.j)?;
+        ::serde::ser::entry(__sink, "s", &self.s)?;
+        __sink.close_object()
     }
 }
 

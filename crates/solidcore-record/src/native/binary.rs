@@ -1,5 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Bounded tagged binary values: integer and f64 bits stay exact, no base64/text numbers.
+use serde::ser::{Sink, SinkError};
+
 use super::{MAX_BYTES, MAX_ITEMS, MAX_VALUES, Map, Number, Result, Serialize, Value, invalid};
 fn bytes<'a>(input: &mut &'a [u8], n: usize) -> Result<&'a [u8]> {
     let head = input.get(..n).ok_or_else(|| invalid("truncated value"))?;
@@ -121,29 +123,11 @@ pub(super) fn write(value: &Value, out: &mut Vec<u8>, depth: usize) -> Result<()
     Ok(())
 }
 
-/// Why a value could not be written (a serde error carries only its message).
-#[derive(Debug)]
-pub(super) struct WriteError(String);
-
-impl std::fmt::Display for WriteError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.0)
-    }
+fn refuse(what: &str) -> SinkError {
+    SinkError::new(what)
 }
 
-impl std::error::Error for WriteError {}
-
-impl serde::ser::Error for WriteError {
-    fn custom<T: std::fmt::Display>(msg: T) -> Self {
-        WriteError(msg.to_string())
-    }
-}
-
-fn refuse(what: &str) -> WriteError {
-    WriteError(what.into())
-}
-
-type Written<T = ()> = std::result::Result<T, WriteError>;
+type Written<T = ()> = std::result::Result<T, SinkError>;
 
 /// `value` appended to `out` as the tagged binary value it is as JSON: the bytes [`write`] gives
 /// for `serde_json::to_value(value)`, refused where that, the checks on its result
@@ -162,9 +146,9 @@ type Written<T = ()> = std::result::Result<T, WriteError>;
 pub(super) fn write_serialized<T: Serialize + ?Sized>(value: &T, out: &mut Vec<u8>) -> Result<()> {
     let mut w = Writer { out, values: 0 };
     value
-        .serialize(Ser {
+        .to_sink(&mut Ser {
             w: &mut w,
-            depth: 0,
+            open: Vec::new(),
         })
         .map_err(invalid)
 }
@@ -261,106 +245,46 @@ impl Writer<'_> {
     }
 }
 
-/// A value to write at a depth.
-pub(super) struct Ser<'w, 'a> {
+/// The value being written, and the arrays and objects it is in.
+//
+// Upstream has a `serde::Serializer` for each value, which holds the depth, and one type each for an open array and an
+// open object. In this port a value writes itself to one `serde::ser::Sink`, which holds all that is open.
+struct Ser<'w, 'a> {
     w: &'w mut Writer<'a>,
-    depth: usize,
+    /// The innermost last.
+    open: Vec<Open>,
 }
 
-impl<'w, 'a> Ser<'w, 'a> {
-    /// An object of one entry, named `variant`, whose value comes next (at the depth returned).
-    fn variant(self, variant: &str) -> Written<Ser<'w, 'a>> {
-        let at = self.w.open(self.depth, 8)?;
-        self.w.count_at(at, 1)?;
-        self.w.text(variant)?;
-        Ok(Ser {
-            w: self.w,
-            depth: self.depth + 1,
-        })
-    }
-    fn array(self) -> Written<Array<'w, 'a>> {
-        let at = self.w.open(self.depth, 7)?;
-        Ok(Array {
-            w: self.w,
-            depth: self.depth,
-            at,
-            items: 0,
-        })
-    }
-    fn object(self) -> Written<Object<'w, 'a>> {
-        let at = self.w.open(self.depth, 8)?;
-        Ok(Object {
-            w: self.w,
-            depth: self.depth,
-            at,
-            entries: Vec::new(),
-            key: None,
-        })
-    }
+/// An array or an object being written.
+enum Open {
+    Array(Array),
+    Object(Object),
 }
 
 /// An array being written: where its count goes, and how many items it has.
-pub(super) struct Array<'w, 'a> {
-    w: &'w mut Writer<'a>,
-    depth: usize,
+struct Array {
     at: usize,
     items: usize,
 }
 
-impl Array<'_, '_> {
-    fn item<T: Serialize + ?Sized>(&mut self, value: &T) -> Written {
-        self.items += 1;
-        if self.items > MAX_ITEMS {
-            return Err(refuse("array budget"));
-        }
-        value.serialize(Ser {
-            w: self.w,
-            depth: self.depth + 1,
-        })
-    }
-    fn close(self) -> Written {
-        self.w.count_at(self.at, self.items)
-    }
-}
-
 /// An object being written: where its count goes, and each entry's key and where it ends. The
 /// entries are written as they come and put in key order when it closes.
-pub(super) struct Object<'w, 'a> {
-    w: &'w mut Writer<'a>,
-    depth: usize,
+struct Object {
     at: usize,
     entries: Vec<(String, usize)>,
     /// The key of the entry whose value comes next.
     key: Option<String>,
 }
 
-impl Object<'_, '_> {
-    fn key(&mut self, key: String) -> Written {
-        if self.entries.len() >= MAX_ITEMS {
-            return Err(refuse("object budget"));
+impl Object {
+    /// Note the entry whose value ends at `end`, if one was open.
+    fn close_entry(&mut self, end: usize) {
+        if let Some(key) = self.key.take() {
+            self.entries.push((key, end));
         }
-        self.w.text(&key)?;
-        self.key = Some(key);
-        Ok(())
     }
-    fn value<T: Serialize + ?Sized>(&mut self, value: &T) -> Written {
-        let key = self
-            .key
-            .take()
-            .ok_or_else(|| refuse("an object's value without its key"))?;
-        value.serialize(Ser {
-            w: self.w,
-            depth: self.depth + 1,
-        })?;
-        self.entries.push((key, self.w.out.len()));
-        Ok(())
-    }
-    fn entry<T: Serialize + ?Sized>(&mut self, key: &str, value: &T) -> Written {
-        self.key(key.to_owned())?;
-        self.value(value)
-    }
-    fn close(self) -> Written {
-        let Object { w, at, entries, .. } = self;
+    fn close(self, w: &mut Writer<'_>) -> Written {
+        let Object { at, entries, .. } = self;
         let first = at + 4;
         if !entries.windows(2).all(|p| matches!(p, [a, b] if a.0 < b.0)) {
             // In key order, as a JSON object (a map by key) holds them. A key twice would keep
@@ -388,356 +312,183 @@ impl Object<'_, '_> {
     }
 }
 
-/// A map key as JSON writes it: a string.
-struct Key;
-
-impl serde::Serializer for Key {
-    type Ok = String;
-    type Error = WriteError;
-    type SerializeSeq = serde::ser::Impossible<String, WriteError>;
-    type SerializeTuple = serde::ser::Impossible<String, WriteError>;
-    type SerializeTupleStruct = serde::ser::Impossible<String, WriteError>;
-    type SerializeTupleVariant = serde::ser::Impossible<String, WriteError>;
-    type SerializeMap = serde::ser::Impossible<String, WriteError>;
-    type SerializeStruct = serde::ser::Impossible<String, WriteError>;
-    type SerializeStructVariant = serde::ser::Impossible<String, WriteError>;
-
-    fn serialize_bool(self, v: bool) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_i8(self, v: i8) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_i16(self, v: i16) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_i32(self, v: i32) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_i64(self, v: i64) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_i128(self, v: i128) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_u8(self, v: u8) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_u16(self, v: u16) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_u32(self, v: u32) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_u64(self, v: u64) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_u128(self, v: u128) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_f32(self, _: f32) -> Written<String> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_f64(self, _: f64) -> Written<String> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_char(self, v: char) -> Written<String> {
-        Ok(v.to_string())
-    }
-    fn serialize_str(self, v: &str) -> Written<String> {
-        Ok(v.to_owned())
-    }
-    fn serialize_bytes(self, _: &[u8]) -> Written<String> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_none(self) -> Written<String> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_some<T: Serialize + ?Sized>(self, _: &T) -> Written<String> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_unit(self) -> Written<String> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_unit_struct(self, _: &'static str) -> Written<String> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_unit_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        variant: &'static str,
-    ) -> Written<String> {
-        Ok(variant.to_owned())
-    }
-    fn serialize_newtype_struct<T: Serialize + ?Sized>(
-        self,
-        _: &'static str,
-        value: &T,
-    ) -> Written<String> {
-        value.serialize(self)
-    }
-    fn serialize_newtype_variant<T: Serialize + ?Sized>(
-        self,
-        _: &'static str,
-        _: u32,
-        _: &'static str,
-        _: &T,
-    ) -> Written<String> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_seq(self, _: Option<usize>) -> Written<Self::SerializeSeq> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_tuple(self, _: usize) -> Written<Self::SerializeTuple> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_tuple_struct(
-        self,
-        _: &'static str,
-        _: usize,
-    ) -> Written<Self::SerializeTupleStruct> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_tuple_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        _: &'static str,
-        _: usize,
-    ) -> Written<Self::SerializeTupleVariant> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_map(self, _: Option<usize>) -> Written<Self::SerializeMap> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_struct(self, _: &'static str, _: usize) -> Written<Self::SerializeStruct> {
-        Err(refuse("a map key must be a string"))
-    }
-    fn serialize_struct_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        _: &'static str,
-        _: usize,
-    ) -> Written<Self::SerializeStructVariant> {
-        Err(refuse("a map key must be a string"))
+impl Ser<'_, '_> {
+    fn object(&mut self) -> Written<&mut Object> {
+        match self.open.last_mut() {
+            Some(Open::Object(object)) => Ok(object),
+            _ => Err(refuse("an object")),
+        }
     }
 }
 
-impl<'w, 'a> serde::Serializer for Ser<'w, 'a> {
-    type Ok = ();
-    type Error = WriteError;
-    type SerializeSeq = Array<'w, 'a>;
-    type SerializeTuple = Array<'w, 'a>;
-    type SerializeTupleStruct = Array<'w, 'a>;
-    type SerializeTupleVariant = Array<'w, 'a>;
-    type SerializeMap = Object<'w, 'a>;
-    type SerializeStruct = Object<'w, 'a>;
-    type SerializeStructVariant = Object<'w, 'a>;
-
-    fn serialize_bool(self, v: bool) -> Written {
-        self.w.start(self.depth, if v { 2 } else { 1 })
+impl Sink for Ser<'_, '_> {
+    fn put_bool(&mut self, v: bool) -> Written {
+        self.w.start(self.open.len(), if v { 2 } else { 1 })
     }
-    fn serialize_i8(self, v: i8) -> Written {
-        self.w.signed(self.depth, v.into())
+    fn put_signed(&mut self, v: i64) -> Written {
+        self.w.signed(self.open.len(), v)
     }
-    fn serialize_i16(self, v: i16) -> Written {
-        self.w.signed(self.depth, v.into())
+    fn put_unsigned(&mut self, v: u64) -> Written {
+        self.w.unsigned(self.open.len(), v)
     }
-    fn serialize_i32(self, v: i32) -> Written {
-        self.w.signed(self.depth, v.into())
-    }
-    fn serialize_i64(self, v: i64) -> Written {
-        self.w.signed(self.depth, v)
-    }
-    fn serialize_i128(self, v: i128) -> Written {
+    fn put_i128(&mut self, v: i128) -> Written {
         match (u64::try_from(v), i64::try_from(v)) {
-            (Ok(u), _) => self.w.unsigned(self.depth, u),
-            (_, Ok(i)) => self.w.signed(self.depth, i),
+            (Ok(u), _) => self.put_unsigned(u),
+            (_, Ok(i)) => self.put_signed(i),
             _ => Err(refuse("number out of range")),
         }
     }
-    fn serialize_u8(self, v: u8) -> Written {
-        self.w.unsigned(self.depth, v.into())
+    fn put_u128(&mut self, v: u128) -> Written {
+        self.put_unsigned(u64::try_from(v).map_err(|_| refuse("number out of range"))?)
     }
-    fn serialize_u16(self, v: u16) -> Written {
-        self.w.unsigned(self.depth, v.into())
+    fn put_f32(&mut self, v: f32) -> Written {
+        self.put_f64(v.into())
     }
-    fn serialize_u32(self, v: u32) -> Written {
-        self.w.unsigned(self.depth, v.into())
+    fn put_f64(&mut self, v: f64) -> Written {
+        self.w.float(self.open.len(), v)
     }
-    fn serialize_u64(self, v: u64) -> Written {
-        self.w.unsigned(self.depth, v)
+    fn put_text(&mut self, v: &str) -> Written {
+        self.w.string(self.open.len(), v)
     }
-    fn serialize_u128(self, v: u128) -> Written {
-        self.w.unsigned(
-            self.depth,
-            u64::try_from(v).map_err(|_| refuse("number out of range"))?,
-        )
+    fn put_none(&mut self) -> Written {
+        self.put_unit()
     }
-    fn serialize_f32(self, v: f32) -> Written {
-        self.w.float(self.depth, v.into())
+    fn put_unit(&mut self) -> Written {
+        self.w.start(self.open.len(), 0)
     }
-    fn serialize_f64(self, v: f64) -> Written {
-        self.w.float(self.depth, v)
+    fn put_variant(&mut self, variant: &'static str) -> Written {
+        self.put_text(variant)
     }
-    fn serialize_char(self, v: char) -> Written {
-        self.w.string(self.depth, v.encode_utf8(&mut [0; 4]))
+    /// An object of one entry, named `variant`, whose value comes next.
+    fn open_variant(&mut self, variant: &'static str) -> Written {
+        self.open_object()?;
+        self.key(variant)
     }
-    fn serialize_str(self, v: &str) -> Written {
-        self.w.string(self.depth, v)
+    fn close_variant(&mut self) -> Written {
+        self.close_object()
     }
-    fn serialize_bytes(self, v: &[u8]) -> Written {
-        let mut a = self.array()?;
-        for b in v {
-            a.item(b)?;
+    fn open_array(&mut self) -> Written {
+        let at = self.w.open(self.open.len(), 7)?;
+        self.open.push(Open::Array(Array { at, items: 0 }));
+        Ok(())
+    }
+    fn item(&mut self) -> Written {
+        let Some(Open::Array(array)) = self.open.last_mut() else {
+            return Err(refuse("an array"));
+        };
+        array.items += 1;
+        if array.items > MAX_ITEMS {
+            return Err(refuse("array budget"));
         }
-        a.close()
+        Ok(())
     }
-    fn serialize_none(self) -> Written {
-        self.w.start(self.depth, 0)
+    fn close_array(&mut self) -> Written {
+        match self.open.pop() {
+            Some(Open::Array(array)) => self.w.count_at(array.at, array.items),
+            _ => Err(refuse("an array")),
+        }
     }
-    fn serialize_some<T: Serialize + ?Sized>(self, value: &T) -> Written {
-        value.serialize(self)
+    fn open_object(&mut self) -> Written {
+        let at = self.w.open(self.open.len(), 8)?;
+        self.open.push(Open::Object(Object {
+            at,
+            entries: Vec::new(),
+            key: None,
+        }));
+        Ok(())
     }
-    fn serialize_unit(self) -> Written {
-        self.w.start(self.depth, 0)
+    fn key(&mut self, key: &str) -> Written {
+        let end = self.w.out.len();
+        let object = self.object()?;
+        object.close_entry(end);
+        if object.entries.len() >= MAX_ITEMS {
+            return Err(refuse("object budget"));
+        }
+        object.key = Some(key.to_owned());
+        self.w.text(key)
     }
-    fn serialize_unit_struct(self, _: &'static str) -> Written {
-        self.w.start(self.depth, 0)
+    fn map_key(&mut self, key: &dyn Serialize) -> Written {
+        let mut text = Key(String::new());
+        key.to_sink(&mut text)?;
+        self.key(&text.0)
     }
-    fn serialize_unit_variant(self, _: &'static str, _: u32, variant: &'static str) -> Written {
-        self.w.string(self.depth, variant)
-    }
-    fn serialize_newtype_struct<T: Serialize + ?Sized>(
-        self,
-        _: &'static str,
-        value: &T,
-    ) -> Written {
-        value.serialize(self)
-    }
-    fn serialize_newtype_variant<T: Serialize + ?Sized>(
-        self,
-        _: &'static str,
-        _: u32,
-        variant: &'static str,
-        value: &T,
-    ) -> Written {
-        value.serialize(self.variant(variant)?)
-    }
-    fn serialize_seq(self, _: Option<usize>) -> Written<Array<'w, 'a>> {
-        self.array()
-    }
-    fn serialize_tuple(self, _: usize) -> Written<Array<'w, 'a>> {
-        self.array()
-    }
-    fn serialize_tuple_struct(self, _: &'static str, _: usize) -> Written<Array<'w, 'a>> {
-        self.array()
-    }
-    fn serialize_tuple_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        variant: &'static str,
-        _: usize,
-    ) -> Written<Array<'w, 'a>> {
-        self.variant(variant)?.array()
-    }
-    fn serialize_map(self, _: Option<usize>) -> Written<Object<'w, 'a>> {
-        self.object()
-    }
-    fn serialize_struct(self, _: &'static str, _: usize) -> Written<Object<'w, 'a>> {
-        self.object()
-    }
-    fn serialize_struct_variant(
-        self,
-        _: &'static str,
-        _: u32,
-        variant: &'static str,
-        _: usize,
-    ) -> Written<Object<'w, 'a>> {
-        self.variant(variant)?.object()
+    fn close_object(&mut self) -> Written {
+        match self.open.pop() {
+            Some(Open::Object(mut object)) => {
+                object.close_entry(self.w.out.len());
+                object.close(self.w)
+            }
+            _ => Err(refuse("an object")),
+        }
     }
 }
 
-impl serde::ser::SerializeSeq for Array<'_, '_> {
-    type Ok = ();
-    type Error = WriteError;
-    fn serialize_element<T: Serialize + ?Sized>(&mut self, value: &T) -> Written {
-        self.item(value)
-    }
-    fn end(self) -> Written {
-        self.close()
-    }
-}
+/// A map key as JSON writes it: a string.
+struct Key(String);
 
-impl serde::ser::SerializeTuple for Array<'_, '_> {
-    type Ok = ();
-    type Error = WriteError;
-    fn serialize_element<T: Serialize + ?Sized>(&mut self, value: &T) -> Written {
-        self.item(value)
+impl Sink for Key {
+    fn put_bool(&mut self, v: bool) -> Written {
+        self.put_text(&v.to_string())
     }
-    fn end(self) -> Written {
-        self.close()
+    fn put_signed(&mut self, v: i64) -> Written {
+        self.put_text(&v.to_string())
     }
-}
-
-impl serde::ser::SerializeTupleStruct for Array<'_, '_> {
-    type Ok = ();
-    type Error = WriteError;
-    fn serialize_field<T: Serialize + ?Sized>(&mut self, value: &T) -> Written {
-        self.item(value)
+    fn put_unsigned(&mut self, v: u64) -> Written {
+        self.put_text(&v.to_string())
     }
-    fn end(self) -> Written {
-        self.close()
+    fn put_i128(&mut self, v: i128) -> Written {
+        self.put_text(&v.to_string())
     }
-}
-
-impl serde::ser::SerializeTupleVariant for Array<'_, '_> {
-    type Ok = ();
-    type Error = WriteError;
-    fn serialize_field<T: Serialize + ?Sized>(&mut self, value: &T) -> Written {
-        self.item(value)
+    fn put_u128(&mut self, v: u128) -> Written {
+        self.put_text(&v.to_string())
     }
-    fn end(self) -> Written {
-        self.close()
+    fn put_f32(&mut self, _: f32) -> Written {
+        Err(refuse("a map key must be a string"))
     }
-}
-
-impl serde::ser::SerializeMap for Object<'_, '_> {
-    type Ok = ();
-    type Error = WriteError;
-    fn serialize_key<T: Serialize + ?Sized>(&mut self, key: &T) -> Written {
-        let key = key.serialize(Key)?;
-        self.key(key)
+    fn put_f64(&mut self, _: f64) -> Written {
+        Err(refuse("a map key must be a string"))
     }
-    fn serialize_value<T: Serialize + ?Sized>(&mut self, value: &T) -> Written {
-        self.value(value)
+    fn put_text(&mut self, v: &str) -> Written {
+        self.0 = v.to_owned();
+        Ok(())
     }
-    fn end(self) -> Written {
-        self.close()
+    fn put_none(&mut self) -> Written {
+        Err(refuse("a map key must be a string"))
     }
-}
-
-impl serde::ser::SerializeStruct for Object<'_, '_> {
-    type Ok = ();
-    type Error = WriteError;
-    fn serialize_field<T: Serialize + ?Sized>(&mut self, key: &'static str, value: &T) -> Written {
-        self.entry(key, value)
+    fn some(&mut self) -> Written {
+        Err(refuse("a map key must be a string"))
     }
-    fn end(self) -> Written {
-        self.close()
+    fn put_unit(&mut self) -> Written {
+        Err(refuse("a map key must be a string"))
     }
-}
-
-impl serde::ser::SerializeStructVariant for Object<'_, '_> {
-    type Ok = ();
-    type Error = WriteError;
-    fn serialize_field<T: Serialize + ?Sized>(&mut self, key: &'static str, value: &T) -> Written {
-        self.entry(key, value)
+    fn put_variant(&mut self, variant: &'static str) -> Written {
+        self.put_text(variant)
     }
-    fn end(self) -> Written {
-        self.close()
+    fn open_variant(&mut self, _: &'static str) -> Written {
+        Err(refuse("a map key must be a string"))
+    }
+    fn close_variant(&mut self) -> Written {
+        Err(refuse("a map key must be a string"))
+    }
+    fn open_array(&mut self) -> Written {
+        Err(refuse("a map key must be a string"))
+    }
+    fn item(&mut self) -> Written {
+        Err(refuse("a map key must be a string"))
+    }
+    fn close_array(&mut self) -> Written {
+        Err(refuse("a map key must be a string"))
+    }
+    fn open_object(&mut self) -> Written {
+        Err(refuse("a map key must be a string"))
+    }
+    fn key(&mut self, _: &str) -> Written {
+        Err(refuse("a map key must be a string"))
+    }
+    fn map_key(&mut self, _: &dyn Serialize) -> Written {
+        Err(refuse("a map key must be a string"))
+    }
+    fn close_object(&mut self) -> Written {
+        Err(refuse("a map key must be a string"))
     }
 }

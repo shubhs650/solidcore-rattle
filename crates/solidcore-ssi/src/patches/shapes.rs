@@ -5,6 +5,9 @@
 //! quadratic arc revolved (The NURBS Book, A7.1 and A8.1). Angles are in
 //! degrees. Each patch also keeps its analytic surface (`Patch::analytic`), so
 //! its implicit equation can be read (STEP's forms, as `surface3` holds them).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::geom3::{Frame, V3 as Exact3};
 use crate::patches::intersect::Options;

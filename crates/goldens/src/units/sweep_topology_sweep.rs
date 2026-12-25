@@ -51,22 +51,21 @@ struct Input {
 }
 
 impl ::serde::Serialize for Input {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Input", 3 + usize::from(!Option::is_none(&self.whole)) + usize::from(!Option::is_none(&self.body)) + usize::from(!Option::is_none(&self.lists)))?;
-        __state.serialize_field("steps", &self.steps)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("vector", &self.vector)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "steps", &self.steps)?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "vector", &self.vector)?;
         if !Option::is_none(&self.whole) {
-            __state.serialize_field("whole", &self.whole)?;
+            ::serde::ser::entry(__sink, "whole", &self.whole)?;
         }
         if !Option::is_none(&self.body) {
-            __state.serialize_field("body", &self.body)?;
+            ::serde::ser::entry(__sink, "body", &self.body)?;
         }
         if !Option::is_none(&self.lists) {
-            __state.serialize_field("lists", &self.lists)?;
+            ::serde::ser::entry(__sink, "lists", &self.lists)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -1279,6 +1278,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::geom::extent2d::Extent2d;
     use solidcore::nurbs::b_spline_surface_n_lib::p2::OrientType;
@@ -1644,6 +1646,9 @@ mod tests {
 #[cfg(test)]
 mod moved_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::interval::{sin_cos_deg, Iv};
     use solidcore::math::Vec3;

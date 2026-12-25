@@ -29,6 +29,9 @@
 //! length, or a single piece in two halves) until it has them.
 //!
 //! Deviations: none (new code). Work is bounded by the pieces and `max_segments`.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     axes_fit, length, nearest_closely, runs, split_at, tangent, to_world, LoftMatch, LoftSection,

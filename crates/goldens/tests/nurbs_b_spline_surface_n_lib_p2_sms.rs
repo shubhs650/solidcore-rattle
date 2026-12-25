@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Non-C++ regressions exercising the production SMS decoder.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 pub use goldens::HarnessError;
 use solidcore::math::det;
 #[path = "included/fixtures/nurbs_b_spline_surface_n_lib_p2_sms.rs"]

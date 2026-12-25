@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::b_spline_surface_n_lib::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::b_spline_surface_n_lib::p1::*;
+pub use ::solidcore_geometry10::nurbs::b_spline_surface_n_lib::p1::*;
 
 use crate::error::nurbs::BSplineFailure;
 use crate::error::{Result, SolidError, SM_ERR_NULL_POINTER};

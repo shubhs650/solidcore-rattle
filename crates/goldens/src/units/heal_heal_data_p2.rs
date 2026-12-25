@@ -249,56 +249,51 @@ pub(crate) enum Prim {
 }
 
 impl ::serde::Serialize for Prim {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Prim::SingleVertexSphere { radius, swap, surface } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Prim", 4)?;
-                __state.serialize_field("kind", &"single_vertex_sphere")?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("swap", swap)?;
-                __state.serialize_field("surface", surface)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"single_vertex_sphere")?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                ::serde::ser::entry(__sink, "surface", surface)?;
+                __sink.close_object()
             }
             Prim::SeamCone { radii, height, angles, seam, quintic } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Prim", 6)?;
-                __state.serialize_field("kind", &"seam_cone")?;
-                __state.serialize_field("radii", radii)?;
-                __state.serialize_field("height", height)?;
-                __state.serialize_field("angles", angles)?;
-                __state.serialize_field("seam", seam)?;
-                __state.serialize_field("quintic", quintic)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"seam_cone")?;
+                ::serde::ser::entry(__sink, "radii", radii)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                ::serde::ser::entry(__sink, "angles", angles)?;
+                ::serde::ser::entry(__sink, "seam", seam)?;
+                ::serde::ser::entry(__sink, "quintic", quintic)?;
+                __sink.close_object()
             }
             Prim::Box { size } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Prim", 2)?;
-                __state.serialize_field("kind", &"box")?;
-                __state.serialize_field("size", size)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"box")?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                __sink.close_object()
             }
             Prim::Sphere { radius, swap } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Prim", 3)?;
-                __state.serialize_field("kind", &"sphere")?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("swap", swap)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"sphere")?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                __sink.close_object()
             }
             Prim::EllipseFace { circle, origin, axis, radii, angles, natural, inside_out, oob } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Prim", 9)?;
-                __state.serialize_field("kind", &"ellipse_face")?;
-                __state.serialize_field("circle", circle)?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("axis", axis)?;
-                __state.serialize_field("radii", radii)?;
-                __state.serialize_field("angles", angles)?;
-                __state.serialize_field("natural", natural)?;
-                __state.serialize_field("inside_out", inside_out)?;
-                __state.serialize_field("oob", oob)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"ellipse_face")?;
+                ::serde::ser::entry(__sink, "circle", circle)?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "axis", axis)?;
+                ::serde::ser::entry(__sink, "radii", radii)?;
+                ::serde::ser::entry(__sink, "angles", angles)?;
+                ::serde::ser::entry(__sink, "natural", natural)?;
+                ::serde::ser::entry(__sink, "inside_out", inside_out)?;
+                ::serde::ser::entry(__sink, "oob", oob)?;
+                __sink.close_object()
             }
         }
     }
@@ -434,10 +429,14 @@ pub(crate) enum BIn {
 }
 
 impl ::serde::Serialize for BIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            BIn::Prim(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
-            BIn::Std(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            BIn::Prim(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
+            BIn::Std(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -472,12 +471,12 @@ pub(crate) enum Sel {
 }
 
 impl ::serde::Serialize for Sel {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Sel::All => __serializer.serialize_unit_variant("Sel", 0, "all"),
-            Sel::Reverse => __serializer.serialize_unit_variant("Sel", 1, "reverse"),
-            Sel::None => __serializer.serialize_unit_variant("Sel", 2, "none"),
-            Sel::List(__field0) => __serializer.serialize_newtype_variant("Sel", 3, "list", __field0),
+            Sel::All => __sink.put_variant("all"),
+            Sel::Reverse => __sink.put_variant("reverse"),
+            Sel::None => __sink.put_variant("none"),
+            Sel::List(__field0) => ::serde::ser::variant(__sink, "list", __field0),
         }
     }
 }
@@ -519,13 +518,12 @@ pub(crate) struct Targets {
 }
 
 impl ::serde::Serialize for Targets {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Targets", 3)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.serialize_field("e", &self.e)?;
-        __state.serialize_field("f", &self.f)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        ::serde::ser::entry(__sink, "e", &self.e)?;
+        ::serde::ser::entry(__sink, "f", &self.f)?;
+        __sink.close_object()
     }
 }
 
@@ -658,294 +656,251 @@ pub(crate) enum Step {
 }
 
 impl ::serde::Serialize for Step {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Step::CacheEdgeProps => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"cache_edge_props")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"cache_edge_props")?;
+                __sink.close_object()
             }
             Step::CacheVertexProps => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"cache_vertex_props")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"cache_vertex_props")?;
+                __sink.close_object()
             }
             Step::CacheFacePropsGaps => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"cache_face_props_gaps")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"cache_face_props_gaps")?;
+                __sink.close_object()
             }
             Step::FixTolSizes => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_tol_sizes")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_tol_sizes")?;
+                __sink.close_object()
             }
             Step::CacheCoinVertices => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"cache_coin_vertices")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"cache_coin_vertices")?;
+                __sink.close_object()
             }
             Step::CacheDegenFaces => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"cache_degen_faces")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"cache_degen_faces")?;
+                __sink.close_object()
             }
             Step::CacheCoinEdges => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"cache_coin_edges")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"cache_coin_edges")?;
+                __sink.close_object()
             }
             Step::FixCoinEdges => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_coin_edges")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_coin_edges")?;
+                __sink.close_object()
             }
             Step::CacheMissedEdgeXsects => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"cache_missed_edge_xsects")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"cache_missed_edge_xsects")?;
+                __sink.close_object()
             }
             Step::FixMissedEdgeXsects => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_missed_edge_xsects")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_missed_edge_xsects")?;
+                __sink.close_object()
             }
             Step::FixUncontainedEdges => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_uncontained_edges")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_uncontained_edges")?;
+                __sink.close_object()
             }
             Step::FixBadGaps => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_bad_gaps")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_bad_gaps")?;
+                __sink.close_object()
             }
             Step::RemoveVertexProps { sel } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"remove_vertex_props")?;
-                __state.serialize_field("sel", sel)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"remove_vertex_props")?;
+                ::serde::ser::entry(__sink, "sel", sel)?;
+                __sink.close_object()
             }
             Step::RemoveEdgeProps { sel } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"remove_edge_props")?;
-                __state.serialize_field("sel", sel)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"remove_edge_props")?;
+                ::serde::ser::entry(__sink, "sel", sel)?;
+                __sink.close_object()
             }
             Step::RemoveFaceProps { sel } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"remove_face_props")?;
-                __state.serialize_field("sel", sel)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"remove_face_props")?;
+                ::serde::ser::entry(__sink, "sel", sel)?;
+                __sink.close_object()
             }
             Step::PropsForTgts { which, stale, tgts } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 4)?;
-                __state.serialize_field("step", &"props_for_tgts")?;
-                __state.serialize_field("which", which)?;
-                __state.serialize_field("stale", stale)?;
-                __state.serialize_field("tgts", tgts)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"props_for_tgts")?;
+                ::serde::ser::entry(__sink, "which", which)?;
+                ::serde::ser::entry(__sink, "stale", stale)?;
+                ::serde::ser::entry(__sink, "tgts", tgts)?;
+                __sink.close_object()
             }
             Step::FreeTargets => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"free_targets")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"free_targets")?;
+                __sink.close_object()
             }
             Step::LoadTargets { targets } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"load_targets")?;
-                __state.serialize_field("targets", targets)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"load_targets")?;
+                ::serde::ser::entry(__sink, "targets", targets)?;
+                __sink.close_object()
             }
             Step::SetOldCounts { counts } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"set_old_counts")?;
-                __state.serialize_field("counts", counts)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"set_old_counts")?;
+                ::serde::ser::entry(__sink, "counts", counts)?;
+                __sink.close_object()
             }
             Step::SetDoneHealOp { op } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"set_done_heal_op")?;
-                __state.serialize_field("op", op)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"set_done_heal_op")?;
+                ::serde::ser::entry(__sink, "op", op)?;
+                __sink.close_object()
             }
             Step::ResetEdgeProps { sel, metadata } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 3)?;
-                __state.serialize_field("step", &"reset_edge_props")?;
-                __state.serialize_field("sel", sel)?;
-                __state.serialize_field("metadata", metadata)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"reset_edge_props")?;
+                ::serde::ser::entry(__sink, "sel", sel)?;
+                ::serde::ser::entry(__sink, "metadata", metadata)?;
+                __sink.close_object()
             }
             Step::ResetVertexProps { sel } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"reset_vertex_props")?;
-                __state.serialize_field("sel", sel)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"reset_vertex_props")?;
+                ::serde::ser::entry(__sink, "sel", sel)?;
+                __sink.close_object()
             }
             Step::SetupEmptyProbArrays => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"setup_empty_prob_arrays")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"setup_empty_prob_arrays")?;
+                __sink.close_object()
             }
             Step::Reset { new_obj_arrays } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"reset")?;
-                __state.serialize_field("new_obj_arrays", new_obj_arrays)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"reset")?;
+                ::serde::ser::entry(__sink, "new_obj_arrays", new_obj_arrays)?;
+                __sink.close_object()
             }
             Step::MoveToNotYet { sel } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"move_to_not_yet")?;
-                __state.serialize_field("sel", sel)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"move_to_not_yet")?;
+                ::serde::ser::entry(__sink, "sel", sel)?;
+                __sink.close_object()
             }
             Step::CacheFacePropsStage2 => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"cache_face_props_stage2")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"cache_face_props_stage2")?;
+                __sink.close_object()
             }
             Step::CacheFacePropsStage3 => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"cache_face_props_stage3")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"cache_face_props_stage3")?;
+                __sink.close_object()
             }
             Step::FixBadSheets => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_bad_sheets")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_bad_sheets")?;
+                __sink.close_object()
             }
             Step::MakeUvTrimCurves { make } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"make_uv_trim_curves")?;
-                __state.serialize_field("make", make)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"make_uv_trim_curves")?;
+                ::serde::ser::entry(__sink, "make", make)?;
+                __sink.close_object()
             }
             Step::FixInfiniteRegion => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_infinite_region")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_infinite_region")?;
+                __sink.close_object()
             }
             Step::HealBrep { mode, op, make, targets } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 4 + usize::from(!Option::is_none(targets)))?;
-                __state.serialize_field("step", &"heal_brep")?;
-                __state.serialize_field("mode", mode)?;
-                __state.serialize_field("op", op)?;
-                __state.serialize_field("make", make)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"heal_brep")?;
+                ::serde::ser::entry(__sink, "mode", mode)?;
+                ::serde::ser::entry(__sink, "op", op)?;
+                ::serde::ser::entry(__sink, "make", make)?;
                 if !Option::is_none(targets) {
-                    __state.serialize_field("targets", targets)?;
+                    ::serde::ser::entry(__sink, "targets", targets)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Step::FaceSnapshot => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"face_snapshot")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"face_snapshot")?;
+                __sink.close_object()
             }
             Step::HealTargets { op, make } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 3)?;
-                __state.serialize_field("step", &"heal_targets")?;
-                __state.serialize_field("op", op)?;
-                __state.serialize_field("make", make)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"heal_targets")?;
+                ::serde::ser::entry(__sink, "op", op)?;
+                ::serde::ser::entry(__sink, "make", make)?;
+                __sink.close_object()
             }
             Step::UpdateTargets { op, remove, add } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 4)?;
-                __state.serialize_field("step", &"update_targets")?;
-                __state.serialize_field("op", op)?;
-                __state.serialize_field("remove", remove)?;
-                __state.serialize_field("add", add)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"update_targets")?;
+                ::serde::ser::entry(__sink, "op", op)?;
+                ::serde::ser::entry(__sink, "remove", remove)?;
+                ::serde::ser::entry(__sink, "add", add)?;
+                __sink.close_object()
             }
             Step::FixCoinVertices => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_coin_vertices")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_coin_vertices")?;
+                __sink.close_object()
             }
             Step::SeedDegenFaces => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"seed_degen_faces")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"seed_degen_faces")?;
+                __sink.close_object()
             }
             Step::SeedFaceProblems { null_face } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("step", &"seed_face_problems")?;
-                __state.serialize_field("null_face", null_face)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"seed_face_problems")?;
+                ::serde::ser::entry(__sink, "null_face", null_face)?;
+                __sink.close_object()
             }
             Step::FixDegenFaces => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_degen_faces")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_degen_faces")?;
+                __sink.close_object()
             }
             Step::FixDegenEdges => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_degen_edges")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_degen_edges")?;
+                __sink.close_object()
             }
             Step::FixMoveSeam => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_move_seam")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_move_seam")?;
+                __sink.close_object()
             }
             Step::FixSplitEdgesAtSeam => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_split_edges_at_seam")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_split_edges_at_seam")?;
+                __sink.close_object()
             }
             Step::FixSplitFaceAtSeams => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 1)?;
-                __state.serialize_field("step", &"fix_split_face_at_seams")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"fix_split_face_at_seams")?;
+                __sink.close_object()
             }
             Step::UpdateTracked { active, op } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 3)?;
-                __state.serialize_field("step", &"update_tracked")?;
-                __state.serialize_field("active", active)?;
-                __state.serialize_field("op", op)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"update_tracked")?;
+                ::serde::ser::entry(__sink, "active", active)?;
+                ::serde::ser::entry(__sink, "op", op)?;
+                __sink.close_object()
             }
         }
     }
@@ -1278,28 +1233,26 @@ pub(crate) enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Prob { kind, n, ops } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("case", &"prob")?;
-                __state.serialize_field("kind", kind)?;
-                __state.serialize_field("n", n)?;
-                __state.serialize_field("ops", ops)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "case", &"prob")?;
+                ::serde::ser::entry(__sink, "kind", kind)?;
+                ::serde::ser::entry(__sink, "n", n)?;
+                ::serde::ser::entry(__sink, "ops", ops)?;
+                __sink.close_object()
             }
             Inputs::Heal { brep, validate_only, init_gaps, targets, voxels, steps } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-                __state.serialize_field("case", &"heal")?;
-                __state.serialize_field("brep", brep)?;
-                __state.serialize_field("validate_only", validate_only)?;
-                __state.serialize_field("init_gaps", init_gaps)?;
-                __state.serialize_field("targets", targets)?;
-                __state.serialize_field("voxels", voxels)?;
-                __state.serialize_field("steps", steps)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "case", &"heal")?;
+                ::serde::ser::entry(__sink, "brep", brep)?;
+                ::serde::ser::entry(__sink, "validate_only", validate_only)?;
+                ::serde::ser::entry(__sink, "init_gaps", init_gaps)?;
+                ::serde::ser::entry(__sink, "targets", targets)?;
+                ::serde::ser::entry(__sink, "voxels", voxels)?;
+                ::serde::ser::entry(__sink, "steps", steps)?;
+                __sink.close_object()
             }
         }
     }
@@ -3823,6 +3776,9 @@ impl UnitDiff for Runner {
 /// (`CalcMaxEdgeFaceGap`: 20 samples of the edge curve dropped onto the face's surface).
 #[cfg(test)]
 pub(crate) mod certificates {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use std::cell::RefCell;
 
     use solidcore::geom::tol::{context_xsect_tol_3d, SmallTopoType};
@@ -4001,6 +3957,9 @@ pub(crate) mod certificates {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// #17896 (the affine knot insertion, `CPoint::affine2`): the edge-face gaps it moves

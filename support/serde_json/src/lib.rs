@@ -72,14 +72,14 @@ pub fn from_value<T: DeserializeOwned>(value: Value) -> Result<T> {
 /// Writes a value as compact JSON.
 pub fn to_string<T: ?Sized + Serialize>(value: &T) -> Result<String> {
     let mut writer = writer::Writer::compact();
-    value.serialize(&mut writer)?;
+    value.to_sink(&mut writer)?;
     Ok(writer.finish())
 }
 
 /// Writes a value as JSON that is indented by two spaces.
 pub fn to_string_pretty<T: ?Sized + Serialize>(value: &T) -> Result<String> {
     let mut writer = writer::Writer::pretty();
-    value.serialize(&mut writer)?;
+    value.to_sink(&mut writer)?;
     Ok(writer.finish())
 }
 
@@ -95,7 +95,9 @@ pub fn to_vec_pretty<T: ?Sized + Serialize>(value: &T) -> Result<Vec<u8>> {
 
 /// Turns a value into a tree.
 pub fn to_value<T: Serialize>(value: T) -> Result<Value> {
-    value.serialize(tree::Serializer)
+    let mut builder = tree::Builder::new();
+    value.to_sink(&mut builder)?;
+    Ok(builder.finish())
 }
 
 impl<'de> Deserialize<'de> for Value {

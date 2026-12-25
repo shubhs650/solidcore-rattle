@@ -84,27 +84,26 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8 + usize::from(!Option::is_none(&self.text)) + usize::from(!Option::is_none(&self.data)) + usize::from(!Option::is_none(&self.path)))?;
-        __state.serialize_field("mode", &self.mode)?;
-        __state.serialize_field("binary", &self.binary)?;
-        __state.serialize_field("version", &self.version)?;
-        __state.serialize_field("dim", &self.dim)?;
-        __state.serialize_field("persist", &self.persist)?;
-        __state.serialize_field("source", &self.source)?;
-        __state.serialize_field("pre", &self.pre)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "mode", &self.mode)?;
+        ::serde::ser::entry(__sink, "binary", &self.binary)?;
+        ::serde::ser::entry(__sink, "version", &self.version)?;
+        ::serde::ser::entry(__sink, "dim", &self.dim)?;
+        ::serde::ser::entry(__sink, "persist", &self.persist)?;
+        ::serde::ser::entry(__sink, "source", &self.source)?;
+        ::serde::ser::entry(__sink, "pre", &self.pre)?;
         if !Option::is_none(&self.text) {
-            __state.serialize_field("text", &self.text)?;
+            ::serde::ser::entry(__sink, "text", &self.text)?;
         }
         if !Option::is_none(&self.data) {
-            __state.serialize_field("data", &self.data)?;
+            ::serde::ser::entry(__sink, "data", &self.data)?;
         }
         if !Option::is_none(&self.path) {
-            __state.serialize_field("path", &self.path)?;
+            ::serde::ser::entry(__sink, "path", &self.path)?;
         }
-        __state.serialize_field("skip_lines", &self.skip_lines)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "skip_lines", &self.skip_lines)?;
+        __sink.close_object()
     }
 }
 

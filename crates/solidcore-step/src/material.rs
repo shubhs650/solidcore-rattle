@@ -17,6 +17,9 @@
 //! `SHAPE_DEFINITION_REPRESENTATION` gives as a representation of those solids. Anything else is
 //! not read: the "material as product" form (a material product the part is made from), a
 //! property of an occurrence, a density in a unit that cannot be read. Nothing here fails.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 

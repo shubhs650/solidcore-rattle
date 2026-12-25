@@ -8,6 +8,9 @@
 //! the marched points the `ssi` engine writes. Its points are the singular points the
 //! crate returns beside the curves (the `ssi` engine writes the same). The timer covers
 //! the whole call (patches in, `ssi`, filling in, curves out). No C++ is involved.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::time::Instant;
 

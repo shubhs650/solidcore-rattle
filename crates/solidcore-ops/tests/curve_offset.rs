@@ -10,6 +10,9 @@
     clippy::float_arithmetic,
     clippy::disallowed_methods // the test's own sampling and radii, not ops computing geometry
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::curve::{closest_point, offset_planar, OffsetSide};
 

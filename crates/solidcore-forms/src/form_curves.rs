@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Geometry tests for ordered curve controls and directed rim stations.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore_kernel::geom::affine_fit;
 use solidcore_kernel::{Transform, Vec3};
 
@@ -325,6 +328,9 @@ pub fn continued_control_within_roundoff(actual: Vec3, expected: Vec3, levels: u
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

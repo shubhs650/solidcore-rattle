@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::b_spline_curve_n_lib` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::b_spline_curve_n_lib::*;
+pub use ::solidcore_geometry9::nurbs::b_spline_curve_n_lib::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::error::nurbs::BSplineFailure;
@@ -45,6 +45,7 @@ use crate::surface::surface::p2::{drop_vectors, SurfaceEvaluate};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::nurbs_crv::allocate_nurb_curve;

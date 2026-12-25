@@ -18,7 +18,13 @@
     clippy::expect_used,
     clippy::panic,
     clippy::float_cmp
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+ // test helpers
 
 use serde_json::Value;
 use solidcore::curve::curve::p2::{Curve, COMPOSITE_CURVE_TYPE, OFFSET_CURVE_TYPE};

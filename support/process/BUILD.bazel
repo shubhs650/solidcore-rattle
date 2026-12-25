@@ -3,6 +3,7 @@ load("@rattle//bazel:rules.bzl", "rattle_library")
 
 rattle_library(
     name = "process",
+    const_eval = True,
     crate_edition = "2024",
     root = "src/lib.rs",
     deps = [

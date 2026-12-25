@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Arc-length sampling and branch clearances of sampled Form pipe paths.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore_kernel::eval::vec::VecExt;
 use solidcore_kernel::math::det;
@@ -246,6 +249,9 @@ pub fn clearance(chords: &[([Vec3; 2], f64)]) -> Result<f64> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

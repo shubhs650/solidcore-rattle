@@ -80,18 +80,17 @@ struct EdgeIn {
 }
 
 impl ::serde::Serialize for EdgeIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("EdgeIn", 5 + usize::from(!Option::is_none(&self.hermite)))?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("interval", &self.interval)?;
-        __state.serialize_field("same", &self.same)?;
-        __state.serialize_field("zone", &self.zone)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "interval", &self.interval)?;
+        ::serde::ser::entry(__sink, "same", &self.same)?;
+        ::serde::ser::entry(__sink, "zone", &self.zone)?;
         if !Option::is_none(&self.hermite) {
-            __state.serialize_field("hermite", &self.hermite)?;
+            ::serde::ser::entry(__sink, "hermite", &self.hermite)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -152,26 +151,25 @@ struct Input {
 }
 
 impl ::serde::Serialize for Input {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Input", 16)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("state", &self.state)?;
-        __state.serialize_field("check3d", &self.check3d)?;
-        __state.serialize_field("cross", &self.cross)?;
-        __state.serialize_field("big", &self.big)?;
-        __state.serialize_field("uv", &self.uv)?;
-        __state.serialize_field("defaults", &self.defaults)?;
-        __state.serialize_field("dim3", &self.dim3)?;
-        __state.serialize_field("rectangle", &self.rectangle)?;
-        __state.serialize_field("scale", &self.scale)?;
-        __state.serialize_field("zone", &self.zone)?;
-        __state.serialize_field("interval", &self.interval)?;
-        __state.serialize_field("source", &self.source)?;
-        __state.serialize_field("vertices", &self.vertices)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "state", &self.state)?;
+        ::serde::ser::entry(__sink, "check3d", &self.check3d)?;
+        ::serde::ser::entry(__sink, "cross", &self.cross)?;
+        ::serde::ser::entry(__sink, "big", &self.big)?;
+        ::serde::ser::entry(__sink, "uv", &self.uv)?;
+        ::serde::ser::entry(__sink, "defaults", &self.defaults)?;
+        ::serde::ser::entry(__sink, "dim3", &self.dim3)?;
+        ::serde::ser::entry(__sink, "rectangle", &self.rectangle)?;
+        ::serde::ser::entry(__sink, "scale", &self.scale)?;
+        ::serde::ser::entry(__sink, "zone", &self.zone)?;
+        ::serde::ser::entry(__sink, "interval", &self.interval)?;
+        ::serde::ser::entry(__sink, "source", &self.source)?;
+        ::serde::ser::entry(__sink, "vertices", &self.vertices)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        __sink.close_object()
     }
 }
 

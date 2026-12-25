@@ -4,6 +4,9 @@
 //! Deviations: reject unrepresentable counts and arithmetic overflow; preflight
 //! the consumed numeric payload without allocation before growing storage.
 //! Parsing remains lazy with respect to ignored trailing tokens.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::nurbs::math::NOW;
 

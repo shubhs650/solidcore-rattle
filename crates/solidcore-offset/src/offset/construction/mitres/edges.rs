@@ -2709,6 +2709,9 @@ pub fn edgeuse_vertices(brep: &Brep, eu: EdgeuseId) -> Result<(VertexId, VertexI
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     /// A closed square, 10 a side, as a degree-1 B-spline over `[0, 1]` with a span per side

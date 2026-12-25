@@ -28,8 +28,8 @@ support/spade/src/num.rs follows the interface of the Rust crate num-traits 0.2.
 
 support/serde and support/serde_json are written for this project, after the
 interfaces of the Rust crates serde 1.0.230 (https://github.com/serde-rs/serde) and
-serde_json (https://github.com/serde-rs/json). The trait signatures and the tagged
-serializer in support/serde follow serde's source, and the json! macro in
+serde_json (https://github.com/serde-rs/json). The messages of errors in support/serde
+follow serde's source, and the json! macro in
 support/serde_json is that of serde_json 1.0.157. Both crates are by David Tolnay and Erick
 Tryzelaar and are licensed under MIT or Apache-2.0, at your option; they are used
 here under Apache-2.0.

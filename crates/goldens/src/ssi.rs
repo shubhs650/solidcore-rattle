@@ -12,6 +12,9 @@
 //! ([`solidcore_ssi_engine`]) runs it from solidcore's own surfaces into the port's output
 //! form, sampled as the port's is ([`kernel`]). This is a correctness report: it never
 //! changes a unit's golden.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 pub mod case;
 pub mod engine;

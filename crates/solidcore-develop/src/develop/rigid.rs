@@ -34,6 +34,9 @@
 //! | [`Uncertainty::laid`] | (none)  |
 //!
 //! Deviations: no upstream counterpart. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::develop::DevelopFailure;
 use crate::eval::Curve2;
@@ -395,6 +398,9 @@ impl Uncertainty {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::{Rigid2, Uncertainty};
     use crate::develop::DevelopFailure;
     use crate::eval::Curve2;

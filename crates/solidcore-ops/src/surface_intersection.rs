@@ -33,6 +33,9 @@
 //! assert!(!found.curves.is_empty());
 //! # Ok::<(), solidcore_ops::Error>(())
 //! ```
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::intersect::patch as kpatch;
 use solidcore::surface::surface::p2::TsectCurveType;

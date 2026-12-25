@@ -41,7 +41,7 @@
 #![forbid(unsafe_code)]
 #![allow(unused_imports)]
 
-pub use ::solidcore_brep::*;
+pub use ::solidcore_brep8::*;
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod error;
@@ -112,5 +112,5 @@ pub use topology::VertexId;
 
 /// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
 pub mod methods {
-    pub use ::solidcore_brep::methods::*;
+    pub use ::solidcore_brep8::methods::*;
 }

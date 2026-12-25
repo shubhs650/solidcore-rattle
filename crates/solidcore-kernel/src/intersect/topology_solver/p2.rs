@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::topology_solver::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::topology_solver::p2::*;
+pub use ::solidcore_brep6::intersect::topology_solver::p2::*;
 
 use super::p1::TopologyObjects;
 use super::p1::{self, best_answer_so_far, no_object, CurveRef};
@@ -34,8 +34,8 @@ use crate::topology::face::p3::{IntersectObject, IntersectObjects, IntersectObje
 
 #[cfg(test)]
 pub mod tests {
+pub use ::solidcore_brep1::intersect::topology_solver::p2::tests::*;
 
-pub use ::solidcore_brep::intersect::topology_solver::p2::tests::*;
     use super::super::p1::tests::{scene, Obj};
     use super::*;
     use crate::math::BIG_DOUBLE;

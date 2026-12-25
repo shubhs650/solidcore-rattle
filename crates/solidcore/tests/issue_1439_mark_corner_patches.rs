@@ -11,7 +11,10 @@
 //! `ops_kernel.cpp` on the same box, has the N x N patch, whose rim splits each section at
 //! its middle too: twelve edges, 30 edges and 22 vertices left.) Off (the default), no face
 //! is marked and the body is the same.
-#![allow(clippy::unwrap_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+ // test helpers
 
 use std::collections::BTreeSet;
 

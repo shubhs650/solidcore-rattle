@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::tangent_edge` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::tangent_edge::*;
+pub use ::solidcore_brep1::query::tangent_edge::*;
 
 use crate::blend::fillet_section::certificate::{curve_derivs_over, NurbsCurve};
 use crate::blend::fillet_section::definition_box::{
@@ -25,8 +25,9 @@ use crate::topology::{edge, Brep, EdgeId, EdgeuseId};
 
 #[cfg(test)]
 pub mod tests {
+pub use ::solidcore_brep1::query::tangent_edge::tests::*;
+use crate::methods::*;
 
-pub use ::solidcore_brep::query::tangent_edge::tests::*;
     use super::*;
 
     /// The circle gate of the tube check: a circle made as a conic (rational quadratic arcs) is

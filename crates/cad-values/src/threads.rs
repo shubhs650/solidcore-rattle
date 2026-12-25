@@ -28,13 +28,13 @@ pub enum ThreadGroup {
 }
 
 impl ::serde::Serialize for ThreadGroup {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ThreadGroup::Fastener => __serializer.serialize_unit_variant("ThreadGroup", 0, "fastener"),
-            ThreadGroup::Pipe => __serializer.serialize_unit_variant("ThreadGroup", 1, "pipe"),
-            ThreadGroup::Power => __serializer.serialize_unit_variant("ThreadGroup", 2, "power"),
-            ThreadGroup::Speciality => __serializer.serialize_unit_variant("ThreadGroup", 3, "speciality"),
-            ThreadGroup::Custom => __serializer.serialize_unit_variant("ThreadGroup", 4, "custom"),
+            ThreadGroup::Fastener => __sink.put_variant("fastener"),
+            ThreadGroup::Pipe => __sink.put_variant("pipe"),
+            ThreadGroup::Power => __sink.put_variant("power"),
+            ThreadGroup::Speciality => __sink.put_variant("speciality"),
+            ThreadGroup::Custom => __sink.put_variant("custom"),
         }
     }
 }
@@ -145,39 +145,39 @@ pub enum ThreadItem {
 }
 
 impl ::serde::Serialize for ThreadItem {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ThreadItem::IsoMetricCoarse => __serializer.serialize_unit_variant("ThreadItem", 0, "iso_metric_coarse"),
-            ThreadItem::IsoMetricFine => __serializer.serialize_unit_variant("ThreadItem", 1, "iso_metric_fine"),
-            ThreadItem::Mj => __serializer.serialize_unit_variant("ThreadItem", 2, "mj"),
-            ThreadItem::Unc => __serializer.serialize_unit_variant("ThreadItem", 3, "unc"),
-            ThreadItem::Unf => __serializer.serialize_unit_variant("ThreadItem", 4, "unf"),
-            ThreadItem::Unef => __serializer.serialize_unit_variant("ThreadItem", 5, "unef"),
-            ThreadItem::UnConstantPitch => __serializer.serialize_unit_variant("ThreadItem", 6, "un_constant_pitch"),
-            ThreadItem::Uns => __serializer.serialize_unit_variant("ThreadItem", 7, "uns"),
-            ThreadItem::Unj => __serializer.serialize_unit_variant("ThreadItem", 8, "unj"),
-            ThreadItem::Npt => __serializer.serialize_unit_variant("ThreadItem", 9, "npt"),
-            ThreadItem::Nptf => __serializer.serialize_unit_variant("ThreadItem", 10, "nptf"),
-            ThreadItem::Npsm => __serializer.serialize_unit_variant("ThreadItem", 11, "npsm"),
-            ThreadItem::Npsl => __serializer.serialize_unit_variant("ThreadItem", 12, "npsl"),
-            ThreadItem::Npsh => __serializer.serialize_unit_variant("ThreadItem", 13, "npsh"),
-            ThreadItem::BsppG => __serializer.serialize_unit_variant("ThreadItem", 14, "bspp_g"),
-            ThreadItem::BsptR => __serializer.serialize_unit_variant("ThreadItem", 15, "bspt_r"),
-            ThreadItem::Pg => __serializer.serialize_unit_variant("ThreadItem", 16, "pg"),
-            ThreadItem::Acme => __serializer.serialize_unit_variant("ThreadItem", 17, "acme"),
-            ThreadItem::StubAcme => __serializer.serialize_unit_variant("ThreadItem", 18, "stub_acme"),
-            ThreadItem::Trapezoidal => __serializer.serialize_unit_variant("ThreadItem", 19, "trapezoidal"),
-            ThreadItem::Square => __serializer.serialize_unit_variant("ThreadItem", 20, "square"),
-            ThreadItem::ButtressMetric => __serializer.serialize_unit_variant("ThreadItem", 21, "buttress_metric"),
-            ThreadItem::ButtressInch => __serializer.serialize_unit_variant("ThreadItem", 22, "buttress_inch"),
-            ThreadItem::WhitworthBsw => __serializer.serialize_unit_variant("ThreadItem", 23, "whitworth_bsw"),
-            ThreadItem::WhitworthBsf => __serializer.serialize_unit_variant("ThreadItem", 24, "whitworth_bsf"),
-            ThreadItem::Ba => __serializer.serialize_unit_variant("ThreadItem", 25, "ba"),
-            ThreadItem::Knuckle => __serializer.serialize_unit_variant("ThreadItem", 26, "knuckle"),
-            ThreadItem::StiInch => __serializer.serialize_unit_variant("ThreadItem", 27, "sti_inch"),
-            ThreadItem::StiMetric => __serializer.serialize_unit_variant("ThreadItem", 28, "sti_metric"),
-            ThreadItem::CameraFilter => __serializer.serialize_unit_variant("ThreadItem", 29, "camera_filter"),
-            ThreadItem::Custom => __serializer.serialize_unit_variant("ThreadItem", 30, "custom"),
+            ThreadItem::IsoMetricCoarse => __sink.put_variant("iso_metric_coarse"),
+            ThreadItem::IsoMetricFine => __sink.put_variant("iso_metric_fine"),
+            ThreadItem::Mj => __sink.put_variant("mj"),
+            ThreadItem::Unc => __sink.put_variant("unc"),
+            ThreadItem::Unf => __sink.put_variant("unf"),
+            ThreadItem::Unef => __sink.put_variant("unef"),
+            ThreadItem::UnConstantPitch => __sink.put_variant("un_constant_pitch"),
+            ThreadItem::Uns => __sink.put_variant("uns"),
+            ThreadItem::Unj => __sink.put_variant("unj"),
+            ThreadItem::Npt => __sink.put_variant("npt"),
+            ThreadItem::Nptf => __sink.put_variant("nptf"),
+            ThreadItem::Npsm => __sink.put_variant("npsm"),
+            ThreadItem::Npsl => __sink.put_variant("npsl"),
+            ThreadItem::Npsh => __sink.put_variant("npsh"),
+            ThreadItem::BsppG => __sink.put_variant("bspp_g"),
+            ThreadItem::BsptR => __sink.put_variant("bspt_r"),
+            ThreadItem::Pg => __sink.put_variant("pg"),
+            ThreadItem::Acme => __sink.put_variant("acme"),
+            ThreadItem::StubAcme => __sink.put_variant("stub_acme"),
+            ThreadItem::Trapezoidal => __sink.put_variant("trapezoidal"),
+            ThreadItem::Square => __sink.put_variant("square"),
+            ThreadItem::ButtressMetric => __sink.put_variant("buttress_metric"),
+            ThreadItem::ButtressInch => __sink.put_variant("buttress_inch"),
+            ThreadItem::WhitworthBsw => __sink.put_variant("whitworth_bsw"),
+            ThreadItem::WhitworthBsf => __sink.put_variant("whitworth_bsf"),
+            ThreadItem::Ba => __sink.put_variant("ba"),
+            ThreadItem::Knuckle => __sink.put_variant("knuckle"),
+            ThreadItem::StiInch => __sink.put_variant("sti_inch"),
+            ThreadItem::StiMetric => __sink.put_variant("sti_metric"),
+            ThreadItem::CameraFilter => __sink.put_variant("camera_filter"),
+            ThreadItem::Custom => __sink.put_variant("custom"),
         }
     }
 }
@@ -352,20 +352,19 @@ pub struct CatalogueItem {
 }
 
 impl ::serde::Serialize for CatalogueItem {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CatalogueItem", 10)?;
-        __state.serialize_field("item", &self.item)?;
-        __state.serialize_field("name", &self.name)?;
-        __state.serialize_field("group", &self.group)?;
-        __state.serialize_field("group_name", &self.group_name)?;
-        __state.serialize_field("family", &self.family)?;
-        __state.serialize_field("sides", &self.sides)?;
-        __state.serialize_field("unit", &self.unit)?;
-        __state.serialize_field("profile", &self.profile)?;
-        __state.serialize_field("off_list_sizes", &self.off_list_sizes)?;
-        __state.serialize_field("tip", &self.tip)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "item", &self.item)?;
+        ::serde::ser::entry(__sink, "name", &self.name)?;
+        ::serde::ser::entry(__sink, "group", &self.group)?;
+        ::serde::ser::entry(__sink, "group_name", &self.group_name)?;
+        ::serde::ser::entry(__sink, "family", &self.family)?;
+        ::serde::ser::entry(__sink, "sides", &self.sides)?;
+        ::serde::ser::entry(__sink, "unit", &self.unit)?;
+        ::serde::ser::entry(__sink, "profile", &self.profile)?;
+        ::serde::ser::entry(__sink, "off_list_sizes", &self.off_list_sizes)?;
+        ::serde::ser::entry(__sink, "tip", &self.tip)?;
+        __sink.close_object()
     }
 }
 
@@ -428,10 +427,10 @@ pub enum ThreadFamily {
 }
 
 impl ::serde::Serialize for ThreadFamily {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ThreadFamily::IsoMetric => __serializer.serialize_unit_variant("ThreadFamily", 0, "iso_metric"),
-            ThreadFamily::Unified => __serializer.serialize_unit_variant("ThreadFamily", 1, "unified"),
+            ThreadFamily::IsoMetric => __sink.put_variant("iso_metric"),
+            ThreadFamily::Unified => __sink.put_variant("unified"),
         }
     }
 }
@@ -467,12 +466,11 @@ pub struct ThreadSides {
 }
 
 impl ::serde::Serialize for ThreadSides {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ThreadSides", 2)?;
-        __state.serialize_field("external", &self.external)?;
-        __state.serialize_field("internal", &self.internal)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "external", &self.external)?;
+        ::serde::ser::entry(__sink, "internal", &self.internal)?;
+        __sink.close_object()
     }
 }
 
@@ -509,9 +507,9 @@ pub enum TipStandard {
 }
 
 impl ::serde::Serialize for TipStandard {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            TipStandard::Iso4753 => __serializer.serialize_unit_variant("TipStandard", 0, "iso4753"),
+            TipStandard::Iso4753 => __sink.put_variant("iso4753"),
         }
     }
 }
@@ -546,10 +544,10 @@ pub enum FitRule {
 }
 
 impl ::serde::Serialize for FitRule {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            FitRule::Nominal => __serializer.serialize_unit_variant("FitRule", 0, "nominal"),
-            FitRule::DrillOnly => __serializer.serialize_unit_variant("FitRule", 1, "drill_only"),
+            FitRule::Nominal => __sink.put_variant("nominal"),
+            FitRule::DrillOnly => __sink.put_variant("drill_only"),
         }
     }
 }
@@ -595,14 +593,14 @@ pub enum CustomProfile {
 }
 
 impl ::serde::Serialize for CustomProfile {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            CustomProfile::V(__field0) => __serializer.serialize_newtype_variant("CustomProfile", 0, "v", __field0),
-            CustomProfile::Trapezoidal => __serializer.serialize_unit_variant("CustomProfile", 1, "trapezoidal"),
-            CustomProfile::Acme => __serializer.serialize_unit_variant("CustomProfile", 2, "acme"),
-            CustomProfile::MetricButtress => __serializer.serialize_unit_variant("CustomProfile", 3, "metric_buttress"),
-            CustomProfile::InchButtress => __serializer.serialize_unit_variant("CustomProfile", 4, "inch_buttress"),
-            CustomProfile::Square => __serializer.serialize_unit_variant("CustomProfile", 5, "square"),
+            CustomProfile::V(__field0) => ::serde::ser::variant(__sink, "v", __field0),
+            CustomProfile::Trapezoidal => __sink.put_variant("trapezoidal"),
+            CustomProfile::Acme => __sink.put_variant("acme"),
+            CustomProfile::MetricButtress => __sink.put_variant("metric_buttress"),
+            CustomProfile::InchButtress => __sink.put_variant("inch_buttress"),
+            CustomProfile::Square => __sink.put_variant("square"),
         }
     }
 }
@@ -654,10 +652,10 @@ pub enum ThreadUnit {
 }
 
 impl ::serde::Serialize for ThreadUnit {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ThreadUnit::Inch => __serializer.serialize_unit_variant("ThreadUnit", 0, "inch"),
-            ThreadUnit::Millimetre => __serializer.serialize_unit_variant("ThreadUnit", 1, "millimetre"),
+            ThreadUnit::Inch => __sink.put_variant("inch"),
+            ThreadUnit::Millimetre => __sink.put_variant("millimetre"),
         }
     }
 }
@@ -693,10 +691,10 @@ pub enum ThreadSide {
 }
 
 impl ::serde::Serialize for ThreadSide {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ThreadSide::External => __serializer.serialize_unit_variant("ThreadSide", 0, "external"),
-            ThreadSide::Internal => __serializer.serialize_unit_variant("ThreadSide", 1, "internal"),
+            ThreadSide::External => __sink.put_variant("external"),
+            ThreadSide::Internal => __sink.put_variant("internal"),
         }
     }
 }
@@ -742,14 +740,14 @@ pub enum ThreadProfile {
 }
 
 impl ::serde::Serialize for ThreadProfile {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ThreadProfile::V => __serializer.serialize_unit_variant("ThreadProfile", 0, "v"),
-            ThreadProfile::RoundedV => __serializer.serialize_unit_variant("ThreadProfile", 1, "rounded_v"),
-            ThreadProfile::Trapezoidal => __serializer.serialize_unit_variant("ThreadProfile", 2, "trapezoidal"),
-            ThreadProfile::Buttress => __serializer.serialize_unit_variant("ThreadProfile", 3, "buttress"),
-            ThreadProfile::Round => __serializer.serialize_unit_variant("ThreadProfile", 4, "round"),
-            ThreadProfile::Square => __serializer.serialize_unit_variant("ThreadProfile", 5, "square"),
+            ThreadProfile::V => __sink.put_variant("v"),
+            ThreadProfile::RoundedV => __sink.put_variant("rounded_v"),
+            ThreadProfile::Trapezoidal => __sink.put_variant("trapezoidal"),
+            ThreadProfile::Buttress => __sink.put_variant("buttress"),
+            ThreadProfile::Round => __sink.put_variant("round"),
+            ThreadProfile::Square => __sink.put_variant("square"),
         }
     }
 }
@@ -809,14 +807,13 @@ pub struct ThreadForm {
 }
 
 impl ::serde::Serialize for ThreadForm {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ThreadForm", 4)?;
-        __state.serialize_field("profile", &self.profile)?;
-        __state.serialize_field("flanks", &self.flanks)?;
-        __state.serialize_field("included_angle", &self.included_angle)?;
-        __state.serialize_field("taper", &self.taper)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "profile", &self.profile)?;
+        ::serde::ser::entry(__sink, "flanks", &self.flanks)?;
+        ::serde::ser::entry(__sink, "included_angle", &self.included_angle)?;
+        ::serde::ser::entry(__sink, "taper", &self.taper)?;
+        __sink.close_object()
     }
 }
 
@@ -887,24 +884,23 @@ pub struct ThreadDimensions {
 }
 
 impl ::serde::Serialize for ThreadDimensions {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ThreadDimensions", 14)?;
-        __state.serialize_field("unit", &self.unit)?;
-        __state.serialize_field("major", &self.major)?;
-        __state.serialize_field("pitch", &self.pitch)?;
-        __state.serialize_field("tpi", &self.tpi)?;
-        __state.serialize_field("pitch_diameter", &self.pitch_diameter)?;
-        __state.serialize_field("minor_internal", &self.minor_internal)?;
-        __state.serialize_field("root_external", &self.root_external)?;
-        __state.serialize_field("major_internal", &self.major_internal)?;
-        __state.serialize_field("thread_height", &self.thread_height)?;
-        __state.serialize_field("crest_clearance", &self.crest_clearance)?;
-        __state.serialize_field("root_radius", &self.root_radius)?;
-        __state.serialize_field("crest_root_radius", &self.crest_root_radius)?;
-        __state.serialize_field("pitch_diameter_at_small_end", &self.pitch_diameter_at_small_end)?;
-        __state.serialize_field("effective_thread_length", &self.effective_thread_length)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "unit", &self.unit)?;
+        ::serde::ser::entry(__sink, "major", &self.major)?;
+        ::serde::ser::entry(__sink, "pitch", &self.pitch)?;
+        ::serde::ser::entry(__sink, "tpi", &self.tpi)?;
+        ::serde::ser::entry(__sink, "pitch_diameter", &self.pitch_diameter)?;
+        ::serde::ser::entry(__sink, "minor_internal", &self.minor_internal)?;
+        ::serde::ser::entry(__sink, "root_external", &self.root_external)?;
+        ::serde::ser::entry(__sink, "major_internal", &self.major_internal)?;
+        ::serde::ser::entry(__sink, "thread_height", &self.thread_height)?;
+        ::serde::ser::entry(__sink, "crest_clearance", &self.crest_clearance)?;
+        ::serde::ser::entry(__sink, "root_radius", &self.root_radius)?;
+        ::serde::ser::entry(__sink, "crest_root_radius", &self.crest_root_radius)?;
+        ::serde::ser::entry(__sink, "pitch_diameter_at_small_end", &self.pitch_diameter_at_small_end)?;
+        ::serde::ser::entry(__sink, "effective_thread_length", &self.effective_thread_length)?;
+        __sink.close_object()
     }
 }
 
@@ -981,12 +977,11 @@ pub struct ThreadClass {
 }
 
 impl ::serde::Serialize for ThreadClass {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ThreadClass", 2)?;
-        __state.serialize_field("name", &self.name)?;
-        __state.serialize_field("side", &self.side)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "name", &self.name)?;
+        ::serde::ser::entry(__sink, "side", &self.side)?;
+        __sink.close_object()
     }
 }
 
@@ -1029,12 +1024,12 @@ pub enum RuleBasis {
 }
 
 impl ::serde::Serialize for RuleBasis {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            RuleBasis::StatedInAFreeSource => __serializer.serialize_unit_variant("RuleBasis", 0, "stated_in_a_free_source"),
-            RuleBasis::StatedDetailsInferred => __serializer.serialize_unit_variant("RuleBasis", 1, "stated_details_inferred"),
-            RuleBasis::InferredFromTheNumbers => __serializer.serialize_unit_variant("RuleBasis", 2, "inferred_from_the_numbers"),
-            RuleBasis::NoRuleATrueInput => __serializer.serialize_unit_variant("RuleBasis", 3, "no_rule_a_true_input"),
+            RuleBasis::StatedInAFreeSource => __sink.put_variant("stated_in_a_free_source"),
+            RuleBasis::StatedDetailsInferred => __sink.put_variant("stated_details_inferred"),
+            RuleBasis::InferredFromTheNumbers => __sink.put_variant("inferred_from_the_numbers"),
+            RuleBasis::NoRuleATrueInput => __sink.put_variant("no_rule_a_true_input"),
         }
     }
 }
@@ -1082,13 +1077,12 @@ pub struct FamilyStanding {
 }
 
 impl ::serde::Serialize for FamilyStanding {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("FamilyStanding", 3)?;
-        __state.serialize_field("sizes", &self.sizes)?;
-        __state.serialize_field("dimensions", &self.dimensions)?;
-        __state.serialize_field("sources", &self.sources)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "sizes", &self.sizes)?;
+        ::serde::ser::entry(__sink, "dimensions", &self.dimensions)?;
+        ::serde::ser::entry(__sink, "sources", &self.sources)?;
+        __sink.close_object()
     }
 }
 
@@ -1137,26 +1131,23 @@ pub enum ThreadStanding {
 }
 
 impl ::serde::Serialize for ThreadStanding {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             ThreadStanding::Standard => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadStanding", 1)?;
-                __state.serialize_field("type", &"standard")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"standard")?;
+                __sink.close_object()
             }
             ThreadStanding::Publishers { account } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadStanding", 2)?;
-                __state.serialize_field("type", &"publishers")?;
-                __state.serialize_field("account", account)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"publishers")?;
+                ::serde::ser::entry(__sink, "account", account)?;
+                __sink.close_object()
             }
             ThreadStanding::UserDefined => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadStanding", 1)?;
-                __state.serialize_field("type", &"user_defined")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"user_defined")?;
+                __sink.close_object()
             }
         }
     }
@@ -1244,25 +1235,24 @@ pub struct CatalogueThread {
 }
 
 impl ::serde::Serialize for CatalogueThread {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CatalogueThread", 15)?;
-        __state.serialize_field("designation", &self.designation)?;
-        __state.serialize_field("listed", &self.listed)?;
-        __state.serialize_field("starts", &self.starts)?;
-        __state.serialize_field("left_hand", &self.left_hand)?;
-        __state.serialize_field("class", &self.class)?;
-        __state.serialize_field("item", &self.item)?;
-        __state.serialize_field("group", &self.group)?;
-        __state.serialize_field("unit", &self.unit)?;
-        __state.serialize_field("dimensions", &self.dimensions)?;
-        __state.serialize_field("dimensions_mm", &self.dimensions_mm)?;
-        __state.serialize_field("form", &self.form)?;
-        __state.serialize_field("classes", &self.classes)?;
-        __state.serialize_field("standing", &self.standing)?;
-        __state.serialize_field("nominal", &self.nominal)?;
-        __state.serialize_field("custom", &self.custom)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "designation", &self.designation)?;
+        ::serde::ser::entry(__sink, "listed", &self.listed)?;
+        ::serde::ser::entry(__sink, "starts", &self.starts)?;
+        ::serde::ser::entry(__sink, "left_hand", &self.left_hand)?;
+        ::serde::ser::entry(__sink, "class", &self.class)?;
+        ::serde::ser::entry(__sink, "item", &self.item)?;
+        ::serde::ser::entry(__sink, "group", &self.group)?;
+        ::serde::ser::entry(__sink, "unit", &self.unit)?;
+        ::serde::ser::entry(__sink, "dimensions", &self.dimensions)?;
+        ::serde::ser::entry(__sink, "dimensions_mm", &self.dimensions_mm)?;
+        ::serde::ser::entry(__sink, "form", &self.form)?;
+        ::serde::ser::entry(__sink, "classes", &self.classes)?;
+        ::serde::ser::entry(__sink, "standing", &self.standing)?;
+        ::serde::ser::entry(__sink, "nominal", &self.nominal)?;
+        ::serde::ser::entry(__sink, "custom", &self.custom)?;
+        __sink.close_object()
     }
 }
 
@@ -1348,16 +1338,15 @@ pub struct SizeLimits {
 }
 
 impl ::serde::Serialize for SizeLimits {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SizeLimits", 6)?;
-        __state.serialize_field("major_max", &self.major_max)?;
-        __state.serialize_field("major_min", &self.major_min)?;
-        __state.serialize_field("pitch_max", &self.pitch_max)?;
-        __state.serialize_field("pitch_min", &self.pitch_min)?;
-        __state.serialize_field("minor_max", &self.minor_max)?;
-        __state.serialize_field("minor_min", &self.minor_min)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "major_max", &self.major_max)?;
+        ::serde::ser::entry(__sink, "major_min", &self.major_min)?;
+        ::serde::ser::entry(__sink, "pitch_max", &self.pitch_max)?;
+        ::serde::ser::entry(__sink, "pitch_min", &self.pitch_min)?;
+        ::serde::ser::entry(__sink, "minor_max", &self.minor_max)?;
+        ::serde::ser::entry(__sink, "minor_min", &self.minor_min)?;
+        __sink.close_object()
     }
 }
 
@@ -1405,9 +1394,9 @@ pub enum RestsOn {
 }
 
 impl ::serde::Serialize for RestsOn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            RestsOn::PitchDiameterTolerance => __serializer.serialize_unit_variant("RestsOn", 0, "pitch_diameter_tolerance"),
+            RestsOn::PitchDiameterTolerance => __sink.put_variant("pitch_diameter_tolerance"),
         }
     }
 }
@@ -1460,63 +1449,54 @@ pub enum LimitsProvenance {
 }
 
 impl ::serde::Serialize for LimitsProvenance {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             LimitsProvenance::HandbookTable => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LimitsProvenance", 1)?;
-                __state.serialize_field("type", &"handbook_table")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"handbook_table")?;
+                __sink.close_object()
             }
             LimitsProvenance::HandbookConstruction => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LimitsProvenance", 1)?;
-                __state.serialize_field("type", &"handbook_construction")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"handbook_construction")?;
+                __sink.close_object()
             }
             LimitsProvenance::SpecificationTable => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LimitsProvenance", 1)?;
-                __state.serialize_field("type", &"specification_table")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"specification_table")?;
+                __sink.close_object()
             }
             LimitsProvenance::SpecificationConstruction => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LimitsProvenance", 1)?;
-                __state.serialize_field("type", &"specification_construction")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"specification_construction")?;
+                __sink.close_object()
             }
             LimitsProvenance::Table => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LimitsProvenance", 1)?;
-                __state.serialize_field("type", &"table")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"table")?;
+                __sink.close_object()
             }
             LimitsProvenance::Formula => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LimitsProvenance", 1)?;
-                __state.serialize_field("type", &"formula")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"formula")?;
+                __sink.close_object()
             }
             LimitsProvenance::Standard => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LimitsProvenance", 1)?;
-                __state.serialize_field("type", &"standard")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"standard")?;
+                __sink.close_object()
             }
             LimitsProvenance::TwoPublishers { rests_on } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LimitsProvenance", 2)?;
-                __state.serialize_field("type", &"two_publishers")?;
-                __state.serialize_field("rests_on", rests_on)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"two_publishers")?;
+                ::serde::ser::entry(__sink, "rests_on", rests_on)?;
+                __sink.close_object()
             }
             LimitsProvenance::ReferencePage { rests_on } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LimitsProvenance", 2)?;
-                __state.serialize_field("type", &"reference_page")?;
-                __state.serialize_field("rests_on", rests_on)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"reference_page")?;
+                ::serde::ser::entry(__sink, "rests_on", rests_on)?;
+                __sink.close_object()
             }
         }
     }
@@ -1589,16 +1569,15 @@ pub struct ClassLimits {
 }
 
 impl ::serde::Serialize for ClassLimits {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ClassLimits", 6)?;
-        __state.serialize_field("class", &self.class)?;
-        __state.serialize_field("side", &self.side)?;
-        __state.serialize_field("unit", &self.unit)?;
-        __state.serialize_field("limits", &self.limits)?;
-        __state.serialize_field("limits_mm", &self.limits_mm)?;
-        __state.serialize_field("provenance", &self.provenance)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "class", &self.class)?;
+        ::serde::ser::entry(__sink, "side", &self.side)?;
+        ::serde::ser::entry(__sink, "unit", &self.unit)?;
+        ::serde::ser::entry(__sink, "limits", &self.limits)?;
+        ::serde::ser::entry(__sink, "limits_mm", &self.limits_mm)?;
+        ::serde::ser::entry(__sink, "provenance", &self.provenance)?;
+        __sink.close_object()
     }
 }
 
@@ -1659,15 +1638,15 @@ pub enum DrillTable {
 }
 
 impl ::serde::Serialize for DrillTable {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            DrillTable::MetricCoarse => __serializer.serialize_unit_variant("DrillTable", 0, "metric_coarse"),
-            DrillTable::MetricFine => __serializer.serialize_unit_variant("DrillTable", 1, "metric_fine"),
-            DrillTable::Unc => __serializer.serialize_unit_variant("DrillTable", 2, "unc"),
-            DrillTable::Unf => __serializer.serialize_unit_variant("DrillTable", 3, "unf"),
-            DrillTable::G => __serializer.serialize_unit_variant("DrillTable", 4, "g"),
-            DrillTable::Rp => __serializer.serialize_unit_variant("DrillTable", 5, "rp"),
-            DrillTable::Handbook => __serializer.serialize_unit_variant("DrillTable", 6, "handbook"),
+            DrillTable::MetricCoarse => __sink.put_variant("metric_coarse"),
+            DrillTable::MetricFine => __sink.put_variant("metric_fine"),
+            DrillTable::Unc => __sink.put_variant("unc"),
+            DrillTable::Unf => __sink.put_variant("unf"),
+            DrillTable::G => __sink.put_variant("g"),
+            DrillTable::Rp => __sink.put_variant("rp"),
+            DrillTable::Handbook => __sink.put_variant("handbook"),
         }
     }
 }
@@ -1729,26 +1708,23 @@ pub enum TapDrillFrom {
 }
 
 impl ::serde::Serialize for TapDrillFrom {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             TapDrillFrom::Table { table } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("TapDrillFrom", 2)?;
-                __state.serialize_field("type", &"table")?;
-                __state.serialize_field("table", table)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"table")?;
+                ::serde::ser::entry(__sink, "table", table)?;
+                __sink.close_object()
             }
             TapDrillFrom::PgRule => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("TapDrillFrom", 1)?;
-                __state.serialize_field("type", &"pg_rule")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"pg_rule")?;
+                __sink.close_object()
             }
             TapDrillFrom::BasicMinor => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("TapDrillFrom", 1)?;
-                __state.serialize_field("type", &"basic_minor")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"basic_minor")?;
+                __sink.close_object()
             }
         }
     }
@@ -1793,11 +1769,11 @@ pub enum DrillClass {
 }
 
 impl ::serde::Serialize for DrillClass {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            DrillClass::Iso => __serializer.serialize_unit_variant("DrillClass", 0, "iso_2306"),
-            DrillClass::B1And2B => __serializer.serialize_unit_variant("DrillClass", 1, "1b_and_2b"),
-            DrillClass::B3 => __serializer.serialize_unit_variant("DrillClass", 2, "3b"),
+            DrillClass::Iso => __sink.put_variant("iso_2306"),
+            DrillClass::B1And2B => __sink.put_variant("1b_and_2b"),
+            DrillClass::B3 => __sink.put_variant("3b"),
         }
     }
 }
@@ -1840,11 +1816,11 @@ pub enum DrillEditions {
 }
 
 impl ::serde::Serialize for DrillEditions {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            DrillEditions::Both => __serializer.serialize_unit_variant("DrillEditions", 0, "both"),
-            DrillEditions::Only1969 => __serializer.serialize_unit_variant("DrillEditions", 1, "only1969"),
-            DrillEditions::Only1991 => __serializer.serialize_unit_variant("DrillEditions", 2, "only1991"),
+            DrillEditions::Both => __sink.put_variant("both"),
+            DrillEditions::Only1969 => __sink.put_variant("only1969"),
+            DrillEditions::Only1991 => __sink.put_variant("only1991"),
         }
     }
 }
@@ -1887,11 +1863,11 @@ pub enum DrillQuantity {
 }
 
 impl ::serde::Serialize for DrillQuantity {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            DrillQuantity::PercentOfThread => __serializer.serialize_unit_variant("DrillQuantity", 0, "percent_of_thread"),
-            DrillQuantity::ProbableOversize => __serializer.serialize_unit_variant("DrillQuantity", 1, "probable_oversize"),
-            DrillQuantity::PercentAtProbableHole => __serializer.serialize_unit_variant("DrillQuantity", 2, "percent_at_probable_hole"),
+            DrillQuantity::PercentOfThread => __sink.put_variant("percent_of_thread"),
+            DrillQuantity::ProbableOversize => __sink.put_variant("probable_oversize"),
+            DrillQuantity::PercentAtProbableHole => __sink.put_variant("percent_at_probable_hole"),
         }
     }
 }
@@ -1933,13 +1909,12 @@ pub struct KeptDrillCell {
 }
 
 impl ::serde::Serialize for KeptDrillCell {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("KeptDrillCell", 3)?;
-        __state.serialize_field("quantity", &self.quantity)?;
-        __state.serialize_field("printed", &self.printed)?;
-        __state.serialize_field("rule", &self.rule)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "quantity", &self.quantity)?;
+        ::serde::ser::entry(__sink, "printed", &self.printed)?;
+        ::serde::ser::entry(__sink, "rule", &self.rule)?;
+        __sink.close_object()
     }
 }
 
@@ -2007,23 +1982,22 @@ pub struct TableDrill {
 }
 
 impl ::serde::Serialize for TableDrill {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("TableDrill", 13)?;
-        __state.serialize_field("class", &self.class)?;
-        __state.serialize_field("diameter", &self.diameter)?;
-        __state.serialize_field("unit", &self.unit)?;
-        __state.serialize_field("diameter_mm", &self.diameter_mm)?;
-        __state.serialize_field("fraction", &self.fraction)?;
-        __state.serialize_field("percent_of_thread", &self.percent_of_thread)?;
-        __state.serialize_field("probable_oversize", &self.probable_oversize)?;
-        __state.serialize_field("probable_hole", &self.probable_hole)?;
-        __state.serialize_field("probable_hole_mm", &self.probable_hole_mm)?;
-        __state.serialize_field("percent_at_probable_hole", &self.percent_at_probable_hole)?;
-        __state.serialize_field("not_in_iso_r_235", &self.not_in_iso_r_235)?;
-        __state.serialize_field("editions", &self.editions)?;
-        __state.serialize_field("kept_as_printed", &self.kept_as_printed)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "class", &self.class)?;
+        ::serde::ser::entry(__sink, "diameter", &self.diameter)?;
+        ::serde::ser::entry(__sink, "unit", &self.unit)?;
+        ::serde::ser::entry(__sink, "diameter_mm", &self.diameter_mm)?;
+        ::serde::ser::entry(__sink, "fraction", &self.fraction)?;
+        ::serde::ser::entry(__sink, "percent_of_thread", &self.percent_of_thread)?;
+        ::serde::ser::entry(__sink, "probable_oversize", &self.probable_oversize)?;
+        ::serde::ser::entry(__sink, "probable_hole", &self.probable_hole)?;
+        ::serde::ser::entry(__sink, "probable_hole_mm", &self.probable_hole_mm)?;
+        ::serde::ser::entry(__sink, "percent_at_probable_hole", &self.percent_at_probable_hole)?;
+        ::serde::ser::entry(__sink, "not_in_iso_r_235", &self.not_in_iso_r_235)?;
+        ::serde::ser::entry(__sink, "editions", &self.editions)?;
+        ::serde::ser::entry(__sink, "kept_as_printed", &self.kept_as_printed)?;
+        __sink.close_object()
     }
 }
 
@@ -2097,13 +2071,12 @@ pub struct TapDrill {
 }
 
 impl ::serde::Serialize for TapDrill {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("TapDrill", 3)?;
-        __state.serialize_field("from", &self.from)?;
-        __state.serialize_field("diameter_mm", &self.diameter_mm)?;
-        __state.serialize_field("drill", &self.drill)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "from", &self.from)?;
+        ::serde::ser::entry(__sink, "diameter_mm", &self.diameter_mm)?;
+        ::serde::ser::entry(__sink, "drill", &self.drill)?;
+        __sink.close_object()
     }
 }
 
@@ -2149,13 +2122,12 @@ pub struct DefaultDrill {
 }
 
 impl ::serde::Serialize for DefaultDrill {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("DefaultDrill", 3)?;
-        __state.serialize_field("diameter_mm", &self.diameter_mm)?;
-        __state.serialize_field("unit", &self.unit)?;
-        __state.serialize_field("from_table", &self.from_table)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "diameter_mm", &self.diameter_mm)?;
+        ::serde::ser::entry(__sink, "unit", &self.unit)?;
+        ::serde::ser::entry(__sink, "from_table", &self.from_table)?;
+        __sink.close_object()
     }
 }
 
@@ -2229,21 +2201,20 @@ pub struct ThreadGroove {
 }
 
 impl ::serde::Serialize for ThreadGroove {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ThreadGroove", 11)?;
-        __state.serialize_field("flank_lo", &self.flank_lo)?;
-        __state.serialize_field("flank_hi", &self.flank_hi)?;
-        __state.serialize_field("crest_r", &self.crest_r)?;
-        __state.serialize_field("crest_flat", &self.crest_flat)?;
-        __state.serialize_field("root_r", &self.root_r)?;
-        __state.serialize_field("basic_depth", &self.basic_depth)?;
-        __state.serialize_field("internal", &self.internal)?;
-        __state.serialize_field("taper", &self.taper)?;
-        __state.serialize_field("gauge_length", &self.gauge_length)?;
-        __state.serialize_field("thread_length", &self.thread_length)?;
-        __state.serialize_field("pitch", &self.pitch)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "flank_lo", &self.flank_lo)?;
+        ::serde::ser::entry(__sink, "flank_hi", &self.flank_hi)?;
+        ::serde::ser::entry(__sink, "crest_r", &self.crest_r)?;
+        ::serde::ser::entry(__sink, "crest_flat", &self.crest_flat)?;
+        ::serde::ser::entry(__sink, "root_r", &self.root_r)?;
+        ::serde::ser::entry(__sink, "basic_depth", &self.basic_depth)?;
+        ::serde::ser::entry(__sink, "internal", &self.internal)?;
+        ::serde::ser::entry(__sink, "taper", &self.taper)?;
+        ::serde::ser::entry(__sink, "gauge_length", &self.gauge_length)?;
+        ::serde::ser::entry(__sink, "thread_length", &self.thread_length)?;
+        ::serde::ser::entry(__sink, "pitch", &self.pitch)?;
+        __sink.close_object()
     }
 }
 
@@ -2370,81 +2341,71 @@ pub enum ThreadRefusal {
 }
 
 impl ::serde::Serialize for ThreadRefusal {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             ThreadRefusal::NotFinite { what } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 2)?;
-                __state.serialize_field("type", &"not_finite")?;
-                __state.serialize_field("what", what)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"not_finite")?;
+                ::serde::ser::entry(__sink, "what", what)?;
+                __sink.close_object()
             }
             ThreadRefusal::OutOfRange { what, value, above, up_to } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 5)?;
-                __state.serialize_field("type", &"out_of_range")?;
-                __state.serialize_field("what", what)?;
-                __state.serialize_field("value", value)?;
-                __state.serialize_field("above", above)?;
-                __state.serialize_field("up_to", up_to)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"out_of_range")?;
+                ::serde::ser::entry(__sink, "what", what)?;
+                ::serde::ser::entry(__sink, "value", value)?;
+                ::serde::ser::entry(__sink, "above", above)?;
+                ::serde::ser::entry(__sink, "up_to", up_to)?;
+                __sink.close_object()
             }
             ThreadRefusal::Invalid { why } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 2)?;
-                __state.serialize_field("type", &"invalid")?;
-                __state.serialize_field("why", why)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"invalid")?;
+                ::serde::ser::entry(__sink, "why", why)?;
+                __sink.close_object()
             }
             ThreadRefusal::NotFound { what } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 2)?;
-                __state.serialize_field("type", &"not_found")?;
-                __state.serialize_field("what", what)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"not_found")?;
+                ::serde::ser::entry(__sink, "what", what)?;
+                __sink.close_object()
             }
             ThreadRefusal::Arithmetic { what } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 2)?;
-                __state.serialize_field("type", &"arithmetic")?;
-                __state.serialize_field("what", what)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"arithmetic")?;
+                ::serde::ser::entry(__sink, "what", what)?;
+                __sink.close_object()
             }
             ThreadRefusal::ClassNotOffered { class } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 2)?;
-                __state.serialize_field("type", &"class_not_offered")?;
-                __state.serialize_field("class", class)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"class_not_offered")?;
+                ::serde::ser::entry(__sink, "class", class)?;
+                __sink.close_object()
             }
             ThreadRefusal::NotAClass { class } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 2)?;
-                __state.serialize_field("type", &"not_a_class")?;
-                __state.serialize_field("class", class)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"not_a_class")?;
+                ::serde::ser::entry(__sink, "class", class)?;
+                __sink.close_object()
             }
             ThreadRefusal::RepeatedClass { class } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 2)?;
-                __state.serialize_field("type", &"repeated_class")?;
-                __state.serialize_field("class", class)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"repeated_class")?;
+                ::serde::ser::entry(__sink, "class", class)?;
+                __sink.close_object()
             }
             ThreadRefusal::SymbolMismatch { named, found } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 3)?;
-                __state.serialize_field("type", &"symbol_mismatch")?;
-                __state.serialize_field("named", named)?;
-                __state.serialize_field("found", found)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"symbol_mismatch")?;
+                ::serde::ser::entry(__sink, "named", named)?;
+                ::serde::ser::entry(__sink, "found", found)?;
+                __sink.close_object()
             }
             ThreadRefusal::Kernel { operation } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ThreadRefusal", 2)?;
-                __state.serialize_field("type", &"kernel")?;
-                __state.serialize_field("operation", operation)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "type", &"kernel")?;
+                ::serde::ser::entry(__sink, "operation", operation)?;
+                __sink.close_object()
             }
         }
     }

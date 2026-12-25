@@ -9,6 +9,9 @@
     clippy::panic,
     clippy::float_cmp
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, PI, TAU};
@@ -2210,6 +2213,9 @@ fn directed_planar_sweep_keeps_quadrants_and_tiny_seam_angles() {
 }
 
 mod recognition {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::geom::certified::{next_down, next_up};
     use crate::prism::recognition::{
@@ -3675,6 +3681,9 @@ mod recognition {
 }
 
 mod arc_conversion_regressions {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::super::arc_conversion::*;
     use super::super::profile::Seg2;
     use super::super::recognition::RecognitionVector;

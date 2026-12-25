@@ -1,0 +1,141 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The rounding error of a product is a float, as long as the rounded product isn't too small.
+from Prim.Native.Nat use ℕ, ◌^◌
+use Prim.Native.Nat as N
+from Rattle.solidcore_geom.specs use IsMultiple
+from RattleFloats.Proofs.Exact use Multiple, Multiple-fl, Short, fl_of_Multiple, zero_or_step
+from RattleFloats.Proofs.ExactSteps use product_error_held
+from RattleFloats.Proofs.Held use
+    Held, Held-power, Multiple-abs, Multiple_above, Multiple_of_larger, Multiple-sub, binade,
+    fl_reaches, fl_stays, full
+from RattleFloats.Proofs.Fractions use //_mono, //_same
+from RattleFloats.Proofs.Rounding use fl-fl, fl_error_in_binade, step-add, step_pos
+from RattleFloats.Proofs.Signed use signed-mul-//
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use fl, step
+from RattleIeee.Float use binary64
+from native.Bits use two-pow-le-two-pow, two-pow-pos
+from native.Nat use mul-pos, pow-add
+use native.Nat as Nat
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, ◌*◌, ◌-◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ℚ_algebra
+from reals.Solver.Order use abs-≤, abs-mul, abs_nonneg, ≤_refl
+from std.Bool use false
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use subst, subst₂, sym, ◌≡◌
+
+-- ---- What rounding leaves
+
+half_is_less : (x s : ℚ) → x ≤ 1 // 2 * s → 𝟘 < s → x < s
+half_is_less x s small above reached = lin (small & above & reached) (reify atom) unfold follows in tt
+
+-- The error is less than a step of which the rounded number is a multiple.
+pub apart : (x : ℚ) → (j : ℕ) × (abs (x - fl binary64 x) < step binary64 j) × IsMultiple j (fl binary64 x)
+apart x =
+    let (k, (short, place)) = binade binary64 x in
+    let near = fl_error_in_binade binary64 k x short in
+    let above = step_pos binary64 k in
+    (k,
+      (λ reached.
+        let small : abs (x - fl binary64 x) ≤ 1 // 2 * step binary64 k =
+          abs-≤ ℚ_algebra _ _ (lin (near.0 & near.1) (reify atom) unfold follows in tt)
+            (lin (near.0 & near.1) (reify atom) unfold follows in tt) in
+        half_is_less _ _ small above reached),
+      elim place [
+        | inl none ↦ subst (λ (j : ℕ). Multiple binary64 j (fl binary64 x)) (sym none) (Multiple-fl binary64 x)
+        | inr large ↦ Multiple_above binary64 k _ (fl-fl binary64 x) (fl_reaches binary64 _ x (Held-power binary64 52 k) large)
+      ])
+
+pub bounded : (x : ℚ) → (j : ℕ) × (abs x < step binary64 j)
+bounded x =
+    let (k, (short, _)) = binade binary64 x in
+    (53 N.+ k, subst (λ z. abs x < z) (sym (step-add binary64 53 k)) short)
+
+-- ---- The error of a product
+
+-- A multiple of a step that is less than 2 ^ 53 of them is at most 2 ^ 53 - 1.
+at_most : (j : ℕ) (x : ℚ) → Multiple binary64 j x → Short binary64 j x
+    → abs x ≤ full binary64 * step binary64 j - step binary64 j
+at_most j x whole short =
+    let s = step binary64 j in
+    let all : Multiple binary64 j (full binary64 * s) = (2 ^ 53, 0, ring (reify atom) unfold alike in tt) in
+    elim (zero_or_step binary64 j (full binary64 * s - abs x)
+        (Multiple-sub binary64 j _ _ all (Multiple-abs binary64 j x whole))) [
+      | inl none ↦ absurd (short (lin none (reify atom) unfold follows in tt))
+      | inr some ↦
+          let positive : abs (full binary64 * s - abs x) ≤ full binary64 * s - abs x =
+            abs-≤ ℚ_algebra _ _ (≤_refl ℚ_algebra _) (lin (less short) (reify atom) unfold follows in tt) in
+          lin (some & positive) (reify atom) unfold follows in tt
+    ]
+  where
+    less : {x y : ℚ} → x < y → x ≤ y
+    less below = stable _ _ λ beyond. below (lin beyond (reify atom) unfold follows in tt)
+
+-- The largest product that no digit is lost from is under this.
+abbrev below : ℚ
+below = full binary64 * step binary64 53 - step binary64 53
+
+below_held : Held binary64 below
+below_held = fl_of_Multiple binary64 53 below (2 ^ 53, 1, parts _) (short _ (step_pos binary64 53))
+  where
+    parts : (s : ℚ) → full binary64 * s - s ≡ (nat (2 ^ 53) - nat 1) * s
+    parts s = ring (reify atom) unfold alike in tt
+    short : (s : ℚ) → 𝟘 < s → abs (full binary64 * s - s) < full binary64 * s
+    short s above many =
+        let positive : abs (full binary64 * s - s) ≤ full binary64 * s - s =
+          abs-≤ ℚ_algebra _ _ (≤_refl ℚ_algebra _) (lin above (reify atom) unfold follows in tt) in
+        lin (many & positive & above) (reify atom) unfold follows in tt
+
+-- Two numbers of at most 2 ^ 53 - 1 steps each, when the product of the steps is at most z
+at_most_below : (x y s t z w : ℚ)
+    → x ≤ full binary64 * s - s
+    → y ≤ full binary64 * t - t
+    → 𝟘 ≤ x
+    → 𝟘 ≤ y
+    → s * t ≤ z
+    → w ≡ full binary64 * z
+    → 𝟘 < z
+    → x * y ≤ full binary64 * w - w
+at_most_below x y s t z w x_most y_most x_above y_above under wide above =
+    lin (x_most ✕ y_most & x_most ✕ y_above & x_above ✕ y_most & under & wide & above)
+        (reify atom) unfold follows in tt
+
+pub error_held : (a b : ℚ) → Held binary64 a → Held binary64 b
+    → full binary64 * step binary64 53 ≤ abs (fl binary64 (a * b))
+    → Held binary64 (a * b - fl binary64 (a * b))
+error_held a b a_held b_held large =
+    let (i, u) = binade binary64 a in
+    let (j, v) = binade binary64 b in
+    let m = Multiple_of_larger binary64 i a a u a_held (≤_refl ℚ_algebra _) in
+    let n = Multiple_of_larger binary64 j b b v b_held (≤_refl ℚ_algebra _) in
+    let cases : (1074 N.≤ i N.+ j) ⊎ (i N.+ j N.≤ 1074) = omega in
+    elim cases [
+      | inl enough ↦
+          product_error_held binary64 i j (i N.+ j N.- 1074) a b (omega only enough) m u.0 n v.0
+      | inr few ↦
+          let s = step binary64 i in
+          let t = step binary64 j in
+          let under : s * t ≤ step binary64 0 = small_steps i j few in
+          let wide : step binary64 53 ≡ full binary64 * step binary64 0 = step-add binary64 53 0 in
+          let a_most = at_most i a m u.0 in
+          let b_most = at_most j b n v.0 in
+          let size : abs (a * b) ≤ below =
+            subst (λ z. z ≤ below) (sym (abs-mul ℚ_algebra a b))
+              (at_most_below (abs a) (abs b) s t _ _ a_most b_most (abs_nonneg ℚ_algebra a) (abs_nonneg ℚ_algebra b)
+                under wide (step_pos binary64 0)) in
+          let above = step_pos binary64 53 in
+          absurd (too_small _ _ (fl_stays binary64 below (a * b) below_held size) large above)
+    ]
+  where
+    too_small : (x s : ℚ) → x ≤ full binary64 * s - s → full binary64 * s ≤ x → 𝟘 < s → ⊥
+    too_small x s most least above = lin (most & least & above) (reify atom) unfold follows in tt
+    small_steps : (i j : ℕ) → i N.+ j N.≤ 1074 → step binary64 i * step binary64 j ≤ step binary64 0
+    small_steps i j few =
+        let together : step binary64 i * step binary64 j ≡ (2 ^ i N.* 2 ^ j) // (2 ^ 1074 N.* 2 ^ 1074) =
+          signed-mul-// (two-pow-pos 1074) (two-pow-pos 1074) false (2 ^ i) false (2 ^ j) in
+        let whole : step binary64 0 ≡ 2 ^ 1074 // (2 ^ 1074 N.* 2 ^ 1074) =
+          //_same 1 (2 ^ 1074) _ _ (two-pow-pos 1074) (mul-pos (two-pow-pos 1074) (two-pow-pos 1074)) (sym (Nat.one-mul _)) in
+        let order : 2 ^ i N.* 2 ^ j N.≤ 2 ^ 1074 =
+          subst (λ (m : ℕ). m N.≤ 2 ^ 1074) (pow-add 2 i j) (two-pow-le-two-pow (i N.+ j) 1074 few) in
+        subst₂ ◌≤◌ (sym together) (sym whole) (//_mono _ _ _ order)

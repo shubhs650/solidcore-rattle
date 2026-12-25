@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::b_spline_surface_n_lib::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::nurbs::b_spline_surface_n_lib::p2::*;
+pub use ::solidcore_brep2::nurbs::b_spline_surface_n_lib::p2::*;
 
 use crate::curve::curve::p1::{SpanAccuracy, MAX_APPROX_SPANS};
 use crate::curve::curve::p2::Curve as SmCurve;
@@ -55,8 +55,8 @@ use crate::intersect::surface_drop_lib::p3::DropSolveContext;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::nurbs::math::{CPoint, NOW};
 

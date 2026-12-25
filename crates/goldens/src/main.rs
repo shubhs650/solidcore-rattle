@@ -19,6 +19,9 @@
 //! cargo run -p goldens -- --step-corpus [--constructor] [--jobs N] [glob]
 //! ```
 //! Exit status: 0 no failures, 1 any failure, 2 usage / harness setup error.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;

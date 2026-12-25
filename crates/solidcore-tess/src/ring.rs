@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! A closed chain of items: the last joins the first (a polygon's corners in a face's (u, v)).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::ops::Deref;
 

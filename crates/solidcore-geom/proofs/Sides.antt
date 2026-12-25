@@ -1,0 +1,92 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Expansions that are added, multiplied and compared with zero as wholes
+from Rattle.core.specs.Traits.Cmp use Equal, Greater, Less, Ordering, int_cmp
+from Rattle.solidcore_geom.specs use
+    Expand3, Expands, IsSideOf, IsSignOf, MayBeDiff, MayBeSum, MayBeTimes, MayExpand, MayGrow, factor, total
+from RattleFloats.Proofs.FloatOps use neg_val
+from RattleFloats.Proofs.Fractions use //_same
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Float use Float, binary64, fin, inf, nan, neg
+from RattleIntegers.Integer use neg_ℤ, pos, ℤ
+from native.List use get_elem?
+from reals.Rational.Rat use nat, ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- ---- One more of them added, or its negative
+
+unnegated : (c : Float) → IsFinite (neg c) → IsFinite c
+unnegated (fin _ _ _) _ = tt
+unnegated (inf _) never = absurd never
+unnegated (nan _ _ _) never = absurd never
+
+pub grown : (before after : List Float) (c added : Float) (negate : Bool) (result : Option (Unit {0}))
+    → (((negate ≡ true) × (added ≡ neg c)) ⊎ ((negate ≡ false) × (added ≡ c)))
+    → MayGrow before after added result → result ≡ some tt
+    → (q : ℚ) → Expands before q → Expands after (q + val c * factor negate)
+grown before after c added negate result way grows is q given =
+    let (fine, moves) = subst (MayGrow before after added) is grows in
+    subst (Expands after) (worth way fine) (moves q given)
+  where
+    worth : (((negate ≡ true) × (added ≡ neg c)) ⊎ ((negate ≡ false) × (added ≡ c))) → IsFinite added
+        → q + val added ≡ q + val c * factor negate
+    worth (inl (is, same)) fine =
+        let size = ap val same ∙ (neg_val c (unnegated c (subst IsFinite same fine))).1 in
+        lin (size & multiple (val c) (ap factor is)) (reify atom) unfold follows in tt
+    worth (inr (is, same)) fine =
+        lin (ap val same & multiple (val c) (ap factor is)) (reify atom) unfold follows in tt
+
+-- ---- Results
+
+pub same_total : (e f : List Float) (p : ℚ) → e ≡ f → Expands f p → total e ≡ p
+same_total e f p is stands = ap total is ∙ stands.1
+
+pub alone_total : (x : Float) → total (x ∷ []) ≡ val x
+alone_total x = ring (reify atom) unfold alike in tt
+
+pub moved : (e f : List Float) (p : ℚ) → e ≡ f → Expands f p → Expands e p
+moved e f p is stands = subst (λ list. Expands list p) (sym is) stands
+
+pub four_is : val (float_of_bits binary64 4616189618054758400) ≡ nat 4
+unfolding val nat
+four_is = //_same _ _ _ _ omega omega omega
+
+mod _ (e f : List Float) (p q : ℚ) (e_is : total e ≡ p) (f_is : total f ≡ q) (result : Option (List Float)) where
+  pub sum : MayBeSum e f result → MayExpand result (p + q)
+  sum may = subst₂ (λ p q. MayExpand result (p + q)) e_is f_is may
+
+  pub difference : MayBeDiff e f result → MayExpand result (p - q)
+  difference may = subst₂ (λ p q. MayExpand result (p - q)) e_is f_is may
+
+  pub times : MayBeTimes e f result → MayExpand result (p * q)
+  times may = subst₂ (λ p q. MayExpand result (p * q)) e_is f_is may
+
+pub there : (result : Option (List Float)) (list : List Float) (q : ℚ) → MayExpand result q → result ≡ some list
+    → Expands list q
+there result list q may is = subst (λ result. MayExpand result q) is may
+
+-- ---- Three expansions
+
+pub three : (u : List (List Float)) (a b c : List Float) (x y z : ℚ)
+    → get_elem? u 0 ≡ some a → get_elem? u 1 ≡ some b → get_elem? u 2 ≡ some c
+    → Expand3 u x y z → Expands a x × Expands b y × Expands c z
+three u a b c x y z a_is b_is c_is (a', b', c', parts, x_is, y_is, z_is) =
+    ( subst (λ list. Expands list x) (cc only (a_is, ap (λ u. get_elem? u 0) parts)) x_is
+    , subst (λ list. Expands list y) (cc only (b_is, ap (λ u. get_elem? u 1) parts)) y_is
+    , subst (λ list. Expands list z) (cc only (c_is, ap (λ u. get_elem? u 2) parts)) z_is )
+
+-- ---- The sign, as an ordering
+
+pub compared : (sign : ℤ) (side : Ordering) (q : ℚ) → side ≡ int_cmp sign (pos 0) → IsSignOf sign q → IsSideOf side q
+compared sign side q is (inl (sign_is, below)) =
+    subst (λ side. IsSideOf side q) (sym (is ∙ ap (λ s. int_cmp s (pos 0)) sign_is)) below
+compared sign side q is (inr (inl (sign_is, level))) =
+    subst (λ side. IsSideOf side q) (sym (is ∙ ap (λ s. int_cmp s (pos 0)) sign_is)) level
+compared sign side q is (inr (inr (sign_is, above))) =
+    subst (λ side. IsSideOf side q) (sym (is ∙ ap (λ s. int_cmp s (pos 0)) sign_is)) above

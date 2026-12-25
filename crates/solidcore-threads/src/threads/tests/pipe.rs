@@ -2,6 +2,9 @@
 //! The pipe threads against the database: every row of `all/limits-pipe-g.csv`, `all/limits-pipe-r.csv`,
 //! `all/limits-pipe-npt.csv` and `all/limits-pipe-straight.csv`, the pipe rows of `catalogue/threads.csv`, the ties
 //! and the kept cells by name, the source checks, and hostile input to every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common::{
     self, compare, failure, read_csv, Comparison, Covered, Table, HOSTILE_F64, HOSTILE_TEXT,

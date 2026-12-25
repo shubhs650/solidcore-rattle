@@ -262,6 +262,9 @@ fn frame(value: &Frame) -> Result<Matrix4, String> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore_record::step::geom::Placement;
     use solidcore_record::step::product::{

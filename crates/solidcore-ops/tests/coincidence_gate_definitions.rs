@@ -4,6 +4,9 @@
 //! 0.3 tol apart passes the gate, a pair 2 tol apart does not.
 
 #![allow(clippy::unwrap_used, clippy::disallowed_methods)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 mod common;
 

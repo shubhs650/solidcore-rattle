@@ -88,31 +88,30 @@ struct Input {
 }
 
 impl ::serde::Serialize for Input {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Input", 18 + usize::from(!Option::is_none(&self.topo)))?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("shape", &self.shape)?;
-        __state.serialize_field("dim2", &self.dim2)?;
-        __state.serialize_field("ignore", &self.ignore)?;
-        __state.serialize_field("flag1", &self.flag1)?;
-        __state.serialize_field("flag2", &self.flag2)?;
-        __state.serialize_field("flag3", &self.flag3)?;
-        __state.serialize_field("target", &self.target)?;
-        __state.serialize_field("index", &self.index)?;
-        __state.serialize_field("scale", &self.scale)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("angle", &self.angle)?;
-        __state.serialize_field("bounds", &self.bounds)?;
-        __state.serialize_field("other_bounds", &self.other_bounds)?;
-        __state.serialize_field("classes", &self.classes)?;
-        __state.serialize_field("other_classes", &self.other_classes)?;
-        __state.serialize_field("solutions", &self.solutions)?;
-        __state.serialize_field("xsect_tol", &self.xsect_tol)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "shape", &self.shape)?;
+        ::serde::ser::entry(__sink, "dim2", &self.dim2)?;
+        ::serde::ser::entry(__sink, "ignore", &self.ignore)?;
+        ::serde::ser::entry(__sink, "flag1", &self.flag1)?;
+        ::serde::ser::entry(__sink, "flag2", &self.flag2)?;
+        ::serde::ser::entry(__sink, "flag3", &self.flag3)?;
+        ::serde::ser::entry(__sink, "target", &self.target)?;
+        ::serde::ser::entry(__sink, "index", &self.index)?;
+        ::serde::ser::entry(__sink, "scale", &self.scale)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "angle", &self.angle)?;
+        ::serde::ser::entry(__sink, "bounds", &self.bounds)?;
+        ::serde::ser::entry(__sink, "other_bounds", &self.other_bounds)?;
+        ::serde::ser::entry(__sink, "classes", &self.classes)?;
+        ::serde::ser::entry(__sink, "other_classes", &self.other_classes)?;
+        ::serde::ser::entry(__sink, "solutions", &self.solutions)?;
+        ::serde::ser::entry(__sink, "xsect_tol", &self.xsect_tol)?;
         if !Option::is_none(&self.topo) {
-            __state.serialize_field("topo", &self.topo)?;
+            ::serde::ser::entry(__sink, "topo", &self.topo)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -907,6 +906,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::geom::tol::scaled_zero_of_curve;
     use solidcore::intersect::curve_class::p1::xsect_tol_2d_or_3d_for_classify_pair;

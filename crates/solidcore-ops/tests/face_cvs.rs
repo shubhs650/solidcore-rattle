@@ -14,6 +14,9 @@
     clippy::indexing_slicing,
     clippy::float_cmp
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::nurbs::srf_deviation::patch_points;
 use solidcore::nurbs::srf_rebuild::{knots_onto, uniform_on};

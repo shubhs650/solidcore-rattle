@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::round_room` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::blend::round_room::*;
+pub use ::solidcore_brep2::blend::round_room::*;
 
 use std::collections::BTreeSet;
 

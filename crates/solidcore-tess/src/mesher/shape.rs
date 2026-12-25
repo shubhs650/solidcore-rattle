@@ -30,6 +30,9 @@
 //! Every loop is bounded: the points added (`budget`, reported as [`ShapeLimit::Points`]), the
 //! flips per pass ([`FLIPS_PER_TRIANGLE`] per triangle at the start, [`FLIPS_PER_POINT`] after
 //! each point) and the steps of each walk ([`WALK_STEPS`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::VecDeque;
 

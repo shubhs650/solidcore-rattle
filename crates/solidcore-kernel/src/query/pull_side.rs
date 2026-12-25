@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::pull_side` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::pull_side::*;
+pub use ::solidcore_brep7::query::pull_side::*;
 
 use crate::error::ErrorClass;
 use crate::geom::extent3d::Extent3d;

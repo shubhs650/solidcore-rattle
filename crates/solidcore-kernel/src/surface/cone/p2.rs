@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::cone::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::cone::p2::*;
+pub use ::solidcore_geometry10::surface::cone::p2::*;
 
 use super::Cone;
 use crate::curve::curve::Curve;
@@ -33,8 +33,8 @@ use crate::surface::surf_of_revolution::p1::circle_direction_is_lost;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::geom::axis2_placement::Axis2Placement;
 

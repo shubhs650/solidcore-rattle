@@ -6,6 +6,9 @@
 //!
 //! The gate never uses it. Only the certificate tests that replay rows recorded in format 1
 //! (main's lines of their time, kept in their own data files) encode and compare with it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Map, Value};
 

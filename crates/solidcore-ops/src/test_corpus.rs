@@ -9,6 +9,9 @@
     clippy::indexing_slicing,
     clippy::disallowed_methods
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::io::Read as _;
 use std::path::{Path, PathBuf};

@@ -7,7 +7,10 @@
 //! cubic B-splines whose coefficients are free (all but the outer three each side): each spline's
 //! integral is one knot step, so the relief holds `h A (n - 3)/n (m - 3)/m`.
 
-#![allow(clippy::unwrap_used, clippy::disallowed_methods)] // tests: closed forms by the platform's libm
+#![allow(clippy::unwrap_used, clippy::disallowed_methods)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // tests: closed forms by the platform's libm
 
 use solidcore_ops::boolean::{boolean, BooleanOp};
 use solidcore_ops::surface_cvs::relief::{cut, raise, Fineness, Raised, Rect, ReliefRefused};
