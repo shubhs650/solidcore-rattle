@@ -59,6 +59,7 @@ processes in its place.
 
 | Goal | Result | Command |
 |---|---|---|
+| A fast loop on the whole kernel | an edit in the kernel is in the STEP tool after 1.1 s with Rattle kept running, and after 12 s started afresh. Cargo takes 68 s. [Numbers](docs/BENCHMARKS.md) | `tools/bench/whole` |
 | Optimised run time within 1.5 times Rust's on a fixed set | reached: 1.14 times on average by medians, from 1.01 to 1.32, and 1.17 by the fastest runs, from 1.08 to 1.29. [Numbers](docs/BENCHMARKS.md) | `tools/bench/run` |
 | `docs/MAINTAINING.md`, with how to take upstream changes | written, and tried on a later commit of solidcore | |
 | Contracts where they matter most | done for intervals, exact predicates, knots, topology and evaluation error bounds. [What they say, and what has none](docs/PROOF-STATUS.md) | `tools/rk prove --alone CRATE` |
@@ -130,9 +131,9 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 - 55 of 75 crates are proved as they stand, contracts included: `tools/rk proved` lists them, by `docs/proofs.json`. The others have been
   through trials at most, which report open goals and prove nothing. See [`docs/PROOF-STATUS.md`](docs/PROOF-STATUS.md).
-- What is left are `solidcore-geometry8`, the blends and all that stands on them. The crates from the sixth part of the blends up are the hard ones on this
-  machine: a proof there reads contracts of 2.5 GB, and writing those takes over four times as much memory. `tools/bazel/alone.bzl` writes
-  them with one thread, in 11.5 GB.
+- What is left are the last part of the blends and all that stands on it, 17 crates. Those from the sixth part of the blends up are the
+  hard ones on this machine: a proof there reads contracts of 2.5 GB, and writing those takes over four times as much memory.
+  `tools/bazel/alone.bzl` writes them with one thread, in 11.5 GB.
 - The Rust version's own tests have been run for comparison in 27 crates, and pass and fail alike ([report](docs/parity/tests.md)).
   `threads::tests::hostile::catalogue` fails in both, through a time limit of its own, on a busy machine. Only those of `goldens` are still to be run.
 - 31 places in the libraries catch a panic. None uses one as a way out of a calculation: 9 put state back and raise it again, and
@@ -141,6 +142,7 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Next
 
-1. Phase 5: full proofs from the lowest crate up, with `tools/rk prove --alone`, and the cures for what the prover refuses. Next are
-   `solidcore-geometry8`, the blends from the first part up, then `-offset`, `solidcore`, `-ssi`, `-step-export`, `-convert`, `-tess`, `-ops`, `-step` and `step-mesh`.
-2. Phase 5: measure with `tools/bench/run` on a quiet machine, and time an edit of the whole kernel against Cargo with `tools/bench/whole`.
+1. Phase 5: the proofs of the crates from `solidcore-blend7` up, with `tools/rk prove --alone`: the rest of the blends, `-offset`, `solidcore`, `-ssi`,
+   `-step-export`, `-convert`, `-tess`, `-ops`, `-step`, `step-mesh` and `goldens`, and the cures for what the prover refuses.
+2. Phase 5: again the proofs that a change of a crate below has made out of date. `tools/rk proved` names them.
+3. Solidcore's own tests of `goldens` in both versions: `tools/parity/tests goldens`. Its build takes 7 GB.

@@ -89,6 +89,28 @@ Cargo's numbers for 50 copies are straight lines through those for 1, 5 and 10, 
 - Copies of one crate say nothing about code that is harder to compile. `solidcore-kernel` has more generic code, and is one
   crate of 679,000 lines until Phase 2 cuts it. The estimate has to be measured again there.
 
+## The whole kernel, 25 December 2026
+
+`tools/bench/whole` times the real thing: `apps/step-mesh`, which links the kernel and all that stands on it, 69 crates. Cargo builds
+solidcore as it is laid out, with its kernel in one crate, and Rattle the ported crates, where it is cut into 21. Both are debug
+builds on the machine above with nothing else running. Each edit changes one line, and the program that results is run to see
+the change. Medians of 3 edits in Cargo and 6 in Rattle, in seconds; one build from nothing. Raw numbers:
+[`bench/whole.json`](bench/whole.json).
+
+| | `cargo build` | Rattle, started afresh | Rattle, kept running | Cargo against Rattle | `cargo check` |
+|---|--:|--:|--:|--:|--:|
+| All from nothing | 346.3 | 13.4 |  | 26 times |  |
+| Body edit in the kernel | 67.5 | 12.6 | 1.1 | 5 and 60 times | 34.5 |
+| Signature edit in the kernel | 71.0 | 12.0 | 2.5 | 6 and 28 times | 35.7 |
+| Body edit in `solidcore-tess` | 8.5 | 14.1 | 1.2 | 0.6 and 7 times | 0.8 |
+| Body edit in the program | 5.9 | 14.2 | 1.3 | 0.4 and 5 times | 0.2 |
+| Peak memory, body edit in the kernel | 6.5 GB | 1.7 GB | 5.8 GB | | |
+
+- Kept running, Rattle takes 1 to 3 s wherever the edit is. `rk watch` and `rk quick --watch` work that way.
+- Started afresh, it reads all of the code each time, in 12 to 14 s. That is slower than Cargo for an edit near the top.
+- The edits in the kernel were chosen before anything was timed. The one in `solidcore-tess` first halved a limit that has no effect on the
+  mesh of the file that is read, so nothing showed that the program was new. It now divides the limit by 20, on the same line.
+
 # Run times
 
 `tools/bench/run`, 25 December 2026, on the machine above with nothing else running. Both programs are optimised: rustc at
