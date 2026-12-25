@@ -14,6 +14,7 @@ TmN<N>::scale: ensures { specs.ScalesModel self.c self.rem x result.c result.rem
 TmN<N>::add_ivl: ensures { specs.AddsNumber self.c self.rem x result.c result.rem }
 TmN<N>::points: ensures { specs.IsOfPoints result.c result.rem }
 TmN<N>::recip: ensures { specs.InvertsModel self.c self.rem result.c result.rem }
+TmN<N>::sqrt_tm: ensures { specs.RootsModel self.c self.rem result.c result.rem }
 TmN<N>::poly_range: ensures { specs.HoldsPolynomials self.now.c result }
 TmN<N>::range: ensures { specs.HoldsModel self.now.c self.now.rem result }
 TmN<N>::at: ensures { specs.HoldsModelAt self.now.c self.now.rem t result }

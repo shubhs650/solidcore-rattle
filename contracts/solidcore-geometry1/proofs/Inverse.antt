@@ -1,8 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 
--- The reciprocal of a Taylor model: a polynomial near it, and the rest of it as (1 - f q) / f.
+-- The reciprocal and the root of a Taylor model: a polynomial near it, and the rest of it as (1 - f q) / f, or as
+-- (f - s s) / (√f + s).
 use Prim.Native.Nat as N
-from Rattle.cad_geom.specs use Holds
+from Rattle.cad_geom.specs use Holds, Roots
 from Rattle.cad_geom.specs.Lemmas use at_itself
 from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
 from Rattle.core.specs.Sequences.Array use Steps
@@ -10,7 +11,7 @@ from Rattle.solidcore_geometry1.specs use AreFinite, AreIn, ArePoints, Models, p
 from RattleFloats.Solve.Rat use alike, atom, follows, lin, ring, ◌&◌
 from RattleFloats.Value use val
 from RattleIeee.Float use Float
-from reals.Rational.Rat use ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌
+from reals.Rational.Rat use ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
 from std.List use List, [], ◌∷◌
 from std.Path use refl, sym, ◌≡◌
 
@@ -43,3 +44,12 @@ rest_times y z p is = lin is (reify atom) unfold follows in tt
 
 pub put_together : (z p : ℚ) → z ≡ p + (z - p)
 put_together z p = ring (reify atom) unfold alike in tt
+
+pub root_of : (i result : Ivl) (y z : ℚ) → Roots i result → Holds i y → 𝟘 ≤ z → z * z ≡ y → Holds result z
+root_of i result y z roots inside not_below is =
+    let (up, down) = roots y z inside not_below in
+    (up (lin is (reify atom) unfold follows in tt), down (lin is (reify atom) unfold follows in tt))
+
+-- (z - p) (z + p) is y - p p.
+pub rest_times_sum : (y z p : ℚ) → z * z ≡ y → (z - p) * (z + p) ≡ y - p * p
+rest_times_sum y z p is = lin is (reify atom) unfold follows in tt

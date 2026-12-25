@@ -31,7 +31,8 @@ from Rattle.solidcore_geometry1.crate.proofs.Models use
 from Rattle.solidcore_geometry1.crate.proofs.Product use
     counts_one, cut_drops, cut_keeps, cut_starts, first_taken, get_of_replicate, next_row, next_term, no_row,
     none_taken, product_models, row_starts, rows_start, untouched_past, whole_row
-from Rattle.solidcore_geometry1.crate.proofs.Inverse use all_points, by_itself, finite_points, put_together, rest_times
+from Rattle.solidcore_geometry1.crate.proofs.Inverse use
+    all_points, by_itself, finite_points, put_together, rest_times, rest_times_sum, root_of
 from Rattle.solidcore_geometry1.crate.proofs.Taylor use
     all_terms, another_power, chosen_by, counted_on, even_power, finite_ends, from_nothing, holds_nothing_else,
     in_unit, just_one, lets_in, minus_nothing, neg_above, neg_below, no_terms, nothing_minus, nothing_plus,
@@ -457,6 +458,31 @@ blend-fillet_section-taylor_model-impl-TmN-N-recip-returns generics known some_c
     let left = known.range-e.ensures.value t _ small (known.sub-2.ensures.value t _ _ one product) in
     ( numbers, Q.◌-◌ z p, inside
     , known.div.ensures.value _ y (Q.◌-◌ z p) left (known.range-r.ensures.value t y small model) (rest_times y z p is)
+    , put_together z p )
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-sqrt_tm-returns-then-not-is_positive : needs.blend-fillet_section-taylor_model-impl-TmN-N-sqrt_tm-returns-then-not-is_positive-goal
+blend-fillet_section-taylor_model-impl-TmN-N-sqrt_tm-returns-then-not-is_positive generics known some_c fine t y z small model not_below is =
+    let some_n : 0 < length known.constant-plain.result.c = omega only (some_c, known.ranges.self-c-length, known.constant-plain.range-c-length) in
+    known.constant-plain.ensures.value some_n t z
+      (root_of _ _ y z known.sqrt.ensures.value (known.range-r.ensures.value t y small model) not_below is)
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-sqrt_tm-returns-then-not-is_positive-2 : needs.blend-fillet_section-taylor_model-impl-TmN-N-sqrt_tm-returns-then-not-is_positive-2-goal
+blend-fillet_section-taylor_model-impl-TmN-N-sqrt_tm-returns-then-not-is_positive-2 generics known some_c fine t y z small model not_below is =
+    let some_n : 0 < length known.constant-plain.result.c = omega only (some_c, known.ranges.self-c-length, known.constant-plain.range-c-length) in
+    known.constant-plain.ensures.value some_n t z
+      (root_of _ _ y z known.sqrt.ensures.value (known.range-r.ensures.value t y small model) not_below is)
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-sqrt_tm-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-sqrt_tm-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-sqrt_tm-returns generics known some_c fine t y z small model not_below is =
+    let (points, nothing) = known.points-st.ensures.value in
+    let (numbers, inside) = finite_points _ points fine in
+    let p = polynomial numbers t in
+    let itself = by_itself _ _ t numbers inside nothing in
+    let above = known.range-num.ensures.value t _ small (known.sub-2.ensures.value t y _ model (known.mul-2.ensures.value t p p small itself itself)) in
+    let root = root_of _ _ y z known.sqrt-2.ensures.value (known.range-r.ensures.value t y small model) not_below is in
+    let below = known.add-den.ensures.value z p root (known.poly_range.ensures.value t numbers small inside) in
+    ( numbers, Q.◌-◌ z p, inside
+    , known.div.ensures.value _ (Q.◌+◌ z p) (Q.◌-◌ z p) above below (rest_times_sum y z p is)
     , put_together z p )
 
 -- ---- De Boor's algorithm

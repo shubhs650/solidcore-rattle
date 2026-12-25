@@ -85,6 +85,7 @@ in `contracts/cad-geom/specs/Lemmas`, since a crate can't use another's `proofs`
 | `solidcore_geometry1`: `TmN::poly_range`, `range`, `at` | for any polynomial with coefficients in the model's intervals, its values from -1 to 1, or its value at the given point, lie in the result, and with the remainder those of any function that the model stands for |
 | `solidcore_geometry1`: `TmN::constant`, `whole`, `with_rem`, `scale`, `add_ivl`, and `+`, `-`, `*` of two models | if the operands stand for two functions from -1 to 1, the result stands for their sum, difference or product. The product's terms of too high a degree go into the remainder |
 | `solidcore_geometry1`: `TmN::recip` | for each function that the model stands for, the result stands for its reciprocal, at each point from -1 to 1 where that is a fraction, unless a coefficient has overflowed |
+| `solidcore_geometry1`: `TmN::sqrt_tm` | for each function that the model stands for, the result stands for its root, at each point from -1 to 1 where that is a fraction, with the same exception |
 | `solidcore_geometry1`: `eval::collapse::DeBoorPlan::new`, `combine`, and `eval::spline::onto_knots` | a point of a spline by de Boor's algorithm. For knots that ascend, the plan has the right knot span and weights, each within 4u of the exact one, with u = 2^-53. Each number of the computed point is as near as the point's bound says to what the algorithm gives without rounding, also when the control points are off by up to their own bounds. That holds for sizes from 2^-1000 to 2^1000, and if no bound is larger than the largest number (docs/UPSTREAM-FINDINGS.md, 7, has what can happen otherwise). `proofs/DeBoor/Combined.antt` has both contracts as one statement, `evaluated` |
 | `solidcore_geometry1`: `eval::collapse::de_boor`, `DeBoorPlan::eval` | the whole of de Boor's algorithm for one point, in one statement: the control points are those that the caller's function gives from the span of `t` on, and for ascending knots the result is within its bound of the exact point, in the coordinates and in the weight |
 | `solidcore_geometry1`: `eval::collapse::Hom::euclid`, `divided` | a point of a rational spline, from a homogeneous one whose numbers are known to within bounds. For any exact numbers within them, the weight isn't 0, and the distance from the result to the exact point is at most the result's bound, but for 2^-48 of it and 2^-530 ([finding 8](UPSTREAM-FINDINGS.md)). It holds for weights up to 2^1000. After `de_boor`, this gives a point of a NURBS curve from its control points and knots on |
@@ -101,8 +102,8 @@ An *expansion* is a list of finite floats, least first, the digits of each below
 Two things are not promised: that there is a result (there is none when something overflows), and anything about `grow_into`, `add`, `sub` and
 `to_f64`, which don't look for overflow or round.
 
-An interval's end that is a NaN promises nothing: the interval is then the whole line. These have no contract yet: a model's
-root, `certified::unit_error_of`, and the sine and its like.
+An interval's end that is a NaN promises nothing: the interval is then the whole line. These have no contract yet:
+`certified::unit_error_of`, and the sine and its like.
 
 ## What memory-safe means here
 

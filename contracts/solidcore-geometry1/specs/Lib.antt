@@ -132,6 +132,11 @@ abbrev pub InvertsModel : (c : List Ivl) (rem : Ivl) (new : List Ivl) (new_rem :
 InvertsModel c rem new new_rem =
     N.◌<◌ 0 (length c) → AreFinite new → (t y z : ℚ) → IsInUnit t → Models c rem t y → Q.◌*◌ z y ≡ 1 // 1 → Models new new_rem t z
 
+-- The new model holds each number that isn't negative and has one of the old one's as its square, with the same exception.
+abbrev pub RootsModel : (c : List Ivl) (rem : Ivl) (new : List Ivl) (new_rem : Ivl) → Type 0
+RootsModel c rem new new_rem =
+    N.◌<◌ 0 (length c) → AreFinite new → (t y z : ℚ) → IsInUnit t → Models c rem t y → 𝟘 ≤ z → Q.◌*◌ z z ≡ y → Models new new_rem t z
+
 -- Three lists of one length, with these three at each place.
 abbrev pub ArePairwise : (gives : Ivl → Ivl → Ivl → Type 0) → (a b new : List Ivl) → Type 0
 ArePairwise _ [] [] [] = Unit
