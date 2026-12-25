@@ -25,7 +25,7 @@ use crate::{Body, CheckLevel, Error};
 
 /// SolidCraft's fix preset, shared with solidcore's tests.
 #[path = "included/support/solidcraft_fixes.rs"]
-pub(crate) mod solidcraft_fixes;
+pub mod solidcraft_fixes;
 
 fn corpus() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../solidcore/tests/kernel_cases")

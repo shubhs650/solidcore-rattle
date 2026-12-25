@@ -19,7 +19,6 @@ rattle_library(
         "//crates/solidcore-blend5:solidcore_blend5",
         "//crates/solidcore-kernel:solidcore_kernel",
         "//crates/solidcore-sweep:solidcore_sweep",
-        "//crates/solidcore-weld-values:solidcore_weld_values",
         "@rattle//library/std",
     ],
 )

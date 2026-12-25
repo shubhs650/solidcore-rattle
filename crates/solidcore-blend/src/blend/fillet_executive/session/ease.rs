@@ -2,7 +2,7 @@
 //! What `blend::fillet_executive::session::ease` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_blend5::blend::fillet_executive::session::ease::*;
+pub use ::solidcore_blend6::blend::fillet_executive::session::ease::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
  // the fork's NaN-safe tests

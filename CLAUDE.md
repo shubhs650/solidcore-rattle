@@ -45,9 +45,10 @@ tools/bench/run                           # run time of optimised programs again
 
 - **Never edit `crates/` by hand.** Change a rule in `tools/port`, or save a patch with `tools/port/new-patch.sh`: one file
   for each crate, saved before any rule changes. `support/`, `apps/`, `contracts/`, `tools/` and `docs/` are written by hand.
-- `solidcore-kernel` is cut into 21 crates below it (`solidcore-base`, `-geom`, `-geometry1` to `10`, `-intersect`, `-brep1` to `8`), and
-  `solidcore-blend` into six, by the files in `tools/port/cuts`, which `tools/cut/plan` writes. The crate itself has the tests and
-  re-exports the rest. `docs/PORTING-RULES.md`, rule 18, says how to cut one again.
+- `solidcore-kernel` is cut into 21 crates below it (`solidcore-base`, `-geom`, `-geometry1` to `10`, `-intersect`, `-brep1` to `8`),
+  `solidcore-blend` into six, `solidcore-offset` into three and `solidcore-ops` into two, by the files in `tools/port/cuts`, which
+  `tools/cut/plan` writes. The crate itself has the tests and re-exports the rest. `docs/PORTING-RULES.md`, rule 18, says how to cut
+  one again.
 - Never delete, skip or weaken a test, loosen a tolerance or stub a function to pass a gate. A function that isn't
   ported returns an explicit "not ported" error and is listed in `STATUS.md`.
 - `f64` results match the Rust version bit for bit. A tolerance needs a named case and a reason, in

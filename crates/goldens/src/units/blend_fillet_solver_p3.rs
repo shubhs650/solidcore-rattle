@@ -274,6 +274,10 @@ fn set_j(j: &mut Matrix, r: usize, c: usize, v: f64) {
 }
 
 impl FilletSolverOps for HarnessSolver {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn solver(&self) -> &FilletSolver {
         &self.base
     }

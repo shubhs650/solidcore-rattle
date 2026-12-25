@@ -1156,6 +1156,23 @@ pub fn curve_ends(k: &Kernel, curve: &Curve) -> Result<(Extent1d, Point3, Point3
 }
 
 impl FilletBrep {
+    /// The fillet geometry of edge use `eu` and its solver's id (`missing` names the link when `eu` spans no fillet geometry: a
+    /// cross-section's or another fillet edge's).
+    #[track_caller]
+    pub fn eu_geom_solver(
+        &self,
+        eu: EdgeuseId,
+        op: &'static str,
+        missing: FilletSetUp,
+    ) -> Result<(FilletGeomId, FilletSolverId)> {
+        let Some(g) = self.fillet_edgeuse(eu)?.fillet_geom() else {
+            return Err(set_up(op, missing, Some(EntityRef::Edgeuse(eu))));
+        };
+        let Some(sid) = self.geom(g)?.fillet_solver() else {
+            return Err(no_solver(op, g));
+        };
+        Ok((g, sid))
+    }
 
     /// The primary edge use of `e` and its mate.
     #[track_caller]

@@ -996,6 +996,19 @@ impl crate::topology::shell::ShellRayWorld<CacheObject> for BrepQuery<'_> {
         Ok(objects)
     }
 
+    fn solve_shape_on_view(
+        &self,
+        k: &Kernel,
+        brep: (BrepId, &Brep),
+        preparation: &RayPreparation,
+        shape: &crate::geom::object::Shape,
+        point: Point3,
+        options: TopologySolveOptions<'_>,
+    ) -> Result<crate::geom::solution_array::SolutionArray<CacheObject>> {
+        let objects = self.objects_for_preparation(brep, preparation)?;
+        TopologySolver::shape_point_solve(k, &objects, shape, point, options)
+    }
+
     fn solve_shape_ray(
         &self,
         k: &Kernel,

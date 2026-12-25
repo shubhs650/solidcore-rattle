@@ -1,6 +1,72 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! What `blend::fillet_executive::session::trim_at_creases` has in this crate, besides all that the crates below have under this name.
-
+//! The cliff overflow trimmed at its creases on the live session (not upstream): the
+//! fork's `SmFilletExecutive::TrimAtCreases` (`source/SMLib/src/SmFilletOverflow.cpp`,
+//! tangency-labs/smlib#79 step 6 at 5e8c9c1: 99e57b8, 668fe9f, bacd0bb, 2d4b154, bc8c44d,
+//! de5df14, 8832ead; WR-695, unconditional since `fillet_overflow_trim_at_creases` was
+//! removed). The geometry steps
+//! are in [`crate::blend::fillet_overflow`].
+//!
+//! | Rust                                | Fork                                 |
+//! |-------------------------------------|--------------------------------------|
+//! | `FilletSession::trim_at_creases`    | `SmFilletExecutive::TrimAtCreases`   |
+//! | `is_tangent_edge` (private)         | `SmFilletSolver::IsTangentEdge` (bacd0bb) |
+//! | `FilletSession::has_open_setback`   | `SmFilletExecutive::HasOpenSetBack` (ef57570) |
+//! | `open_setback_springs` (private)    | `TrimAtCreases`' open setback corners' spring curves and hole edges (ef57570) |
+//!
+//! Deviations:
+//! - **Bounded sheets before sewing.** Open ends are cut and capped before the first
+//!   stitch, so independent sheets never sew their coincident continuations together.
+//! - **The sheet leaves the session.** As in the removed `subtract_removal_region`, the
+//!   sheet (the intermediate body) is taken out of the session first and edited on its own; the
+//!   target is edited in place through the session's notifications, as the fork edits
+//!   it, and put back as it was when the trim fails (the fork leaves whatever it reached).
+//! - **Sets.** The fork's pointer-keyed `std::set` / `std::map` are `BTreeSet` /
+//!   `BTreeMap` keyed by ids, for membership; every loop follows a vector in the bodies'
+//!   own orders. The faces taken off are deleted in the order they were reached (the
+//!   fork's in address order).
+//! - **Fit sizes.** The three refusals step 5 sizes (`NoteFitOnFace` after the tangent
+//!   edge and the extension, `NoteFitRadius` from `sm_CornerTakesPerRadius` after the
+//!   whole edge; tangency-labs/smlib a3d6d81, 49f393d) note them (WR-696, #2278).
+//! - **Section ends (not the fork's).** A round with WR-674's section ends is trimmed here
+//!   (WR-706, #2223): each such end is cut by its section's plane and closed by the
+//!   section's flat face, and a side of that face that lies along an edge of the body is
+//!   sewn to the edge's piece the rail's imprint cuts off, not imprinted.
+//! - **Creases along an edge (not the fork's).** (WR-717, #2385; once the flag
+//!   `fillet_overflow_crease_along_edge`) A crease that runs along an edge of the face it
+//!   crosses, within the trim's tolerance, is that edge: the sheet is split along it, and
+//!   the edge stands as its imprint, so the material taken off stops there and the sheet
+//!   is sewn to it. The fork drops such a crease as not inside the face, leaves the
+//!   sheet's piece past the face, and refuses at the sewing (a disc 2 high rounded 2.001:
+//!   the crease runs 2.5e-7 inside the bottom edge).
+//! - **A strip below resolution (not the fork's, #2404).** A body edge that runs along the
+//!   kept sheet, just off it, leaves a strip whose sides the trim's tolerances cannot tell
+//!   apart: refused (`NoRoomReason::StripBelowResolution`), not left to fail at the sewing or
+//!   to fall in two.
+//! - **Open setbacks and each round's side (the fork's ef57570, ce748fa; smlib#125).** An
+//!   open G1 setback corner's spring curves are imprinted with the sheet's boundary and its
+//!   hole's `3 n` edges stay free; a concave round's sheet lies in the void it fills.
+//! - **The Roll-over's certified creases (not the fork's, #10876).** In the blend corner's
+//!   Roll-over second pass (`FilletSession::set_roll_over_pass`), a crease of an exact torus
+//!   with a cliff face parallel to its axis (a plane, or a cylinder touching the convex
+//!   round) is the certified graph over the face's profile
+//!   ([`crate::blend::blend_corner::rollover::geometry::torus_creases`]), within the body's
+//!   tolerance of the torus, not the general intersection.
+//! - **Split imprint edges (not the fork's, #12342).** The fork takes the imprint as the
+//!   edges `MergeCurvesOnSurface` names; a later imprint that splits one of them keeps only
+//!   one piece named. Here every piece of a face's edges along one of its imprint curves is
+//!   the imprint, whichever way the edge runs.
+//! - **A bore only just past a rail (not the fork's, #32233).** Where a hole square to a
+//!   round reaches so little past its rail that the round is still within the trim's
+//!   tolerance of the hole's end plane, the crease is the closed form
+//!   ([`crate::blend::fillet_overflow::shallow_bore_creases`]): the general intersection
+//!   follows only part of it, and the sheet was not cut at the hole's wall. The piece of the
+//!   sheet inside the hole is told by its edges, not by a probe, which lies nearer the
+//!   hole's rim than the classification tells apart.
+//! - **A shallow crossing ends on the meet.** A crease that meets a boundary edge at a
+//!   shallow angle is classified short of that meet, by more than the trim's tolerance,
+//!   and the two edges there do not sew. Each curve lies in a tube of that tolerance, so
+//!   the meet can sit `2 tol / sin(theta)` past the classified end. The end moves onto
+//!   the crossing the edge's curve makes with the face.
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

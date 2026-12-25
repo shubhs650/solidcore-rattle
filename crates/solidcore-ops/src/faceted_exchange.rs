@@ -1,40 +1,16 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Source-facet and swept-profile operations for file interchange.
+//! What `faceted_exchange` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_ops1::faceted_exchange::*;
 
 pub use solidcore::faceted_exchange::*;
 
 use solidcore::faceted_exchange::faces::{flat_faces, FaceRefusal, Faces};
 pub use solidcore_record::facets::{components, Closure, Component};
 
-/// The shells an edge-connected part of a mesh is written as, its points from `positions`: one
-/// shell of the flat faces its facets tile at `precision`, or, for a non-manifold part, a shell
-/// of each facet on its own. Shells without a face are left out.
-pub fn component_shells(
-    positions: &[[f64; 3]],
-    component: &Component,
-    precision: f64,
-) -> Result<Vec<Faces>, FaceRefusal> {
-    let groups: Vec<&[[u32; 3]]> = if component.closure == Closure::NonManifold {
-        component
-            .triangles
-            .iter()
-            .map(std::slice::from_ref)
-            .collect()
-    } else {
-        vec![component.triangles.as_slice()]
-    };
-    let mut shells = Vec::new();
-    for group in groups {
-        let shell = flat_faces(positions, group, precision)?;
-        if !shell.polygons.is_empty() {
-            shells.push(shell);
-        }
-    }
-    Ok(shells)
-}
-
 #[cfg(test)]
-mod tests {
+pub mod tests {
+
     use super::*;
 
     const PRECISION: f64 = 1e-3;

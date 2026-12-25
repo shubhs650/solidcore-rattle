@@ -1,9 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Offsetting and shelling of solids and surfaces.
-//!
-//! Upstream: `SmOffsetExecutive`, `SmOffsetGeometryCreation`, `SmOffsetSurface`,
-//! `SmOffsetCurve` in `source/SMLib`, and the offset/shell entry points of
-//! `SM_API/SmApiBrep`.
+//! What `offset` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_offset3::offset::*;
 
 pub mod construction;
 pub mod curve_on_surfaces;

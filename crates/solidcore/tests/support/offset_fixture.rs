@@ -10,6 +10,9 @@
     dead_code
 )]
 #[allow(unused_imports)]
+use ::solidcore_offset::methods::*;
+
+#[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
  // test helpers; each probe uses a subset
 

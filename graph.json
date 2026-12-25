@@ -280,6 +280,8 @@
         "solidcore_blend4",
         "solidcore_blend5",
         "solidcore_blend6",
+        "solidcore_blend7",
+        "solidcore_blend8",
         "solidcore_kernel",
         "solidcore_sweep",
         "solidcore_weld_values",
@@ -390,12 +392,55 @@
         "solidcore_blend4",
         "solidcore_blend5",
         "solidcore_kernel",
+        "solidcore_sweep"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-blend6",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_blend7": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend1",
+        "solidcore_blend2",
+        "solidcore_blend3",
+        "solidcore_blend4",
+        "solidcore_blend5",
+        "solidcore_blend6",
+        "solidcore_kernel",
+        "solidcore_sweep"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-blend7",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_blend8": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend1",
+        "solidcore_blend2",
+        "solidcore_blend3",
+        "solidcore_blend4",
+        "solidcore_blend5",
+        "solidcore_blend6",
+        "solidcore_blend7",
+        "solidcore_kernel",
         "solidcore_sweep",
         "solidcore_weld_values"
       ],
       "dev_deps": [],
       "edition": "2021",
-      "folder": "crates/solidcore-blend6",
+      "folder": "crates/solidcore-blend8",
       "root": "src/lib.rs",
       "test_features": [
         "test-support"
@@ -1123,6 +1168,9 @@
       "deps": [
         "solidcore_blend",
         "solidcore_kernel",
+        "solidcore_offset1",
+        "solidcore_offset2",
+        "solidcore_offset3",
         "solidcore_sweep"
       ],
       "dev_deps": [
@@ -1132,6 +1180,57 @@
       "folder": "crates/solidcore-offset",
       "root": "src/lib.rs",
       "test_features": [],
+      "tests": {}
+    },
+    "solidcore_offset1": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend",
+        "solidcore_kernel",
+        "solidcore_sweep"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-offset1",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_offset2": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend",
+        "solidcore_kernel",
+        "solidcore_offset1",
+        "solidcore_sweep"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-offset2",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_offset3": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend",
+        "solidcore_kernel",
+        "solidcore_offset1",
+        "solidcore_offset2",
+        "solidcore_sweep"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-offset3",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
       "tests": {}
     },
     "solidcore_ops": {
@@ -1144,6 +1243,8 @@
         "solidcore_convert",
         "solidcore_failure",
         "solidcore_nurbs",
+        "solidcore_ops1",
+        "solidcore_ops2",
         "solidcore_record",
         "solidcore_weld_values",
         "unstable"
@@ -1169,6 +1270,49 @@
         "ops": "tests/ops_main.rs",
         "round_between_crossing_cylinders": "tests/round_between_crossing_cylinders.rs"
       }
+    },
+    "solidcore_ops1": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_refusals",
+        "solidcore",
+        "solidcore_convert",
+        "solidcore_failure",
+        "solidcore_nurbs",
+        "solidcore_record",
+        "solidcore_weld_values"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-ops1",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_ops2": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "serde",
+        "solidcore",
+        "solidcore_convert",
+        "solidcore_nurbs",
+        "solidcore_ops1",
+        "solidcore_record",
+        "solidcore_weld_values",
+        "unstable"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-ops2",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
     },
     "solidcore_par": {
       "binaries": {},

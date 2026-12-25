@@ -1743,20 +1743,6 @@ impl FilletSolver {
 
 // ---- virtual methods ---------------------------------------------------------------------
 
-/// The solver as a `dyn` [`FilletSolverOps`]: lets a default method hand `self` to the
-/// base functions that take the virtuals as a trait object (implemented for every
-/// solver).
-pub trait AsFilletSolverOps {
-    /// `self` as a trait object.
-    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps;
-}
-
-impl<T: FilletSolverOps> AsFilletSolverOps for T {
-    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
-        self
-    }
-}
-
 /// The executive's `GetFilletCornerOfVertex`, dereferenced, as
 /// `SmFilletSolver::SetExtensionFlags` reads it.
 pub trait ExtensionCorners {
@@ -1784,7 +1770,11 @@ impl ExtensionCorners for NoExtensionCorners {
 
 /// The virtual methods of `SmFilletSolver` (the base versions are the default methods)
 /// with access to the base data.
-pub trait FilletSolverOps: AsFilletSolverOps {
+pub trait FilletSolverOps {
+    /// `self` as a trait object, which a default method hands to the base functions. Each solver writes it as
+    /// `self`: a proof finds no end in a trait above this one that holds for whatever has this one.
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps;
+
     /// The `SmFilletSolver` base.
     fn solver(&self) -> &FilletSolver;
 
@@ -2138,6 +2128,10 @@ pub trait FilletSolverOps: AsFilletSolverOps {
 }
 
 impl FilletSolverOps for FilletSolver {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn solver(&self) -> &FilletSolver {
         self
     }

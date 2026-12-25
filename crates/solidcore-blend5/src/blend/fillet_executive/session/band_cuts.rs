@@ -316,7 +316,7 @@ fn edges_crossing_plane(
 /// first time they are asked for and kept for the station's other radii: a section whose
 /// middle lies in the part is judged without them.
 #[derive(Debug)]
-struct PlaneCrossings {
+pub struct PlaneCrossings {
     /// The station's point on the blended edge.
     origin: Point3,
     /// The edge's unit direction there.
@@ -758,7 +758,7 @@ fn keeps(
 /// What `keeps` judges at a section: material kept behind it (`sm_KeepsMaterialBehind`,
 /// with the body's edges crossing the station's plane), or (WR-707, not the fork's) the
 /// section not breaking through the part (`section_breaks_through`).
-enum Judge<'a> {
+pub enum Judge<'a> {
     /// `sm_KeepsMaterialBehind` with these plane crossings.
     KeepsMaterial(&'a mut PlaneCrossings),
     /// `section_breaks_through` false, with these faces.
@@ -766,7 +766,7 @@ enum Judge<'a> {
 }
 
 /// The faces `section_breaks_through` tells apart (WR-707, not the fork's).
-struct ThroughFaces {
+pub struct ThroughFaces {
     /// The faces at the blended edge's ends, which the corners trim: not judged.
     skip: BTreeSet<FaceId>,
     /// The blended faces and every face sharing an edge with one: the faces the blend
@@ -985,7 +985,7 @@ impl ConcaveFill {
     ///
     /// # Errors
     /// Those of the topology queries and of the section's solve.
-    pub(crate) fn of_round(
+    pub fn of_round(
         k: &Kernel,
         target: &mut Brep,
         solver: &mut SolverObject,
@@ -2292,7 +2292,7 @@ pub fn band_cuts_the_part(
 
 /// A constant-ball blend's midpoint section lifted along the edge by exact [`SectionSymmetry`],
 /// avoiding redundant per-station nonlinear `ball_section_at` solves on safe stations.
-struct SymmetricSection {
+pub struct SymmetricSection {
     sym: SectionSymmetry,
     p_mid: Point3,
     pts_mid: [Point3; 3],
@@ -2360,7 +2360,7 @@ pub(crate) fn band_cuts_the_part_cached(
 /// section found near it, and whether it keeps material behind it (`0`), takes all of the part
 /// between the rails (`1`) or is not judged (`2`). In the edge's curve's direction: the first
 /// section lies nearest the curve's start.
-pub(crate) struct BandSections {
+pub struct BandSections {
     curve: Curve,
     /// The edge's curve's start and end.
     ends: [Point3; 2],
@@ -2375,7 +2375,7 @@ pub(crate) struct BandSections {
 impl BandSections {
     /// Whether a run of sections that take all of the part reaches the edge's curve's start
     /// (`[0]`) or end (`[1]`) with no section between it and that end keeping material.
-    pub(crate) fn open_ends(&self) -> [bool; 2] {
+    pub fn open_ends(&self) -> [bool; 2] {
         let first_cut = self.states.iter().position(|&s| s == 1);
         let last_cut = self.states.iter().rposition(|&s| s == 1);
         let before = first_cut.is_some_and(|f| !self.states.iter().take(f).any(|&s| s == 0));
@@ -2384,12 +2384,12 @@ impl BandSections {
     }
 
     /// Whether any of the sections keeps material behind it.
-    pub(crate) fn keeps_somewhere(&self) -> bool {
+    pub fn keeps_somewhere(&self) -> bool {
         self.states.contains(&0)
     }
 
     /// Which end of the edge's curve lies at `point` (`0` its start, `1` its end): the nearer.
-    pub(crate) fn end_at(&self, point: Point3) -> usize {
+    pub fn end_at(&self, point: Point3) -> usize {
         let [start, end] = self.ends;
         usize::from((end - point).length() < (start - point).length())
     }
@@ -2435,7 +2435,7 @@ fn leaving(
 ///
 /// # Errors
 /// Those of the vertex's point and the curves' evaluations.
-pub(crate) fn runs_on_smoothly(
+pub fn runs_on_smoothly(
     k: &Kernel,
     target: &Brep,
     from: crate::topology::EdgeId,
@@ -2458,7 +2458,7 @@ pub(crate) fn runs_on_smoothly(
 ///
 /// # Errors
 /// As [`band_cuts_the_part`].
-pub(crate) fn band_sections(
+pub fn band_sections(
     k: &Kernel,
     target: &mut Brep,
     solver: &mut SolverObject,
@@ -2643,7 +2643,7 @@ pub fn leave_foreign_sections_unjudged(states: &mut [u8], reaches: &[f64]) {
 ///
 /// # Errors
 /// As [`band_cuts_the_part`].
-pub(crate) fn band_cut_of(
+pub fn band_cut_of(
     k: &Kernel,
     target: &mut Brep,
     solver: &mut SolverObject,
@@ -2755,7 +2755,7 @@ pub fn band_breaks_through_the_part(
     band_breaks_through_the_part_cached(k, target, solver, Vec::new(), &mut None)
 }
 
-pub(crate) fn band_breaks_through_the_part_cached(
+pub fn band_breaks_through_the_part_cached(
     k: &Kernel,
     target: &mut Brep,
     solver: &mut SolverObject,

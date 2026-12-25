@@ -174,6 +174,8 @@ pub fn boolean_lists_with_notifications(
                     if faces.is_empty() {
                         break;
                     }
+                    // Reborrowed here, since Rattle proves no closure that does it to what it captured.
+                    let notify_now = notifications.as_deref_mut();
                     let complete = with_mark_lock(k, ALL_MARKS, |k, mark| {
                         let mut connected = Vec::new();
                         collect_faces(
@@ -202,7 +204,7 @@ pub fn boolean_lists_with_notifications(
                         };
                         // Defaults: pOptNewFaces=NULL, bUseMerge=TRUE,
                         // pOptMergeObject=NULL. Returned outputs are not inspected.
-                        if let Some(notify) = notifications.as_deref_mut() {
+                        if let Some(notify) = notify_now {
                             // (not upstream: upstream's objects are their own
                             // identities) the result under the caller's names, the
                             // component's objects under their own (`notify_ref`, its

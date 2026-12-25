@@ -8,6 +8,9 @@
 //! fuzz00035 / fuzz00108 / fuzz00117: `SetTolerance` turns that magnitude, when zero,
 //! into `SM_ZONE_TOL_3D` times the empty B-rep's box size (1).
 #![allow(clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_offset::methods::*;
+
 
 #[path = "support/offset_fixture.rs"]
 mod offset_fixture;

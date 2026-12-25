@@ -1,0 +1,1178 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! The live session's `DoFilleting` / `DoFillet` drivers and the post-merge tail.
+//!
+//! Upstream: `source/SMLib/src/SmFilletExecutive.cpp` (`DoFillet` 1568-1593,
+//! `DoFilleting` 2917-3648).
+//!
+//! | Rust | Upstream |
+//! |------|----------|
+//! | [`FilletSession::do_fillet`] | `SmFilletExecutive::DoFillet` |
+//! | [`FilletSession::do_filleting`] | `SmFilletExecutive::DoFilleting` (the fork's wrapper of `e418750` round `DoFilletingSteps`) |
+//! | `do_filleting_steps` (private) | the fork's `SmFilletExecutive::DoFilletingSteps` (upstream's `DoFilleting` body) |
+//! | `join_blended_vertex_fans` (private) | the fork's `SmFilletExecutive::JoinBlendedVertexFans` (`e418750`, WR-665) |
+//! | `FinishAccess` (private) | the tail after `MergeBrep` (3532-3644) on the live bodies |
+//!
+//! Deviations: the stage order, flags and the tail itself are the shared generic
+//! [`FilletExecutive::finish_merged_fillet`]; this file only supplies the live bodies.
+//! The original-trim mark lock encloses the tail, as upstream's `sMarkLocks` scope.
+//! `delete m_pFilletBrep` clears the session attributes and notification records of
+//! every entity of the intermediate body before `~SmBrep`. `RemoveTopoEdges` and
+//! `BooleanPostProcess` notify through the session's records and attributes, so their
+//! face and edge merges carry the dying objects' attributes to the survivors
+//! (`SM_NO_MERGE_IN_BREP`); afterwards the attributes of target edges they deleted are
+//! cleared from the session store. `do_fillet` returns the filleting's status, as
+//! upstream: whether a solid stayed one is decided on the stitched body by the three
+//! public edge-list wrappers (`fillet_edges`, `fillet_edges_per_edge`,
+//! `variable_radius_fillet` in `api`) and by the offset's put-back of its blends
+//! (`OffsetFacesExecutive::reblend`), WR-212.
+//! After the in-place merge (also on error) the geometry bound to the target's
+//! edges, edge uses and faces under the session's kernel identities is rebound to the
+//! target's naming, as the piecewise merge does (owners are pointers upstream;
+//! tangency-labs/solidcore#423).
+//! `do_filleting` ends with the fork's `SplitFilletFacesAtRadiusCorners`, which the fork
+//! runs in `DoFillet` only, so a session driven step by step splits a round at its radius
+//! law's corners too. Then (not upstream) the end ribs noted with a knee are cut there
+//! (`end_rib_knees`).
+//! A failing `CreateFilletBrep` (or one that makes no faces) that noted no error notes
+//! `SM_FILERR_EDGE_PROBLEM` with what failed, and the caller's error info gets it (not
+//! upstream, #11360: upstream leaves code 0 and the default comment there).
+//! No public API entry point reaches `DoPiecewiseMerge` or a live-session
+//! `IntersectInsertRelate` (global merge): `SetFilletParameters` resets both flags;
+//! [`FilletSession::set_do_piecewise_merge`] selects the piecewise merge after it.
+//! No recursion.
+pub use ::solidcore_blend5::blend::fillet_executive::session::finish::*;
+use crate::methods::*;
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+
+use super::original_trim::OriginalSurfaceDeletion;
+use super::{invalid, FilletBody, FilletObject, FilletSession, SessionObjects};
+use crate::blend::fillet_cliff_overflow::Refusal;
+use crate::blend::fillet_corner::p1::keeping_cause;
+use crate::blend::fillet_executive::p3::{
+    caught, ErrorInfo, FilletExecutive, FilletFinishAccess, StitchAttempt, StitchSettings,
+};
+use crate::blend::fillet_geom::p1::FilletErrorType;
+use crate::error::blend::BlendFailure;
+use crate::error::{EntityRef, Result, SolidError};
+use crate::geom::attribute::{ids, Attribute, Behavior, TagData};
+use crate::geom::object::NotifyOperation;
+use crate::geom::tol::approx_tol3d;
+use crate::kernel::Kernel;
+use crate::surface::procedural_blend::NetScope;
+use crate::topology::brep::{p1, p3};
+use crate::topology::{Brep, BrepId, EdgeId};
+use std::collections::BTreeSet;
+
+pub mod separate_ends;
+pub use separate_ends::OP as SEPARATE_ENDS_OP;
+
+pub struct FinishAccess<'a, 'target>(pub &'a mut SessionObjects<'target>);
+
+impl FinishAccess<'_, '_> {
+    fn require_target(brep: FilletObject) -> Result<()> {
+        if brep == FilletObject::Body(FilletBody::Target) {
+            Ok(())
+        } else {
+            Err(invalid("finish body is not the actual target"))
+        }
+    }
+
+    /// `body` on the target with a notification environment over the session's records
+    /// and attributes under the target's issued identities.
+    fn with_target_env<T>(
+        &mut self,
+        k: &mut Kernel,
+        body: impl FnOnce(
+            &mut Kernel,
+            &mut Brep,
+            &mut crate::topology::edge::NotifyEnv<'_>,
+        ) -> Result<T>,
+    ) -> Result<T> {
+        let serial = self.0.target_serial;
+        let key_of = |entity| p3::topology_ref(serial, entity);
+        let SessionObjects {
+            target,
+            notification_records,
+            attributes,
+            ..
+        } = &mut *self.0;
+        k.work_counters.add_target_record_seeding();
+        p3::seed_records(notification_records, target, &key_of);
+        crate::geom::context::Context::with_notification_context(k, |k, context| {
+            let mut env = crate::topology::edge::NotifyEnv {
+                records: notification_records,
+                attributes,
+                context: Some(context),
+                key_of: &key_of,
+            };
+            body(k, target, &mut env)
+        })
+        .and_then(|result| result)
+    }
+
+    /// `ClearAttributes` of target edges an edit deleted.
+    fn clear_deleted_edges(&mut self, before: &[EdgeId]) -> Result<()> {
+        let serial = self.0.target_serial;
+        for &edge in before {
+            if self.0.target.edge(edge).is_err() {
+                let key = p3::topology_ref(serial, EntityRef::Edge(edge)).key;
+                self.0.attributes.clear_attributes(key)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+impl FilletFinishAccess<FilletObject> for FinishAccess<'_, '_> {
+    fn finish_delete_brep(&mut self, k: &mut Kernel, brep: FilletObject) -> Result<()> {
+        if brep != FilletObject::IntermediateBrep {
+            return Err(invalid("deleted body is not the actual intermediate body"));
+        }
+        let mut body = self
+            .0
+            .intermediate
+            .take()
+            .ok_or_else(|| invalid("intermediate body is not allocated"))?;
+        let serial = body
+            .notify_serial()
+            .ok_or_else(|| invalid("intermediate body has no kernel identity"))?;
+        // ~SmAObject: every remaining object leaves its attributes' user lists.
+        let mut entities = Vec::new();
+        entities.extend(body.faces().iter().map(|(x, _)| EntityRef::Face(x)));
+        entities.extend(body.loops().iter().map(|(x, _)| EntityRef::Loop(x)));
+        entities.extend(body.edges().iter().map(|(x, _)| EntityRef::Edge(x)));
+        entities.extend(body.edgeuses().iter().map(|(x, _)| EntityRef::Edgeuse(x)));
+        entities.extend(body.vertices().iter().map(|(x, _)| EntityRef::Vertex(x)));
+        entities.extend(
+            body.vertexuses()
+                .iter()
+                .map(|(x, _)| EntityRef::Vertexuse(x)),
+        );
+        for entity in entities {
+            let key = p3::topology_ref(serial, entity).key;
+            self.0.attributes.clear_attributes(key)?;
+            self.0.notification_records.remove(&key);
+        }
+        crate::topology::brep::p4::destroy(k, &mut body)
+    }
+    fn finish_tolerance(&self, _k: &Kernel, brep: FilletObject) -> Result<f64> {
+        Self::require_target(brep)?;
+        Ok(self.0.target.tolerance())
+    }
+    fn finish_do_stitching(
+        &mut self,
+        k: &mut Kernel,
+        brep: FilletObject,
+        tolerance: f64,
+        settings: StitchSettings,
+    ) -> Result<StitchAttempt> {
+        Self::require_target(brep)?;
+        let serial = self.0.target_serial;
+        let key_of = |entity| p3::topology_ref(serial, entity);
+        let keys = |object| match object {
+            crate::topology::brep_cache::CacheObject::Brep => {
+                key_of(EntityRef::Brep(BrepId::from_index(0)))
+            }
+            crate::topology::brep_cache::CacheObject::Other(owner) => owner,
+            object => crate::topology::brep::p2::caller_cache_key(&key_of, object),
+        };
+        let owner_of = |_| None;
+        let identity = crate::query::brep::BrepIdentity {
+            brep_id: BrepId::from_index(
+                u32::try_from(serial)
+                    .map_err(|_| invalid("target body identity exceeds query domain"))?,
+            ),
+            keys: &keys,
+            owner_of: &owner_of,
+        };
+        let SessionObjects {
+            target,
+            notification_records,
+            attributes,
+            ..
+        } = &mut *self.0;
+        if k.context.issued_brep_serial(target.notify_identity_slot()) != Some(serial) {
+            return Err(invalid(
+                "stitch body belongs to another notification context",
+            ));
+        }
+        let result = crate::geom::context::Context::with_notification_context(k, |k, context| {
+            k.work_counters.add_target_record_seeding();
+            p3::seed_records(notification_records, target, &key_of);
+            let mut env = crate::topology::edge::NotifyEnv {
+                records: notification_records,
+                attributes,
+                context: Some(context),
+                key_of: &key_of,
+            };
+            let mut edits = crate::heal::stitch::p1::BorrowedStitchEdits {
+                env: &mut env,
+                curve_identity: crate::topology::brep::p9::CurveIdentity::Actual(
+                    &crate::topology::brep::p9::issue_curve_identity,
+                ),
+            };
+            // SmStitch sStitch(sCallBack, dStitchTol3d): base callback, default flags.
+            let mut callback = crate::heal::stitch::p1::DefaultStitchCallback::new();
+            let mut stitch = crate::heal::stitch::p1::Stitch::new(
+                &mut callback,
+                tolerance,
+                settings.do_region_nesting,
+                settings.validate_result,
+            );
+            stitch.query_identity = Some(identity);
+            stitch.edits = Some(&mut edits);
+            stitch.ignore_problems = settings.ignore_problems;
+            stitch.fast_edge_compare = settings.fast_edge_compare;
+            stitch.squeeze_small_edges = settings.squeeze_small_edges;
+            stitch.split_edges_with_vertices = settings.split_edges_with_vertices;
+            stitch.making_manifold_solid = settings.making_manifold_solid;
+            stitch.remove_laminar_slivers = settings.remove_laminar_slivers;
+            stitch.do_stitching(
+                k,
+                target,
+                None,
+                None,
+                crate::heal::stitch::p2::MinGapRequest::default(),
+            )
+        })?;
+        match result {
+            Ok(done) => Ok(StitchAttempt {
+                status: None,
+                stitched: done.stitched_edges,
+                lamina: done.lamina_edges,
+                max_vertex_gap: done.max_vertex_gap,
+                max_edge_gap: done.max_edge_gap,
+            }),
+            Err(error) if error.is_unported_or_cancelled() => Err(error),
+            Err(error) => Ok(StitchAttempt {
+                status: Some(error),
+                stitched: 0,
+                lamina: 0,
+                max_vertex_gap: 0.0,
+                max_edge_gap: 0.0,
+            }),
+        }
+    }
+    fn finish_attribute_users(&self, attribute: FilletObject) -> Result<Vec<FilletObject>> {
+        let FilletObject::Attribute(handle) = attribute else {
+            return Err(invalid("merge tag is not an actual attribute"));
+        };
+        let serial = self.0.target_serial;
+        let edges = p1::edges(self.0.target, None)?;
+        self.0
+            .attributes
+            .users(handle)?
+            .into_iter()
+            .map(|user| {
+                edges
+                    .iter()
+                    .find(|edge| p3::topology_ref(serial, EntityRef::Edge(**edge)).key == user)
+                    .map(|edge| FilletObject::Topology(FilletBody::Target, EntityRef::Edge(*edge)))
+                    .ok_or_else(|| invalid("merge tag user is not an actual target edge"))
+            })
+            .collect()
+    }
+    fn finish_remove_topo_edges(
+        &mut self,
+        k: &mut Kernel,
+        executive: &mut FilletExecutive<FilletObject>,
+    ) -> Result<()> {
+        let edges = executive
+            .topo_edges
+            .iter()
+            .map(|edge| edge.map(target_edge).transpose())
+            .collect::<Result<Vec<_>>>()?;
+        let before = p1::edges(self.0.target, None)?;
+        // As the cleanup below: the merges notify through the session's store.
+        let result = self.with_target_env(k, |k, target, env| {
+            crate::blend::fillet_executive::p1::remove_topo_edges_with_notifications(
+                k,
+                target,
+                &edges,
+                Some(env),
+            )
+        });
+        let cleared = self.clear_deleted_edges(&before);
+        result.and(cleared)
+    }
+    fn finish_boolean_post_process(
+        &mut self,
+        k: &mut Kernel,
+        executive: &mut FilletExecutive<FilletObject>,
+        check_all_edges: bool,
+    ) -> Result<()> {
+        let mut relations = crate::boolean::merge::p1::CleanupRelations::default();
+        for edge in executive.intersection_edges.iter().flatten() {
+            relations.edges.push(target_edge(*edge)?);
+        }
+        for vertex in executive.intersection_vertices.iter().flatten() {
+            let FilletObject::Topology(FilletBody::Target, EntityRef::Vertex(vertex)) = *vertex
+            else {
+                return Err(invalid(
+                    "intersection vertex is not an actual target vertex",
+                ));
+            };
+            relations.vertices.push(vertex);
+        }
+        // `m_vTI.GetOtherMate` of the target's edges and vertices (the FALSE edge and
+        // vertex filters and `GetCommonVertices`): only whether a mate exists is read, so
+        // each mate is recorded under its own operand-local id.
+        for edge in p1::edges(self.0.target, None)? {
+            let key = FilletObject::Topology(FilletBody::Target, EntityRef::Edge(edge));
+            if let Some(EntityRef::Edge(other)) = executive
+                .intersector
+                .other_mate(Some(key))
+                .and_then(mate_entity)
+            {
+                relations.mates.edges.record(edge, other)?;
+            }
+        }
+        for vertex in p1::vertices(self.0.target, None)? {
+            let key = FilletObject::Topology(FilletBody::Target, EntityRef::Vertex(vertex));
+            if let Some(EntityRef::Vertex(other)) = executive
+                .intersector
+                .other_mate(Some(key))
+                .and_then(mate_entity)
+            {
+                relations.mates.vertices.record(vertex, other)?;
+            }
+        }
+        if let Some(edges) = &self.0.cleanup_kept {
+            // An input edge is kept by its id while it is still the whole input edge, with
+            // the ends it had. A split one is not: which of its pieces keeps the id follows
+            // the edge's direction, so a part and its mirror image would keep different
+            // pieces (#15768). Its pieces stay where they lie between two input faces.
+            let live: BTreeSet<EdgeId> = p1::edges(self.0.target, None)?.into_iter().collect();
+            for (&edge, ends) in edges {
+                if live.contains(&edge)
+                    && crate::topology::edge::vertices(self.0.target, edge, None)? == *ends
+                {
+                    relations.kept_edges.insert(edge);
+                }
+            }
+            // #17169: a face is the target's while it carries the target's face mark, so
+            // a face the trim left of a split input face is one whichever piece kept the
+            // id (by its id alone, a round and its mirror image kept different faces).
+            for face in p1::faces(self.0.target, None)? {
+                let key = p3::topology_ref(self.0.target_serial, EntityRef::Face(face)).key;
+                if self
+                    .0
+                    .attributes
+                    .find_attribute(key, ids::FILLET_TARGET_FACE)
+                    .is_some()
+                {
+                    relations.kept_faces.insert(face);
+                }
+            }
+        }
+        let before = p1::edges(self.0.target, None)?;
+        let vertices_before = std::mem::take(&mut self.0.vertices_before);
+        // The cleanup's face and edge merges notify through the session's store, so the
+        // survivors keep the attributes of the objects merged into them.
+        let result = self.with_target_env(k, |k, target, env| {
+            crate::boolean::merge::p1::boolean_post_process_with_notifications(
+                k,
+                target,
+                &relations,
+                check_all_edges,
+                Some(&mut *env),
+            )?;
+            // As the boolean's merge places its own after its cleanup (#3090): a vertex the
+            // fillet made on a target edge stands on that edge's curve, which may lie up to the
+            // edge's tolerance off one of its faces, past the B-rep's intersection tolerance that
+            // every vertex/face gap must stay under. The fillet's vertices (those the target did
+            // not have) go to the corner their faces define, under the boolean's guards.
+            let vertices: Vec<_> = p1::vertices(target, None)?
+                .into_iter()
+                .filter(|v| !vertices_before.contains(v))
+                .collect();
+            crate::boolean::merge::p1::place_vertices_on_face_corners(k, target, &vertices, env)
+        });
+        let cleared = self.clear_deleted_edges(&before);
+        result.and(cleared)
+    }
+    fn finish_faces(&self, brep: FilletObject) -> Result<Vec<FilletObject>> {
+        Self::require_target(brep)?;
+        Ok(p1::faces(self.0.target, None)?
+            .into_iter()
+            .map(|face| FilletObject::Topology(FilletBody::Target, EntityRef::Face(face)))
+            .collect())
+    }
+    fn finish_notify_face(
+        &mut self,
+        k: &mut Kernel,
+        face: FilletObject,
+        operation: NotifyOperation,
+        data1: Option<FilletObject>,
+        data2: Option<FilletObject>,
+        data3: Option<FilletObject>,
+    ) -> Result<()> {
+        let FilletObject::Topology(FilletBody::Target, EntityRef::Face(id)) = face else {
+            return Err(invalid("notified object is not an actual target face"));
+        };
+        let serial = self.0.target_serial;
+        let key_of = |entity| p3::topology_ref(serial, entity);
+        let data =
+            |object: Option<FilletObject>| -> Result<Option<crate::geom::object::ObjectRef>> {
+                match object {
+                    None => Ok(None),
+                    Some(FilletObject::Topology(FilletBody::Target, entity)) => {
+                        Ok(Some(key_of(entity)))
+                    }
+                    Some(_) => Err(invalid("notification datum is not actual target topology")),
+                }
+            };
+        let data = [data(data1)?, data(data2)?, data(data3)?];
+        let SessionObjects {
+            target,
+            notification_records,
+            attributes,
+            ..
+        } = &mut *self.0;
+        k.work_counters.add_target_record_seeding();
+        p3::seed_records(notification_records, target, &key_of);
+        crate::geom::context::Context::with_notification_context(k, |_, context| {
+            let mut env = crate::topology::edge::NotifyEnv {
+                records: notification_records,
+                attributes,
+                context: Some(context),
+                key_of: &key_of,
+            };
+            crate::topology::face::p3::notify(target, id, &mut env, None, operation, data)
+        })?
+    }
+    /// (not upstream) The records are seeded once for all the faces, not once a face as
+    /// [`Self::finish_notify_face`] does: a `PreEdit` notification makes and removes no
+    /// entity, so the records are the same, but each seeding walks the whole target, and
+    /// a walk a face made a large part's fillet spend most of its time here. Each face
+    /// still gets its own notification context, as before.
+    fn finish_pre_edit_faces(&mut self, k: &mut Kernel, brep: FilletObject) -> Result<()> {
+        Self::require_target(brep)?;
+        let serial = self.0.target_serial;
+        let key_of = |entity| p3::topology_ref(serial, entity);
+        let SessionObjects {
+            target,
+            notification_records,
+            attributes,
+            ..
+        } = &mut *self.0;
+        let faces = p1::faces(target, None)?;
+        k.work_counters.add_target_record_seeding();
+        p3::seed_records(notification_records, target, &key_of);
+        for id in faces {
+            let this = key_of(EntityRef::Face(id));
+            // SmTypes.h:659: SM_NO_GET_BREP(face) expands to a null object.
+            ignore(
+                crate::geom::context::Context::with_notification_context(k, |_, context| {
+                    let mut env = crate::topology::edge::NotifyEnv {
+                        records: &mut *notification_records,
+                        attributes: &mut *attributes,
+                        context: Some(context),
+                        key_of: &key_of,
+                    };
+                    crate::topology::face::p3::notify(
+                        target,
+                        id,
+                        &mut env,
+                        None,
+                        NotifyOperation::PreEdit,
+                        [Some(this), None, None],
+                    )
+                })
+                .and_then(|notified| notified),
+            )?;
+        }
+        Ok(())
+    }
+    fn finish_orient_trimmed_surfaces(
+        &mut self,
+        k: &mut Kernel,
+        brep: FilletObject,
+        outward: bool,
+        maybe_not_solid: &mut bool,
+        just_unify: bool,
+    ) -> Result<()> {
+        Self::require_target(brep)?;
+        let serial = self.0.target_serial;
+        let key_of = |entity| p3::topology_ref(serial, entity);
+        let SessionObjects {
+            target,
+            notification_records,
+            attributes,
+            ..
+        } = &mut *self.0;
+        k.work_counters.add_target_record_seeding();
+        p3::seed_records(notification_records, target, &key_of);
+        let oriented =
+            crate::geom::context::Context::with_notification_context(k, |k, context| {
+                let mut env = crate::topology::edge::NotifyEnv {
+                    records: notification_records,
+                    attributes,
+                    context: Some(context),
+                    key_of: &key_of,
+                };
+                let mut marks = crate::topology::topology_traverser::Marks::default();
+                p3::orient_trimmed_surfaces(
+                    k, target, &mut env, &mut marks, outward, just_unify, None,
+                )
+            })??;
+        *maybe_not_solid = oriented.maybe_not_closed_solid;
+        Ok(())
+    }
+    fn finish_keeps_open_result(
+        &mut self,
+        k: &mut Kernel,
+        brep: FilletObject,
+        error: &SolidError,
+    ) -> Result<bool> {
+        Self::require_target(brep)?;
+        let SessionObjects {
+            target, open_input, ..
+        } = &mut *self.0;
+        let keeps = open_input.keeps_open_result(k, target)?;
+        if keeps {
+            open_input.kept = Some(error.clone());
+        }
+        Ok(keeps)
+    }
+}
+
+impl FilletSession<'_> {
+    /// `DoFillet`: refuse uninitialized parameters, create the corners, then
+    /// [`Self::do_filleting`], as the generic [`FilletExecutive::do_fillet`].
+    /// A complete constant-section blend can classify the independent Ends
+    /// first and build their groups with these same stages.
+    ///
+    /// # Errors
+    /// The first stage error, with the executive's error info recorded as upstream.
+    /// Not upstream (WR-513, #1469): a missing-corner note written by this call's corner
+    /// stage is kept in [`FilletSession::error_info`] across the later failure, unless
+    /// that failure is a no-room refusal; the returned error is still the later stage's
+    /// own status. Where that note's vertex has no corner because its classification failed
+    /// ([`ErrorInfo::unsupported_corner_cause`]) and the later failure's root is a solver
+    /// finding a vertex's corner missing, that root keeps the classification's error as its
+    /// cause ([`rooted_in`], #19803).
+    ///
+    /// Not upstream (#2510): the fillet is built to the target's approximation tolerance
+    /// (`SmTol::GetApproxTol3d`, its solvers' and its merge's), so a face it rolls on that
+    /// is a blend by its definition evaluates as its certified net wherever the net's
+    /// bound is within that tolerance ([`NetScope::within`]); a step that asks for more
+    /// (a station of a definition) takes S. [`Self::do_filleting`], called on its own after
+    /// [`Self::create_corners`] as solidcore-ops does, opens the same scope.
+    pub fn do_fillet(&mut self, k: &mut Kernel) -> Result<()> {
+        crate::profile::profile_scope!(k, "blend::session::do_fillet");
+        if self.finish_separate_ends(k)? {
+            return Ok(());
+        }
+        let tolerance = self.net_tolerance(k);
+        NetScope::within_mut(k, tolerance, |k| self.do_fillet_within(k))
+    }
+
+    /// The tolerance the fillet is built to, the target's approximation tolerance
+    /// (`SmTol::GetApproxTol3d`): the [`NetScope`] [`Self::do_fillet`] and
+    /// [`Self::do_filleting`] run in.
+    fn net_tolerance(&self, k: &Kernel) -> f64 {
+        approx_tol3d(k, 0.5 * self.objects.target.tolerance())
+    }
+
+    /// The body of [`Self::do_fillet`], in its tolerance's [`NetScope`].
+    fn do_fillet_within(&mut self, k: &mut Kernel) -> Result<()> {
+        if !self.executive.initialized {
+            // The generic NoteError overload changes exactly these two members.
+            self.executive.error.code = 1; // SM_FILERR_EXEC_UNINITIALIZED
+            self.executive.error.comment = "ERROR: fillet parameters not set up.".into();
+            return Err(invalid("fillet parameters not set up"));
+        }
+        let noted_before = self.executive.error.clone();
+        self.create_corners(k, None)?;
+        // The missing-corner note this call's corner stage wrote is the reason the later
+        // stage fails; keep it through that later error so `error_info()` reports the
+        // unsupported vertex, while the returned failure stays the later stage's own
+        // status. A note left from before this call is not this call's, and a later
+        // no-room refusal keeps its own record (its reason and the size that fits are
+        // read from it below and by the callers).
+        let missing_corner_note = (self.executive.error.code
+            == FilletErrorType::CornerUnsupported as i32
+            && self.executive.error != noted_before)
+            .then(|| self.executive.error.clone());
+        let (mut result, split_and_logged) = self.filleting_split_and_logged(k, None);
+        if result.is_err()
+            && self.executive.error.code != FilletErrorType::NoRoom as i32
+            && self.executive.error.no_room == noted_before.no_room
+        {
+            if let Some(note) = missing_corner_note {
+                // (not upstream, #19803) where the later failure's root is a solver finding
+                // a vertex's corner missing, the error of the classification that left the
+                // noted vertex without one is kept as that root's cause
+                if let Some(cause) = note.unsupported_corner_cause().cloned() {
+                    result = result.map_err(|error| rooted_in(error, cause));
+                }
+                self.executive.error = note;
+            }
+        }
+        // Not upstream (WR-696): a refusal with a size that builds carries it on the error,
+        // its status unchanged.
+        if let Some((operation, code, entity)) = result.as_ref().err().and_then(refusable) {
+            if let Some(fit) = self.fit_size() {
+                return Err(SolidError::FilletRefused {
+                    operation,
+                    code,
+                    entity,
+                    reason: self.executive.error.no_room,
+                    fit,
+                });
+            }
+        }
+        result?;
+        split_and_logged
+    }
+
+    /// `DoFilleting`: build the intermediate fillet body, shrink its main faces,
+    /// insert its intersection topology, then (with trimming) select and delete the
+    /// original faces, tag and merge the fillet faces and run the post-merge tail
+    /// under one original-trim mark scope. The Boolean flag and target editing are
+    /// restored on every result.
+    ///
+    /// # Errors
+    /// The first stage error, with all earlier mutations retained.
+    ///
+    /// As the fork does (WR-665, tangency-labs/smlib@e418750), the vertices the fillet
+    /// parameters split by fans are joined again afterwards where the blends left more
+    /// than one at a split point, whether the blends built or not
+    /// (`JoinBlendedVertexFans`); the filleting's own error comes first.
+    ///
+    /// A round whose radius law has a corner is split there (the fork's
+    /// `SplitFilletFacesAtRadiusCorners`, which its `DoFillet` runs), so a session filleted
+    /// step by step, its corners set between [`Self::create_corners`] and this, builds the
+    /// law's corners as [`Self::do_fillet`] does. It runs in [`Self::do_fillet`]'s
+    /// [`NetScope`] too, so a session filleted step by step reads a round kept as its
+    /// definition through its certified net as [`Self::do_fillet`] does.
+    pub fn do_filleting(
+        &mut self,
+        k: &mut Kernel,
+        error_out: Option<&mut ErrorInfo<FilletObject>>,
+    ) -> Result<()> {
+        let tolerance = self.net_tolerance(k);
+        NetScope::within_mut(k, tolerance, |k| {
+            let (status, split_and_logged) = self.filleting_split_and_logged(k, error_out);
+            status.and(split_and_logged)
+        })
+    }
+
+    /// The filleting's status, then the split at the radius law's corners and the blend
+    /// face log read after it: the filleting's own error is kept apart for
+    /// [`Self::do_fillet`].
+    fn filleting_split_and_logged(
+        &mut self,
+        k: &mut Kernel,
+        error_out: Option<&mut ErrorInfo<FilletObject>>,
+    ) -> (Result<()>, Result<()>) {
+        // (not upstream, #29989) the session's band lists as the filleting finds them: put
+        // back with a held rail refusal (`FilletExecutive::rail_retry`) if it is returned
+        let lists = self.band_lists();
+        let status = self.do_filleting_unlogged(k, error_out);
+        // The fork's SplitFilletFacesAtRadiusCorners (6eecf04): a fillet surface turns where
+        // its radius has a corner; the face is split there into faces that are smooth, with
+        // an edge along the turn (and rebuilt where the law dips or peaks, 7babe17).
+        let split = if status.is_ok() {
+            self.split_fillet_faces_at_radius_corners(k)
+        } else {
+            Ok(())
+        };
+        // (not upstream) an end rib that leaves its tangent end through a knee too sharp
+        // for one edge is cut at the knee's end, exactly (`end_rib_knees`)
+        let split = match (&status, split) {
+            (Ok(()), Ok(())) => self.cut_end_ribs_at_knees(k),
+            (_, split) => split,
+        };
+        // (not upstream, WR-661) an open result kept in place of the orientation's
+        // failure must be valid once finished
+        let status = match (status, &split) {
+            (Ok(()), Ok(())) => {
+                let SessionObjects {
+                    target, open_input, ..
+                } = &mut self.objects;
+                open_input.check_kept(k, target)
+            }
+            (status, _) => status,
+        };
+        // (not upstream, #29989) a rail refusal the creation held back while the blend was
+        // built fitted at the part's tolerance: returned as it was made, with the lists as
+        // they were, unless the result built and passes the level-2 check as the caller
+        // gets it (stitched and oriented, every blend evaluated as its definition); a stop
+        // the caller asked for is no answer on the size, and is returned as it is
+        let stopped = |r: &Result<()>| r.as_ref().is_err_and(SolidError::is_cancelled);
+        let status = match self.executive.rail_retry.take() {
+            Some(held) if !stopped(&status) && !stopped(&split) => {
+                // the held rail's refit, its check timed: `built` where it stands
+                let tried = solidcore_kernel::attempts::begin("blend.rail_refit_check");
+                let valid = if status.is_ok() && split.is_ok() {
+                    self.stitched_copy_is_valid(k)
+                } else {
+                    Ok(false)
+                };
+                match &valid {
+                    Ok(true) => tried.built(),
+                    other => tried.failed(other),
+                }
+                match valid {
+                    Ok(true) => status,
+                    Ok(false) => {
+                        let (crossing, meeting, run_ons) = lists;
+                        self.objects.bands_crossing_past_ends = crossing;
+                        self.objects.bands_meeting_at_free_ends = meeting;
+                        self.objects.run_ons_along_rails = run_ons;
+                        self.executive.refuse_held_rail(held)
+                    }
+                    Err(stop) => Err(stop),
+                }
+            }
+            _ => status,
+        };
+        // (not upstream) the blend face log is read after the split, whose faces replace
+        // the round's
+        let logged = self.take_blend_faces(k, status.is_ok() && split.is_ok());
+        let unmarked = self.remove_target_face_marks();
+        (status, split.and(logged).and(unmarked))
+    }
+
+    /// (#29989) whether a copy of the target, stitched and oriented as the callers of the
+    /// fillet do next, passes the level-2 check with every blend evaluated as its definition
+    /// (the kernel's default, outside the fillet's [`NetScope`]), which the copy keeps; a copy
+    /// that cannot be made or stitched does not.
+    ///
+    /// # Errors
+    /// A stop the caller asked for ([`SolidError::is_cancelled`]).
+    fn stitched_copy_is_valid(&mut self, k: &mut Kernel) -> Result<bool> {
+        let checked = self
+            .objects
+            .target
+            .clone_standing_for_self_keeping_definitions()
+            .and_then(|mut copy| {
+                crate::topology::brep::p5::stitch_and_orient(
+                    k,
+                    &mut copy,
+                    &crate::topology::brep::p5::StitchAndOrientOptions::default(),
+                )?;
+                NetScope::within_mut(k, 0.0, |k| {
+                    crate::topology::brep::validation::check_brep(
+                        k,
+                        &mut copy,
+                        crate::topology::brep::validation::CheckLevel::Level2,
+                    )
+                })
+            });
+        match checked {
+            Ok(check) => Ok(check.lines().is_empty()),
+            Err(e) if e.is_cancelled() => Err(e),
+            Err(_) => Ok(false),
+        }
+    }
+
+    /// (#29989) the session's lists of bands that cross past their ends, meet at free ends
+    /// and run on along rails, as they are now.
+    fn band_lists(&self) -> BandLists {
+        (
+            self.objects.bands_crossing_past_ends.clone(),
+            self.objects.bands_meeting_at_free_ends.clone(),
+            self.objects.run_ons_along_rails.clone(),
+        )
+    }
+
+    /// WR-459 (#17169): marks each face of the target, as filleting starts, with
+    /// [`ids::FILLET_TARGET_FACE`] (`SM_AB_COPY`, so a split's pieces and a merge's
+    /// survivor carry it): the clean-up after filleting leaves the faces that carry it.
+    fn mark_target_faces(&mut self) -> Result<()> {
+        for face in p1::faces(self.objects.target, None)? {
+            let mark = Attribute::tag(ids::FILLET_TARGET_FACE, TagData::default(), Behavior::Copy);
+            let handle = self.objects.attributes.insert(mark)?;
+            // recorded first, so a failed attach is still destroyed at the end
+            self.objects.cleanup_face_marks.push(handle);
+            let key = self.target_identity(EntityRef::Face(face)).key;
+            self.objects.attributes.add_attribute(key, handle)?;
+        }
+        Ok(())
+    }
+
+    /// Removes every target face mark ([`Self::mark_target_faces`]) when filleting ends,
+    /// whether it succeeded or not, so the target's attributes are as they would be without
+    /// them: the marks set, and the copies the splits and merges made of them.
+    fn remove_target_face_marks(&mut self) -> Result<()> {
+        // the recorded marks go first, so a failed face walk below cannot leak them
+        let mut status = Ok(());
+        for handle in std::mem::take(&mut self.objects.cleanup_face_marks) {
+            if self.objects.attributes.get(handle).is_some() {
+                // (destroyed even after an earlier failure; the first error is kept)
+                let destroyed = self.objects.attributes.destroy(handle);
+                status = status.and(destroyed);
+            }
+        }
+        // then the copies the splits and merges made, found on the target's faces
+        let mut found = Vec::new();
+        for face in p1::faces(self.objects.target, None)? {
+            let key = self.target_identity(EntityRef::Face(face)).key;
+            if let Some(handle) = self
+                .objects
+                .attributes
+                .find_attribute(key, ids::FILLET_TARGET_FACE)
+            {
+                found.push(handle);
+            }
+        }
+        for handle in found {
+            if self.objects.attributes.get(handle).is_some() {
+                let destroyed = self.objects.attributes.destroy(handle);
+                status = status.and(destroyed);
+            }
+        }
+        status
+    }
+
+    /// [`Self::do_filleting`]'s filleting, without the split at the radius law's corners
+    /// or reading the blend face log.
+    fn do_filleting_unlogged(
+        &mut self,
+        k: &mut Kernel,
+        error_out: Option<&mut ErrorInfo<FilletObject>>,
+    ) -> Result<()> {
+        let status = self.do_filleting_steps(k, error_out);
+        // a refusal on an edge or a corner, as data
+        let status = self.typed_filleting(k, status);
+        let joined = self.join_blended_vertex_fans();
+        match status {
+            Ok(()) => joined,
+            Err(e) => Err(e),
+        }
+    }
+
+    /// `JoinBlendedVertexFans` (the fork's, tangency-labs/smlib@e418750, WR-665): the
+    /// inverse of the fan split after the blends: the target's vertices still at a split
+    /// point (within their own tolerance of it), joined into the first of them
+    /// (`SmBrep::JoinVertexFans`). Where the blends took the point away none is left.
+    fn join_blended_vertex_fans(&mut self) -> Result<()> {
+        if self.executive.fan_split_points.is_empty() {
+            return Ok(());
+        }
+        let target = &mut *self.objects.target;
+        let mut vertices: Vec<Option<_>> =
+            p1::vertices(target, None)?.into_iter().map(Some).collect();
+        let points = self.executive.fan_split_points.clone();
+        for at in points {
+            let mut first = None;
+            for slot in &mut vertices {
+                let Some(v) = *slot else {
+                    continue;
+                };
+                let record = target.vertex(v)?;
+                if record.point.distance(at) > record.tolerance {
+                    continue;
+                }
+                let Some(survivor) = first else {
+                    first = Some(v);
+                    continue;
+                };
+                crate::topology::brep::vertex_fans::join_vertex_fans(target, survivor, v)?;
+                *slot = None;
+            }
+        }
+        self.executive.fan_split_points.clear();
+        Ok(())
+    }
+
+    /// Notes `SM_FILERR_EDGE_PROBLEM` with `comment` where nothing is noted yet (not upstream,
+    /// #11360): upstream's `DoFilleting` returns `FILEXEC_ERR` after a failing
+    /// `CreateFilletBrep` whatever the step noted, and a step that fails without noting (the
+    /// rollover's `SM_ERR_NULL_POINTER`) left the caller a failure with code 0 and no comment.
+    fn note_unnoted(&mut self, comment: &str) {
+        if self.executive.error.code == FilletErrorType::Ok as i32 {
+            self.executive.error.code = FilletErrorType::EdgeProblem as i32;
+            self.executive.error.comment = comment.into();
+        }
+    }
+
+    /// `DoFilletingSteps` (the fork's name for upstream's `DoFilleting` body): see
+    /// [`Self::do_filleting`].
+    fn do_filleting_steps(
+        &mut self,
+        k: &mut Kernel,
+        mut error_out: Option<&mut ErrorInfo<FilletObject>>,
+    ) -> Result<()> {
+        crate::profile::profile_scope!(k, "blend::session::filleting");
+        if let Some(event) = self.consumed_riser.take() {
+            // Installation shares the session's attribute ownership and face ledger.
+            let attrs = super::body_attributes(
+                &self.objects.attributes,
+                self.objects.target,
+                self.objects.target_serial,
+            )?;
+            self.objects.target.set_attributes(attrs);
+            let result = event.install(k, self.objects.target);
+            super::seed_body_attributes(
+                &mut self.objects.attributes,
+                self.objects.target,
+                self.objects.target_serial,
+            )?;
+            self.objects.target.take_attributes();
+            let faces = match result {
+                Ok(faces) => faces,
+                Err(error) if error.is_cancelled() => return Err(error),
+                Err(_) => {
+                    // install rolls back its body edits. With the cached event consumed,
+                    // corners now follow the ordinary executive, including turns.
+                    return self
+                        .create_corners(k, None)
+                        .and_then(|()| self.do_filleting_steps(k, error_out.as_deref_mut()));
+                }
+            };
+            for face in faces {
+                self.mark_target_blend_face(
+                    k,
+                    face,
+                    crate::blend::definition_check::BlendFaceKind::ExactRound,
+                )?;
+            }
+            self.consumed_riser_installed = true;
+            return Ok(());
+        }
+        self.sync_self_intersection_handler();
+        // solidcore-native (WR-697 addendum; the fork refuses this only in its capi): a
+        // setback set on a made corner (SetSetBackDist) that builds none (neither the
+        // Setback nor an N x N corner) would be dropped silently, so it is refused, as
+        // `create_corners` refuses one asked with SetSetBackFill at such a corner
+        // (not the fork, #2933) otherwise a corner at a vertex marked set back is classified
+        // now, where the setback set on it is first read: the Setback where it is one. A corner
+        // that is the Setback already builds the setback set on it (#16408); one beside a
+        // curved face asked an ease, which its G1 fill cannot take, is refused rather than
+        // built without the ask. Both refusals end in the one failure below.
+        let not_built = if self
+            .objects
+            .corners
+            .iter()
+            .any(crate::blend::blend_corner::setback::asked_setback_not_built)
+        {
+            Some(crate::blend::blend_corner::setback::SETBACK_NOT_BUILT)
+        } else if self.set_back_marked_corners(k)?.is_some() {
+            Some(crate::blend::blend_corner::setback::SETBACK_EASE_NOT_BUILT)
+        } else {
+            None
+        };
+        if let Some(comment) = not_built {
+            self.note_refusal(Refusal {
+                code: FilletErrorType::CornerUnsupported,
+                reason: None,
+                comment,
+            });
+            // the refusal noted just above holds why: a corner refused at its vertex
+            // (`FILEXEC_ERR`, `SM_ERR`, as the phrase it replaces had)
+            return Err(SolidError::blend(OP, BlendFailure::CornerRefused));
+        }
+        // not the fork's (#3145): setbacks that overlap on an edge, before the trace
+        if let Some((vertex, refusal)) = crate::blend::blend_corner::setback::overlapping_setbacks(
+            k,
+            &*self.objects.target,
+            &self.objects.corners,
+            &self.objects.set_back_fills,
+        )? {
+            super::note_setback_refusal(
+                &mut self.executive,
+                &*self.objects.target,
+                Some(vertex),
+                &refusal,
+            );
+            self.objects.setback_refusal = refusal.refusal;
+            return Err(super::setback_refused(
+                "blend::fillet_executive::session::overlapping_setbacks",
+                &refusal,
+            ));
+        }
+        self.objects.vertices_before = p1::vertices(self.objects.target, None)?
+            .into_iter()
+            .collect();
+        // WR-459: the clean-up after filleting leaves the target's own edges and faces.
+        let mut edges = std::collections::BTreeMap::new();
+        for edge in p1::edges(self.objects.target, None)? {
+            let ends = crate::topology::edge::vertices(self.objects.target, edge, None)?;
+            edges.insert(edge, ends);
+        }
+        self.objects.cleanup_kept = Some(edges);
+        self.mark_target_faces()?;
+        // WR-661: the boundary an open result must keep to be kept.
+        self.objects.open_input = OpenInput::capture(self.objects.target)?;
+        self.with_filleting_context(k, |session, k| {
+            let made = session.create_fillet_brep(k, error_out.as_deref_mut());
+            if let Err(error) = &made {
+                // (not upstream, #11360) a failure never leaves the error info unset: a step
+                // that failed without noting why (a rollover's missing classification) notes
+                // its own status
+                session.note_unnoted(&format!("Fillet Surface Computation Failure: {error}"));
+            }
+            // the step's error is kept as the failure's cause (#13790)
+            if let Err(stage) = caught(made)? {
+                if let Some(output) = error_out.as_deref_mut() {
+                    output.assign(&session.executive.error);
+                }
+                return Err(keeping_cause(step_failed_in(&stage), stage));
+            }
+            let faces = session
+                .objects
+                .intermediate
+                .as_ref()
+                .map(|body| p1::faces(body, None))
+                .transpose()?
+                .map_or(0, |faces| faces.len());
+            if faces < 1 {
+                session
+                    .note_unnoted("Fillet Surface Computation Failure: no fillet faces were made");
+                if let Some(output) = error_out {
+                    output.assign(&session.executive.error);
+                }
+                return Err(step_failed());
+            }
+            session.shrink_fillet_faces(k)?;
+            // The fork's NoteRadiusCornerSurfaces (6eecf04): the fillet surfaces that turn at
+            // a radius corner, whose faces DoFillet splits there once they are in the target
+            session.note_radius_corner_surfaces(k)?;
+            // The fork's SetMarkCornerPatches (60af574): mark the set-back corners'
+            // patch faces, which the merge copies into the target with their marks.
+            session.mark_corner_patches()?;
+            // (not upstream) with `Kernel::blend_face_log` on: mark every face made, with
+            // what made it, read back from the target after filleting
+            session.mark_blend_faces(k)?;
+            let editing = session.objects.target.editing_enabled();
+            session.objects.target.set_editing_enabled(true);
+            // The fork's (WR-703, `eb883ad`): a feature standing inside a round's band is kept:
+            // the round is trimmed round it in place and sewn in instead of merged.
+            // (not with an open G1 setback corner: the fork's ef57570)
+            let open_setback = session.has_open_setback();
+            if !session.executive.cliff_overflow
+                && !session.executive.open_ends.iter().any(|end| end.section)
+                && !open_setback
+            {
+                let kept = session.keep_features_in_bands(k);
+                if !matches!(kept, Ok(false)) {
+                    session.objects.target.set_editing_enabled(editing);
+                    if let Some(output) = error_out {
+                        output.assign(&session.executive.error);
+                    }
+                    return kept.map(drop);
+                }
+            }
+            // WR-695 (the fork's TrimAtCreases, smlib#79 step 6, which deletes the
+            // subtraction of WR-631 and WR-638): a cliff overflow is trimmed at its creases
+            // in place, and so is a round left open at its tangent-continuation ends as
+            // WR-674 section ends (WR-706)
+            // The fork's ef57570 (smlib#125): so is an open G1 setback
+            // corner's hole made (no patches: its spring curves are imprinted on its faces
+            // with the sheet's boundary)
+            let sectioned = session.executive.open_ends.iter().any(|end| end.section);
+            if open_setback || sectioned || session.executive.cliff_overflow {
+                let result = session.trim_at_creases(k);
+                // not the fork's (#27668): an overflow into the material at an end of mixed
+                // convexity that does not trim names the size that stays on its face
+                let result = session.refuse_end_overflow_not_trimmed(k, result);
+                session.objects.target.set_editing_enabled(editing);
+                if let Some(output) = error_out {
+                    output.assign(&session.executive.error);
+                }
+                return result;
+            }
+            let result = session.merge_fillet(k);
+            session.objects.target.set_editing_enabled(editing);
+            result?;
+            if let Some(output) = error_out {
+                output.assign(&session.executive.error);
+            }
+            Ok(())
+        })
+    }
+
+    fn merge_fillet(&mut self, k: &mut Kernel) -> Result<()> {
+        crate::profile::profile_scope!(k, "blend::session::merge");
+        self.executive
+            .intersector
+            .set_primary_brep(Some(FilletObject::Body(FilletBody::Target)));
+        self.executive
+            .intersector
+            .set_other_brep(Some(FilletObject::IntermediateBrep));
+        if self.executive.options.piecewise_merge {
+            // DoPiecewiseMerge deletes m_pFilletBrep inside its mark scope
+            return self.do_piecewise_merge(k);
+        }
+        // the keys a caller-named target recorded before the merge name its entities
+        // afterwards (`Brep::owner_identity`)
+        let recorded = self.objects.target.geometry_owner_keys().clone();
+        let result = self.merge_fillet_in_place(k);
+        // (not upstream: owners are pointers there) the insertion names the geometry
+        // it binds to the target's edges and faces by the session's kernel identity
+        // of the entity; rebind it to the same entity's identity in the target's
+        // naming, as the piecewise merge does, so the curve owner test of
+        // `SmEdge::ValidateGeometry` (`SmBrep` test #61) finds its edge
+        // (tangency-labs/solidcore#423). Also after an error.
+        let naming = self.objects.target.naming();
+        let serial = self.objects.target_serial;
+        let session_owner = |e| p3::topology_ref(serial, e);
+        let restored =
+            super::piecewise::normalize_session_owners(self.objects.target, session_owner, |e| {
+                super::piecewise::naming_owner(naming, recorded.get(&e).copied(), e)
+                    .unwrap_or_else(|| session_owner(e))
+            });
+        result.and(restored)
+    }
+
+    /// The in-place (non-piecewise) body of [`Self::merge_fillet`].
+    fn merge_fillet_in_place(&mut self, k: &mut Kernel) -> Result<()> {
+        // SetFilletBrepEdgeMap, then the geometry and corner insertion.
+        self.insert_fillet_intersection_topology(k)?;
+        // Upstream cbi_MAP_TOPO_EDGES=0: do not collect mapped intersections.
+        if self.executive.options.global_merge {
+            // SmTol::GetApproxTol3d(m_pTargetBrep), then m_vTI.IntersectInsertRelate()
+            // between the target and the intermediate body.
+            let tolerance = crate::geom::tol::brep_approx_tol_3d(
+                k,
+                &*self.objects.target,
+                crate::geom::tol::SmallTopoType::NormalSize,
+            );
+            self.executive.intersector.set_this_approx_tol_3d(tolerance);
+            self.with_insertion_geometry(k, |k, ti, geometry| {
+                ti.intersect_insert_relate(k, geometry, FilletObject::Intersector)
+                    .map(|_| ())
+            })?;
+        }
+        if self.executive.options.trimming {
+            self.with_original_trim_marks(k, |session, k, locks, serial| {
+                let mut deleted = OriginalSurfaceDeletion::default();
+                session.select_and_delete_with_marks(k, locks, serial, &mut deleted)?;
+                session.tag_and_merge_retained(k)?;
+                session.finish_merge(k)
+            })?;
+        }
+        // The final spine-edge scan only emits SM_DBG_WARN in this release build.
+        Ok(())
+    }
+
+    /// The post-merge tail on the live bodies, then the destruction of the temporary
+    /// tags (upstream `SmObjsDelete`, on every result).
+    fn finish_merge(&mut self, k: &mut Kernel) -> Result<()> {
+        let handles = self
+            .objects
+            .merge_attributes
+            .take()
+            .ok_or_else(|| invalid("fillet faces have not been merged"))?;
+        let tags: Vec<_> = handles
+            .iter()
+            .copied()
+            .map(FilletObject::Attribute)
+            .collect();
+        let result = self.executive.finish_merged_fillet(
+            k,
+            &mut FinishAccess(&mut self.objects),
+            FilletObject::Body(FilletBody::Target),
+            FilletObject::IntermediateBrep,
+            &tags,
+        );
+        let cleanup = super::original_merge::destroy_tags(&mut self.objects, &tags);
+        result.and(cleanup)
+    }
+}

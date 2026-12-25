@@ -768,6 +768,10 @@ fn at(x: &[f64], i: usize) -> Result<f64, SolidError> {
 }
 
 impl FilletSolverOps for TestSolver {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn solver(&self) -> &FilletSolver {
         &self.base
     }

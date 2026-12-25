@@ -1,0 +1,822 @@
+# SPDX-License-Identifier: Apache-2.0
+# Written by tools/cut/plan: which crate each part of solidcore-ops goes to.
+#
+#   crate NAME: ABOUT        a crate, solidcore-NAME. They are listed from the lowest
+#   module NAME CRATES...    the crates that have a part of this module; the first is where its parts go
+#   CRATE KEY                but for this one
+#   from CRATE KEY           a name that is imported only from this crate on
+#   pub KEY [: FIELD...]     it, or these fields, are used in another crate, so they have to be public
+#   above KEY                a method whose type is in a lower crate, so that it has to be a trait's
+#   through KEY              and which gets a new name, since a trait of its type has a method of the same name
+#   forward KEY : TRAIT METHOD...   the impl of that trait, and which of its methods pass on to such
+#   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate
+
+crate ops1: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 1 of 2, mostly `measure` and `sweep`.
+crate ops2: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 2 of 2, mostly `blend` and `swept_volume`.
+crate ops: The tests of solidcore-ops, and all of the crates below.
+
+module crate ops1 ops2 ops
+from ops2 blend::blend
+from ops2 blend::blend_ordered
+from ops2 blend::blend_ordered_with_turns
+from ops2 blend::blend_with
+from ops2 blend::blend_with_turns
+from ops2 blend::carried_faces
+from ops2 blend::carried_faces_ordered
+from ops2 blend::carried_loop_ordered
+from ops2 blend::carry_on
+from ops2 blend::carry_on_loop
+from ops2 blend::chamfer_first_faces_ordered
+from ops2 blend::chamfer_sides
+from ops2 blend::chamfer_sides_facing
+from ops2 blend::chamfer_sides_facing_each
+from ops2 blend::chamfer_sides_facing_with
+from ops2 blend::chamfer_sides_ordered
+from ops2 blend::chamfer_sides_ordered_with
+from ops2 blend::chamfer_sides_with
+from ops2 blend::edge_faces_along
+from ops2 blend::edge_faces_along_ordered
+from ops2 blend::edges_kept
+from ops2 blend::edges_share_wedge
+from ops2 blend::fill_past_rim
+from ops2 blend::fill_past_rim_ordered
+from ops2 blend::fillet_variable
+from ops2 blend::fillet_variable_chain_from
+from ops2 blend::fillet_variable_chain_from_section
+from ops2 blend::fillet_variable_from
+from ops2 blend::fillet_variable_from_section
+from ops2 blend::fillet_variable_from_with
+from ops2 blend::fillet_variable_ordered
+from ops2 blend::fillet_variable_ordered_with
+from ops2 blend::fillet_variable_with
+from ops2 blend::plane_face_survives
+from ops2 blend::rolled_off_other_face
+from ops2 blend::tangent_chain
+from ops2 blend::tangent_chain_with
+from ops2 blend::with_estimated_sizes
+from ops2 blend::with_voids_kept
+from ops2 blend::Blend
+from ops2 blend::BlendOptions
+from ops2 blend::Blended
+from ops2 blend::Carried
+from ops2 blend::CarriedFace
+from ops2 blend::CarriedLoop
+from ops2 blend::CarryOnBool
+from ops2 blend::CarryOnOps
+from ops2 blend::ChamferCorner
+from ops2 blend::ChamferSecond
+from ops2 blend::Corners
+from ops2 blend::EdgeOverflow
+from ops2 blend::EdgeTurn
+from ops2 blend::FillPastRim
+from ops2 blend::Hole
+from ops2 blend::HoleEdge
+from ops2 blend::RimBound
+from ops2 blend::SetBack
+from ops2 blend::StepCause
+from ops2 blend::StepFailure
+from ops2 blend::Turn
+from ops2 blend::chamfers_as_before
+from ops2 blend::ChamfersAsBeforeScope
+from ops2 foot_blend::foot_blend_body
+from ops2 offset::offset_surface
+module affine ops1 ops
+module affine::tests ops
+module axial_section ops1 ops
+pub enum Revolved : axis normal origin point radius
+module axial_section::tests ops
+module ball_corner_tests ops
+module bead ops2 ops1 ops
+from ops2 crate::blend::sized_on
+from ops2 crate::blend::MAX_SIZE
+pub fn refused
+module bead::tests ops
+module blend ops2 ops1 ops
+from ops2 carry_on::carry_on
+from ops2 carry_on::carry_on_loop
+from ops2 carry_on::fill_past_rim
+from ops2 carry_on::Carried
+from ops2 carry_on::CarryOnBool
+from ops2 carry_on::CarryOnOps
+from ops2 carry_on::StepCause
+from ops2 carry_on::StepFailure
+from ops2 past_voids::with_voids_kept
+from ops2 resize::remove_blends
+from ops2 resize::resize_blend
+from ops2 resize::NotABlendWhy
+from ops2 resize::RemovedBlends
+from ops2 resize::ResizeRefusal
+from ops2 resize::Resized
+from ops2 rim_cone::chamfer_end_by_cone
+pub struct EdgeEndTurns
+pub fn larger_fit
+pub struct BlendOptions : chamfer_corner contract edge_overflow input_checked judge paired_riser square_wall_runs turn
+pub struct SetBack : distance vertex
+pub struct Blended : made
+pub enum Refused
+pub enum Section
+pub struct Overflow
+pub struct Stopped
+pub struct Stopped : overflow
+pub fn room_reason
+pub struct Names
+pub fn edge_point
+ops1 fn middle
+pub fn middle
+pub struct Pass
+pub struct ConcaveTrim
+pub struct ConcaveTrim : auto_turn_asked met_a_turn taken
+pub struct PolygonLimit
+pub impl ConcaveTrim::noted
+pub impl ConcaveTrim::on
+pub enum RollOverStep
+pub fn kept_or_put_back
+pub enum TurnedCornerTest
+pub thread_local!
+pub struct InputEdge
+pub struct Picked
+pub struct FirstPassFace
+ops1 fn failure
+pub fn noted_failure
+pub enum InTurn
+pub enum SplitEnds
+pub enum SeamSplit
+pub fn blend_impl_in
+pub struct TurnMade
+pub const TURN_OVER_ANGLE
+pub struct AlongOf
+pub fn blend_expect
+pub struct EntryChecked
+pub impl EntryChecked::of
+pub fn done
+pub fn proved_as_given
+pub struct RunOutMade
+pub enum Along
+pub fn law_ok
+pub fn law_pinches
+pub enum VariableStart
+module blend::apex_cone ops2
+module blend::attempt_features ops2
+module blend::band_features ops2 ops1 ops
+ops1 enum BandFeatureKind
+module blend::band_features::tests ops
+module blend::bore_cone ops2
+module blend::carry_on ops2
+module blend::consume ops2
+module blend::exact_round ops1 ops2 ops
+pub struct Rounded
+pub struct Rounded : bare edges faces made made_as record vertices
+pub enum Made
+pub enum Made : arc centre radius supports
+pub struct Use
+pub struct Input
+pub struct Input : at_vertex curves forms nets outward rec surfaces
+pub impl Input<'_>::point
+pub impl Input<'_>::plane
+pub impl Input<'_>::faces_of
+pub fn round
+pub fn read
+pub fn replane
+pub fn full_round_shorts_on
+pub fn round_on
+pub fn on_kernel
+module blend::exact_round::chain ops2 ops
+pub fn try_chain
+module blend::exact_round::chain::tests ops
+module blend::exact_round::tests ops
+module blend::overflow_contract_tests ops
+module blend::past_opening ops2 ops
+pub struct PastMade
+module blend::past_opening::tests ops
+module blend::past_voids ops2 ops
+pub struct VoidMade
+pub struct VoidSolid
+pub struct VoidSolid : edges faces record
+pub fn void_solids
+pub fn void_tool
+pub fn blend_past_voids
+module blend::past_voids::tests ops
+module blend::resize ops2
+pub enum Removed
+module blend::rim_cone ops2 ops
+pub fn chamfer_by_cone
+pub enum Within
+module blend::rim_cone::tests ops
+module blend::room ops1
+pub fn refusal
+pub fn runs_back
+module blend::round_into_wall ops2 ops
+pub struct IntoWallMade
+pub thread_local!
+module blend::round_into_wall::tests ops
+module blend::taken_whole ops2
+pub struct TakenWholeMade
+module blend::tests ops
+module blend::turned_corner_tests ops
+module blend::wall_carried_down ops2
+module blend_definition ops1
+pub fn is_unchecked
+module blend_surface ops2
+module body ops1 ops
+pub struct Held
+pub struct Held : trusted_record
+pub struct RayCache
+pub struct RayCache : state
+pub struct FaceInputs
+pub struct RayState
+pub struct RayState : trims
+pub impl RayState::of
+pub impl RayCache::kept_with_faces
+pub struct Proof
+pub struct Proof : outward primitive
+pub struct Settings
+pub fn prove_naming
+pub fn give_missing_trims
+pub struct BodyGuard : 0
+pub fn expecting_unchanged
+pub impl Body::edits_now
+pub impl BodyGuard<'_>::proof
+pub impl BodyGuard<'_>::trusted_record
+pub impl Body::lock_pair
+pub impl Body::take_held
+pub impl Body::take_from
+pub impl Body::take_from_unchanged
+pub impl Body::holds_proof
+pub impl Body::keeps_rays
+pub impl Body::kept_rays_fit
+pub impl Body::into_inner
+pub impl Body::copy_counted
+pub impl Body::copy_counted_with_order
+pub fn refused
+pub impl Expect::of
+pub impl Expect::of_unless_held
+pub impl Expect::under
+pub impl Expect::of_under
+pub impl Expect::with_valid
+pub impl Expect::checked_valid
+pub impl Expect::valid_as
+pub impl Expect::judged_by
+pub impl Expect::FACES
+pub impl Expect::solid
+pub fn finish
+pub fn finish_closed
+pub fn finish_proved
+pub type FinishOutcome
+pub thread_local!#2
+pub fn judged_between_calls
+pub fn finish_under_or_keep
+pub fn attribute_copies
+pub fn copy_attributes
+pub fn copy_attributes_within
+pub fn upward
+module body::tests ops
+module boolean ops1 ops
+pub enum Done
+pub enum Done : 0
+pub fn result
+pub fn crossing_in_source_faces
+pub struct WitnessCheck
+pub struct Witnesses
+pub impl Witnesses::of
+pub impl Witnesses::refute
+pub struct Held
+module boolean::tests ops
+module bspline ops1 ops
+module bspline::basis ops1
+module bspline::partials ops1
+module bspline::uv ops1
+module bspline_tests ops
+module cancel ops1 ops
+module cancel::tests ops
+module cap ops1 ops
+pub struct PlanarFace : normal origin
+pub struct PrismCut : cap_tolerance far normal origin section_tolerance start
+module cap::tests ops
+module check ops1
+pub struct CheckReport : failures text
+pub enum Refusal
+pub struct EdgeOwners
+module cone_gap ops1
+module cone_plug ops1
+module conic_projection ops1 ops
+pub fn record_projection
+module conic_projection::tests ops
+module constraint ops1
+module contact ops1 ops
+module contact::tests ops
+module continuity ops1 ops
+pub struct ContinuityTolerances : angle_rad curvature_change_per_mm2 curvature_change_rate_per_mm3 curvature_per_mm gap_mm
+pub struct SeamStation : normal_angle_deg
+pub struct SeamReport : edge order_at_stations stations worst
+pub struct ContinuityReport : seams
+pub struct CombTooth : at curvature
+pub fn tooth
+pub fn report
+pub fn closed_seam_report
+pub struct Principal : k1 k2
+module continuity::tests ops
+module curve ops2 ops1 ops
+ops1 impl crate::session::Answer for solidcore::curve::hermite_curve::CubicStanding
+ops1 impl crate::session::Answer for Vec<CubicPiece>
+pub struct CurveSample : point
+module curve::tests ops
+module curve_fit ops2 ops1 ops
+ops1 impl Answer for FitSplineBounds
+module curve_fit::tests ops
+module curve_gap ops1
+module curve_knots ops1 ops
+pub fn long_nurb_of
+pub fn nurb_of
+pub fn net_of
+pub fn record_of
+pub fn multiplicity
+module curve_knots::tests ops
+module curve_plane ops1 ops
+pub struct CurvePlane : normal origin
+module curve_plane::tests ops
+module curve_sweep ops1
+module cylinder_circle ops1
+module cylinder_wall ops1 ops
+module cylinder_wall::tests ops
+module datum ops1 ops
+pub struct Line : direction origin
+pub struct Plane : normal origin x
+pub struct Circle : axis centre radius
+pub enum Analytic : axis centre normal origin point radius
+pub struct Along : bound point tangent
+module datum::tests ops
+module develop ops1 ops
+pub struct DevelopRefusal : face why
+pub fn canonical
+module develop::tests ops
+module dome ops2 ops1
+module dome_tests ops
+module dxf ops1 ops2
+module dxf::export ops1 ops2
+from ops2 bounds::axis_nonzero
+from ops2 bounds::bulged_bounds
+from ops2 bounds::ellipse_bounds
+from ops2 bounds::point_bounds
+from ops2 bounds::scaled_axis
+from ops2 bounds::supporting_circle
+from ops2 bounds::transform_anchor
+from ops2 bounds::transformed_point
+from ops2 bounds::union_bounds
+from ops2 bounds::Bounds
+pub type Result
+module dxf::export::bounds ops2
+pub type Result
+module dxf::import ops1
+module edge_contacts ops1 ops
+pub struct SideEdges : index list
+pub struct EdgeOnFace : air edge face gap rising run
+pub struct FlushEdges : air edges flush gap run
+pub struct OpenStretch : gap run t
+pub struct RunArc : axis centre radius sweep
+pub struct Contact : air arc edge faces gap kind run
+module edge_contacts_tests ops
+module emboss ops2 ops1
+module endpoint_incidence ops1
+module error ops1 ops
+pub enum Error : 0 angle asked at below bound builds cause check class continues_into corner count curve deepest defect depth edge eps exact face face_a face_b first fit found gap halvings in_other join kind largest lean least least_radius limit lower needs op operation other phrase piece problem radius rails_cross reach reached reason region room side_edge size smallest spent stations status this tolerance turn u unproved upper v vertex wall walls_gap why wires words worst
+pub enum OpenLoop : limit needed
+pub enum OffsetRefusal : at below cause class clear crossing defect distance edge ends face largest limit phrase radius refusal resolution rims side stage tolerance unextended unextended_operation vertex what
+pub enum Unsoundness : bound entity failures first tolerance
+pub struct Length
+pub fn reads_alike
+module error::chamfer_angle_message_tests ops
+module error::datum_tests ops
+module error::length_tests ops
+module error::named_primitive_refusal_tests ops
+module error::no_answer_tests ops
+module error::not_one_foot_tests ops
+module error::remedy_tests ops
+module error::wall_room_tests ops
+module eval_curve ops1
+module eval_surface ops1 ops
+module eval_surface::tests ops
+module extend ops2 ops1 ops
+pub fn edge_distance
+module extend::tests ops
+module extended_levels ops1
+module face_pair ops1 ops
+pub struct OutwardPlane : outward point
+pub struct FacingPlanes : mid_point thickness toward_first
+pub struct DraftedPlanes : draft_degrees
+pub struct CylinderFace : axis axis_point material_toward_axis radius
+pub struct FacingCylinders : mid_radius thickness
+module face_pair::tests ops
+module face_surface ops1
+pub enum Exact : axis bound centre major minor
+module faceted ops1 ops
+module faceted::tests ops
+module faceted_exchange ops1 ops
+module faceted_exchange::tests ops
+module facing_trough ops1
+module file ops1
+module fit_projection ops1
+module foot_blend ops2 ops
+module foot_blend::tests ops
+module footprint ops1
+module form_cage ops1
+pub fn record_cage
+module form_cage::pull ops1
+module form_clearance ops1 ops
+pub struct FormCage : edges faces placement points vertices
+pub struct Clearance : answer least
+module form_clearance::tests ops
+module form_curves ops2 ops1
+module form_fill ops1
+module form_fill::linkage ops1
+module form_fill::quad_cap ops1
+module form_fill::rechart ops1
+module form_fill::regularity ops1
+module form_guide_curves ops1
+module form_match ops1
+module form_pipe ops2 ops1 ops
+module form_pipe::tests ops
+module form_subdivision ops1
+module form_surface_replace ops1
+module form_transform ops1
+module forms_view_queries ops1 ops2 ops
+module forms_view_queries::native_face ops2 ops1 ops
+pub type Result
+pub const MAX_CONTROLS
+pub fn preflight_surface
+module forms_view_queries::native_face::tests ops
+module fuel ops1 ops
+pub const DEFAULTS
+pub fn is_counting
+pub fn add_spent
+pub fn limit
+module fuel::tests ops
+module gap_wedge ops1
+module heal ops2 ops
+pub struct HealedBody : body record
+pub struct HealReport : kept squeezed_edges why_not
+module heal::tests ops
+module history ops1
+pub struct Operand
+pub enum Made : moved
+pub enum FaceOrigin : 0
+pub struct FaceHistory : change origins
+pub struct History : edges faces
+pub fn recorded_if_changed
+pub fn tag_edges
+pub fn untagged_edges
+pub fn clear
+module hlr ops2 ops1 ops
+pub struct Placement : body rotation translation
+pub struct Piece : accuracy covered geometry visibility
+pub struct Line : pieces source
+pub struct Drawing : lines unsupported
+pub struct Silhouette : accuracy face
+pub fn kernel_body
+module hlr::tests ops
+module included ops
+module included::support ops
+module included::support::solidcraft_fixes ops
+module joint_offset ops2 ops
+module joint_offset::tests ops
+module joint_turn ops2
+module label ops1
+module like_features ops1 ops
+pub struct RoundFeature : faces inward length origin radius rims
+module like_features::tests ops
+module line_split ops1
+module lines ops1
+module lump ops1 ops
+pub enum Bound : a n
+module lump::tests ops
+module measure ops1 ops
+pub struct RimCircle : axis center
+pub struct SquareFaceLevel : level tolerance
+pub struct FaceSurfaceSample : jacobian normal point
+pub struct MassPropertiesEstimate : centroid moments products volume
+pub enum ClassifiedPoint : face normal
+pub struct MaterialSides : negative positive
+pub enum Located : material region
+pub fn locate_points_with_tolerances
+pub struct Distance : bound value
+pub struct GapSample : distance
+pub struct EdgePoint : distance point
+pub struct FaceRayHit : face point
+pub struct Measured
+pub struct MembersClosest : distance from to
+pub struct FaceCentroid : area centroid
+pub struct FaceIn : body face order
+pub struct Normal : bound value
+pub struct PointSetSummary : centroid mean_distance
+pub enum Toward : hi lo normal origin
+pub impl Body::face_normal_angle_interval_on_arcs
+pub struct Adjacency : edge_faces edge_vertices face_edges vertex_points
+pub fn outer_faceuse
+pub struct GridRead
+module measure::tests ops
+module mesh_edit ops2 ops1
+module mesh_fit ops1 ops
+pub struct MeshReconstruction : body kind
+module mesh_fit::tests ops
+module mid_joint ops1 ops
+pub struct Ellipse : centre
+pub enum PlaneCylinder : 0 ellipse square tilted
+pub struct Conic : a
+pub struct Line : direction point
+pub enum EdgeMove : 0 side
+pub struct SheetOnPlane : corners plane
+pub struct Meeting : line sheets
+pub struct JointLine : ends meet sheets
+pub struct PlanesAngle : square
+pub struct JointCircle : centre inner outer radius
+pub struct CircleJoints : filled_over joined partial shared
+module mid_joint::tests ops
+module mid_sheet ops1 ops
+pub enum Wall : axis axis_point face inner outer thickness
+pub struct Frame : origin x y
+pub struct Copies
+module mid_sheet::tests ops
+module morph ops2
+module net_sheet ops2 ops
+pub struct Crease : direction multiplicity value
+pub struct SheetFacts : closed creases edges kink_findings poles vertices
+pub struct NetSheet : clamped_input facts knots rational
+pub enum Built
+module net_sheet_tests ops
+module network ops2 ops1 ops
+pub struct Beside : along domain surface
+pub struct EdgePiece : beside curve interval
+pub enum BoundaryCurve : continuity pieces strength
+module network::tests ops
+module noisy_round_tests ops
+module offset ops1 ops2 ops
+pub const MAX_DISTANCE
+pub fn ring_failed
+pub fn status
+pub struct Diagnostic : detail refusal
+pub fn by_kind
+pub fn unnamed
+pub fn in_order
+pub fn in_list
+pub fn faces_of
+pub fn shell_brep_full
+pub fn room
+pub struct Motion : angle axis origin translate
+pub struct LocalEvents : events unclassified
+pub struct Event : decided kind t
+pub enum EventKind : edge face
+pub enum Unclassified : degree
+pub fn mark_moved
+pub fn moved_faces
+from ops2 surface::offset_surface
+module offset::surface ops2
+module offset::tests ops
+module offset::tests::drafts ops
+module offset::tests::near_parallel ops
+module offset::tests::tube_pinch ops
+module offset_wall ops1
+module order ops1
+pub fn edge
+module ordered_solve ops1
+module outline ops1
+module parameter_line ops1
+module path_plane ops1
+module pcurve ops1
+pub type Result
+pub fn snap_trim_ends
+pub fn import_check_failure
+pub struct EdgeUse : curve edge forward given interval tolerance
+pub struct Use
+pub struct Converted
+module pick ops1 ops
+pub enum Miss : 0
+pub fn nearest
+pub fn stored_tolerance
+module pick::tests ops
+module point_identity ops2
+module prism ops1 ops
+pub struct Out
+pub fn extrude_in_frame
+pub struct Filling
+pub struct Margin
+pub struct Bridging
+pub fn groups_of_meeting
+module prism::grouping_tests ops
+module probe ops1
+pub struct ProbeHit : distance face point
+module profile ops1 ops
+module profile::tests ops
+module provenance ops1
+pub struct ApplicationId
+pub fn take
+pub struct Carried
+pub struct Carried : 0
+pub fn attach
+pub fn read
+pub struct CarriedBy : edges faces
+module pull_side ops1
+module query ops1 ops
+pub struct OutlineStretch : edge ends range whole
+module query::tests ops
+module rational_rim ops1 ops
+pub enum SplineError : 0
+module rational_rim::tests ops
+module record_check ops1
+module revolve_plane ops1
+module round_end ops1
+module ruled_strip ops1 ops
+pub enum Refused : largest
+module ruled_strip::tests ops
+module seam_ends ops2 ops
+pub struct RunsOn : face square
+module seam_ends::tests ops
+module section_corners ops1
+module section_nearest ops2
+module session ops1 ops
+pub static IDLE
+pub static FIXES
+pub struct Failure : call inputs why
+pub type Inputs
+pub type Counter
+ops fn counted
+pub fn map_parallel
+pub fn keep_words
+pub fn noted
+pub type Note
+pub fn note
+pub fn code_now
+pub fn code_back
+pub fn note_back
+pub type Failed
+pub fn failed_so_far
+pub fn failure_back
+pub fn noted_as
+pub thread_local!#2
+pub struct Declining
+pub fn run_taking
+pub fn answer
+pub fn with_body_proof
+pub fn with_body_rays
+pub fn read_else_edit
+pub fn read_body
+pub fn read_held
+pub fn read_locked
+pub fn measure_body_mapped
+module session::tests ops
+module sketch_arc ops1 ops
+module sketch_arc::tests ops
+module spline ops1 ops
+module spline::tests ops
+module spline_projection ops2 ops1 ops
+module spline_projection::tests ops
+module spline_space ops1
+module split ops1 ops
+pub struct Tool : domain surface
+pub fn copies_of
+pub fn curve_ref
+module split::tests ops
+module step_assembly ops1 ops
+pub struct PlacedBody : entity transform
+pub struct Walk
+module step_assembly::tests ops
+module step_assembly::tests::fixtures ops
+module stitch ops1 ops
+pub struct Sewn : body closed
+pub fn faces_between_material
+pub fn material_sides
+pub fn material_change
+pub fn spine_edges
+pub enum KeptEdges : edges order points tolerance
+pub struct MergeOptions : contract grow_tolerances
+module stitch::tests ops
+module stop ops2 ops
+pub const ON_PAST
+pub struct Piece
+pub struct Stopped : from record
+pub struct MetFirst : face points
+pub struct Edges
+pub struct Origin
+pub struct Next : from hit inside record
+pub enum ToNext : 0 body face near
+pub struct Kept
+module stop::tests ops
+module surface ops1 ops
+pub type Out
+pub fn splines
+pub fn sheet
+pub fn sheet_starting
+pub fn record
+module surface::tests ops
+module surface_cvs ops1 ops2 ops
+from ops2 edit::edit_faces
+from ops2 edit::EdgeEdited
+from ops2 edit::EdgeKind
+from ops2 edit::EditLimits
+from ops2 edit::EditRefusal
+from ops2 edit::EditReport
+from ops2 edit::FaceEdited
+from ops2 edit::FaceRebuild
+from ops2 edit::NetShape
+from ops2 edit::EDIT_MAX_SAMPLES
+from ops2 field::field_face
+from ops2 field::field_of_moves
+from ops2 field::offset_field
+pub struct Net : clamped cols degree domain knots periodic points rows ties weights
+pub fn editable
+pub fn first_side
+pub struct FaceNet : net rational same_sense trimmed
+pub enum NetRefusal : count face faces kind max
+pub fn face_spline
+pub struct RemovedKnot : times value
+pub enum KnotCheck : bound count removed
+pub struct NetCheck : findings knots
+pub fn face_sheet
+pub fn sided_loop
+pub fn sheet_sided_loop
+pub struct NetFace
+pub fn edge_sides
+pub struct Edit
+pub struct Edit : changed corners dims face in_order moved
+pub impl Edit::in_loop_order
+pub fn follow_and_splice
+pub fn splice
+pub fn splice_judged
+pub fn solid_verdict
+pub struct Falloff : radius shape
+pub fn certified_refit_bound
+pub enum RecordNet
+pub enum RecordNet : 0
+pub impl RecordNet<'_>::rows
+pub impl RecordNet<'_>::cols
+pub fn kernel_surface
+pub fn untrimmed
+module surface_cvs::edit ops2
+pub struct Picked
+pub enum Meets
+pub type Shared
+module surface_cvs::field ops2
+module surface_cvs::relief ops2 ops1
+from ops2 crate::trim::split_face_by_curves
+ops1 impl Answer for Relief
+module surface_cvs::tests ops
+module surface_intersection ops1
+module sweep ops1 ops2 ops
+pub type Out
+pub enum Curve : axis center degree end knots points radius reference start
+pub struct Affine : m t
+pub fn coord_ok
+pub fn argument_or_status
+pub struct Made
+pub struct Made : curves
+pub impl Made::refs
+pub fn parse
+pub fn kernel_curves
+pub fn making
+pub fn ends_clear
+pub struct ScrewSweepOptions : law tolerance walls
+pub fn tolerance_ok
+pub fn dropped_on
+pub struct RecordedCurve : curve interval nurbs
+module sweep::birail ops2
+module sweep::centerline ops2
+module sweep::controlled ops1
+pub enum Piece : a angle axis b centre degree knots points rise start
+pub fn v3
+pub fn p3
+pub fn kernel_piece
+pub struct Faces
+module sweep::railed ops2 ops1
+module sweep::record ops1 ops
+module sweep::record::tests ops
+module sweep::tests ops
+module sweep_definition ops2
+module swept_volume ops2 ops1
+module symmetry ops2
+module tangent ops1 ops
+pub struct Chain : members undecided
+pub struct Smooth
+pub fn edge_walk
+pub fn turned_over
+module tangent::tests ops ops1
+ops1 thread_local!
+pub thread_local!
+module test_corpus ops
+module tests ops
+module threads ops1 ops
+module threads::tests ops
+module trim ops2 ops1
+ops1 fn face_copies
+pub fn face_copies
+ops1 fn remove_faces
+ops1 fn validate_face_indices
+pub fn validate_face_indices
+pub fn remove_selected_ring
+module untrim ops2 ops
+pub fn grown_or_refused
+module untrim::tests ops
+module vertex_chamfer ops1
+module vertex_meet ops1
+module wall_scan ops2
+pub struct WallQuery : faces front lines origin points reach section_axis x y
+pub struct WallRun : from verdict
+pub struct WallScan : exits lines points taper thickness tube
+module wall_scan_tests ops

@@ -12,7 +12,6 @@ use solidcore_record::brep::Brep;
 use solidcore_tess::eval::uv;
 use solidcore_tess::{EvalSurface, FacePlan, MeshSpec, TessPlan, WeldedMesh};
 
-use crate::closed::closes;
 use crate::vector::{Point, cross, distance, dot, is_finite, length, middle, scale, sub};
 use crate::{Result, edge, failed};
 
@@ -66,11 +65,8 @@ enum Side {
     Seam(u32, u32, u32),
 }
 
-/// Meshes a body of the given extent, the diagonal of its box.
-///
-/// # Errors
-/// A face or edge can't be meshed, or a middle node can't be placed. Nothing is left out silently.
-pub fn mesh(record: &Brep, extent: f64, options: &MeshOptions) -> Result<Mesh> {
+/// What [`mesh()`](crate::mesh()) does, but for its last look at the numbers.
+pub(crate) fn make(record: &Brep, extent: f64, options: &MeshOptions) -> Result<Mesh> {
     let chord = options.chord.unwrap_or(extent / 1000.0);
     let spec = MeshSpec { chord, size: options.size, min_angle: options.min_angle };
     let (plan, _) = solidcore_tess::mesh(record, &spec, extent, None).map_err(failed)?;
@@ -294,13 +290,6 @@ const GAUSS: [([f64; 3], f64); 6] = {
 };
 
 impl Mesh {
-    /// Whether every side joins triangles that go on through it, so that the mesh encloses its volume. This looks at
-    /// the triangles as they are now, with a check that is proved: `closed.rt`.
-    #[must_use]
-    pub fn is_closed(&self) -> bool {
-        !self.triangles.is_empty() && self.open_sides == 0 && closes(&self.triangles)
-    }
-
     /// The volume that the second-order triangles enclose, in mm³. It means nothing for an open mesh.
     #[must_use]
     pub fn volume(&self) -> f64 {
@@ -395,6 +384,7 @@ impl Mesh {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::closed::closes;
 
     /// A tetrahedron with straight sides, its corners at the origin and at 1 on each axis.
     fn tetrahedron() -> Mesh {

@@ -25,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -112,6 +113,8 @@ def rattle(unit, seeds, options, program):
     while True:
         words = [program, "--unit", unit, "--seeds", str(seeds), "--digest-dir", folder, "--digest-from", str(done)]
         process = subprocess.Popen(words + (["--digest-debug"] if options.show else []), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, errors="replace")
+        later = threading.Timer(1, rk.settle, [process.pid])
+        later.start()
         # The limit is for one case, so it starts again when the file grows.
         size = -1
         while True:
@@ -127,6 +130,7 @@ def rattle(unit, seeds, options, program):
                     process.communicate()
                     break
                 size = now
+        later.cancel()
         if process.returncode == 0:
             break
         lines = file.read_text().split("\n") if file.exists() else [""]
@@ -225,6 +229,8 @@ def main():
     units = [name for name in names if not options.units or any(fnmatch.fnmatch(name, it) for it in options.units)]
     if not units:
         raise SystemExit("error: no unit has that name")
+    if not (ROOT / "upstream/TestFiles").exists():
+        raise SystemExit("error: upstream/TestFiles isn't there, which many cases read. scripts/setup.sh makes that link")
     if not options.no_build:
         if subprocess.run(RUST_BUILD, cwd=SOURCE).returncode:
             return 1

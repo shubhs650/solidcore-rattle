@@ -25,8 +25,10 @@ pub use solidcore_offset::{offset, topology};
 pub use solidcore_sweep::{prism, sweep};
 pub use solidcore_threads::threads;
 
-/// The traits that the port's cuts make of methods (docs/PORTING-RULES.md, rule 18): the kernel's and the blends'.
+/// The traits that the port's cuts make of methods (docs/PORTING-RULES.md, rule 18): those of the kernel, the blends and the
+/// offsets.
 pub mod methods {
     pub use solidcore_blend::methods::*;
     pub use solidcore_kernel::methods::*;
+    pub use solidcore_offset::methods::*;
 }

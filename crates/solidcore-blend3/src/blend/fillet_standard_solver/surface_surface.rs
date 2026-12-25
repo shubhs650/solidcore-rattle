@@ -218,6 +218,10 @@ impl SurfaceSurfaceFs {
 }
 
 impl FilletSolverOps for SurfaceSurfaceFs {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn uses_constant_offset_equations(&self) -> bool {
         true
     }

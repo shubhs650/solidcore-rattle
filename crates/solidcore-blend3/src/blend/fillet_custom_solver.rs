@@ -1088,6 +1088,10 @@ impl SecantConstantRadiusFs {
 macro_rules! fillet_solver_ops {
     ($t:ty) => {
         impl FilletSolverOps for $t {
+            fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+                self
+            }
+
             fn solver(&self) -> &FilletSolver {
                 &self.base.solver
             }
@@ -1469,6 +1473,10 @@ fn constant_radius_setup_offset_values(
 /// are `blend.fillet_standard_solver_p1`'s, `IsKindOf` and `LoadInitialValues`
 /// `_p2`'s, so none falls through to the base.
 impl FilletSolverOps for ConstantRadiusAssistedFs {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn uses_constant_offset_equations(&self) -> bool {
         true
     }

@@ -7739,7 +7739,8 @@ fn a_cylinders_side_split_along_its_rulings_moves_out_as_one() {
 
 /// Pieces of split cylinders and cones given surfaces a few roundings off the kept piece's
 /// axis or slope, or a real angle off it (#13722), and three cylinder faces at a corner.
-mod near_parallel {
+pub mod near_parallel {
+
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -10346,7 +10347,8 @@ fn a_tube_joined_to_a_flared_loft_shells_open_at_both_ends() {
 
 /// Drafts against closed forms (SolidCraft's `draft_*` cases, on record face indices), the oblique
 /// neutral plane's, and the refusals.
-mod drafts {
+pub mod drafts {
+
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -19459,7 +19461,8 @@ fn issue_32126_shell_open_narrow_cavity_on_large_block() {
 /// and over each rim the offset keeps the tube's part `v in [pi/2, v*]`, `cos v* = -rho/d`, a
 /// torus face of major radius `rho` and minor `d` closing at the apex on the axis at
 /// `h* = sqrt(d^2 - rho^2)` above the rim's plane, the dimple above it left out.
-mod tube_pinch {
+pub mod tube_pinch {
+
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

@@ -9,9 +9,10 @@ autotests = false
 description = "The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own"
 
 [features]
-all-fixes = []
-attempts = ["solidcore/attempts"]
-profile = ["solidcore/profile"]
+all-fixes = ["solidcore-ops1/all-fixes", "solidcore-ops2/all-fixes"]
+attempts = ["solidcore-ops1/attempts", "solidcore-ops2/attempts", "solidcore/attempts"]
+profile = ["solidcore-ops1/profile", "solidcore-ops2/profile", "solidcore/profile"]
+test-support = ["solidcore-ops1/test-support", "solidcore-ops2/test-support"]
 
 [dependencies]
 cad-geom = { workspace = true }
@@ -21,6 +22,8 @@ solidcore = { workspace = true }
 solidcore-convert = { workspace = true }
 solidcore-failure = { workspace = true }
 solidcore-nurbs = { workspace = true }
+solidcore-ops1 = { workspace = true }
+solidcore-ops2 = { workspace = true }
 solidcore-record = { workspace = true }
 solidcore-weld-values = { workspace = true }
 unstable = { workspace = true }
@@ -30,6 +33,8 @@ caught = { workspace = true }
 flate2 = { workspace = true }
 process = { workspace = true }
 serde_json = { workspace = true }
+solidcore-ops1 = { workspace = true, features = ["test-support"] }
+solidcore-ops2 = { workspace = true, features = ["test-support"] }
 
 [[test]]
 name = "boolean"

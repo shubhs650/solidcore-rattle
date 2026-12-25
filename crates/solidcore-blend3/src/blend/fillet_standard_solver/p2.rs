@@ -2338,6 +2338,10 @@ impl VariableRadiusFs {
 /// (`SmCurveBasedFS` overrides none of these but `GetSolverType`, which
 /// `SmVariableRadiusFS` overrides again).
 impl FilletSolverOps for VariableRadiusFs {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn solver(&self) -> &FilletSolver {
         &self.curve_based.solver
     }
@@ -2508,6 +2512,10 @@ impl FilletSolverOps for VariableRadiusFs {
 /// `blend.fillet_standard_solver_p1`), plus the `GetDistance` cast
 /// `SmFindClippedRadiusEFO` makes; the rest is the `SmFilletSolver` base.
 impl FilletSolverOps for ConstantDistanceFs {
+    fn as_solver_ops(&mut self) -> &mut dyn FilletSolverOps {
+        self
+    }
+
     fn solver(&self) -> &FilletSolver {
         &self.solver
     }

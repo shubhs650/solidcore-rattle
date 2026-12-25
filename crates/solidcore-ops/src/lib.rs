@@ -36,103 +36,108 @@
 #![forbid(unsafe_code)]
 #![deny(clippy::disallowed_methods)]
 #![cfg_attr(not(test), deny(clippy::float_arithmetic))]
+#![allow(unused_imports)]
 
+pub use ::solidcore_ops2::*;
+
+#[cfg(any(test, feature = "test-support"))]
 pub mod affine;
+#[cfg(any(test, feature = "test-support"))]
 pub mod axial_section;
+#[cfg(any(test, feature = "test-support"))]
 pub mod bead;
+#[cfg(any(test, feature = "test-support"))]
 pub mod blend;
-pub mod blend_definition;
-pub mod blend_surface;
+#[cfg(any(test, feature = "test-support"))]
 pub mod body;
+#[cfg(any(test, feature = "test-support"))]
 pub mod boolean;
+#[cfg(any(test, feature = "test-support"))]
 pub mod bspline;
+#[cfg(any(test, feature = "test-support"))]
 pub mod cancel;
+#[cfg(any(test, feature = "test-support"))]
 pub mod cap;
-pub mod check;
-pub mod cone_gap;
-pub mod cone_plug;
+#[cfg(any(test, feature = "test-support"))]
 pub mod conic_projection;
-pub mod constraint;
+#[cfg(any(test, feature = "test-support"))]
 pub mod contact;
+#[cfg(any(test, feature = "test-support"))]
 pub mod continuity;
+#[cfg(any(test, feature = "test-support"))]
 pub mod curve;
+#[cfg(any(test, feature = "test-support"))]
 pub mod curve_fit;
-pub mod curve_gap;
+#[cfg(any(test, feature = "test-support"))]
 pub mod curve_knots;
+#[cfg(any(test, feature = "test-support"))]
 pub mod curve_plane;
-pub mod curve_sweep;
-pub mod cylinder_circle;
+#[cfg(any(test, feature = "test-support"))]
 pub mod cylinder_wall;
+#[cfg(any(test, feature = "test-support"))]
 pub mod datum;
+#[cfg(any(test, feature = "test-support"))]
 pub mod develop;
-pub mod dome;
+#[cfg(any(test, feature = "test-support"))]
 #[cfg(test)]
-mod dome_tests;
-pub mod dxf;
+pub mod dome_tests;
+#[cfg(any(test, feature = "test-support"))]
 pub mod edge_contacts;
-pub mod emboss;
-pub mod endpoint_incidence;
+#[cfg(any(test, feature = "test-support"))]
 pub mod error;
-pub mod eval_curve;
+#[cfg(any(test, feature = "test-support"))]
 pub mod eval_surface;
+#[cfg(any(test, feature = "test-support"))]
 pub mod extend;
-pub mod extended_levels;
+#[cfg(any(test, feature = "test-support"))]
 pub mod face_pair;
-pub mod face_surface;
+#[cfg(any(test, feature = "test-support"))]
 pub mod faceted;
+#[cfg(any(test, feature = "test-support"))]
 pub mod faceted_exchange;
-pub mod facing_trough;
-pub mod file;
-pub mod fit_projection;
+#[cfg(any(test, feature = "test-support"))]
 pub mod foot_blend;
-pub mod footprint;
-pub mod form_cage;
+#[cfg(any(test, feature = "test-support"))]
 pub mod form_clearance;
-pub mod form_curves;
-pub mod form_fill;
-pub mod form_guide_curves;
-pub mod form_match;
+#[cfg(any(test, feature = "test-support"))]
 pub mod form_pipe;
-pub mod form_subdivision;
-pub mod form_surface_replace;
-pub mod form_transform;
+#[cfg(any(test, feature = "test-support"))]
 pub mod forms_view_queries;
+#[cfg(any(test, feature = "test-support"))]
 pub mod fuel;
-pub mod gap_wedge;
+#[cfg(any(test, feature = "test-support"))]
 pub mod heal;
-pub mod history;
+#[cfg(any(test, feature = "test-support"))]
 pub mod hlr;
+#[cfg(any(test, feature = "test-support"))]
 pub mod joint_offset;
-pub mod joint_turn;
-pub mod label;
+#[cfg(any(test, feature = "test-support"))]
 pub mod like_features;
-pub mod line_split;
-pub mod lines;
+#[cfg(any(test, feature = "test-support"))]
 pub mod lump;
+#[cfg(any(test, feature = "test-support"))]
 pub mod measure;
-pub mod mesh_edit;
+#[cfg(any(test, feature = "test-support"))]
 pub mod mesh_fit;
+#[cfg(any(test, feature = "test-support"))]
 pub mod mid_joint;
+#[cfg(any(test, feature = "test-support"))]
 pub mod mid_sheet;
-pub mod morph;
+#[cfg(any(test, feature = "test-support"))]
 pub mod net_sheet;
+#[cfg(any(test, feature = "test-support"))]
 pub mod network;
+#[cfg(any(test, feature = "test-support"))]
 pub mod offset;
-pub mod offset_wall;
-pub mod order;
-pub mod ordered_solve;
-pub mod outline;
-pub mod parameter_line;
-pub mod path_plane;
-pub mod pcurve;
+#[cfg(any(test, feature = "test-support"))]
 pub mod pick;
-pub mod point_identity;
+#[cfg(any(test, feature = "test-support"))]
 pub mod prism;
-pub mod probe;
+#[cfg(any(test, feature = "test-support"))]
 pub mod profile;
-pub mod provenance;
-pub mod pull_side;
+#[cfg(any(test, feature = "test-support"))]
 pub mod query;
+#[cfg(any(test, feature = "test-support"))]
 pub mod rational_rim;
 /// The log of the construction paths each blend tries (feature `attempts`; off, nothing).
 pub use solidcore::attempts;
@@ -142,38 +147,41 @@ pub use solidcore::eval::ray_spline;
 pub use solidcore::eval::ray_tensor;
 /// The controls of a cage made symmetric, on the record's points.
 pub use solidcore::form_symmetry;
-pub mod record_check;
-pub mod revolve_plane;
-pub mod round_end;
+#[cfg(any(test, feature = "test-support"))]
 pub mod ruled_strip;
+#[cfg(any(test, feature = "test-support"))]
 pub mod seam_ends;
-pub mod section_corners;
-pub mod section_nearest;
+#[cfg(any(test, feature = "test-support"))]
 pub mod session;
+#[cfg(any(test, feature = "test-support"))]
 pub mod sketch_arc;
+#[cfg(any(test, feature = "test-support"))]
 pub mod spline;
+#[cfg(any(test, feature = "test-support"))]
 pub mod spline_projection;
-pub mod spline_space;
+#[cfg(any(test, feature = "test-support"))]
 pub mod split;
+#[cfg(any(test, feature = "test-support"))]
 pub mod step_assembly;
+#[cfg(any(test, feature = "test-support"))]
 pub mod stitch;
+#[cfg(any(test, feature = "test-support"))]
 pub mod stop;
+#[cfg(any(test, feature = "test-support"))]
 pub mod surface;
+#[cfg(any(test, feature = "test-support"))]
 pub mod surface_cvs;
-pub mod surface_intersection;
+#[cfg(any(test, feature = "test-support"))]
 pub mod sweep;
-pub mod sweep_definition;
-pub mod swept_volume;
-pub mod symmetry;
+#[cfg(any(test, feature = "test-support"))]
 pub mod tangent;
+#[cfg(any(test, feature = "test-support"))]
 pub mod threads;
-pub mod trim;
+#[cfg(any(test, feature = "test-support"))]
 pub mod untrim;
-pub mod vertex_chamfer;
-pub mod vertex_meet;
-pub mod wall_scan;
+#[cfg(any(test, feature = "test-support"))]
 #[cfg(test)]
-mod wall_scan_tests;
+pub mod wall_scan_tests;
 
 pub use blend::band_room;
 pub use blend::blend;
@@ -322,28 +330,20 @@ pub use step_assembly::placed_bodies;
 pub use step_assembly::PlacedBody;
 pub use tangent::ChainAngles;
 
-/// Reduce a mesh under the current cooperative cancellation context.
-pub fn reduce_mesh(
-    positions: &[[f64; 3]],
-    indices: &[u32],
-    corner_normals: Option<&[[f64; 3]]>,
-    target_triangles: usize,
-) -> Result<ReducedMesh> {
-    solidcore::mesh_reduce::reduce_mesh_normalized_outward_with_cancel(
-        positions,
-        indices,
-        corner_normals,
-        target_triangles,
-        cancel::is_cancelled,
-    )
-    .map_err(error::status)
-}
+#[cfg(any(test, feature = "test-support"))]
+#[cfg(test)]
+pub mod ball_corner_tests;
+#[cfg(any(test, feature = "test-support"))]
+#[cfg(test)]
+pub mod noisy_round_tests;
+#[cfg(any(test, feature = "test-support"))]
+#[cfg(test)]
+pub mod test_corpus;
+#[cfg(any(test, feature = "test-support"))]
+#[cfg(test)]
+pub mod tests;
 
-#[cfg(test)]
-mod ball_corner_tests;
-#[cfg(test)]
-mod noisy_round_tests;
-#[cfg(test)]
-mod test_corpus;
-#[cfg(test)]
-mod tests;
+/// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
+pub mod methods {
+    pub use ::solidcore_ops2::methods::*;
+}

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::seam_pieces` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend6::blend::seam_pieces::*;
+pub use ::solidcore_blend7::blend::seam_pieces::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

@@ -1,0 +1,1258 @@
+# SPDX-License-Identifier: Apache-2.0
+# Written by tools/cut/plan: which crate each part of solidcore-offset goes to.
+#
+#   crate NAME: ABOUT        a crate, solidcore-NAME. They are listed from the lowest
+#   module NAME CRATES...    the crates that have a part of this module; the first is where its parts go
+#   CRATE KEY                but for this one
+#   from CRATE KEY           a name that is imported only from this crate on
+#   pub KEY [: FIELD...]     it, or these fields, are used in another crate, so they have to be public
+#   above KEY                a method whose type is in a lower crate, so that it has to be a trait's
+#   through KEY              and which gets a new name, since a trait of its type has a method of the same name
+#   forward KEY : TRAIT METHOD...   the impl of that trait, and which of its methods pass on to such
+#   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate
+
+crate offset1: solidcore's offset layer: offsetting, shelling, thickening and the local operation. Part 1 of 3, mostly `offset`.
+crate offset2: solidcore's offset layer: offsetting, shelling, thickening and the local operation. Part 2 of 3, mostly `offset` and `topology`.
+crate offset3: solidcore's offset layer: offsetting, shelling, thickening and the local operation. Part 3 of 3, mostly `offset` and `topology`.
+crate offset: The tests of solidcore-offset, and all of the crates below.
+
+module crate offset1 offset2 offset3 offset
+module offset offset1 offset2 offset3 offset
+module offset::construction offset1 offset2 offset3 offset
+module offset::construction::arrangement offset1
+pub struct CellId : 0
+pub struct PieceId : 0
+pub struct ArrangementPiece : face id neg_cell pos_cell sources_b sources_sigma
+pub struct ArrangementCell : boundary_pieces region
+pub struct Arrangement : cells complex pieces
+pub struct RefFaceMeta
+module offset::construction::extract offset3
+pub fn extract_material_mapped
+pub fn set_void_flags
+pub fn finish_extracted
+module offset::construction::extract_sheet offset3 offset
+pub fn non_manifold_edge
+pub fn closed_beside_open
+pub fn turned_face
+pub fn gap_not_joined
+pub const S2_BUILD
+pub const S2_CHECK
+pub const LAMINA_CORNER_UNSOLVED
+pub fn corner_not_joined
+pub enum TurnedOver
+pub fn turned_over
+pub fn vector_area
+pub struct KeptPiece
+module offset::construction::extract_sheet::tests offset
+module offset::construction::labels offset3
+module offset::construction::mitres offset3 offset1 offset2 offset
+offset1 struct SheetId
+pub struct SheetId : 0
+offset1 struct MitreEdgeId
+pub struct MitreEdgeId : 0
+offset1 struct MitreVertexId
+pub struct MitreVertexId : 0
+offset1 enum SheetSide
+offset1 enum OffsetSpec
+pub enum OffsetSpec : d1 d2 displacements distance thickness
+offset1 struct MitreOptions
+pub struct MitreOptions : tangency_tol_rad
+offset1 impl Default for MitreOptions
+offset1 enum SheetRole
+pub enum SheetRole : class displacement edge from_displacement side source to_displacement vertex
+offset1 enum EdgeDirection
+offset1 impl EdgeDirection::flip
+offset1 struct OrientedEdge
+pub struct OrientedEdge : direction edge
+offset1 struct MitreLoop
+pub struct MitreLoop : edges is_outer
+offset1 struct TrimmedSheet
+pub struct TrimmedSheet : id loops outward_reversed role surface tolerance uv_domain
+offset1 enum MitreKind
+offset1 struct MitreEdge
+pub struct MitreEdge : curve_3d end id interval kind start tolerance
+offset1 impl MitreEdge::ends
+offset1 enum VertexProvenance
+pub enum VertexProvenance : 0
+offset1 struct MitreVertex
+pub struct MitreVertex : id point provenance tolerance
+offset1 struct RawOffsetSurface
+pub struct RawOffsetSurface : dropped_spines edges sheets tolerance unextended vertex_graph_corners vertices
+offset1 struct VertexGraphCorner
+pub struct VertexGraphCorner : cause vertex
+offset1 impl RawOffsetSurface::verify_closed
+offset2 const OP
+pub const OP
+offset2 fn failed
+pub fn failed
+offset2 fn extend_offset_candidate
+pub fn extend_offset_candidate
+offset2 fn extend_step_rail
+pub fn extend_step_rail
+offset2 struct VertexUnion
+pub struct VertexUnion
+offset2 impl VertexUnion::new
+offset2 impl VertexUnion::find
+offset2 impl VertexUnion::union
+offset2 fn uf_find
+pub fn uf_find
+offset2 fn uf_union
+offset2 fn register_disp_cluster
+pub fn register_disp_cluster
+offset2 fn find_disp_cluster
+pub fn find_disp_cluster
+offset2 struct CornerKey
+pub struct CornerKey
+pub struct CornerKey : disp_cluster side vertex
+offset2 struct PendingSharedEdge
+pub struct PendingSharedEdge
+pub struct PendingSharedEdge : candidates edge_tol expected_mid expected_quarter expected_tangent_line kind mitre_id sheet_a sheet_b v_end_key v_start_key
+offset2 struct PendingStepWall
+pub struct PendingStepWall
+pub struct PendingStepWall : d_a d_b edge rail_a_curve rail_a_id rail_a_ivl rail_a_mid rail_a_tol rail_b_curve rail_b_id rail_b_ivl rail_b_mid rail_b_tol sheet_a sheet_b va_end_key va_start_key vb_end_key vb_start_key
+offset2 struct SpineContraction
+pub struct SpineContraction
+pub struct SpineContraction : across_partner collapsed_eus ufs
+offset2 fn contract_spine_faces
+pub fn contract_spine_faces
+offset2 type SheetSpliceAdj
+pub type SheetSpliceAdj
+offset2 fn add_sheet_splice
+pub fn add_sheet_splice
+offset2 fn find_unique_splice_path
+pub fn find_unique_splice_path
+offset2 fn step_wall_outward_reversed
+pub fn step_wall_outward_reversed
+offset2 fn surface_normal_near
+pub fn surface_normal_near
+offset2 fn sheet_meets_sharply
+pub fn assemble_raw_offset_surface
+module offset::construction::mitres::corners offset3
+pub struct CornerSplit
+pub enum CornerMeet
+pub struct SplitSegment
+pub enum RulingPieces
+pub struct WallEndRuling
+module offset::construction::mitres::edges offset1 offset
+pub struct OffsetEdgeCurve : curve interval tolerance
+pub fn curve_to_bspline_rail
+pub struct StepWallSurface : surface tolerance
+pub enum CornerStepRail : curve interval
+pub fn collapsed_rail
+module offset::construction::mitres::edges::tests offset
+module offset::construction::mitres::sheets offset1
+pub struct PreparedSheet : class displacement extended_surface extension_margin id outward_reversed side source_face source_faceuse source_surface tolerance
+pub struct SheetPlan : by_face is_thicken sheets spine_faces unextended
+pub fn offset_analytic_surface
+pub enum RevolvedOffset
+pub fn boundary_margin
+pub fn extend_analytic_surface
+module offset::construction::mitres::verify offset1
+pub enum ClosednessDefect : edge limit sheet sheets
+pub struct ClosednessReport : defects
+pub fn surface_for_incidence_proof
+module offset::construction::mitres::vertices offset1
+pub struct LocalPlane
+pub struct LocalCornerVertex : point sheets tolerance
+pub struct LocalGraphEdge : curve_3d end_idx interval sheet_a sheet_b start_idx tolerance
+pub struct VertexSolution : graph_edges vertices
+module offset::curve_on_surfaces offset1 offset
+pub const OP
+pub fn charge
+pub const FIRST_SEGMENTS
+pub struct Checked
+pub struct Checked : net offset
+pub impl Checked::of
+pub fn check
+pub struct CheckedPath
+pub fn cut_at_creases
+pub fn in_one_patch
+pub enum Solve
+pub struct ByValue
+pub struct Feet
+pub impl Feet::new
+pub impl Feet::foot
+pub type IV3
+pub fn norm_up
+pub fn norm_down
+pub fn add
+pub fn sub
+pub fn scale
+pub fn cross
+pub fn bend
+pub fn bilinear_twist
+pub type CurveBend
+pub fn bend_over
+pub fn bend_low
+module offset::curve_on_surfaces::analytic offset1 offset
+pub enum Path
+pub enum Analytic
+pub fn frame_residual
+pub fn v3
+pub fn on_analytic
+module offset::curve_on_surfaces::analytic::tests offset
+module offset::curve_on_surfaces::tests offset
+module offset::curve_on_surfaces::tests::analytic_kinds offset
+module offset::draft offset1 offset
+pub fn smooth_joints
+pub fn prepare_extrusion_wall
+pub fn build_extrusion_wall
+offset fn drafted_extrusion
+pub struct DraftedThrough : at depth drafted through
+module offset::draft::tests offset
+module offset::offset_executive offset1 offset2 offset3 offset
+from offset3 p2::api_offset_brep_full
+from offset3 p2::api_shell_brep_full
+from offset2 p2::OffsetNotifications
+from offset2 p2::OffsetOptions
+from offset2 p2::ShellCopyIdentities
+from offset2 p2::ShellOptions
+module offset::offset_executive::attributes offset1 offset2
+from offset2 super::p2::OffsetNotifications
+pub fn live_entities
+pub fn seed_attributes
+pub fn clear_offset_roles_in_store
+pub fn write_back_attributes
+offset2 fn finish_attributes
+pub fn finish_attributes
+pub fn record_result_owners
+pub fn original_key
+pub fn result_key
+pub fn copy_key
+pub fn original_curve
+pub fn result_curve
+pub fn copy_curve
+pub fn source_lists
+pub fn copy_source_lists
+pub struct SimpleIdentities
+pub fn simple_records
+module offset::offset_executive::breakthrough offset3 offset
+pub fn material_regions_by_winding_in
+module offset::offset_executive::breakthrough::tests offset
+module offset::offset_executive::by_shell offset3
+module offset::offset_executive::cancel offset2 offset1 offset3 offset
+from offset2 super::p1::OffsetExecutive
+from offset2 super::p2::OffsetNotifications
+pub const OP
+pub fn defect
+offset1 fn privately
+pub fn privately
+pub struct PlanarFace
+pub struct PlanarFace : id normal origin
+pub fn signed_sheet_faceuse
+pub fn planar_face
+pub fn opposite
+pub fn share_an_original
+pub fn open_face_copies
+pub struct Sheet
+pub struct Sheet : brep changed source
+pub fn copy_sheet
+pub fn cancel_pair
+pub fn take_sheet
+pub fn put_sheet
+offset3 fn coincident_opposites
+module offset::offset_executive::cancel::tests offset
+module offset::offset_executive::cavity offset2
+module offset::offset_executive::clip offset1
+pub fn projection
+pub fn edge_hull
+pub fn face_hull
+pub fn cutter_beyond
+module offset::offset_executive::closed_thicken offset3
+module offset::offset_executive::consumed offset1 offset
+pub struct Plane
+pub struct Plane : normal origin
+pub fn plane
+pub fn same_plane
+pub fn within_width
+pub fn beyond_shoulder
+pub fn bridge_cut
+pub fn regularize
+pub fn regularize_with
+module offset::offset_executive::consumed::tests offset
+module offset::offset_executive::covered_recess offset2
+pub struct CoveredRecess
+pub fn edges_across
+pub fn loop_count
+pub fn outward_normal
+pub impl OffsetExecutive::find_covered_recesses
+pub impl OffsetExecutive::rebuild_covered_recesses
+module offset::offset_executive::crossing_loops offset2 offset
+pub const OP
+pub struct LoopStretch
+pub struct CrossingInputs
+pub struct StretchInputs
+pub fn polished_or_found
+pub fn trim_interval_mismatch
+pub fn present
+pub const INDEX_PAST_END
+pub fn strip_result
+pub const EVAL_1ST
+pub fn at
+pub const FACE_NO_FACEUSE
+pub const FU_NO_MATE
+pub struct Crossing
+pub fn stretch_too_short
+pub impl OffsetExecutive::resolve_crossing_loops
+pub impl OffsetExecutive::resolve_crossing_loops_of_face
+pub fn capped_strip_step
+module offset::offset_executive::crossing_loops::tests offset
+module offset::offset_executive::edgeuse offset2 offset
+pub enum Arena
+pub enum Object
+pub struct Handle
+pub impl Handle::topology
+pub enum MarkSource
+pub struct EdgeBrep
+pub struct EdgeBrep : attributes context curves kernel marks offset offset_key_of original original_key_of records surfaces
+pub struct ThreadCylinderSectionKey
+pub struct ThreadCylinderSectionCache
+pub struct Executive
+pub struct Executive : inner made offset_key_of original_key_of
+pub struct CapNotifications
+pub struct MateAhead
+pub fn work_out_mates_ahead
+module offset::offset_executive::edgeuse::tests offset
+module offset::offset_executive::eliminated_strip offset2 offset1 offset
+from offset2 super::p1::OffsetExecutive
+from offset2 crate::topology::brep::local_operation::band_axis
+from offset2 crate::topology::brep::local_operation::Meridian
+pub fn rail_from
+pub fn ridge_outside
+pub fn position_box
+pub fn plane_value
+pub fn wedge_closes_in_box
+offset1 fn neighbour
+pub fn neighbour
+pub enum Eliminated
+pub fn linear_spline_ends
+pub impl OffsetExecutive::strip_ends_to_merge
+pub fn within_plane
+pub fn rails
+pub fn ivl_vec_stored
+pub fn ivl_norm_sq3
+pub fn intersect_three_planes_centered_box
+pub fn crossing_radius
+pub enum MeridianCurve
+pub enum MeridianCurve : outward radius z_c
+pub fn closed_curved_section
+module offset::offset_executive::eliminated_strip::tests offset
+module offset::offset_executive::empty offset2
+pub fn remove
+module offset::offset_executive::empty_lens offset2
+pub impl OffsetExecutive::eliminate_empty_lenses
+module offset::offset_executive::extinct_branches offset2 offset1
+from offset2 super::p1::forget_seconds
+from offset2 super::p1::OffsetExecutive
+from offset2 super::p1::OffsetOperation
+from offset2 super::p2::OffsetNotifications
+offset1 const OP
+pub const OP
+offset1 fn missing
+pub fn missing
+offset1 struct Halfspace
+pub struct Halfspace
+pub struct Halfspace : origin outward
+pub struct Extinction
+pub impl OffsetExecutive::remove_extinct_branches
+module offset::offset_executive::extinct_branches::cell offset1
+pub type E
+pub type V
+pub struct Point
+pub fn convex
+pub struct Cell
+pub impl Cell::hull_of
+pub struct Sheet
+pub struct Sheet : origin outward x y
+pub impl Cell::separates
+module offset::offset_executive::face offset1 offset
+pub enum Handle
+pub enum Handle : 0
+pub struct FaceBrep
+pub struct FaceBrep : curves original surfaces
+pub impl FaceBrep<'_>::take_output
+pub fn build
+pub fn build_local
+module offset::offset_executive::face::tests offset
+module offset::offset_executive::isolated offset3
+methods offset3
+module offset::offset_executive::meeting_index offset2 offset
+pub struct MeetingCounts
+pub struct MeetingCounts : cap_scans full_scans pairs
+pub struct Cells
+pub struct Cells : indexed width wild
+pub struct MeetingIndex
+pub struct MeetingIndex : cells
+pub fn cell_of
+pub impl MeetingIndex<'a>::new
+pub impl MeetingIndex<'a>::pairs_with
+pub impl MeetingIndex<'a>::counts
+module offset::offset_executive::meeting_index_reference offset
+module offset::offset_executive::meeting_index_tests offset
+module offset::offset_executive::merge offset3 offset
+pub struct OffsetMergeIdentities
+pub fn merge_offset_after
+pub fn unify_coincident_vertex_tolerances
+module offset::offset_executive::merge::tests offset
+module offset::offset_executive::open_lens offset2
+pub struct Slot
+pub struct Slot : chain curve near orientation sources uv vertices whole
+pub type OffsetLoop
+pub fn ends
+pub struct OpenLens
+pub impl OpenLens::spans
+pub fn outward_plane
+pub impl OffsetExecutive::open_lens_candidates
+pub impl OffsetExecutive::note_open_lenses
+pub impl OffsetExecutive::around_open_lens
+pub impl OffsetExecutive::rebuild_around_open_lenses
+pub impl OffsetExecutive::offset_face_of
+pub impl OffsetExecutive::offset_loops
+pub impl OffsetExecutive::replace_offset_face
+pub impl OffsetExecutive::replace_offset_face_on
+pub impl OffsetExecutive::split_offset_face_on
+pub fn chain_orientations
+module offset::offset_executive::open_splits offset2 offset
+pub enum OpenSplits
+pub type Split
+pub struct Met
+pub struct Met : held open wall
+pub fn join
+pub fn improves
+pub fn any
+pub fn piece
+module offset::offset_executive::open_splits::tests offset
+module offset::offset_executive::open_step offset3
+above impl OffsetExecutive::rebuild_cut_open_steps
+above impl OffsetExecutive::cut_open_step
+methods offset3
+module offset::offset_executive::overhang offset1 offset
+pub fn edge_on_plane
+pub fn points_on_plane
+pub fn overhang_on_opening
+module offset::offset_executive::overhang::tests offset
+module offset::offset_executive::p1 offset2 offset1 offset3 offset
+from offset2 super::edgeuse::CapNotifications
+from offset2 super::edgeuse::MarkSource
+from offset2 super::edgeuse::ThreadCylinderSectionCache
+from offset2 super::p2::OffsetNotifications
+offset1 const OP
+pub const OP
+pub enum MapKernel
+pub impl MapKernel<'_>::with_env
+pub struct SynchronizedEdgeuses : edgeuses gaps other_edgeuses other_gaps
+offset1 struct VertexOffset
+pub struct VertexOffset : curve_orientations surface trim_curves
+pub struct EliminatedBand : beside face pairs
+pub struct OffsetExecutive : blend_to_faces collapsed_displacements collapsed_faces create_offset_solid edge_bounds edge_to_faces edgeuse_to_edgeuses eliminated_strip_extras extended_surfaces faceuse_to_faces inverted_faces kept_edges kept_edgeuses kept_faceuses local_faces mate_ssis_ahead merge_results moved_faces offset_brep open_lens_steps periodic_boundary_ends recharted_shell_triangles unmated_edgeuses vertex_to_faces wall_extensions
+pub impl OffsetExecutive::push_closing_face
+pub impl OffsetExecutive::replace_closing_face
+pub impl OffsetExecutive::crossing_witness_steps
+pub impl OffsetExecutive::keep_unmoved_edges
+pub impl OffsetExecutive::crosses_at_edgeuse
+pub impl OffsetExecutive::is_collapsed_rail
+pub impl OffsetExecutive::required_offset_brep
+pub impl OffsetExecutive::offset_brep_mut
+pub impl OffsetExecutive::take_offset_brep
+pub impl OffsetExecutive::mapped_original_edgeuses
+pub impl OffsetExecutive::clear_relations
+pub impl OffsetExecutive::record_extension_reach
+pub impl OffsetExecutive::set_thread_reach
+pub impl OffsetExecutive::set_exact_blunt_ends
+pub impl OffsetExecutive::blunt_end_made
+pub impl OffsetExecutive::record_open_face_crossings
+pub impl OffsetExecutive::original_extension_margin
+pub impl OffsetExecutive::offset_extension_margin
+pub impl OffsetExecutive::replace_face_relations
+pub impl OffsetExecutive::forget_faces
+pub impl OffsetExecutive::build_side_wall_of_edgeuse_with
+pub impl OffsetExecutive::mate_edges_across_with_marked
+pub impl OffsetExecutive::offset_clears_edge_round
+pub impl OffsetExecutive::prepare_offset_edgeuses
+pub impl OffsetExecutive::fill_offset_edgeuse_gaps
+pub impl OffsetExecutive::fill_gap_edgeuses_with_state
+pub impl OffsetExecutive::make_cap_face
+pub impl OffsetExecutive::mark_offset_roles
+offset3 impl OffsetExecutive::piecewise_merge
+above impl OffsetExecutive::piecewise_merge
+pub impl OffsetExecutive::stitch_assembled_offset
+pub impl OffsetExecutive::opening_cuts_again
+pub impl OffsetExecutive::build_offset_of_faceuse_with_kernel_context
+pub fn keep_source_tolerances
+pub fn use_vertex
+pub fn relates_mated_offsets
+pub fn has_edge_within_merge_reach
+pub fn planar_inset_ready_for_stitch
+pub type TrimSegment
+pub enum PatchContact
+pub enum PatchContact : 0
+pub fn patch_contact
+pub fn relate_surface_pair
+pub fn uv_curve_bounding_box
+offset1 fn defect
+pub fn defect
+offset1 fn certified_offset_surface
+offset1 fn offset_sheet_surface
+pub fn offset_sheet_surface
+offset1 fn failed
+pub fn failed
+pub fn input_faceuse_face
+pub fn input_edgeuse_radial
+pub fn input_edgeuse_faceuse
+offset1 fn present
+pub fn present
+pub fn ignored_unless_defect
+pub const NO_OFFSET
+pub const EU_NO_VERTEXUSE
+pub const EDGE_NO_EDGEUSE
+pub const EDGE_NO_VERTEX
+pub const OFFSET_FACE_NO_SURFACE
+pub const OFFSET_EDGE_NO_CURVE
+pub const NO_NEW_FACE
+pub fn no_trimmed_curve
+pub fn paired_other
+pub fn edge_of
+pub fn bspline_edge_curve
+pub fn face_vertices
+pub fn sort_edgeuses
+pub fn insert_breaks
+pub fn remove_small_stuff
+pub fn extract_gaps
+pub struct OriginalKeys
+pub impl OriginalKeys::new
+pub impl OriginalKeys::key
+pub fn make_original_brep_cache
+pub fn solve_original_brep_point
+pub fn collect_excess_faces
+pub fn notify_edge_and_vertices
+pub fn forget_seconds
+pub fn removed_faces_edgeuses
+pub fn rim_vertex_move_fits
+module offset::offset_executive::p1::tests offset
+methods offset
+module offset::offset_executive::p2 offset2 offset3 offset
+pub const OP_OFFSET
+pub const OP_SHELL
+pub const OP_SOLID
+pub const OP_EXTENDED
+pub const OP_API_SHELL
+pub const OP_API_OFFSET
+pub struct OffsetNotifications : attributes boolean_source_lists merge_identities original_curve_ref original_key_of records result_brep result_curve_ref result_key_of
+pub struct OpeningTube
+pub struct OffsetOptions : distance extend_convex_edges merge_results
+pub struct ShellOptions : create_offset_solid merge_sheet_side_walls offset
+pub struct SolidOffsetOptions : skip_stitch_merge
+pub struct ShellOutcome : result retained_input
+pub fn make_shell_edges_exact
+pub fn collapse_short_shell_edges
+pub fn refuse_singular_or_folding_offset
+pub fn inset_face_folds
+pub fn meeting_planar_insets
+pub struct MeetingInsets
+pub struct MeetingInsets : cavity pairs
+pub impl MeetingInsets::refuse
+pub fn settle_planar_trims
+pub fn chart_planar_triangles
+pub struct PlanarWall
+pub struct PlanarWall : at edges extent face inward offset
+pub enum Witness
+pub fn refuse_crossing_planar_insets
+pub fn is_tube_refusal
+pub fn collapses
+pub struct TrimmedFace
+offset3 fn offset_brep
+pub impl OffsetExecutive::separated_mitre_face
+offset3 impl OffsetExecutive::shell_brep
+above impl OffsetExecutive::shell_brep
+offset3 impl OffsetExecutive::shell_brep_as
+above impl OffsetExecutive::shell_brep_as
+offset3 impl OffsetExecutive::do_solid_offset
+above impl OffsetExecutive::do_solid_offset
+offset3 impl OffsetExecutive::do_extended_offset
+above impl OffsetExecutive::do_extended_offset
+pub impl OffsetExecutive::inset_cavities
+pub impl OffsetExecutive::radial_collapsed_face
+pub impl OffsetExecutive::side_walls_to_apexes
+pub impl OffsetExecutive::squeeze_collapsed_end_edge
+pub impl OffsetExecutive::squeeze_eliminated_strip_extras
+pub impl OffsetExecutive::check_resolvable
+pub impl OffsetExecutive::split_moved_face_pinches
+pub impl OffsetExecutive::allocate_offset_brep
+pub impl OffsetExecutive::copy_shell_face_prefix
+pub impl OffsetExecutive::eliminate_closed_bands
+pub impl OffsetExecutive::offset_face_prefix
+pub impl OffsetExecutive::skip_offset_face_geometry
+pub impl OffsetExecutive::opening_tube
+pub impl OffsetExecutive::refuse_closing_opening
+pub impl OffsetExecutive::build_opening_tube
+pub impl OffsetExecutive::mate_pending_periodic_edges
+pub impl OffsetExecutive::mapped_edge_prefix
+pub impl OffsetExecutive::extend_result_faces_prefix
+pub fn select_offset_faceuse
+pub fn input_edgeuse_radial
+pub fn input_edgeuse_edge
+pub fn input_edgeuse_mate
+pub struct ShellCopyIdentities : boolean_source_lists curve_ref key_of
+offset3 fn api_shell_brep_full
+offset3 fn api_shell_brep_full_as
+offset3 fn api_offset_brep_full
+pub fn update_result_tolerances
+offset3 fn offset_brep_simple
+offset3 fn local_operation_simple
+offset3 fn local_operation_simple_for_thread
+pub fn copy_local_sweep_attributes
+offset3 fn shell_brep_simple
+pub struct SimpleShell : seams shell
+offset3 fn shell_brep_simple_reporting
+offset3 fn shell_trying_clearances
+offset3 fn shell_with_rim_clearance
+pub fn cleared_source
+offset3 fn shell_of_cleared
+pub struct ConeEquation
+pub fn cone_equation
+pub fn inset_face_collapses
+pub fn inset_surface
+pub fn configured_executive
+pub fn configured_shell_executive
+offset3 fn inset_cutting_necks
+offset3 fn shell_cutting_necks
+offset3 fn run_shell_offset
+pub fn run_shell_offset
+pub fn shell_difference
+pub fn shell_difference_with
+pub fn stitch_merged_offset
+pub struct Shape
+pub fn collapse_offset_status
+pub fn merge_sheet_side_walls
+pub fn put_planar_face_on_its_plane
+pub fn check_shell_radius
+pub enum ExtendedDomainChoice
+pub fn choose_extended_domain
+pub fn with_doing_boolean
+pub fn validate_shell_faces
+pub fn select_radial
+pub fn region_is_void
+pub fn defect
+pub fn failed
+pub fn present
+pub fn given
+pub const SHEET_FACE_NOT_COPIED
+pub const SELECTION_NOT_COPIED
+pub fn order_edgeuses_by_brep
+methods offset3
+module offset::offset_executive::p2::tests offset
+methods offset
+module offset::offset_executive::past_axis offset1
+module offset::offset_executive::past_opening offset3
+module offset::offset_executive::periodic_boundary offset2
+pub struct BoundaryEnd
+pub struct BoundaryEnd : across edgeuse point seam vertex
+pub struct RimCut
+pub enum RimKept
+pub fn record_boundary_end
+pub impl OffsetExecutive::reconstruct_periodic_boundaries
+module offset::offset_executive::reach offset1 offset
+pub const OP
+pub struct End
+pub struct End : outward reach
+pub fn signed_reach
+pub fn corner_reach
+pub fn extended_by_margin
+pub fn carried_on_by_margin
+pub fn carries_round
+pub fn shortest_across
+pub struct Tangent
+pub struct Tangent : normal point raw
+pub enum Exact
+pub enum Exact : 0
+pub fn exact_class
+pub fn past_extent
+pub fn plane_cylinder_apart_near_edge
+pub fn edge_hull_radius
+pub fn point_distance
+pub enum PlanePair
+pub fn quadric_pair
+pub struct Horizon
+pub struct Horizon : pivot radius
+pub fn planes_apart_near
+pub fn parallel_quadrics
+pub fn near_parallel_cones
+pub struct Piece
+pub struct Piece : cp err
+pub fn split_at
+pub fn euclidean
+pub fn edge_pieces
+pub fn curve_pieces
+pub struct Di
+pub struct Di : d v
+pub impl Di::constant
+pub impl Di::sqrt
+pub struct Dv
+pub struct Dv : x y z
+pub impl Dv::constant
+pub impl Dv::of
+pub impl Dv::sub
+pub impl Dv::scale
+pub impl Dv::dot
+pub struct Trace
+pub struct Trace : foot2 u x0
+pub fn plane_trace
+pub fn section_trace
+pub struct AlongLine
+pub struct AlongLine : a b c
+pub fn along_line
+pub fn quadric_gap
+pub enum Plan
+pub enum Plan : positive roots
+pub fn roots
+pub fn plan_of
+pub fn planned
+pub enum PieceBound
+pub enum PieceBound : crosses upper
+pub fn mean_value
+pub fn plane_quadric_piece
+pub fn torus_distance
+pub fn surface_gap
+pub fn ring_clear_of
+pub fn moved_face_clear_by
+pub fn torus_axis_slack
+pub fn trace_quadric_piece
+pub fn radical_piece
+pub fn radical_plane_piece
+pub fn cylinders_cross_apart
+pub fn plane_net_piece
+pub fn net_pair_piece
+pub fn quadric_pair_piece
+pub fn quadric_distance_piece
+pub struct Coaxial
+pub struct Coaxial : h rho
+pub fn coaxial_circle
+pub fn coaxial_shift
+pub fn coaxial_plane_meeting
+pub fn edge_nurbs
+pub fn point_and_tangent
+pub enum EdgeQuantity
+pub struct EdgeBound
+pub fn bound_inputs
+pub fn exact_bits
+pub impl EdgeBounds::cover
+pub impl EdgeBounds::held
+pub impl EdgeBounds::hold
+pub struct Bounded
+pub fn edge_interval_maximum
+pub enum Slack
+pub fn edge_interval_maximum_to
+pub fn interval_maximum
+pub enum CornerMeeting
+pub enum CornerMeeting : 0
+pub impl CornerMeeting::either
+pub fn corner_with_quadric
+pub fn corner_with_cylinders
+pub fn corner_missed_near
+pub struct StraightEdge
+pub struct StraightEdge : a b dev
+pub fn straight_edge_meets_plane
+pub fn line_meets_plane
+pub fn extension_within
+pub fn form_gap
+pub fn every_two_parallel
+pub struct Corner
+pub fn corner_with_net
+pub struct LocalReach : apart crossing reach shift
+module offset::offset_executive::reach::net offset1 offset
+pub type I3
+pub fn point
+pub fn middle
+pub struct Jet
+pub struct Jet : p sv
+pub struct Net
+pub struct Net : range stations
+pub struct Lines
+pub enum Form
+pub impl Net::of
+pub impl Net::jet
+pub impl Net::jet_as
+pub impl Net::is_closed
+pub impl Net::at
+pub impl Net::bits
+pub impl Net::nearest_on_knots
+pub impl Net::rows_through
+pub fn offset_is_continuous
+pub struct LinePiece
+pub struct LinePiece : dt du_over dx0_over mid_du mid_dx0 mid_u mid_x0 u_mid u_over x0_mid x0_over
+pub fn line_meets
+pub fn line_meets_piece
+pub fn plane_and_nets_meet
+pub fn plane_quadric_and_net_meet
+pub struct Moving
+pub struct Moving : p p_rate t t_rate
+pub fn section_quadric_boundary_meets
+pub fn same_row
+pub fn section_nets_meet
+module offset::offset_executive::reach::net::tests offset
+module offset::offset_executive::reach::opening offset1 offset
+pub fn ruling
+pub fn box_gap
+pub enum Strip
+pub struct Section
+pub struct Crossing
+pub struct Crossing : held reach
+pub enum Held
+pub fn opening_crossing
+pub struct SmoothOpening
+pub struct SmoothOpening : edge open open_use wall
+pub fn smooth_openings
+module offset::offset_executive::reach::opening::tests offset
+module offset::offset_executive::reach::opening_sides offset1 offset
+pub type InsetOf
+pub struct Link
+pub enum Place
+pub enum Place : clear own
+pub fn cut_off_at_both_ends
+pub fn height
+pub fn place
+module offset::offset_executive::reach::opening_sides::tests offset
+module offset::offset_executive::reach::quadric offset1
+pub type I3
+pub fn value_and_gradient
+pub struct Radical
+pub struct Skew
+pub fn plane_cylinder_apart_in_ball
+pub struct Section
+pub struct Meeting
+pub struct Meeting : distance transverse
+pub fn meet
+module offset::offset_executive::reach::tests offset
+methods offset
+module offset::offset_executive::short_wall offset1 offset
+pub type P2
+pub fn dot
+pub enum Section
+pub enum Section : at c n out r
+pub struct Wall
+pub impl Wall::new
+pub impl Wall::length
+pub impl Wall::comes_back_out
+pub impl Wall::closes
+pub fn closes
+module offset::offset_executive::short_wall::tests offset
+module offset::offset_executive::spline_seams offset3
+module offset::offset_executive::spurs offset3 offset
+pub const SAMPLES
+pub struct Span
+pub struct Span : source
+pub fn segments_touch
+pub fn proved_apart
+pub type Hull
+pub fn hull
+pub fn hulls_apart
+pub fn plan
+pub type Source
+pub type Piece
+pub fn certain_pieces
+pub fn repair
+module offset::offset_executive::spurs::tests offset
+module offset::offset_executive::step_gaps offset2 offset
+pub const OP
+pub const MAX_GAP_PASSES
+pub fn gap_passes_exceeded
+pub fn gap_failure
+pub fn required_mate
+pub impl OffsetExecutive::restore_kept_edges
+pub impl OffsetExecutive::close_loop_gaps
+pub impl OffsetExecutive::close_gaps_of_faces
+pub impl OffsetExecutive::faces_next_to
+pub impl OffsetExecutive::split_edges_at_step_corners
+pub impl OffsetExecutive::split_edges_at_step_corners_in
+pub fn closed_back_across
+pub fn move_to_middle_line
+pub fn squeezes_to_its_vertex
+pub fn chord_on_surface
+pub fn is_no_section
+pub fn held_section
+pub enum Held
+pub enum Held : 0
+pub struct Gap
+pub struct GapSegment
+pub struct CurvedArea
+pub struct CurvedArea : length rounding twice_area
+pub fn curved_area_vector
+pub fn curved_side_coincides
+pub impl OffsetExecutive::gap_site
+pub impl OffsetExecutive::original_face
+module offset::offset_executive::step_gaps::tests offset
+module offset::offset_executive::tube_pinch offset3
+module offset::offset_executive::tube_pinch::corners offset3
+module offset::offset_executive::vertex offset1
+pub enum Handle
+pub struct VertexBrep
+pub fn build
+module offset::offset_faces offset2 offset1 offset3 offset
+from offset3 crate::offset::offset_executive::p2::local_operation_simple
+pub const OP
+pub fn failed
+pub fn defect
+pub const MOVED_FACE_WITHOUT_SURFACE
+offset1 const TANGENCY_TOL_DEG
+pub const MARK_STANDS
+pub const MARK_PICKED
+pub fn onto_code
+pub struct FollowedBlendMark : codes
+pub fn face_across
+pub fn face_edges
+pub struct Followed : blend end_across end_attrs face_attrs rail_attrs rail_pieces rails seam_attrs size solver taken_off
+pub struct OffsetFacesExecutive : behind_from followed join_splits joined_plainly reason refusal
+pub enum Recognised
+pub impl OffsetFacesExecutive::refuse
+pub impl OffsetFacesExecutive::refuse_after
+pub enum MoveHandle
+pub struct MoveBrep
+pub fn ordinary_face_offset
+pub fn on_target
+pub fn lies_on_offset
+pub fn lies_on_extension
+pub fn passed_features
+pub fn cut_into
+pub fn convex_on_moved
+pub struct DraftCylinderCompletion
+pub struct DraftRim
+pub struct DraftRim : ends
+pub fn draft_rim
+pub fn recut_drafted_flat
+pub fn apply_draft_rim
+pub fn loops_crossed
+pub fn sharpen_inside_rounds
+pub fn marked_moved
+pub fn first_closing
+pub enum Level
+pub struct Closing
+offset3 impl OffsetFacesExecutive::move_faces
+above impl OffsetFacesExecutive::move_faces
+offset3 impl OffsetFacesExecutive::move_by
+above impl OffsetFacesExecutive::move_by
+offset3 impl OffsetFacesExecutive::try_prepared_screw_offset
+above impl OffsetFacesExecutive::try_prepared_screw_offset
+offset3 impl OffsetFacesExecutive::offset_across_rounded_seam
+above impl OffsetFacesExecutive::offset_across_rounded_seam
+offset3 impl OffsetFacesExecutive::apply_prepared_screw
+above impl OffsetFacesExecutive::apply_prepared_screw
+pub impl OffsetFacesExecutive::join_across_closed_walls
+pub enum Move
+pub enum Move : 0 distance tol
+pub fn continued_as_far
+offset3 impl OffsetFacesExecutive::offset_faces
+above impl OffsetFacesExecutive::offset_faces
+offset3 impl OffsetFacesExecutive::move_onto
+above impl OffsetFacesExecutive::move_onto
+offset3 impl OffsetFacesExecutive::move_draft_onto
+above impl OffsetFacesExecutive::move_draft_onto
+offset3 impl OffsetFacesExecutive::move_draft_onto_once
+above impl OffsetFacesExecutive::move_draft_onto_once
+offset3 impl OffsetFacesExecutive::move_onto_past
+above impl OffsetFacesExecutive::move_onto_past
+offset3 impl OffsetFacesExecutive::move_onto_without
+above impl OffsetFacesExecutive::move_onto_without
+offset3 impl OffsetFacesExecutive::move_marked_onto
+above impl OffsetFacesExecutive::move_marked_onto
+offset3 impl OffsetFacesExecutive::offset_faces_editing
+above impl OffsetFacesExecutive::offset_faces_editing
+offset3 impl OffsetFacesExecutive::follow_with_picked
+above impl OffsetFacesExecutive::follow_with_picked
+pub impl OffsetFacesExecutive::stand_by
+pub impl OffsetFacesExecutive::rounds_behind
+pub impl OffsetFacesExecutive::picked_rounds
+pub impl OffsetFacesExecutive::with_rounds_at_their_ends
+offset3 impl OffsetFacesExecutive::follow
+above impl OffsetFacesExecutive::follow
+offset3 impl OffsetFacesExecutive::follow_once
+above impl OffsetFacesExecutive::follow_once
+pub struct Standing
+pub struct Standing : plane stays
+pub enum StandsOn
+pub impl OffsetFacesExecutive::standing_features
+offset3 impl OffsetFacesExecutive::move_without_features
+above impl OffsetFacesExecutive::move_without_features
+pub impl OffsetFacesExecutive::underside
+pub impl OffsetFacesExecutive::reached_features
+pub type Reach
+methods offset3
+module offset::offset_faces::holes offset3 offset2
+above impl OffsetFacesExecutive::plain_holes
+offset2 impl OffsetFacesExecutive::lay_caps_on_moved_planes
+pub impl OffsetFacesExecutive::lay_caps_on_moved_planes
+above impl OffsetFacesExecutive::move_without_holes
+methods offset3
+module offset::offset_faces::lumps offset1
+module offset::offset_faces::pockets offset3
+above impl OffsetFacesExecutive::closed_pockets
+above impl OffsetFacesExecutive::draft_without_pockets
+above impl OffsetFacesExecutive::fill_draft_cut
+methods offset3
+module offset::offset_faces::tests offset
+methods offset
+module offset::offset_geometry_creation offset1 offset
+pub const OP_VERTEX
+pub const OP_EXTEND
+pub const OP_MATE
+pub struct TrimmedEdge
+pub struct PeriodicClaim
+pub struct PeriodicBoundaryEnd : across edgeuse point seam vertex
+pub fn unique_cone_meeting
+pub enum KeepOld
+pub fn dangling
+pub fn failed
+pub fn defect
+pub const SSI_UV_CURVE_KIND
+pub fn mating_result
+pub struct SsiData : curve_types curves_3d deviations uv_curves1 uv_curves2
+pub struct VertexOffsetGeometry : orients surface trimming_curves
+pub struct EdgeuseOffset : closing_wall surface trim_orientations trimming_curves
+pub fn tangent_gap_samples
+pub trait VertexOffsetBrep
+pub struct OffsetVertexBrep
+pub trait FaceOffsetBrep
+pub struct OffsetFaceBrep
+pub struct OffsetSurfaceSolveContext
+pub struct ApproximateCurveFlags
+pub fn b_spline_part
+pub fn b_spline_with_nurb
+pub fn curve_of
+pub fn passages_on_one_turn
+pub fn middle_passage
+pub fn reseated_b_splines
+pub fn drop_is_loose
+pub fn surface_of
+pub fn store_curve
+pub fn distance
+pub struct ReadsAs
+pub struct AheadSolveContext
+pub fn join_through_tangent_points
+pub fn remove_exact_joint_knot_together
+pub fn curve_lies_on
+pub fn lifted_parameter_at
+pub fn offset_edges_meet
+pub fn exact_piece
+pub fn run_as
+pub enum ExactKind
+pub enum ExactPiece
+pub enum ExactPiece : 0
+pub struct ExactEdge
+pub fn smallest_tolerance
+pub fn covers_curve
+pub fn move_within
+pub fn passes_through
+pub fn dips_past
+pub struct CollapsedAcross
+pub struct CollapsedAcross : across off_across span
+pub impl OffsetGeometryCreation::faceuse_offset_with_backend
+pub impl OffsetGeometryCreation::vertex_offset_with_backend
+pub impl OffsetGeometryCreation::collapsed_across_span
+pub impl OffsetGeometryCreation::mated_collapsed_rail_ends
+pub impl OffsetGeometryCreation::verify_vertex_move_on_incident_edges
+pub struct ShellTangentInput
+pub struct RebuiltPartnerEdge
+pub fn exact_collinear_line
+pub fn is_exact_unit_reparameterization
+pub struct LocalOperationGeometryCreation : base faces surfaces
+pub impl LocalOperationGeometryCreation<O>::from_handles
+pub impl LocalOperationGeometryCreation<O>::faceuse_offset_with_backend
+pub enum PieceInDomain
+pub fn uv_piece_in_domain
+module offset::offset_geometry_creation::net_cells offset1 offset
+pub fn separating_sides
+pub struct Kept
+pub struct Kept : cells
+pub fn net_prune
+pub fn select_cells
+pub fn exact_bezier_piece
+pub fn separated_footprints
+module offset::offset_geometry_creation::net_cells::tests offset
+module offset::offset_geometry_creation::tests offset
+module offset::offset_geometry_creation::thread_cap_rail offset1 offset
+pub fn axial_shift
+module offset::offset_geometry_creation::thread_cap_rail::tests offset
+module offset::offset_geometry_creation::thread_corner offset1 offset
+pub fn rail_lift_tolerance
+pub enum ThreadCornerEnd
+pub struct TangentCircle
+pub struct TangentCircle : axis center radius
+pub impl TangentCircle::supplies_shifted_rail
+pub impl TangentCircle::moved_generator_end
+pub fn two_distinct_faces
+pub fn common_round_contact
+pub fn unique_thread_projection
+module offset::offset_geometry_creation::thread_corner::tests offset
+module offset::offset_geometry_creation::thread_separator offset1 offset
+pub fn moved_cap_meridian
+module offset::offset_geometry_creation::thread_separator::cap_meridian_tests offset
+module offset::screw_reach offset1 offset
+pub fn refuses_move
+pub struct ThreadReach : turns
+pub impl ThreadReach::margin
+pub fn prepare_offset
+pub struct Land
+pub struct CylinderSupport
+pub struct CylinderWindow
+module offset::screw_reach::cell offset1
+module offset::screw_reach::family offset1
+pub type Source
+pub type Member
+pub struct Family
+module offset::screw_reach::radial_end offset1
+pub struct RadialEnd
+module offset::screw_reach::round_end offset1 offset
+pub fn cap_contact
+pub struct TerminalRound
+pub fn terminal_round
+pub struct RoundTilt
+pub struct RoundMotion
+pub fn inner_rail
+module offset::screw_reach::round_end::tests offset
+module offset::screw_reach::rounded_seam offset1 offset
+pub struct Split
+pub struct SplitRound
+pub enum RoundedSeam
+pub impl RoundedSeam::crossed
+pub impl RoundedSeam::joins_charts
+pub impl RoundedSeam::rechart
+pub fn surface
+pub fn replacement
+pub fn clears_ray
+module offset::screw_reach::rounded_seam::inner_rail offset1 offset
+pub fn full_revolution
+pub fn seam_frame
+pub fn reaches_meridian
+module offset::screw_reach::rounded_seam::inner_rail::tests offset
+module offset::screw_reach::rounded_seam::tests offset
+module offset::screw_reach::tests offset
+module offset::screw_reach::thread_extent offset1
+pub struct ThreadExtent
+module offset::shell_seams offset1 offset
+pub struct TurnedSeam
+pub enum Placement : 0
+pub struct SeamReport : not_cleared not_restored
+pub struct SeamsCleared
+pub struct SeamsCleared : features not_cleared pole_on_rim turned
+pub enum Clearance
+pub fn seams_clear_of_loops
+pub fn seams_back
+pub fn turn_on_copy
+pub fn sphere_about
+module offset::shell_seams::tests offset
+module offset::thin_features offset3 offset1 offset
+from offset2 crate::offset::offset_executive::p2::inset_face_collapses
+from offset2 crate::offset::offset_executive::p2::inset_face_folds
+from offset3 crate::offset::offset_executive::p2::shell_brep_simple
+from offset2 crate::offset::offset_executive::p2::ShellOptions
+pub enum DomeInset
+module offset::thin_features::tests offset
+module offset::wall_room offset1 offset
+pub const ONE
+pub struct Margin
+pub struct Margin : claim found step
+pub impl Margin::resolution
+pub struct FaceSet
+pub struct FaceSet : faces shapes
+pub impl FaceSet::new
+pub impl FaceSet::add
+pub impl FaceSet::nearest
+pub enum WallRoom : centre clearance deepest face gap needs unproved
+pub fn feature_wall_room
+pub fn thicker_under_a_cap
+pub fn gap_of
+pub struct Patches
+pub fn face_least
+pub fn certified
+module offset::wall_room::tests offset
+module topology offset1 offset2 offset3 offset
+module topology::brep offset1 offset2 offset3 offset
+module topology::brep::local_events offset3 offset
+pub enum Basis
+pub struct Path
+pub struct Path : basis
+pub impl Path::of
+pub type Exp
+pub struct Wave
+pub struct Wave : 0
+pub type WVec
+pub struct PlaneWave
+pub impl PlaneWave::fixed
+pub impl PlaneWave::moved
+pub struct PlaneTrack
+pub impl PlaneTrack::of
+pub impl PlaneTrack::at
+pub fn plane_parts
+offset fn vertex_track
+pub struct EventReport : events unclassified
+pub struct LocalEvent : at decided kind
+pub enum EventKind : edge face faces
+pub enum Unclassified : degree face vertex
+pub enum VertexPath
+pub fn trig_roots
+pub enum Facing
+pub enum Together
+pub fn face_closures
+pub fn event_key
+module topology::brep::local_events::tests offset
+module topology::brep::local_operation offset2 offset3 offset
+from offset3 crate::offset::offset_executive::p2::local_operation_simple
+pub const OP
+pub fn contract_complete_cone
+pub struct CoaxialSlab
+pub struct CoaxialSlab : caps
+pub fn coaxial_slab
+pub fn complete_cylinder_boundary
+pub struct SideBoundary
+pub struct SideBoundary : cuts
+pub fn recesses_inside
+pub struct OldWall
+pub impl OldWall::of
+pub impl OldWall::holds
+pub impl OldWall::holds_face
+pub fn radial_sweep
+pub fn broken
+offset3 fn local_operation
+offset3 fn local_operation_for_thread
+pub enum Attempt
+pub enum Attempt : 0
+offset3 fn attempted
+pub fn cylinder_axis
+pub fn away_from_axis
+offset3 fn local_operation_on
+pub fn refuse_unsound
+pub struct InputStanding
+pub struct InputStanding : copy measured
+pub impl InputStanding::of
+pub struct Meridian
+pub struct Meridian : c
+pub impl Meridian::of
+pub fn closing_band
+pub fn band_axis
+pub fn band_pairs
+pub enum TorusWay
+pub fn clear_torus_gap_seams
+pub fn clear_torus_rim_seams
+pub fn clear_cone_seams
+pub fn clear_sphere_poles
+pub fn continued_planes
+pub fn meets_itself
+pub enum SeamEnd
+pub struct UvLine
+pub struct UvLine : ends
+pub fn uv_line
+pub fn seam_end
+pub fn unequal_seam_extents_within
+pub fn keeps_seams
+pub fn seams_kept
+pub impl FaceMotion::parts
+pub fn is_own_surface
+pub fn same_plane
+pub fn a_lone_lamina_face
+pub fn moved_cone_past_its_apex
+pub fn coaxial_cone_on_own_parameters
+pub fn certified_within
+pub fn moved_surface_on_own_frame
+pub fn move_faces
+methods offset3
+module topology::brep::local_operation::tests offset
+methods offset

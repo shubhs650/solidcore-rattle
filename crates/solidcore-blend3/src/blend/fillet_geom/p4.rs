@@ -177,14 +177,6 @@ pub fn solver_of<'s>(
 
 /// Methods of [`FilletBrep`] that need more than its own crate has.
 pub trait FilletBrepInBlend3Part3: Sized {
-    #[track_caller]
-    fn eu_geom_solver_with<'s>(
-        &self,
-        eu: EdgeuseId,
-        context: &'s impl super::p5::FilletEdgeContext,
-        op: &'static str,
-        missing: FilletSetUp,
-    ) -> Result<(FilletGeomId, &'s FilletSolver)>;
     fn calc_nx2_vert_fillet_x_fillet(
         &mut self,
         k: &Kernel,
@@ -284,26 +276,6 @@ pub trait FilletBrepInBlend3Part3: Sized {
 }
 
 impl FilletBrepInBlend3Part3 for FilletBrep {
-    /// The fillet surface and solver tolerances of the fillet geometry of edge use
-    /// `eu` (`missing` names the link when `eu` spans no fillet geometry: a
-    /// cross-section's or another fillet edge's).
-    #[track_caller]
-    fn eu_geom_solver_with<'s>(
-        &self,
-        eu: EdgeuseId,
-        context: &'s impl super::p5::FilletEdgeContext,
-        op: &'static str,
-        missing: FilletSetUp,
-    ) -> Result<(FilletGeomId, &'s FilletSolver)> {
-        let Some(g) = self.fillet_edgeuse(eu)?.fillet_geom() else {
-            return Err(set_up(op, missing, Some(EntityRef::Edgeuse(eu))));
-        };
-        let Some(sid) = self.geom(g)?.fillet_solver() else {
-            return Err(no_solver(op, g));
-        };
-        Ok((g, context.solver(sid)?))
-    }
-
     /// `sm_CalcNx2VertFilletXFillet`: the vertex at the end of the intersection curve
     /// of the two fillets of an Nx2 concave corner whose cross-section edges meet at
     /// `fv`, the end nearer the processed vertex across the fillet/side-face edge.
@@ -358,12 +330,9 @@ impl FilletBrepInBlend3Part3 for FilletBrep {
                             Some(EntityRef::Edge(e)),
                         )
                     })?;
-                    let (g, fs) = self.eu_geom_solver_with(
-                        prim,
-                        context,
-                        OP_NX2,
-                        FilletSetUp::CrossSectionGeom,
-                    )?;
+                    let (g, solver) =
+                        self.eu_geom_solver(prim, OP_NX2, FilletSetUp::CrossSectionGeom)?;
+                    let fs = context.solver(solver)?;
                     approx_tol = smin(approx_tol, fs.approx_tol_3d);
                     ang_tol = smin(ang_tol, fs.ang_tol_rad);
                     if fillet_surface1.is_none() {
@@ -565,10 +534,10 @@ impl FilletBrepInBlend3Part3 for FilletBrep {
             };
             // The solvers are dereferenced only past the surface test (upstream
             // fetches the pointers before it but does not use them)
-            let (_, fs1) =
-                self.eu_geom_solver_with(prim, context, OP_INT2, FilletSetUp::EdgeUseGeom)?;
-            let (_, fs2) =
-                self.eu_geom_solver_with(mate, context, OP_INT2, FilletSetUp::EdgeUseGeom)?;
+            let (_, solver1) = self.eu_geom_solver(prim, OP_INT2, FilletSetUp::EdgeUseGeom)?;
+            let fs1 = context.solver(solver1)?;
+            let (_, solver2) = self.eu_geom_solver(mate, OP_INT2, FilletSetUp::EdgeUseGeom)?;
+            let fs2 = context.solver(solver2)?;
 
             let approx_tol = smin(fs1.approx_tol_3d, fs2.approx_tol_3d);
             let ang_tol = smin(fs1.ang_tol_rad, fs2.ang_tol_rad);

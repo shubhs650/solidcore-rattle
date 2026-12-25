@@ -135,12 +135,13 @@ class Layer:
         reached[breadth_first_order(rest, source, return_predecessors=False)] = True
         return reached[: self.count]
 
-    def split(self, most):
-        """The number of each part's crate, from 0, where none but a larger circle has more than `most` lines."""
+    def split(self, sizes):
+        """The number of each part's crate, from 0, where none but a larger circle has more lines than `sizes` has for
+        it, or than its last number."""
         position = self.positions()
         crate = np.zeros(self.count, int)
         taken, number = np.zeros(self.count, bool), 0
-        while self.weight[~taken].sum() > most * 1.02:
+        while self.weight[~taken].sum() > (most := sizes[min(number, len(sizes) - 1)]) * 1.02:
             before = self.weight[taken].sum()
             best, found, high = None, 0, 0
             for ease in (1, 0.5, 0.25, 0.12, 0.06, 0.03, 0.01):
