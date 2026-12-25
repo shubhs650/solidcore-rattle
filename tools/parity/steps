@@ -76,7 +76,7 @@ def rattle_programs(options, other):
     subprocess.run(words, check=True, stdout=subprocess.DEVNULL)
     folder = WORK / f"rattle-programs/{other}"
     folder.mkdir(parents=True, exist_ok=True)
-    program, _ = parity.ported(parity.Fixed("step-mesh", f"{other}.rs"), folder)
+    program, _ = parity.ported(parity.Fixed("step-mesh", f"{other}.rs"), folder, ["-O3"] if options.optimize else [])
     return ROOT / f".rk/{'release' if options.optimize else 'debug'}/step_mesh", program
 
 

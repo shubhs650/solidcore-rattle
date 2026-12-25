@@ -203,7 +203,9 @@ impl<const N: usize> TmN<N> {
     }
 
     /// The polynomial whose coefficients are the numbers `p` (exact points).
-    fn points(p: &[f64; N]) -> Self {
+    fn points(p: &[f64; N]) -> Self
+        ensures { specs.IsOfPoints result.c result.rem }
+    {
         Self {
             c: p.map(Ivl::from),
             rem: ZERO,
@@ -322,7 +324,9 @@ impl<const N: usize> TmN<N> {
 
     /// `1 / f`: the whole line where f's range over `[-1, 1]` holds 0.
     #[must_use]
-    pub fn recip(self) -> Self {
+    pub fn recip(self) -> Self
+        ensures { specs.InvertsModel self.c self.rem result.c result.rem }
+    {
         let r = self.range();
         let excludes_zero = r.lo > 0.0 || r.hi < 0.0;
         if !excludes_zero {

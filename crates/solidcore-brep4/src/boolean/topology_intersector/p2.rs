@@ -197,9 +197,12 @@ pub struct EdgeFaceCoincidence<O> {
 
 /// The curve behind a handle (a null dereference upstream for none).
 pub fn curve_of<O: Copy>(geometry: &impl ClassGeometry<O>, curve: Option<O>) -> Result<&Curve> {
-    curve
-        .and_then(|c| geometry.curve(c))
-        .ok_or(invalid(OP, "curve handle cannot be resolved"))
+    // Not a closure: its proof can't show that `geometry` lives as long as the result.
+    match curve {
+        Some(c) => geometry.curve(c),
+        None => None,
+    }
+    .ok_or(invalid(OP, "curve handle cannot be resolved"))
 }
 
 /// The failure of [`TopologyIntersector::edge_face_coincidence`] where the glue of a new

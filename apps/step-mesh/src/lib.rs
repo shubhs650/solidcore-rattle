@@ -9,6 +9,8 @@
 //! Lengths are in millimetres. The crate only uses what solidcore makes public, and both Rattle and Rust compile
 //! it: the same source over the Rust version of solidcore is what the port is compared with.
 
+#[cfg_attr(target_feature = "sse2", path = "closed.rustc.rs")]
+mod closed;
 mod edge;
 pub mod export;
 mod mesh;

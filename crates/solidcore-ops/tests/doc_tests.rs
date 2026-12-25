@@ -36,6 +36,21 @@ fn provenance_line_57() {
 }
 
 #[test]
+#[should_panic]
+fn provenance_line_70() {
+    use solidcore_ops::provenance::{id, Provenance, FIRST_ID};
+    #[derive(Clone, PartialEq, Debug)]
+    struct Kernels;
+    impl Provenance for Kernels {
+        const ID: u64 = FIRST_ID - 1;
+        fn split(&self, _: Option<&Self>) -> Option<Self> { None }
+        fn merge(&self, _: Option<&Self>) -> Option<Self> { None }
+        fn coincident(&self, _: Option<&Self>) -> Option<Self> { None }
+    }
+    let _ = id::<Kernels>();
+}
+
+#[test]
 fn stitch_line_515() {
     use solidcore_ops::boolean::{boolean, BooleanOp};
     use solidcore_ops::stitch::{merge_faces_with, KeptEdges, MergeOptions};

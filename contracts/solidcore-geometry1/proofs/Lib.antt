@@ -22,6 +22,7 @@ mod DeBoor
 mod Taylor
 mod Models
 mod Product
+mod Inverse
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 use Rattle.solidcore_geometry1.crate.needs {𝓁} as needs
 from Rattle.solidcore_geometry1.crate.proofs.Models use
@@ -30,22 +31,25 @@ from Rattle.solidcore_geometry1.crate.proofs.Models use
 from Rattle.solidcore_geometry1.crate.proofs.Product use
     counts_one, cut_drops, cut_keeps, cut_starts, first_taken, get_of_replicate, next_row, next_term, no_row,
     none_taken, product_models, row_starts, rows_start, untouched_past, whole_row
+from Rattle.solidcore_geometry1.crate.proofs.Inverse use all_points, by_itself, finite_points, put_together, rest_times
 from Rattle.solidcore_geometry1.crate.proofs.Taylor use
     all_terms, another_power, chosen_by, counted_on, even_power, finite_ends, from_nothing, holds_nothing_else,
     in_unit, just_one, lets_in, minus_nothing, neg_above, neg_below, no_terms, nothing_minus, nothing_plus,
     nothing_times, odd_power, one_term, plus_nothing, power_even, power_small, same_start, smaller_is, times_nothing,
     zero_float, zero_value
-from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Combined use is_bounded
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Combined use evaluated, is_bounded
 from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Domain use if_near, stays, to_end, to_start
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Gathered use all_there, one_there
 from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Largest use all_seen, none_yet, one_more
 from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Levels use from_ok, mixed_is, one_down
+from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Rational use apart, point_near
 from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Rows use no_level, one_level
 from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Step use is_step
 from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Search use at_the_split, least_first, missed, picked
 from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Table use is_plan, one_row, one_weighed
 from Rattle.solidcore_geometry1.crate.proofs.DeBoor.Weight use weighed
 from Rattle.core.specs.Traits.Cmp use least, nat_cmp
-from Rattle.solidcore_geometry1.specs.DeBoor use IsLargestError, IsLargestSize, IsLastBefore, IsOnto
+from Rattle.solidcore_geometry1.specs.DeBoor use AreTaken, IsLargestError, IsLargestSize, IsLastBefore, IsOnto
 from Rattle.solidcore_geometry1.types use eval-collapse-Hom as Hom
 from Rattle.core.specs.Lemmas.Traits.Calls use each_call
 from Rattle.core.specs.Sequences.Search use IsPartitioned, SplitsAt
@@ -438,6 +442,23 @@ blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-returns generics known 
         ] in
         known.add0-rem-2.ensures.value _ _ two (known.mul0-2.ensures.value p q p_in q_in))
 
+pub blend-fillet_section-taylor_model-impl-TmN-N-points-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-points-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-points-returns generics known =
+    (all_points _ (λ state next x i step. step.lower.0 ∙ sym step.lower.1) _ _ _ known.map.ensures.value, holds_zero _ 𝟘 (refl, refl) refl)
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-recip-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-recip-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-recip-returns generics known some_c fine t y z small model is =
+    let (points, nothing) = known.points-qt.ensures.value in
+    let (numbers, inside) = finite_points _ points fine in
+    let p = polynomial numbers t in
+    let some_n : 0 < length known.constant.result.c = omega only (some_c, known.ranges.self-c-length, known.constant.range-c-length) in
+    let one = known.constant.ensures.value some_n t _ (holds_one known.from.result _ known.from.ensures.value refl) in
+    let product = known.mul-2.ensures.value t y p small model (by_itself _ _ t numbers inside nothing) in
+    let left = known.range-e.ensures.value t _ small (known.sub-2.ensures.value t _ _ one product) in
+    ( numbers, Q.◌-◌ z p, inside
+    , known.div.ensures.value _ y (Q.◌-◌ z p) left (known.range-r.ensures.value t y small model) (rest_times y z p is)
+    , put_together z p )
+
 -- ---- De Boor's algorithm
 
 pub eval-collapse-step-returns : needs.eval-collapse-step-returns-goal
@@ -482,6 +503,41 @@ eval-collapse-largest-loop-q-preserved known =
       known.max-ex.ensures.value known.max-ew.ensures.value known.max.ensures.value known.max-2.ensures.value known.max-sx.ensures.value
       known.max-sw.ensures.value known.loop-q.invariant
 
+pub eval-collapse-divided-returns : needs.eval-collapse-divided-returns-goal
+eval-collapse-divided-returns known x_fine y_fine z_fine w_fine ew_fine e_fine ew_above gap w_most X Y Z W x_near y_near z_near w_near =
+    ( apart
+        known.args.x known.args.y known.args.z known.args.w known.args.ex known.args.ew known.div-over.result known.mul.result
+        known.mul-2.result known.mul-3.result known.mul-4.result known.mul-5.result known.mul-6.result known.add.result
+        known.add-2.result known.non_negative_sqrt-len.result known.sqrt.result known.mul-7.result known.mul-8.result
+        known.add-3.result known.abs.result known.sub.result known.div.result known.mul-9.result known.mul-10.result
+        known.add-e.result known.ranges.x.0 known.ranges.y.0 known.ranges.z.0 known.ranges.w.0 known.ranges.ex.0
+        known.ranges.ew.0 known.div-over.range.0 known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0 known.mul-4.range.0
+        known.mul-5.range.0 known.mul-6.range.0 known.add.range.0 known.add-2.range.0 known.non_negative_sqrt-len.range.0
+        known.sqrt.range.0 known.mul-7.range.0 known.mul-8.range.0 known.add-3.range.0 known.abs.range.0 known.sub.range.0
+        known.div.range.0 known.mul-9.range.0 known.mul-10.range.0 known.div-over.ensures.value known.mul.ensures.value
+        known.mul-2.ensures.value known.mul-3.ensures.value known.mul-4.ensures.value known.mul-5.ensures.value
+        known.mul-6.ensures.value known.add.ensures.value known.add-2.ensures.value known.non_negative_sqrt-len.ensures.value
+        known.sqrt.ensures.value known.mul-7.ensures.value known.mul-8.ensures.value known.add-3.ensures.value
+        known.abs.ensures.value known.sub.ensures.value known.div.ensures.value known.mul-9.ensures.value
+        known.mul-10.ensures.value known.add-e.ensures.value x_fine y_fine z_fine w_fine ew_fine e_fine ew_above gap w_most X Y
+        Z W x_near y_near z_near w_near
+    , point_near
+        known.args.x known.args.y known.args.z known.args.w known.args.ex known.args.ew known.div-over.result known.mul.result
+        known.mul-2.result known.mul-3.result known.mul-4.result known.mul-5.result known.mul-6.result known.add.result
+        known.add-2.result known.non_negative_sqrt-len.result known.sqrt.result known.mul-7.result known.mul-8.result
+        known.add-3.result known.abs.result known.sub.result known.div.result known.mul-9.result known.mul-10.result
+        known.add-e.result known.ranges.x.0 known.ranges.y.0 known.ranges.z.0 known.ranges.w.0 known.ranges.ex.0
+        known.ranges.ew.0 known.div-over.range.0 known.mul.range.0 known.mul-2.range.0 known.mul-3.range.0 known.mul-4.range.0
+        known.mul-5.range.0 known.mul-6.range.0 known.add.range.0 known.add-2.range.0 known.non_negative_sqrt-len.range.0
+        known.sqrt.range.0 known.mul-7.range.0 known.mul-8.range.0 known.add-3.range.0 known.abs.range.0 known.sub.range.0
+        known.div.range.0 known.mul-9.range.0 known.mul-10.range.0 known.div-over.ensures.value known.mul.ensures.value
+        known.mul-2.ensures.value known.mul-3.ensures.value known.mul-4.ensures.value known.mul-5.ensures.value
+        known.mul-6.ensures.value known.add.ensures.value known.add-2.ensures.value known.non_negative_sqrt-len.ensures.value
+        known.sqrt.ensures.value known.mul-7.ensures.value known.mul-8.ensures.value known.add-3.ensures.value
+        known.abs.ensures.value known.sub.ensures.value known.div.ensures.value known.mul-9.ensures.value
+        known.mul-10.ensures.value known.add-e.ensures.value x_fine y_fine z_fine w_fine ew_fine e_fine ew_above gap w_most X Y
+        Z W x_near y_near z_near w_near )
+
 pub eval-collapse-largest-returns : needs.eval-collapse-largest-returns-goal
 eval-collapse-largest-returns known =
     let ended = rw known.in-None.is at known.next.ensures.value in
@@ -520,6 +576,35 @@ eval-collapse-impl-DeBoorPlan-combine-returns known =
           known.in_ok-out.field-0.now out args.self.now.g _ _ known.mul-2.result known.add-ew.result (omega only known.ranges.self-alphas-length) points.1 known.loop-done.invariant known.loop-done-test.is out_at.1
           refl refl (subst (IsLargestError _ _) same_ew ew_is) (subst (IsLargestSize 3 4 _) same_sw sw_is)
           known.ranges.self-g.0 known.ranges-ew.ew.0 known.ranges-sw.sw.0 known.mul-2.ensures.value known.add-ew.ensures.value g_is )
+
+pub eval-collapse-impl-DeBoorPlan-eval-loop-j-init : needs.eval-collapse-impl-DeBoorPlan-eval-loop-j-init-goal
+eval-collapse-impl-DeBoorPlan-eval-loop-j-init generics known = λ k below. absurd (omega only below)
+
+pub eval-collapse-impl-DeBoorPlan-eval-loop-j-preserved : needs.eval-collapse-impl-DeBoorPlan-eval-loop-j-preserved-goal
+eval-collapse-impl-DeBoorPlan-eval-loop-j-preserved generics known =
+    let at_is = rw (from_ok _ _ _ _ known.ok_or.ensures.value known.in_ok-ok_or.is) at known.checked_add.ensures.value in
+    let given = rw (from_ok _ _ _ _ known.ok_or-q.ensures.value known.in_ok-q.is) at known.at.ensures.value in
+    let slot = rw (from_ok _ _ _ _ known.ok_or-2.ensures.value known.in_ok-ok_or-2.is) at known.get_mut.ensures.value in
+    one_there (generics.F-Fn.post known.args.at) known.loop-j.d known.borrow-get_mut.new known.args.self.now.first known.in_ok-ok_or.field-0
+      known.loop-j.j known.j.result known.in_ok-q.field-0 at_is.1 known.j.is slot.0
+      (slot.1.1 ∙ ap (set known.loop-j.d known.loop-j.j) known.end-value) given known.loop-j.invariant
+
+pub eval-collapse-impl-DeBoorPlan-eval-returns : needs.eval-collapse-impl-DeBoorPlan-eval-returns-goal
+eval-collapse-impl-DeBoorPlan-eval-returns generics known = λ out is.
+    ( known.loop-j.d
+    , all_there (generics.F-Fn.post known.args.at) known.loop-j.d known.args.self.now.first known.args.self.now.p known.loop-j.j
+        known.loop-j-test.is known.loop-j.invariant
+    , rw is at known.combine.ensures.value )
+
+pub eval-collapse-de_boor-returns : needs.eval-collapse-de_boor-returns-goal
+eval-collapse-de_boor-returns generics known = λ out is.
+    let plan = known.in_ok-new.field-0 in
+    let planned = rw known.in_ok-new.is at known.new.ensures.value in
+    let (points, taken, combined) = known.eval.ensures.value out is in
+    let same_p : plan.p ≡ known.args.p = planned.0 in
+    ( plan.first, points
+    , subst (λ p. AreTaken (generics.F-Fn.post known.args.at) plan.first p points) same_p taken
+    , λ ascending t_use. evaluated known.args.p known.args.knots.now known.args.n known.args.t plan points out planned combined ascending t_use )
 
 pub eval-collapse-weight-returns : needs.eval-collapse-weight-returns-goal
 eval-collapse-weight-returns known =

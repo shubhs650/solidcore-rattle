@@ -72,7 +72,7 @@ mod _ (T H d s x A : ℚ) (T_above : 𝟘 ≤ T) (T_most : T ≤ H) (H_above : �
   pub quotient_near : Within (x - A) (nat 2 * u)
   quotient_near = (lin (too_much & x_most & A_most) (reify atom) unfold follows in tt, lin (too_little & x_most & A_most) (reify atom) unfold follows in tt)
 
-divided : (a b : ℚ) → (b ≡ 𝟘 → ⊥) → a / b * b ≡ a
+pub divided : (a b : ℚ) → (b ≡ 𝟘 → ⊥) → a / b * b ≡ a
 divided a b nonzero = lin (multiple a (mul-inv b nonzero)) (reify atom) unfold follows in tt
 
 zero_good : Good zero_float
@@ -88,7 +88,7 @@ bounded x y x_size y_size =
       , lin (x_in.1 & y_in.0) (reify atom) unfold follows in tt )
 
 -- A difference, computed
-subtracted : (x y r : Float) → T (fits binary64 x) → T (fits binary64 y) → Usable x → Usable y
+pub subtracted : (x y r : Float) → T (fits binary64 x) → T (fits binary64 y) → Usable x → Usable y
     → canonicalize r ≡ sub binary64 (rounded binary64 x) (rounded binary64 y)
     → Good r × (val r ≡ fl binary64 (val x - val y)) × Within (val r - (val x - val y)) (u * abs (val x - val y))
 subtracted x y r x_fit y_fit (x_fine, x_size) (y_fine, y_size) is =

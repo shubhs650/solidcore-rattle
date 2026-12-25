@@ -9,8 +9,8 @@ autotests = false
 description = "B-rep solid modeling kernel: a pure-Rust port of NVIDIA's SMLib (usd-brep v1.0.1), matched against the C++ to 1e-9"
 
 [features]
-attempts = []
-profile = []
+attempts = ["solidcore-kernel/attempts"]
+profile = ["solidcore-kernel/profile", "solidcore-sweep/profile", "solidcore-offset/profile", "solidcore-blend/profile", "solidcore-forms/profile", "solidcore-meshfit/profile"]
 
 [dependencies]
 solidcore-blend = { workspace = true }

@@ -23,7 +23,20 @@ diff -ruN a/crates/cad-geom/src/cage_symmetry/settling.rs b/crates/cad-geom/src/
 diff -ruN a/crates/cad-geom/src/interval/rounded.rs b/crates/cad-geom/src/interval/rounded.rs
 --- a/crates/cad-geom/src/interval/rounded.rs
 +++ b/crates/cad-geom/src/interval/rounded.rs
-@@ -313,6 +313,12 @@
+@@ -127,7 +127,11 @@
+     if (ea + eb).wrapping_sub(970) >= 54 || ea == 0 || eb == 0 {
+         return a * b;
+     }
+-    product_subnormal(a, b).unwrap_or(a * b)
++    // Upstream has `unwrap_or(a * b)`. Rattle computes that argument each time, and so takes the assist.
++    match product_subnormal(a, b) {
++        Some(product) => product,
++        None => a * b,
++    }
+ }
+ 
+ /// `x y`, positive, whose exact value is under `2^52` units of the grid it is scaled to,
+@@ -313,6 +317,12 @@
          self.lo.is_finite() && self.hi.is_finite() && self.lo <= self.hi
      }
  
@@ -36,7 +49,7 @@ diff -ruN a/crates/cad-geom/src/interval/rounded.rs b/crates/cad-geom/src/interv
      /// `[lo, hi]` moved outward by one ulp at each end, or the whole line unless both
      /// ends are finite and in order.
      ///
-@@ -356,9 +362,9 @@
+@@ -356,9 +366,9 @@
      pub fn add_ulp(self, b: Self) -> Self {
          if !self.is_finite() || !b.is_finite() {
              Self::whole()
@@ -48,7 +61,7 @@ diff -ruN a/crates/cad-geom/src/interval/rounded.rs b/crates/cad-geom/src/interv
              self
          } else {
              Self::outward_ulp(self.lo + b.lo, self.hi + b.hi)
-@@ -372,9 +378,9 @@
+@@ -372,9 +382,9 @@
      pub fn sub_ulp(self, b: Self) -> Self {
          if !self.is_finite() || !b.is_finite() {
              Self::whole()
@@ -60,7 +73,7 @@ diff -ruN a/crates/cad-geom/src/interval/rounded.rs b/crates/cad-geom/src/interv
              self
          } else {
              Self::outward_ulp(self.lo - b.hi, self.hi - b.lo)
-@@ -388,13 +394,13 @@
+@@ -388,13 +398,13 @@
          if !self.is_finite() || !b.is_finite() {
              return Self::whole();
          }
@@ -77,7 +90,7 @@ diff -ruN a/crates/cad-geom/src/interval/rounded.rs b/crates/cad-geom/src/interv
              return self;
          }
          // Finite operands: a product overflows to infinity but is never NaN.
-@@ -419,10 +425,10 @@
+@@ -419,10 +429,10 @@
          if !self.is_finite() || !b.is_finite() || !excludes_zero {
              return Self::whole();
          }

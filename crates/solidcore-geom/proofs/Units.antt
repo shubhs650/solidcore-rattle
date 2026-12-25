@@ -1,0 +1,473 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A vector made unit: three roundings of the squared length, one of its root and one of each quotient.
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.solidcore_geom.crate.proofs.Distances use Near, tiny, u
+from RattleFloats.Ordered use root_slack
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from reals.Rational.Rat use abs, inv, nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use mul-inv, stable, //_nonneg, ℚ_algebra, ≤_trans
+from reals.Solver.Linear use square_nonneg
+from reals.Solver.Order use abs-add, abs-≤, abs_nonneg, abs_of_nonneg, neg-≤-abs, ≤-abs
+from Rattle.cad_geom.specs use IsRoot
+from Rattle.cad_geom.specs.Lemmas use none, none_value
+from Rattle.solidcore_geom.crate.proofs.Measured use IsAboveAll, difference_close, near, sized, square_above, sum_above
+from Rattle.solidcore_geom.crate.proofs.Pairs use as_finite, difference_value, fine_if, sum_parts, sum_value
+from Rattle.solidcore_geom.crate.proofs.Products use both_finite, product_value
+from Rattle.solidcore_base.specs use IsGamma
+from Rattle.solidcore_geom.specs use CoversUnitError, IsNearTo, IsPlaced, IsShort, IsUnitOf, along, times_three, unit_slack
+from RattleFloats.Proofs.Compare use le_iff, lt_iff
+from RattleFloats.Proofs.ErrorFree use canonicalize_finite
+from RattleFloats.Proofs.Patterns use Good_in_range
+from RattleFloats.Proofs.FloatOps use abs_val, div_val, sqrt_val, sub_val
+from RattleFloats.Proofs.Rounding use fl_nonneg
+from RattleFloats.Proofs.Sqrt use root_nonneg, root_squares, root_to_round_near
+from RattleFloats.Value use HasVal, IsFinite, fl, largest, root, root_to_round, val
+from RattleIeee.Arithmetic use add, div, mul, sqrt, sub
+from RattleIeee.Compare use le, lt
+from RattleIeee.Bits use of_bits
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, with_sign
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from Rattle.solidcore_base.types use geom-vector3d-Vec3 as Vec3
+from std.Bool use Bool, cond, false, true
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- In numbers
+
+-- The squared length: none of its terms is below zero, so the error is one of the whole.
+pub squares_near : (d1 d2 d3 p1 p2 p3 s1 s : ℚ)
+    → 𝟘 ≤ p1 → 𝟘 ≤ p2 → 𝟘 ≤ p3 → 𝟘 ≤ s1 → 𝟘 ≤ s
+    → Near p1 (d1 * d1) → Near p2 (d2 * d2) → Near p3 (d3 * d3) → Near s1 (p1 + p2) → Near s (s1 + p3)
+    → (s ≤ (𝟙 + 31 // 10 * u) * (d1 * d1 + d2 * d2 + d3 * d3) + nat 6 * tiny)
+      × (d1 * d1 + d2 * d2 + d3 * d3 ≤ (𝟙 + 31 // 10 * u) * s + nat 6 * tiny)
+squares_near d1 d2 d3 p1 p2 p3 s1 s a1 a2 a3 b1 b n1 n2 n3 m1 m =
+    let r1 = sized a1 n1 in
+    let r2 = sized a2 n2 in
+    let r3 = sized a3 n3 in
+    let t1 = sized b1 m1 in
+    let t = sized b m in
+    let e1 = square_nonneg ℚ_algebra d1 in
+    let e2 = square_nonneg ℚ_algebra d2 in
+    let e3 = square_nonneg ℚ_algebra d3 in
+    ( lin (r1.0 & r2.0 & r3.0 & t1.0 & t.0 & e1 & e2 & e3) (reify atom) unfold follows in tt
+    , lin (r1.1 & r2.1 & r3.1 & t1.1 & t.1 & a1 & a2 & a3 & b1 & b) (reify atom) unfold follows in tt )
+  where
+    sized : {r q : ℚ} → 𝟘 ≤ r → Near r q → (r ≤ q + (u * r + tiny)) × (q ≤ r + (u * r + tiny))
+    sized {r = r} {q = q} above near =
+        subst (λ z. (r ≤ q + (u * z + tiny)) × (q ≤ r + (u * z + tiny))) (abs_of_nonneg ℚ_algebra r above) near
+
+least_root : (p r : ℚ) → 𝟘 ≤ r → p * p ≤ r * r → p ≤ r
+least_root p r above less = stable _ _ λ beyond. lin (less & beyond ✕ beyond & beyond ✕ above) (reify atom) unfold follows in tt
+
+-- The least squared length that is taken, less than 1e-24
+abbrev pub least_taken : ℚ
+least_taken = 1 // (2 ^ 80)
+
+-- What a factor and a length make when the factor is the exact one: 1, but for some roundings
+abbrev pub IsNearOne : ℚ → Type 0
+IsNearOne y = (𝟙 - 33 // 10 * u ≤ y) × (y ≤ 𝟙 + 27 // 10 * u)
+
+-- The root of a squared length isn't small, and no coordinate is much larger.
+mod _ (s q w : ℚ) (s_least : least_taken ≤ s) (q_above : 𝟘 ≤ q)
+    (root : (q * q ≤ s) × (s ≤ (q + root_slack) * (q + root_slack)))
+    (rounded : (w ≤ q + root_slack + (u * w + tiny)) × (q ≤ w + (u * w + tiny))) where
+  pub q_least : 1 // (2 ^ 41) ≤ q
+  q_least =
+      let slack_above : 𝟘 ≤ root_slack = //_nonneg _ _ in
+      let y_above : 𝟘 ≤ q + root_slack = lin (q_above & slack_above) (reify atom) unfold follows in tt in
+      let whole : 1 // (2 ^ 40) ≤ q + root_slack =
+        least_root (1 // (2 ^ 40)) (q + root_slack) y_above (lin (root.1 & s_least) (reify atom) unfold follows in tt) in
+      lin whole (reify atom) unfold follows in tt
+
+  pub w_least : 1 // (2 ^ 42) ≤ w
+  w_least = lin (rounded.1 & q_least) (reify atom) unfold follows in tt
+
+  pub quotient_small : (d m : ℚ) → d * d ≤ nat 2 * s → m * w ≡ d → abs m ≤ nat 2
+  quotient_small d m most is =
+      let slack_above : 𝟘 ≤ root_slack = //_nonneg _ _ in
+      let y_most : q + root_slack ≤ (𝟙 + 1 // 100) * w = lin (rounded.1 & w_least) (reify atom) unfold follows in tt in
+      let y_above : 𝟘 ≤ q + root_slack = lin (q_above & slack_above) (reify atom) unfold follows in tt in
+      let twice_above : 𝟘 ≤ nat 2 * w = lin w_least (reify atom) unfold follows in tt in
+      let square_most : d * d ≤ (nat 2 * w) * (nat 2 * w) =
+        lin (most & root.1 & y_most ✕ y_above & y_most ✕ w_least & y_most & w_least ✕ w_least & w_least) (reify atom) unfold follows in tt in
+      let high : d ≤ nat 2 * w = least_root d (nat 2 * w) twice_above square_most in
+      let low : neg d ≤ nat 2 * w = least_root (neg d) (nat 2 * w) twice_above (lin square_most (reify atom) unfold follows in tt) in
+      abs-≤ ℚ_algebra m (nat 2)
+        (stable _ _ λ beyond. lin (is & high & beyond ✕ w_least & beyond) (reify atom) unfold follows in tt)
+        (stable _ _ λ beyond. lin (is & low & beyond ✕ w_least & beyond) (reify atom) unfold follows in tt)
+
+-- From the square to the number
+ends : (y : ℚ) → 𝟘 ≤ y → y * y ≤ 𝟙 + 515 // 100 * u → 𝟙 ≤ (𝟙 + 517 // 100 * u) * (y * y) + u → IsNearOne y
+ends y above most least =
+    let high : y ≤ 𝟙 + 26 // 10 * u =
+      least_root y (𝟙 + 26 // 10 * u) (lin tt (reify atom) unfold follows in tt) (lin most (reify atom) unfold follows in tt) in
+    let low : 𝟙 - 51 // 100 * u ≤ (𝟙 + 26 // 10 * u) * y =
+      least_root (𝟙 - 51 // 100 * u) ((𝟙 + 26 // 10 * u) * y) (lin above (reify atom) unfold follows in tt)
+        (lin (least & above ✕ above) (reify atom) unfold follows in tt) in
+    ( lin (low & high) (reify atom) unfold follows in tt
+    , lin high (reify atom) unfold follows in tt )
+
+mod _ (exact s t : ℚ) (s_least : least_taken ≤ s) (t_above : 𝟘 ≤ t)
+    (close : (s ≤ (𝟙 + 31 // 10 * u) * exact + nat 6 * tiny) × (exact ≤ (𝟙 + 31 // 10 * u) * s + nat 6 * tiny))
+    (short : (t * t) * exact ≤ 𝟙) (full : 𝟙 ≤ (t * t) * exact + u) where
+  taken_above : 𝟘 ≤ s
+  taken_above = lin s_least (reify atom) unfold follows in tt
+
+  exact_least : 1 // (2 ^ 81) ≤ exact
+  exact_least = lin (s_least & close.0) (reify atom) unfold follows in tt
+
+  over : s ≤ (𝟙 + 311 // 100 * u) * exact
+  over = lin (close.0 & exact_least) (reify atom) unfold follows in tt
+
+  under : exact ≤ (𝟙 + 311 // 100 * u) * s
+  under = lin (close.1 & s_least) (reify atom) unfold follows in tt
+
+  tt_above : 𝟘 ≤ t * t
+  tt_above = square_nonneg ℚ_algebra t
+
+  -- For a root w of s that is off by a rounding
+  pub near_one : (q w : ℚ) → 𝟘 ≤ q → 𝟘 ≤ w → (q * q ≤ s) × (s ≤ (q + root_slack) * (q + root_slack))
+      → (w ≤ q + root_slack + (u * w + tiny)) × (q ≤ w + (u * w + tiny)) → IsNearOne (w * t)
+  near_one q w q_above w_above root rounded =
+      let q_low = q_least s q w s_least q_above root rounded in
+      let w_low = w_least s q w s_least q_above root rounded in
+      let w_most : w ≤ (𝟙 + 101 // 100 * u) * q = lin (rounded.0 & q_low & w_low & w_above) (reify atom) unfold follows in tt in
+      let q_most : q ≤ (𝟙 + 101 // 100 * u) * w = lin (rounded.1 & w_low) (reify atom) unfold follows in tt in
+      let s_most : s ≤ (𝟙 + 1 // 100 * u) * (q * q) =
+        lin (root.1 & q_low ✕ q_low & q_low ✕ q_above & q_low) (reify atom) unfold follows in tt in
+      let ww_most : w * w ≤ (𝟙 + 203 // 100 * u) * (q * q) =
+        lin (w_most ✕ w_above & w_most ✕ q_above & q_above ✕ q_above) (reify atom) unfold follows in tt in
+      let qq_most : q * q ≤ (𝟙 + 203 // 100 * u) * (w * w) =
+        lin (q_most ✕ w_above & q_most ✕ q_above & w_above ✕ w_above) (reify atom) unfold follows in tt in
+      let exact_above : 𝟘 ≤ exact = lin exact_least (reify atom) unfold follows in tt in
+      let most : w * w ≤ (𝟙 + 515 // 100 * u) * exact =
+        lin (ww_most & root.0 & over & exact_above) (reify atom) unfold follows in tt in
+      let least : exact ≤ (𝟙 + 517 // 100 * u) * (w * w) =
+        lin (under & s_most & qq_most & w_above ✕ w_above) (reify atom) unfold follows in tt in
+      let wt_above : 𝟘 ≤ w * t = lin (w_above ✕ t_above) (reify atom) unfold follows in tt in
+      ends (w * t) wt_above
+        (lin (most ✕ tt_above & short) (reify atom) unfold follows in tt)
+        (lin (least ✕ tt_above & full) (reify atom) unfold follows in tt)
+
+  -- For a length that is 1 as it is
+  pub near_one_itself : (s ≤ 𝟙 + 1 // (2 ^ 79)) → (𝟙 ≤ s + 1 // (2 ^ 79)) → IsNearOne t
+  near_one_itself most least =
+      let exact_most : exact ≤ 𝟙 + 312 // 100 * u = lin (under & most) (reify atom) unfold follows in tt in
+      let exact_low : 𝟙 ≤ (𝟙 + 312 // 100 * u) * exact = lin (over & least & exact_least) (reify atom) unfold follows in tt in
+      ends t t_above
+        (lin (exact_low ✕ tt_above & short) (reify atom) unfold follows in tt)
+        (lin (exact_most ✕ tt_above & full) (reify atom) unfold follows in tt)
+
+-- One coordinate d of the vector, its quotient m by w, and what that was rounded to
+mod _ (d t w m : ℚ) (y_near : IsNearOne (w * t)) (is : m * w ≡ d) (small : abs (t * d) ≤ 𝟙) where
+  p_is : t * d ≡ m * (w * t)
+  p_is = lin (multiple t is) (reify atom) unfold follows in tt
+
+  p_most : m * (w * t) ≤ 𝟙
+  p_most = lin (p_is & ≤-abs ℚ_algebra (t * d) & small) (reify atom) unfold follows in tt
+
+  p_least : neg 𝟙 ≤ m * (w * t)
+  p_least = lin (p_is & neg-≤-abs ℚ_algebra (t * d) & small) (reify atom) unfold follows in tt
+
+  pub m_most : m ≤ 𝟙 + nat 4 * u
+  m_most = stable _ _ λ beyond. lin (p_most & beyond & beyond ✕ y_near.0 & y_near.0) (reify atom) unfold follows in tt
+
+  pub m_least : neg (𝟙 + nat 4 * u) ≤ m
+  m_least = stable _ _ λ beyond. lin (p_least & beyond & beyond ✕ y_near.0 & y_near.0) (reify atom) unfold follows in tt
+
+  -- How far the exact quotient is from the exact coordinate
+  pub quotient_near : abs (m - t * d) ≤ 34 // 10 * u
+  quotient_near =
+      let a = m_most ✕ y_near.0 in
+      let b = m_most ✕ y_near.1 in
+      let c = m_least ✕ y_near.0 in
+      let e = m_least ✕ y_near.1 in
+      abs-≤ ℚ_algebra _ _
+        (lin (p_is & a & b & c & e & m_most & m_least & y_near.0 & y_near.1) (reify atom) unfold follows in tt)
+        (lin (p_is & a & b & c & e & m_most & m_least & y_near.0 & y_near.1) (reify atom) unfold follows in tt)
+
+  pub rounded_near : (c : ℚ) → Near c m → abs (c - t * d) ≤ nat 5 * u
+  rounded_near c (over, under) =
+      let c_above = abs_nonneg ℚ_algebra c in
+      let m_size : abs c ≤ (𝟙 + nat 4 * u) + (u * abs c + tiny) =
+        abs-≤ ℚ_algebra _ _ (lin (over & m_most) (reify atom) unfold follows in tt) (lin (under & m_least) (reify atom) unfold follows in tt) in
+      let c_size : abs c ≤ 𝟙 + nat 6 * u = lin (m_size & c_above) (reify atom) unfold follows in tt in
+      let near1 = ≤-abs ℚ_algebra (m - t * d) in
+      let near2 = neg-≤-abs ℚ_algebra (m - t * d) in
+      abs-≤ ℚ_algebra _ _
+        (lin (over & near1 & quotient_near & c_size) (reify atom) unfold follows in tt)
+        (lin (under & near2 & quotient_near & c_size) (reify atom) unfold follows in tt)
+
+-- ---- As the floats have it
+
+-- What `EFF_ZERO_SQ` is, 1e-24
+abbrev pub none_below : Float
+none_below = of_bits binary64 4247835366853742247
+
+taken_is : (least_taken ≤ val none_below) × (val none_below ≤ 9 // 10 * (1 // (2 ^ 79)))
+unfolding val
+taken_is = (lin tt (reify atom) unfold follows in tt, lin tt (reify atom) unfold follows in tt)
+
+abbrev pub one_float : Float
+one_float = of_bits binary64 4607182418800017408
+
+one_fits : T (fits binary64 one_float)
+unfolding fits
+one_fits = tt
+
+one_is : val one_float ≡ 𝟙
+unfolding val
+one_is = lin tt (reify atom) unfold follows in tt
+
+-- A quotient that isn't large is finite.
+quotient_near_it : (d w c : Float) → T (fits binary64 d) → T (fits binary64 w) → IsFinite d → IsFinite w → (val w ≡ 𝟘 → ⊥)
+    → canonicalize c ≡ div binary64 (rounded binary64 d) (rounded binary64 w)
+    → abs (val d / val w) ≤ nat 2 → IsFinite c × Near (val c) (val d / val w)
+quotient_near_it d w c d_fit w_fit d_fine w_fine nonzero c_is size =
+    let own : canonicalize c ≡ div binary64 d w =
+      c_is ∙ ap₂ (div binary64) (rounded_same binary64 d d_fit ∙ canonicalize_finite d d_fine)
+        (rounded_same binary64 w w_fit ∙ canonicalize_finite w w_fine) in
+    let q : ℚ = val d / val w in
+    let room : nat 2 ≤ largest binary64 = lin tt (reify atom) unfold follows in tt in
+    let (fine, value) = div_val binary64 d w d_fine w_fine nonzero
+      ( lin (neg-≤-abs ℚ_algebra q & size & room) (reify atom) unfold follows in tt
+      , lin (≤-abs ℚ_algebra q & size & room) (reify atom) unfold follows in tt ) in
+    let c_fine : IsFinite c = fine_if c (subst IsFinite (sym own) fine) in
+    (c_fine, near (val c) q (ap val (as_finite c _ own c_fine) ∙ value))
+
+close_enough : (x : ℚ) → x ≤ 34 // 10 * u → x ≤ unit_slack
+close_enough x most = lin most (reify atom) unfold follows in tt
+
+in_slack : {x : ℚ} → x ≤ nat 5 * u → x ≤ unit_slack
+in_slack most = lin most (reify atom) unfold follows in tt
+
+unit_size : (x : ℚ) → x * x ≤ 𝟙 → abs x ≤ 𝟙
+unit_size x most =
+    let one_above : 𝟘 ≤ 𝟙 = lin tt (reify atom) unfold follows in tt in
+    abs-≤ ℚ_algebra x 𝟙
+      (least_root x 𝟙 one_above (lin most (reify atom) unfold follows in tt))
+      (least_root (neg x) 𝟙 one_above (lin most (reify atom) unfold follows in tt))
+
+mod _ (v : Vec3) (p1 p2 p3 s1 s : Float)
+    (D1 : T (fits binary64 v.x)) (D2 : T (fits binary64 v.y)) (D3 : T (fits binary64 v.z))
+    (P1 : T (fits binary64 p1)) (P2 : T (fits binary64 p2)) (P3 : T (fits binary64 p3)) (S1 : T (fits binary64 s1)) (S : T (fits binary64 s))
+    (p1_is : canonicalize p1 ≡ mul binary64 (rounded binary64 v.x) (rounded binary64 v.x))
+    (p2_is : canonicalize p2 ≡ mul binary64 (rounded binary64 v.y) (rounded binary64 v.y))
+    (p3_is : canonicalize p3 ≡ mul binary64 (rounded binary64 v.z) (rounded binary64 v.z))
+    (s1_is : canonicalize s1 ≡ add binary64 (rounded binary64 p1) (rounded binary64 p2))
+    (s_is : canonicalize s ≡ add binary64 (rounded binary64 s1) (rounded binary64 p3))
+    (s_fine : IsFinite s) (not_less : lt s none_below ≡ false) where
+  abbrev d1 : ℚ
+  d1 = val v.x
+
+  abbrev d2 : ℚ
+  d2 = val v.y
+
+  abbrev d3 : ℚ
+  d3 = val v.z
+
+  abbrev whole : ℚ
+  whole = d1 * d1 + d2 * d2 + d3 * d3
+
+  s1_p3_fine : IsFinite s1 × IsFinite p3
+  s1_p3_fine = sum_parts s1 p3 s S1 P3 s_fine s_is
+
+  p1_p2_fine : IsFinite p1 × IsFinite p2
+  p1_p2_fine = sum_parts p1 p2 s1 P1 P2 s1_p3_fine.0 s1_is
+
+  v_fine : IsFinite v.x
+  v_fine = (both_finite v.x v.x p1 D1 D1 p1_p2_fine.0 p1_is).0
+
+  y_fine : IsFinite v.y
+  y_fine = (both_finite v.y v.y p2 D2 D2 p1_p2_fine.1 p2_is).0
+
+  z_fine : IsFinite v.z
+  z_fine = (both_finite v.z v.z p3 D3 D3 s1_p3_fine.1 p3_is).0
+
+  s1_above : IsAboveAll s1
+  s1_above = sum_above p1 p2 s1 P1 P2 s1_is (square_above v.x p1 D1 p1_is) (square_above v.y p2 D2 p2_is)
+
+  s_above : 𝟘 ≤ val s
+  s_above = (sum_above s1 p3 s S1 P3 s_is s1_above (square_above v.z p3 D3 p3_is)).1 s_fine
+
+  s_least : least_taken ≤ val s
+  s_least = stable _ _ λ beyond.
+      let less : val s < val none_below = λ most. beyond (lin (most & taken_is.0) (reify atom) unfold follows in tt) in
+      subst T not_less ((lt_iff s none_below s_fine tt).1 less)
+
+  close : (val s ≤ (𝟙 + 31 // 10 * u) * whole + nat 6 * tiny) × (whole ≤ (𝟙 + 31 // 10 * u) * val s + nat 6 * tiny)
+  close =
+      let (s1_fine, p3_fine) = s1_p3_fine in
+      let (p1_fine, p2_fine) = p1_p2_fine in
+      squares_near d1 d2 d3 (val p1) (val p2) (val p3) (val s1) (val s)
+        ((square_above v.x p1 D1 p1_is).1 p1_fine) ((square_above v.y p2 D2 p2_is).1 p2_fine) ((square_above v.z p3 D3 p3_is).1 p3_fine)
+        (s1_above.1 s1_fine) s_above
+        (near _ _ (product_value v.x v.x p1 D1 D1 p1_fine p1_is))
+        (near _ _ (product_value v.y v.y p2 D2 D2 p2_fine p2_is))
+        (near _ _ (product_value v.z v.z p3 D3 D3 p3_fine p3_is))
+        (near _ _ (sum_value p1 p2 s1 P1 P2 s1_fine s1_is p1_fine p2_fine))
+        (near _ _ (sum_value s1 p3 s S1 P3 s_fine s_is s1_fine p3_fine))
+
+  -- What each exact unit vector promises
+  mod _ (t : ℚ) (t_above : 𝟘 ≤ t) (short : IsShort (along v t))
+      (full : 𝟙 ≤ times_three (along v t) (along v t) + 1 // (2 ^ 53)) where
+    short_whole : (t * t) * whole ≤ 𝟙
+    short_whole = lin short (reify atom) unfold follows in tt
+
+    full_whole : 𝟙 ≤ (t * t) * whole + u
+    full_whole = lin full (reify atom) unfold follows in tt
+
+    first_small : abs (t * d1) ≤ 𝟙
+    first_small = unit_size (t * d1)
+        (lin (short & square_nonneg ℚ_algebra (t * d2) & square_nonneg ℚ_algebra (t * d3)) (reify atom) unfold follows in tt)
+
+    second_small : abs (t * d2) ≤ 𝟙
+    second_small = unit_size (t * d2)
+        (lin (short & square_nonneg ℚ_algebra (t * d1) & square_nonneg ℚ_algebra (t * d3)) (reify atom) unfold follows in tt)
+
+    third_small : abs (t * d3) ≤ 𝟙
+    third_small = unit_size (t * d3)
+        (lin (short & square_nonneg ℚ_algebra (t * d1) & square_nonneg ℚ_algebra (t * d2)) (reify atom) unfold follows in tt)
+
+  -- ---- Divided by the root
+
+  mod _ (w c1 c2 c3 : Float) (W : T (fits binary64 w)) (w_is : IsRoot s w)
+      (c1_is : canonicalize c1 ≡ div binary64 (rounded binary64 v.x) (rounded binary64 w))
+      (c2_is : canonicalize c2 ≡ div binary64 (rounded binary64 v.y) (rounded binary64 w))
+      (c3_is : canonicalize c3 ≡ div binary64 (rounded binary64 v.z) (rounded binary64 w)) where
+    abbrev q : ℚ
+    q = root (val s)
+
+    squares : (q * q ≤ val s) × (val s ≤ (q + root_slack) * (q + root_slack))
+    squares = root_squares (val s) s_above
+
+    positive : le s none ≡ false
+    positive = by_test (le s none) refl
+      where
+        by_test : (test : Bool) → le s none ≡ test → le s none ≡ false
+        by_test false is = is
+        by_test true is =
+            absurd (lin ((le_iff s none s_fine tt).0 (subst T (sym is) tt) & none_value & s_least) (reify atom) unfold follows in tt)
+
+    root_finite : HasVal (sqrt binary64 s) (fl binary64 (root_to_round (val s)))
+    root_finite =
+        let (low, high) = root_to_round_near (val s) in
+        let (_, most) = Good_in_range s (s_fine, S) in
+        let q_above : 𝟘 ≤ q = root_nonneg (val s) in
+        let large : nat 4 ≤ largest binary64 = lin tt (reify atom) unfold follows in tt in
+        let q_most : q ≤ largest binary64 - 𝟙 =
+          least_root q (largest binary64 - 𝟙) (lin large (reify atom) unfold follows in tt)
+            (lin (squares.0 & most & large ✕ large & large) (reify atom) unfold follows in tt) in
+        sqrt_val binary64 s s_fine s_above
+          ( lin (low & q_above & large) (reify atom) unfold follows in tt
+          , lin (high & q_most) (reify atom) unfold follows in tt )
+
+    w_own : canonicalize w ≡ sqrt binary64 s
+    w_own = w_is ∙ ap (λ test. cond test none (sqrt binary64 s)) positive
+
+    w_fine : IsFinite w
+    w_fine = fine_if w (subst IsFinite (sym w_own) root_finite.0)
+
+    w_value : val w ≡ fl binary64 (root_to_round (val s))
+    w_value = ap val (as_finite w _ w_own w_fine) ∙ root_finite.1
+
+    w_above : 𝟘 ≤ val w
+    w_above = subst (λ z. 𝟘 ≤ z) (sym w_value)
+        (fl_nonneg binary64 _ (≤_trans _ _ _ (root_nonneg (val s)) (root_to_round_near (val s)).0))
+
+    rounds : (val w ≤ q + root_slack + (u * val w + tiny)) × (q ≤ val w + (u * val w + tiny))
+    rounds =
+        let (low, high) = root_to_round_near (val s) in
+        let (over, under) = sized w_above (near _ _ w_value) in
+        ( lin (over & high) (reify atom) unfold follows in tt
+        , lin (under & low) (reify atom) unfold follows in tt )
+
+    w_low : 1 // (2 ^ 42) ≤ val w
+    w_low = w_least (val s) q (val w) s_least (root_nonneg (val s)) squares rounds
+
+    nonzero : val w ≡ 𝟘 → ⊥
+    nonzero none_left = lin (none_left & w_low) (reify atom) unfold follows in tt
+
+    -- One quotient
+    each : (d c : Float) → T (fits binary64 d) → IsFinite d → val d * val d ≤ nat 2 * val s
+        → canonicalize c ≡ div binary64 (rounded binary64 d) (rounded binary64 w)
+        → IsFinite c × Near (val c) (val d / val w) × ((val d / val w) * val w ≡ val d)
+    each d c d_fit d_fine most c_is =
+        let is : (val d / val w) * val w ≡ val d = lin (multiple (val d) (mul-inv (val w) nonzero)) (reify atom) unfold follows in tt in
+        let (fine, close) = quotient_near_it d w c d_fit W d_fine w_fine nonzero c_is
+          (quotient_small (val s) q (val w) s_least (root_nonneg (val s)) squares rounds (val d) _ most is) in
+        (fine, close, is)
+
+    first : IsFinite c1 × Near (val c1) (d1 / val w) × ((d1 / val w) * val w ≡ d1)
+    first = each v.x c1 D1 v_fine
+        (lin (close.1 & s_least & square_nonneg ℚ_algebra d2 & square_nonneg ℚ_algebra d3) (reify atom) unfold follows in tt) c1_is
+
+    second : IsFinite c2 × Near (val c2) (d2 / val w) × ((d2 / val w) * val w ≡ d2)
+    second = each v.y c2 D2 y_fine
+        (lin (close.1 & s_least & square_nonneg ℚ_algebra d1 & square_nonneg ℚ_algebra d3) (reify atom) unfold follows in tt) c2_is
+
+    third : IsFinite c3 × Near (val c3) (d3 / val w) × ((d3 / val w) * val w ≡ d3)
+    third = each v.z c3 D3 z_fine
+        (lin (close.1 & s_least & square_nonneg ℚ_algebra d1 & square_nonneg ℚ_algebra d2) (reify atom) unfold follows in tt) c3_is
+
+    pub divided_is_unit : IsUnitOf v (record { x = c1; y = c2; z = c3 })
+    divided_is_unit =
+        ( (first.0, second.0, third.0)
+        , λ t t_above short full.
+            let y_near = near_one whole (val s) t s_least t_above close (short_whole t t_above short full)
+              (full_whole t t_above short full) q (val w) (root_nonneg (val s)) w_above squares rounds in
+            ( in_slack (rounded_near d1 t (val w) _ y_near first.2 (first_small t t_above short full) (val c1) first.1)
+            , in_slack (rounded_near d2 t (val w) _ y_near second.2 (second_small t t_above short full) (val c2) second.1)
+            , in_slack (rounded_near d3 t (val w) _ y_near third.2 (third_small t t_above short full) (val c3) third.1) ) )
+
+  -- ---- As it is
+
+  mod _ (x size : Float) (X : T (fits binary64 x)) (x_is : canonicalize x ≡ sub binary64 (rounded binary64 s) (rounded binary64 one_float))
+      (size_is : size ≡ with_sign false x) (not_more : lt none_below size ≡ false) where
+    x_fine : IsFinite x
+    x_fine =
+        let own : canonicalize x ≡ sub binary64 s one_float =
+          x_is ∙ ap₂ (sub binary64) (rounded_same binary64 s S ∙ canonicalize_finite s s_fine)
+            (rounded_same binary64 one_float one_fits ∙ canonicalize_finite one_float tt) in
+        let (_, most) = Good_in_range s (s_fine, S) in
+        let large : nat 4 ≤ largest binary64 = lin tt (reify atom) unfold follows in tt in
+        let (fine, _) = sub_val binary64 s one_float s_fine tt
+          ( lin (s_above & one_is & large) (reify atom) unfold follows in tt
+          , lin (most & one_is) (reify atom) unfold follows in tt ) in
+        fine_if x (subst IsFinite (sym own) fine)
+
+    size_small : abs (val x) ≤ 9 // 10 * (1 // (2 ^ 79))
+    size_small =
+        let (size_fine, size_value) = abs_val x x_fine in
+        let small : val (with_sign false x) ≤ val none_below = stable _ _ λ beyond.
+          subst T not_more (subst (λ z. T (lt none_below z)) (sym size_is) ((lt_iff none_below (with_sign false x) tt size_fine).1 beyond)) in
+        lin (small & size_value & taken_is.1) (reify atom) unfold follows in tt
+
+    near_one_it : abs (val s - 𝟙) ≤ 1 // (2 ^ 79)
+    near_one_it =
+        let (_, under) = difference_close s one_float x S one_fits x_is s_fine tt x_fine in
+        let same : val s - 𝟙 ≡ val s - val one_float = lin one_is (reify atom) unfold follows in tt in
+        subst (λ z. abs z ≤ 1 // (2 ^ 79)) (sym same) (lin (under & size_small & abs_nonneg ℚ_algebra (val x)) (reify atom) unfold follows in tt)
+
+    pub is_unit_itself : IsUnitOf v v
+    is_unit_itself =
+        ( (v_fine, y_fine, z_fine)
+        , λ t t_above short full.
+            let over = ≤-abs ℚ_algebra (val s - 𝟙) in
+            let under = neg-≤-abs ℚ_algebra (val s - 𝟙) in
+            let t_near = near_one_itself whole (val s) t s_least t_above close (short_whole t t_above short full)
+              (full_whole t t_above short full)
+              (lin (over & near_one_it) (reify atom) unfold follows in tt) (lin (under & near_one_it) (reify atom) unfold follows in tt) in
+            let y_near : IsNearOne (𝟙 * t) = subst IsNearOne (ring (reify atom) unfold alike in tt) t_near in
+            let same : (d : ℚ) → d * 𝟙 ≡ d = λ d. ring (reify atom) unfold alike in tt in
+            ( close_enough _ (quotient_near d1 t 𝟙 d1 y_near (same d1) (first_small t t_above short full))
+            , close_enough _ (quotient_near d2 t 𝟙 d2 y_near (same d2) (second_small t t_above short full))
+            , close_enough _ (quotient_near d3 t 𝟙 d3 y_near (same d3) (third_small t t_above short full)) ) )
+
+pub covers_error : (g : Float) → IsGamma 6 g → CoversUnitError g
+covers_error g is =
+    let (fine, _, large) = is omega in
+    (fine, lin large (reify atom) unfold follows in tt)

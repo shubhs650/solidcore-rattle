@@ -3400,10 +3400,7 @@ impl<O: ClassObject + SolutionObject + Ord + 'static, G: IntersectorBrep<O> + ?S
 impl<O: ClassObject + SolutionObject + Ord + 'static, G: IntersectorBrep<O> + ?Sized> TopologyObjects<O>
     for FaceCacheObjects<'_, O, G>
 {
-    fn surface_solve_context(&self) -> Option<Box<dyn SurfaceSolveContext<O> + '_>>
-    where
-        O: Copy + PartialEq,
-    {
+    fn surface_solve_context(&self) -> Option<Box<dyn SurfaceSolveContext<O> + '_>> {
         self.inner()
             .surface_solve_context()
             .or_else(|| Some(Box::new(FaceCacheContext(self))))

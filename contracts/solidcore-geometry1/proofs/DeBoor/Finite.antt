@@ -1,0 +1,201 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- One operation of floats whose result is finite: then so are its operands, and it is the exact result rounded.
+-- The proofs of solidcore-geom have most of this too, but no crate can use another's proofs. The place for both is
+-- cad-geom's specs/Lemmas, when those contracts next change, since all that uses them is then proved again.
+from Prim.Native.Nat use suc, zero
+from Rattle.cad_geom.specs.Lemmas.Outward use overflowed_down
+from RattleFloats.Proofs.ErrorFree use canonicalize_finite
+from RattleFloats.Proofs.FloatOps use Made, add_made, div_made, mul_made, round_gives, sub_made
+from RattleFloats.Proofs.Rounding use fl_nonneg
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use HasVal, IsFinite, fl, largest, val
+from RattleIeee.Arithmetic use add, div, mul, sub
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+use RattleIeee.Float as F
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Numbers use eqb-suc-zero
+from RattleTriples.Tests use T
+from reals.Rational.Rat use neg, ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra
+from reals.Solver.Linear use square_nonneg
+from std.Bool use false, true
+from std.Logic use inr
+from std.Path use ap, ap₂, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- ---- One operation whose result is finite
+
+abbrev pub Gave : Float → Float → Type 0
+Gave result y = canonicalize result ≡ y
+
+pub as_finite : (r y : Float) → canonicalize r ≡ y → IsFinite r → r ≡ y
+as_finite (fin _ _ _) _ same _ = same
+as_finite (nan _ _ _) _ _ never = absurd never
+as_finite (inf _) _ _ never = absurd never
+
+pub made_value : {r : Float} {q : ℚ} → Made binary64 r q → IsFinite r → val r ≡ fl binary64 q
+made_value (s, a, c, positive, result, value) fine =
+    (subst₂ (λ r q. IsFinite r → HasVal r (fl binary64 q)) (sym result) (sym value)
+      (λ fine. round_gives binary64 s a c positive (inr fine)) fine).1
+
+-- A finite sum has finite parts.
+pub parts : (x y : Float) → IsFinite (add binary64 x y) → IsFinite x × IsFinite y
+parts (fin _ _ _) (fin _ _ _) _ = (tt, tt)
+parts (fin _ _ _) (inf _) never = absurd never
+parts (fin _ _ _) (nan _ _ _) never = absurd never
+parts (inf _) (fin _ _ _) never = absurd never
+parts (inf false) (inf false) never = absurd never
+parts (inf false) (inf true) never = absurd never
+parts (inf true) (inf false) never = absurd never
+parts (inf true) (inf true) never = absurd never
+parts (inf _) (nan _ _ _) never = absurd never
+parts (nan _ _ _) _ never = absurd never
+
+pub both : (x y : Float) → IsFinite (sub binary64 x y) → IsFinite x × IsFinite y
+both x y fine = let (x_fine, y_fine) = parts x (F.neg y) fine in (x_fine, positive y y_fine)
+  where
+    positive : (y : Float) → IsFinite (F.neg y) → IsFinite y
+    positive (fin _ _ _) _ = tt
+    positive (inf _) never = absurd never
+    positive (nan _ _ _) never = absurd never
+
+pub fine_if : (x : Float) → IsFinite (canonicalize x) → IsFinite x
+fine_if (fin _ _ _) _ = tt
+fine_if (inf _) never = absurd never
+fine_if (nan _ _ _) never = absurd never
+
+mod _ (x y r : Float) (x_fit : T (fits binary64 x)) (y_fit : T (fits binary64 y)) (fine : IsFinite r) where
+  mod _ (gave : Gave r (add binary64 (rounded binary64 x) (rounded binary64 y))) where
+    is_sum : r ≡ add binary64 (canonicalize x) (canonicalize y)
+    is_sum = as_finite r _ (gave ∙ ap₂ (add binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)) fine
+
+    pub sum_value : IsFinite x → IsFinite y → val r ≡ fl binary64 (val x + val y)
+    sum_value x_fine y_fine =
+        let own = is_sum ∙ ap₂ (add binary64) (canonicalize_finite x x_fine) (canonicalize_finite y y_fine) in
+        made_value (subst (λ r. Made binary64 r (val x + val y)) (sym own) (add_made binary64 x y x_fine y_fine)) fine
+
+    pub sum_parts : IsFinite x × IsFinite y
+    sum_parts = let (x_fine, y_fine) = parts _ _ (subst IsFinite is_sum fine) in (fine_if x x_fine, fine_if y y_fine)
+
+  mod _ (gave : Gave r (sub binary64 (rounded binary64 x) (rounded binary64 y))) where
+    is_difference : r ≡ sub binary64 (canonicalize x) (canonicalize y)
+    is_difference =
+        as_finite r _ (gave ∙ ap₂ (sub binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)) fine
+
+    pub difference_value : IsFinite x → IsFinite y → val r ≡ fl binary64 (val x - val y)
+    difference_value x_fine y_fine =
+        let own = is_difference ∙ ap₂ (sub binary64) (canonicalize_finite x x_fine) (canonicalize_finite y y_fine) in
+        made_value (subst (λ r. Made binary64 r (val x - val y)) (sym own) (sub_made binary64 x y x_fine y_fine)) fine
+
+    pub difference_parts : IsFinite x × IsFinite y
+    difference_parts =
+        let (x_fine, y_fine) = both _ _ (subst IsFinite is_difference fine) in (fine_if x x_fine, fine_if y y_fine)
+
+-- ---- A product
+
+-- A finite product has finite factors.
+pub factors : (x y : Float) → IsFinite (mul binary64 x y) → IsFinite x × IsFinite y
+factors (fin _ _ _) (fin _ _ _) _ = (tt, tt)
+factors (fin _ zero _) (inf _) never = absurd never
+factors (fin _ (suc n) _) (inf _) h = absurd (rw (eqb-suc-zero n) at h)
+factors (fin _ _ _) (nan _ _ _) never = absurd never
+factors (inf _) (fin _ zero _) never = absurd never
+factors (inf _) (fin _ (suc n) _) h = absurd (rw (eqb-suc-zero n) at h)
+factors (inf _) (inf _) never = absurd never
+factors (inf _) (nan _ _ _) never = absurd never
+factors (nan _ _ _) _ never = absurd never
+
+mod _ (a b p : Float) (a_fit : T (fits binary64 a)) (b_fit : T (fits binary64 b)) (p_fine : IsFinite p)
+    (gave : Gave p (mul binary64 (rounded binary64 a) (rounded binary64 b))) where
+  is_product : p ≡ mul binary64 (canonicalize a) (canonicalize b)
+  is_product = as_finite p _ (gave ∙ ap₂ (mul binary64) (rounded_same binary64 a a_fit) (rounded_same binary64 b b_fit)) p_fine
+
+  pub both_finite : IsFinite a × IsFinite b
+  both_finite = let (a_fine, b_fine) = factors _ _ (subst IsFinite is_product p_fine) in (fine_if a a_fine, fine_if b b_fine)
+
+  pub product_value : val p ≡ fl binary64 (val a * val b)
+  product_value =
+      let (A, B) = both_finite in
+      let own = is_product ∙ ap₂ (mul binary64) (canonicalize_finite a A) (canonicalize_finite b B) in
+      made_value (subst (λ r. Made binary64 r (val a * val b)) (sym own) (mul_made binary64 a b A B)) p_fine
+
+-- ---- A quotient
+
+-- If it is finite and the divisor is, then so is the dividend.
+dividend : (x y : Float) → IsFinite y → IsFinite (div binary64 x y) → IsFinite x
+dividend (fin _ _ _) _ _ _ = tt
+dividend (inf _) (fin _ _ _) _ never = absurd never
+dividend (nan _ _ _) (fin _ _ _) _ never = absurd never
+dividend _ (inf _) never _ = absurd never
+dividend _ (nan _ _ _) never _ = absurd never
+
+mod _ (a b q : Float) (a_fit : T (fits binary64 a)) (b_fit : T (fits binary64 b)) (b_fine : IsFinite b) (q_fine : IsFinite q)
+    (gave : Gave q (div binary64 (rounded binary64 a) (rounded binary64 b))) where
+  is_quotient : q ≡ div binary64 (canonicalize a) b
+  is_quotient =
+      as_finite q _ (gave ∙ ap₂ (div binary64) (rounded_same binary64 a a_fit) (rounded_same binary64 b b_fit ∙ canonicalize_finite b b_fine)) q_fine
+
+  pub dividend_fine : IsFinite a
+  dividend_fine = fine_if a (dividend _ b b_fine (subst IsFinite is_quotient q_fine))
+
+  pub quotient_value : (val b ≡ 𝟘 → ⊥) → val q ≡ fl binary64 (val a / val b)
+  quotient_value apart =
+      let own = is_quotient ∙ ap (λ z. div binary64 z b) (canonicalize_finite a dividend_fine) in
+      made_value (subst (λ r. Made binary64 r (val a / val b)) (sym own) (div_made binary64 a b dividend_fine b_fine apart)) q_fine
+
+-- ---- Not below zero, and not the lower infinity
+
+abbrev pub IsAboveAll : Float → Type 0
+IsAboveAll x = (x ≡ inf true → ⊥) × (IsFinite x → 𝟘 ≤ val x)
+
+lowest : (q : ℚ) → 𝟘 ≤ q → neg (largest binary64) ≤ q
+lowest q above =
+    let least : 𝟘 ≤ largest binary64 = //_nonneg _ _ in
+    lin (above & least) (reify atom) unfold follows in tt
+
+is_infinite : (r y : Float) → canonicalize r ≡ y → r ≡ inf true → y ≡ inf true
+is_infinite r y is low = sym is ∙ ap canonicalize low
+
+pub square_above : (x p : Float) → T (fits binary64 x)
+    → canonicalize p ≡ mul binary64 (rounded binary64 x) (rounded binary64 x) → IsAboveAll p
+square_above x p x_fit p_is =
+    ( λ low. go x (is_infinite p _ (p_is ∙ ap₂ (mul binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 x x_fit)) low)
+    , λ fine. subst (λ z. 𝟘 ≤ z) (sym (product_value x x p x_fit x_fit fine p_is))
+        (fl_nonneg binary64 _ (square_nonneg ℚ_algebra (val x))) )
+  where
+    go : (x : Float) → mul binary64 (canonicalize x) (canonicalize x) ≡ inf true → ⊥
+    go (fin s m e) low =
+        let q : ℚ = val (fin s m e) * val (fin s m e) in
+        overflowed_down q (subst (λ z. Made binary64 z q) low (mul_made binary64 (fin s m e) (fin s m e) tt tt))
+          (lowest q (square_nonneg ℚ_algebra (val (fin s m e))))
+    go (inf false) low = cc only low
+    go (inf true) low = cc only low
+    go (nan _ _ _) low = cc only low
+
+pub sum_above : (x y s : Float) → T (fits binary64 x) → T (fits binary64 y)
+    → canonicalize s ≡ add binary64 (rounded binary64 x) (rounded binary64 y) → IsAboveAll x → IsAboveAll y → IsAboveAll s
+sum_above x y s x_fit y_fit s_is x_above y_above =
+    ( λ low. go x y x_above y_above
+        (is_infinite s _ (s_is ∙ ap₂ (add binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)) low)
+    , λ fine.
+        let (x_fine, y_fine) = sum_parts x y s x_fit y_fit fine s_is in
+        subst (λ z. 𝟘 ≤ z) (sym (sum_value x y s x_fit y_fit fine s_is x_fine y_fine))
+          (fl_nonneg binary64 _ (lin (x_above.1 x_fine & y_above.1 y_fine) (reify atom) unfold follows in tt)) )
+  where
+    go : (x y : Float) → IsAboveAll x → IsAboveAll y → add binary64 (canonicalize x) (canonicalize y) ≡ inf true → ⊥
+    go (fin s m e) (fin t n k) x_above y_above low =
+        let q : ℚ = val (fin s m e) + val (fin t n k) in
+        overflowed_down q (subst (λ z. Made binary64 z q) low (add_made binary64 (fin s m e) (fin t n k) tt tt))
+          (lowest q (lin (x_above.1 tt & y_above.1 tt) (reify atom) unfold follows in tt))
+    go (inf true) _ x_above _ _ = x_above.0 refl
+    go _ (inf true) _ y_above _ = y_above.0 refl
+    go (inf false) (inf false) _ _ low = cc only low
+    go (inf false) (fin _ _ _) _ _ low = cc only low
+    go (inf false) (nan _ _ _) _ _ low = cc only low
+    go (fin _ _ _) (inf false) _ _ low = cc only low
+    go (fin _ _ _) (nan _ _ _) _ _ low = cc only low
+    go (nan _ _ _) (fin _ _ _) _ _ low = cc only low
+    go (nan _ _ _) (inf false) _ _ low = cc only low
+    go (nan _ _ _) (nan _ _ _) _ _ low = cc only low

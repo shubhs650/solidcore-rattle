@@ -1,0 +1,33 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The points that the caller's function gives, gathered one after another
+from Prim.Native.Nat use ℕ, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_set_other, at_set_same, same_or_not
+from Rattle.solidcore_geometry1.specs.DeBoor use AreTaken
+from Rattle.solidcore_geometry1.types use eval-collapse-Hom as Hom
+from native.List use get_elem?, length, set
+from std.List use List
+from std.Logic use inl, inr
+from std.Option use Option, some
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev pub AreThere {𝓁} : (gives : ℕ → Option Hom → Type 𝓁) (first end : ℕ) (points : List Hom) → Type 𝓁
+AreThere gives first end points = (k : ℕ) → k < end → (it : Hom) × (get_elem? points k ≡ some it) × gives (first + k) (some it)
+
+pub one_there {𝓁} : (gives : ℕ → Option Hom → Type 𝓁) (points new : List Hom) (first at j next : ℕ) (q : Hom)
+    → at ≡ first + j → next ≡ j + 1 → j < length points → new ≡ set points j q → gives at (some q)
+    → AreThere gives first j points → AreThere gives first next new
+one_there gives points new first at j next q at_is next_is inside new_is given before =
+    λ k to. elim (same_or_not k j) [
+      | inl here ↦
+          ( q
+          , ap (λ points. get_elem? points k) new_is ∙ ap (get_elem? (set points j q)) here ∙ at_set_same points j q inside
+          , subst (λ (i : ℕ). gives i (some q)) (at_is ∙ ap (λ (k : ℕ). first + k) (sym here)) given )
+      | inr other ↦
+          let (it, it_at, it_given) = before k (omega only (to, next_is, other)) in
+          (it, ap (λ points. get_elem? points k) new_is ∙ at_set_other points j k q other ∙ it_at, it_given)
+    ]
+
+pub all_there {𝓁} : (gives : ℕ → Option Hom → Type 𝓁) (points : List Hom) (first p j : ℕ)
+    → p < j → AreThere gives first j points → AreTaken gives first p points
+all_there gives points first p j ended there = λ k to. there k (omega only (ended, to))

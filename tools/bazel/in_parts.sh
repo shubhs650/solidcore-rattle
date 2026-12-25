@@ -1,0 +1,41 @@
+#!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
+# in_parts.sh STEP...: runs a step of the prover, and starts it again when it takes too much of the machine's memory.
+#
+# The prover writes each part that it has checked to a folder beside its output, and reads that when it starts. It then
+# holds much less than it held after checking the same parts. Bazel empties the folder before the first start, so all in
+# it comes from these inputs, and the theorem is the same as that of a single run, byte for byte.
+memory=$(awk '/^MemTotal/ { print $2 }' /proc/meminfo)
+# A container may allow less: the first path is how the second version of cgroups says so, and the other the first's.
+for file in $(awk -F: '
+  $1 == 0 { print "/sys/fs/cgroup" $3 "/memory.max" }
+  $2 == "memory" { print "/sys/fs/cgroup/memory" $3 "/memory.limit_in_bytes" }' /proc/self/cgroup); do
+  most=$(cat "$file" 2>/dev/null)
+  [[ $most =~ ^[0-9]{1,18}$ ]] && ((most / 1024 < memory)) && memory=$((most / 1024))
+done
+limit=$((memory * 65 / 100))
+
+for ((at = 1; at < $#; at++)); do
+  [ "${!at}" = --output ] && next=$((at + 1)) && folder=${!next}.cache
+done
+before=-1
+while :; do
+  "$@" &
+  step=$!
+  stopped=
+  while kill -0 $step 2>/dev/null; do
+    sleep 0.5
+    held=$(awk '/^VmRSS/ { print $2 }' /proc/$step/status 2>/dev/null)
+    if ((${held:-0} > limit)); then
+      kill -KILL $step
+      stopped=1
+    fi
+  done
+  wait $step
+  code=$?
+  [ -n "$stopped" ] || exit $code
+  parts=$(ls "$folder" | wc -l)
+  # What is left may need more than that at once.
+  ((parts > before)) || limit=$((limit * 115 / 100))
+  before=$parts
+done

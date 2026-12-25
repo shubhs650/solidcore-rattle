@@ -27,6 +27,7 @@ use proc_macro2::{LexError, Spacing, TokenStream, TokenTree};
 use quote::ToTokens;
 use std::collections::BTreeMap;
 use std::ops::Range;
+use std::path::Path;
 use syn::spanned::Spanned;
 use syn::visit::Visit;
 use syn::{ImplItem, Item, Stmt, TraitItem};
@@ -227,6 +228,38 @@ fn is_only_wasm(node: &impl ToTokens) -> bool {
     false
 }
 
+/// Checks the files below a folder that people write twice: `NAME.rustc.rs` has to be `NAME.rt` without its clauses, each of
+/// which has a line of its own.
+pub fn compare_handwritten(folder: &Path) -> Outcome<()> {
+    let read = |path: &Path| std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()));
+    for entry in std::fs::read_dir(folder).map_err(|error| format!("{}: {error}", folder.display()))? {
+        let path = entry.map_err(|error| error.to_string())?.path();
+        if path.is_dir() {
+            compare_handwritten(&path)?;
+        } else if let Some(name) = path.to_str().and_then(|path| path.strip_suffix(".rustc.rs"))
+            && without_clauses(&read(format!("{name}.rt").as_ref())?) != read(&path)?
+        {
+            return Err(format!("{} is not {name}.rt without its clauses", path.display()));
+        }
+    }
+    Ok(())
+}
+
+fn without_clauses(source: &str) -> String {
+    let mut lines: Vec<String> = Vec::new();
+    let mut is_below_clause = false;
+    for line in source.lines().filter(|line| *line != "#![dialect(Rust)]") {
+        let is_clause = ["ensures ", "requires "].iter().any(|word| line.trim_start().starts_with(word));
+        match lines.last_mut() {
+            _ if is_clause => {}
+            Some(last) if is_below_clause && line.trim() == "{" => last.push_str(" {"),
+            _ => lines.push(line.to_owned()),
+        }
+        is_below_clause = is_clause;
+    }
+    lines.join("\n") + "\n"
+}
+
 /// The file that rustc reads in place of one with contracts.
 pub fn for_rustc(file: &str) -> String {
     format!("{}.rustc.rs", file.trim_end_matches(".rs"))
@@ -276,6 +309,12 @@ mod tests {
         let contracts = Contracts::read(&lines.map(str::to_owned)).unwrap();
         assert_eq!(contracts.with_clauses("src/ids.rs", source).unwrap(), with);
         assert!(contracts.with_clauses("src/ids.rs", "// notice\nfn first() {}\n").is_err());
+    }
+
+    #[test]
+    fn a_file_written_by_hand_loses_only_its_clauses() {
+        let with = "// licence\n#![dialect(Rust)]\nfn two() -> u32\n    ensures { result ≡ 2 }\n{\n    2\n}\n\nfn f() {\n    {\n    }\n}\n";
+        assert_eq!(without_clauses(with), "// licence\nfn two() -> u32 {\n    2\n}\n\nfn f() {\n    {\n    }\n}\n");
     }
 
     #[test]

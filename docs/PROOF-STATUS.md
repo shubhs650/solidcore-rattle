@@ -8,19 +8,22 @@ corrupt memory. Nothing is released as safe until its proved build passes.
 
 | Crate | Status |
 |---|---|
-| `solidcore-numerics` | functionally proved: see "Contracts". To be proved again with its newest contracts |
-| `cad-geom` | memory-safe, and functionally proved for its interval arithmetic and its exact predicate: see "Contracts". To be proved again with its newest contracts |
-| `solidcore-geom` | memory-safe, and functionally proved for the exact expansions behind its cross products and determinants. To be proved again with its newest contracts |
-| `cad-values`, `cad-mesh`, `cad-refusals`, `solidcore-failure`, `solidcore-weld-values`, `solidcore-par` | memory-safe |
-| `solidcore-nurbs` | memory-safe, and functionally proved for the knot vector check, the span search, the basis functions' sign and knot insertion. To be proved again, on top of the new `solidcore-numerics` |
-| `solidcore-record` | memory-safe |
-| `solidcore-base` | memory-safe. To be proved again with its first contracts |
+| `solidcore-numerics` | functionally proved: see "Contracts" |
+| `cad-geom` | memory-safe, and functionally proved for its interval arithmetic and its exact predicate: see "Contracts" |
+| `solidcore-geom` | memory-safe, and functionally proved for its exact expansions, the side and orientation tests that use them, and its certified lengths |
+| `solidcore-base` | memory-safe, and functionally proved for its certified comparisons and its typed ids |
+| `cad-values` | memory-safe, and functionally proved for the validation of B-rep records |
+| `solidcore-nurbs` | memory-safe, and functionally proved for the knot vector check, the span search, the basis functions' sign and knot insertion |
+| `cad-mesh`, `cad-refusals`, `solidcore-failure`, `solidcore-weld-values`, `solidcore-par`, `solidcore-record` | memory-safe |
+| `solidcore-geometry1` | memory-safe, and functionally proved for its Taylor models but for the root, de Boor's algorithm and rational points |
+| `solidcore-geometry2` | memory-safe |
+| `solidcore-geometry4` | memory-safe, and functionally proved for the store that holds the topology |
 | each crate in `support/`: `serde`, `serde_json`, `libm`, `unstable`, `flate2`, `caught`, `spade`, `robust`, `rayon`, `process` | memory-safe |
-| the rest of the kernel: `solidcore-geometry1` to `10`, `-intersect`, `-brep1` to `8`, and `-geometry`, `-brep`, `-kernel` | unproved; see "Trials" |
+| the rest of the kernel: `solidcore-geometry3` and `5` to `10`, `-intersect`, `-brep1` to `8`, and `-kernel` | unproved; see "Trials" |
 | every other crate in `crates/`, and `apps/step-mesh` | unproved |
 
-For a memory-safe crate, `tools/rk prove CRATE` ends without an error. That proves its unit tests memory-safe too, but not that they
-pass, which is for `tools/rk test`. A program is safe only when all of its crates are: a proof covers one crate, and assumes the
+For a memory-safe crate, `tools/rk prove --alone CRATE` ends without an error. With `--tests` it proves the crate's unit tests memory-safe
+too, which don't ship and take as long again. `tools/rk proved` says where that has been done. That tests pass is for `tools/rk test`. A program is safe only when all of its crates are: a proof covers one crate, and assumes the
 contracts of those below it.
 
 `docs/proofs.json` holds the files' hashes at each crate's last proof, and `tools/rk proved step_mesh`, for example, passes only when every
@@ -58,11 +61,6 @@ in `contracts/cad-geom/specs/Lemmas`, since a crate can't use another's `proofs`
 | `solidcore_nurbs`: `find_span` | if there is a result k and the knots are finite and don't decrease, then k is a span of the domain. It isn't empty, unless it is the first; it starts at or before the parameter, or where the domain starts; and it ends after the parameter, or where the domain ends |
 | `solidcore_nurbs`: `span::basis_funs` | if there is a result, the knots don't decrease and the parameter lies in the span, then none of the p + 1 basis functions is below zero. A NaN isn't ruled out |
 | `solidcore_nurbs`: `knot_cut::insert_knot`, `insert_guide_knot`, `insert_knot_with` | if there is a result, its knots are the old ones with the new one between two of them, it has one more point, and the counts fit the degree. If the parameter lies in the domain, the new knots are finite and don't decrease. [Finding 6](UPSTREAM-FINDINGS.md) says why that is a condition |
-
-These have passed a trial, or a proof of their functions alone, and wait for the full proof of their crates:
-
-| Function | What it promises |
-|---|---|
 | `cad_geom`: `vector::non_negative_sqrt` | the result is the correctly rounded root, or 0 for a number that isn't positive |
 | `cad_geom`: `Ivl::sqrt`, `Ivl::sqrt_ulp` | for a number q in the operand and any r that isn't negative: if q ≤ r², the lower end is at most r, and if r² ≤ q, the upper end is at least r. So the root of q lies in the result, also where it isn't a fraction |
 | `cad_geom`: `norm3_upper` | for a vector of three finite numbers, the result isn't below its exact length |
@@ -74,22 +72,35 @@ These have passed a trial, or a proof of their functions alone, and wait for the
 | `solidcore_geom`: `expansion::two_sum` | neither the sum nor its error overflows if both numbers are at most 2^1000 |
 | `solidcore_geom`: `certified::distance` | the exact distance between two points of finite coordinates lies within the result's bound of its value, also where squares underflow. It may not be a fraction, so this is said of the numbers on each side of it. `(a - b).length()` is written out there, for the proof to count its roundings |
 | `solidcore_geom`: `certified::difference` | the exact distance between two finite numbers lies within the result's bound of its value |
+| `solidcore_geom`: `certified::dot_error`, `dot`, `one_minus_dot` | for any two exact vectors no longer than 1 whose coordinates are within the given errors of the arguments', their exact dot product, or 1 minus it, lies within the result's bound of its value. The vectors are ones of fractions. The product is written out there, for the proof to count its roundings |
+| `solidcore_geom`: `certified::cross_length` | for the same two vectors, the exact length of their cross product lies within the result's bound of its value. This is said as for `distance` |
+| `solidcore_geom`: `certified::unit`, `unit_error` | if there is a result, each of its coordinates is within 5u of the exact unit vector's, with u = 2^-53, and `unit_error` isn't below that. As the exact one may not be a vector of fractions, this is said of every multiple of `v` that is no longer than 1 and whose squared length is within u of 1, which is also what `dot` and `cross_length` take. The steps of `Vec3::unitize` are written out there |
+| `solidcore_geom`: `certified::scaled` | a number within the bound of `x`, times a given factor that isn't below zero, lies within the result's bound of its value, but for 2^-50 of that bound and 2^-1072 |
 | `solidcore_base`: `certified::Bounded::at_most`, `above` | `Yes` and `No` are true of every number within the bound of the value, whichever is the exact one. `Undecided` promises nothing |
 | `solidcore_base`: `gamma` | for n below 2^52, Higham's factor n·u / (1 − n·u) is computed with one rounding, and isn't below n·u, with u = 2^-53 |
 | `solidcore_base`: the eleven typed ids of the topology | `from_index` and `index` are each other's inverse |
-| `solidcore_geometry4`: `Arena::insert`, `remove`, `get`, `get_mut`, `slot_count` | a new item gets an id that no slot had, and the rest stay as they are; a removed one is gone, and its slot is never used again; `get` finds just what is in the slot |
+| `cad_values`: `Brep::validate`, and `validate_file`, `validate_built`, `validate_within` | of a B-rep record that passes: each index leads to something in the record, each loop is a closed way along the body's edges or a vertex of its own, and a face's first loop goes along edges |
 | `solidcore_geometry1`, the Taylor models of a fillet's section: `add0`, `sub0`, `mul0`, `neg`, `is_zero`, `power_range`, `times_power_range` | the coefficients' interval arithmetic holds the exact result |
 | `solidcore_geometry1`: `TmN::poly_range`, `range`, `at` | for any polynomial with coefficients in the model's intervals, its values from -1 to 1, or its value at the given point, lie in the result, and with the remainder those of any function that the model stands for |
 | `solidcore_geometry1`: `TmN::constant`, `whole`, `with_rem`, `scale`, `add_ivl`, and `+`, `-`, `*` of two models | if the operands stand for two functions from -1 to 1, the result stands for their sum, difference or product. The product's terms of too high a degree go into the remainder |
+| `solidcore_geometry1`: `TmN::recip` | for each function that the model stands for, the result stands for its reciprocal, at each point from -1 to 1 where that is a fraction, unless a coefficient has overflowed |
 | `solidcore_geometry1`: `eval::collapse::DeBoorPlan::new`, `combine`, and `eval::spline::onto_knots` | a point of a spline by de Boor's algorithm. For knots that ascend, the plan has the right knot span and weights, each within 4u of the exact one, with u = 2^-53. Each number of the computed point is as near as the point's bound says to what the algorithm gives without rounding, also when the control points are off by up to their own bounds. That holds for sizes from 2^-1000 to 2^1000, and if no bound is larger than the largest number (docs/UPSTREAM-FINDINGS.md, 7, has what can happen otherwise). `proofs/DeBoor/Combined.antt` has both contracts as one statement, `evaluated` |
-| `cad_values`: `Brep::validate`, and `validate_file`, `validate_built`, `validate_within` | of a B-rep record that passes: each index leads to something in the record, each loop is a closed way along the body's edges or a vertex of its own, and a face's first loop goes along edges |
+| `solidcore_geometry1`: `eval::collapse::de_boor`, `DeBoorPlan::eval` | the whole of de Boor's algorithm for one point, in one statement: the control points are those that the caller's function gives from the span of `t` on, and for ascending knots the result is within its bound of the exact point, in the coordinates and in the weight |
+| `solidcore_geometry1`: `eval::collapse::Hom::euclid`, `divided` | a point of a rational spline, from a homogeneous one whose numbers are known to within bounds. For any exact numbers within them, the weight isn't 0, and the distance from the result to the exact point is at most the result's bound, but for 2^-48 of it and 2^-530 ([finding 8](UPSTREAM-FINDINGS.md)). It holds for weights up to 2^1000. After `de_boor`, this gives a point of a NURBS curve from its control points and knots on |
+| `solidcore_geometry4`: `Arena::insert`, `remove`, `get`, `get_mut`, `slot_count` | a new item gets an id that no slot had, and the rest stay as they are; a removed one is gone, and its slot is never used again; `get` finds just what is in the slot |
+
+This has passed a proof of its functions alone, and waits for the full proof of its crate:
+
+| Function | What it promises |
+|---|---|
+| `step_mesh`: `closes`, which `Mesh::is_closed` asks | if the answer is yes, the triangles' boundary is empty: each time that a triangle runs along a side, one runs along it the other way, with the same middle node |
 
 An *expansion* is a list of finite floats, least first, the digits of each below those of all that follow. It stands for their exact sum.
 Two things are not promised: that there is a result (there is none when something overflows), and anything about `grow_into`, `add`, `sub` and
 `to_f64`, which don't look for overflow or round.
 
 An interval's end that is a NaN promises nothing: the interval is then the whole line. These have no contract yet: a model's
-reciprocal and root, the bounds on a dot product and a unit vector in `certified`, and the sine and its like.
+root, `certified::unit_error_of`, and the sine and its like.
 
 ## What memory-safe means here
 
@@ -107,8 +118,13 @@ Measured on 4 cores and 15 GB, beside other work, so the times are upper bounds:
 | `solidcore-nurbs`, without its tests | 10,100 | 6 min | 3.6 GB | |
 | the standard library, once | | 12 min | | |
 
-Memory grows with the crate, so a crate of over about 100,000 lines won't fit. That is why the kernel's two largest layers are cut into 18
-crates, and `solidcore-blend` into six (rule 18 of `docs/PORTING-RULES.md`). `-offset` has 79,000 lines without its tests and `-ops` 69,000.
+Memory grows with the crate: the usual rule takes 9 GB for the 40,000 lines of `solidcore-geometry2`. That is why the kernel's two largest
+layers are cut into 18 crates, and `solidcore-blend` into six (rule 18 of `docs/PORTING-RULES.md`).
+
+`prove --alone` takes less, in two ways (`tools/bazel/alone.bzl`). It gives the prover 2 threads and not 12. And when the prover holds over
+65% of the machine's memory, it is stopped and started again: it keeps each part that it has checked in a folder of its own, and goes on
+from there. For `solidcore-geometry4`, with 38,000 lines, a run that was stopped once and one that found everything in the folder gave the
+same theorem as each other, byte for byte. The last part, which reads all the others, needs 6.6 GB for it.
 
 `tools/rk prove --trial CRATE` finds the open goals in a fraction of that, with no proof at its end: 8 s for `rayon`. `--only PREFIX`
 narrows it to some functions, and `--tests` adds the unit tests.
@@ -119,7 +135,7 @@ A trial finds every goal that a proof would leave open, but makes no proof. For 
 
 | Crate | Result | Time | Memory |
 |---|---|--:|--:|
-| `solidcore-geometry1` to `7` | nothing open | 4 to 10 min each | up to 6.5 GB |
+| `solidcore-geometry3` to `7` | nothing open | 4 to 10 min each | up to 6.5 GB |
 | `solidcore-geometry9` | nothing open | 6 min | |
 | `solidcore-geometry8` | nothing open | 8 min | 8.8 GB |
 | `solidcore-intersect` | nothing open | 17 min | |
@@ -127,7 +143,7 @@ A trial finds every goal that a proof would leave open, but makes no proof. For 
 | `solidcore-geom` with the contracts of the side tests | nothing open | 4 min | |
 | `solidcore-geometry1`, its Taylor models | nothing open | 3 min | |
 | `solidcore-geometry10` | 1 goal, since answered; to be tried again | 21 min | |
-| `solidcore-brep1` and `2` | nothing open | 10 and 18 min | 6 GB |
+| `solidcore-brep1` to `3` | nothing open | 8 to 18 min | 6 GB |
 
 ## What was in the way
 
@@ -146,6 +162,14 @@ A trial finds every goal that a proof would leave open, but makes no proof. For 
   so rule 24 writes `+ 'static` wherever one is asked for. Each such type is a handle, which is a number, so it meets that.
 - A trait's method that lends its geometry to a value it makes for a moment (`solidcore-geometry8`, `solidcore-brep3`): no bound says it, but a
   free function can show it. So the method passes everything to one.
+- A `dyn` made of an associated type that borrows, such as `&self.objects(brep)?` as a `&dyn TopologyObjects<O>` in a trait's default method
+  (`solidcore-brep6`, `ShellRayWorld::solve_shape_ray`). A small generic function in between, which takes the view as a `&T` and makes the
+  `dyn` of that, has a proof.
+- A trait's method that asks for a trait with a generic type of its own (`solidcore-brep6`): the cut had made one of `ShellRayTarget::ray_fire`,
+  whose type was a crate below. Now both are in one crate, and the planner sees to that.
+- A method with a bound of its own on the trait's parameter, called on a `dyn` (`solidcore-brep7`): a proof's `dyn` doesn't list it. The bound, `O: Copy +
+  PartialEq` on `TopologyObjects::surface_solve_context`, is now the trait's.
+- A `matches!` in a closure that looks into an enum's variant inside a tuple (`solidcore-brep7`): it compares the enum as a whole instead.
 - A thread-local that could hold a tree of any depth (`solidcore-geometry7`): it now holds only what is ever put there.
 - `ptr::eq(a, b)` on references: rule 23 writes it with `ptr::from_ref`.
 - A constant made of other constants' numbers (`solidcore-geometry2`): that none is a NaN is a goal, which the default tactic answers when

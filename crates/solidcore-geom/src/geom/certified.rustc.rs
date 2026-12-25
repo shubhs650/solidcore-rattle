@@ -136,12 +136,25 @@ pub fn difference(a: f64, b: f64) -> Bounded {
 /// each returned component is within [`unit_error`] of `v / |v|`.
 #[must_use]
 pub fn unit(v: Vec3) -> Option<Vec3> {
-    if !v.length_squared().is_finite() {
+    // `v.length_squared()` and `v.unitize()`, written out for the proof to count their roundings.
+    let len_sq = (v.x * v.x) + (v.y * v.y) + (v.z * v.z);
+    if !len_sq.is_finite() {
         // An infinite divisor would silently turn a finite direction into zero.
         // Refuse certification until the scaled path has a proved rounding bound.
         return None;
     }
-    v.unitize().ok()
+    if len_sq < cad_geom::vector::EFF_ZERO_SQ {
+        return None;
+    }
+    if (len_sq - 1.0).abs() > cad_geom::vector::EFF_ZERO_SQ {
+        let len = cad_geom::vector::non_negative_sqrt(len_sq);
+        return Some(Vec3 {
+            x: v.x / len,
+            y: v.y / len,
+            z: v.z / len,
+        });
+    }
+    Some(v)
 }
 
 /// The error of each component of a unit vector made by [`unit`] from a given `v`:
@@ -174,7 +187,8 @@ pub fn dot_error(ea: f64, eb: f64) -> f64 {
 #[must_use]
 pub fn dot(a: Vec3, b: Vec3, ea: f64, eb: f64) -> Bounded {
     Bounded {
-        value: a.dot(b),
+        // `a.dot(b)`, written out for the proof to count its roundings.
+        value: (a.x * b.x) + (a.y * b.y) + (a.z * b.z),
         bound: dot_error(ea, eb),
     }
 }
@@ -183,7 +197,7 @@ pub fn dot(a: Vec3, b: Vec3, ea: f64, eb: f64) -> Bounded {
 /// rounds once more.
 #[must_use]
 pub fn one_minus_dot(a: Vec3, b: Vec3, ea: f64, eb: f64) -> Bounded {
-    let value = 1.0 - a.dot(b);
+    let value = 1.0 - ((a.x * b.x) + (a.y * b.y) + (a.z * b.z));
     Bounded {
         value,
         bound: dot_error(ea, eb) * (1.0 + gamma(1)) + gamma(1) * value.abs(),
@@ -196,7 +210,11 @@ pub fn one_minus_dot(a: Vec3, b: Vec3, ea: f64, eb: f64) -> Bounded {
 /// length rounds as [`distance`]'s.
 #[must_use]
 pub fn cross_length(a: Vec3, b: Vec3, ea: f64, eb: f64) -> Bounded {
-    let value = a.cross(b).length();
+    // `a.cross(b).length()`, written out for the proof to count its roundings.
+    let x = (a.y * b.z) - (a.z * b.y);
+    let y = (a.z * b.x) - (a.x * b.z);
+    let z = (a.x * b.y) - (a.y * b.x);
+    let value = cad_geom::vector::non_negative_sqrt((x * x) + (y * y) + (z * z));
     let input = 2.0 * (ea + eb) + 4.0 * ea * eb;
     let rounding = 4.0 * gamma(2) * (1.0 + 2.0 * ea) * (1.0 + 2.0 * eb);
     Bounded {

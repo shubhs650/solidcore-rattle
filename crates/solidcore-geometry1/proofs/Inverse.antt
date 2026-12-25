@@ -1,0 +1,45 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The reciprocal of a Taylor model: a polynomial near it, and the rest of it as (1 - f q) / f.
+use Prim.Native.Nat as N
+from Rattle.cad_geom.specs use Holds
+from Rattle.cad_geom.specs.Lemmas use at_itself
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from Rattle.core.specs.Sequences.Array use Steps
+from Rattle.solidcore_geometry1.specs use AreFinite, AreIn, ArePoints, Models, polynomial
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, ring, ◌&◌
+from RattleFloats.Value use val
+from RattleIeee.Float use Float
+from reals.Rational.Rat use ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌
+from std.List use List, [], ◌∷◌
+from std.Path use refl, sym, ◌≡◌
+
+-- A list made by turning each number into an interval of its own
+mod _ {ℓ} {State : Type 0} (gives : State → Float → Ivl → State → Type ℓ)
+    (each : (state next : State) (x : Float) (i : Ivl) → gives state x i next → i.lo ≡ i.hi) where
+  pub all_points : (state : State) (xs : List Float) (c : List Ivl) → Steps gives state xs c → ArePoints c
+  all_points state [] [] _ = tt
+  all_points state (x ∷ xs) (i ∷ c) (next, step, steps) = (each state next x i step, all_points next xs c steps)
+  all_points state (_ ∷ _) [] never = absurd (never.lower)
+  all_points state [] (_ ∷ _) never = absurd (never.lower)
+
+-- Finite points are numbers.
+pub finite_points : (c : List Ivl) → ArePoints c → AreFinite c → (numbers : List ℚ) × AreIn c numbers
+finite_points [] _ _ = ([], tt)
+finite_points (i ∷ c) (same, points) (lo_fine, _, fine) =
+    let (numbers, inside) = finite_points c points fine in
+    (val i.lo ∷ numbers, (at_itself i.lo i (refl, sym same) lo_fine, inside))
+
+pub by_itself : (c : List Ivl) (rem : Ivl) (t : ℚ) (numbers : List ℚ) → AreIn c numbers → Holds rem 𝟘
+    → Models c rem t (polynomial numbers t)
+by_itself c rem t numbers inside nothing = (numbers, 𝟘, inside, nothing, still (polynomial numbers t))
+  where
+    still : (p : ℚ) → p ≡ p + 𝟘
+    still p = ring (reify atom) unfold alike in tt
+
+-- (z - p) y is 1 - y p.
+pub rest_times : (y z p : ℚ) → z * y ≡ 1 // 1 → (z - p) * y ≡ 1 // 1 - y * p
+rest_times y z p is = lin is (reify atom) unfold follows in tt
+
+pub put_together : (z p : ℚ) → z ≡ p + (z - p)
+put_together z p = ring (reify atom) unfold alike in tt

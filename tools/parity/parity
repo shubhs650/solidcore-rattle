@@ -177,7 +177,7 @@ def crates_below(crate):
     return [Path(graph.crates[name]["folder"]).name for name in graph.closure([crate.replace("-", "_")])]
 
 
-def ported(program, folder):
+def ported(program, folder, more=()):
     """Compiles the same text against the ported crates. What Rattle refuses is left out of both."""
     graph = rk.Graph()
     name = program.crate.replace("-", "_")
@@ -195,7 +195,7 @@ def ported(program, folder):
             words.append(",".join([f"{it}={ROOT / info['folder'] / info['root']}", "core", "std", *info["deps"]]))
             words += graph.options(it)
         words += [",".join([f"driver={root}", "core", "std", *deps]), "--edition", "driver/2024"]
-        result = subprocess.run([*words, "--crate-name", "driver", "--output", output], capture_output=True, text=True)
+        result = subprocess.run([*words, *more, "--crate-name", "driver", "--output", output], capture_output=True, text=True)
         if result.returncode == 0:
             return output, refused
         messages = []

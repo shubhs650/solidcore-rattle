@@ -47,7 +47,19 @@ The first build compiles all that the program uses of the kernel, 20 to 60 s for
 that in memory: after an edit in the example's `src/main.rs` or `src/lib.rs`, the new binary was there in 0.01 to 0.03 s, on a
 machine that was busy with other builds.
 
-`tools/rk prove` takes only the crates of this repository so far.
+### With proofs
+
+```sh
+tools/rk --also ../mesher prove --trial mesher     # what in your library has no proof yet
+tools/rk --also ../mesher prove mesher             # its proof, and bazel-bin/.rk/prove/mesher/mesher_program
+```
+
+The second proves everything below your program first, if that isn't in Bazel's cache, which takes most of a day for the whole kernel.
+After that an edit of yours costs only your own crates' proofs. The program is linked from proved code only, and checked once more as a
+whole. An older one stays there when a build fails, so go by the command's exit status. Bazel works on a copy of your folder's `src`, so your
+sources have to be there. A `.rt` file that starts with `#![dialect(Rust)]` can have contracts too, as `rattle/docs/GUIDE.md` in the toolchain says.
+
+This was tried with a program of 20 lines over `cad-mesh`: 80 s, with `cad-mesh` and the standard library proved before.
 
 ## 3. What to call
 

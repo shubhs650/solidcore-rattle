@@ -580,10 +580,11 @@ impl<O: ClassObject + SolutionObject + Ord + 'static> Strip<'_, O> {
             } else {
                 return false;
             };
-            matches!(
-                ClassGeometry::topology_entity(brep, other),
-                Some((ob, EntityRef::Face(f))) if core::ptr::eq(ob, b) && f == neighbour
-            )
+            // (compared as a whole: in a closure, a proof doesn't know the variant that a pattern in another found)
+            match ClassGeometry::topology_entity(brep, other) {
+                Some((ob, entity)) => core::ptr::eq(ob, b) && entity == EntityRef::Face(neighbour),
+                None => false,
+            }
         }))
     }
 

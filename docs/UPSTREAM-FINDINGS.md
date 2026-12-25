@@ -62,3 +62,12 @@ its tests, `solidcore-ops/src/geodesic.rs` and two test-data files of `solidcore
   is much larger than their numbers, by half an ulp of that bound.
 - Effect: none known, as no model has such numbers. For numbers between 0 and 1 the largest error of 20,000 curves was 9% of the bound.
 - Found while writing the contract, which therefore names the sizes that it holds for.
+
+## 8. The certified bound of a rational point isn't rounded up
+
+- Where: `solidcore_kernel::eval::collapse`, `Hom::euclid`, which divides a point's weight out and gives a bound on the error.
+- What: the formula is right, but it is computed with the usual rounding, so the bound can be short by a few units in its last place. For
+  the point (0, 0, 0) with weight 1, exact, and coordinates that are off by up to 1, the bound is 1.7320508075688772, which is below the
+  root of 3. The same steps in Python's floats show it. As in finding 7, what underflow takes isn't in it either.
+- Effect: none known. A decision would have to lie within 1e-15 of the bound.
+- Found while writing the contract, which therefore allows 2^-48 of the bound, and 2^-530.

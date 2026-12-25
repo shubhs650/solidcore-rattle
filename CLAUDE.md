@@ -21,7 +21,7 @@ tools/rk quick [CRATE] [-k TEXT] [--watch] # the same tests as one program: fast
 tools/rk build [CRATE:BINARY] [-O]        # build; -O crate by crate, or with --whole as one, which needs 13 GB for the kernel
 tools/rk watch CRATE:BINARY               # build at each change, in about 0.1 s
 tools/rk --also FOLDER build ...           # with a program in another folder that uses the kernel: docs/USING.md
-tools/rk prove [CRATE]                    # memory safety and contracts, with Bazel; slow
+tools/rk prove --alone CRATE              # memory safety, with Bazel; slow. Without --alone, of all below it too
 tools/rk prove --trial CRATE              # its open goals in seconds or minutes; proves nothing
 tools/rk proved [CRATE]                   # which crates are proved as they stand
 tools/port/target/release/port generate     # write crates/ from the pinned source
@@ -29,6 +29,7 @@ tools/port/target/release/port check        # crates/ is what generate writes
 cargo test --workspace                    # the same files under rustc
 tools/parity/parity CRATE --seeds 60      # compare with the Rust version, bit for bit
 tools/parity/goldens [UNIT]... [-O]       # solidcore's own golden units, in both versions, case by case
+tools/parity/tests CRATE...               # solidcore's own tests in both versions, crate by crate; the kernel takes 90 minutes
 tools/parity/records                      # record files round-trip the same in both versions
 tools/parity/steps                        # apps/step-mesh on every STEP fixture and vessel, in both versions
 tools/parity/exports                      # solidcore's recorded bodies to STEP and back and meshed, in both versions; 1 hour

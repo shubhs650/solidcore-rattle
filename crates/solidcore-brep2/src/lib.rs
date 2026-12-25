@@ -8,8 +8,6 @@
 pub use ::solidcore_brep1::*;
 
 pub mod topology;
-
-pub mod attempts;
 pub mod blend;
 pub mod boolean;
 pub mod geom;

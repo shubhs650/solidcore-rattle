@@ -1,0 +1,107 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A bounded number times a given one
+from Prim.Native.Nat use ◌^◌
+from Rattle.solidcore_base.specs use IsGamma
+from Rattle.solidcore_geom.crate.proofs.Distances use Near, tiny, u
+from Rattle.solidcore_geom.crate.proofs.Dots use gamma_one, not_below, one, one_fits, one_is, one_more, uu
+from Rattle.solidcore_geom.crate.proofs.Measured use near, sized
+from Rattle.solidcore_geom.crate.proofs.Pairs use sum_parts, sum_value
+from Rattle.solidcore_geom.crate.proofs.Products use both_finite, product_value
+from RattleFloats.Proofs.FloatOps use abs_val
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Arithmetic use add, mul
+from RattleIeee.Bits use of_bits
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, with_sign
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, ℚ_algebra, ≤_trans
+from reals.Solver.Order use abs-add, abs-mul, abs-≤, abs_nonneg, abs_of_nonneg, neg-≤-abs, ≤-abs
+from std.Bool use false
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+-- r is q after one rounding, whose error is counted by r, which isn't below zero.
+abbrev Least : (r q : ℚ) → Type 0
+Least r q = q ≤ r + (u * r + tiny)
+
+mod _ (x b s q v t1 c t2 a g t3 t4 d out : ℚ) (s_above : 𝟘 ≤ s) (q_near : abs (x - q) ≤ b)
+    (a_is : a ≡ abs v) (v_near : Near v (x * s)) (c_is : c ≡ 𝟙 + nat 2 * u) (g_is : g ≡ u + nat 2 * uu) (d_above : 𝟘 ≤ d)
+    (t1_above : 𝟘 ≤ t1) (t2_above : 𝟘 ≤ t2) (t3_above : 𝟘 ≤ t3) (t4_above : 𝟘 ≤ t4) (out_above : 𝟘 ≤ out)
+    (r1 : Least t1 (b * s)) (r2 : Least t2 (t1 * c)) (r3 : Least t3 (g * a)) (r4 : Least t4 (t2 + t3)) (r5 : Least out (t4 + d)) where
+  scaled_near : abs (v - q * s) ≤ (𝟙 + 1 // (2 ^ 50)) * out + 1 // (2 ^ 1072)
+  scaled_near =
+      let a_above : 𝟘 ≤ a = lin (a_is & abs_nonneg ℚ_algebra v) (reify atom) unfold follows in tt in
+      let up = ≤-abs ℚ_algebra (x - q) ✕ s_above in
+      let down = neg-≤-abs ℚ_algebra (x - q) ✕ s_above in
+      let most = q_near ✕ s_above in
+      let second : t1 + nat 2 * u * t1 ≤ t2 + (u * t2 + tiny) = lin (r2 & multiple t1 c_is) (reify atom) unfold follows in tt in
+      let third : u * a ≤ t3 + (u * t3 + tiny) = lin (r3 & multiple a g_is & a_above) (reify atom) unfold follows in tt in
+      let enough : b * s + (u * a + tiny) ≤ (𝟙 + 1 // (2 ^ 50)) * out + 1 // (2 ^ 1072) =
+        lin (r1 & second & third & r4 & r5 & d_above & t1_above & t2_above & t3_above & t4_above & out_above) (reify atom) unfold follows in tt in
+      abs-≤ ℚ_algebra _ _ (lin (v_near.0 & up & most & enough & a_is) (reify atom) unfold follows in tt)
+        (lin (v_near.1 & down & most & enough & a_is) (reify atom) unfold follows in tt)
+
+-- The least float
+abbrev least : Float
+least = of_bits binary64 1
+
+least_fits : T (fits binary64 least)
+unfolding fits
+least_fits = tt
+
+least_above : 𝟘 ≤ val least
+unfolding val
+least_above = lin tt (reify atom) unfold follows in tt
+
+mod _ (x b s v t1 g1 c t2 g a t3 t4 out : Float)
+    (X : T (fits binary64 x)) (B : T (fits binary64 b)) (S : T (fits binary64 s)) (V : T (fits binary64 v)) (T1 : T (fits binary64 t1))
+    (G1 : T (fits binary64 g1)) (C : T (fits binary64 c)) (T2 : T (fits binary64 t2)) (G : T (fits binary64 g)) (A : T (fits binary64 a))
+    (T3 : T (fits binary64 t3)) (T4 : T (fits binary64 t4))
+    (d : Float) (d_is : d ≡ least)
+    (v_is : canonicalize v ≡ mul binary64 (rounded binary64 x) (rounded binary64 s))
+    (t1_is : canonicalize t1 ≡ mul binary64 (rounded binary64 b) (rounded binary64 s))
+    (g1_is : IsGamma 1 g1) (c_is : canonicalize c ≡ add binary64 (rounded binary64 one) (rounded binary64 g1))
+    (t2_is : canonicalize t2 ≡ mul binary64 (rounded binary64 t1) (rounded binary64 c))
+    (g_is : IsGamma 1 g) (a_is : a ≡ with_sign false v)
+    (t3_is : canonicalize t3 ≡ mul binary64 (rounded binary64 g) (rounded binary64 a))
+    (t4_is : canonicalize t4 ≡ add binary64 (rounded binary64 t2) (rounded binary64 t3))
+    (out_was : canonicalize out ≡ add binary64 (rounded binary64 t4) (rounded binary64 d))
+    (v_fine : IsFinite v) (out_fine : IsFinite out) (s_above : 𝟘 ≤ val s) (q : ℚ) (q_near : abs (val x - q) ≤ val b) where
+  out_is : canonicalize out ≡ add binary64 (rounded binary64 t4) (rounded binary64 least)
+  out_is = subst (λ d. canonicalize out ≡ add binary64 (rounded binary64 t4) (rounded binary64 d)) d_is out_was
+
+  pub scaled_bounded : abs (val v - q * val s) ≤ (𝟙 + 1 // (2 ^ 50)) * val out + 1 // (2 ^ 1072)
+  scaled_bounded =
+      let (t4_fine, _) = sum_parts t4 least out T4 least_fits out_fine out_is in
+      let (t2_fine, t3_fine) = sum_parts t2 t3 t4 T2 T3 t4_fine t4_is in
+      let (t1_fine, c_fine) = both_finite t1 c t2 T1 C t2_fine t2_is in
+      let b_above : 𝟘 ≤ val b = ≤_trans _ _ _ (abs_nonneg ℚ_algebra _) q_near in
+      let u_above : 𝟘 ≤ u = //_nonneg _ _ in
+      let uu_above : 𝟘 ≤ uu = //_nonneg _ _ in
+      let g1_value = gamma_one g1 g1_is in
+      let g_value = gamma_one g g_is in
+      let g_above : 𝟘 ≤ val g = lin (g_value & u_above & uu_above) (reify atom) unfold follows in tt in
+      let c_value : val c ≡ 𝟙 + nat 2 * u =
+        sum_value one g1 c one_fits G1 c_fine c_is tt (g1_is omega).0
+          ∙ ap (fl binary64) (lin (one_is & g1_value) (reify atom) unfold follows in tt) ∙ one_more in
+      let c_above : 𝟘 ≤ val c = lin (c_value & u_above) (reify atom) unfold follows in tt in
+      let a_value : val a ≡ abs (val v) = ap val a_is ∙ (abs_val v v_fine).1 in
+      let a_above : 𝟘 ≤ val a = lin (a_value & abs_nonneg ℚ_algebra (val v)) (reify atom) unfold follows in tt in
+      let v_value = product_value x s v X S v_fine v_is in
+      let t1_value = product_value b s t1 B S t1_fine t1_is in
+      let t2_value = product_value t1 c t2 T1 C t2_fine t2_is in
+      let t3_value = product_value g a t3 G A t3_fine t3_is in
+      let t4_value = sum_value t2 t3 t4 T2 T3 t4_fine t4_is t2_fine t3_fine in
+      let out_value = sum_value t4 least out T4 least_fits out_fine out_is t4_fine tt in
+      let t1_above = not_below t1_value (lin (b_above ✕ s_above) (reify atom) unfold follows in tt) in
+      let t2_above = not_below t2_value (lin (t1_above ✕ c_above) (reify atom) unfold follows in tt) in
+      let t3_above = not_below t3_value (lin (g_above ✕ a_above) (reify atom) unfold follows in tt) in
+      let t4_above = not_below t4_value (lin (t2_above & t3_above) (reify atom) unfold follows in tt) in
+      let out_above = not_below out_value (lin (t4_above & least_above) (reify atom) unfold follows in tt) in
+      scaled_near (val x) (val b) (val s) q (val v) (val t1) (val c) (val t2) (val a) (val g) (val t3) (val t4) (val least) (val out)
+        s_above q_near a_value (near _ _ v_value) c_value g_value least_above t1_above t2_above t3_above t4_above out_above
+        (sized t1_above (near _ _ t1_value)).1 (sized t2_above (near _ _ t2_value)).1 (sized t3_above (near _ _ t3_value)).1
+        (sized t4_above (near _ _ t4_value)).1 (sized out_above (near _ _ out_value)).1

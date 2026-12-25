@@ -2,18 +2,20 @@
 # SPDX-License-Identifier: Apache-2.0
 """Writes solidcore's recorded bodies as STEP, reads them back and meshes them, with the Rust version and the port.
 
-    tools/parity/exports [--every N] [-j JOBS] [--no-build]
+    tools/parity/exports [NAME]... [--every N] [--limit SECONDS] [-O] [-j JOBS] [--no-build]
 
 It takes each body in the recorded cases of the corpus (crates/solidcore/tests/kernel_cases): blends, shells, lofts, threads
 and all else that solidcore's users have reported. tools/parity/exports.rs says what is done to one. For each the two versions
 must write the same STEP text, read the same record from it, and make the same mesh, or refuse it with the same words.
 
-It writes docs/parity/exports.md after a run of the whole corpus.
+It writes docs/parity/exports.md after a run of the whole corpus. That names the files that it leaves out, since they take the Rust
+version longer than the limit: name them, which may hold `*`, with -O and a higher limit to compare them too.
 """
 
 import argparse
 import collections
 import concurrent.futures
+import fnmatch
 import gzip
 import importlib.machinery
 import importlib.util
@@ -31,9 +33,9 @@ loader.exec_module(steps)
 ROOT, rk = steps.ROOT, steps.rk
 CASES = ROOT / "crates/solidcore/tests/kernel_cases"
 WORK = ROOT / ".rk/exports"
-# A few cases take many minutes to mesh. One that takes the Rust version longer than the first limit is left out, counted and
-# named; the port gets much more, since its build isn't optimised.
-RUST_LIMIT, LIMIT = 40, 1200
+# A few cases take many minutes to mesh. One that takes the Rust version longer than its limit is left out, counted and
+# named; the port gets much more, since its build may not be optimised.
+RUST_LIMIT, TIMES_MORE = 40, 30
 
 
 def run(program, file, limit):
@@ -46,11 +48,11 @@ def run(program, file, limit):
     return result.stdout + end, time.monotonic() - start
 
 
-def compare(file, programs):
-    expected, rust = run(programs[0], file, RUST_LIMIT)
+def compare(file, programs, limit):
+    expected, rust = run(programs[0], file, limit)
     if expected.startswith("more than"):
         return file.name, None, None, rust, 0
-    found, rattle = run(programs[1], file, LIMIT)
+    found, rattle = run(programs[1], file, TIMES_MORE * limit)
     return file.name, expected, found, rust, rattle
 
 
@@ -59,7 +61,7 @@ def body_texts(text):
     return re.split(r"\n(?=\S)", text.strip("\n")) if text.strip() else []
 
 
-def report(results):
+def report(results, limit, optimize):
     left_out = [name for name, expected, *_ in results if expected is None]
     results = [it for it in results if it[1] is not None]
     bodies = [body for _, expected, *_ in results for body in body_texts(expected)]
@@ -83,11 +85,11 @@ def report(results):
         "Written by `tools/parity/exports`, whose first lines say what it does.",
         "",
         f"- Files of the corpus: {len(results)}, of which {different} differ between the versions; {len(left_out)} more are left out, since they take the Rust version "
-        f"over {RUST_LIMIT} s",
+        f"over {limit} s",
         f"- Bodies: {len(bodies)}. Written as STEP: {sum('STEP' in body for body in bodies)}; bodies read back: {counts['read']}",
         f"- Meshes: {counts['mesh']}, with {counts['triangles']:,} triangles. Closed: {counts['closed']}; open because the body is a sheet: "
         f"{counts['sheet']}; open though it is a solid: {counts['open']}; triangles that a middle node folds over: {counts['folded']}",
-        f"- Time: Rust {sum(it[3] for it in results):.0f} s at opt-level 1, Rattle {sum(it[4] for it in results):.0f} s, not optimised",
+        f"- Time: Rust {sum(it[3] for it in results):.0f} s at opt-level 1, Rattle {sum(it[4] for it in results):.0f} s, {'' if optimize else 'not '}optimised",
     ]
     if left_out:
         lines += ["", "Left out: " + ", ".join(f"`{name.removesuffix('.bodies.json')}`" for name in left_out) + "."]
@@ -99,21 +101,25 @@ def report(results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("names", nargs="*", metavar="NAME", help="take these files of the corpus alone, as the report names them")
     parser.add_argument("--every", type=int, default=1, help="take one file in N, for a quick look")
+    parser.add_argument("--limit", type=int, default=RUST_LIMIT, metavar="SECONDS", help=f"for the Rust version, {RUST_LIMIT} by default")
+    parser.add_argument("-O", dest="optimize", action="store_true", help="optimise the port, which takes 10 minutes and 9 GB to build")
     parser.add_argument("-j", "--jobs", type=int, default=4)
     parser.add_argument("--no-build", action="store_true", help="use the programs of the last run")
     options = parser.parse_args()
-    options.optimize = False
     programs = [pair[1] for pair in steps.programs(options, "exports")]
     WORK.mkdir(parents=True, exist_ok=True)
     files = []
     for path in sorted(CASES.rglob("*.gz"))[:: options.every]:
         file = WORK / str(path.relative_to(CASES)).replace("/", "__").removesuffix(".gz")
+        if options.names and not any(fnmatch.fnmatch(file.name.removesuffix(".bodies.json"), name) for name in options.names):
+            continue
         file.write_bytes(gzip.decompress(path.read_bytes()))
         files.append(file)
     results = []
     with concurrent.futures.ThreadPoolExecutor(options.jobs) as pool:
-        for it in pool.map(lambda file: compare(file, programs), files):
+        for it in pool.map(lambda file: compare(file, programs, options.limit), files):
             results.append(it)
             name, expected, found, *_ = it
             if expected != found:
@@ -124,8 +130,8 @@ def main():
                         break
             if len(results) % 100 == 0:
                 print(f"{len(results)} of {len(files)} files", flush=True)
-    text = report(results)
-    if options.every == 1:
+    text = report(results, options.limit, options.optimize)
+    if options.every == 1 and not options.names:
         path = ROOT / "docs/parity/exports.md"
         path.write_text(text)
         print(f"wrote {path.relative_to(ROOT)}")

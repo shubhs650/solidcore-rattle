@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Runs solidcore's own tests in both versions, and shows for each crate how many pass.
+
+    tools/parity/tests CRATE... [--keep] [-j N]
+
+The Rust version's tests run from the pinned source, at opt-level 1 with debug assertions: that is close to the profile
+of upstream's own checks, and rustc needs under 5 GB for the kernel. The port's run with `tools/rk quick`, and those
+of solidcore's folders `tests/` with them. What each program prints stays in .rk/parity-tests; with --keep a crate that has
+both there isn't run again. The kernel takes an hour and a half, all crates half a day.
+
+It writes docs/parity/tests.md, and fails if a test fails in one version only.
+"""
+
+import argparse
+import importlib.machinery
+import importlib.util
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+loader = importlib.machinery.SourceFileLoader("parity", str(HERE / "parity"))
+parity = importlib.util.module_from_spec(importlib.util.spec_from_loader("parity", loader))
+sys.dont_write_bytecode = True
+loader.exec_module(parity)
+ROOT = parity.ROOT
+WORK = ROOT / ".rk/parity-tests"
+PROFILE = {
+    "inherits": '"release"',
+    "opt-level": "1",
+    "codegen-units": "64",
+    "debug-assertions": "true",
+    "overflow-checks": "true",
+}
+
+
+def rust(crate, jobs):
+    words = ["cargo", "test", "--profile", "baseline", "-j", str(jobs), "--no-fail-fast", "-p", crate]
+    for key, value in PROFILE.items():
+        words += ["--config", f"profile.baseline.{key}={value}"]
+    return words, parity.SOURCE, {"CARGO_TARGET_DIR": str(WORK / "cargo"), "CARGO_INCREMENTAL": "0"}
+
+
+def rattle(crate, jobs):
+    return [str(ROOT / "tools/rk"), "quick", "-j", str(jobs), crate], ROOT, {}
+
+
+def output(crate, name, command, keep):
+    path = WORK / f"{crate}.{name}"
+    if not (keep and path.exists()):
+        words, folder, more = command
+        print(f"{crate}: {name}", flush=True)
+        with path.with_suffix(".part").open("w") as out:
+            subprocess.run(words, cwd=folder, env={**os.environ, **more}, stdout=out, stderr=subprocess.STDOUT, check=False)
+        path.with_suffix(".part").rename(path)
+    return path.read_text(errors="replace")
+
+
+def of_rust(text):
+    """Passed, failed, ignored, and the names of the failed. `cargo test` has such a line for each program."""
+    lines = re.findall(r"^test result: .*?(\d+) passed; (\d+) failed; (\d+) ignored", text, re.M)
+    if not lines:
+        raise SystemExit("error: cargo ran no test\n" + text[-2000:])
+    failed = sorted(set(re.findall(r"^test (\S+) .*?FAILED$", text, re.M)))
+    return [sum(int(line[column]) for line in lines) for column in range(3)], failed
+
+
+def of_rattle(text):
+    found = re.findall(r"^(?:.*total: )?(\d+) passed, (\d+) failed, (\d+) ignored(?:, (\d+) ended by)?", text, re.M)
+    if not found:
+        raise SystemExit("error: the port ran no test\n" + text[-2000:])
+    return [int(count or 0) for count in found[-1]]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("crates", nargs="+")
+    parser.add_argument("--keep", action="store_true")
+    parser.add_argument("-j", type=int, default=2)
+    options = parser.parse_args()
+    WORK.mkdir(parents=True, exist_ok=True)
+    rows, is_same = [], True
+    for crate in options.crates:
+        theirs, failed = of_rust(output(crate, "rust", rust(crate, options.j), options.keep))
+        passed, failing, ignored, ended = of_rattle(output(crate, "rattle", rattle(crate, options.j), options.keep))
+        is_same &= theirs == [passed + ended, failing, ignored]
+        note = f"{ended} of Rattle's end by the panic that Rust's catch" if ended else ""
+        rows.append(f"| `{crate}` | {theirs[0]:,} | {theirs[1]} | {theirs[2]} | {passed:,} | {failing} | {ignored} | {note} |")
+        for name in failed:
+            print(f"  fails in the Rust version: {name}")
+        print(rows[-1], flush=True)
+    text = f"""# Solidcore's own tests in both versions
+
+Written by `tools/parity/tests`, whose first lines say what it does.
+
+| Crate | Rust: pass | fail | ignored | Rattle: pass | fail | ignored | |
+|---|--:|--:|--:|--:|--:|--:|---|
+{chr(10).join(rows)}
+"""
+    (ROOT / "docs/parity/tests.md").write_text(text)
+    if not is_same:
+        raise SystemExit("error: the two versions differ")
+
+
+if __name__ == "__main__":
+    main()

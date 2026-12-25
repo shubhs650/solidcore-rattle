@@ -9,8 +9,10 @@
     tools/rk quick [CRATE]... [-k TEXT]      the same from one program, which builds faster; with
                                              --watch, at each change
     tools/rk run CRATE[:BINARY] [-- ARG...]  build a binary and run it
-    tools/rk prove [CRATE]...                prove memory safety, with Bazel (slow)
-    tools/rk prove --trial CRATE [--only P]  report what has no proof, faster and in less memory, but prove nothing
+    tools/rk prove [CRATE]...                prove memory safety, with Bazel (slow); a program's binaries are built from
+                                             proved code, to bazel-bin/FOLDER/NAME_program
+    tools/rk prove --alone CRATE...          the same without the proofs of the crates below, whose contracts it assumes
+    tools/rk prove --trial CRATE [--only P]  report what has no proof, but prove nothing; quick with --only
     tools/rk proved [CRATE]...               say which crates are proved as they stand, by docs/proofs.json; fails if one isn't
     tools/rk list                            name the crates, each after the ones that it uses
     tools/rk --also FOLDER COMMAND ...       the same with the crates of FOLDER/graph.json, a program that uses the kernel
@@ -26,6 +28,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -63,7 +66,8 @@ class NoTests(Exception):
 
 
 class Graph:
-    def __init__(self, others=()):
+    def __init__(self, others=(), features=()):
+        self.features = list(features)
         self.crates = json.loads((ROOT / "graph.json").read_text())["crates"]
         for other in others:
             self.add(Path(other).resolve())
@@ -122,7 +126,8 @@ class Graph:
         words = ["--edition", f"{crate}/{info['edition']}"]
         for key, value in values.items():
             words += ["--env", f"{crate}/{key}={value}"]
-        for feature in info.get("test_features", []) if for_tests else []:
+        # A crate that has no such feature doesn't mind.
+        for feature in (info.get("test_features", []) if for_tests else []) + self.features:
             words += ["--feature", f"{crate}/{feature}"]
         return words
 
@@ -230,6 +235,19 @@ class Steps:
             *self.halves(f"{package}.{test or 'unit'}", crate, root, deps, self.graph.options(package, crate), self.sources(package), True),
             return_exceptions=False,
         )
+
+    async def refused(self, package, path):
+        """Whether the compiler refuses an example that must not compile."""
+        info = self.graph.crates[package]
+        deps, bodies = [*info["deps"], *info["dev_deps"], package], []
+        await asyncio.gather(*[self.checked_interface(dep, bodies) for dep in deps])
+        await asyncio.gather(*bodies)
+        steps = self.halves(f"{package}.{path.stem}", path.stem, path, deps, ["--edition", f"{path.stem}/{info['edition']}"], [path], True)
+        found = await asyncio.gather(*steps, return_exceptions=True)
+        for it in found:
+            if isinstance(it, BaseException) and not isinstance(it, Failure):
+                raise it
+        return any(isinstance(it, Failure) for it in found)
 
     def optimizes(self, output):
         return self.optimize and output not in LIBRARY and output.partition(".")[0] not in PLAIN
@@ -424,6 +442,17 @@ def exit_word(code):
     return {TIMED_OUT: "took too long", RETURNED_ERROR: "returned an error", PANICKED: "panicked", OUT_OF_STACK: "ran out of stack"}.get(code, f"exit status {code}")
 
 
+async def examples(graph, names, options):
+    """Tries the examples of `tests/refused`, which must not compile, and returns how many are refused and how many aren't."""
+    steps = Steps(graph, options.jobs)
+    paths = [(name, path) for name in names for path in sorted((ROOT / graph.crates[name]["folder"] / "tests/refused").glob("*.rs"))]
+    paths = [it for it in paths if options.k in it[1].stem]
+    answers = await asyncio.gather(*[steps.refused(*it) for it in paths])
+    for (name, path), is_refused in zip(paths, answers):
+        print(f"{'refused, as it must be' if is_refused else 'FAILED, since it compiles'}: {name} {path.stem}")
+    return answers.count(True), answers.count(False)
+
+
 async def test(graph, options):
     (OUT / "tmp").mkdir(parents=True, exist_ok=True)
     names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
@@ -471,6 +500,8 @@ async def test(graph, options):
             counts = [len(run) - failed - len(caught), failed, len(ignored), len(caught)]
             print(f"{output}: {summary(counts)}, {time.monotonic() - start:.2f} s")
             totals = [a + b for a, b in zip(totals, counts)]
+    refused, compiled = await examples(graph, names, options)
+    totals = [totals[0] + refused, totals[1] + compiled, *totals[2:]]
     print(f"total: {summary(totals)}")
     return 1 if totals[1] or failures else 0
 
@@ -612,8 +643,8 @@ class Quick:
         words += [",".join([f"quick={self.out / 'main.rs'}", "core", "std", *self.roots]), "--edition", "quick/2024"]
         return words + ["--crate-name", "quick", "--output", self.program]
 
-    async def run(self, options):
-        """Runs the tests of the program as it is now."""
+    async def run(self, options, refused=0, compiled=0):
+        """Runs the tests of the program as it is now. The last two count the examples that must not compile."""
         listed = subprocess.run([self.program], capture_output=True, text=True, check=True).stdout
         tests = [line.split("\t") for line in listed.splitlines()]
         ending = aborts()
@@ -640,9 +671,9 @@ class Quick:
             if not passed:
                 failed += 1
                 print(f"FAILED {it[1]} {it[2]}: {exit_word(code)}\n{text}")
-        counts = [len(run) - failed - len(caught), failed, len(chosen) - len(run), len(caught)]
+        counts = [len(run) - failed - len(caught) + refused, failed + compiled, len(chosen) - len(run), len(caught)]
         print(f"{summary(counts)}, {time.monotonic() - start:.2f} s", flush=True)
-        return failed
+        return failed + compiled
 
 
 async def quick(graph, options):
@@ -654,7 +685,7 @@ async def quick(graph, options):
         if subprocess.run(program.command()).returncode:
             return 1
         print(f"built in {time.monotonic() - start:.2f} s")
-        return 0 if options.no_run else int(await program.run(options) > 0)
+        return 0 if options.no_run else int(await program.run(options, *await examples(graph, names, options)) > 0)
 
     def stamps():
         folders = [ROOT / graph.crates[name]["folder"] for name in graph.closure(names)]
@@ -738,6 +769,8 @@ async def build(graph, options):
 
 
 PROOFS = ROOT / "docs/proofs.json"
+# A program's Bazel rule has its name with this behind it, since its library may have the name itself.
+PROGRAM = "_program"
 
 
 class Proofs:
@@ -752,23 +785,27 @@ class Proofs:
         return hashlib.blake2b("\n".join(parts).encode(), digest_size=16).hexdigest()
 
     def own(self, name):
-        """What a proof of the crate reads of its own: its code, contracts and proofs, but not the copies for rustc."""
+        """What a proof of the crate reads of its own: its rule, code, contracts and proofs, but not the copies for rustc."""
         info = self.graph.crates[name]
         folder = ROOT / info["folder"]
-        files = sorted(path for path in folder.rglob("*") if path.is_file() and not path.name.endswith(".rustc.rs"))
+        found = [folder / "BUILD.bazel", *[path for part in ("src", "specs", "lemmas", "proofs") for path in (folder / part).rglob("*")]]
+        files = sorted(path for path in found if path.is_file() and not path.name.endswith(".rustc.rs"))
         return self.digest([info["edition"], *[f"{path.relative_to(folder)} {digest_of(path)}" for path in files]])
 
     def below(self, name):
         return [dep for dep in self.graph.closure([name]) if dep != name]
 
-    def record(self, names):
-        """Notes that these crates are proved, and those below them, which `bazel build` proves with them."""
-        for name in self.graph.closure(names):
-            self.known[name] = {
+    def record(self, names, with_tests):
+        """Notes that these crates are proved, and whether their unit tests are too."""
+        for name in names:
+            files = {
                 "own": self.own(name),
                 "below": self.digest([self.own(dep) for dep in self.below(name)]),
                 "compiler": digest_of(RATTLE),
             }
+            known = self.known.get(name, {})
+            had_tests = known.get("with_tests", False) and all(known[key] == value for key, value in files.items())
+            self.known[name] = {**files, "with_tests": with_tests or had_tests}
         PROOFS.write_text(json.dumps(self.known, indent=1, sort_keys=True) + "\n")
 
     def state(self, name):
@@ -782,7 +819,7 @@ class Proofs:
         # Its proof still holds if only bodies have changed below it. Bazel tells, and `prove` is then quick.
         if known["below"] != self.digest([self.own(dep) for dep in self.below(name)]):
             return "proved, but a crate below it has changed"
-        return "proved"
+        return "proved" if known["with_tests"] else "proved, without its tests"
 
 
 def proved(graph, options):
@@ -791,22 +828,66 @@ def proved(graph, options):
     states = {name: proofs.state(name) for name in names}
     for name in names:
         print(f"{name:26} {states[name]}")
-    count = sum(state == "proved" for state in states.values())
+    count = sum(state in ("proved", "proved, without its tests") for state in states.values())
     print(f"{count} of {len(names)} proved as they stand")
     return int(count < len(names))
 
 
+def is_outside(info):
+    return Path(info["folder"]).is_absolute()
+
+
+def package(graph, name):
+    """The folder of a crate's Bazel package, from this repository's root. Bazel proves a crate from elsewhere in a copy."""
+    info = graph.crates[name]
+    if not is_outside(info):
+        return info["folder"]
+    folder, copy = Path(info["folder"]), OUT / "prove" / name
+    shutil.rmtree(copy, ignore_errors=True)
+    copy.mkdir(parents=True)
+    for root in filter(None, [info["root"], *info["binaries"].values()]):
+        if not root.startswith("src/"):
+            raise Failure(f"Bazel wants {name}'s files in {folder / 'src'}, and {root} isn't there")
+    for part in ("src", "specs", "lemmas", "proofs"):
+        if (folder / part).exists():
+            shutil.copytree(folder / part, copy / part)
+    values = {"CARGO_MANIFEST_DIR": str(folder), "CARGO_PKG_NAME": folder.name, "CARGO_PKG_VERSION": "0.0.0"}
+    shared = f"const_eval = True, crate_edition = {info['edition']!r}, crate_env = {values!r}"
+    labels = lambda names: [f"//{package(graph, dep)}:{dep}" for dep in names]
+    deps = [*labels(info["deps"]), "@rattle//library/std"]
+    rules = ['load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library")']
+    if info["root"]:
+        rules.append(f"rattle_library(name = {name!r}, root = {info['root']!r}, deps = {deps!r}, test_deps = {labels(info['dev_deps'])!r}, {shared})")
+        deps.append(f":{name}")
+    for binary, root in info["binaries"].items():
+        rules.append(f"rattle_binary(name = {binary + PROGRAM!r}, root = {root!r}, deps = {deps!r}, {shared})")
+    (copy / "BUILD.bazel").write_text("\n".join(rules) + "\n")
+    return str(copy.relative_to(ROOT))
+
+
 def bazel(graph, options):
     names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
-    targets = [f"//{graph.crates[name]['folder']}:{name}" for name in names]
+    targets = []
+    for name in names:
+        info, folder = graph.crates[name], package(graph, name)
+        targets += [f"//{folder}:{name}"] if info["root"] else []
+        if not options.alone:  # A program is linked from the proofs of all that it uses.
+            rules = (ROOT / folder / "BUILD.bazel").read_text()
+            targets += [f"//{folder}:{binary}{PROGRAM}" for binary in info["binaries"] if binary + PROGRAM in rules]
     # The standard library's proof takes over ten minutes, so another checkout shall find it.
     # A large crate's theorem is a gigabyte, so the oldest ones have to go.
     words = ["bazel", "build", f"--override_module=rattle={HOME}", f"--jobs={options.jobs}"]
     words += [f"--disk_cache={STORE / 'bazel'}", "--experimental_disk_cache_gc_max_size=12G"]
     if not options.trial:
+        if options.alone:
+            groups = "alone,alone_tests" if options.tests else "alone"
+            words += ["--aspects=//tools/bazel:alone.bzl%alone", f"--output_groups={groups}"]
         if code := subprocess.run([*words, *targets], cwd=ROOT).returncode:
             return code
-        Proofs(graph).record(names)
+        # What is proved of a program from elsewhere isn't this repository's to remember.
+        proved = names if options.alone else graph.closure(names)
+        proved = [name for name in proved if not is_outside(graph.crates[name])]
+        Proofs(graph).record(proved, with_tests=options.tests or not options.alone)
         return 0
     words[1] = "run"
     chosen = ["--threads", str(options.jobs)]
@@ -819,6 +900,7 @@ def bazel(graph, options):
 def main():
     parser = argparse.ArgumentParser(prog="rk", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--also", action="append", default=[], metavar="FOLDER", help="add the crates of FOLDER/graph.json")
+    parser.add_argument("--feature", action="append", default=[], metavar="NAME", help="turn this on in every crate, but not for proofs")
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("build", "check", "test", "quick", "prove", "proved", "watch", "run", "list"):
         command = commands.add_parser(name)
@@ -833,9 +915,10 @@ def main():
             command.add_argument("binary")
         if name == "prove":
             command.add_argument("--trial", action="store_true", help="only report what has no proof")
+            command.add_argument("--alone", action="store_true", help="prove only these crates, and not those below them")
             command.add_argument("--only", action="append", default=[], metavar="PREFIX", help="with --trial, only the functions so named")
         if name in ("check", "prove"):
-            command.add_argument("--tests", action="store_true", help="check the tests too (a proof without --trial always does)")
+            command.add_argument("--tests", action="store_true", help="take the unit tests too (`prove` without --alone and --trial always does)")
         if name == "watch":
             command.add_argument("--on-request", action="store_true", help="build at each line of standard input instead")
         if name == "run":
@@ -851,13 +934,13 @@ def main():
     try:
         if not RATTLE.exists():
             raise Failure(f"{RATTLE} is missing: run scripts/setup.sh")
-        graph = Graph(options.also)
+        graph = Graph(options.also, options.feature)
         if options.command == "list":
             print("\n".join(graph.closure(graph.crates)))
             return 0
         if options.command in ("prove", "proved"):
-            if options.also:
-                raise Failure(f"{options.command} takes only this repository's crates")
+            if options.also and options.command == "proved":
+                raise Failure("proved takes only this repository's crates")
             return {"prove": bazel, "proved": proved}[options.command](graph, options)
         if options.command in ("build", "check", "test", "quick"):
             return asyncio.run({"build": build, "check": check, "test": test, "quick": quick}[options.command](graph, options))

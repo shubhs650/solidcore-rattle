@@ -43,9 +43,9 @@ from brep3 heal::face_props::Tri
 from geometry6 kernel::Caches
 from geometry6 kernel::Kernel
 from geometry6 topology::Brep
-module attempts base brep2
-module attempts::enabled brep2
-module attempts::tests brep2
+module attempts base kernel
+module attempts::enabled base
+module attempts::tests kernel
 module beside geometry6 base kernel
 from geometry6 crate::kernel::Kernel
 base const MOST_WORKERS
@@ -13745,9 +13745,9 @@ methods brep8
 module prism::sheet brep5
 pub struct SheetRegions : regions
 methods brep5
-module profile base
-module profile::enabled base
-module profile::enabled::tests base
+module profile base kernel
+module profile::enabled base kernel
+module profile::enabled::tests kernel
 from geometry6 crate::Kernel
 module query geom geometry1 geometry3 geometry4 geometry5 geometry6 geometry7 geometry8 geometry9 brep1 brep2 brep3 brep4 brep5 brep6 brep7 brep8 kernel
 from brep7 face_surface::face_line_hits
@@ -27194,14 +27194,11 @@ brep3 struct ShellRaySector
 pub struct ShellRaySector : brep classification curve interval orientation
 brep3 struct ShellRaySectorAttempt
 pub struct ShellRaySectorAttempt : region_update status
-brep5 struct ShellRayTarget
 pub struct ShellRayTarget
 pub struct ShellRayTarget : bbox brep_id faces shape shell_id
-brep5 impl ShellRayTarget::new
 pub impl ShellRayTarget::new
-brep5 impl ShellRayTarget::may_contain
 pub impl ShellRayTarget::may_contain
-above impl ShellRayTarget::ray_fire
+pub impl ShellRayTarget::ray_fire
 brep3 fn ray_faces
 pub fn ray_faces
 geometry6 struct RegionRef

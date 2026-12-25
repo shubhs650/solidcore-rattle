@@ -144,7 +144,11 @@ fn product(a: f64, b: f64) -> f64
     if (ea + eb).wrapping_sub(970) >= 54 || ea == 0 || eb == 0 {
         return a * b;
     }
-    product_subnormal(a, b).unwrap_or(a * b)
+    // Upstream has `unwrap_or(a * b)`. Rattle computes that argument each time, and so takes the assist.
+    match product_subnormal(a, b) {
+        Some(product) => product,
+        None => a * b,
+    }
 }
 
 /// `x y`, positive, whose exact value is under `2^52` units of the grid it is scaled to,

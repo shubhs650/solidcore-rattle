@@ -93,6 +93,13 @@ From `rattle/tests/dialect/README.md` in the toolchain, those that can reach a k
 - `clone` on a type that lacks `Clone` copies the reference.
 - `{:?}` of `PhantomData<T>` prints no type.
 
+## What costs time in an optimised program
+
+- Rattle computes an argument before the call even if the callee doesn't use it. LLVM moves `a * b` in `x.unwrap_or(a * b)` to the case
+  that needs it. In the interval product (`cad_geom::interval::rounded::product`) that was a product with a subnormal result, which
+  the function is there to avoid, since an Intel core takes 40 ns for one. A `match` in its place brought a product near zero from 372 to
+  162 ns, where Rust takes 166.
+
 ## Building
 
 - `rattle build --unproved` type checks and borrow checks **all** code, as `cargo check` does, but writes machine code only

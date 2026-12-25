@@ -3,10 +3,18 @@
 
 use std::fmt::Write;
 
-/// The examples of one file that rustdoc would run, each as a `#[test]` function.
+/// An example, as a `#[test]` function.
+pub struct Example {
+    pub name: String,
+    pub text: String,
+    /// The compiler must refuse it.
+    pub is_refused: bool,
+}
+
+/// The examples of one file that rustdoc would run or see refused.
 ///
 /// `module` is the file's path in names, as `values`.
-pub fn tests(source: &str, module: &str) -> Vec<String> {
+pub fn tests(source: &str, module: &str) -> Vec<Example> {
     let mut tests = Vec::new();
     let mut lines = source.lines().enumerate();
     while let Some((at, line)) = lines.next() {
@@ -23,17 +31,22 @@ pub fn tests(source: &str, module: &str) -> Vec<String> {
         let words: Vec<&str> =
             info.split([',', ' ']).map(str::trim).filter(|word| !word.is_empty()).collect();
         let is_rust = words.iter().all(|word| {
-            ["rust", "should_panic", "no_run"].contains(word) || word.starts_with("edition")
+            ["rust", "should_panic", "no_run", "compile_fail", "E0080"].contains(word) || word.starts_with("edition")
         });
         if !is_rust || words.contains(&"no_run") {
             continue;
         }
+        // E0080 is a constant that panics. One that depends on a generic parameter is a function in the port, so that
+        // example compiles, and panics when it runs.
+        let is_constant = words.contains(&"E0080");
+        let is_refused = words.contains(&"compile_fail") && !is_constant;
 
         let mut test = String::from("#[test]\n");
-        if words.contains(&"should_panic") {
+        if words.contains(&"should_panic") || is_constant {
             test.push_str("#[should_panic]\n");
         }
-        let _ = writeln!(test, "fn {}_line_{}() {{", module.replace("::", "_"), at + 1);
+        let name = format!("{}_line_{}", module.replace("::", "_"), at + 1);
+        let _ = writeln!(test, "fn {name}() {{");
         // As rustdoc does, an example that ends with a result can fail.
         let last = body.iter().rev().map(|line| line.trim().trim_start_matches("# ")).find(|line| !line.is_empty());
         let can_fail = last.is_some_and(|line| line.ends_with("(())"));
@@ -59,7 +72,7 @@ pub fn tests(source: &str, module: &str) -> Vec<String> {
             test.push_str("    }\n    example().unwrap();\n");
         }
         test.push_str("}\n");
-        tests.push(test);
+        tests.push(Example { name, text: test, is_refused });
     }
     tests
 }

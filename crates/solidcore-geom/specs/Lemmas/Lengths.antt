@@ -1,0 +1,87 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Lengths of vectors of fractions, told by their squares, as a length may be no fraction
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌, ◌✕◌
+from reals.Rational.Rat use abs, ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ℚ_algebra, ≤_trans
+from reals.Solver.Linear use square_nonneg
+from reals.Solver.Order use abs-mul, abs_nonneg, abs_of_nonneg
+from std.Path use subst, ◌≡◌
+
+abbrev pub square : ℚ → ℚ
+square q = q * q
+
+pub least_root : (p r : ℚ) → 𝟘 ≤ r → square p ≤ square r → p ≤ r
+least_root p r above less =
+    stable _ _ λ beyond. lin (less & beyond ✕ beyond & beyond ✕ above) (reify atom) unfold follows in tt
+
+pub larger_square : (p r : ℚ) → 𝟘 ≤ p → p ≤ r → square p ≤ square r
+larger_square p r above most = lin (above ✕ most & most ✕ most) (reify atom) unfold follows in tt
+
+pub own_square : (x : ℚ) → square (abs x) ≤ square x
+own_square x = go (abs-mul ℚ_algebra x x) (abs_of_nonneg ℚ_algebra (x * x) (square_nonneg ℚ_algebra x))
+  where
+    go : abs (x * x) ≡ abs x * abs x → abs (x * x) ≡ x * x → square (abs x) ≤ square x
+    go split same = lin (split & same) (reify atom) unfold follows in tt
+
+-- The vector is at most r long.
+abbrev pub Long : (x1 x2 x3 r : ℚ) → Type 0
+Long x1 x2 x3 r = square x1 + square x2 + square x3 ≤ square r
+
+-- Cauchy and Schwarz
+mod _ (x1 x2 x3 y1 y2 y3 r s : ℚ) (r_above : 𝟘 ≤ r) (s_above : 𝟘 ≤ s) (x_long : Long x1 x2 x3 r) (y_long : Long y1 y2 y3 s) where
+  abbrev along : ℚ
+  along = x1 * y1 + x2 * y2 + x3 * y3
+
+  along_square : square along ≤ square (r * s)
+  along_square =
+      let c1 = square_nonneg ℚ_algebra (x1 * y2 - x2 * y1) in
+      let c2 = square_nonneg ℚ_algebra (x2 * y3 - x3 * y2) in
+      let c3 = square_nonneg ℚ_algebra (x1 * y3 - x3 * y1) in
+      let y_above : 𝟘 ≤ square y1 + square y2 + square y3 =
+        lin (square_nonneg ℚ_algebra y1 & square_nonneg ℚ_algebra y2 & square_nonneg ℚ_algebra y3) (reify atom) unfold follows in tt in
+      let both = x_long ✕ y_above in
+      let rest = y_long ✕ square_nonneg ℚ_algebra r in
+      lin (c1 & c2 & c3 & both & rest) (reify atom) unfold follows in tt
+
+  pub along_most : along ≤ r * s
+  along_most = least_root along (r * s) (lin (r_above ✕ s_above) (reify atom) unfold follows in tt) along_square
+
+  -- Minkowski
+  pub sum_long : Long (x1 + y1) (x2 + y2) (x3 + y3) (r + s)
+  sum_long = lin (along_most & x_long & y_long) (reify atom) unfold follows in tt
+
+pub longer : (x1 x2 x3 r s : ℚ) → 𝟘 ≤ r → r ≤ s → Long x1 x2 x3 r → Long x1 x2 x3 s
+longer x1 x2 x3 r s above most long = ≤_trans _ _ _ long (larger_square r s above most)
+
+pub scaled_long : (k x1 x2 x3 r : ℚ) → Long x1 x2 x3 r → Long (k * x1) (k * x2) (k * x3) (k * r)
+scaled_long k x1 x2 x3 r long = lin (long ✕ square_nonneg ℚ_algebra k) (reify atom) unfold follows in tt
+
+-- Each coordinate no larger than that of a longer vector
+pub under_long : (x1 x2 x3 y1 y2 y3 r : ℚ) → abs x1 ≤ y1 → abs x2 ≤ y2 → abs x3 ≤ y3 → Long y1 y2 y3 r → Long x1 x2 x3 r
+under_long x1 x2 x3 y1 y2 y3 r m1 m2 m3 long =
+    lin (one x1 y1 m1 & one x2 y2 m2 & one x3 y3 m3 & long) (reify atom) unfold follows in tt
+  where
+    one : (x y : ℚ) → abs x ≤ y → square x ≤ square y
+    one x y most = go (abs-mul ℚ_algebra x x) (abs_of_nonneg ℚ_algebra (x * x) (square_nonneg ℚ_algebra x))
+      where
+        go : abs (x * x) ≡ abs x * abs x → abs (x * x) ≡ x * x → square x ≤ square y
+        go split same = lin (split & same & larger_square (abs x) y (abs_nonneg ℚ_algebra x) most) (reify atom) unfold follows in tt
+
+-- The cross product's length, by Lagrange's identity
+pub cross_long : (x1 x2 x3 y1 y2 y3 r s : ℚ) → Long x1 x2 x3 r → Long y1 y2 y3 s
+    → Long (x2 * y3 - x3 * y2) (x3 * y1 - x1 * y3) (x1 * y2 - x2 * y1) (r * s)
+cross_long x1 x2 x3 y1 y2 y3 r s x_long y_long =
+    let y_above : 𝟘 ≤ square y1 + square y2 + square y3 =
+      lin (square_nonneg ℚ_algebra y1 & square_nonneg ℚ_algebra y2 & square_nonneg ℚ_algebra y3) (reify atom) unfold follows in tt in
+    lin (x_long ✕ y_above & y_long ✕ square_nonneg ℚ_algebra r & square_nonneg ℚ_algebra (x1 * y1 + x2 * y2 + x3 * y3))
+      (reify atom) unfold follows in tt
+
+pub same_long : {x1 x2 x3 y1 y2 y3 r : ℚ} → x1 ≡ y1 → x2 ≡ y2 → x3 ≡ y3 → Long x1 x2 x3 r → Long y1 y2 y3 r
+same_long {x1 = x1} {x2 = x2} {x3 = x3} {y1 = y1} {y2 = y2} {r = r} one two three long =
+    subst (λ x. Long x y2 _ r) one (subst (λ x. Long x1 x _ r) two (subst (λ x. Long x1 x2 x r) three long))
+
+-- Three numbers of size e
+pub each_long : (x1 x2 x3 e : ℚ) → abs x1 ≤ e → abs x2 ≤ e → abs x3 ≤ e → Long x1 x2 x3 (7 // 4 * e)
+each_long x1 x2 x3 e m1 m2 m3 =
+    under_long x1 x2 x3 e e e (7 // 4 * e) m1 m2 m3 (lin (square_nonneg ℚ_algebra e) (reify atom) unfold follows in tt)

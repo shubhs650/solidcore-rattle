@@ -276,6 +276,59 @@ diff -ruN a/crates/solidcore-kernel/src/boolean/merge/p5.rs b/crates/solidcore-k
          }
      }
  
+diff -ruN a/crates/solidcore-kernel/src/boolean/topology_intersector/curved_strip.rs b/crates/solidcore-kernel/src/boolean/topology_intersector/curved_strip.rs
+--- a/crates/solidcore-kernel/src/boolean/topology_intersector/curved_strip.rs
++++ b/crates/solidcore-kernel/src/boolean/topology_intersector/curved_strip.rs
+@@ -644,10 +644,11 @@
+             } else {
+                 return false;
+             };
+-            matches!(
+-                ClassGeometry::topology_entity(brep, other),
+-                Some((ob, EntityRef::Face(f))) if core::ptr::eq(ob, b) && f == neighbour
+-            )
++            // (compared as a whole: in a closure, a proof doesn't know the variant that a pattern in another found)
++            match ClassGeometry::topology_entity(brep, other) {
++                Some((ob, entity)) => core::ptr::eq(ob, b) && entity == EntityRef::Face(neighbour),
++                None => false,
++            }
+         }))
+     }
+ 
+diff -ruN a/crates/solidcore-kernel/src/boolean/topology_intersector/p1.rs b/crates/solidcore-kernel/src/boolean/topology_intersector/p1.rs
+--- a/crates/solidcore-kernel/src/boolean/topology_intersector/p1.rs
++++ b/crates/solidcore-kernel/src/boolean/topology_intersector/p1.rs
+@@ -4787,10 +4787,7 @@
+ impl<O: ClassObject + SolutionObject + Ord + 'static, G: IntersectorBrep<O> + ?Sized> TopologyObjects<O>
+     for FaceCacheObjects<'_, O, G>
+ {
+-    fn surface_solve_context(&self) -> Option<Box<dyn SurfaceSolveContext<O> + '_>>
+-    where
+-        O: Copy + PartialEq,
+-    {
++    fn surface_solve_context(&self) -> Option<Box<dyn SurfaceSolveContext<O> + '_>> {
+         self.inner()
+             .surface_solve_context()
+             .or_else(|| Some(Box::new(FaceCacheContext(self))))
+diff -ruN a/crates/solidcore-kernel/src/boolean/topology_intersector/p2.rs b/crates/solidcore-kernel/src/boolean/topology_intersector/p2.rs
+--- a/crates/solidcore-kernel/src/boolean/topology_intersector/p2.rs
++++ b/crates/solidcore-kernel/src/boolean/topology_intersector/p2.rs
+@@ -435,9 +435,12 @@
+ 
+ /// The curve behind a handle (a null dereference upstream for none).
+ fn curve_of<O: Copy>(geometry: &impl ClassGeometry<O>, curve: Option<O>) -> Result<&Curve> {
+-    curve
+-        .and_then(|c| geometry.curve(c))
+-        .ok_or(invalid(OP, "curve handle cannot be resolved"))
++    // Not a closure: its proof can't show that `geometry` lives as long as the result.
++    match curve {
++        Some(c) => geometry.curve(c),
++        None => None,
++    }
++    .ok_or(invalid(OP, "curve handle cannot be resolved"))
+ }
+ 
+ /// The prospective position and tolerance of combining `survivor` and `deleted` on one B-rep.
 diff -ruN a/crates/solidcore-kernel/src/curve/curve/p2.rs b/crates/solidcore-kernel/src/curve/curve/p2.rs
 --- a/crates/solidcore-kernel/src/curve/curve/p2.rs
 +++ b/crates/solidcore-kernel/src/curve/curve/p2.rs
@@ -399,7 +452,43 @@ diff -ruN a/crates/solidcore-kernel/src/error.rs b/crates/solidcore-kernel/src/e
 diff -ruN a/crates/solidcore-kernel/src/eval/collapse.rs b/crates/solidcore-kernel/src/eval/collapse.rs
 --- a/crates/solidcore-kernel/src/eval/collapse.rs
 +++ b/crates/solidcore-kernel/src/eval/collapse.rs
-@@ -378,34 +378,96 @@
+@@ -182,11 +182,7 @@
+                 self.ew
+             )));
+         }
+-        let p = Vec3::new(x, y, z) * (1.0 / w);
+-        // The numerator's and the weight's errors over the weight's floor, and the division's
+-        // own rounding.
+-        let e = (3f64.sqrt() * self.ex + p.len() * self.ew) / (w.abs() - self.ew)
+-            + 2.0 * UNIT * p.len();
++        let (p, e) = divided(x, y, z, w, self.ex, self.ew);
+         if !(p.is_finite() && e.is_finite()) {
+             return Err(refused("a point is not finite"));
+         }
+@@ -194,6 +190,22 @@
+     }
+ }
+ 
++/// `(x, y, z)` over the weight `w`, where they are off by up to `ex` and `ew`, and the bound on its error.
++/// Rattle port: from [`Hom::euclid`], with the length written out, so that it can say what it does in a contract.
++fn divided(x: f64, y: f64, z: f64, w: f64, ex: f64, ew: f64) -> (Vec3, f64) {
++    let over = 1.0 / w;
++    let p = Vec3 {
++        x: x * over,
++        y: y * over,
++        z: z * over,
++    };
++    let len = cad_geom::vector::non_negative_sqrt((p.x * p.x) + (p.y * p.y) + (p.z * p.z));
++    // The numerator's and the weight's errors over the weight's floor, and the division's
++    // own rounding.
++    let e = (3f64.sqrt() * ex + len * ew) / (w.abs() - ew) + 2.0 * UNIT * len;
++    (p, e)
++}
++
+ /// Why de Boor's algorithm has no point.
+ #[derive(Clone, Copy)]
+ enum Off {
+@@ -378,34 +390,96 @@
      alphas: [[f64; MAX_SPLINE_DEGREE + 1]; MAX_SPLINE_DEGREE],
  }
  
@@ -517,23 +606,25 @@ diff -ruN a/crates/solidcore-kernel/src/eval/collapse.rs b/crates/solidcore-kern
          }
          Ok(DeBoorPlan {
              p,
-@@ -416,30 +478,23 @@
+@@ -415,31 +489,27 @@
+         })
      }
  
-     fn eval(&self, at: impl Fn(usize) -> Option<Hom>) -> Result<Hom, Off> {
+-    fn eval(&self, at: impl Fn(usize) -> Option<Hom>) -> Result<Hom, Off> {
 -        let p = self.p;
++    fn eval<F: Fn(usize) -> Option<Hom>>(&self, at: F) -> Result<Hom, Off> {
          let mut d = [Hom::default(); MAX_SPLINE_DEGREE + 1];
 -        let (mut ex, mut ew, mut sx, mut sw) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
 -        for (j, slot) in d.iter_mut().take(p + 1).enumerate() {
--            let q = at(self.first.checked_add(j).ok_or(Off::Malformed)?).ok_or(Off::Malformed)?;
++        let mut j = 0;
++        while j <= self.p {
+             let q = at(self.first.checked_add(j).ok_or(Off::Malformed)?).ok_or(Off::Malformed)?;
 -            ex = ex.max(q.ex);
 -            ew = ew.max(q.ew);
 -            sx = sx.max(q.h[0].abs()).max(q.h[1].abs()).max(q.h[2].abs());
 -            sw = sw.max(q.h[3].abs());
 -            *slot = q;
-+        for (j, slot) in d.iter_mut().take(self.p + 1).enumerate() {
-+            *slot = at(self.first.checked_add(j).ok_or(Off::Malformed)?).ok_or(Off::Malformed)?;
-         }
+-        }
 -        for r in 1..=p {
 -            let row = self.alphas.get(r - 1).ok_or(Off::Malformed)?;
 -            for j in (r..=p).rev() {
@@ -547,6 +638,9 @@ diff -ruN a/crates/solidcore-kernel/src/eval/collapse.rs b/crates/solidcore-kern
 -                    *c = (1.0 - a) * q + a * *c;
 -                }
 -            }
++            *d.get_mut(j).ok_or(Off::Malformed)? = q;
++            j += 1;
++        }
 +        self.combine(d)
 +    }
 +
@@ -563,6 +657,20 @@ diff -ruN a/crates/solidcore-kernel/src/eval/collapse.rs b/crates/solidcore-kern
          }
          let mut out = *d.get(p).ok_or(Off::Malformed)?;
          out.ex = ex + self.g * sx;
+@@ -452,11 +522,11 @@
+ /// points given by `at` (each with its rounding), by de Boor's algorithm on a scratch array,
+ /// with its rounding: the inputs' plus `γ_(12p+4)` of their largest coordinate (each of the `p`
+ /// levels rounds its coefficient by three operations and its convex combination by four).
+-fn de_boor(
++fn de_boor<F: Fn(usize) -> Option<Hom>>(
+     p: usize,
+     knots: &[f64],
+     n: usize,
+-    at: impl Fn(usize) -> Option<Hom>,
++    at: F,
+     t: f64,
+ ) -> Result<Hom, Off> {
+     DeBoorPlan::new(p, knots, n, t)?.eval(at)
 diff -ruN a/crates/solidcore-kernel/src/geom/analytic_sign.rs b/crates/solidcore-kernel/src/geom/analytic_sign.rs
 --- a/crates/solidcore-kernel/src/geom/analytic_sign.rs
 +++ b/crates/solidcore-kernel/src/geom/analytic_sign.rs
@@ -600,6 +708,66 @@ diff -ruN a/crates/solidcore-kernel/src/geom/certified.rs b/crates/solidcore-ker
      Bounded {
          value,
          bound: gamma(5) * value + UNDERFLOW_ROOT,
+@@ -202,12 +204,25 @@
+ /// each returned component is within [`unit_error`] of `v / |v|`.
+ #[must_use]
+ pub fn unit(v: Vec3) -> Option<Vec3> {
+-    if !v.length_squared().is_finite() {
++    // `v.length_squared()` and `v.unitize()`, written out for the proof to count their roundings.
++    let len_sq = (v.x * v.x) + (v.y * v.y) + (v.z * v.z);
++    if !len_sq.is_finite() {
+         // An infinite divisor would silently turn a finite direction into zero.
+         // Refuse certification until the scaled path has a proved rounding bound.
+         return None;
+     }
+-    v.unitize().ok()
++    if len_sq < cad_geom::vector::EFF_ZERO_SQ {
++        return None;
++    }
++    if (len_sq - 1.0).abs() > cad_geom::vector::EFF_ZERO_SQ {
++        let len = cad_geom::vector::non_negative_sqrt(len_sq);
++        return Some(Vec3 {
++            x: v.x / len,
++            y: v.y / len,
++            z: v.z / len,
++        });
++    }
++    Some(v)
+ }
+ 
+ /// The error of each component of a unit vector made by [`unit`] from a given `v`:
+@@ -240,7 +255,8 @@
+ #[must_use]
+ pub fn dot(a: Vec3, b: Vec3, ea: f64, eb: f64) -> Bounded {
+     Bounded {
+-        value: a.dot(b),
++        // `a.dot(b)`, written out for the proof to count its roundings.
++        value: (a.x * b.x) + (a.y * b.y) + (a.z * b.z),
+         bound: dot_error(ea, eb),
+     }
+ }
+@@ -249,7 +265,7 @@
+ /// rounds once more.
+ #[must_use]
+ pub fn one_minus_dot(a: Vec3, b: Vec3, ea: f64, eb: f64) -> Bounded {
+-    let value = 1.0 - a.dot(b);
++    let value = 1.0 - ((a.x * b.x) + (a.y * b.y) + (a.z * b.z));
+     Bounded {
+         value,
+         bound: dot_error(ea, eb) * (1.0 + gamma(1)) + gamma(1) * value.abs(),
+@@ -262,7 +278,11 @@
+ /// length rounds as [`distance`]'s.
+ #[must_use]
+ pub fn cross_length(a: Vec3, b: Vec3, ea: f64, eb: f64) -> Bounded {
+-    let value = a.cross(b).length();
++    // `a.cross(b).length()`, written out for the proof to count its roundings.
++    let x = (a.y * b.z) - (a.z * b.y);
++    let y = (a.z * b.x) - (a.x * b.z);
++    let z = (a.x * b.y) - (a.y * b.x);
++    let value = cad_geom::vector::non_negative_sqrt((x * x) + (y * y) + (z * z));
+     let input = 2.0 * (ea + eb) + 4.0 * ea * eb;
+     let rounding = 4.0 * gamma(2) * (1.0 + 2.0 * ea) * (1.0 + 2.0 * eb);
+     Bounded {
 diff -ruN a/crates/solidcore-kernel/src/geom/context.rs b/crates/solidcore-kernel/src/geom/context.rs
 --- a/crates/solidcore-kernel/src/geom/context.rs
 +++ b/crates/solidcore-kernel/src/geom/context.rs
@@ -1004,6 +1172,75 @@ diff -ruN a/crates/solidcore-kernel/src/intersect/surface_tracer.rs b/crates/sol
      O: SolutionObject + 't,
  {
      fn solver(&self) -> &GlobalSolver<'t, O> {
+diff -ruN a/crates/solidcore-kernel/src/intersect/topology_solver/p1.rs b/crates/solidcore-kernel/src/intersect/topology_solver/p1.rs
+--- a/crates/solidcore-kernel/src/intersect/topology_solver/p1.rs
++++ b/crates/solidcore-kernel/src/intersect/topology_solver/p1.rs
+@@ -166,14 +166,12 @@
+ /// geometry behind a tree object and the topology accessors the local solvers
+ /// call (upstream reaches these through casts of `SmObject*` and the
+ /// `SmVertex`/`SmEdge`/`SmFace`/`SmSurface` members).
+-pub trait TopologyObjects<O> {
++// (the bound was that of `surface_solve_context` alone, but a proof can't call a `dyn`'s method that has one)
++pub trait TopologyObjects<O: Copy + PartialEq> {
+     /// Optional owning-face cache service for surface solves.
+     fn surface_solve_context(
+         &self,
+-    ) -> Option<Box<dyn crate::surface::surface::p1::SurfaceSolveContext<O> + '_>>
+-    where
+-        O: Copy + PartialEq,
+-    {
++    ) -> Option<Box<dyn crate::surface::surface::p1::SurfaceSolveContext<O> + '_>> {
+         None
+     }
+ 
+@@ -2443,7 +2441,7 @@
+ 
+ /// `SmTol::GetZoneTol3d(m_pPointVertex)` (`SM_USE_OLDTOL`): the system zone
+ /// tolerance without a vertex, the vertex's `GetTolerance` otherwise.
+-pub(super) fn vertex_zone_tol_3d<O>(
++pub(super) fn vertex_zone_tol_3d<O: Copy + PartialEq>(
+     k: &Kernel,
+     objects: &dyn TopologyObjects<O>,
+     vertex: Option<O>,
+@@ -2529,7 +2527,7 @@
+ /// `SmTol::GetZoneTol3d(m_pCurve)` (`SM_USE_OLDTOL`): the tolerance of the curve's
+ /// edge (`SmCurve::GetEdge`), the system zone tolerance without a curve or for a
+ /// curve no edge owns.
+-pub(super) fn curve_zone_tol_3d<O>(
++pub(super) fn curve_zone_tol_3d<O: Copy + PartialEq>(
+     k: &Kernel,
+     objects: &dyn TopologyObjects<O>,
+     curve: Option<O>,
+@@ -2561,7 +2559,7 @@
+ /// may also record the visited edge use for its mutable caller to prepare. No trimmed
+ /// surface cache is passed (the solver's objects expose none), so upstream's cache
+ /// fast path is skipped and the loops classify the point.
+-pub(super) fn face_point_classify<O: Copy>(
++pub(super) fn face_point_classify<O: Copy + PartialEq>(
+     k: &Kernel,
+     objects: &dyn TopologyObjects<O>,
+     face: O,
+@@ -2619,7 +2617,7 @@
+ /// objects shared; upstream's `const` member may add UV trim curves and a trimmed
+ /// surface cache to the B-rep, which the copy does not keep). Both tries classify on
+ /// the same copy, as upstream's on the same face.
+-fn face_classifies_on_face<O: Copy>(
++fn face_classifies_on_face<O: Copy + PartialEq>(
+     k: &Kernel,
+     objects: &dyn TopologyObjects<O>,
+     face: O,
+diff -ruN a/crates/solidcore-kernel/src/intersect/topology_solver/p2.rs b/crates/solidcore-kernel/src/intersect/topology_solver/p2.rs
+--- a/crates/solidcore-kernel/src/intersect/topology_solver/p2.rs
++++ b/crates/solidcore-kernel/src/intersect/topology_solver/p2.rs
+@@ -517,7 +517,7 @@
+ /// [`qf2::curve_on_classify`] (on a private copy). Either way the solver's curve is the
+ /// classified curve ([`IntersectObject::Curve`] over a one-curve slice), with the face's
+ /// topology as handles of the B-rep.
+-fn classified_curve_intervals<O: Copy>(
++fn classified_curve_intervals<O: Copy + PartialEq>(
+     kernel: &Kernel,
+     objects: &dyn TopologyObjects<O>,
+     curve: &Curve,
 diff -ruN a/crates/solidcore-kernel/src/lib.rs b/crates/solidcore-kernel/src/lib.rs
 --- a/crates/solidcore-kernel/src/lib.rs
 +++ b/crates/solidcore-kernel/src/lib.rs
@@ -1055,6 +1292,23 @@ diff -ruN a/crates/solidcore-kernel/src/nurbs/b_spline_surface_n_lib/p2.rs b/cra
              let (boundary, ps_curve) = create_non_rational_curve_with_context(
                  k,
                  curve,
+diff -ruN a/crates/solidcore-kernel/src/nurbs/curve_enclosure.rs b/crates/solidcore-kernel/src/nurbs/curve_enclosure.rs
+--- a/crates/solidcore-kernel/src/nurbs/curve_enclosure.rs
++++ b/crates/solidcore-kernel/src/nurbs/curve_enclosure.rs
+@@ -80,7 +80,12 @@
+ #[must_use]
+ pub fn span(u: &[f64], p: usize, n: usize, x: f64) -> usize {
+     let mut k = p;
+-    while k + 1 < n && x >= knot(u, k as isize + 1) {
++    // Rattle port: a loop over the slice, which has no index to check at each step. `knot` gives a NaN past its end, so
++    // that ends the search, too.
++    for &next in u.get(p + 1..n.min(u.len())).unwrap_or(&[]) {
++        if !(x >= next) {
++            break;
++        }
+         k += 1;
+     }
+     while k > p && knot(u, k as isize) >= knot(u, k as isize + 1) {
 diff -ruN a/crates/solidcore-kernel/src/nurbs/network.rs b/crates/solidcore-kernel/src/nurbs/network.rs
 --- a/crates/solidcore-kernel/src/nurbs/network.rs
 +++ b/crates/solidcore-kernel/src/nurbs/network.rs
@@ -1100,6 +1354,19 @@ diff -ruN a/crates/solidcore-kernel/src/primitive/api_primitives.rs b/crates/sol
          });
          let shell = bp1::shells(&mut k, &b, None).unwrap()[0];
          // A miss and side hit leave the trims lazy; the apex needs the last two.
+diff -ruN a/crates/solidcore-kernel/src/profile.rs b/crates/solidcore-kernel/src/profile.rs
+--- a/crates/solidcore-kernel/src/profile.rs
++++ b/crates/solidcore-kernel/src/profile.rs
+@@ -564,7 +564,9 @@
+ 
+     #[cfg(test)]
+     mod tests {
++        // (by path, since the macros are in another crate once the kernel is cut)
+         use crate::Kernel;
++        use crate::{profile_count, profile_scope};
+ 
+         fn inner(k: &mut Kernel, fail: bool) -> Result<(), &'static str> {
+             profile_scope!(k, "inner");
 diff -ruN a/crates/solidcore-kernel/src/query/brep.rs b/crates/solidcore-kernel/src/query/brep.rs
 --- a/crates/solidcore-kernel/src/query/brep.rs
 +++ b/crates/solidcore-kernel/src/query/brep.rs
@@ -2034,6 +2301,45 @@ diff -ruN a/crates/solidcore-kernel/src/topology/proto_topology/p3.rs b/crates/s
  }
  
  /// A provably enclosing axis-aligned bounding box of `curve` over `dom`, or `None` when
+diff -ruN a/crates/solidcore-kernel/src/topology/shell.rs b/crates/solidcore-kernel/src/topology/shell.rs
+--- a/crates/solidcore-kernel/src/topology/shell.rs
++++ b/crates/solidcore-kernel/src/topology/shell.rs
+@@ -1252,7 +1252,7 @@
+ /// Actual geometry and owner context needed by shell ray queries.
+ /// No global owner registry or duplicate geometry metadata is introduced.
+ /// The production world is [`crate::query::brep::BrepQuery`].
+-pub trait ShellRayWorld<O> {
++pub trait ShellRayWorld<O: Copy + PartialEq> {
+     /// The topology solver's view of a B-rep's geometry.
+     type Objects<'a>: crate::intersect::topology_solver::p1::TopologyObjects<O>
+     where
+@@ -1291,9 +1291,25 @@
+     where
+         O: crate::geom::solution_array::SolutionObject,
+     {
++        // The view as a type of its own, since Rattle proves no `dyn` made of an associated type that borrows.
++        fn point_solve<O, T>(
++            k: &Kernel,
++            objects: &T,
++            shape: &Shape,
++            point: crate::math::Point3,
++            options: crate::intersect::topology_solver::p2::TopologySolveOptions<'_>,
++        ) -> Result<crate::geom::solution_array::SolutionArray<O>>
++        where
++            O: crate::geom::solution_array::SolutionObject,
++            T: crate::intersect::topology_solver::p1::TopologyObjects<O>,
++        {
++            crate::intersect::topology_solver::p1::TopologySolver::shape_point_solve(
++                k, objects, shape, point, options,
++            )
++        }
+         let mut preparation = crate::query::brep::RayPreparation::default();
+         loop {
+-            let result = crate::intersect::topology_solver::p1::TopologySolver::shape_point_solve(
++            let result = point_solve(
+                 k,
+                 &self.objects_for_preparation((brep_id, &*brep), &preparation)?,
+                 shape,
 diff -ruN a/crates/solidcore-kernel/src/topology/topology_traverser.rs b/crates/solidcore-kernel/src/topology/topology_traverser.rs
 --- a/crates/solidcore-kernel/src/topology/topology_traverser.rs
 +++ b/crates/solidcore-kernel/src/topology/topology_traverser.rs

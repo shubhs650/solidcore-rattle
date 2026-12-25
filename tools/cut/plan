@@ -16,6 +16,7 @@ tools/cut/split.py then splits each layer that is too large for the prover.
 """
 
 import collections
+import os
 import re
 import subprocess
 import sys
@@ -31,6 +32,7 @@ sys.dont_write_bytecode = True
 from split import Layer
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+STORE = Path(os.environ.get("SOLIDCORE_RATTLE_STORE", Path.home() / ".cache/solidcore-rattle"))
 CRATE = sys.argv[1]
 FOLDER = f"crates/{CRATE}/"
 NAME = CRATE.removeprefix("solidcore-")
@@ -58,6 +60,7 @@ METHOD = 30
 
 class Graph:
     def __init__(self, uncut, refs):
+        self.folder = uncut / FOLDER
         self.units = {}  # (module, key) -> [file, start, end]
         by_file = collections.defaultdict(list)
         port = ROOT / "tools/port/target/release/port"
@@ -68,6 +71,15 @@ class Graph:
         self.by_file = {file: sorted(found) for file, found in by_file.items()}
         self.read(refs / f"{CRATE.replace('-', '_')}-tests.refs")
         self.tested = self.items_of(refs / f"{CRATE.replace('-', '_')}.refs")
+
+    def text(self, unit):
+        file, start, end = self.units[unit]
+        return (self.folder / file).read_bytes()[start:end].decode()
+
+    def bounds(self, method):
+        """The traits that a method names before its body."""
+        head = self.text(method).split("{")[0]
+        return {unit for unit in self.refs.get(method, ()) if unit[1].startswith("trait ") and re.search(rf"\b{unit[1][6:]}\b", head)}
 
     def unit_at(self, file, at):
         """The innermost part that holds this byte."""
@@ -221,6 +233,9 @@ class Plan:
                 graph.refs[method] |= graph.refs[impl] - {method}
         # The bare `impl X` around methods is no part of its own.
         self.nodes = [unit for unit in self.nodes if unit not in self.type_of or not unit[1].startswith("impl ")]
+        self.generic = {
+            unit for unit in self.nodes if unit[1].startswith("trait ") and re.search(r"\n\s*type \w+<", graph.text(unit))
+        }
         self.pins = {}
         while True:
             self.solve()
@@ -309,6 +324,9 @@ class Plan:
 
     def planned(self, unit):
         module, key = unit
+        # rustc said nothing about what is left out for want of a feature.
+        if unit not in self.compiled and "tests" in module.split("::"):
+            return TESTS
         if unit not in self.graph.tested and unit in self.compiled:
             owner = self.type_of.get(self.method_of.get(unit))
             return self.planned(owner) if owner else TESTS
@@ -319,7 +337,7 @@ class Plan:
             name = self.layers.get("::".join(parts[:length]))
             if name:
                 return PLANNED[name]
-        return 4 if module not in ("attempts", "beside", "reference", "") else 0
+        return 4 if parts[0] not in ("attempts", "beside", "reference", "") else 0
 
     def solve(self):
         graph = self.graph
@@ -343,6 +361,12 @@ class Plan:
                 for owner in ((module, f"struct {method[1]}"), (module, f"enum {method[1]}")):
                     if owner in known and find(owner) != find((module, key)):
                         group[find((module, key))] = find(owner)
+        # A proof can't have a trait's method that asks for a trait with a generic type of its own, such as
+        # `W: World` with `type Objects<'a>`. So such a method isn't made one: it stays with its type.
+        for method, impl in self.method_of.items():
+            owner = self.type_of.get(impl)
+            if method in known and owner in known and graph.bounds(method) & self.generic and find(owner) != find(method):
+                group[find(method)] = find(owner)
         edges = collections.defaultdict(set)
         for start, targets in graph.refs.items():
             for to in targets:
@@ -637,7 +661,7 @@ def private_uses(uncut, units):
 
 def main():
     uncut, refs = Path(sys.argv[2]), Path(sys.argv[3])
-    layers = tomllib.loads((Path.home() / ".cache/solidcore-rattle/solidcore/layers.toml").read_text())
+    layers = tomllib.loads((STORE / "solidcore/layers.toml").read_text())
     graph = Graph(uncut, refs)
     plan = Plan(graph, layers)
     plan.private = private_uses(uncut, graph.units)

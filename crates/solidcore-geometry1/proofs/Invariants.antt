@@ -2,7 +2,7 @@
 
 from RattleGenerated.Prelude use ThisTarget
 mod invariants ⦃this_target : ThisTarget⦄ where
-from Prim.Native.Nat use ◌*◌, ◌+◌, ◌-◌, ◌≤◌
+from Prim.Native.Nat use ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
 from Rattle.cad_geom.specs use Differences, Holds, Sums
 from Rattle.solidcore_geometry1.crate.given use
     blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-given,
@@ -10,16 +10,18 @@ from Rattle.solidcore_geometry1.crate.given use
     blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-given,
     blend-fillet_section-taylor_model-impl-TmN-N-at-given,
     blend-fillet_section-taylor_model-impl-TmN-N-poly_range-given,
-    eval-collapse-impl-DeBoorPlan-combine-given, eval-collapse-impl-DeBoorPlan-new-given,
+    eval-collapse-impl-DeBoorPlan-combine-given, eval-collapse-impl-DeBoorPlan-eval-given, eval-collapse-impl-DeBoorPlan-new-given,
     eval-collapse-largest-given, eval-collapse-level-given, eval-collapse-weigh-given
 from Rattle.solidcore_geometry1.crate.proofs.Models use zeros
+from Rattle.solidcore_geometry1.types use eval-collapse-Hom as Hom
 from Rattle.solidcore_geometry1.specs.DeBoor use
     AfterLevels, AreLargestSoFar, AreWeighed, IsDownTo, IsWeighed
 from Rattle.solidcore_geometry1.specs use
     HoldsCut, HoldsRow, HoldsRows, HoldsTerms, IsInUnit, IsUntouched, KeepsCount, KeepsPairwise, power
 from RattleFloats.Value use IsFinite, val
-from native.List use take
+from native.List use get_elem?, take
 from reals.Rational.Rat use ℚ
+from std.Option use some
 from std.Path use ◌≡◌
 
 abbrev pub blend-fillet_section-taylor_model-impl-TmN-N-poly_range {𝓁} : (generics : _) → blend-fillet_section-taylor_model-impl-TmN-N-poly_range-given {𝓁, _} generics
@@ -84,3 +86,10 @@ eval-collapse-weigh = record { loop-j = λ now. IsWeighed now.args.knots.now now
 
 abbrev pub eval-collapse-impl-DeBoorPlan-new {𝓁} : eval-collapse-impl-DeBoorPlan-new-given {𝓁, _}
 eval-collapse-impl-DeBoorPlan-new = record { loop-r = λ now. (now.r ≤ now.args.p) × AreWeighed now.args.knots.now now.first now.args.p now.t now.alphas now.r; }
+
+-- The points before j are there.
+abbrev pub eval-collapse-impl-DeBoorPlan-eval {𝓁} : (generics : _) → eval-collapse-impl-DeBoorPlan-eval-given {𝓁, _} generics
+eval-collapse-impl-DeBoorPlan-eval generics = record {
+  loop-j = λ now. (k : _) → k < now.j
+    → (it : Hom) × (get_elem? now.d k ≡ some it) × generics.F-Fn.post now.at (now.self.now.first + k) (some it);
+}
