@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Non-C++ tests exercising the exact helper used by the runner adapters.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use solidcore::math::det;
 
 #[path = "included/fixtures/nlib_srf_adv_p1_text.rs"]

@@ -2131,6 +2131,9 @@ fn untrimmed_face(face: &Face) -> Result<((&[f64], &[f64]), RecordNet<'_>)> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::surface::ruled;
     use solidcore::nurbs::knots::Side;

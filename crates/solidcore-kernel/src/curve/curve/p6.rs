@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::p6` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::curve::p6::*;
+pub use ::solidcore_geometry9::curve::curve::p6::*;
 
 use crate::curve::curve::p1::{ApproximateCurveOptions, GlobalPointSolveOptions};
 use crate::curve::curve::p2::{
@@ -35,6 +35,7 @@ use crate::nurbs::b_spline_curve_n_lib::InValueType;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::hermite_curve::HermiteCurve;

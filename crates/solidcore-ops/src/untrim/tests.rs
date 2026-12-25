@@ -8,6 +8,9 @@
 //! rig's area and counts.
 // The closed forms use pi; the tests compute them, not ops.
 #![allow(clippy::disallowed_methods, clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::PI;
 

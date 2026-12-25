@@ -7,6 +7,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::PI;
 

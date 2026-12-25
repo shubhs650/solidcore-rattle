@@ -75,17 +75,16 @@ pub struct Mesh {
 }
 
 impl ::serde::Serialize for Mesh {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Mesh", 7)?;
-        __state.serialize_field("positions", &self.positions)?;
-        __state.serialize_field("normals", &self.normals)?;
-        __state.serialize_field("triangles", &self.triangles)?;
-        __state.serialize_field("tri_face", &self.tri_face)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("seams", &self.seams)?;
-        __state.serialize_field("edge_faces", &self.edge_faces)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "positions", &self.positions)?;
+        ::serde::ser::entry(__sink, "normals", &self.normals)?;
+        ::serde::ser::entry(__sink, "triangles", &self.triangles)?;
+        ::serde::ser::entry(__sink, "tri_face", &self.tri_face)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "seams", &self.seams)?;
+        ::serde::ser::entry(__sink, "edge_faces", &self.edge_faces)?;
+        __sink.close_object()
     }
 }
 

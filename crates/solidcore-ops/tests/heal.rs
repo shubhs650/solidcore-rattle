@@ -9,6 +9,9 @@
     clippy::single_match_else,
     clippy::disallowed_methods // the tests' closed-form oracles, not ops geometry
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 

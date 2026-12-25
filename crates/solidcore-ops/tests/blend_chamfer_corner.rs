@@ -9,7 +9,10 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic,
     clippy::disallowed_methods
-)] // test: the pyramid's setback is a square root
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test: the pyramid's setback is a square root
 use solidcore::math::det;
 
 mod common;

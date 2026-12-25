@@ -2,6 +2,9 @@
 //! solidcraft#32924's coverage matrix at the operation: each net's sheet against its closed
 //! form (points, normals, areas, topology), its record against the net bit for bit, and each
 //! refusal by its code.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::*;
 use crate::eval_surface::ExactSurface;

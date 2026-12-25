@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `primitive::api_curve_ops` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::primitive::api_curve_ops::*;
+pub use ::solidcore_brep3::primitive::api_curve_ops::*;
 
 use crate::curve::curve::p2::evaluate_continuity as curve_continuity;
 use crate::curve::curve::p3::compute_crvs_normal;
@@ -19,6 +19,7 @@ use crate::topology::trimming_tools::order_curves_into_loops;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::primitive::api_curves::{create_circle, create_curve, create_rectangle};

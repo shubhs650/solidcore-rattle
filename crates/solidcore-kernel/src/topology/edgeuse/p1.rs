@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::edgeuse::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::edgeuse::p1::*;
+pub use ::solidcore_brep1::topology::edgeuse::p1::*;
 
 use crate::curve::curve::Curve;
 use crate::error::topology::TopologyFailure;
@@ -30,6 +30,7 @@ use crate::topology::{
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::solution_array::SolutionObject;

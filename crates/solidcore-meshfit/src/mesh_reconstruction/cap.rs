@@ -3,6 +3,9 @@
 //! Keeps the original boundary indices and constrained triangulation face order.
 //!
 //! Deviations: no upstream counterpart. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use spade::handles::FixedVertexHandle;
 use spade::{ConstrainedDelaunayTriangulation, Point2, Triangulation};

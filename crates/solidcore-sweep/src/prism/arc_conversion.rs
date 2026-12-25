@@ -8,6 +8,9 @@
 //! piece errors always refer to the original input, including after arc splitting or fitting.
 //! Arc degree conversion is bounded by canonical one-turn arithmetic roundoff before the
 //! caller's scalar encoding; an unreduced phase cannot enlarge that error budget.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use std::f64::consts::{PI, TAU};

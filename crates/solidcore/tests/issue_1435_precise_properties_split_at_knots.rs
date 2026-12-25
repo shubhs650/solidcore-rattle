@@ -109,6 +109,9 @@ fn torus_mass_properties_hold_their_accuracy() {
 }
 
 mod box_w_slot {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use solidcore::curve::curve::Curve;
     use solidcore::geom::attribute::AttributeStore;
     use solidcore::geom::extent1d::Extent1d;

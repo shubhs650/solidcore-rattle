@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::p9` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::p9::*;
+pub use ::solidcore_brep6::topology::brep::p9::*;
 
 use crate::curve::curve::Curve;
 use crate::error::topology::TopologyFailure;
@@ -27,6 +27,7 @@ use crate::EntityRef;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::math::det;

@@ -22,6 +22,9 @@
 //! degenerate curves of type [`TsectCurveType::Touching`], as the port makes them. The
 //! deviation is measured at the points and at three points in every span; it is not
 //! yet a proved bound.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::{CurveKind, CurvePoint, Intersection, Patch};
 use solidcore::curve::curve::Curve;

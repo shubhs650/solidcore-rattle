@@ -32,6 +32,9 @@
 //!   uses from that walk (`upper = !forward`); [`Order`] names each record entity's kernel one.
 //! - **Tolerances:** each edge's and vertex's own (the largest of its own, the body's and its
 //!   faces'), the body's the least of them.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 

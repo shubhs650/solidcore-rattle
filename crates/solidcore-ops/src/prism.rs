@@ -17,6 +17,9 @@
 
 // The range tests refuse NaN by negation (`!(x > y)`), kept as written.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::fillet_section::interval::Ivl;
 use solidcore::boolean::api_brep::{boolean_2d, boolean_2d_with_edge_history, Boolean2dOutcome};
@@ -969,7 +972,7 @@ pub fn prism_section(body: &Body, plane: &Plane) -> Result<Option<PrismSection>>
 /// # Errors
 /// Those of the session.
 pub fn prism_equivalent(a: &Body, b: &Body) -> Result<Option<bool>> {
-    if std::ptr::eq(a, b) {
+    if std::ptr::eq(core::ptr::from_ref(a), core::ptr::from_ref(b)) {
         return read_body("prism_equivalent", a, |k, g| {
             Ok(measure::equivalent(k, g, g))
         });
@@ -1856,6 +1859,9 @@ fn root(parent: &mut [usize], mut i: usize) -> usize {
 
 #[cfg(test)]
 mod grouping_tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     fn square(x: f64, size: f64) -> cad_geom::Aabb3 {

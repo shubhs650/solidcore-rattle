@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Consistent winding of indexed source facets. Only edges with exactly two uses join a sheet.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::mesh::Refusal;
 use std::collections::{hash_map::Entry, HashMap};

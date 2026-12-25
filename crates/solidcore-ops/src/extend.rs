@@ -1018,6 +1018,9 @@ fn grows_its_trim(
 // The tests build their sheets and closed forms (placements, pi); ops itself computes none.
 #[allow(clippy::disallowed_methods)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::geom::axis2_placement::Axis2Placement;
     use solidcore::geom::vector3d::Vec3;

@@ -39,6 +39,9 @@
 //! Every bound includes its rounding; a comparison with NaN proves nothing. The work is counted in
 //! looks, each at one cell or one point of the surface; the answers about one edit share
 //! [`MAX_LOOKS`] of them. It polls the kernel's cancel token. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 pub mod raise;
 mod round;

@@ -1,0 +1,741 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! The flat faces a round of a concave straight edge can be carried on past: for an
+//! application that builds a round wider than the flat face beside its edge (a boss's foot
+//! on a plate whose face turns into a rounded corner within the round's width,
+//! tangency-labs/solidcore#3252) by rounding the edge on the body with that face carried on
+//! as a slab behind its plane, and keeping the material the round adds within the face's
+//! outline.
+//!
+//! Not upstream (solidcore's). [`carried_faces`] decides where that construction gives the
+//! round the kernel would build on an unbounded face, and measures the slab: the edge is a
+//! straight line between two vertices ([`crate::curve::curve::Curve::is_linear`]), concave
+//! ([`is_concave_edge`]), a face of it is planar, and at each end of the edge a planar face
+//! (other than the edge's own) ends the round: one whose plane holds the carried face's
+//! normal and crosses the edge no flatter than [`LEAN`]. The slab is what lies behind the
+//! face's plane between those two planes, so each of its ends lies in the plane of the face
+//! that ends the round there and adds nothing the round could run into. A face square to
+//! the edge is such a face for both faces of the edge, and the slab's outline is then a
+//! rectangle; a face that leans (the edge ends on a sloped cut) is one for the face of the
+//! edge whose normal its plane holds, and the outline's end follows its trace
+//! ([`slab_outline`]). The directions are evaluated at the edge's middle ([`outward`]); the
+//! squareness is compared at [`SQUARE`].
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+
+use crate::blend::chamfer_side::outward;
+use crate::blend::fillet_solver::p5::is_concave_edge;
+use crate::nurbs::b_spline_surface_n_lib::p2::OrientType;
+use crate::nurbs::knots::Side as KnotSide;
+use crate::query::brep::{calculate_bounding_box, BoundingBoxOptions};
+use crate::surface::surface::p4::NoObject;
+use crate::surface::surface::p5::DropPointOptions;
+use crate::topology::edgeuse::p1 as eu1;
+use crate::topology::face::p2::outer_faceuse;
+use crate::topology::face::p4 as face_p4;
+use crate::topology::{edge, vertex, EdgeId, FaceId};
+use crate::{Brep, Kernel, Point3, Result, SolidError, Vec3};
+
+const OP: &str = "blend::carried_face::carried_faces";
+
+/// How far from 0 the cosine between two directions may be for them to be square to each
+/// other: the edge and the normal of a face it lies in, the carried face's normal and that
+/// of a face whose plane holds it.
+pub const SQUARE: f64 = 1e-9;
+
+/// The least cosine between the edge and the normal of a face that ends the round: such a
+/// face leans at most 60 degrees from square to the edge, so its trace in the carried face's
+/// plane runs at most √3 along the edge for each unit across it.
+pub const LEAN: f64 = 0.5;
+
+/// A flat face of a concave straight edge and the slab that carries it on.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CarriedFace {
+    /// The flat face.
+    pub face: FaceId,
+    /// The edge's start vertex: the origin of the slab's frame.
+    pub origin: Point3,
+    /// The unit direction of the edge, from its start to its end.
+    pub along: Vec3,
+    /// The unit direction in the face's plane square to the edge, with
+    /// `along` × `across` the face's outward normal.
+    pub across: Vec3,
+    /// The slab's outline in (`along`, `across`) from `origin` ([`slab_outline`]): the edge
+    /// from the first side to the second, `reach` to either side across it (less on a side
+    /// where the ends' traces close on each other), each end along the trace of the face
+    /// that ends the round there. A rectangle between square ends.
+    pub outline: [[f64; 2]; 4],
+    /// The edge's length: how far along it the slab's end lies from its start, on the edge's
+    /// line.
+    pub length: f64,
+    /// How far along the edge the slab's start and its end run for each unit across it: the
+    /// traces of the faces that end the round there, 0 for a face square to the edge.
+    pub ends: [f64; 2],
+    /// The slab's extent along the outward normal: from `-reach` to the face's plane.
+    pub depth: [f64; 2],
+    /// How far the slab reaches behind the plane and to either side of the edge, and how
+    /// far to either side of the plane the face's outline is to be carried: four times the
+    /// body's diagonal and the radius together, past everything the round can touch.
+    pub reach: f64,
+    /// Which way along `across` from the edge's line the other face's material stands, in the
+    /// face's plane (`1.0` or `-1.0`): against the other face's outward normal, the edge being
+    /// concave.
+    pub other_side: f64,
+}
+
+/// Whether `face`'s surface is a plane within `tol`, and then its unit normal (either way).
+pub fn plane_normal(k: &Kernel, b: &Brep, face: FaceId, tol: f64) -> Result<Option<Vec3>> {
+    let Some(surface) = b.face(face)?.surface.as_ref() else {
+        return Ok(None);
+    };
+    let planar = surface.is_planar(k, tol)?;
+    let len = planar.normal.length();
+    if !(planar.is_planar && len > 0.0 && len.is_finite()) {
+        return Ok(None);
+    }
+    Ok(Some(planar.normal * (1.0 / len)))
+}
+
+/// The quadrilateral between a slab's two ends from `from` to `to` across the edge, in
+/// (`along`, `across`) from the edge's start: the start's corner at `from`, the end's, the
+/// end's at `to`, the start's. The start follows the trace `along = start · across` and the
+/// end `along = length + end · across`.
+fn band(length: f64, [start, end]: [f64; 2], from: f64, to: f64) -> [[f64; 2]; 4] {
+    // between square ends (both traces 0) these are exactly 0 and `length`
+    let first = |across: f64| 0.0 + start * across;
+    let last = |across: f64| length + end * across;
+    [
+        [first(from), from],
+        [last(from), from],
+        [last(to), to],
+        [first(to), to],
+    ]
+}
+
+/// The outline of the slab that carries a face on past an edge of length `length`, in the
+/// face's plane: (`along`, `across`) from the edge's start, as
+/// [`CarriedFace::outline`] lists it (the start's side at `-across`, the end's, the end's
+/// at `+across`, the start's). The slab's start follows the trace `along = start · across`
+/// of the face that ends the round there and its end `along = length + end · across`
+/// (`start` and `end` are 0 for faces square to the edge), out to `reach` on either side.
+///
+/// Where the traces close on each other on a side they cross `length / |end - start|` from
+/// the edge's line, and the slab has nothing past there. On that side it reaches half way
+/// from `need` (how far from the edge's line the blend touches the face) to the crossing,
+/// so it is past the blend's contact line and short of the crossing by as much. `None`
+/// where the crossing is no further than `need`: the blend's contact line has no room
+/// between the two faces.
+///
+/// # Errors
+/// [`SolidError::InvalidInput`] for an argument that is not finite.
+pub fn slab_outline(
+    length: f64,
+    start: f64,
+    end: f64,
+    need: f64,
+    reach: f64,
+) -> Result<Option<[[f64; 2]; 4]>> {
+    if ![length, start, end, need, reach]
+        .iter()
+        .all(|x| x.is_finite())
+    {
+        return Err(SolidError::invalid_input(
+            "blend::carried_face::slab_outline",
+            "the length, the traces, the need and the reach are finite",
+        ));
+    }
+    let closing = end - start;
+    // how far the slab reaches at -across and at +across
+    let mut sides = [reach, reach];
+    if closing != 0.0 {
+        let crossing = length / closing.abs();
+        if crossing <= need {
+            return Ok(None);
+        }
+        let side = usize::from(closing < 0.0);
+        if let Some(s) = sides.get_mut(side) {
+            *s = reach.min(0.5 * (need + crossing));
+        }
+    }
+    let [low, high] = sides;
+    Ok(Some(band(length, [start, end], -low, high)))
+}
+
+/// The outline of the region past the edge's line on the other face's side of it, for a
+/// slab of outline `outline` ([`slab_outline`]) on an edge of length `length` whose ends run
+/// `ends` along the edge for each unit across it: between the slab's two ends, from the
+/// edge's line out to `room`, or to where the slab stops if that is nearer, on the side
+/// `other_side` (`1.0` or `-1.0` along `across`). In (`along`, `across`) from the edge's
+/// start, as [`band`] lists it. What a blend adds over the other face lies here, not over the
+/// carried face's outline.
+///
+/// # Errors
+/// [`SolidError::InvalidInput`] for a `room` that is not finite and positive, or another
+/// argument that is not finite.
+pub fn past_edge_outline(
+    length: f64,
+    ends: [f64; 2],
+    outline: &[[f64; 2]; 4],
+    other_side: f64,
+    room: f64,
+) -> Result<[[f64; 2]; 4]> {
+    let finite = [length, ends[0], ends[1], other_side]
+        .iter()
+        .chain(outline.iter().flatten())
+        .all(|x| x.is_finite());
+    if !(finite && room.is_finite() && room > 0.0) {
+        return Err(SolidError::invalid_input(
+            "blend::carried_face::past_edge_outline",
+            "the room is finite and positive, and the slab's measures are finite",
+        ));
+    }
+    // the slab reaches from `low` (negative) to `high` across the edge
+    let [[_, low], _, [_, high], _] = *outline;
+    let (from, to) = if other_side > 0.0 {
+        (0.0, room.min(high))
+    } else {
+        (-room.min(-low), 0.0)
+    };
+    Ok(band(length, ends, from, to))
+}
+
+/// How far the regions that keep a carried-on blend's added material reach, for added
+/// material whose exact box runs from `fill_min` to `fill_max` on a body of size `size`. That
+/// material touches the edge, so it stands no further off the face's plane or the edge's line
+/// than its own box is across: the room is that diagonal and a margin more.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct KeepRoom {
+    /// How far from the face's plane and from the edge's line the kept regions reach: the box's
+    /// diagonal, plus a thousandth of the body's size, plus 1.
+    pub room: f64,
+    /// The thickness the face's sheet is thickened by, to both sides: twice the room.
+    pub thickness: f64,
+    /// The box past the edge's line runs from this (minus the room) to the room along the
+    /// face's normal.
+    pub below: f64,
+    /// The box the room around the added material's box spans: its corners, the room further
+    /// out each way.
+    pub block: [[f64; 3]; 2],
+}
+
+/// The [`KeepRoom`] of added material whose exact box runs from `fill_min` to `fill_max`, on a
+/// body of size `size`.
+#[must_use]
+pub fn keep_room(fill_min: [f64; 3], fill_max: [f64; 3], size: f64) -> KeepRoom {
+    let [x, y, z] = [
+        fill_min[0] - fill_max[0],
+        fill_min[1] - fill_max[1],
+        fill_min[2] - fill_max[2],
+    ];
+    let room = (x * x + y * y + z * z).sqrt() + size * 1e-3 + 1.0;
+    KeepRoom {
+        room,
+        thickness: 2.0 * room,
+        below: -room,
+        block: [
+            [fill_min[0] - room, fill_min[1] - room, fill_min[2] - room],
+            [fill_max[0] + room, fill_max[1] + room, fill_max[2] + room],
+        ],
+    }
+}
+
+impl CarriedFace {
+    /// The outline of the region past the edge's line on the other face's side of it, out
+    /// to `room` from the line ([`past_edge_outline`]).
+    ///
+    /// # Errors
+    /// As [`past_edge_outline`].
+    pub fn past_edge(&self, room: f64) -> Result<[[f64; 2]; 4]> {
+        past_edge_outline(self.length, self.ends, &self.outline, self.other_side, room)
+    }
+}
+
+/// How far `along` a trace runs for each unit `across`, for the planar face at the vertex
+/// `v` that ends a round carried on past the face of normal `normal`: a face other than
+/// `own` whose plane holds `normal` ([`SQUARE`]) and crosses the edge no flatter than
+/// [`LEAN`]; of several, the nearest to square. A face square to the edge ([`SQUARE`]) has
+/// the trace 0 exactly, not its normal's rounding, so the slab between square ends is the
+/// rectangle to the last bit. `None` without one.
+fn end_trace(
+    k: &Kernel,
+    b: &Brep,
+    v: crate::topology::VertexId,
+    own: [FaceId; 2],
+    frame: [Vec3; 3],
+    tol: f64,
+) -> Result<Option<f64>> {
+    let [along, across, normal] = frame;
+    let mut best: Option<f64> = None;
+    for f in vertex::faces(b, v)? {
+        if own.contains(&f) {
+            continue;
+        }
+        let Some(n) = plane_normal(k, b, f, tol)? else {
+            continue;
+        };
+        let lean = n.dot(along);
+        if lean.abs() > 1.0 - SQUARE {
+            return Ok(Some(0.0));
+        }
+        if n.dot(normal).abs() > SQUARE || lean.abs() < LEAN {
+            continue;
+        }
+        let trace = -n.dot(across) / lean;
+        if best.is_none_or(|least| trace.abs() < least.abs()) {
+            best = Some(trace);
+        }
+    }
+    Ok(best)
+}
+
+/// The flat faces of the straight concave edge `e` that a round of radius `radius` can be
+/// carried on past, each with its slab: the face of the edge's blend edge use first. None
+/// where the construction does not apply: an edge that is not a straight line between two
+/// vertices, not between two faces, or not concave; a face of it that is not planar; an end
+/// of the edge without a planar face that ends the round for that face ([`end_trace`]); ends
+/// whose traces cross within the round's contact line ([`slab_outline`]). `radius` is how
+/// far the blend reaches from the edge: the contact line of a round lies `radius` times the
+/// tangent of half the angle between the two faces' normals from it, and no blend is taken
+/// to touch the face further off than the larger of the two.
+///
+/// # Errors
+/// [`SolidError::InvalidInput`] for a radius that is not finite and positive; the
+/// evaluators' and the topology queries' errors.
+pub fn carried_faces(k: &Kernel, b: &mut Brep, e: EdgeId, radius: f64) -> Result<Vec<CarriedFace>> {
+    if !(radius.is_finite() && radius > 0.0) {
+        return Err(SolidError::invalid_input(
+            OP,
+            "the radius is finite and positive",
+        ));
+    }
+    let (Some(start), Some(end)) = (edge::start_vertex(b, e)?, edge::end_vertex(b, e)?) else {
+        return Ok(Vec::new());
+    };
+    if start == end {
+        return Ok(Vec::new());
+    }
+    let (origin, tip) = (vertex::point(b, start)?, vertex::point(b, end)?);
+    let span = tip - origin;
+    let length = span.length();
+    if !(length > 0.0 && length.is_finite()) {
+        return Ok(Vec::new());
+    }
+    let along = span * (1.0 / length);
+    let Some(u0) = edge::blend_edgeuse(k, b, e)? else {
+        return Ok(Vec::new());
+    };
+    let Some(u1) = eu1::radial(b, u0)? else {
+        return Ok(Vec::new());
+    };
+    if !is_concave_edge(k, b, e)? {
+        return Ok(Vec::new());
+    }
+    let size = calculate_bounding_box(k, &mut *b, BoundingBoxOptions::default())?
+        .size()
+        .length();
+    if !(size > 0.0 && size.is_finite()) {
+        return Ok(Vec::new());
+    }
+    let tol = (size * 1e-9).max(1e-9);
+    // a straight line, whatever curve it is kept as (a prism's upright edge is a B-spline)
+    let straight = match edge::curve(b, e)? {
+        Some(c) => c.is_linear(k, tol, false)?.linear,
+        None => false,
+    };
+    if !straight {
+        return Ok(Vec::new());
+    }
+    let t = b.edge(e)?.interval.evaluate(0.5);
+    let sides = [outward(k, b, u0, t)?, outward(k, b, u1, t)?];
+    let own = [sides[0].0, sides[1].0];
+    let reach = 4.0 * (size + radius);
+    let mut out = Vec::new();
+    let [first, second] = sides;
+    for ((face, normal), (_, other)) in [(first, second), (second, first)] {
+        let across = normal.cross(along);
+        let other_side = if other.dot(across) < 0.0 { 1.0 } else { -1.0 };
+        if plane_normal(k, b, face, tol)?.is_none() || normal.dot(along).abs() > SQUARE {
+            continue;
+        }
+        // the face that ends the round at each end of the edge, for this face
+        let frame = [along, across, normal];
+        let (Some(at_start), Some(at_end)) = (
+            end_trace(k, b, start, own, frame, tol)?,
+            end_trace(k, b, end, own, frame, tol)?,
+        ) else {
+            continue;
+        };
+        // the contact line of a round between faces whose normals are an angle apart lies
+        // the radius times the tangent of half that angle from the edge
+        let cos = normal.dot(other).clamp(-1.0, 1.0);
+        let half_tan = ((1.0 - cos) / (1.0 + cos).max(f64::MIN_POSITIVE)).sqrt();
+        let need = radius * half_tan.max(1.0);
+        let Some(outline) = slab_outline(length, at_start, at_end, need, reach)? else {
+            continue;
+        };
+        out.push(CarriedFace {
+            face,
+            origin,
+            along,
+            across,
+            outline,
+            length,
+            ends: [at_start, at_end],
+            depth: [-reach, 0.0],
+            reach,
+            other_side,
+        });
+    }
+    Ok(out)
+}
+
+/// A closed loop of concave edges round a boss's foot on a flat face, and the slab that carries
+/// that face on past where it turns away ([`carried_loop`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct CarriedLoop {
+    /// Every planar face of the body in the loop's plane, facing the way the loop's face does:
+    /// the outline the material a round adds is kept over.
+    pub faces: Vec<FaceId>,
+    /// A point of the plane: the origin of the slab's frame.
+    pub origin: Point3,
+    /// The frame's first unit direction, in the plane.
+    pub x: Vec3,
+    /// The frame's second unit direction, in the plane: `x` × `y` is the face's outward normal.
+    pub y: Vec3,
+    /// The slab's outline in (`x`, `y`) from `origin`: the body's extent seen along the normal,
+    /// and a margin of twice the round's reach and more.
+    pub outline: [[f64; 2]; 4],
+    /// The slab's extent along the outward normal: from behind the plane to the plane.
+    pub depth: [f64; 2],
+}
+
+/// How close two unit normals' dot product comes to 1 for the faces to lie on one plane.
+const SAME_PLANE: f64 = 1e-9;
+
+/// Where a round of the edges `edges` (a closed loop round a boss's foot), reaching `reach`
+/// from them, can be built with the flat face it rolls on carried on behind its plane: every
+/// edge has a use on a planar face of one plane (a coplanar cut can split the face, and a small
+/// face of the foot may face the other way), and the edges close on themselves, each vertex at
+/// two of them. Round a boss's foot the round adds material over that plane only, so keeping
+/// what it adds within the plane's faces loses nothing past the edges. `None` where that does
+/// not apply: fewer than two edges, no common plane, a vertex not at exactly two of the edges,
+/// an edge that is not concave, or a body without size.
+///
+/// # Errors
+/// [`SolidError::InvalidInput`] for a reach that is not finite and positive; the evaluators'
+/// and the topology queries' errors.
+pub fn carried_loop(
+    k: &Kernel,
+    b: &mut Brep,
+    edges: &[EdgeId],
+    reach: f64,
+) -> Result<Option<CarriedLoop>> {
+    if !(reach.is_finite() && reach > 0.0) {
+        return Err(SolidError::invalid_input(
+            OP,
+            "the reach is finite and positive",
+        ));
+    }
+    let mut edges = edges.to_vec();
+    edges.sort_unstable();
+    edges.dedup();
+    if edges.len() < 2 {
+        return Ok(None);
+    }
+    let bounds = calculate_bounding_box(k, &mut *b, BoundingBoxOptions::default())?;
+    let size = bounds.size().length();
+    if !(size > 0.0 && size.is_finite()) {
+        return Ok(None);
+    }
+    let tol = size * 1e-6 + 1e-6;
+    let flat = (size * 1e-9).max(1e-9);
+    // Each edge's uses on planar faces: the outward normal at the edge's middle and a point of
+    // the plane (the edge's start).
+    let mut uses: Vec<Vec<(Vec3, Point3)>> = Vec::new();
+    for &e in &edges {
+        let Some(start) = edge::start_vertex(b, e)? else {
+            return Ok(None);
+        };
+        let at = vertex::point(b, start)?;
+        let Some(u0) = edge::blend_edgeuse(k, b, e)? else {
+            return Ok(None);
+        };
+        let Some(u1) = eu1::radial(b, u0)? else {
+            return Ok(None);
+        };
+        let t = b.edge(e)?.interval.evaluate(0.5);
+        let mut planes = Vec::new();
+        for u in [u0, u1] {
+            let (face, normal) = outward(k, b, u, t)?;
+            if plane_normal(k, b, face, flat)?.is_some() {
+                planes.push((normal, at));
+            }
+        }
+        uses.push(planes);
+    }
+    let on_plane = |a: (Vec3, Point3), c: (Vec3, Point3)| {
+        a.0.dot(c.0).abs() > 1.0 - SAME_PLANE && (c.1 - a.1).dot(a.0).abs() <= tol
+    };
+    let Some(first) = uses.first() else {
+        return Ok(None);
+    };
+    let Some((normal, origin)) = first.iter().copied().find(|&cand| {
+        uses.iter()
+            .all(|planes| planes.iter().any(|&p| on_plane(cand, p)))
+    }) else {
+        return Ok(None);
+    };
+    // A loop: each vertex at two of the edges (an edge closed on itself has none).
+    let mut at_vertex: std::collections::BTreeMap<crate::topology::VertexId, usize> =
+        std::collections::BTreeMap::new();
+    for &e in &edges {
+        let (Some(v0), Some(v1)) = (edge::start_vertex(b, e)?, edge::end_vertex(b, e)?) else {
+            return Ok(None);
+        };
+        if v0 != v1 {
+            *at_vertex.entry(v0).or_default() += 1;
+            *at_vertex.entry(v1).or_default() += 1;
+        }
+    }
+    if at_vertex.values().any(|&n| n != 2) {
+        return Ok(None);
+    }
+    // Round a convex edge (a pocket's rim) the round takes material off: carried on, the face
+    // would close the pocket, and nothing the round adds is there to keep.
+    for &e in &edges {
+        if !is_concave_edge(k, b, e)? {
+            return Ok(None);
+        }
+    }
+    // Every planar face of the body on that plane facing that way, read at one of its vertices.
+    let mut faces = Vec::new();
+    let vertices = b.vertex_list().to_vec();
+    for v in vertices {
+        let p = vertex::point(b, v)?;
+        if (p - origin).dot(normal).abs() > tol {
+            continue;
+        }
+        for f in vertex::faces(b, v)? {
+            if faces.contains(&f) || plane_normal(k, b, f, flat)?.is_none() {
+                continue;
+            }
+            if face_normal_at(k, b, f, p, tol)?.is_some_and(|n| n.dot(normal) > 1.0 - SAME_PLANE) {
+                faces.push(f);
+            }
+        }
+    }
+    if faces.is_empty() {
+        return Ok(None);
+    }
+    faces.sort_unstable();
+    let pick = if normal.x.abs() < 0.9 {
+        Vec3::new(1.0, 0.0, 0.0)
+    } else {
+        Vec3::new(0.0, 1.0, 0.0)
+    };
+    let x = pick - normal * pick.dot(normal);
+    let len = x.length();
+    if !(len > 0.0 && len.is_finite()) {
+        return Ok(None);
+    }
+    let x = x * (1.0 / len);
+    let y = normal.cross(x);
+    // The body's box seen along the normal, and a margin: the slab's size changes nothing but
+    // whether the round fits, as only the added material over the faces is kept.
+    let (lo, hi) = (bounds.min, bounds.max);
+    let (mut min, mut max) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
+    for i in 0..8_u8 {
+        let c = Point3::new(
+            if i & 1 == 0 { lo.x } else { hi.x },
+            if i & 2 == 0 { lo.y } else { hi.y },
+            if i & 4 == 0 { lo.z } else { hi.z },
+        );
+        let d = c - origin;
+        let q = [d.dot(x), d.dot(y)];
+        min = [min[0].min(q[0]), min[1].min(q[1])];
+        max = [max[0].max(q[0]), max[1].max(q[1])];
+    }
+    let margin = 2.0 * reach + size * 1e-3 + 1.0;
+    let (a, z) = (
+        [min[0] - margin, min[1] - margin],
+        [max[0] + margin, max[1] + margin],
+    );
+    Ok(Some(CarriedLoop {
+        faces,
+        origin,
+        x,
+        y,
+        outline: [[a[0], a[1]], [z[0], a[1]], [z[0], z[1]], [a[0], z[1]]],
+        depth: [-(2.0 * reach + 1.0), 0.0],
+    }))
+}
+
+/// Outward unit normal of `face` at `p` (within `accept` of its surface), or `None` when the
+/// face has no surface, no outer face use, no drop point within `accept`, or a degenerate
+/// normal.
+pub fn face_normal_at(
+    k: &Kernel,
+    b: &Brep,
+    face: FaceId,
+    p: Point3,
+    accept: f64,
+) -> Result<Option<Vec3>> {
+    let Some(surface) = b.face(face)?.surface.as_ref() else {
+        return Ok(None);
+    };
+    let Some(fu) = outer_faceuse(b, face)? else {
+        return Ok(None);
+    };
+    let sign = if b.faceuse(fu)?.orientation == OrientType::Same {
+        1.0
+    } else {
+        -1.0
+    };
+    let domain = surface.natural_uv_domain_with_nurb(k)?;
+    let dropped = surface.drop_point::<NoObject>(k, p, &domain, &DropPointOptions::default())?;
+    if !dropped.success || dropped.gap > accept {
+        return Ok(None);
+    }
+    let normal = surface.evaluate_normal(k, dropped.result_uv, KnotSide::Left, KnotSide::Left)?;
+    let len = normal.length();
+    if !(len > 0.0 && len.is_finite()) {
+        return Ok(None);
+    }
+    Ok(Some(normal * (sign / len)))
+}
+
+/// Whether `b` holds a planar face on the plane through `origin` with outward unit normal along
+/// `along` × `across` (matching the unit normal within `1 - 1e-6`, and a vertex of its first
+/// edge within `1e-4` of the plane).
+///
+/// # Errors
+/// [`SolidError::InvalidInput`] for non-finite frame vectors or collinear `along` and
+/// `across`; the topology and surface queries' errors.
+pub fn plane_face_survives(
+    k: &Kernel,
+    b: &Brep,
+    origin: Point3,
+    along: Vec3,
+    across: Vec3,
+) -> Result<bool> {
+    const SURVIVES_OP: &str = "blend::carried_face::plane_face_survives";
+    if ![
+        origin.x, origin.y, origin.z, along.x, along.y, along.z, across.x, across.y, across.z,
+    ]
+    .iter()
+    .all(|x| x.is_finite())
+    {
+        return Err(SolidError::invalid_input(
+            SURVIVES_OP,
+            "the origin and plane axes are finite",
+        ));
+    }
+    let raw = along.cross(across);
+    let len = raw.length();
+    if !(len > 0.0 && len.is_finite()) {
+        return Err(SolidError::invalid_input(
+            SURVIVES_OP,
+            "along and across span a plane",
+        ));
+    }
+    let n = raw * (1.0 / len);
+    let tol = b.tolerance().max(1e-9);
+    for &f in b.face_list() {
+        let Some(nat) = plane_normal(k, b, f, tol)? else {
+            continue;
+        };
+        let Some(fu) = outer_faceuse(b, f)? else {
+            continue;
+        };
+        let sign = if b.faceuse(fu)?.orientation == OrientType::Same {
+            1.0
+        } else {
+            -1.0
+        };
+        if (nat * sign).dot(n) <= 1.0 - 1e-6 {
+            continue;
+        }
+        let Some(first_edge) = face_p4::edges(b, f, None, false, None)?.into_iter().next() else {
+            continue;
+        };
+        let Some(v) = edge::start_vertex(b, first_edge)? else {
+            continue;
+        };
+        let p = vertex::point(b, v)?;
+        if (p - origin).dot(n).abs() < 1e-4 {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Midpoint and blend-face outward normal for each `(face, edge)` candidate in `rounded` whose
+/// edge tangent at its middle aligns with `along` (`|dir · along| > 0.99`).
+///
+/// # Errors
+/// [`SolidError::InvalidInput`] for a non-finite or zero `along`; the topology and surface
+/// queries' errors.
+pub fn rolled_edge_samples(
+    k: &Kernel,
+    rounded: &Brep,
+    candidates: &[(FaceId, EdgeId)],
+    along: Vec3,
+) -> Result<Vec<(Point3, Vec3)>> {
+    const SAMPLES_OP: &str = "blend::carried_face::rolled_edge_samples";
+    let len = along.length();
+    if !(len > 0.0 && len.is_finite()) {
+        return Err(SolidError::invalid_input(
+            SAMPLES_OP,
+            "along is finite and non-zero",
+        ));
+    }
+    let along = along * (1.0 / len);
+    let mut out = Vec::new();
+    for &(bf, ue) in candidates {
+        let Some(curve) = edge::curve(rounded, ue)? else {
+            continue;
+        };
+        let mid_t = rounded.edge(ue)?.interval.evaluate(0.5);
+        let Ok(pv) = curve.evaluate(k, mid_t, 1, true, false) else {
+            continue;
+        };
+        let [pos, deriv, ..] = pv.as_slice() else {
+            continue;
+        };
+        let dlen = deriv.length();
+        if !(dlen > 0.0 && dlen.is_finite()) {
+            continue;
+        }
+        let dir = *deriv * (1.0 / dlen);
+        if dir.dot(along).abs() <= 0.99 {
+            continue;
+        }
+        let p = Point3::new(pos.x, pos.y, pos.z);
+        if let Some(bn) = face_normal_at(k, rounded, bf, p, 1e-2)? {
+            out.push((p, bn));
+        }
+    }
+    Ok(out)
+}
+
+/// Whether any `(point, normal)` in `samples` meets `face` on `body` at an angle past half the
+/// kernel's angle tolerance from `face`'s outward normal at `point` (`0.25°`).
+///
+/// # Errors
+/// Those of the topology and surface queries.
+pub fn any_sample_tilted_from_face(
+    k: &Kernel,
+    body: &Brep,
+    face: FaceId,
+    samples: &[(Point3, Vec3)],
+) -> Result<bool> {
+    let cos_bound = crate::math::det::cos(0.25_f64.to_radians());
+    for &(p, bn) in samples {
+        if let Some(on) = face_normal_at(k, body, face, p, 1e-2)? {
+            if bn.dot(on) < cos_bound {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}

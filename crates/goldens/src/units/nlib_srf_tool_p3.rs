@@ -60,20 +60,21 @@ pub(crate) enum Src {
 }
 
 impl ::serde::Serialize for Src {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Src::Derived { base, elevate_u, elevate_v, insert_u, insert_v, split } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Src", 6)?;
-                __state.serialize_field("base", base)?;
-                __state.serialize_field("elevate_u", elevate_u)?;
-                __state.serialize_field("elevate_v", elevate_v)?;
-                __state.serialize_field("insert_u", insert_u)?;
-                __state.serialize_field("insert_v", insert_v)?;
-                __state.serialize_field("split", split)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "base", base)?;
+                ::serde::ser::entry(__sink, "elevate_u", elevate_u)?;
+                ::serde::ser::entry(__sink, "elevate_v", elevate_v)?;
+                ::serde::ser::entry(__sink, "insert_u", insert_u)?;
+                ::serde::ser::entry(__sink, "insert_v", insert_v)?;
+                ::serde::ser::entry(__sink, "split", split)?;
+                __sink.close_object()
             }
-            Src::Plain(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            Src::Plain(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -146,36 +147,33 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::RemoveAll { sur, tol, dir, inplace } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"remove_all")?;
-                __state.serialize_field("sur", sur)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("dir", dir)?;
-                __state.serialize_field("inplace", inplace)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"remove_all")?;
+                ::serde::ser::entry(__sink, "sur", sur)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                ::serde::ser::entry(__sink, "inplace", inplace)?;
+                __sink.close_object()
             }
             Inputs::Join { sur1, sur2, dir, tol, mode } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"join")?;
-                __state.serialize_field("sur1", sur1)?;
-                __state.serialize_field("sur2", sur2)?;
-                __state.serialize_field("dir", dir)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("mode", mode)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"join")?;
+                ::serde::ser::entry(__sink, "sur1", sur1)?;
+                ::serde::ser::entry(__sink, "sur2", sur2)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "mode", mode)?;
+                __sink.close_object()
             }
             Inputs::Compatible { surs, dir } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"compatible")?;
-                __state.serialize_field("surs", surs)?;
-                __state.serialize_field("dir", dir)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"compatible")?;
+                ::serde::ser::entry(__sink, "surs", surs)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                __sink.close_object()
             }
         }
     }

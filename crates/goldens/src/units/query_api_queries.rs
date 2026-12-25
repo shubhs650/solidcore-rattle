@@ -52,21 +52,20 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 2 + usize::from(!Option::is_none(&self.other_box)) + usize::from(!Option::is_none(&self.expected_relationship)) + usize::from(!std::ops::Not::not(&self.live)))?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("data", &self.data)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "data", &self.data)?;
         if !Option::is_none(&self.other_box) {
-            __state.serialize_field("other_box", &self.other_box)?;
+            ::serde::ser::entry(__sink, "other_box", &self.other_box)?;
         }
         if !Option::is_none(&self.expected_relationship) {
-            __state.serialize_field("expected_relationship", &self.expected_relationship)?;
+            ::serde::ser::entry(__sink, "expected_relationship", &self.expected_relationship)?;
         }
         if !std::ops::Not::not(&self.live) {
-            __state.serialize_field("live", &self.live)?;
+            ::serde::ser::entry(__sink, "live", &self.live)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -1136,6 +1135,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod wr57_tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::geom::vector2d::Point2;
 

@@ -3,6 +3,7 @@ load("@rattle//bazel:rules.bzl", "rattle_library")
 
 rattle_library(
     name = "serde_json",
+    const_eval = True,
     crate_edition = "2024",
     root = "src/lib.rs",
     deps = [

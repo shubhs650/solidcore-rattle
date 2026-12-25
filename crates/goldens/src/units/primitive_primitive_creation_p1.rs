@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Runner for primitive maps, pivot selection and path helpers, ported from upstream
 //! `PrimitiveCreation`; checked against its golden.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};
 use serde_json::Value;
 use solidcore::curve::curve::Curve;
@@ -21,12 +24,11 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("data", &self.data)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "data", &self.data)?;
+        __sink.close_object()
     }
 }
 
@@ -735,6 +737,9 @@ impl UnitDiff for Runner {
 #[cfg(test)]
 mod moved_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[derive(Debug, Clone, Copy, PartialEq)]

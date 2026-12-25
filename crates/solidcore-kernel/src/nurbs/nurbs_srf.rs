@@ -2,7 +2,7 @@
 //! What `nurbs::nurbs_srf` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::assign_op_pattern)]
 
-pub use ::solidcore_geometry::nurbs::nurbs_srf::*;
+pub use ::solidcore_geometry1::nurbs::nurbs_srf::*;
 
 use crate::error::{nurbs::NurbsFailure, Result, SolidError};
 use crate::geom::extent1d::Extent1d;

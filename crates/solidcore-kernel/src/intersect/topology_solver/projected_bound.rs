@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::topology_solver::projected_bound` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::topology_solver::projected_bound::*;
+pub use ::solidcore_brep3::intersect::topology_solver::projected_bound::*;
 
 use crate::blend::fillet_section::certificate::{knot_cuts, nurbs_partials_over_piece};
 use crate::blend::fillet_section::interval::Ivl;
@@ -33,8 +33,8 @@ pub(super) use super::projected_residual::maximum_is_bounded;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::math::det;
 

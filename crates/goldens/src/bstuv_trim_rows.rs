@@ -36,6 +36,9 @@
     clippy::panic,
     clippy::print_stderr
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::curve::{Curve, CurveKind};
 use solidcore::kernel::Kernel;

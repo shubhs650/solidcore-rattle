@@ -5,6 +5,9 @@
 //! Built for the tests only: what is here exists only because of how the database wrote its files (its ids, the
 //! words of its notes, the precision the collection stored a pitch with). A program that uses the library has no
 //! need of it.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{Class, ClassLimits, Series, Thread, ACME_HEIGHT, STUB_HEIGHT};
 use crate::threads::num::py_round;

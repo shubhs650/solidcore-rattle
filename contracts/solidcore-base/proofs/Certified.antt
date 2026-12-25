@@ -1,0 +1,153 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What comparing a rounded float with a tolerance says of the exact number
+from Rattle.core.specs.Numbers.F64.Plain use is_finite
+from Rattle.solidcore_base.specs use TellsAtMost
+from Rattle.solidcore_base.types use
+    No, Yes, geom-certified-Bounded as Bounded
+from RattleFloats.Proofs.Compare use eq_iff, le_iff, lt_iff
+from RattleFloats.Proofs.ErrorFree use Good, Held-val, canonicalize_finite
+from RattleFloats.Proofs.FloatOps use Gives, Made, add_made, round_gives, sub_made
+from RattleFloats.Proofs.Fractions use //_same
+from RattleFloats.Proofs.Patterns use Good_in_range
+from RattleFloats.Proofs.Rounding use fl_mono
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, fl, largest, val
+from RattleIeee.Arithmetic use add, sub
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Compare use eq, le, lt
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan, with_sign
+from RattleIeee.Round use round
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Signs use with_sign-round
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, neg, ℚ, 𝟘, ◌+◌, ◌-◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, stable, ℚ_algebra, ≤_dec
+from reals.Solver.Order use neg-≤-abs, ≤-abs
+from std.Bool use Bool, false, true
+from std.Logic use inl, inr
+from std.Path use ap, ap₂, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+pub finite_if : (x : Float) → is_finite x ≡ true → IsFinite x
+unfolding is_finite
+finite_if (fin _ _ _) _ = tt
+finite_if (inf _) is = absurd (cc only is)
+finite_if (nan _ _ _) is = absurd (cc only is)
+
+gives : {r : Float} {q : ℚ} → Made binary64 r q → Gives binary64 r q
+gives (s, a, c, positive, result, value) =
+    subst₂ (Gives binary64) (sym result) (sym value) (round_gives binary64 s a c positive)
+
+zero_is : val (float_of_bits binary64 0) ≡ 𝟘
+unfolding val
+zero_is = //_same _ _ _ _ omega omega omega
+
+-- An infinity is made only from a number beyond the largest float on its side.
+overflowed_down : (q : ℚ) → Made binary64 (inf true) q → neg (largest binary64) ≤ q → ⊥
+overflowed_down q made least = elim (≤_dec q (largest binary64)) [
+  | inl most ↦ (gives made (inl (least, most))).0
+  | inr beyond ↦ wrong_side made beyond
+]
+  where
+    wrong_side : Made binary64 (inf true) q → (q ≤ largest binary64 → ⊥) → ⊥
+    wrong_side (true, a, c, _, _, value) beyond =
+        beyond (lin (value & //_nonneg a c) (reify atom) unfold follows in tt)
+    wrong_side (false, a, c, _, result, _) _ =
+        let same : with_sign false (inf true) ≡ inf true =
+          ap (with_sign false) result ∙ with_sign-round false binary64 false a c ∙ sym result in
+        cc only same
+
+overflowed_up : (q : ℚ) → Made binary64 (inf false) q → q ≤ largest binary64 → ⊥
+overflowed_up q made most = elim (≤_dec (neg (largest binary64)) q) [
+  | inl least ↦ (gives made (inl (least, most))).0
+  | inr beyond ↦ wrong_side made beyond
+]
+  where
+    wrong_side : Made binary64 (inf false) q → (neg (largest binary64) ≤ q → ⊥) → ⊥
+    wrong_side (false, a, c, _, _, value) beyond =
+        beyond (lin (value & //_nonneg a c) (reify atom) unfold follows in tt)
+    wrong_side (true, a, c, _, result, _) _ =
+        let same : with_sign true (inf false) ≡ inf false =
+          ap (with_sign true) result ∙ with_sign-round true binary64 true a c ∙ sym result in
+        cc only same
+
+-- Rounding is monotone and `tol` is a float: a rounded number strictly to one side of it comes from one on that side.
+mod _ (tol : Float) (good : Good tol) (q : ℚ) where
+  before : (r y : Float) → canonicalize r ≡ y → Made binary64 y q → lt r tol ≡ true → q < val tol
+  before (fin s m e) y is made below reaches =
+      let value : val (fin s m e) ≡ fl binary64 q = (gives (subst (λ z. Made binary64 z q) (sym is) made) (inr tt)).1 in
+      (lt_iff (fin s m e) tol tt good.0).0 (subst T (sym below) tt)
+        (subst₂ ◌≤◌ (Held-val tol good) (sym value) (fl_mono binary64 _ _ reaches))
+  before (inf true) y is made _ reaches =
+      overflowed_down q (subst (λ z. Made binary64 z q) (sym is) made)
+        (lin ((Good_in_range tol good).0 & reaches) (reify atom) unfold follows in tt)
+  before (inf false) y _ _ below _ = no_less tol good.0 below
+    where
+      no_less : (x : Float) → IsFinite x → lt (inf false) x ≡ true → ⊥
+      no_less (fin _ _ _) _ is = cc only is
+      no_less (inf _) never _ = never
+      no_less (nan _ _ _) never _ = never
+  before (nan _ _ _) y _ _ below _ = cc only below
+
+  beyond : (r y : Float) → canonicalize r ≡ y → Made binary64 y q → lt tol r ≡ true → val tol < q
+  beyond (fin s m e) y is made above reaches =
+      let value : val (fin s m e) ≡ fl binary64 q = (gives (subst (λ z. Made binary64 z q) (sym is) made) (inr tt)).1 in
+      (lt_iff tol (fin s m e) good.0 tt).0 (subst T (sym above) tt)
+        (subst₂ ◌≤◌ (sym value) (Held-val tol good) (fl_mono binary64 _ _ reaches))
+  beyond (inf false) y is made _ reaches =
+      overflowed_up q (subst (λ z. Made binary64 z q) (sym is) made)
+        (lin ((Good_in_range tol good).1 & reaches) (reify atom) unfold follows in tt)
+  beyond (inf true) y _ _ above _ = no_more tol good.0 above
+    where
+      no_more : (x : Float) → IsFinite x → lt x (inf true) ≡ true → ⊥
+      no_more (fin _ _ _) _ is = cc only is
+      no_more (inf _) never _ = never
+      no_more (nan _ _ _) never _ = never
+  beyond (nan _ _ _) y _ _ above _ = no_more tol above
+    where
+      no_more : {s : Bool} {k m : _} → (x : Float) → lt x (nan s k m) ≡ true → ⊥
+      no_more (fin _ _ _) is = cc only is
+      no_more (inf _) is = cc only is
+      no_more (nan _ _ _) is = cc only is
+
+-- ---- Comparing a certified value
+
+mod _ (b : Bounded) (tol : Float)
+    (fine : IsFinite b.value) (bound_fine : IsFinite b.bound)
+    (fit : T (fits binary64 b.value)) (bound_fit : T (fits binary64 b.bound)) (tol_fit : T (fits binary64 tol)) where
+  same : rounded binary64 b.value ≡ b.value
+  same = rounded_same binary64 b.value fit ∙ canonicalize_finite b.value fine
+
+  bound_same : rounded binary64 b.bound ≡ b.bound
+  bound_same = rounded_same binary64 b.bound bound_fit ∙ canonicalize_finite b.bound bound_fine
+
+  pub sum_before : (r : Float)
+      → canonicalize r ≡ add binary64 (rounded binary64 b.value) (rounded binary64 b.bound)
+      → lt r tol ≡ true
+      → TellsAtMost b tol Yes
+  sum_before r is below tol_fine q allows =
+      let less = before tol (tol_fine, tol_fit) (val b.value + val b.bound) r _
+        (is ∙ ap₂ (add binary64) same bound_same) (add_made binary64 b.value b.bound fine bound_fine) below in
+      let near = allows fine bound_fine in
+      stable _ _ λ more. less (
+        lin (more & near & neg-≤-abs ℚ_algebra (val b.value - q)) (reify atom) unfold follows in tt)
+
+  pub difference_beyond : (r : Float)
+      → canonicalize r ≡ sub binary64 (rounded binary64 b.value) (rounded binary64 b.bound)
+      → lt tol r ≡ true
+      → TellsAtMost b tol No
+  difference_beyond r is above tol_fine q allows most =
+      let more = beyond tol (tol_fine, tol_fit) (val b.value - val b.bound) r _
+        (is ∙ ap₂ (sub binary64) same bound_same) (sub_made binary64 b.value b.bound fine bound_fine) above in
+      more (lin (most & allows fine bound_fine & ≤-abs ℚ_algebra (val b.value - q))
+        (reify atom) unfold follows in tt)
+
+  pub exact_most : eq b.bound (float_of_bits binary64 0) ≡ true → le b.value tol ≡ true → TellsAtMost b tol Yes
+  exact_most none most tol_fine q allows =
+      let nothing : val b.bound ≡ 𝟘 =
+        (eq_iff b.bound (float_of_bits binary64 0) bound_fine tt).0 (subst T (sym none) tt) ∙ zero_is in
+      let below = (le_iff b.value tol fine tol_fine).0 (subst T (sym most) tt) in
+      lin (nothing & below & allows fine bound_fine & neg-≤-abs ℚ_algebra (val b.value - q))
+        (reify atom) unfold follows in tt

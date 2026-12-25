@@ -1,0 +1,241 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The proofs of what `specs/` promises. The lemmas about bit patterns follow those of Rattle's core library (Apache-2.0).
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use suc, ℕ, ◌%◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+use Rattle.solidcore_numerics.crate.needs {𝓁} as needs
+from Rattle.solidcore_numerics.specs use IsNextDown, IsNextUp
+from Rattle.core.specs.Numbers.F64.Methods use rank, zero
+from RattleIeee.Bits use hid, nan_bits, of_bits, of_fields, to_bits, top
+from RattleIeee.Compare use eq, lt
+from RattleIeee.Float use Float, binary64, fin, inf, is_nan, is_sign_negative, nan, neg, with_sign
+from RattleIntegers.Integer use negsuc, pos, ℤ, ◌+ℤ◌
+from RattleSep.Proofs.Ieee.Bits use nan_bits_is, of_bits-to_bits, to_bits-of_bits
+from RattleSep.Proofs.Ieee.Class use fits, is_sign_negative-with_sign
+from RattleTriples.Tests use T
+from native.Bool use leb
+from std.Bool use Bool, cond, false, not, true
+from std.Logic use inl, inr
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- ---- What each branch says about the argument.
+nan_is_no_less : (x : Float) → is_nan x ≡ true → lt x (inf false) ≡ false
+nan_is_no_less (nan _ _ _) _ = refl
+nan_is_no_less (inf _) never = absurd (cc only never)
+nan_is_no_less (fin _ _ _) never = absurd (cc only never)
+
+top_is_no_less : (x : Float) → eq x (inf false) ≡ true → lt x (inf false) ≡ false
+top_is_no_less (nan _ _ _) _ = refl
+top_is_no_less (inf true) never = absurd (cc only never)
+top_is_no_less (inf false) _ = refl
+top_is_no_less (fin _ _ _) never = absurd (cc only never)
+
+other_is_less : (x : Float) → is_nan x ≡ false → eq x (inf false) ≡ false → lt x (inf false) ≡ true
+other_is_less (nan _ _ _) never _ = absurd (cc only never)
+other_is_less (inf true) _ _ = refl
+other_is_less (inf false) _ never = absurd (cc only never)
+other_is_less (fin _ _ _) _ _ = refl
+
+above_zero : (x : Float) → lt zero x ≡ true → is_sign_negative x ≡ false
+above_zero (nan _ _ _) never = absurd (cc only never)
+above_zero (inf true) never = absurd (cc only never)
+above_zero (inf false) _ = refl
+above_zero (fin true _ _) never = absurd (cc only never)
+above_zero (fin false _ _) _ = refl
+
+below_zero : (x : Float) → is_nan x ≡ false → eq x zero ≡ false → lt zero x ≡ false → is_sign_negative x ≡ true
+below_zero (nan _ _ _) never _ _ = absurd (cc only never)
+below_zero (inf true) _ _ _ = refl
+below_zero (inf false) _ _ never = absurd (cc only never)
+below_zero (fin true _ _) _ _ _ = refl
+below_zero (fin false m e) _ differs above = absurd (grind only (differs, above))
+
+-- ---- The order by bits, for the format of an `f64`.
+abbrev place : ℕ → ℤ
+place bits = cond (leb (2 ^ 63) bits) (negsuc (bits % 2 ^ 63)) (pos (bits % 2 ^ 63))
+
+sign_of_fields : (s : Bool) (x y : ℕ) → is_sign_negative (of_fields binary64 s x y) ≡ s
+sign_of_fields s x y =
+    let same : with_sign s (of_fields binary64 s x y) ≡ of_fields binary64 s x y = grind_qf only in
+    rw same at (is_sign_negative-with_sign s (of_fields binary64 s x y))
+
+fields_sign : (bits : ℕ) → is_sign_negative (of_bits binary64 bits) ≡ leb (2 ^ 63) bits
+fields_sign bits = sign_of_fields (leb (2 ^ 63) bits) (bits % 2 ^ 63 / hid binary64) (bits % hid binary64)
+
+zero_fields : (s : Bool) → eq (of_fields binary64 s 0 0) zero ≡ true
+zero_fields true = refl
+zero_fields false = refl
+
+mod _ (x : Float) (bits : ℕ) (fitting : T (fits binary64 x)) (is : bits ≡ to_bits binary64 x) where
+  back : of_bits binary64 bits ≡ x
+  back = ap (of_bits binary64) is ∙ of_bits-to_bits binary64 x fitting
+
+  sign : is_sign_negative x ≡ leb (2 ^ 63) bits
+  sign = ap is_sign_negative (sym back) ∙ fields_sign bits
+
+  placed : rank binary64 x ≡ place bits
+  placed =
+      ap (λ s. cond s (negsuc (to_bits binary64 x % 2 ^ 63)) (pos (to_bits binary64 x % 2 ^ 63))) sign
+      ∙ ap (λ b. cond (leb (2 ^ 63) bits) (negsuc (b % 2 ^ 63)) (pos (b % 2 ^ 63))) (sym is)
+
+  has_room : is_nan x ≡ false → bits % 2 ^ 63 + 1 < 2 ^ 63
+  has_room number =
+      let good : nan_bits binary64 bits ≡ false = nan_bits_is binary64 bits ∙ ap is_nan back ∙ number in
+      grind only good
+
+  is_sized : eq x zero ≡ false → 1 ≤ bits % 2 ^ 63
+  is_sized differs = go (bits % 2 ^ 63) refl
+    where
+      go : (size : ℕ) → bits % 2 ^ 63 ≡ size → 1 ≤ size
+      go (suc _) _ = omega
+      go ℕ.zero none =
+          let field : bits % 2 ^ 63 / hid binary64 ≡ 0 = omega only none in
+          let digits : bits % hid binary64 ≡ 0 = omega only none in
+          let same : of_fields binary64 (leb (2 ^ 63) bits) 0 0 ≡ x =
+            (λ i. of_fields binary64 (leb (2 ^ 63) bits) (sym field i) (sym digits i)) ∙ back in
+          absurd (cc only (ap (λ v. eq v zero) same, zero_fields (leb (2 ^ 63) bits), differs))
+
+rank_of_bits : (bits : ℕ) → bits < 2 ^ 64 → rank binary64 (of_bits binary64 bits) ≡ place bits
+rank_of_bits bits small =
+    ap (λ s. cond s (negsuc (to_bits binary64 (of_bits binary64 bits) % 2 ^ 63)) (pos (to_bits binary64 (of_bits binary64 bits) % 2 ^ 63)))
+      (fields_sign bits)
+    ∙ ap (λ b. cond (leb (2 ^ 63) bits) (negsuc (b % 2 ^ 63)) (pos (b % 2 ^ 63))) (to_bits-of_bits binary64 bits small)
+
+pub next_up-returns : needs.next_up-returns-goal
+next_up-returns it =
+    let x = it.args.x in
+    let fitting = it.ranges.x.0 in
+    elim it.after-if-is_nan.branch [
+      | inl same ↦ elim same.after-if-is_nan-2.branch [
+          | inl way ↦ rw (nan_is_no_less x (sym it.is_nan.ensures.value ∙ way.if-is_nan.is), same.value-is) refl
+          | inr way ↦ rw (top_is_no_less x way.if-x-eq.is, same.value-is) refl
+        ]
+      | inr other ↦
+          let number : is_nan x ≡ false = sym it.is_nan.ensures.value ∙ other.if-is_nan.is in
+          rw (other_is_less x number other.if-x-eq.is, other.value-is) (elim other.if-x-eq0.branch [
+            | inl none ↦ rw (none.if-x-eq0.is, none.value-is, none.from_bits.ensures.value) refl
+            | inr some ↦ rw (some.if-x-eq0.is, some.value-is) (elim some.if-x-gt0.branch [
+                | inl plus ↦
+                    let bits = plus.to_bits.result in
+                    let is = plus.to_bits.ensures.value in
+                    let side : leb (2 ^ 63) bits ≡ false = sym (sign x bits fitting is) ∙ above_zero x plus.if-x-gt0.is in
+                    let room = has_room x bits fitting is number in
+                    rw (plus.value-is, plus.from_bits-then-x-gt0.ensures.value, placed x bits fitting is)
+                      (rank_of_bits (bits + 1) plus.add.passed ∙ grind only (side, room))
+                | inr minus ↦
+                    let bits = minus.to_bits-else-x-gt0.result in
+                    let most = minus.to_bits-else-x-gt0.range in
+                    let is = minus.to_bits-else-x-gt0.ensures.value in
+                    let side : leb (2 ^ 63) bits ≡ true =
+                      sym (sign x bits fitting is) ∙ below_zero x number some.if-x-eq0.is minus.if-x-gt0.is in
+                    let sized = is_sized x bits fitting is some.if-x-eq0.is in
+                    rw (minus.value-is, minus.from_bits-else-x-gt0.ensures.value, placed x bits fitting is)
+                      (rank_of_bits (bits - 1) (omega only most) ∙ grind only (side, sized, most))
+              ])
+          ])
+    ]
+
+-- ---- A sign turns the order round.
+opposite : ℤ → ℤ
+opposite (pos n) = negsuc n
+opposite (negsuc n) = pos n
+
+sized_alike : (s : Bool) (n : ℕ) → (cond (not s) (2 ^ 63) 0 + n) % 2 ^ 63 ≡ (cond s (2 ^ 63) 0 + n) % 2 ^ 63
+sized_alike true _ = omega
+sized_alike false _ = omega
+
+sized_alike_twice : (s : Bool) (m n : ℕ)
+    → (cond (not s) (2 ^ 63) 0 + m + n) % 2 ^ 63 ≡ (cond s (2 ^ 63) 0 + m + n) % 2 ^ 63
+sized_alike_twice true _ _ = omega
+sized_alike_twice false _ _ = omega
+
+by_side : (s : Bool) (n : ℕ) → cond (not s) (negsuc n) (pos n) ≡ opposite (cond s (negsuc n) (pos n))
+unfolding opposite
+by_side true _ = refl
+by_side false _ = refl
+
+turned : (s : Bool) (x : Float) → is_sign_negative x ≡ s
+    → is_sign_negative (neg x) ≡ not s
+    → to_bits binary64 (neg x) % 2 ^ 63 ≡ to_bits binary64 x % 2 ^ 63
+    → rank binary64 (neg x) ≡ opposite (rank binary64 x)
+turned s x side other same =
+    let size = to_bits binary64 x % 2 ^ 63 in
+    (λ i. cond (other i) (negsuc (same i)) (pos (same i)))
+    ∙ by_side s size
+    ∙ ap (λ t. opposite (cond t (negsuc size) (pos size))) (sym side)
+
+rank-neg : (x : Float) → rank binary64 (neg x) ≡ opposite (rank binary64 x)
+rank-neg (nan s q p) = turned s (nan s q p) refl refl (sized_alike s _)
+rank-neg (inf s) = turned s (inf s) refl refl (sized_alike s _)
+rank-neg (fin s m e) = turned s (fin s m e) refl refl (sized_alike_twice s _ _)
+
+neg-neg : (x : Float) → neg (neg x) ≡ x
+neg-neg (nan true _ _) = refl
+neg-neg (nan false _ _) = refl
+neg-neg (inf true) = refl
+neg-neg (inf false) = refl
+neg-neg (fin true _ _) = refl
+neg-neg (fin false _ _) = refl
+
+below_top : (x : Float) → lt (neg x) (inf false) ≡ lt (inf true) x
+below_top (nan _ _ _) = refl
+below_top (inf true) = refl
+below_top (inf false) = refl
+below_top (fin _ _ _) = refl
+
+still_zero : (x : Float) → eq (neg x) zero ≡ eq x zero
+still_zero (nan _ _ _) = refl
+still_zero (inf _) = refl
+still_zero (fin true _ _) = grind only
+still_zero (fin false _ _) = grind only
+
+nan_is_no_more : (x : Float) → is_nan x ≡ true → lt (inf true) x ≡ false
+nan_is_no_more (nan _ _ _) _ = refl
+nan_is_no_more (inf _) never = absurd (cc only never)
+nan_is_no_more (fin _ _ _) never = absurd (cc only never)
+
+one_less : (r : ℤ) → opposite (r +ℤ pos 1) +ℤ pos 1 ≡ opposite r
+unfolding opposite
+one_less (pos _) = grind only
+one_less (negsuc ℕ.zero) = refl
+one_less (negsuc (suc _)) = grind only
+
+-- What `next_up` promises of -x, said of x.
+mirrored : (x y : Float) → IsNextUp (neg x) y → IsNextDown x (neg y)
+mirrored x y up = go (lt (inf true) x) refl
+  where
+    turned_back : (e : Bool) → neg (cond e zero (neg x)) ≡ cond e (neg zero) x
+    turned_back true = refl
+    turned_back false = neg-neg x
+
+    go : (test : Bool)
+        → lt (inf true) x ≡ test
+        → cond test (rank binary64 (neg y) +ℤ pos 1 ≡ rank binary64 (cond (eq x zero) (neg zero) x)) (neg y ≡ x)
+    go true is =
+        let base = cond (eq x zero) zero (neg x) in
+        let up' : rank binary64 y ≡ rank binary64 base +ℤ pos 1 = rw (below_top x ∙ is, still_zero x) at up in
+        ap (λ r. r +ℤ pos 1) (rank-neg y ∙ ap opposite up')
+        ∙ one_less (rank binary64 base)
+        ∙ sym (rank-neg base)
+        ∙ ap (rank binary64) (turned_back (eq x zero))
+    go false is =
+        let same : y ≡ neg x = rw (below_top x ∙ is) at up in
+        ap neg same ∙ neg-neg x
+
+pub next_down-returns : needs.next_down-returns-goal
+next_down-returns it =
+    let x = it.args.x in
+    elim it.if-is_nan.branch [
+      | inl way ↦ rw (nan_is_no_more x (sym it.is_nan.ensures.value ∙ way.if-is_nan.is), way.value-is) refl
+      | inr way ↦ rw way.value-is (mirrored x way.next_up.result way.next_up.ensures.value)
+    ]
+
+pub next_down-returns-clause-mirrored : needs.next_down-returns-clause-mirrored-goal
+next_down-returns-clause-mirrored it =
+    let x = it.args.x in
+    elim it.if-is_nan.branch [
+      | inl way ↦
+          rw (below_top x ∙ nan_is_no_more x (sym it.is_nan.ensures.value ∙ way.if-is_nan.is), way.value-is) refl
+      | inr way ↦ rw (way.value-is, neg-neg way.next_up.result) way.next_up.ensures.value
+    ]

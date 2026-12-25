@@ -38,6 +38,7 @@ pub mod eigen;
 pub mod ellipse_distance;
 pub mod emboss_patch;
 pub mod endpoint_incidence;
+#[cfg_attr(target_feature = "sse2", path = "exact.rustc.rs")]
 pub mod exact;
 pub mod expected_measure;
 pub mod extrude;
@@ -92,6 +93,7 @@ pub mod symmetry;
 pub mod torus_view;
 pub mod values;
 pub mod vec_geom;
+#[cfg_attr(target_feature = "sse2", path = "vector.rustc.rs")]
 pub mod vector;
 pub mod view_orientation;
 

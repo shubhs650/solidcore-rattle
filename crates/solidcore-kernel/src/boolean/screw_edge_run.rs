@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::screw_edge_run` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::boolean::screw_edge_run::*;
+pub use ::solidcore_brep1::boolean::screw_edge_run::*;
 
 use crate::error::boolean::BooleanFailure;
 use crate::error::{Result, SolidError};

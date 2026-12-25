@@ -272,6 +272,9 @@ pub fn bodies_touch_along_line(a: &Body, b: &Body, tol: f64) -> Result<bool> {
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::body::make_box;
 

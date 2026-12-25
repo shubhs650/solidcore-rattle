@@ -10,6 +10,9 @@
 //! net is that flat ([`plane_within`], `IsPlanar` within a hundredth of the B-rep's tolerance,
 //! [`wall_flatness`]) takes the plane, and its UV trims are made again from its edges' 3D curves
 //! (`ReplaceSurface` with `bCreateUVTrimCurves`).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_cliff_overflow::{plane_within, PlaneFrame};
 use crate::error::{EntityRef, Result};
@@ -198,6 +201,9 @@ pub fn flat_spline_plane_within(k: &Kernel, surface: &Surface, tol_3d: f64) -> O
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::axes;
     use crate::blend::fillet_cliff_overflow::PlaneFrame;
     use crate::curve::curve::Curve;

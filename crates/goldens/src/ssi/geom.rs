@@ -8,6 +8,9 @@
 //!
 //! Deviations: `param_distance` ranks the grid seeds with a stable sort (numpy's
 //! `argsort` is not stable; only exact ties can differ).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

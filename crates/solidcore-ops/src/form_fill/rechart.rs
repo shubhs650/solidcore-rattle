@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Record-vector façade for exact tensor atlas preparation and qualification.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 pub use super::Tensor;
 pub use kernel::{atlas_domains, quarters, rectangle, restricted, singular_corner, trim, Trim};
 use solidcore::geom::form_fill::rechart::chart as kernel;

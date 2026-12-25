@@ -1,14 +1,14 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::validation::spatial` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::validation::spatial::*;
+pub use ::solidcore_brep1::topology::brep::validation::spatial::*;
 use crate::geom::extent3d::Extent3d;
 use crate::math::Point3;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     #[test]
     fn candidates_preserve_order_and_boundaries() {
@@ -34,8 +34,8 @@ use crate::methods::*;
 
 #[cfg(test)]
 pub mod numeric_tests {
-
 use crate::methods::*;
+
     use super::*;
     #[test]
     fn spatial_pruning_never_removes_a_native_closer_than_match() {

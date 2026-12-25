@@ -10,6 +10,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::cancel::{within, CancelToken};
 use solidcore_ops::curve::{closest_point, closest_point_over, ellipse_closest, EllipseTarget};

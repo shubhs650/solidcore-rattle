@@ -19,6 +19,9 @@
 //! identities. Primitive arguments outside the constructors' input contract
 //! ([`write_rejection`]) are rejected. Besides the fixtures, [`WRITE_GENERATED`] such
 //! cases are generated from their own seeds (the other generated cases do not move).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 use solidcore::curve::curve::Curve;
@@ -118,55 +121,62 @@ enum Body {
 }
 
 impl ::serde::Serialize for Body {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Body::Null => __serializer.serialize_unit_variant("Body", 0, "null"),
+            Body::Null => __sink.put_variant("null"),
             Body::File { file } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 1, "file", 1)?;
-                __state.serialize_field("file", file)?;
-                __state.end()
+                __sink.open_variant("file")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::Box { size, fillet } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 2, "box", 2)?;
-                __state.serialize_field("size", size)?;
-                __state.serialize_field("fillet", fillet)?;
-                __state.end()
+                __sink.open_variant("box")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                ::serde::ser::entry(__sink, "fillet", fillet)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::Cylinder { radius, height } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 3, "cylinder", 2)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_variant("cylinder")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::Cone { radius_base, radius_top, height } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 4, "cone", 3)?;
-                __state.serialize_field("radius_base", radius_base)?;
-                __state.serialize_field("radius_top", radius_top)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_variant("cone")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "radius_base", radius_base)?;
+                ::serde::ser::entry(__sink, "radius_top", radius_top)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::Sphere { radius } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 5, "sphere", 1)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_variant("sphere")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::Torus { major, minor } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 6, "torus", 2)?;
-                __state.serialize_field("major", major)?;
-                __state.serialize_field("minor", minor)?;
-                __state.end()
+                __sink.open_variant("torus")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "major", major)?;
+                ::serde::ser::entry(__sink, "minor", minor)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::MixedBox { size } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 7, "mixed_box", 1)?;
-                __state.serialize_field("size", size)?;
-                __state.end()
+                __sink.open_variant("mixed_box")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -337,49 +347,44 @@ enum Op {
 }
 
 impl ::serde::Serialize for Op {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Op::ReadBrep { file, rebuild, ascii } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 4)?;
-                __state.serialize_field("op", &"read_brep")?;
-                __state.serialize_field("file", file)?;
-                __state.serialize_field("rebuild", rebuild)?;
-                __state.serialize_field("ascii", ascii)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"read_brep")?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                ::serde::ser::entry(__sink, "rebuild", rebuild)?;
+                ::serde::ser::entry(__sink, "ascii", ascii)?;
+                __sink.close_object()
             }
             Op::ReadPart { file, prefill } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 3)?;
-                __state.serialize_field("op", &"read_part")?;
-                __state.serialize_field("file", file)?;
-                __state.serialize_field("prefill", prefill)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"read_part")?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                ::serde::ser::entry(__sink, "prefill", prefill)?;
+                __sink.close_object()
             }
             Op::TurnToNurbs { body } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 2)?;
-                __state.serialize_field("op", &"turn_to_nurbs")?;
-                __state.serialize_field("body", body)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"turn_to_nurbs")?;
+                ::serde::ser::entry(__sink, "body", body)?;
+                __sink.close_object()
             }
             Op::RoundTrip { size, ascii, rebuild, foreign_naming } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 5)?;
-                __state.serialize_field("op", &"round_trip")?;
-                __state.serialize_field("size", size)?;
-                __state.serialize_field("ascii", ascii)?;
-                __state.serialize_field("rebuild", rebuild)?;
-                __state.serialize_field("foreign_naming", foreign_naming)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"round_trip")?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                ::serde::ser::entry(__sink, "ascii", ascii)?;
+                ::serde::ser::entry(__sink, "rebuild", rebuild)?;
+                ::serde::ser::entry(__sink, "foreign_naming", foreign_naming)?;
+                __sink.close_object()
             }
             Op::WriteBytes { brep, ascii } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Op", 3)?;
-                __state.serialize_field("op", &"write_bytes")?;
-                __state.serialize_field("brep", brep)?;
-                __state.serialize_field("ascii", ascii)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"write_bytes")?;
+                ::serde::ser::entry(__sink, "brep", brep)?;
+                ::serde::ser::entry(__sink, "ascii", ascii)?;
+                __sink.close_object()
             }
         }
     }
@@ -965,67 +970,60 @@ enum WriteSrc {
 }
 
 impl ::serde::Serialize for WriteSrc {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             WriteSrc::File { file, rebuild } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("WriteSrc", 3)?;
-                __state.serialize_field("source", &"file")?;
-                __state.serialize_field("file", file)?;
-                __state.serialize_field("rebuild", rebuild)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "source", &"file")?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                ::serde::ser::entry(__sink, "rebuild", rebuild)?;
+                __sink.close_object()
             }
             WriteSrc::Box { origin, size } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("WriteSrc", 3)?;
-                __state.serialize_field("source", &"box")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("size", size)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "source", &"box")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                __sink.close_object()
             }
             WriteSrc::Sphere { center, radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("WriteSrc", 3)?;
-                __state.serialize_field("source", &"sphere")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "source", &"sphere")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             WriteSrc::Cylinder { origin, radius, height } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("WriteSrc", 4)?;
-                __state.serialize_field("source", &"cylinder")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "source", &"cylinder")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()
             }
             WriteSrc::Cone { origin, radius_base, radius_top, height } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("WriteSrc", 5)?;
-                __state.serialize_field("source", &"cone")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius_base", radius_base)?;
-                __state.serialize_field("radius_top", radius_top)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "source", &"cone")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius_base", radius_base)?;
+                ::serde::ser::entry(__sink, "radius_top", radius_top)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()
             }
             WriteSrc::Torus { center, major, minor } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("WriteSrc", 4)?;
-                __state.serialize_field("source", &"torus")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("major", major)?;
-                __state.serialize_field("minor", minor)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "source", &"torus")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "major", major)?;
+                ::serde::ser::entry(__sink, "minor", minor)?;
+                __sink.close_object()
             }
             WriteSrc::Plane { origin, size } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("WriteSrc", 3)?;
-                __state.serialize_field("source", &"plane")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("size", size)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "source", &"plane")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                __sink.close_object()
             }
         }
     }
@@ -1557,6 +1555,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::topology::brep::p7::read_from_file;
     use solidcore::topology::database_io::{fixed16, round_trip};

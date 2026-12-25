@@ -9,6 +9,9 @@
     clippy::unwrap_used,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 mod common;
 

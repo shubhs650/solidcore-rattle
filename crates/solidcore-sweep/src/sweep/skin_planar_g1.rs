@@ -431,6 +431,9 @@ pub fn skin_planar_g1(
 #[cfg(test)]
 #[allow(clippy::indexing_slicing, clippy::unwrap_used)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::math::Vec2;
     use crate::nurbs::crv_adv::p2::SumDiff;

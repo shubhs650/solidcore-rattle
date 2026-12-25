@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::certificate` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::fillet_section::certificate::*;
+pub use ::solidcore_geometry10::blend::fillet_section::certificate::*;
 
 use super::definition_box::{definition_partials_over_box, GnDefFace, GnDefs};
 use super::form::{binom, gn_form_normalized, GnSectionFormT};
@@ -51,8 +51,8 @@ macro_rules! gn_try {
 #[cfg(test)]
 #[allow(clippy::needless_range_loop)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::super::series::V3;
     use super::super::station::{as_b_spline, gn_solve_station_counted, nurbs_partials, vec3};
     use super::*;

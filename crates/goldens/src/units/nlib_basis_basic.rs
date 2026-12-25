@@ -20,6 +20,9 @@
 //! routine is not called), the Rust side from its out-of-range error, so the two
 //! detections are compared. Every run has at least [`MIN_GENERATED`] generated inputs
 //! (more with `--seeds`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -54,10 +57,10 @@ enum Flag {
 }
 
 impl ::serde::Serialize for Flag {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Flag::Left => __serializer.serialize_unit_variant("Flag", 0, "left"),
-            Flag::Right => __serializer.serialize_unit_variant("Flag", 1, "right"),
+            Flag::Left => __sink.put_variant("left"),
+            Flag::Right => __sink.put_variant("right"),
         }
     }
 }
@@ -132,68 +135,62 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::GlobalMax { knots, index, degree, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"global_max")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("index", index)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"global_max")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "index", index)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::SpanMaxima { knots, index, degree, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"span_maxima")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("index", index)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"span_maxima")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "index", index)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::Reparam { knots, degree, ul, ur } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"reparam")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("ul", ul)?;
-                __state.serialize_field("ur", ur)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"reparam")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "ul", ul)?;
+                ::serde::ser::entry(__sink, "ur", ur)?;
+                __sink.close_object()
             }
             Inputs::Compatible { knots, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2 + usize::from(!Option::is_none(tol)))?;
-                __state.serialize_field("op", &"compatible")?;
-                __state.serialize_field("knots", knots)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"compatible")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
                 if !Option::is_none(tol) {
-                    __state.serialize_field("tol", tol)?;
+                    ::serde::ser::entry(__sink, "tol", tol)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Inputs::Derivs { knots, degree, u, flag, der } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"derivs")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("flag", flag)?;
-                __state.serialize_field("der", der)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"derivs")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "flag", flag)?;
+                ::serde::ser::entry(__sink, "der", der)?;
+                __sink.close_object()
             }
             Inputs::MakeCompatible { r, s, p, q } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"make_compatible")?;
-                __state.serialize_field("r", r)?;
-                __state.serialize_field("s", s)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("q", q)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"make_compatible")?;
+                ::serde::ser::entry(__sink, "r", r)?;
+                ::serde::ser::entry(__sink, "s", s)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "q", q)?;
+                __sink.close_object()
             }
         }
     }

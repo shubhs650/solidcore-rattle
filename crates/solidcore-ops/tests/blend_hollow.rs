@@ -3,7 +3,10 @@
 //! #1668's thin wall, #2852's U shell), run through [`blend`] with every fix on: the kernel's
 //! `NoRoomReason::BreaksThrough` refuses them as [`Error::TooLarge`] with
 //! [`RoomReason::BreaksThrough`].
-#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 use solidcore::math::det;
 
 mod common;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::form_guide_curves` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::eval::form_guide_curves::*;
+pub use ::solidcore_geometry3::eval::form_guide_curves::*;
 
 use super::{form, geometry::Curve, pcurve::insert_guide_knot};
 

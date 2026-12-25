@@ -2,6 +2,9 @@
 //! A body's like features ([`solidcore::query::like_features`]) read from its record: its whole
 //! round holes and bosses grouped by size, in the record's face numbers. Ops reads the record;
 //! the rules are the kernel's.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::query::like_features::{self as k, Rim, Wall};
 use solidcore::Vec3;
@@ -117,6 +120,9 @@ fn vec(p: [f64; 3]) -> Vec3 {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::body::{make_box, make_cylinder};
     use crate::boolean::{boolean, BooleanOp};

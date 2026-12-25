@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Exercise the exact runner-private SMS parser without C++.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use goldens::HarnessError;
 use solidcore::math::det;

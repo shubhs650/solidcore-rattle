@@ -1,0 +1,15 @@
+# The contracts of solidcore-nurbs. `port generate` adds them to a copy of each file: docs/PORTING-RULES.md, rule 21.
+src/knot_cut.rs
+insert_knot: ensures { specs.IsInsertion knots.now p ctrl.now u result }
+insert_guide_knot: ensures { specs.IsInsertion knots.now p ctrl.now u result }
+insert_knot_with: ensures { specs.IsInsertion knots.now p ctrl.now u result }
+
+src/knot_span.rs
+find_span: ensures { specs.IsSpanOf knots.now p n u result }
+
+src/parameter_line.rs
+invalid: ensures { specs.IsRefused result }
+check_knots: ensures { specs.IsChecked knots.now result }
+
+src/span.rs
+basis_funs: ensures { specs.HasNoNegative knots.now span p t n.new result }

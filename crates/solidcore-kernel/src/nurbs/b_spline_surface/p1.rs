@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::b_spline_surface::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::b_spline_surface::p1::*;
+pub use ::solidcore_geometry9::nurbs::b_spline_surface::p1::*;
 
 use crate::error::nurbs::BSplineFailure;
 use crate::surface::surface_point_solve::cell_index::CellIndex;
@@ -43,6 +43,7 @@ use crate::topology::database_io::{DatabaseReader, DatabaseWriter, FileType};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::curve::Curve;

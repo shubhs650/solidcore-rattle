@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::bspline_coincide` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::bspline_coincide::*;
+pub use ::solidcore_geometry6::surface::bspline_coincide::*;
 
 pub mod exact_rat;
 pub mod exact_verify;
@@ -26,6 +26,7 @@ use exact_verify::{
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::math::det;

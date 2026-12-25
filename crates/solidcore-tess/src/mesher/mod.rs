@@ -43,6 +43,9 @@
     clippy::cast_lossless,
     clippy::map_unwrap_or
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use solidcore::math::det;
 
 mod ball_seeds;

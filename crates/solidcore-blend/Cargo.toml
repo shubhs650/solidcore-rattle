@@ -9,9 +9,16 @@ autotests = false
 description = "solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks"
 
 [features]
-profile = []
+profile = ["solidcore-blend1/profile", "solidcore-blend2/profile", "solidcore-blend3/profile", "solidcore-blend4/profile", "solidcore-blend5/profile", "solidcore-blend6/profile"]
+test-support = ["solidcore-blend1/test-support", "solidcore-blend2/test-support", "solidcore-blend3/test-support", "solidcore-blend4/test-support", "solidcore-blend5/test-support", "solidcore-blend6/test-support"]
 
 [dependencies]
+solidcore-blend1 = { workspace = true }
+solidcore-blend2 = { workspace = true }
+solidcore-blend3 = { workspace = true }
+solidcore-blend4 = { workspace = true }
+solidcore-blend5 = { workspace = true }
+solidcore-blend6 = { workspace = true }
 solidcore-kernel = { workspace = true }
 solidcore-sweep = { workspace = true }
 solidcore-weld-values = { workspace = true }
@@ -19,4 +26,10 @@ unstable = { workspace = true }
 
 [dev-dependencies]
 serde_json = { workspace = true }
+solidcore-blend1 = { workspace = true, features = ["test-support"] }
+solidcore-blend2 = { workspace = true, features = ["test-support"] }
+solidcore-blend3 = { workspace = true, features = ["test-support"] }
+solidcore-blend4 = { workspace = true, features = ["test-support"] }
+solidcore-blend5 = { workspace = true, features = ["test-support"] }
+solidcore-blend6 = { workspace = true, features = ["test-support"] }
 solidcore-kernel = { workspace = true, features = ["test-support"] }

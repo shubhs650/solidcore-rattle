@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The session's guards: each test fails without the guard it names.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::sync::{Arc, Mutex};
 

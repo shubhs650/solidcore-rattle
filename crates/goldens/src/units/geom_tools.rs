@@ -72,54 +72,49 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Point { pts, target, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"point")?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("target", target)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"point")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "target", target)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::Vertex { vertices, pnt, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"vertex")?;
-                __state.serialize_field("vertices", vertices)?;
-                __state.serialize_field("pnt", pnt)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"vertex")?;
+                ::serde::ser::entry(__sink, "vertices", vertices)?;
+                ::serde::ser::entry(__sink, "pnt", pnt)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Inputs::Coincident { file, n_edges, edge, copy_curve, swap, tol, start } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-                __state.serialize_field("op", &"coincident")?;
-                __state.serialize_field("file", file)?;
-                __state.serialize_field("n_edges", n_edges)?;
-                __state.serialize_field("edge", edge)?;
-                __state.serialize_field("copy_curve", copy_curve)?;
-                __state.serialize_field("swap", swap)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("start", start)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"coincident")?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                ::serde::ser::entry(__sink, "n_edges", n_edges)?;
+                ::serde::ser::entry(__sink, "edge", edge)?;
+                ::serde::ser::entry(__sink, "copy_curve", copy_curve)?;
+                ::serde::ser::entry(__sink, "swap", swap)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                __sink.close_object()
             }
             Inputs::Edge { file, pnt } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"edge")?;
-                __state.serialize_field("file", file)?;
-                __state.serialize_field("pnt", pnt)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"edge")?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                ::serde::ser::entry(__sink, "pnt", pnt)?;
+                __sink.close_object()
             }
             Inputs::Face { file, pnt } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"face")?;
-                __state.serialize_field("file", file)?;
-                __state.serialize_field("pnt", pnt)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"face")?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                ::serde::ser::entry(__sink, "pnt", pnt)?;
+                __sink.close_object()
             }
         }
     }

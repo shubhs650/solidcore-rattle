@@ -12,6 +12,9 @@
     clippy::float_arithmetic,
     clippy::disallowed_methods
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use solidcore_ops::curve::closest_point;

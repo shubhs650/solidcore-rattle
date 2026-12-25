@@ -5,7 +5,10 @@
 //! as SMLib's default handlers do, and a tagging `SmPrimitiveCreation` sweep leaves its
 //! `SM_AI_TAG` attributes on the result, as upstream's do.
 
-#![allow(clippy::expect_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::attribute::{ids, tag_ids, Attribute, AttributeValue, Behavior, TagData};
 use solidcore::math::{Point3, Vec3};

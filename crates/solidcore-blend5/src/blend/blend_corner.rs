@@ -1,0 +1,44 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! What `blend::blend_corner` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_blend4::blend::blend_corner::*;
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+
+pub use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
+use crate::blend::blend_corner::patch::OP_EXACT;
+pub use crate::blend::blend_corner::patch::{
+    bernstein_product_21, foot_on_surface, foot_step, missing_defect, rational_span,
+};
+use crate::blend::fillet_corner::p1::{
+    check_face_complimentary_corner_concavity, test_g1_continuity,
+};
+use crate::blend::fillet_corner::p3::FilletCorner;
+use crate::blend::fillet_corner::topology::check_tangential_edgeuse_at_vertex;
+use crate::blend::fillet_exact::{classify_exact_blend, BlendQuadric, BlendSpine, QuadricKind};
+use crate::blend::fillet_geom::p1::{
+    FilletBrep, FilletEdgeType, FilletGeomId, FilletSolverId, FilletVertexType,
+};
+use crate::blend::fillet_geom::p4::set_edge_curve;
+use crate::blend::fillet_solver::p1::{FilletSolverOps, FilletSurfaceGeneratorType};
+use crate::curve::curve::Curve;
+use crate::error::blend::{BlendFailure, CornerInput, CornerStep, FilletSetUp, SolverFailure};
+use crate::error::{EntityRef, Failure, Result, SolidError, SM_ERR_NULL_POINTER};
+use crate::geom::global_solver::SolverOperation;
+use crate::intersect::surface_intersector::p1::SrfIndex;
+use crate::kernel::Kernel;
+use crate::math::det;
+use crate::math::{Point2, Point3, Vec3, EFF_ZERO};
+use crate::nurbs::b_spline_curve::p1::BSplineCurveForm;
+use crate::nurbs::b_spline_curve::BSplineCurve;
+use crate::surface::surface::p4::NoObject;
+use crate::topology::edgeuse::p1 as eu1;
+use crate::topology::face::p2 as face2;
+use crate::topology::{edge, Brep, EdgeId, EdgeuseId, FaceId, VertexId};
+pub use solidcore_kernel::blend::blend_corner::event;
+pub use solidcore_kernel::blend::blend_corner::on_face;
+pub use solidcore_kernel::blend::blend_corner::patch;
+pub use solidcore_kernel::blend::blend_corner::proved_trim;
+pub mod separate_ends;
+pub use solidcore_kernel::blend::blend_corner::tight_spec;

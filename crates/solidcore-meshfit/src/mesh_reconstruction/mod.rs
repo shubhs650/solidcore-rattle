@@ -3,6 +3,9 @@
 //! Geometry is inferred from closed, manifold input, never from a display mesh.
 //!
 //! Deviations: no upstream counterpart. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore_kernel::math::det;
 use std::collections::{BTreeMap, VecDeque};

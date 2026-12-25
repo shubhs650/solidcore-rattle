@@ -3,6 +3,9 @@
 //! opposite-normals, gap and cap tests on every pair of offset faces, the cap test scanning
 //! every planar face. Only the overlap queries are left out (they run on the kept pairs, as
 //! now), and the counts are added.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::super::p2::PlanarWall;
 use super::MeetingCounts;

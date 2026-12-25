@@ -24,7 +24,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 use solidcore::blend::fillet_executive::api::fillet_edges;
 use solidcore::boolean::api_brep::boolean_with_options;
 use solidcore::boolean::merge::MergeOptions;

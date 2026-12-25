@@ -35,6 +35,9 @@
 )]
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
  // test helpers
 
 use std::f64::consts::PI;

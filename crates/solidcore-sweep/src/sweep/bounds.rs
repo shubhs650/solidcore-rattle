@@ -22,6 +22,9 @@
 //! References: [1] G. Farin, *Curves and Surfaces for CAGD*, 5th ed. (2002): the convex hull
 //! property, blossoms, products of Bernstein polynomials; [2] L. Piegl, W. Tiller, *The NURBS
 //! Book*, 2nd ed. (1997), A5.6.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::canal::{bezier_pieces, H};
 use crate::blend::fillet_section::interval::Ivl;
@@ -745,6 +748,9 @@ pub fn above_chord(a: Ivl, b: Ivl, length: f64, second: Ivl) -> f64 {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     fn t(rows: &[&[f64]]) -> Tensor {

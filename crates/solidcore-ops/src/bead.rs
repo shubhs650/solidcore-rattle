@@ -12,6 +12,9 @@
 //! of its edge with square, tapered or rounded ends, the faces and edges named by their record
 //! indices; [`inside_corners`] and [`pair_angle`] read the corners an edge has and the angle of
 //! one.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::foot_blend::{foot_end, FootBlend};
 /// How two beads round an outside corner meet ([`beads_with`]): the kernel's.
@@ -145,7 +148,7 @@ pub fn beads_with(
     let distinct = bodies
         .iter()
         .enumerate()
-        .all(|(i, a)| !bodies.iter().skip(i + 1).any(|b| std::ptr::eq(*a, *b)));
+        .all(|(i, a)| !bodies.iter().skip(i + 1).any(|b| std::ptr::eq(core::ptr::from_ref(*a), core::ptr::from_ref(*b))));
     if joints.is_empty() || !sagitta.is_finite() || !distinct {
         return Err(Error::Argument);
     }
@@ -517,7 +520,7 @@ pub fn weld_among_along(
     let distinct = parts
         .iter()
         .enumerate()
-        .all(|(i, (a, _))| !parts.iter().skip(i + 1).any(|(b, _)| std::ptr::eq(*a, *b)));
+        .all(|(i, (a, _))| !parts.iter().skip(i + 1).any(|(b, _)| std::ptr::eq(core::ptr::from_ref(*a), core::ptr::from_ref(*b))));
     let valid = |j: &Placed| match *j {
         Placed::Run { part, run } => part < parts.len() && sized(run.size),
         Placed::Between(b) => {

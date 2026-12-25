@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::basis_basic` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::basis_basic::*;
+pub use ::solidcore_geometry1::nurbs::basis_basic::*;
 
 use std::collections::TryReserveError;
 

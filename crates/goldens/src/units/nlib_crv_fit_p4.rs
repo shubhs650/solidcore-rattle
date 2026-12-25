@@ -20,6 +20,9 @@
 
 // The generator indexes the arrays it has just built (as other runners do).
 #![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -51,12 +54,11 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("block", &self.block)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "block", &self.block)?;
+        __sink.close_object()
     }
 }
 

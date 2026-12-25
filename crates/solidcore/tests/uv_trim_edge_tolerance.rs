@@ -13,6 +13,9 @@
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 
 use solidcore::blend::feature_executive::{FeatureExecutive, RebuildBrepType};
 use solidcore::boolean::api_brep::boolean_difference;

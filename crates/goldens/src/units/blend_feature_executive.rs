@@ -50,13 +50,12 @@ struct LoopSpec {
 }
 
 impl ::serde::Serialize for LoopSpec {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("LoopSpec", 3)?;
-        __state.serialize_field("base_rb", &self.base_rb)?;
-        __state.serialize_field("feat_rb", &self.feat_rb)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "base_rb", &self.base_rb)?;
+        ::serde::ser::entry(__sink, "feat_rb", &self.feat_rb)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        __sink.close_object()
     }
 }
 
@@ -102,17 +101,16 @@ struct FeatureSpec {
 }
 
 impl ::serde::Serialize for FeatureSpec {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("FeatureSpec", 7)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("base_rb", &self.base_rb)?;
-        __state.serialize_field("feat_rb", &self.feat_rb)?;
-        __state.serialize_field("faces", &self.faces)?;
-        __state.serialize_field("face", &self.face)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("loops", &self.loops)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "base_rb", &self.base_rb)?;
+        ::serde::ser::entry(__sink, "feat_rb", &self.feat_rb)?;
+        ::serde::ser::entry(__sink, "faces", &self.faces)?;
+        ::serde::ser::entry(__sink, "face", &self.face)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "loops", &self.loops)?;
+        __sink.close_object()
     }
 }
 
@@ -185,14 +183,13 @@ struct AttrSpec {
 }
 
 impl ::serde::Serialize for AttrSpec {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("AttrSpec", 4)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("index", &self.index)?;
-        __state.serialize_field("id", &self.id)?;
-        __state.serialize_field("behavior", &self.behavior)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "index", &self.index)?;
+        ::serde::ser::entry(__sink, "id", &self.id)?;
+        ::serde::ser::entry(__sink, "behavior", &self.behavior)?;
+        __sink.close_object()
     }
 }
 
@@ -239,47 +236,41 @@ enum OpSpec {
 }
 
 impl ::serde::Serialize for OpSpec {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             OpSpec::Defeature => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpSpec", 1)?;
-                __state.serialize_field("op", &"defeature")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"defeature")?;
+                __sink.close_object()
             }
             OpSpec::SetBaseRb { t } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpSpec", 2)?;
-                __state.serialize_field("op", &"set_base_rb")?;
-                __state.serialize_field("t", t)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"set_base_rb")?;
+                ::serde::ser::entry(__sink, "t", t)?;
+                __sink.close_object()
             }
             OpSpec::SetFeatureRb { t } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpSpec", 2)?;
-                __state.serialize_field("op", &"set_feature_rb")?;
-                __state.serialize_field("t", t)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"set_feature_rb")?;
+                ::serde::ser::entry(__sink, "t", t)?;
+                __sink.close_object()
             }
             OpSpec::SetBaseExtDist { d } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpSpec", 2)?;
-                __state.serialize_field("op", &"set_base_ext_dist")?;
-                __state.serialize_field("d", d)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"set_base_ext_dist")?;
+                ::serde::ser::entry(__sink, "d", d)?;
+                __sink.close_object()
             }
             OpSpec::SetFeatureExtDist { d } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpSpec", 2)?;
-                __state.serialize_field("op", &"set_feature_ext_dist")?;
-                __state.serialize_field("d", d)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"set_feature_ext_dist")?;
+                ::serde::ser::entry(__sink, "d", d)?;
+                __sink.close_object()
             }
             OpSpec::Restore => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpSpec", 1)?;
-                __state.serialize_field("op", &"restore")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"restore")?;
+                __sink.close_object()
             }
         }
     }
@@ -368,15 +359,14 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-        __state.serialize_field("file", &self.file)?;
-        __state.serialize_field("rebuild", &self.rebuild)?;
-        __state.serialize_field("attributes", &self.attributes)?;
-        __state.serialize_field("features", &self.features)?;
-        __state.serialize_field("ops", &self.ops)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "file", &self.file)?;
+        ::serde::ser::entry(__sink, "rebuild", &self.rebuild)?;
+        ::serde::ser::entry(__sink, "attributes", &self.attributes)?;
+        ::serde::ser::entry(__sink, "features", &self.features)?;
+        ::serde::ser::entry(__sink, "ops", &self.ops)?;
+        __sink.close_object()
     }
 }
 

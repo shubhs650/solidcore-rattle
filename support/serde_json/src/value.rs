@@ -4,7 +4,8 @@
 use crate::map::Map;
 use crate::number::Number;
 use serde::de::Content;
-use serde::{Serialize, Serializer};
+use serde::Serialize;
+use serde::ser::{Sink, Written};
 use std::borrow::Cow;
 use std::fmt::{self, Display};
 use std::ops;
@@ -386,14 +387,14 @@ impl fmt::Debug for Value {
 }
 
 impl Serialize for Value {
-    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+    fn to_sink(&self, sink: &mut dyn Sink) -> Written {
         match self {
-            Value::Null => serializer.serialize_unit(),
-            Value::Bool(b) => serializer.serialize_bool(*b),
-            Value::Number(number) => number.serialize(serializer),
-            Value::String(text) => serializer.serialize_str(text),
-            Value::Array(items) => items.serialize(serializer),
-            Value::Object(map) => map.serialize(serializer),
+            Value::Null => sink.put_unit(),
+            Value::Bool(b) => sink.put_bool(*b),
+            Value::Number(number) => number.to_sink(sink),
+            Value::String(text) => sink.put_text(text),
+            Value::Array(items) => items.to_sink(sink),
+            Value::Object(map) => map.to_sink(sink),
         }
     }
 }

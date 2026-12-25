@@ -3,6 +3,9 @@
 //! standard lists, against its standard's construction worked by hand; a custom thread at a listed size against
 //! its family's thread; the canonical spelling and how a designation reads back; what a custom thread has (no
 //! classes, one tap drill, no taper, the user's standing); and the refusals, each with its reason.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common::failure;
 

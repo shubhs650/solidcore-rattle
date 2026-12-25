@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p6` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::curve_class::p6::*;
+pub use ::solidcore_brep6::intersect::curve_class::p6::*;
 
 use super::p1::{
     compute_face_point_class, compute_face_point_class_in, missing_defect, src_zone_tol_3d_of,
@@ -43,8 +43,8 @@ use crate::topology::{
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::curve::p2::Curve;
     use crate::curve::line::{BoundedLineOptions, Line};

@@ -14,7 +14,10 @@
     clippy::indexing_slicing,
     clippy::print_stdout,
     clippy::disallowed_methods
-)] // test: the closed forms use trigonometry
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test: the closed forms use trigonometry
 use solidcore::math::det;
 
 mod common;

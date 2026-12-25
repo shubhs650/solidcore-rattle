@@ -6,7 +6,8 @@
 
 use crate::manifest::{self, Dependency, Package, Target, crate_name};
 use crate::rewrite::{self, Included, NOTICE};
-use crate::{Outcome, audit, build_script, cut, cut_units, doc_tests, in_parallel, methods_rule, path_rule, sort_rule};
+use crate::contracts::{self, Contracts};
+use crate::{Outcome, audit, bound_rule, build_script, cut, cut_units, doc_tests, in_parallel, methods_rule, path_rule, same_rule, sort_rule, value_rule};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
@@ -43,6 +44,18 @@ const RULES_OWN: &[&str] = &["caught", "process", "unstable"];
 
 /// Crates that the rules leave without a use.
 const DROPPED: &[&str] = &["thiserror"];
+
+/// The results, or all of the failures, each on its own line: a new commit of upstream has many.
+fn all_of<T>(results: impl IntoIterator<Item = Outcome<T>>) -> Outcome<Vec<T>> {
+    let (mut good, mut failures) = (Vec::new(), Vec::new());
+    for result in results {
+        match result {
+            Ok(it) => good.push(it),
+            Err(failure) => failures.push(failure),
+        }
+    }
+    if failures.is_empty() { Ok(good) } else { Err(failures.join("\n")) }
+}
 
 fn read(path: &Path) -> Outcome<String> {
     std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))
@@ -92,8 +105,14 @@ fn files_below(folder: &Path) -> Outcome<Vec<PathBuf>> {
 /// One crate of the port, with what the build files say about it.
 struct Ported<'p> {
     package: &'p Package,
+    /// The file that Rattle starts from, which isn't rustc's if it has contracts.
+    root: Option<String>,
     deps: Vec<String>,
     dev_deps: Vec<String>,
+    /// The crates that its contracts and proofs name. rustc isn't told of those that the code doesn't use.
+    proof_deps: Vec<String>,
+    /// The crates below that a cut makes, if this is one of them or the whole.
+    cut: Vec<String>,
     has_doc_tests: bool,
     /// Features that the tests of the crates above ask for. They add helpers and change no result.
     test_features: BTreeSet<String>,
@@ -116,7 +135,8 @@ impl Ported<'_> {
 }
 
 fn is_lower(it: &Ported) -> bool {
-    lower_crates().contains(&it.package.name.as_str())
+    // The cut makes it, so the source has no folder for it.
+    it.package.folder.as_os_str().is_empty()
 }
 
 /// The dependencies that the port keeps, as folder names.
@@ -137,45 +157,68 @@ fn dependencies(package: &Package, listed: &[String]) -> Outcome<(Vec<String>, V
     Ok((deps.into_iter().collect(), dev_deps.into_iter().collect()))
 }
 
-/// How the kernel is cut into crates, unless `tools/port/cut.txt` doesn't exist or the kernel is asked for whole.
-fn cut_plan(root: &Path, is_whole: bool) -> Outcome<Option<cut::Plan>> {
-    let file = root.join("tools/port/cut.txt");
-    if is_whole || !file.exists() { Ok(None) } else { cut::Plan::read(&read(&file)?).map(Some) }
+/// A crate of solidcore's that the port cuts into several.
+struct Cut {
+    /// Its name, which the last crate of the plan keeps.
+    whole: String,
+    plan: cut::Plan,
 }
 
-const KERNEL: &str = "solidcore-kernel";
-
-/// The crates that the cut makes from the kernel, without the kernel's own name.
-fn lower_crates() -> &'static [&'static str] {
-    &cut::CRATES[..cut::CRATES.len() - 1]
-}
-
-/// Adds the packages that the cut makes from the kernel's, each of which uses those before it.
-fn cut_packages(packages: &mut BTreeMap<String, Package>) -> Outcome<()> {
-    let kernel = packages.get_mut(KERNEL).ok_or("the source has no solidcore-kernel")?;
-    let dependency = |name: &str, is_dev, features| Dependency { name: name.to_owned(), is_dev, features };
-    let (edition, features) = (kernel.edition.clone(), kernel.features.clone());
-    for name in lower_crates() {
-        kernel.deps.push(dependency(name, false, Vec::new()));
-        kernel.deps.push(dependency(name, true, vec![cut::TESTS_FEATURE.to_owned()]));
+impl Cut {
+    /// The crates that the cut makes, without the one that keeps the name.
+    fn lower(&self) -> &[cut::Made] {
+        &self.plan.crates[..self.plan.crates.len() - 1]
     }
-    for (number, name) in lower_crates().iter().enumerate() {
+
+    fn names(&self) -> Vec<String> {
+        self.lower().iter().map(|it| it.name.clone()).collect()
+    }
+}
+
+/// The cuts that `tools/port/cuts` describes, but for crates that are asked for whole.
+fn cuts(root: &Path, wanted: &Wanted) -> Outcome<Vec<Cut>> {
+    let folder = root.join("tools/port/cuts");
+    let mut found = Vec::new();
+    for file in if folder.exists() { files_below(&folder)? } else { Vec::new() } {
+        let whole = file.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+        if !(wanted.is_whole && wanted.chosen.contains(&whole)) {
+            found.push(Cut { plan: cut::Plan::read(&read(&folder.join(file))?)?, whole });
+        }
+    }
+    Ok(found)
+}
+
+/// Adds the packages that a cut makes from one, each of which uses those before it.
+fn cut_packages(cut: &Cut, packages: &mut BTreeMap<String, Package>) -> Outcome<()> {
+    let whole = packages.get_mut(&cut.whole).ok_or(format!("the source has no {}", cut.whole))?;
+    let dependency = |name: &str, is_dev, features| Dependency { name: name.to_owned(), is_dev, features };
+    // What a lower crate keeps for tests alone needs the feature, also where the source has none.
+    if !whole.features.iter().any(|it| it == cut::TESTS_FEATURE) {
+        whole.features.push(cut::TESTS_FEATURE.to_owned());
+        whole.features.sort();
+    }
+    let (edition, features) = (whole.edition.clone(), whole.features.clone());
+    for cut::Made { name, .. } in cut.lower() {
+        whole.deps.push(dependency(name, false, Vec::new()));
+        whole.deps.push(dependency(name, true, vec![cut::TESTS_FEATURE.to_owned()]));
+    }
+    for (number, cut::Made { name, about }) in cut.lower().iter().enumerate() {
         let package = Package {
-            name: (*name).to_owned(),
-            description: cut::ABOUT[number].to_owned(),
+            name: name.clone(),
+            description: about.clone(),
             edition: edition.clone(),
             folder: PathBuf::new(),
             targets: vec![Target { name: crate_name(name), kind: "lib".to_owned(), path: "src/lib.rs".to_owned() }],
-            deps: lower_crates()[..number].iter().map(|name| dependency(name, false, Vec::new())).collect(),
+            deps: cut.lower()[..number].iter().map(|it| dependency(&it.name, false, Vec::new())).collect(),
             features: features.clone(),
         };
-        packages.insert((*name).to_owned(), package);
+        packages.insert(name.clone(), package);
     }
     Ok(())
 }
 
-/// Writes the crates of the cut beside the kernel, whose folder keeps the tests and what is re-exported.
-fn cut_folders(plan: cut::Plan, kernel: &Ported, lower: &mut [&mut Ported], folder: &Path) -> Outcome<()> {
+/// Writes the crates of a cut beside the whole, whose folder keeps the tests and what is re-exported.
+fn cut_folders(plan: cut::Plan, whole: &Ported, lower: &mut [&mut Ported], folder: &Path) -> Outcome<()> {
     let mut sources = BTreeMap::new();
     for file in files_below(&folder.join("src"))? {
         let shown = format!("src/{}", file.display());
@@ -184,20 +227,21 @@ fn cut_folders(plan: cut::Plan, kernel: &Ported, lower: &mut [&mut Ported], fold
         }
     }
     let beside = folder.parent().ok_or("a crate's folder has a parent")?;
-    for (name, files) in cut::CRATES.iter().zip(cut::cut(plan, &sources)?) {
+    let names: Vec<String> = plan.crates.iter().map(|it| it.name.clone()).collect();
+    for (name, files) in names.iter().zip(cut::cut(plan, &sources)?) {
         let folder = beside.join(name);
         for (file, text) in &files {
             write(&folder.join(file), text)?;
         }
         let Some(it) = lower.iter_mut().find(|it| it.package.name == *name) else {
-            // Files that the kernel no longer has are gone from its folder too.
+            // Files that the whole no longer has are gone from its folder too.
             for file in sources.keys().filter(|file| !files.contains_key(*file)) {
                 std::fs::remove_file(folder.join(file)).map_err(|error| format!("{file}: {error}"))?;
             }
             continue;
         };
-        let names = |dep: &&String| files.values().any(|text| text.contains(&format!("{}::", crate_name(dep))));
-        let used = kernel.deps.iter().filter(|dep| !lower_crates().contains(&dep.as_str())).filter(names);
+        let is_named = |dep: &&String| files.values().any(|text| text.contains(&format!("{}::", crate_name(dep))));
+        let used = whole.deps.iter().filter(|dep| !names.contains(dep)).filter(is_named);
         it.deps.extend(used.cloned());
         write(&folder.join("Cargo.toml"), cargo_manifest(it))?;
         write(&folder.join("BUILD.bazel"), bazel_file(it))?;
@@ -209,21 +253,21 @@ fn cut_folders(plan: cut::Plan, kernel: &Ported, lower: &mut [&mut Ported], fold
 pub struct Wanted<'w> {
     pub listed: &'w [String],
     pub chosen: &'w [String],
-    /// The kernel as one crate, as tools/cut and its patch need it.
+    /// The chosen crates aren't cut, as tools/cut and the patches before a cut need them.
     pub is_whole: bool,
 }
 
 pub fn generate(source: &Path, root: &Path, out: &Path, wanted: &Wanted) -> Outcome<()> {
     let mut packages = manifest::packages(source)?;
-    let mut plan = cut_plan(root, wanted.is_whole)?;
+    let cuts = cuts(root, wanted)?;
     let mut listed = wanted.listed.to_vec();
     let mut chosen = wanted.chosen.to_vec();
-    if plan.is_some() {
-        cut_packages(&mut packages)?;
-        let at = listed.iter().position(|name| name == KERNEL).ok_or("crates.txt has no solidcore-kernel")?;
-        listed.splice(at..at, lower_crates().iter().map(|name| (*name).to_owned()));
-        if chosen.iter().any(|name| lower_crates().contains(&name.as_str())) {
-            chosen.push(KERNEL.to_owned());
+    for cut in &cuts {
+        cut_packages(cut, &mut packages)?;
+        let at = listed.iter().position(|name| *name == cut.whole).ok_or(format!("crates.txt has no {}", cut.whole))?;
+        listed.splice(at..at, cut.names());
+        if chosen.iter().any(|name| cut.names().contains(name)) {
+            chosen.push(cut.whole.clone());
         }
     }
     let (listed, chosen) = (&listed, &chosen);
@@ -241,26 +285,42 @@ pub fn generate(source: &Path, root: &Path, out: &Path, wanted: &Wanted) -> Outc
         let package = packages.get(name).ok_or(format!("the source has no crate {name}"))?;
         let (deps, dev_deps) = dependencies(package, listed)?;
         let test_features = test_features.remove(name).unwrap_or_default();
-        ported.push(Ported { package, deps, dev_deps, has_doc_tests: false, test_features });
+        let contracts = contracts(root, name)?;
+        let own_root = package.library().map(|library| match contracts {
+            Some(it) if it.files().any(|file| *file == library.path) => with_contracts(&library.path),
+            _ => library.path.clone(),
+        });
+        let cut = cuts.iter().find(|cut| cut.whole == *name || cut.names().contains(name)).map_or(Vec::new(), Cut::names);
+        let named = crates_in_proofs(root, name)?;
+        let proof_deps = listed.iter().filter(|it| *it != name && named.contains(&crate_name(it))).cloned().collect();
+        ported.push(Ported { package, root: own_root, deps, dev_deps, proof_deps, cut, has_doc_tests: false, test_features });
     }
-    if let Some(kernel) = ported.iter().position(|it| it.package.name == KERNEL) {
-        // The kernel's features are those of the crates below it.
-        let features = ported[kernel].test_features.clone();
-        ported.iter_mut().filter(|it| is_lower(it)).for_each(|it| it.test_features.extend(features.iter().cloned()));
+    for cut in &cuts {
+        // The features of the whole are those of the crates below it.
+        let whole = ported.iter().find(|it| it.package.name == cut.whole);
+        let features = whole.map(|it| it.test_features.clone()).unwrap_or_default();
+        ported.iter_mut().filter(|it| cut.names().contains(&it.package.name)).for_each(|it| it.test_features.extend(features.iter().cloned()));
     }
     if let Some(name) = chosen.iter().find(|name| !listed.contains(name)) {
         return Err(format!("{name} isn't in tools/port/crates.txt"));
     }
+    let moved: Vec<Moved> = cuts.iter().map(|cut| (cut.whole.clone(), cut.plan.moved())).collect();
+    let moved = &moved[..];
     std::thread::scope(|scope| {
-        let is_cut = plan.is_some();
         let (mut lower, others): (Vec<_>, Vec<_>) = ported.iter_mut().partition(|it| is_lower(it));
+        let mut cuts = cuts;
         let wanted = others.into_iter().filter(|it| chosen.contains(&it.package.name));
         let mut crates = Vec::new();
         for it in wanted {
-            let cut = if it.package.name == KERNEL { plan.take().map(|plan| (plan, std::mem::take(&mut lower))) } else { None };
-            crates.push(scope.spawn(move || crate_folder(it, cut, is_cut, root, out)));
+            let cut = cuts.iter().position(|cut| cut.whole == it.package.name).map(|at| {
+                let cut = cuts.swap_remove(at);
+                let (own, rest) = std::mem::take(&mut lower).into_iter().partition(|it| cut.names().contains(&it.package.name));
+                lower = rest;
+                (cut.plan, own)
+            });
+            crates.push(scope.spawn(move || crate_folder(it, cut, moved, root, out)));
         }
-        crates.into_iter().try_for_each(|one| one.join().expect("a crate's thread panicked"))
+        all_of(crates.into_iter().map(|one| one.join().expect("a crate's thread panicked")))
     })?;
     for it in &mut ported {
         let folder = out.join("crates").join(&it.package.name);
@@ -290,8 +350,24 @@ pub fn generate(source: &Path, root: &Path, out: &Path, wanted: &Wanted) -> Outc
             write(&one(out), bytes)?;
         }
     }
+    if !wanted.is_whole {
+        remove_others(&out.join("crates"), listed)?;
+    }
     write(&out.join("graph.json"), graph(&ported)?)?;
     write(&out.join("Cargo.toml"), workspace(&ported))
+}
+
+/// Removes the crates that an older list or cut made, and this one doesn't.
+fn remove_others(crates: &Path, listed: &[String]) -> Outcome<()> {
+    for entry in std::fs::read_dir(crates).map_err(|error| error.to_string())? {
+        let folder = entry.map_err(|error| error.to_string())?.path();
+        let is_listed = folder.file_name().is_some_and(|name| listed.iter().any(|it| name == it.as_str()));
+        let is_generated = read(&folder.join("Cargo.toml")).is_ok_and(|text| text.starts_with(MANIFEST_NOTICE));
+        if !is_listed && is_generated {
+            std::fs::remove_dir_all(&folder).map_err(|error| format!("{}: {error}", folder.display()))?;
+        }
+    }
+    Ok(())
 }
 
 /// Applies the rules to every file of some crates, or of all, and prints what they refuse.
@@ -331,14 +407,84 @@ pub fn units(folder: &Path) -> Outcome<()> {
     Ok(())
 }
 
+/// The contracts that `contracts/CRATE` adds.
+fn contracts(root: &Path, name: &str) -> Outcome<Option<Contracts>> {
+    let list = root.join("contracts").join(name).join("clauses.txt");
+    if list.exists() { Contracts::read(&lines(&list)?).map(Some) } else { Ok(None) }
+}
+
+/// The crates that the statements and proofs in `contracts/CRATE` take something from.
+fn crates_in_proofs(root: &Path, name: &str) -> Outcome<BTreeSet<String>> {
+    let folder = root.join("contracts").join(name);
+    let mut found = BTreeSet::new();
+    if !folder.exists() {
+        return Ok(found);
+    }
+    for file in files_below(&folder)? {
+        if file.extension().is_some_and(|it| it == "antt") {
+            for used in read(&folder.join(file))?.split("Rattle.").skip(1) {
+                let end = used.find(|it: char| it != '_' && !it.is_alphanumeric()).unwrap_or(used.len());
+                found.insert(used[..end].to_owned());
+            }
+        }
+    }
+    Ok(found)
+}
+
+/// The name of the file that has a ported file's contracts.
+fn with_contracts(file: &str) -> String {
+    format!("{}.rt", file.trim_end_matches(".rs"))
+}
+
+/// Writes the files with contracts into a crate's folder, with their definitions and proofs.
+fn add_contracts(root: &Path, name: &str, folder: &Path) -> Outcome<()> {
+    let Some(contracts) = contracts(root, name)? else { return Ok(()) };
+    let place = |file: &str, error: String| format!("{name}/{file}: {error}");
+    for file in contracts.files() {
+        let text = contracts.with_clauses(file, &read(&folder.join(file))?).map_err(|error| place(file, error))?;
+        write(&folder.join(with_contracts(file)), text)?;
+    }
+    for file in contracts.files().filter(|file| *file != "src/lib.rs") {
+        let source = folder.join(file);
+        if contracts::has_modules(&read(&source)?)? {
+            return Err(place(file, "contracts in a file with modules below it".to_owned()));
+        }
+        let (above, own) = file.rsplit_once('/').ok_or(place(file, "no folder".to_owned()))?;
+        let module = own.trim_end_matches(".rs");
+        let (parent, lead) = if above == "src" {
+            ("src/lib.rs".to_owned(), contracts::for_rustc(own))
+        } else if folder.join(format!("{above}/mod.rs")).exists() {
+            (format!("{above}/mod.rs"), contracts::for_rustc(own))
+        } else {
+            let last = above.rsplit('/').next().unwrap_or(above);
+            (format!("{above}.rs"), format!("{last}/{}", contracts::for_rustc(own)))
+        };
+        // A parent with contracts of its own may have moved already.
+        let parent = [folder.join(&parent), folder.join(contracts::for_rustc(&parent))]
+            .into_iter()
+            .find(|it| it.exists())
+            .ok_or(place(file, "no file names the module".to_owned()))?;
+        let led = contracts::lead_rustc(&read(&parent)?, module, &lead).map_err(|error| place(file, error))?;
+        write(&parent, led)?;
+        std::fs::rename(&source, folder.join(contracts::for_rustc(file))).map_err(|error| place(file, error.to_string()))?;
+    }
+    let own = root.join("contracts").join(name);
+    for file in files_below(&own)?.into_iter().filter(|file| file.extension().is_some_and(|it| it == "antt")) {
+        write(&folder.join(&file), read(&own.join(&file))?)?;
+    }
+    Ok(())
+}
+
 const DOC_TESTS: &str = "tests/doc_tests.rs";
+
+/// How the Cargo.toml of each generated crate starts.
+const MANIFEST_NOTICE: &str = "# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.";
 
 /// What tools/port's lists say of single places.
 struct Lists {
     not_const: Vec<String>,
     unstable: Vec<String>,
-    /// The kernel's methods that the cut makes a trait's, by type and name.
-    moved: Vec<(String, String)>,
+    moved: Vec<Moved>,
 }
 
 #[derive(Default)]
@@ -347,6 +493,9 @@ struct Written {
     needs: BTreeSet<(&'static str, bool)>,
     doc_tests: Vec<String>,
 }
+
+/// A crate that is cut, and those of its methods that a trait has now, by type and name.
+type Moved = (String, Vec<(String, String)>);
 
 /// Writes one file of a package, by the rules if it is a Rust file.
 fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists: &Lists) -> Outcome<Written> {
@@ -377,20 +526,27 @@ fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists:
         list.iter().filter_map(|line| line.strip_prefix(&start)).map(str::to_owned).collect()
     };
     let has = |name: &str| package.name == name || package.deps.iter().any(|dep| dep.name == name);
-    // The kernel's own modules import these traits as the plan says.
-    let traits = match (name == KERNEL && shown.starts_with("src/"), has(KERNEL), has("solidcore")) {
-        (false, true, _) => Some("::solidcore_kernel"),
-        (false, false, true) => Some("::solidcore"),
-        _ => None,
-    };
-    let with_methods = |text: String| match traits {
-        Some(kernel) => methods_rule::methods(text, &lists.moved, kernel),
-        None => Ok(text),
+    // How the file reaches the traits of each cut. The modules of a crate that is cut import its own as the plan says.
+    let mut traits: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+    for (whole, moved) in &lists.moved {
+        let from = match (name == whole && shown.starts_with("src/"), has(whole), has("solidcore")) {
+            (false, true, _) => crate_name(whole),
+            (false, false, true) => "solidcore".to_owned(),
+            _ => continue,
+        };
+        traits.entry(from).or_default().extend(moved.iter().cloned());
+    }
+    let with_methods = |text: String| {
+        traits.iter().try_fold(text, |text, (from, moved)| methods_rule::methods(text, moved, &format!("::{from}")))
     };
     let mut shared = String::new();
     let new = rewrite::rewrite(&text)
         .and_then(|text| rewrite::drop_const(text, &about(&lists.not_const)))
         .and_then(|text| if is_test { Ok(text) } else { sort_rule::unstable_sorts(text, &about(&lists.unstable)) })
+        .and_then(value_rule::atomics)
+        // The harness is never proved, and compares pointers too.
+        .and_then(|text| if name == "goldens" { Ok(text) } else { same_rule::addresses(text) })
+        .and_then(bound_rule::lifetimes)
         .and_then(|text| rewrite::catches(&text, is_test))
         .and_then(|text| rewrite::includes(&text, &mut |path, kind| match kind {
             Included::Text => include(&package.folder, folder, file, path),
@@ -417,7 +573,7 @@ fn one_file(package: &Package, folder: &Path, file: &Path, is_test: bool, lists:
 }
 
 /// Writes a crate, and with it those that a cut makes from it.
-fn crate_folder(it: &mut Ported, cut: Option<(cut::Plan, Vec<&mut Ported>)>, is_cut: bool, root: &Path, out: &Path) -> Outcome<()> {
+fn crate_folder(it: &mut Ported, cut: Option<(cut::Plan, Vec<&mut Ported>)>, moved: &[Moved], root: &Path, out: &Path) -> Outcome<()> {
     let name = &it.package.name;
     let fresh = out.join(".rk/generate").join(name);
     let folder = fresh.join("crates").join(name);
@@ -429,14 +585,13 @@ fn crate_folder(it: &mut Ported, cut: Option<(cut::Plan, Vec<&mut Ported>)>, is_
     let lists = Lists {
         not_const: lines(&root.join("tools/port/not-const.txt"))?,
         unstable: lines(&root.join("tools/port/unstable.txt"))?,
-        moved: if is_cut { methods_rule::moved(&read(&root.join("tools/port/cut.txt"))?) } else { Vec::new() },
+        moved: moved.to_vec(),
     };
     let files = files_below(&it.package.folder)?;
     let package = it.package;
     let one = |file: &PathBuf| one_file(package, &folder, file, test_files.contains(file), &lists);
     let mut doc = Vec::new();
-    for written in in_parallel(&files, one) {
-        let written = written?;
+    for written in all_of(in_parallel(&files, one))? {
         doc.extend(written.doc_tests);
         it.needs(&written.needs);
     }
@@ -452,20 +607,20 @@ fn crate_folder(it: &mut Ported, cut: Option<(cut::Plan, Vec<&mut Ported>)>, is_
     write(&folder.join("BUILD.bazel"), bazel_file(it))?;
     let patch = |name: &str| root.join("patches").join(format!("{name}.patch"));
     let mut names = vec![name.as_str()];
-    if name == KERNEL {
-        apply_patch(&patch("solidcore-kernel-whole"), &fresh)?;
-    }
+    // A crate that is cut has a patch for before that, and what is left of it can have one of its own.
+    let is_whole = cut.is_none() && patch(&format!("{name}-whole")).exists();
+    apply_patch(&patch(&format!("{name}-whole")), &fresh)?;
     if let Some((plan, mut lower)) = cut {
         cut_folders(plan, it, &mut lower, &folder)?;
-        names.extend(lower_crates());
+        names.extend(lower.iter().map(|it| it.package.name.as_str()));
     }
-    for name in names {
-        // The kernel's own patch is for what the cut leaves in it.
-        if is_cut || name != KERNEL {
+    all_of(names.into_iter().map(|name| {
+        if !is_whole {
             apply_patch(&patch(name), &fresh)?;
         }
-        replace(&out.join("crates").join(name), &fresh.join("crates").join(name))?;
-    }
+        add_contracts(root, name, &fresh.join("crates").join(name))?;
+        replace(&out.join("crates").join(name), &fresh.join("crates").join(name))
+    }))?;
     std::fs::remove_dir_all(&fresh).map_err(|error| error.to_string())
 }
 
@@ -591,14 +746,14 @@ fn apply_patch(patch: &Path, out: &Path) -> Outcome<()> {
 fn cargo_manifest(it: &Ported) -> String {
     let package = it.package;
     let mut text = format!(
-        "# Written by tools/port. It lets rustc compile the ported files, to compare with Rattle.\n[package]\nname = {:?}\nversion = \"0.0.0\"\nedition = {:?}\nlicense = \"Apache-2.0\"\npublish = false\nautotests = false\ndescription = {:?}\n",
+        "{MANIFEST_NOTICE}\n[package]\nname = {:?}\nversion = \"0.0.0\"\nedition = {:?}\nlicense = \"Apache-2.0\"\npublish = false\nautotests = false\ndescription = {:?}\n",
         package.name, package.edition, package.description
     );
     if !package.features.is_empty() {
         text.push_str("\n[features]\n");
         for feature in &package.features {
-            // The crates that the cut makes share the kernel's features.
-            let lower: Vec<_> = it.deps.iter().filter(|name| lower_crates().contains(&name.as_str())).collect();
+            // The crates that a cut makes share the features of the whole.
+            let lower: Vec<_> = it.deps.iter().filter(|name| it.cut.contains(name)).collect();
             let given: Vec<_> = lower.iter().map(|name| format!("\"{name}/{feature}\"")).collect();
             let _ = writeln!(text, "{feature} = [{}]", given.join(", "));
         }
@@ -670,15 +825,19 @@ fn bazel_file(it: &Ported) -> String {
     let mut text = String::from(
         "# Written by tools/port.\nload(\"@rattle//bazel:rules.bzl\", \"rattle_library\")\n",
     );
-    if let Some(library) = package.library() {
+    if let Some(library) = &it.root {
         let _ = write!(
             text,
-            "\nrattle_library(\n    name = {:?},\n    crate_edition = {:?},\n    root = {:?},\n",
+            "\nrattle_library(\n    name = {:?},\n    const_eval = True,\n    crate_edition = {:?},\n    crate_env = {{\n        \"CARGO_MANIFEST_DIR\": \"crates/{}\",\n        \"CARGO_PKG_NAME\": {:?},\n        \"CARGO_PKG_VERSION\": \"0.0.0\",\n    }},\n    root = {:?},\n",
             crate_name(&package.name),
             package.edition,
-            library.path,
+            package.name,
+            package.name,
+            library,
         );
-        let _ = write!(text, "    deps = [\n{}        \"@rattle//library/std\",\n    ],\n", list(&it.deps));
+        let further = it.proof_deps.iter().filter(|name| !it.deps.contains(name));
+        let deps: Vec<_> = it.deps.iter().chain(further).cloned().collect();
+        let _ = write!(text, "    deps = [\n{}        \"@rattle//library/std\",\n    ],\n", list(&deps));
         if !it.dev_deps.is_empty() {
             let _ = write!(text, "    test_deps = [\n{}    ],\n", list(&it.dev_deps));
         }
@@ -725,7 +884,7 @@ fn graph(ported: &[Ported]) -> Outcome<String> {
             crate_name(&package.name),
             json!({
                 "folder": format!("crates/{}", package.name),
-                "root": package.library().map(|library| library.path.clone()),
+                "root": it.root,
                 "edition": package.edition,
                 "deps": named(&it.deps),
                 "dev_deps": named(&it.dev_deps),

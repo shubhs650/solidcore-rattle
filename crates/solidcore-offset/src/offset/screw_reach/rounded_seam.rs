@@ -2,6 +2,9 @@
 //! The chart split of a circular thread end can disappear when its rail
 //! crosses the old seam. Rechart the selected pieces on the same supports
 //! before building the offset so the vanished piece need not be offset.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{boxed, dot, subtract, Box3};
 use crate::error::{Result, SolidError};

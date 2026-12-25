@@ -1,0 +1,1545 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! Curve classification, part 5: intersection insertion, geometry extraction and merging.
+//!
+//! Upstream: `source/SMLib/src/SmCurveClass.cpp`, `source/SMLib/inc/SmCurveClass.h`.
+//!
+//! | Rust | Upstream |
+//! |------|----------|
+//! | [`insert_solutions`], [`insert_solutions_mut`] | `sm_InsertSolutions` (static) |
+//! | [`CurveClassification::extract_geometry`], [`CurveClassification::extract_geometry_mut`] | `SmCurveClassification::ExtractGeometry` |
+//! | [`CurveClassification::fixup_classification`] | `SmCurveClassification::FixupClassification` |
+//! | [`CurveClassification::insert_topology_intersections`] | `SmCurveClassification::InsertTopologyIntersections` |
+//! | [`CurveClassification::intersect_vertices`], [`CurveClassification::intersect_vertices_mut`] | `SmCurveClassification::IntersectVertices` |
+//! | [`CurveClassification::merge_classifications`] | `SmCurveClassification::MergeClassifications` |
+//! | [`CurveClassification::merge_intervals`] | `SmCurveClassification::MergeIntervals` |
+//! | [`ClassGeometryMut`] | the non-const objects behind `m_cpCurve`, `SmVertex*`, `SmEdgeuse*` |
+//!
+//! Deviations: output lists become owned results; the crate-private merge variant
+//! retains completed intervals' partial output in its error for ignored-status
+//! callers. Handles and geometry use the part-1 model. Optional [`ClassGeometry`]
+//! callbacks resolve vertex points, topology tolerances and vertex/face gaps; opaque
+//! handles still defer.
+//! Fillet vertex contacts also satisfy the body's
+//! vertex/face incidence tolerance: the blend curve's approximation allowance must
+//! not capture a separate vertex outside that resolution (#1999).
+//!
+//! **In-place edits.** Upstream edits objects it reaches through const pointers: the
+//! edge branch of `sm_InsertSolutions` raises a vertex tolerance to the edge's
+//! (`SmVertex::SetTolerance`, when `GetOKToSetTolerance`), and the surf/surf/surf block
+//! of `IntersectVertices` (SmCurveClass.cpp:14826-15095) makes the classification
+//! curve pass through a vertex (`sm_SetXSectCurveThroughPoint`), marks it not current
+//! and deletes the UV trim curves of the vertex's edges and their Boolean mates. The
+//! `_mut` entry points do these edits through a [`ClassGeometryMut`]. The read-only
+//! entry points run the same code over a plain [`ClassGeometry`] and defer
+//! (`SmBrep mutable owning context`, unit `topology.brep_p1`) where an edit is due:
+//! before raising the tolerance and before `sm_SetXSectCurveThroughPoint` is called on
+//! the classification curve.
+//!
+//! `IntersectVertices` clears the face surface's owner while it runs (no trimmed
+//! surface cache): its projections onto that surface use an owner-free copy. The
+//! surf/surf/surf block evaluates both classification surfaces out of bounds (copies,
+//! as part 1), on the surface itself without its owner when it is that face surface.
+//! Parts 2, 6 and 7 are wired. The edge branch of `insert_solutions` resolves the edge
+//! through [`ClassGeometry::topology_entity`] (an adapter without it keeps the
+//! `SmEdge::GetCurve` deferral): the edge-end vertex snap, then
+//! `sm_RefineCCIToSurfaces` through its no-work gate (its large-gap tail defers, part
+//! 2), then the edge classification. The fixup
+//! restart loop is bounded by three times the initial interval count plus one: fixes remove an interval or
+//! snap an edge classification to a vertex. Undefined
+//! native null dereferences and unequal paired classification lengths return errors.
+//! Debug drawing/assertions are omitted. Ignored ordinary Trim failures stay ignored;
+//! failed Copy returns an error rather than dereferencing a null native result.
+//! `insert_topology_intersections` rejects `object_index > 1`, which upstream accepts.
+//! With tangency ignored, `sm_InsertSolutions` drops a run shorter than a twentieth of
+//! the classified interval as a tangent touch; a run that reaches an end of the
+//! classified interval or of the edge at each of its ends is inserted instead: the curve
+//! runs along the edge there ([`run_reaches_ends`]; SolidCraft #17345's lobes).
+//! `p5_closed` errors on an unresolved curve, where upstream returns FALSE.
+//! The differential runner's face zone tolerance of zero is not compared against C++.
+pub use ::solidcore_brep1::intersect::curve_class::p5::*;
+use crate::methods::*;
+
+use super::p1::{
+    missing_defect, out_of_bounds, set_xsect_curve_through_point, EDGE_NO_VERTEX, EVAL_1ST,
+};
+use super::p2::refine_cci_to_surfaces_in;
+use super::p2::RefineCci;
+use super::p6::FilletPeer;
+use super::p6::Imprint;
+use super::p6::ReadOnly as ReadOnlyImprint;
+use super::{
+    make_consistent_classifications, src_zone_tol_3d_of, CurveClassification, CurveInterval,
+};
+use crate::curve::contact::NativeSupport;
+use crate::curve::crv_on_surf::CrvOnSurf;
+use crate::curve::curve::p2::{Curve, CurveKind};
+use crate::error::intersect::IntersectFailure;
+use crate::error::{ignore_status, ignored, Result, SolidError};
+use crate::geom::extent1d::Extent1d;
+use crate::geom::extent3d::Extent3d;
+use crate::geom::global_solver::{SolutionRequested, SolverOperation};
+use crate::geom::solution_array::{
+    ObjectKind, Solution, SolutionArray, SolutionObject, SolutionType,
+};
+use crate::geom::tol::{
+    map_to_1d_on_curve, xsect_tol3d, xsect_tol_3d_from_zones, ANG_TOL_DEG, USE_DEFAULT,
+};
+use crate::intersect::point_class::{
+    object_zone_tol_3d, periodic_trim_witness, ClassGeometry, ClassObject, ClassObjectKind,
+    PointClassType, PointClassification,
+};
+use crate::kernel::Kernel;
+use crate::math::{max3, Point2, Point3, BIG_DOUBLE, EFF_ZERO, PI};
+use crate::nurbs::b_spline_curve::BoundingBoxRequest;
+use crate::nurbs::b_spline_curve_n_lib::TrimMode;
+use crate::nurbs::math::NOW;
+use crate::surface::surface::{Surface, SurfaceKind};
+use crate::topology::Brep;
+use crate::EntityRef;
+
+#[derive(Clone, Copy, PartialEq)]
+pub struct NoObject;
+impl SolutionObject for NoObject {
+    fn kind(&self) -> ObjectKind {
+        ObjectKind::Curve
+    }
+}
+
+#[derive(Clone, Copy)]
+pub enum PairLink {
+    Metadata,
+    Linked,
+}
+
+/// `sLooseCrvDropSize`: vertex drops onto an intersection curve within
+/// `[LOOSE_CRV_DROP_SIZE, XSectTol3d]` are checked for surf/surf/surf refinement.
+pub const LOOSE_CRV_DROP_SIZE: f64 = 1.0e-7;
+/// `sLooseSrfDropSize`: a vertex dropping to both intersection surfaces within this
+/// distance is interpolated by the intersection curve.
+const LOOSE_SRF_DROP_SIZE: f64 = 1.0e-8;
+
+/// One surface projection of the surf/surf/surf block of `IntersectVertices`: with a UV
+/// curve, a local solve from its point at `param` (kept in `t_point`, which a failed
+/// evaluation leaves as it was); else a global solve with point testing off. Writes
+/// upstream's `bFoundAnswer` / `sSol` locals; `false` when the global solve found
+/// nothing (upstream `continue`s with them unchanged). Solver statuses are ignored.
+#[allow(clippy::too_many_arguments)] // upstream's locals
+fn project_vertex_point<O>(
+    k: &Kernel,
+    geometry: &impl ClassGeometry<O>,
+    any_uv_curve: Option<O>,
+    surface: &Surface,
+    vertex_point: Point3,
+    param: f64,
+    t_point: &mut Point3,
+    found: &mut bool,
+    solution: &mut Solution<NoObject>,
+) -> Result<bool> {
+    let domain = surface.natural_uv_domain_with_nurb(k)?;
+    if let Some(uv_curve) = any_uv_curve {
+        // let good UVguess = UVTrimCurve(nearest param to vertex value)
+        let uv_curve = geometry
+            .curve(uv_curve)
+            .ok_or(SolidError::invalid_input(OP, "unresolved UV curve"))?;
+        if let Some(p) = ignored(uv_curve.evaluate_point(k, param))? {
+            *t_point = p;
+        }
+        match ignored(surface.local_point_solve::<NoObject>(
+            k,
+            &domain,
+            SolverOperation::Minimize,
+            vertex_point,
+            Point2::new(t_point.x, t_point.y),
+        ))? {
+            Some(r) => {
+                *found = r.found;
+                *solution = r.solution;
+            }
+            // (a failed solve reports no answer)
+            None => *found = false,
+        }
+        return Ok(true);
+    }
+    // no good UVguess - a global point solve ignoring trim curve boundaries
+    let mut solutions = SolutionArray::new();
+    ignore_status(surface.global_point_solve_point_test_off_into::<NoObject>(
+        k,
+        None,
+        &domain,
+        SolverOperation::Minimize,
+        vertex_point,
+        0.01,
+        None,
+        SolutionRequested::Single,
+        &mut solutions,
+    ))?;
+    let Some(first) = solutions.as_slice().first().copied() else {
+        return Ok(false);
+    };
+    *solution = first;
+    *found = true;
+    Ok(true)
+}
+
+/// Geometry of common classified intervals and isolated boundary points.
+#[derive(Debug, Default, Clone)]
+pub struct ExtractedGeometry {
+    /// Copies of the classification curve trimmed to common intervals.
+    pub curves_3d: Vec<Curve>,
+    /// Trimmed copies of this classification's first UV curve, when requested.
+    pub uv_curves1: Vec<Curve>,
+    /// Trimmed copies of the other classification's first UV curve, when requested.
+    pub uv_curves2: Vec<Curve>,
+    /// Isolated classified points, when requested.
+    pub points_3d: Vec<Point3>,
+}
+
+/// Requested optional outputs of `ExtractGeometry` (upstream defaults: all false).
+#[derive(Debug, Default, Clone, Copy)]
+pub struct ExtractOptions {
+    /// Request the first UV curves.
+    pub uv_curves1: bool,
+    /// Request the second UV curves.
+    pub uv_curves2: bool,
+    /// Request isolated points.
+    pub points_3d: bool,
+}
+
+/// Topology created by a merge. Collection order is native insertion order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MergedTopology<O> {
+    /// Newly created faces.
+    pub faces: Vec<O>,
+    /// Split edges (including reused edges).
+    pub edges: Vec<O>,
+    /// Newly created vertices.
+    pub vertices: Vec<O>,
+}
+
+impl<O> Default for MergedTopology<O> {
+    fn default() -> Self {
+        Self {
+            faces: Vec::new(),
+            edges: Vec::new(),
+            vertices: Vec::new(),
+        }
+    }
+}
+
+/// A failed `MergeIntervals` pass, including lists from completed intervals.
+#[derive(Debug)]
+pub struct PartialMergeError<O> {
+    /// The first failed interval's status.
+    pub error: SolidError,
+    /// Output appended before that failure (native `SER` skips the failing interval).
+    pub merged: Box<MergedTopology<O>>,
+}
+
+fn contained_point(c: PointClassType) -> bool {
+    contained_mid(c) || c == PointClassType::Vertex
+}
+
+fn copy_uv_bspline(curve: &Curve) -> Result<Curve> {
+    // Native constructs SmBSplineCurve from the UV curve's B-spline base, slicing
+    // analytic subclasses. A non-B-spline UV curve makes that native cast undefined.
+    let base = match curve.kind() {
+        CurveKind::BSpline(c) => c.clone(),
+        CurveKind::Line(c) => c.base_with_nurb()?.into_owned(),
+        CurveKind::Ellipse(c) => c.base().clone(),
+        CurveKind::Hyperbola(c) => c.base().clone(),
+        CurveKind::Parabola(c) => c.base().clone(),
+        _ => {
+            return Err(SolidError::invalid_input(
+                OP,
+                "UV curve has no B-spline base",
+            ))
+        }
+    };
+    Ok(Curve::from(base))
+}
+
+fn append_unique<O: PartialEq>(dst: &mut Vec<O>, src: impl IntoIterator<Item = O>) {
+    for value in src {
+        if !dst.contains(&value) {
+            dst.push(value);
+        }
+    }
+}
+
+/// Not upstream (with `Kernel::memoize_curve_caches`): an axis aligned box holding every
+/// point the vertex drop of [`CurveClassification::intersect_vertices_in`] can find on
+/// `curve` over `interval`, so that a vertex farther from it than the drop's tolerance
+/// has no solution there and can be passed over. `None` (no vertex is passed over)
+/// where that cannot be given:
+///
+/// - The drop finds only points within its tolerance of the vertex: every path of
+///   `Curve::global_point_solve_cached` with the target distance 0 (the line and circle
+///   drops drop a solution farther than the target distance plus the tolerance, the
+///   global solver culls one farther than the best answer, 0, plus the tolerance, and
+///   the analytic polish only takes a nearer point).
+/// - The points are the curve's own or its analytic replacement's. A line is its segment
+///   over `interval`. A conic and a B-spline the replacement cannot be made from
+///   (`create_analytic_curve`: only a degree 1 curve of two control points, whose
+///   replacement meets it within the scaled zero the margin of the caller covers, or a
+///   rational quadratic) are evaluated on their B-spline form, which lies in the convex
+///   hull of its control points (positive weights): the box is that of the control points
+///   themselves, not [`Curve::calculate_bounding_box`], which gives a Bezier span it takes
+///   for a line (sampled, for a rational one or uneven control points) the box of its ends
+///   only, and a span whose middle control points lie past its ends reaches farther. A
+///   rational quadratic, whose circle is checked at samples only, and every other kind
+///   give `None`.
+/// - `interval` lies in the natural interval, so nothing is evaluated past its ends.
+pub fn drop_reach_box(k: &Kernel, curve: &Curve, interval: &Extent1d) -> Option<Extent3d> {
+    let spline = match curve.kind() {
+        CurveKind::BSpline(c) => {
+            if c.degree().ok()? == 2 && c.is_rational().ok()? {
+                return None;
+            }
+            Some(c)
+        }
+        CurveKind::Ellipse(c) => Some(c.base()),
+        CurveKind::Hyperbola(c) => Some(c.base()),
+        CurveKind::Parabola(c) => Some(c.base()),
+        CurveKind::Line(_) => None,
+        _ => return None,
+    };
+    let natural = curve.natural_interval();
+    if !(interval.min() >= natural.min() && interval.max() <= natural.max()) {
+        return None;
+    }
+    let b = if let Some(c) = spline {
+        let cpts = c.nurb.as_ref()?.cpts();
+        if cpts.is_empty() || !cpts.iter().all(|p| p.w == NOW || p.w > 0.0) {
+            return None;
+        }
+        let mut b = Extent3d::new();
+        for p in cpts {
+            b.add_point(p.to_euclid());
+        }
+        b
+    } else {
+        let req = BoundingBoxRequest {
+            normal: true,
+            pseudo: false,
+            polar: false,
+        };
+        curve
+            .calculate_bounding_box(k, interval, req, true)
+            .ok()?
+            .normal?
+    };
+    let (lo, hi) = (b.min(), b.max());
+    let finite = [lo.x, lo.y, lo.z, hi.x, hi.y, hi.z]
+        .iter()
+        .all(|v| v.is_finite());
+    (finite && lo.x <= hi.x && lo.y <= hi.y && lo.z <= hi.z).then_some(b)
+}
+
+/// Native `sBigGapXSectTol3d`: a face gap overrides the default constructor only
+/// when both large-gap processing and a face are present.
+pub fn vertex_big_gap_tolerance<O: Copy>(
+    k: &Kernel,
+    geometry: &impl ClassGeometry<O>,
+    vertex: O,
+    surface: &Surface,
+    face: Option<O>,
+    has_big_gaps: bool,
+    tolerance: f64,
+) -> Result<f64> {
+    if !has_big_gaps {
+        return Ok(tolerance);
+    }
+    let has_face = face.is_some()
+        || surface
+            .owner()
+            .is_some_and(|owner| owner.type_code == crate::geom::assert_array::labels::FACE_TYPE);
+    if !has_face {
+        return Ok(xsect_tol3d(k, USE_DEFAULT));
+    }
+    let gap = geometry
+        .vertex_face_gap(vertex, surface, face)
+        .ok_or_else(|| {
+            SolidError::invalid_input(OP, "unresolved classification vertex/face gap")
+        })?;
+    Ok(if gap > tolerance { gap } else { tolerance })
+}
+
+/// Methods of [`CurveClassification`] that need more than its own crate has.
+pub trait CurveClassificationInBrep2Part2<O: ClassObject>: Sized {
+    fn p5_merge_interval(
+        classification: &mut Self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        index: usize,
+        vertices_only: bool,
+    ) -> Result<MergedTopology<O>>;
+    fn p5_merge_interval_in(
+        classification: &mut Self,
+        a: &mut impl Imprint<O>,
+        index: usize,
+        vertices_only: bool,
+        peer: FilletPeer<'_, O>,
+    ) -> Result<MergedTopology<O>>;
+    fn extract_geometry(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        other: &mut Self,
+        options: ExtractOptions,
+    ) -> Result<ExtractedGeometry>;
+    fn extract_homogenized(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        other: &mut Self,
+        options: ExtractOptions,
+    ) -> Result<ExtractedGeometry>;
+    fn fixup_classification(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+    ) -> Result<()>;
+    fn insert_topology_intersections(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        solutions: &[Solution<O>],
+        object_index: usize,
+    ) -> Result<()>;
+    fn intersect_vertices(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        vertices: &[O],
+        surface: &Surface,
+        has_big_gaps: bool,
+        uv_space_okay: bool,
+    ) -> Result<()>;
+    fn intersect_vertices_in(
+        &mut self,
+        k: &Kernel,
+        access: &mut impl Access<O>,
+        vertices: &[O],
+        surface: &Surface,
+        has_big_gaps: bool,
+        uv_space_okay: bool,
+        keep_curve_cache: bool,
+    ) -> Result<()>;
+    #[allow(clippy::too_many_arguments)]
+    fn refine_vertex_solutions(
+        &mut self,
+        k: &Kernel,
+        access: &mut impl Access<O>,
+        wrapped: &mut Option<Curve>,
+        solutions: &mut SolutionArray<NoObject>,
+        vertex: O,
+        vertex_point: Point3,
+        tolerance: f64,
+        source_zone: f64,
+        face_surface: &Surface,
+    ) -> Result<()>;
+    fn vertex_edge_edgeuses(&self, geometry: &impl ClassGeometry<O>, vertex: O) -> Result<Vec<O>>;
+    fn merge_classifications(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        other: &mut Self,
+        merge_singularities: bool,
+    ) -> Result<(MergedTopology<O>, MergedTopology<O>)>;
+    fn merge_classifications_in(
+        &mut self,
+        a: &mut impl Imprint<O>,
+        other: &mut Self,
+        merge_singularities: bool,
+        link: PairLink,
+    ) -> Result<(MergedTopology<O>, MergedTopology<O>)>;
+    fn merge_intervals(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        vertices_only: bool,
+    ) -> Result<MergedTopology<O>>;
+    fn merge_intervals_with_partial(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        vertices_only: bool,
+    ) -> Result<MergedTopology<O>, PartialMergeError<O>>;
+    fn merge_intervals_using(
+        &mut self,
+        vertices_only: bool,
+        merge: impl FnMut(&mut Self, usize, bool) -> Result<MergedTopology<O>>,
+    ) -> Result<MergedTopology<O>, PartialMergeError<O>>;
+}
+
+impl<O: ClassObject> CurveClassificationInBrep2Part2<O> for CurveClassification<O> {
+    fn p5_merge_interval(
+        classification: &mut Self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        index: usize,
+        vertices_only: bool,
+    ) -> Result<MergedTopology<O>> {
+        let merged = classification.merge_interval(k, geometry, index, vertices_only)?;
+        Ok(MergedTopology {
+            faces: merged.new_faces,
+            edges: merged.new_edges,
+            vertices: merged.new_vertices,
+        })
+    }
+
+    fn p5_merge_interval_in(
+        classification: &mut Self,
+        a: &mut impl Imprint<O>,
+        index: usize,
+        vertices_only: bool,
+        peer: FilletPeer<'_, O>,
+    ) -> Result<MergedTopology<O>> {
+        let merged = classification.merge_interval_using_peer(a, index, vertices_only, peer)?;
+        Ok(MergedTopology {
+            faces: merged.new_faces,
+            edges: merged.new_edges,
+            vertices: merged.new_vertices,
+        })
+    }
+
+    /// Extracts common geometry after homogenizing and cleaning both classifications.
+    ///
+    /// # Errors
+    /// Unresolvable handles or unfinished topology merging defer; invalid geometry fails.
+    fn extract_geometry(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        other: &mut Self,
+        options: ExtractOptions,
+    ) -> Result<ExtractedGeometry> {
+        self.homogenize(k, geometry, other)?;
+        self.extract_homogenized(k, geometry, other, options)
+    }
+
+    /// `ExtractGeometry` after its `Homogenize`.
+    fn extract_homogenized(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        other: &mut Self,
+        options: ExtractOptions,
+    ) -> Result<ExtractedGeometry> {
+        let mut out = ExtractedGeometry::default();
+        self.cleanup_and_validate(k, geometry, other)?;
+        if self.size() != other.size() {
+            return Err(counts_differ(self, other));
+        }
+        let mut found = Vec::new();
+        for i in 0..self.size() {
+            let this = self.at(i)?;
+            let common = contained_mid(this.mid.point_class())
+                && contained_mid(other.at(i)?.mid.point_class());
+            if common {
+                let mut curve = self.curve_geometry(geometry)?.copy(k)?;
+                let mut interval = this.interval;
+                ignore_status(curve.trim(k, &mut interval, TrimMode::default()))?;
+                out.curves_3d.push(curve);
+                for (requested, handle, curves) in [
+                    (options.uv_curves1, self.uv_curve1(), &mut out.uv_curves1),
+                    (options.uv_curves2, other.uv_curve1(), &mut out.uv_curves2),
+                ] {
+                    if requested {
+                        if let Some(handle) = handle {
+                            let mut uv =
+                                copy_uv_bspline(geometry.curve(handle).ok_or(
+                                    SolidError::invalid_input(OP, "unresolved UV curve"),
+                                )?)?;
+                            ignore_status(uv.trim(k, &mut interval, TrimMode::default()))?;
+                            curves.push(uv);
+                        }
+                    }
+                }
+            }
+            found.push(common);
+        }
+        let mut found_last = self.p5_closed(k, geometry)? && found.last().copied().unwrap_or(false);
+        // one flag for each interval: the loop above pushed one per index
+        for (j, &found_current) in found.iter().enumerate() {
+            let (this, _) = Self::p5_point_class_by_index(self, j)?;
+            let (that, _) = Self::p5_point_class_by_index(other, j)?;
+            if contained_point(this.point_class())
+                && contained_point(that.point_class())
+                && !found_current
+                && !found_last
+            {
+                // Upstream computes a tolerance-weighted point, then overwrites it with
+                // GetClassifyCrvLoc(j). Retain the fallible lookups before that overwrite.
+                let p1 = Self::p5_classify_crv_loc_by_index(k, self, geometry, j)?.0;
+                let p2 = Self::p5_classify_crv_loc_by_index(k, other, geometry, j)?.0;
+                if (p2 - p1).length() > EFF_ZERO {
+                    object_zone_tol_3d(k, geometry, this.object())?;
+                    object_zone_tol_3d(k, geometry, that.object())?;
+                }
+                let point = Self::p5_classify_crv_loc_by_index(k, self, geometry, j)?.0;
+                if options.points_3d {
+                    out.points_3d.push(point);
+                }
+            }
+            found_last = found_current;
+        }
+        Ok(out)
+    }
+
+    /// Repairs classified interval endpoints, restarting after each interval removal.
+    ///
+    /// # Errors
+    /// Evaluation errors, unresolved topology, or a repair loop that makes no progress.
+    fn fixup_classification(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+    ) -> Result<()> {
+        let allowed = self.size().saturating_mul(3).saturating_add(1);
+        let mut restarts = allowed;
+        'restart: loop {
+            for i in 0..self.size() {
+                if self.at(i)?.mid.point_class() == PointClassType::Unknown {
+                    continue;
+                }
+                let curve = self.curve_geometry(geometry)?;
+                let interval = self.at(i)?.interval;
+                let start = curve.evaluate_point(k, interval.min())?;
+                let end = curve.evaluate_point(k, interval.max())?;
+                if self.fix_end_point_class(k, geometry, i, start)?
+                    || self.fix_end_point_class(k, geometry, i + 1, end)?
+                {
+                    restarts = restarts.checked_sub(1).ok_or_else(|| {
+                        SolidError::intersect(
+                            OP,
+                            IntersectFailure::RepairDidNotSettle { restarts: allowed },
+                        )
+                    })?;
+                    continue 'restart;
+                }
+            }
+            break;
+        }
+        make_consistent_classifications(k, geometry, self)
+    }
+
+    /// Inserts topology solutions in four passes: nonface ranges, vertices, other
+    /// points, then face ranges longer than one twentieth of the classified interval.
+    ///
+    /// # Errors
+    /// Invalid object index, null point-solution objects, insertion errors or deferrals.
+    fn insert_topology_intersections(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        solutions: &[Solution<O>],
+        object_index: usize,
+    ) -> Result<()> {
+        if object_index > 1 {
+            return Err(SolidError::invalid_input(OP, "object index must be 0 or 1"));
+        }
+        let other_index = usize::from(object_index == 0);
+        let zone = src_zone_tol_3d_of(k, Some(self));
+        for pass in 0..4 {
+            for sol in solutions {
+                let object = sol.objects.get(other_index).copied().flatten();
+                let face = object.is_some_and(|o| o.class_kind() == ClassObjectKind::Face);
+                if (pass == 0 || pass == 3)
+                    && sol.solution_type == SolutionType::RangeOfValues
+                    && ((pass == 0 && !face)
+                        || (pass == 3
+                            && face
+                            && (sol.end.param(object_index)? - sol.start.param(object_index)?)
+                                .abs()
+                                > self.interval().length() / 20.0))
+                {
+                    let object =
+                        object.ok_or(SolidError::invalid_input(OP, "null solution object"))?;
+                    let (start, end) =
+                        if sol.start.param(object_index)? <= sol.end.param(object_index)? {
+                            (&sol.start, &sol.end)
+                        } else {
+                            (&sol.end, &sol.start)
+                        };
+                    let mut ivl = CurveInterval::with_interval(
+                        k,
+                        &Extent1d::from_min_max(
+                            start.param(object_index)?,
+                            end.param(object_index)?,
+                        ),
+                        Some(self),
+                    );
+                    ivl.start.load_from_intersection(
+                        zone,
+                        object,
+                        start,
+                        other_index,
+                        start.param(object_index)?,
+                    )?;
+                    ivl.mid
+                        .load_from_intersection(zone, object, start, other_index, BIG_DOUBLE)?;
+                    ivl.end.load_from_intersection(
+                        zone,
+                        object,
+                        end,
+                        other_index,
+                        end.param(object_index)?,
+                    )?;
+                    self.insert_curve_interval(k, geometry, &ivl)?;
+                } else if (pass == 1 || pass == 2) && sol.solution_type == SolutionType::SingleValue
+                {
+                    let object = object
+                        .ok_or(SolidError::invalid_input(OP, "null point-solution object"))?;
+                    let vertex = object.class_kind() == ClassObjectKind::Vertex;
+                    if (pass == 1 && vertex) || (pass == 2 && !vertex) {
+                        let mut pc = PointClassification::new(zone);
+                        pc.load_from_intersection(
+                            zone,
+                            object,
+                            &sol.start,
+                            other_index,
+                            sol.start.param(object_index)?,
+                        )?;
+                        self.insert_point_class(
+                            k,
+                            geometry,
+                            &pc,
+                            sol.start.param(object_index)?,
+                            BIG_DOUBLE,
+                            false,
+                        )?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Intersects the curve with vertices (defaults: no large gaps, UV space allowed),
+    /// over a read-only adapter: where the surf/surf/surf block would edit the
+    /// classification curve, this defers ([`CurveClassification::intersect_vertices_mut`]
+    /// makes the edits).
+    ///
+    /// # Errors
+    /// Missing vertex points or vertex/face gaps are invalid input. Unported surface
+    /// dependencies and the curve edit defer.
+    fn intersect_vertices(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        vertices: &[O],
+        surface: &Surface,
+        has_big_gaps: bool,
+        uv_space_okay: bool,
+    ) -> Result<()> {
+        self.intersect_vertices_in(
+            k,
+            &mut ReadOnly(geometry),
+            vertices,
+            surface,
+            has_big_gaps,
+            uv_space_okay,
+            true,
+        )
+    }
+
+    /// The body of [`CurveClassification::intersect_vertices`]. With `keep_curve_cache`
+    /// off every vertex drop builds its own curve cache (the reference the kept cache
+    /// must reproduce).
+    fn intersect_vertices_in(
+        &mut self,
+        k: &Kernel,
+        access: &mut impl Access<O>,
+        vertices: &[O],
+        surface: &Surface,
+        has_big_gaps: bool,
+        uv_space_okay: bool,
+        keep_curve_cache: bool,
+    ) -> Result<()> {
+        // work in 3d when asked
+        let mut wrapped = {
+            let original_curve = self.curve_geometry(access.geometry())?;
+            if !uv_space_okay && original_curve.dim() == 2 {
+                Some(Curve::from(CrvOnSurf::new(
+                    k,
+                    original_curve.clone_for_evaluation()?,
+                    surface.clone_for_evaluation()?,
+                    Some(surface.natural_uv_domain_with_nurb(k)?),
+                    0,
+                )?))
+            } else {
+                None
+            }
+        };
+        let source_zone = src_zone_tol_3d_of(k, Some(self));
+        // temporarily clear surface->Owner pointer to prevent building trimSrfCache for
+        // crSurface (after the face is taken from it): an owner-free copy
+        let detached = surface.clone();
+        // the classification curve's cache, kept across the vertex drops as upstream keeps
+        // it on the curve; dropped when the surf/surf/surf block may edit the curve
+        let mut curve_cache = None;
+        // (not upstream) the box the drops below can reach ([`drop_reach_box`]), taken
+        // again after the surf/surf/surf block may edit the curve; `None` until taken
+        let mut reach: Option<Option<Extent3d>> = None;
+        for &vertex in vertices {
+            let geometry = access.geometry();
+            let vertex_zone = object_zone_tol_3d(k, geometry, Some(vertex))?;
+            // Not upstream: a vertex the face surrounds on every side (a pole) bounds no
+            // material, so its tolerance adds nothing; the curve meets it only within its
+            // own reach (docs/booleans.md, "Seams and poles")
+            let summed = xsect_tol_3d_from_zones(k, source_zone, vertex_zone);
+            // whether a contact is held to the curve's region: at a pole, for every curve
+            // but the face's own seam curve (checked as upstream does)
+            let mut regional = false;
+            // (#18705) on a face known to have no seam no vertex is a pole
+            let pole = if self.face_known_seam_free() {
+                false
+            } else {
+                k.work_counters.add_seam_test();
+                pole_of_face(geometry, vertex, self.face())?
+            };
+            let point = geometry
+                .classification_vertex_point(vertex)
+                .ok_or_else(|| {
+                    SolidError::invalid_input(OP, "unresolved classification vertex point")
+                })?;
+            let tolerance = if pole {
+                let working = match &wrapped {
+                    Some(lifted) => lifted,
+                    None => self.curve_geometry(geometry)?,
+                };
+                let curve_reach = self.source_reach_in(k, geometry, working)?;
+                self.set_source_reach(curve_reach);
+                let reach = self.source_reach_at_point(k, geometry, working, point)?;
+                regional = reach.has_region();
+                reach.contact_tolerance(xsect_tol3d(k, source_zone), summed)
+            } else {
+                summed
+            };
+            // The curve may carry a larger approximation allowance than its body.
+            // Using that allowance alone captures a nearby corner and splits the
+            // blend arc there, even though the retained vertex cannot satisfy the
+            // resulting vertex/face incidence. Bound the contact before inserting
+            // it; neither the curve nor any topology tolerance is changed.
+            let contact_bound = if self.doing_fillets()
+                && (wrapped.is_some() || self.curve_geometry(geometry)?.dim() == 3)
+            {
+                let (body, _) = super::p7::vertex_of(geometry, vertex, OP)?;
+                Some(crate::topology::vertex::corner::xsect_tol_3d_of_brep(
+                    k, body,
+                ))
+            } else {
+                None
+            };
+            let tolerance = contact_bound.map_or(tolerance, |bound| tolerance.min(bound));
+            let big_tolerance = vertex_big_gap_tolerance(
+                k,
+                geometry,
+                vertex,
+                surface,
+                self.face(),
+                has_big_gaps,
+                tolerance,
+            )?;
+            let ordinary_contact =
+                !has_big_gaps && !self.doing_fillets() && !pole && wrapped.is_none();
+            // (not upstream, with `Kernel::memoize_curve_caches`) a vertex farther from the
+            // curve's reach than the drop's tolerance has no solution: it is passed over
+            // after everything above, which may fail, and before anything that may edit
+            if k.memoize_curve_caches {
+                let curve = match &wrapped {
+                    Some(c) => c,
+                    None => self.curve_geometry(geometry)?,
+                };
+                let b = *reach.get_or_insert_with(|| {
+                    if wrapped.is_some() {
+                        None
+                    } else {
+                        drop_reach_box(k, curve, &self.interval())
+                    }
+                });
+                if let Some(b) = b {
+                    // The box holds the curve exactly, so the drop's tolerance alone would do
+                    // in exact arithmetic. On top of it: the analytic replacement meets the
+                    // curve within its scaled zero, `EFF_ZERO * (1 + |x|)` (1e-12 at part
+                    // scale), and the box's corners (control points out of their homogeneous
+                    // form) and the point the solve would compare are each a few ulps of
+                    // their coordinates off. Both are below 1e-11 * (1 + |x|); 1e-9 leaves a
+                    // hundredfold of that, and too wide a margin only costs a drop, never
+                    // passes over a contact.
+                    let margin = tolerance
+                        + 1e-9 * (1.0 + b.max_dimension().abs() + point.max_dimension().abs());
+                    if !b.contains_point(point, margin) {
+                        continue;
+                    }
+                }
+            }
+            // A periodic marker is excluded only with its whole material rim.
+            // Other vertices keep the existing tolerant classification.
+            if ordinary_contact {
+                if let Some(marker) = periodic_trim_witness(k, geometry, vertex)? {
+                    let curve = self.curve_geometry(geometry)?;
+                    if NativeSupport::curve(curve, &self.interval()).is_some_and(|source| {
+                        marker.excluded_by(
+                            k,
+                            &source,
+                            source_zone,
+                            vertex_zone,
+                            self.native_foreign_support(),
+                        )
+                    }) {
+                        continue;
+                    }
+                }
+            }
+            k.work_counters.add_vertex_drop();
+            let mut solutions = {
+                let curve = match &wrapped {
+                    Some(c) => c,
+                    None => self.curve_geometry(geometry)?,
+                };
+                curve.global_point_solve_unnamed_cached::<NoObject>(
+                    k,
+                    &self.interval(),
+                    SolverOperation::Minimize,
+                    point,
+                    tolerance,
+                    SolutionRequested::All,
+                    Some(0.0),
+                    &mut curve_cache,
+                )?
+            };
+            if !keep_curve_cache {
+                curve_cache = None;
+            }
+            if solutions.is_empty() {
+                continue;
+            }
+            // GWC:CHANGED_SSS: when the curve being classified is an intersection curve
+            // and there are multiple vertex drop points or one out-of-tolerance one
+            if self.surface1().is_some()
+                && self.surface2().is_some()
+                && (solutions.len() > 1
+                    || (solutions.len() == 1
+                        && solutions.as_slice().first().is_some_and(|s| {
+                            s.start.solution_value > LOOSE_CRV_DROP_SIZE
+                                && s.start.solution_value < tolerance
+                        })))
+            {
+                curve_cache = None;
+                reach = None;
+                self.refine_vertex_solutions(
+                    k,
+                    access,
+                    &mut wrapped,
+                    &mut solutions,
+                    vertex,
+                    point,
+                    tolerance,
+                    source_zone,
+                    surface,
+                )?;
+            }
+            // end GWC:CHANGED_SSS
+            // Not upstream (#24694): the largest gap between a loose vertex's point and its
+            // edges' curve ends, when it is a large part of the vertex's tolerance
+            let loose_gap = if ordinary_contact && k.caches.loose_vertex_reach.get() {
+                loose_vertex_end_gap(k, access.geometry(), vertex, point, vertex_zone)?
+            } else {
+                None
+            };
+            for solution in solutions.as_slice() {
+                // Not upstream (#24694): the vertex stands for its edges' ends too, so a
+                // point is on it only within its reach (half its tolerance) of those ends
+                // as well. A loose vertex whose edges end a large part of its tolerance from
+                // its point, at a point as far again from it, is not at that point: the
+                // merge could not cover both (`certified_vertex_gaps`).
+                if loose_gap
+                    .is_some_and(|gap| solution.start.solution_value + gap > 0.5 * vertex_zone)
+                {
+                    continue;
+                }
+                // Match IsWithinXSectTol3dOfFaces' strict incidence bound, including
+                // when the legacy large-gap projection would admit this contact.
+                if contact_bound.is_some_and(|bound| solution.start.solution_value >= bound) {
+                    continue;
+                }
+                let geometry = access.geometry();
+                let curve = match &wrapped {
+                    Some(c) => c,
+                    None => self.curve_geometry(geometry)?,
+                };
+                // not upstream: the curve reaches a pole across itself by its reach, along
+                // itself by its own tolerance (docs/booleans.md, "Seams and poles")
+                if regional
+                    && !super::p1::in_reach_region(
+                        k,
+                        curve,
+                        solution.start.param(0)?,
+                        point,
+                        xsect_tol3d(k, source_zone),
+                        tolerance,
+                    )?
+                {
+                    continue;
+                }
+                if solution.start.solution_value > tolerance {
+                    if !has_big_gaps || solution.start.solution_value > big_tolerance {
+                        continue;
+                    }
+                    let domain = detached.natural_uv_domain_with_nurb(k)?;
+                    let vertex_solutions = detached.global_point_solve::<NoObject>(
+                        k,
+                        None,
+                        &domain,
+                        SolverOperation::Minimize,
+                        point,
+                        vertex_zone,
+                        None,
+                        SolutionRequested::Single,
+                    )?;
+                    let Some(projected) = vertex_solutions.as_slice().first() else {
+                        continue;
+                    };
+                    let vertex_on_surface = detached.evaluate_point(
+                        k,
+                        Point2::new(projected.start.param(0)?, projected.start.param(1)?),
+                    )?;
+                    let curve_point = curve.evaluate_point(k, solution.start.param(0)?)?;
+                    let curve_solutions = detached.global_point_solve::<NoObject>(
+                        k,
+                        None,
+                        &domain,
+                        SolverOperation::Minimize,
+                        curve_point,
+                        source_zone,
+                        None,
+                        SolutionRequested::Single,
+                    )?;
+                    let Some(projected) = curve_solutions.as_slice().first() else {
+                        continue;
+                    };
+                    let curve_on_surface = detached.evaluate_point(
+                        k,
+                        Point2::new(projected.start.param(0)?, projected.start.param(1)?),
+                    )?;
+                    if curve_on_surface.distance(vertex_on_surface) > tolerance {
+                        continue;
+                    }
+                }
+                let mut pc = PointClassification::new(source_zone);
+                pc.set_class_object(PointClassType::Vertex, Some(vertex));
+                pc.set_gap_3d(solution.start.solution_value);
+                pc.set_src_zone_tol_3d(source_zone);
+                pc.set_pre_snap_param(solution.start.param(0)?);
+                self.insert_point_class(
+                    k,
+                    geometry,
+                    &pc,
+                    solution.start.param(0)?,
+                    BIG_DOUBLE,
+                    false,
+                )?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The surf/surf/surf block of `IntersectVertices` (SmCurveClass.cpp:14826-15095):
+    /// culls drop points snapping to the same knot (keeping the closer), then, for each
+    /// drop point in `[1e-7, tolerance]` whose vertex lies on both classification
+    /// surfaces within `1e-8`, makes the curve pass through the surf/surf/surf point
+    /// (`sm_SetXSectCurveThroughPoint`) and, when it changed, updates the solution,
+    /// marks the curve not current and deletes the UV trim curves of the vertex's edges.
+    #[allow(clippy::too_many_arguments)] // upstream's locals
+    fn refine_vertex_solutions(
+        &mut self,
+        k: &Kernel,
+        access: &mut impl Access<O>,
+        wrapped: &mut Option<Curve>,
+        solutions: &mut SolutionArray<NoObject>,
+        vertex: O,
+        vertex_point: Point3,
+        tolerance: f64,
+        source_zone: f64,
+        face_surface: &Surface,
+    ) -> Result<()> {
+        // locals (declared once for the whole block, as upstream)
+        let mut found1 = false;
+        let mut found2 = false;
+        let mut t_point = Point3::UNDEF;
+        let mut sol1: Solution<NoObject> = Solution::new();
+        let mut sol2: Solution<NoObject> = Solution::new();
+
+        // the classification surfaces, out of bounds enabled (SmTemporaryChangeValue on
+        // the SmBSplineSurface flag); the face surface runs without its owner here
+        let (surface1, surface2) =
+            {
+                let geometry = access.geometry();
+                let resolve =
+                    |h: Option<O>| -> Result<Surface> {
+                        let s = h.and_then(|h| geometry.surface(h)).ok_or(
+                            SolidError::invalid_input(OP, "unresolved classification surface"),
+                        )?;
+                        // (upstream works on the surfaces themselves: exact copies,
+                        // without the copy constructor's knot fix-up)
+                        let mut c = s.clone_for_evaluation()?;
+                        if core::ptr::eq(core::ptr::from_ref(s), core::ptr::from_ref(face_surface)) {
+                            c.set_owner(None);
+                        }
+                        Ok(c)
+                    };
+                (resolve(self.surface1())?, resolve(self.surface2())?)
+            };
+        let solve1 = out_of_bounds(&surface1)?.into_owned();
+        let solve2 = out_of_bounds(&surface2)?.into_owned();
+
+        // ClassificationCurve's Param RangeSize
+        let crv_param_range = {
+            let curve = match wrapped {
+                Some(c) => &*c,
+                None => self.curve_geometry(access.geometry())?,
+            };
+            curve.natural_interval().length()
+        };
+
+        // cull multiple solutions of the same near point
+        {
+            let curve = match wrapped {
+                Some(c) => &*c,
+                None => self.curve_geometry(access.geometry())?,
+            };
+            let snap = |s: &Solution<NoObject>| -> Result<f64> {
+                let param = s.start.param(0)?;
+                // (the status is ignored; the output starts as the input parameter)
+                Ok(ignored(curve.snap_to_knots(k, param, crv_param_range))?.unwrap_or(param))
+            };
+            let mut jj = 0;
+            while jj + 1 < solutions.len() {
+                let solution_jj = solutions.get_at(jj)?;
+                let snap_jj = snap(&solution_jj)?;
+                let mut restart = false;
+                let mut kk = jj + 1;
+                while kk < solutions.len() {
+                    let solution_kk = solutions.get_at(kk)?;
+                    let snap_kk = snap(&solution_kk)?;
+                    // check for solutions near the same knot value
+                    if snap_jj == snap_kk {
+                        // remove the solution with the largest deviation
+                        if solution_jj.start.solution_value > solution_kk.start.solution_value {
+                            // remove solution jj and start the outer loop over at jj
+                            solutions.remove_at(jj, 1);
+                            restart = true;
+                            break;
+                        }
+                        // remove solution kk and continue with the inner loop
+                        solutions.remove_at(kk, 1);
+                        continue;
+                    }
+                    kk += 1;
+                }
+                if !restart {
+                    jj += 1;
+                }
+            }
+        }
+
+        // for every curve/vertex projection solution
+        for jj in 0..solutions.len() {
+            let value = solutions.get_at(jj)?.start.solution_value;
+            // skip solutions that already intersect the vertex with tight tolerance or
+            // don't pass the curve+vertex tolerance criterion
+            if value < LOOSE_CRV_DROP_SIZE || value > tolerance {
+                continue;
+            }
+            // curve param for this near point
+            let mut param = solutions.get_at(jj)?.start.param(0)?;
+
+            // project the vertex point onto surface1, then surface2
+            if !project_vertex_point(
+                k,
+                access.geometry(),
+                self.any_uv_curve1(),
+                &solve1,
+                vertex_point,
+                param,
+                &mut t_point,
+                &mut found1,
+                &mut sol1,
+            )? {
+                continue;
+            }
+            let uv1 = Point2::new(sol1.start.param(0)?, sol1.start.param(1)?);
+            if !project_vertex_point(
+                k,
+                access.geometry(),
+                self.any_uv_curve2(),
+                &solve2,
+                vertex_point,
+                param,
+                &mut t_point,
+                &mut found2,
+                &mut sol2,
+            )? {
+                continue;
+            }
+            let uv2 = Point2::new(sol2.start.param(0)?, sol2.start.param(1)?);
+
+            // when the vertex is close to both surfaces it is a surf/surf xsect point and
+            // the xsect curve should interpolate it
+            if !(found1
+                && sol1.start.solution_value < LOOSE_SRF_DROP_SIZE
+                && found2
+                && sol2.start.solution_value < LOOSE_SRF_DROP_SIZE)
+            {
+                continue;
+            }
+            let mut deviation = 0.0;
+            // GWC:CHANGE_SSSUVTRIMCURVE: stop modifying UVTrimCurves (aUVCurve.ReSet())
+            let curve = if let Some(c) = wrapped.as_mut() {
+                c
+            } else {
+                let handle = self
+                    .curve()
+                    .ok_or(SolidError::invalid_input(OP, "no classification curve"))?;
+                access.curve_mut(handle)?
+            };
+            // make the classification curve interpolate this vertex (its shape changes
+            // by less than tolerance); the status is ignored
+            let mut found = false;
+            if let Some(r) = ignored(set_xsect_curve_through_point(
+                k,
+                curve,
+                source_zone,
+                &mut [],
+                &[&surface1, &surface2],
+                &[uv1, uv2],
+                param,
+                t_point,
+            ))? {
+                found = r.modified_curve;
+                param = r.param;
+                if let Some(d) = r.deviation {
+                    deviation = d;
+                }
+                t_point = r.point_3d;
+            }
+
+            // update this solution after the curves are updated
+            if found {
+                let solution = solutions
+                    .get_mut(jj)
+                    .ok_or(SolidError::invalid_input(OP, "solution index"))?;
+                *solution.start.param_mut(0)? = param;
+                solution.start.solution_value = max3(
+                    sol1.start.solution_value,
+                    sol2.start.solution_value,
+                    deviation,
+                );
+
+                // GWC:CHANGE_SSSUVTRIMCURVE: remove obsolete curve UVTrimCurves
+                self.set_is_curve_current(false);
+
+                // remove obsolete UVTrimCurves from the edges attached to this vertex
+                let edgeuses = self.vertex_edge_edgeuses(access.geometry(), vertex)?;
+                for edgeuse in edgeuses {
+                    access.delete_uv_trim_curve(edgeuse)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The edge uses of `vertex`'s edges (`SmVertex::GetEdges`, `SmEdge::GetEdgeuses`),
+    /// each edge followed by those of its Boolean mate when the classification has a
+    /// topology intersector (`GetOtherMate`, else `GetBrepMate`).
+    fn vertex_edge_edgeuses(&self, geometry: &impl ClassGeometry<O>, vertex: O) -> Result<Vec<O>> {
+        let (b, v) = super::p7::vertex_of(geometry, vertex, "SmVertex::GetEdges")?;
+        let handle = |b: &Brep, entity: EntityRef| {
+            geometry
+                .topology_handle_in(b, entity)
+                .ok_or(SolidError::invalid_input(
+                    OP,
+                    "topology entity without handle",
+                ))
+        };
+        let mut out = Vec::new();
+        for e in crate::topology::vertex::edges(b, v, None)? {
+            for eu in crate::topology::edge::edgeuses(b, e, None, None)? {
+                out.push(handle(b, EntityRef::Edgeuse(eu))?);
+            }
+            // see if the edge has a boolean operation temporary mate
+            if let Some(ti) = self.topology_intersector() {
+                let edge = handle(b, EntityRef::Edge(e))?;
+                let mate = geometry
+                    .topology_intersector_mate(ti, edge)
+                    .ok_or_else(|| {
+                        // UNPORTED(boolean.topology_intersector_p1): SmTopologyIntersector::GetOtherMate
+                        // (an adapter that cannot reach the intersector behind its handle)
+                        // Proof (unreachable): only if topology_intersector() is Some and the
+                        // adapter returns no mate; the library ClassGeometry impls resolve it;
+                        // 0 hits in the green difftest sweep.
+                        SolidError::unported(
+                            "SmTopologyIntersector::GetOtherMate",
+                            "boolean.topology_intersector_p1",
+                        )
+                    })?;
+                if let Some(mate) = mate {
+                    let (mb, me) = super::p7::edge_of(geometry, mate, "SmEdge::GetEdgeuses")?;
+                    for eu in crate::topology::edge::edgeuses(mb, me, None, None)? {
+                        out.push(handle(mb, EntityRef::Edgeuse(eu))?);
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// Merges common classified intervals, then optional singularities, into both B-reps.
+    ///
+    /// # Errors
+    /// Unequal interval counts fail before mutation; missing merging operations defer.
+    fn merge_classifications(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        other: &mut Self,
+        merge_singularities: bool,
+    ) -> Result<(MergedTopology<O>, MergedTopology<O>)> {
+        self.merge_classifications_in(
+            &mut ReadOnlyImprint { k, g: geometry },
+            other,
+            merge_singularities,
+            PairLink::Metadata,
+        )
+    }
+
+    fn merge_classifications_in(
+        &mut self,
+        a: &mut impl Imprint<O>,
+        other: &mut Self,
+        merge_singularities: bool,
+        link: PairLink,
+    ) -> Result<(MergedTopology<O>, MergedTopology<O>)> {
+        if self.size() != other.size() {
+            return Err(counts_differ(self, other));
+        }
+        let mut out = MergedTopology::default();
+        let mut out_other = MergedTopology::default();
+        let mut scratch = MergedTopology::default();
+        let mut scratch_other = MergedTopology::default();
+        let closed = self.p5_closed(a.kernel(), a.geometry())?;
+        for i in 0..self.size() {
+            if !contained_mid(self.at(i)?.mid.point_class())
+                || !contained_mid(other.at(i)?.mid.point_class())
+            {
+                continue;
+            }
+            scratch = Self::p5_merge_interval_in(
+                self,
+                a,
+                i,
+                false,
+                match link {
+                    PairLink::Metadata => FilletPeer::Metadata(Some(other)),
+                    PairLink::Linked => FilletPeer::Linked(other),
+                },
+            )?;
+            append_unique(&mut out.faces, scratch.faces.iter().copied());
+            append_unique(&mut out.edges, scratch.edges.iter().copied());
+            append_unique(&mut out.vertices, scratch.vertices.iter().copied());
+            scratch_other = Self::p5_merge_interval_in(
+                other,
+                a,
+                i,
+                false,
+                match link {
+                    PairLink::Metadata => FilletPeer::Metadata(Some(self)),
+                    PairLink::Linked => FilletPeer::Linked(self),
+                },
+            )?;
+            append_unique(&mut out_other.faces, scratch_other.faces.iter().copied());
+            append_unique(&mut out_other.edges, scratch_other.edges.iter().copied());
+            append_unique(
+                &mut out_other.vertices,
+                scratch_other.vertices.iter().copied(),
+            );
+            if i == 0 && closed {
+                let last = self.size() - 1;
+                self.at_mut(last)?.end = self.at(0)?.start;
+                other.at_mut(last)?.end = other.at(0)?.start;
+            }
+        }
+        if merge_singularities && self.size() > 0 {
+            for j in 0..=self.size() {
+                if contained_point(Self::p5_point_class_by_index(self, j)?.0.point_class())
+                    && contained_point(Self::p5_point_class_by_index(other, j)?.0.point_class())
+                {
+                    self.merge_point_class_in(
+                        a,
+                        j,
+                        Some(&mut scratch.edges),
+                        Some(&mut scratch.vertices),
+                    )?;
+                    // MergePointClass appends to the reused scratch lists. Native
+                    // Append copies the whole lists, retaining repeated prefixes.
+                    out.edges.extend_from_slice(&scratch.edges);
+                    out.vertices.extend_from_slice(&scratch.vertices);
+                    other.merge_point_class_in(
+                        a,
+                        j,
+                        Some(&mut scratch_other.edges),
+                        Some(&mut scratch_other.vertices),
+                    )?;
+                    out_other.edges.extend_from_slice(&scratch_other.edges);
+                    out_other
+                        .vertices
+                        .extend_from_slice(&scratch_other.vertices);
+                }
+            }
+        }
+        Ok((out, out_other))
+    }
+
+    /// Imprints interval vertices first and edges second; `vertices_only` skips pass two.
+    /// The upstream default is false. The debug-only original face argument is omitted.
+    ///
+    /// # Errors
+    /// Unfinished topology merging defers when an interval requires graph mutation.
+    fn merge_intervals(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        vertices_only: bool,
+    ) -> Result<MergedTopology<O>> {
+        self.merge_intervals_with_partial(k, geometry, vertices_only)
+            .map_err(|e| e.error)
+    }
+
+    /// The merge status and completed-interval output, including on failure.
+    /// Callers that ignore the native status must still consume its partial lists.
+    fn merge_intervals_with_partial(
+        &mut self,
+        k: &Kernel,
+        geometry: &impl ClassGeometry<O>,
+        vertices_only: bool,
+    ) -> Result<MergedTopology<O>, PartialMergeError<O>> {
+        self.merge_intervals_using(vertices_only, |c, j, v| {
+            Self::p5_merge_interval(c, k, geometry, j, v)
+        })
+    }
+
+    fn merge_intervals_using(
+        &mut self,
+        vertices_only: bool,
+        mut merge: impl FnMut(&mut Self, usize, bool) -> Result<MergedTopology<O>>,
+    ) -> Result<MergedTopology<O>, PartialMergeError<O>> {
+        let mut out = MergedTopology::default();
+        let status = (|| {
+            for pass in 0..if vertices_only { 1 } else { 2 } {
+                for j in 0..self.size() {
+                    let ivl = self.at(j)?;
+                    if ivl.start.object().is_none() && ivl.end.object().is_none() {
+                        continue;
+                    }
+                    let merged = merge(self, j, pass == 0)?;
+                    out.faces.extend(merged.faces);
+                    out.edges.extend(merged.edges);
+                    out.vertices.extend(merged.vertices);
+                }
+            }
+            Ok(())
+        })();
+        match status {
+            Ok(()) => Ok(out),
+            Err(error) => Err(PartialMergeError {
+                error,
+                merged: Box::new(out),
+            }),
+        }
+    }
+}
+
+/// The two classifications combined interval by interval have different numbers of
+/// intervals (upstream's `SER(SM_ERR)`).
+#[track_caller]
+fn counts_differ<O: ClassObject>(
+    this: &CurveClassification<O>,
+    other: &CurveClassification<O>,
+) -> SolidError {
+    SolidError::intersect(
+        OP,
+        IntersectFailure::IntervalCountsDiffer {
+            this: this.size(),
+            other: other.size(),
+        },
+    )
+}
+
+/// Not upstream (#24694): the largest gap between `vertex`'s point and the curve end of
+/// each of its open edges nearer that point, when it passes a quarter of `vertex_zone` (a
+/// loose vertex, as a part read at a coarse stated tolerance holds); `None` otherwise and
+/// for a handle that is no B-rep vertex. A valid vertex keeps these gaps within half its
+/// tolerance; one read at a fine tolerance keeps them near rounding.
+///
+/// # Errors
+///
+/// Those of the topology walks and the curve evaluations.
+fn loose_vertex_end_gap<O: ClassObject>(
+    k: &Kernel,
+    geometry: &impl ClassGeometry<O>,
+    vertex: O,
+    point: Point3,
+    vertex_zone: f64,
+) -> Result<Option<f64>> {
+    let Some((b, EntityRef::Vertex(v))) = geometry.topology_entity(vertex) else {
+        return Ok(None);
+    };
+    let gap = vertex_end_gap(k, b, v, point)?;
+    Ok((gap > 0.25 * vertex_zone).then_some(gap))
+}
+
+/// Not upstream (tangency-labs/solidcraft#24694): whether B-rep `b` has a loose vertex, one
+/// whose edges' curve ends lie more than a quarter of its tolerance from its point
+/// ([`loose_vertex_end_gap`]): only a boolean with such an operand may differ on its second
+/// try ([`crate::kernel::Kernel::with_loose_vertex_reach`]).
+///
+/// # Errors
+///
+/// Those of the topology walks and the curve evaluations.
+pub fn has_loose_vertex(k: &Kernel, b: &Brep) -> Result<bool> {
+    for (v, vertex) in b.vertices().iter() {
+        if vertex_end_gap(k, b, v, vertex.point)? > 0.25 * vertex.tolerance {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// The largest gap between `point` and the curve end nearer it of each open edge of
+/// vertex `v` of `b`.
+fn vertex_end_gap(
+    k: &Kernel,
+    b: &Brep,
+    v: crate::topology::VertexId,
+    point: Point3,
+) -> Result<f64> {
+    let mut gap: f64 = 0.0;
+    for e in crate::topology::vertex::edges(b, v, None)? {
+        let ed = b.edge(e)?;
+        let Some(curve) = ed.curve.as_ref() else {
+            continue;
+        };
+        let start = crate::topology::edge::start_vertex(b, e)?;
+        let end = crate::topology::edge::end_vertex(b, e)?;
+        if start == end {
+            continue;
+        }
+        let near = point
+            .distance(curve.evaluate_point(k, ed.interval.min())?)
+            .min(point.distance(curve.evaluate_point(k, ed.interval.max())?));
+        gap = gap.max(near);
+    }
+    Ok(gap)
+}

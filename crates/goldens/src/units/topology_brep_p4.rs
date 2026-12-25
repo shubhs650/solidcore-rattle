@@ -64,14 +64,14 @@ enum OpIn {
 }
 
 impl ::serde::Serialize for OpIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            OpIn::DeleteEdge => __serializer.serialize_unit_variant("OpIn", 0, "delete_edge"),
-            OpIn::DeleteVertex => __serializer.serialize_unit_variant("OpIn", 1, "delete_vertex"),
-            OpIn::ShrinkGeometry => __serializer.serialize_unit_variant("OpIn", 2, "shrink_geometry"),
-            OpIn::StitchFaces => __serializer.serialize_unit_variant("OpIn", 3, "stitch_faces"),
-            OpIn::Destroy => __serializer.serialize_unit_variant("OpIn", 4, "destroy"),
-            OpIn::Check => __serializer.serialize_unit_variant("OpIn", 5, "check"),
+            OpIn::DeleteEdge => __sink.put_variant("delete_edge"),
+            OpIn::DeleteVertex => __sink.put_variant("delete_vertex"),
+            OpIn::ShrinkGeometry => __sink.put_variant("shrink_geometry"),
+            OpIn::StitchFaces => __sink.put_variant("stitch_faces"),
+            OpIn::Destroy => __sink.put_variant("destroy"),
+            OpIn::Check => __sink.put_variant("check"),
         }
     }
 }
@@ -129,11 +129,11 @@ enum DamageIn {
 }
 
 impl ::serde::Serialize for DamageIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            DamageIn::NoSurface(__field0) => __serializer.serialize_newtype_variant("DamageIn", 0, "no_surface", __field0),
-            DamageIn::NoRegion(__field0) => __serializer.serialize_newtype_variant("DamageIn", 1, "no_region", __field0),
-            DamageIn::LostVertexuse(__field0) => __serializer.serialize_newtype_variant("DamageIn", 2, "lost_vertexuse", __field0),
+            DamageIn::NoSurface(__field0) => ::serde::ser::variant(__sink, "no_surface", __field0),
+            DamageIn::NoRegion(__field0) => ::serde::ser::variant(__sink, "no_region", __field0),
+            DamageIn::LostVertexuse(__field0) => ::serde::ser::variant(__sink, "lost_vertexuse", __field0),
         }
     }
 }
@@ -178,20 +178,19 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 7 + usize::from(!Option::is_none(&self.damage)))?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.serialize_field("op", &self.op)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
         if !Option::is_none(&self.damage) {
-            __state.serialize_field("damage", &self.damage)?;
+            ::serde::ser::entry(__sink, "damage", &self.damage)?;
         }
-        __state.serialize_field("editing", &self.editing)?;
-        __state.serialize_field("target", &self.target)?;
-        __state.serialize_field("keep", &self.keep)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("flag", &self.flag)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "editing", &self.editing)?;
+        ::serde::ser::entry(__sink, "target", &self.target)?;
+        ::serde::ser::entry(__sink, "keep", &self.keep)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "flag", &self.flag)?;
+        __sink.close_object()
     }
 }
 

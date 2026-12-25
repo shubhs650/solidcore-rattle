@@ -28,7 +28,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::cast_precision_loss
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 use solidcore::blend::fillet_executive::api::fillet_edges;
 use solidcore::blend::fillet_section::section::{GnSectionFsg, GN_THUMBWEIGHT_EQUAL_AREA};
 use solidcore::boolean::api_brep::boolean_union;

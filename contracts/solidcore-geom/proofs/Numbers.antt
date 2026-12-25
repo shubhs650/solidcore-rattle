@@ -1,0 +1,129 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Whole numbers in words of 64 bits, the least first: adding at a place, and which of two is larger.
+from Prim.Native.Nat use ℕ, suc, zero, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.solidcore_geom.specs use number
+from native.List use drop, get_elem?, set
+from native.Bits use two-pow-pos
+from native.Nat use mul-le-mul, mul-le-mul_left, mul-pos, pow-add
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Adding at a place
+
+one_word : (m : ℕ) → 2 ^ (64 * suc m) ≡ 2 ^ 64 * 2 ^ (64 * m)
+one_word m =
+    let longer : 64 * suc m ≡ 64 + 64 * m = omega in
+    ap (λ (n : ℕ). 2 ^ n) longer ∙ pow-add 2 64 (64 * m)
+
+step_up : (y X N w v P : ℕ) → X + w * P ≡ N + v * P
+    → y + 2 ^ 64 * X + w * (2 ^ 64 * P) ≡ y + 2 ^ 64 * N + v * (2 ^ 64 * P)
+step_up y X N w v P same = grind_qf
+
+pub written : (ws : List ℕ) (n w v : ℕ) → get_elem? ws n ≡ some w
+    → number (set ws n v) + w * 2 ^ (64 * n) ≡ number ws + v * 2 ^ (64 * n)
+written [] n w v is = absurd (cc only is)
+written (y ∷ ys) zero w v is =
+    let own : y ≡ w = grind in
+    subst (λ (u : ℕ). v + 2 ^ 64 * number ys + u * 1 ≡ y + 2 ^ 64 * number ys + v * 1) own omega
+written (y ∷ ys) (suc m) w v is =
+    subst (λ (p : ℕ). y + 2 ^ 64 * number (set ys m v) + w * p ≡ y + 2 ^ 64 * number ys + v * p) (sym (one_word m))
+      (step_up y _ _ w v (2 ^ (64 * m)) (written ys m w v is))
+
+-- One round of the loop: the word w at n becomes the low half of c + w, and the high half is carried on.
+pub carried : (ws : List ℕ) (n w c s : ℕ) (all : ℕ) → get_elem? ws n ≡ some w → s ≡ c + w
+    → number ws + c * 2 ^ (64 * n) ≡ all
+    → number (set ws n (s % 2 ^ 64)) + s / 2 ^ 64 * 2 ^ (64 * (n + 1)) ≡ all
+carried ws n w c s all is sum so_far =
+    let halves : 2 ^ 64 * (s / 2 ^ 64) + s % 2 ^ 64 ≡ c + w = omega only sum in
+    let next : n + 1 ≡ suc n = omega in
+    let moves = ap (λ (m : ℕ). 2 ^ (64 * m)) next ∙ one_word n in
+    subst (λ (p : ℕ). number (set ws n (s % 2 ^ 64)) + s / 2 ^ 64 * p ≡ all) (sym moves)
+      (joined _ _ w c (s / 2 ^ 64) (s % 2 ^ 64) (2 ^ (64 * n)) all halves (written ws n w (s % 2 ^ 64) is) so_far)
+  where
+    apart : (a b P : ℕ) → (a + b) * P ≡ a * P + b * P
+    apart a b P = grind_qf
+    joined : (X N w c high low P all : ℕ) → 2 ^ 64 * high + low ≡ c + w → X + w * P ≡ N + low * P → N + c * P ≡ all
+        → X + high * (2 ^ 64 * P) ≡ all
+    joined X N w c high low P all halves put so_far =
+        let spread : 2 ^ 64 * high * P + low * P ≡ c * P + w * P =
+          sym (apart _ low P) ∙ ap (λ (m : ℕ). m * P) halves ∙ apart c w P in
+        let same : high * (2 ^ 64 * P) ≡ 2 ^ 64 * high * P = grind_qf in
+        omega only (spread, same, put, so_far)
+
+-- Where the loop starts
+pub begun : (part offset c : ℕ) → c ≡ part * 2 ^ (offset % 64) → c * 2 ^ (64 * (offset / 64)) ≡ part * 2 ^ offset
+begun part offset c is =
+    let parts : offset % 64 + 64 * (offset / 64) ≡ offset = omega in
+    ap (λ (m : ℕ). m * 2 ^ (64 * (offset / 64))) is
+    ∙ assoc part _ _
+    ∙ ap (λ (m : ℕ). part * m) (sym (pow-add 2 (offset % 64) (64 * (offset / 64))) ∙ ap (λ (m : ℕ). 2 ^ m) parts)
+  where
+    assoc : (a b c : ℕ) → a * b * c ≡ a * (b * c)
+    assoc a b c = grind_qf
+
+-- Where it ends for want of words, something is left only if the sum is too large.
+pub too_large : (n c m : ℕ) → 66 ≤ n → 0 < c → 2 ^ 4224 ≤ m + c * 2 ^ (64 * n)
+too_large n c m far some_left =
+    let parts : 64 * n ≡ 4224 + (64 * n - 4224) = omega only far in
+    let more : 0 < 2 ^ (64 * n - 4224) = two-pow-pos _ in
+    subst (λ (p : ℕ). 2 ^ 4224 ≤ m + c * p) (sym (ap (λ (k : ℕ). 2 ^ k) parts ∙ pow-add 2 4224 (64 * n - 4224)))
+      (at_least _ c _ m some_left more)
+  where
+    at_least : (A c d m : ℕ) → 0 < c → 0 < d → A ≤ m + c * (A * d)
+    at_least A c d m c_pos d_pos =
+        let once : 1 ≤ c * d = mul-pos c_pos d_pos in
+        let whole : A * 1 ≤ A * (c * d) = mul-le-mul_left A once in
+        let same : c * (A * d) ≡ A * (c * d) = grind_qf in
+        omega only (whole, same)
+
+pub nothing_of : (p : ℕ) → 0 * p ≡ 0
+nothing_of p = grind_qf
+
+pub shift_most : (n : ℕ) → n < 64 → 2 ^ n ≤ 2 ^ 63
+shift_most n few =
+    let parts : 63 ≡ n + (63 - n) = omega only few in
+    let more : 1 ≤ 2 ^ (63 - n) = two-pow-pos (63 - n) in
+    let whole : 2 ^ n * 1 ≤ 2 ^ n * 2 ^ (63 - n) = mul-le-mul_left (2 ^ n) more in
+    let same : 2 ^ 63 ≡ 2 ^ n * 2 ^ (63 - n) = ap (λ (k : ℕ). 2 ^ k) parts ∙ pow-add 2 n (63 - n) in
+    omega only (whole, same)
+
+pub within : (part place : ℕ) → part < 2 ^ 64 → place ≤ 2 ^ 63 → part * place < 2 ^ 128
+within part place part_small place_small =
+    let part_most : part ≤ 2 ^ 64 = omega only part_small in
+    let most : part * place ≤ 2 ^ 64 * 2 ^ 63 = mul-le-mul part_most place_small in
+    omega only most
+
+-- ---- Which of two is larger
+
+pub read_word : (ws : List ℕ) (n w : ℕ) → get_elem? ws n ≡ some w → drop n ws ≡ w ∷ drop (suc n) ws
+read_word [] n w is = absurd (cc only is)
+read_word (y ∷ ys) zero w is = grind
+read_word (y ∷ ys) (suc n) w is = read_word ys n w is
+
+abbrev pub AllBelow : List ℕ → Type 0
+AllBelow ws = (n w : ℕ) → get_elem? ws n ≡ some w → w < 2 ^ 64
+
+tail_below : (y : ℕ) (ys : List ℕ) → AllBelow (y ∷ ys) → AllBelow ys
+tail_below y ys small n w is = small (suc n) w is
+
+-- The first words from the top that differ decide.
+pub first_apart : (a b : List ℕ) (n x y : ℕ) → AllBelow a → AllBelow b → get_elem? a n ≡ some x → get_elem? b n ≡ some y
+    → drop (suc n) a ≡ drop (suc n) b → x < y → number a < number b
+first_apart [] b n x y _ _ is _ _ _ = absurd (cc only is)
+first_apart (u ∷ us) [] n x y _ _ _ is _ _ = absurd (cc only is)
+first_apart (u ∷ us) (v ∷ vs) zero x y a_small b_small a_is b_is same less =
+    let u_is : u ≡ x = grind in
+    let v_is : v ≡ y = grind in
+    let tails : number us ≡ number vs = ap number same in
+    omega only (u_is, v_is, tails, less)
+first_apart (u ∷ us) (v ∷ vs) (suc n) x y a_small b_small a_is b_is same less =
+    let tails = first_apart us vs n x y (tail_below u us a_small) (tail_below v vs b_small) a_is b_is same less in
+    let u_small = a_small 0 u refl in
+    omega only (tails, u_small)
+
+pub one_lower : (a b : List ℕ) (n x y : ℕ) → get_elem? a n ≡ some x → get_elem? b n ≡ some y → x ≡ y
+    → drop (suc n) a ≡ drop (suc n) b → drop n a ≡ drop n b
+one_lower a b n x y a_is b_is alike same =
+    read_word a n x a_is ∙ ap₂ (λ (w : ℕ) ws. w ∷ ws) alike same ∙ sym (read_word b n y b_is)

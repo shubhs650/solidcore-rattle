@@ -9,6 +9,9 @@
 //! checks the inputs and converts; every fit comes with the kernel's certified bound of how far
 //! it is from what it fits. A fit made elsewhere, as cubic pieces through its points, gets the
 //! same bounds ([`fit_spline_bounds`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::from_parameters::{from_parameters, record_of as kernel_record, EdgeCurve};
 use solidcore::error::nurbs::NurbsFailure;
@@ -749,6 +752,9 @@ fn kernel_curve(k: &Kernel, curve: &Curve) -> solidcore::Result<Option<EdgeCurve
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::curve::{curve_comb, cv_curve};
     use solidcore::nurbs::crv_basic::Curve as NurbCurve;

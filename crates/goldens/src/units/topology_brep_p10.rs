@@ -96,16 +96,15 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-        __state.serialize_field("file", &self.file)?;
-        __state.serialize_field("options", &self.options)?;
-        __state.serialize_field("patches", &self.patches)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("projection_curve", &self.projection_curve)?;
-        __state.serialize_field("empty_projection_subset", &self.empty_projection_subset)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "file", &self.file)?;
+        ::serde::ser::entry(__sink, "options", &self.options)?;
+        ::serde::ser::entry(__sink, "patches", &self.patches)?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "projection_curve", &self.projection_curve)?;
+        ::serde::ser::entry(__sink, "empty_projection_subset", &self.empty_projection_subset)?;
+        __sink.close_object()
     }
 }
 
@@ -159,23 +158,24 @@ enum PatchIn {
 }
 
 impl ::serde::Serialize for PatchIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            PatchIn::ZoneTol(__field0) => __serializer.serialize_newtype_variant("PatchIn", 0, "zone_tol", __field0),
-            PatchIn::Manifold(__field0) => __serializer.serialize_newtype_variant("PatchIn", 1, "manifold", __field0),
-            PatchIn::Healer(__field0) => __serializer.serialize_newtype_variant("PatchIn", 2, "healer", __field0),
-            PatchIn::Borrowed(__field0) => __serializer.serialize_newtype_variant("PatchIn", 3, "borrowed", __field0),
-            PatchIn::Stamp(__field0) => __serializer.serialize_newtype_variant("PatchIn", 4, "stamp", __field0),
-            PatchIn::Iges => __serializer.serialize_unit_variant("PatchIn", 5, "iges"),
-            PatchIn::Scale(__field0) => __serializer.serialize_newtype_variant("PatchIn", 6, "scale", __field0),
-            PatchIn::DropUv(__field0) => __serializer.serialize_newtype_variant("PatchIn", 7, "drop_uv", __field0),
+            PatchIn::ZoneTol(__field0) => ::serde::ser::variant(__sink, "zone_tol", __field0),
+            PatchIn::Manifold(__field0) => ::serde::ser::variant(__sink, "manifold", __field0),
+            PatchIn::Healer(__field0) => ::serde::ser::variant(__sink, "healer", __field0),
+            PatchIn::Borrowed(__field0) => ::serde::ser::variant(__sink, "borrowed", __field0),
+            PatchIn::Stamp(__field0) => ::serde::ser::variant(__sink, "stamp", __field0),
+            PatchIn::Iges => __sink.put_variant("iges"),
+            PatchIn::Scale(__field0) => ::serde::ser::variant(__sink, "scale", __field0),
+            PatchIn::DropUv(__field0) => ::serde::ser::variant(__sink, "drop_uv", __field0),
             PatchIn::Set { field, index, value } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("PatchIn", 8, "set", 3)?;
-                __state.serialize_field("field", field)?;
-                __state.serialize_field("index", index)?;
-                __state.serialize_field("value", value)?;
-                __state.end()
+                __sink.open_variant("set")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "field", field)?;
+                ::serde::ser::entry(__sink, "index", index)?;
+                ::serde::ser::entry(__sink, "value", value)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -275,39 +275,43 @@ enum OpIn {
 }
 
 impl ::serde::Serialize for OpIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            OpIn::Make => __serializer.serialize_unit_variant("OpIn", 0, "make"),
+            OpIn::Make => __sink.put_variant("make"),
             OpIn::Closure { do_infinite } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("OpIn", 1, "closure", 1)?;
-                __state.serialize_field("do_infinite", do_infinite)?;
-                __state.end()
+                __sink.open_variant("closure")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "do_infinite", do_infinite)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             OpIn::RemoveAll { editing } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("OpIn", 2, "remove_all", 1)?;
-                __state.serialize_field("editing", editing)?;
-                __state.end()
+                __sink.open_variant("remove_all")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "editing", editing)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             OpIn::Project { trim, a, b, dir, reference, approx_tol, angle_tol } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("OpIn", 3, "project", 7)?;
-                __state.serialize_field("trim", trim)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.serialize_field("dir", dir)?;
-                __state.serialize_field("reference", reference)?;
-                __state.serialize_field("approx_tol", approx_tol)?;
-                __state.serialize_field("angle_tol", angle_tol)?;
-                __state.end()
+                __sink.open_variant("project")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "trim", trim)?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                ::serde::ser::entry(__sink, "reference", reference)?;
+                ::serde::ser::entry(__sink, "approx_tol", approx_tol)?;
+                ::serde::ser::entry(__sink, "angle_tol", angle_tol)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             OpIn::Subdivide { face, continuity } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("OpIn", 4, "subdivide", 2)?;
-                __state.serialize_field("face", face)?;
-                __state.serialize_field("continuity", continuity)?;
-                __state.end()
+                __sink.open_variant("subdivide")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "face", face)?;
+                ::serde::ser::entry(__sink, "continuity", continuity)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }

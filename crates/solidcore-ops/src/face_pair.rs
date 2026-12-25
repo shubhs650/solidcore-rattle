@@ -7,6 +7,9 @@
 //! sides of a wall tilted apart): their bisector and the wall's thickness at points of it
 //! ([`solidcore::surface::face_pair::drafted_planes`]), and a plane moved behind itself. Ops
 //! converts the arrays; the kernel decides.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::surface::face_pair::{
     drafted_contact_offset as kernel_drafted_contact_offset,

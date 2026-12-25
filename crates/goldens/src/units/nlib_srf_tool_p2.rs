@@ -51,15 +51,14 @@ pub(crate) struct InlineSrf {
 }
 
 impl ::serde::Serialize for InlineSrf {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineSrf", 5)?;
-        __state.serialize_field("net", &self.net)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("q", &self.q)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "q", &self.q)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        __sink.close_object()
     }
 }
 
@@ -106,15 +105,16 @@ pub(crate) enum SrfIn {
 }
 
 impl ::serde::Serialize for SrfIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SrfIn::File { sms } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SrfIn", 1)?;
-                __state.serialize_field("sms", sms)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "sms", sms)?;
+                __sink.close_object()
             }
-            SrfIn::Inline(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            SrfIn::Inline(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -177,42 +177,39 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::RemoveConditional { sur, t, nt, tol, dir, inplace } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-                __state.serialize_field("op", &"remove_conditional")?;
-                __state.serialize_field("sur", sur)?;
-                __state.serialize_field("t", t)?;
-                __state.serialize_field("nt", nt)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("dir", dir)?;
-                __state.serialize_field("inplace", inplace)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"remove_conditional")?;
+                ::serde::ser::entry(__sink, "sur", sur)?;
+                ::serde::ser::entry(__sink, "t", t)?;
+                ::serde::ser::entry(__sink, "nt", nt)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                ::serde::ser::entry(__sink, "inplace", inplace)?;
+                __sink.close_object()
             }
             Inputs::RemoveOneKnot { sur, r, s, f, l, dir, mr } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-                __state.serialize_field("op", &"remove_one_knot")?;
-                __state.serialize_field("sur", sur)?;
-                __state.serialize_field("r", r)?;
-                __state.serialize_field("s", s)?;
-                __state.serialize_field("f", f)?;
-                __state.serialize_field("l", l)?;
-                __state.serialize_field("dir", dir)?;
-                __state.serialize_field("mr", mr)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"remove_one_knot")?;
+                ::serde::ser::entry(__sink, "sur", sur)?;
+                ::serde::ser::entry(__sink, "r", r)?;
+                ::serde::ser::entry(__sink, "s", s)?;
+                ::serde::ser::entry(__sink, "f", f)?;
+                ::serde::ser::entry(__sink, "l", l)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                ::serde::ser::entry(__sink, "mr", mr)?;
+                __sink.close_object()
             }
             Inputs::Elevate { sur, t, dir, inplace } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"elevate")?;
-                __state.serialize_field("sur", sur)?;
-                __state.serialize_field("t", t)?;
-                __state.serialize_field("dir", dir)?;
-                __state.serialize_field("inplace", inplace)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"elevate")?;
+                ::serde::ser::entry(__sink, "sur", sur)?;
+                ::serde::ser::entry(__sink, "t", t)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                ::serde::ser::entry(__sink, "inplace", inplace)?;
+                __sink.close_object()
             }
         }
     }

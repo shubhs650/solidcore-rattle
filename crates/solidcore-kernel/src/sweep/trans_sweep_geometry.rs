@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `sweep::trans_sweep_geometry` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::sweep::trans_sweep_geometry::*;
+pub use ::solidcore_brep4::sweep::trans_sweep_geometry::*;
 
 use crate::curve::curve::p7::{PropertyAnalysis, PropertyAnalysisOptions};
 use crate::curve::curve::{Curve, CurvePropertyType};

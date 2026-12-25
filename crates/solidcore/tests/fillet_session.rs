@@ -3,6 +3,9 @@
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 
 use solidcore::blend::fillet_corner::p3::FilletCornerKind;
 use solidcore::blend::fillet_executive::p3::VertexEntry;
@@ -559,7 +562,7 @@ fn actual_box_face_stage_constructs_a_distinct_intermediate_body() {
                     .unwrap()
                     .surface
                     .as_ref()
-                    .is_some_and(|managed| core::ptr::eq(source, managed))
+                    .is_some_and(|managed| core::ptr::eq(core::ptr::from_ref(source), core::ptr::from_ref(managed)))
             })
             .expect("native source surface must be the actual managed face surface");
         assert_eq!(

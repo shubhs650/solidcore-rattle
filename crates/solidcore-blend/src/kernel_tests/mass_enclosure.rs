@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The tests of `mass::enclosure` that build blends: they run above the blend layer.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::blend::fillet_section::series::V3;

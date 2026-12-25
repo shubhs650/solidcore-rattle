@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_exact::rational` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::fillet_exact::rational::*;
+pub use ::solidcore_geometry10::blend::fillet_exact::rational::*;
 
 use crate::math::det;
 use std::collections::VecDeque;
@@ -26,8 +26,8 @@ use crate::surface::surface::Surface;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::blend::fillet_exact::class::{classify_supports, ClassInputs};
     use crate::curve::curve::CurveKind;

@@ -1,0 +1,74 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The sign of a product, by its factors' bits.
+from Prim.Native.Nat use bit_and, bit_or, bit_xor, ℕ, ◌+◌, ◌/◌, ◌%◌, ◌<◌, ◌^◌
+from RattleFloats.Solve.Rat use alike, atom, ring
+from RattleFloats.Value use IsFinite, signed, val
+from RattleIeee.Bits use hid, of_bits, of_fields, to_bits
+from RattleIeee.Compare use lt
+from RattleIeee.Float use Float, binary64, fin, inf, is_sign_negative, nan, with_sign
+from RattleSep.Proofs.Ieee.Bits use of_bits-to_bits, to_bits-lt
+from RattleSep.Proofs.Ieee.Class use fits, is_sign_negative-with_sign
+from RattleTriples.Tests use T
+from native.Bits use
+    bit_and-two-pow, bit_and-zero, bit_and_comm, bit_or-add-bit_and, test_bit, test_bit-bit_xor,
+    test_bit_def, test_bit_of_lt-two-pow
+from native.Bool use eqb, leb
+use reals.Rational.Rat as Q
+from reals.Rational.Rat use ℚ
+from std.Bool use Bool, beq, cond, false, not, true
+from std.Path use ap, ap₂, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev pub differs : Bool → Bool → Bool
+differs s t = not (beq s t)
+
+pub split : (x : Float) → IsFinite x → val x ≡ signed (is_sign_negative x) (val (with_sign false x))
+unfolding val
+split (fin s m e) _ = refl
+split (nan _ _ _) never = absurd never
+split (inf _) never = absurd never
+
+pub signed_product : (s t : Bool) (a b : ℚ) → Q.◌*◌ (signed s a) (signed t b) ≡ signed (differs s t) (Q.◌*◌ a b)
+signed_product false false a b = refl
+signed_product false true a b = ring (reify atom) unfold alike in tt
+signed_product true false a b = ring (reify atom) unfold alike in tt
+signed_product true true a b = ring (reify atom) unfold alike in tt
+
+sign_of_fields : (s : Bool) (x y : ℕ) → is_sign_negative (of_fields binary64 s x y) ≡ s
+sign_of_fields s x y =
+    let same : with_sign s (of_fields binary64 s x y) ≡ of_fields binary64 s x y = grind_qf only in
+    rw same at (is_sign_negative-with_sign s (of_fields binary64 s x y))
+
+pub sign_bit : (x : Float) → T (fits binary64 x) → test_bit (to_bits binary64 x) 63 ≡ is_sign_negative x
+sign_bit x fit =
+    let b = to_bits binary64 x in
+    let below : b < 2 ^ 64 = to_bits-lt binary64 x fit in
+    let one : eqb (b / 2 ^ 63 % 2) 1 ≡ leb (2 ^ 63) b = grind_qf in
+    test_bit_def b 63 ∙ one
+    ∙ sym (sign_of_fields (leb (2 ^ 63) b) (b % 2 ^ 63 / hid binary64) (b % hid binary64))
+    ∙ ap is_sign_negative (of_bits-to_bits binary64 x fit)
+
+apart : (s : Bool) (c : ℕ) → c < 2 ^ 63 → bit_or (cond s (2 ^ 63) 0) c ≡ cond s (2 ^ 63) 0 + c
+apart s c few =
+    let sum = bit_or-add-bit_and (cond s (2 ^ 63) 0) c in
+    let shared : bit_and (cond s (2 ^ 63) 0) c ≡ 0 = none s in
+    omega only (sum, shared)
+  where
+    none : (s : Bool) → bit_and (cond s (2 ^ 63) 0) c ≡ 0
+    none true =
+        bit_and_comm (2 ^ 63) c ∙ bit_and-two-pow 63 c
+        ∙ ap (λ b. cond b (2 ^ 63) 0) (test_bit_of_lt-two-pow 63 c 63 few omega)
+    none false = bit_and_comm 0 c ∙ bit_and-zero c
+
+-- The bits that the kernel puts together: the factors' signs, and a number of least steps.
+pub joined : (x y : Float) (c : ℕ) → T (fits binary64 x) → T (fits binary64 y) → c < 2 ^ 63
+    → bit_or (bit_and (bit_xor (to_bits binary64 x) (to_bits binary64 y)) (2 ^ 63)) c
+      ≡ cond (differs (is_sign_negative x) (is_sign_negative y)) (2 ^ 63) 0 + c
+joined x y c x_fit y_fit few =
+    let own : bit_and (bit_xor (to_bits binary64 x) (to_bits binary64 y)) (2 ^ 63)
+        ≡ cond (differs (is_sign_negative x) (is_sign_negative y)) (2 ^ 63) 0 =
+      bit_and-two-pow 63 (bit_xor (to_bits binary64 x) (to_bits binary64 y))
+      ∙ ap (λ b. cond b (2 ^ 63) 0)
+          (test_bit-bit_xor (to_bits binary64 x) (to_bits binary64 y) 63
+          ∙ ap₂ differs (sign_bit x x_fit) (sign_bit y y_fit)) in
+    ap (λ (m : ℕ). bit_or m c) own ∙ apart _ c few

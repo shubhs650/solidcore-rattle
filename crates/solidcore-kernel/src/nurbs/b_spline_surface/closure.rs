@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::b_spline_surface::closure` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::b_spline_surface::closure::*;
+pub use ::solidcore_geometry3::nurbs::b_spline_surface::closure::*;
 
 use crate::error::{Result, SolidError};
 use crate::math::Vec3;
@@ -10,6 +10,7 @@ use crate::nurbs::math::{gamma, CPoint, NOW, NOZ};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::math::det;

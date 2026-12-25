@@ -2,6 +2,9 @@
 //! The Pg family against the database: every Pg row and column of `catalogue/threads.csv`, the depth and radius
 //! the collection keeps in `all/threads-all.csv` and the largest diameters of the male limits table in
 //! `all/tables-all.csv` as cross-checks, the depth factor's interval, and hostile input to every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::HashMap;
 

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `primitive::primitive_creation::p1::primitives` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::primitive::primitive_creation::p1::primitives::*;
+pub use ::solidcore_brep8::primitive::primitive_creation::p1::primitives::*;
 
 use super::PrimitiveCreation;
 use crate::curve::curve::Curve;
@@ -30,6 +30,7 @@ use crate::topology::{Brep, FaceId, FaceuseId, RegionId};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::topology::topology_traverser::Marks;

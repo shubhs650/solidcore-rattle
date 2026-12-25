@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Non-C++ tests of the exact SMS decoder used by the P7 adapter.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use solidcore::math::det;
 
 #[path = "included/fixtures/surface_surface_p7_sms.rs"]

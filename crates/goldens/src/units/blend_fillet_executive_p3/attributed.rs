@@ -9,6 +9,9 @@
 //! attributes it carries, rows sorted by attributes.
 //!
 //! Checked against the golden of unit `blend.fillet_executive_p3`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::end_to_end::status;
 use crate::{HarnessError, Output};
@@ -62,13 +65,13 @@ pub(super) enum Api {
 }
 
 impl ::serde::Serialize for Api {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Api::FilletEdges => __serializer.serialize_unit_variant("Api", 0, "fillet_edges"),
-            Api::PerEdge => __serializer.serialize_unit_variant("Api", 1, "per_edge"),
-            Api::VariableRadius => __serializer.serialize_unit_variant("Api", 2, "variable_radius"),
-            Api::Circular => __serializer.serialize_unit_variant("Api", 3, "circular"),
-            Api::Chamfer => __serializer.serialize_unit_variant("Api", 4, "chamfer"),
+            Api::FilletEdges => __sink.put_variant("fillet_edges"),
+            Api::PerEdge => __sink.put_variant("per_edge"),
+            Api::VariableRadius => __sink.put_variant("variable_radius"),
+            Api::Circular => __sink.put_variant("circular"),
+            Api::Chamfer => __sink.put_variant("chamfer"),
         }
     }
 }
@@ -119,45 +122,50 @@ pub(super) enum Body {
 }
 
 impl ::serde::Serialize for Body {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Body::Box { origin, size } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 0, "box", 2)?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("size", size)?;
-                __state.end()
+                __sink.open_variant("box")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::Cylinder { origin, radius, height } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 1, "cylinder", 3)?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_variant("cylinder")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::BoxUnion { a, b } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 2, "box_union", 2)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_variant("box_union")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::BoxDifference { a, b } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 3, "box_difference", 2)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_variant("box_difference")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::BoxCylinderUnion { a, origin, radius, height } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 4, "box_cylinder_union", 4)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_variant("box_cylinder_union")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -301,19 +309,18 @@ pub(super) struct AttributedFillet {
 }
 
 impl ::serde::Serialize for AttributedFillet {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("AttributedFillet", 9)?;
-        __state.serialize_field("api", &self.api)?;
-        __state.serialize_field("body", &self.body)?;
-        __state.serialize_field("behavior", &self.behavior)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("radius_end", &self.radius_end)?;
-        __state.serialize_field("xsect", &self.xsect)?;
-        __state.serialize_field("continuity", &self.continuity)?;
-        __state.serialize_field("thumbweight", &self.thumbweight)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "api", &self.api)?;
+        ::serde::ser::entry(__sink, "body", &self.body)?;
+        ::serde::ser::entry(__sink, "behavior", &self.behavior)?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "radius_end", &self.radius_end)?;
+        ::serde::ser::entry(__sink, "xsect", &self.xsect)?;
+        ::serde::ser::entry(__sink, "continuity", &self.continuity)?;
+        ::serde::ser::entry(__sink, "thumbweight", &self.thumbweight)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        __sink.close_object()
     }
 }
 

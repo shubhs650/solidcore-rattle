@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::planar_disjoint` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::planar_disjoint::*;
+pub use ::solidcore_brep7::query::planar_disjoint::*;
 
 use crate::math::det;
 use std::collections::{BTreeMap, BTreeSet};

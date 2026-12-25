@@ -1,0 +1,442 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A sum, a product and a quotient between two floats: the exact number where it is one, and otherwise the neighbours of
+-- the rounded one.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ◌^◌
+from Rattle.cad_geom.specs use IsAbove, IsBelow
+from Rattle.cad_geom.specs.Lemmas.Neighbours use lets_in, lets_in_below
+from Rattle.cad_geom.specs.Lemmas.Outward use made_value, next_is_above, next_is_below, turned_twice
+from Rattle.cad_geom.specs.Lemmas.Signs use split
+from Rattle.core.specs.Numbers.F64.Plain use greatest, is_finite
+from Rattle.solidcore_geom.crate.proofs.Products use no_value, zero_float, zero_is
+from Rattle.solidcore_geom.specs use AreAtZero, ArePlaced, LiesBetween, StaysFinite
+from Rattle.solidcore_numerics.specs use IsMirrored, IsNextUp
+from RattleFloats.Ordered use root_slack
+from RattleFloats.Proofs.Compare use eq_iff, le_iff, lt_iff
+from RattleFloats.Proofs.ErrorFree use Good, Held-val, add_good, canonicalize_finite, two_sum_exact
+from RattleFloats.Proofs.FloatOps use Gives, Made, abs_val, add_made, div_made, mul_made, neg_val, round_gives
+from RattleFloats.Proofs.Fractions use //_same, add-//
+from RattleFloats.Proofs.Held use Held, Held-neg
+from RattleFloats.Proofs.Patterns use Good_in_range
+from RattleFloats.Proofs.Rounding use fl_error_of_result
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, largest, signed, val
+from RattleIeee.Arithmetic use add, div, mul, sub
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Compare use eq, le, lt
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, is_nan, is_sign_negative, nan, with_sign
+from RattleIeee.Float use neg as neg_float
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Fits use neg-fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, inv, nat, neg, ℚ, 𝟘, 𝟙, ◌+◌, ◌-◌, ◌*◌, ◌/◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, nat-add, nat_mono, mul-inv, stable, ≤_antisymm, ℚ_algebra
+from reals.Solver.Order use abs-add, abs-neg, abs_nonneg, abs_of_nonneg, ≤_refl
+from std.Bool use Bool, beq, cond, false, not, true, ◌||◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- ---- Of single floats
+
+abbrev one : Float
+one = float_of_bits binary64 4607182418800017408
+
+zero_good : Good zero_float
+unfolding fits
+zero_good = (tt, tt)
+
+one_is : val one ≡ 𝟙
+unfolding val
+one_is = refl
+
+plain : (x : Float) → Good x → rounded binary64 x ≡ x
+plain x good = rounded_same binary64 x good.1 ∙ canonicalize_finite x good.0
+
+not_nothing : (x : Float) → IsFinite x → eq x zero_float ≡ false → val x ≡ 𝟘 → ⊥
+not_nothing x fine is zero = subst T is ((eq_iff x zero_float fine tt).1 (zero ∙ sym zero_is))
+
+below : (x : Float) (q : ℚ) → IsFinite x → val x ≤ q → IsBelow x q
+below (fin _ _ _) _ _ it = it
+below (inf _) _ never _ = absurd never
+below (nan _ _ _) _ never _ = absurd never
+
+above : (x : Float) (q : ℚ) → IsFinite x → q ≤ val x → IsAbove x q
+above (fin _ _ _) _ _ it = it
+above (inf _) _ never _ = absurd never
+above (nan _ _ _) _ never _ = absurd never
+
+-- ---- Where the exact number is a float
+
+-- q is the value of a float.
+abbrev pub IsOne : ℚ → Type 0
+IsOne q = (x : Float) × Good x × (val x ≡ q)
+
+exactly : (r y : Float) (q : ℚ) → canonicalize r ≡ y → Made binary64 y q → IsOne q → LiesBetween (r, r) q
+exactly r y q is made (x, good, x_is) =
+    let range : (neg (largest binary64) ≤ q) × (q ≤ largest binary64) =
+      subst (λ z. (neg (largest binary64) ≤ z) × (z ≤ largest binary64)) x_is (Good_in_range x good) in
+    let held : fl binary64 q ≡ q = subst (Held binary64) x_is (Held-val x good) in
+    let (fine, _) = gives made (inl range) in
+    let r_fine = fine_if r (subst IsFinite (sym is) fine) in
+    let value : val r ≡ q = made_value r y q is made r_fine ∙ held in
+    (below r q r_fine (lin value (reify atom) unfold follows in tt),
+      above r q r_fine (lin value (reify atom) unfold follows in tt))
+  where
+    gives : {r : Float} {q : ℚ} → Made binary64 r q → Gives binary64 r q
+    gives (s, a, c, positive, result, value) =
+        subst₂ (Gives binary64) (sym result) (sym value) (round_gives binary64 s a c positive)
+    fine_if : (x : Float) → IsFinite (canonicalize x) → IsFinite x
+    fine_if (fin _ _ _) _ = tt
+    fine_if (inf _) never = absurd never
+    fine_if (nan _ _ _) never = absurd never
+
+-- Between the neighbours
+placed : (r y : Float) (ends : Float × Float) (q : ℚ) → canonicalize r ≡ y → Made binary64 y q → T (fits binary64 r)
+    → T (fits binary64 ends.0) → T (fits binary64 ends.1) → ArePlaced r ends → LiesBetween ends q
+placed r y (lo, hi) q is made fit lo_fit hi_fit (down, up) =
+    (next_is_below r y lo q is made fit lo_fit down, next_is_above r y hi q is made fit hi_fit up)
+
+-- ---- Sums
+
+mod _ (a b r : Float) (a_fit : T (fits binary64 a)) (b_fit : T (fits binary64 b)) (A : IsFinite a) (B : IsFinite b)
+    (r_gave : canonicalize r ≡ add binary64 (rounded binary64 a) (rounded binary64 b)) where
+  sum_gave : canonicalize r ≡ add binary64 a b
+  sum_gave = r_gave ∙ ap₂ (add binary64) (plain a (A, a_fit)) (plain b (B, b_fit))
+
+  pub sum_exact : (eq a zero_float ≡ true) ⊎ (eq b zero_float ≡ true) ⊎ (eq a (neg_float b) ≡ true) → LiesBetween (r, r) (val a + val b)
+  sum_exact which =
+      exactly r _ (val a + val b) sum_gave (add_made binary64 a b A B)
+        (elim which [
+          | inl none ↦ (b, (B, b_fit), lin (no_value a A none) (reify atom) unfold follows in tt)
+          | inr (inl none) ↦ (a, (A, a_fit), lin (no_value b B none) (reify atom) unfold follows in tt)
+          | inr (inr same) ↦
+              let (fine, value) = neg_val b B in
+              let opposite = (eq_iff a (neg_float b) A fine).0 (subst T (sym same) tt) in
+              (zero_float, zero_good, lin (zero_is & opposite & value) (reify atom) unfold follows in tt)
+        ])
+
+  pub sum_placed : (ends : Float × Float) → T (fits binary64 r) → T (fits binary64 ends.0) → T (fits binary64 ends.1)
+      → ArePlaced r ends → LiesBetween ends (val a + val b)
+  sum_placed ends fit lo_fit hi_fit are =
+      placed r _ ends (val a + val b) sum_gave (add_made binary64 a b A B) fit lo_fit hi_fit are
+
+-- ---- When two_sum can't overflow
+
+abbrev big_float : Float
+big_float = float_of_bits binary64 9110782046170513408
+
+big_is : val big_float ≡ nat (2 ^ 1000)
+unfolding val
+big_is = //_same _ _ _ _ omega omega omega
+
+rounds_as : (x y : Float) → T (fits binary64 x) → canonicalize x ≡ y → rounded binary64 x ≡ y
+rounds_as x y fit is = rounded_same binary64 x fit ∙ is
+
+fine_as : (x y : Float) → canonicalize x ≡ y → IsFinite y → IsFinite x
+fine_as (fin _ _ _) _ _ _ = tt
+fine_as (inf _) y is fine = subst IsFinite (sym is) fine
+fine_as (nan _ _ _) y is fine = subst IsFinite (sym is) fine
+
+pub two_sum_finite : (a b s v d c f e : Float)
+    → T (fits binary64 a)
+    → T (fits binary64 b)
+    → T (fits binary64 s)
+    → T (fits binary64 v)
+    → T (fits binary64 d)
+    → T (fits binary64 c)
+    → T (fits binary64 f)
+    → canonicalize s ≡ add binary64 (rounded binary64 a) (rounded binary64 b)
+    → canonicalize v ≡ sub binary64 (rounded binary64 s) (rounded binary64 a)
+    → canonicalize d ≡ sub binary64 (rounded binary64 s) (rounded binary64 v)
+    → canonicalize c ≡ sub binary64 (rounded binary64 a) (rounded binary64 d)
+    → canonicalize f ≡ sub binary64 (rounded binary64 b) (rounded binary64 v)
+    → canonicalize e ≡ add binary64 (rounded binary64 c) (rounded binary64 f)
+    → StaysFinite a b (s, e)
+two_sum_finite a b s v d c f e a_fit b_fit s_fit v_fit d_fit c_fit f_fit s_gave v_gave d_gave c_gave f_gave e_gave A B a_size b_size =
+    let a_plain = plain a (A, a_fit) in
+    let b_plain = plain b (B, b_fit) in
+    let s_is = s_gave ∙ ap₂ (add binary64) a_plain b_plain in
+    let v_is = v_gave ∙ ap₂ (sub binary64) (rounds_as s _ s_fit s_is) a_plain in
+    let d_is = d_gave ∙ ap₂ (sub binary64) (rounds_as s _ s_fit s_is) (rounds_as v _ v_fit v_is) in
+    let c_is = c_gave ∙ ap₂ (sub binary64) a_plain (rounds_as d _ d_fit d_is) in
+    let f_is = f_gave ∙ ap₂ (sub binary64) b_plain (rounds_as v _ v_fit v_is) in
+    let e_is = e_gave ∙ ap₂ (add binary64) (rounds_as c _ c_fit c_is) (rounds_as f _ f_fit f_is) in
+    let (whole, _) = two_sum_exact a b (A, a_fit) (B, b_fit) a_size b_size in
+    let room : nat (2 ^ 1000) + nat (2 ^ 1000) ≤ nat (2 ^ 1020) =
+      lin (nat-add (2 ^ 1000) (2 ^ 1000) & nat_mono (N.◌+◌ (2 ^ 1000) (2 ^ 1000)) (2 ^ 1020) omega) (reify atom) unfold follows in tt in
+    let (sum_good, _) = add_good a b (A, a_fit) (B, b_fit)
+      (lin (abs-add ℚ_algebra (val a) (val b) & a_size & b_size & room) (reify atom) unfold follows in tt) in
+    (fine_as s _ s_is sum_good.0, fine_as e _ e_is whole.0)
+
+-- ---- The sum by its error
+
+mod _ (s e lo : Float) (q : ℚ) (S : IsFinite s) (E : IsFinite e) (fit : T (fits binary64 s)) (lo_fit : T (fits binary64 lo))
+    (s_is : val s ≡ fl binary64 q) (whole : val s + val e ≡ q) where
+  no_slack : q ≤ q + root_slack
+  no_slack = lin tt (reify atom) unfold follows in tt
+
+  pub sum_from : ((lt e zero_float ≡ true) × IsMirrored s lo) ⊎ ((lt e zero_float ≡ false) × (lo ≡ s)) → IsBelow lo q
+  sum_from (inl (_, down)) =
+      subst (λ z. IsBelow z q) (turned_twice lo)
+        (lets_in_below s (neg_float lo) fit (neg-fits binary64 lo lo_fit) S down q q no_slack
+          (lin s_is (reify atom) unfold follows in tt))
+  sum_from (inr (not_less, is)) =
+      subst (λ z. IsBelow z q) (sym is) (below s q S (stable _ _ λ beyond.
+        let less : val e < val zero_float = λ least. beyond (lin (whole & least & zero_is) (reify atom) unfold follows in tt) in
+        subst T not_less ((lt_iff e zero_float E tt).1 less)))
+
+  pub sum_to : ((lt zero_float e ≡ true) × IsNextUp s lo) ⊎ ((lt zero_float e ≡ false) × (lo ≡ s)) → IsAbove lo q
+  sum_to (inl (_, up)) = lets_in s lo fit lo_fit S up q q no_slack (lin s_is (reify atom) unfold follows in tt)
+  sum_to (inr (not_less, is)) =
+      subst (λ z. IsAbove z q) (sym is) (above s q S (stable _ _ λ beyond.
+        let more : val zero_float < val e = λ most. beyond (lin (whole & most & zero_is) (reify atom) unfold follows in tt) in
+        subst T not_less ((lt_iff zero_float e tt E).1 more)))
+
+-- Both numbers are small enough if the larger one is.
+pub both_small : (a b most : Float) → IsFinite a → IsFinite b → most ≡ greatest (with_sign false a) (with_sign false b)
+    → le most (float_of_bits binary64 9094988921128908188) ≡ true
+    → (abs (val a) ≤ nat (2 ^ 1000)) × (abs (val b) ≤ nat (2 ^ 1000))
+both_small a b most A B is small =
+    let (a_fine, a_is) = abs_val a A in
+    let (b_fine, b_is) = abs_val b B in
+    by_test (lt (with_sign false b) (with_sign false a)) refl a_fine a_is b_fine b_is
+  where
+    cap : Float
+    cap = float_of_bits binary64 9094988921128908188
+
+    cap_is : val cap ≤ nat (2 ^ 1000)
+    cap_is = lin ((le_iff cap big_float tt tt).0 tt & big_is) (reify atom) unfold follows in tt
+
+    number : (x : Float) → IsFinite x → is_nan x ≡ false
+    number (fin _ _ _) _ = refl
+    number (inf _) _ = refl
+    number (nan _ _ _) never = absurd never
+
+    by_test : (test : Bool) → lt (with_sign false b) (with_sign false a) ≡ test
+        → IsFinite (with_sign false a) → val (with_sign false a) ≡ abs (val a)
+        → IsFinite (with_sign false b) → val (with_sign false b) ≡ abs (val b)
+        → (abs (val a) ≤ nat (2 ^ 1000)) × (abs (val b) ≤ nat (2 ^ 1000))
+    by_test true less a_fine a_is b_fine b_is =
+        let chosen : most ≡ with_sign false a =
+          is ∙ ap (λ t. cond (t || is_nan (with_sign false b)) (with_sign false a) (with_sign false b)) less in
+        let a_small = (le_iff (with_sign false a) cap a_fine tt).0 (subst T (sym small ∙ ap (λ z. le z cap) chosen) tt) in
+        let order = (lt_iff (with_sign false b) (with_sign false a) b_fine a_fine).0 (subst T (sym less) tt) in
+        (lin (a_small & a_is & cap_is) (reify atom) unfold follows in tt,
+          lin (a_small & a_is & b_is & order & cap_is) (reify atom) unfold follows in tt)
+    by_test false not_less a_fine a_is b_fine b_is =
+        let chosen : most ≡ with_sign false b =
+          is ∙ ap₂ (λ t u. cond (t || u) (with_sign false a) (with_sign false b)) not_less (number (with_sign false b) b_fine) in
+        let b_small = (le_iff (with_sign false b) cap b_fine tt).0 (subst T (sym small ∙ ap (λ z. le z cap) chosen) tt) in
+        let order : val (with_sign false a) ≤ val (with_sign false b) = stable _ _ λ beyond.
+          subst T not_less ((lt_iff (with_sign false b) (with_sign false a) b_fine a_fine).1 beyond) in
+        (lin (b_small & a_is & b_is & order & cap_is) (reify atom) unfold follows in tt,
+          lin (b_small & b_is & cap_is) (reify atom) unfold follows in tt)
+
+-- ---- Beside zero
+
+nonneg_if : (x : Float) → IsFinite x → is_sign_negative x ≡ false → 𝟘 ≤ val x
+nonneg_if x fine is =
+    lin (split x fine ∙ ap (λ s. signed s (val (with_sign false x))) is & (abs_val x fine).1 & abs_nonneg ℚ_algebra (val x))
+      (reify atom) unfold follows in tt
+
+nonpos_if : (x : Float) → IsFinite x → is_sign_negative x ≡ true → val x ≤ 𝟘
+nonpos_if x fine is =
+    lin (split x fine ∙ ap (λ s. signed s (val (with_sign false x))) is & (abs_val x fine).1 & abs_nonneg ℚ_algebra (val x))
+      (reify atom) unfold follows in tt
+
+-- A number that is rounded to zero is at most half the least float.
+near_zero : (q : ℚ) → fl binary64 q ≡ 𝟘 → (neg (1 // (2 ^ 1074)) ≤ q) × (q ≤ 1 // (2 ^ 1074))
+near_zero q none =
+    let near = fl_error_of_result binary64 q in
+    let size : abs (fl binary64 q) ≡ 𝟘 = ap abs none ∙ zero_size in
+    (lin (near.0 & near.1 & none & size & half) (reify atom) unfold follows in tt,
+      lin (near.0 & near.1 & none & size & half) (reify atom) unfold follows in tt)
+  where
+    zero_size : abs 𝟘 ≡ 𝟘
+    zero_size = abs_of_nonneg ℚ_algebra 𝟘 (≤_refl ℚ_algebra 𝟘)
+    half : 1 // (2 ^ 1075) + 1 // (2 ^ 1075) ≡ 1 // (2 ^ 1074)
+    half = sym (add-// 1 1 (2 ^ 1075)) ∙ //_same _ _ _ _ omega omega omega
+
+pub underflows : (a b r y : Float) (q : ℚ) (ends : Float × Float) → canonicalize r ≡ y → Made binary64 y q
+    → eq r zero_float ≡ true
+    → ((is_sign_negative a ≡ is_sign_negative b) → 𝟘 ≤ q)
+    → ((is_sign_negative a ≡ not (is_sign_negative b)) → q ≤ 𝟘)
+    → AreAtZero a b ends → LiesBetween ends q
+underflows a b r y q (lo, hi) is made none same other are =
+    let fine = zero_is_fine r none in
+    let near = near_zero q (sym (made_value r y q is made fine) ∙ no_value r fine none) in
+    elim are [
+      | inl (sides, lo_is, lo_fine, hi_is, hi_fine) ↦
+          (below lo q lo_fine (lin (lo_is & same sides) (reify atom) unfold follows in tt),
+            above hi q hi_fine (lin (hi_is & near.1) (reify atom) unfold follows in tt))
+      | inr (sides, lo_is, lo_fine, hi_is, hi_fine) ↦
+          (below lo q lo_fine (lin (lo_is & near.0) (reify atom) unfold follows in tt),
+            above hi q hi_fine (lin (hi_is & other sides) (reify atom) unfold follows in tt))
+    ]
+  where
+    zero_is_fine : (x : Float) → eq x zero_float ≡ true → IsFinite x
+    zero_is_fine (fin _ _ _) _ = tt
+    zero_is_fine (inf true) never = absurd (cc only never)
+    zero_is_fine (inf false) never = absurd (cc only never)
+    zero_is_fine (nan _ _ _) never = absurd (cc only never)
+
+-- ---- Products
+
+at_most : {x y : ℚ} → (y ≤ x → ⊥) → x ≤ y
+at_most beyond = stable _ _ λ above. beyond (lin above (reify atom) unfold follows in tt)
+
+-- A number of size one is one or minus one.
+one_or_minus : (x size : Float) → IsFinite x → size ≡ with_sign false x → eq size one ≡ true → (val x ≡ 𝟙) ⊎ (val x ≡ neg 𝟙)
+one_or_minus x size fine is unit =
+    let (size_fine, size_is) = abs_val x fine in
+    let same : abs (val x) ≡ 𝟙 =
+      sym size_is ∙ (eq_iff (with_sign false x) one size_fine tt).0 (subst T (sym unit ∙ ap (λ z. eq z one) is) tt) ∙ one_is in
+    by_sign (is_sign_negative x) refl same
+  where
+    by_sign : (s : Bool) → is_sign_negative x ≡ s → abs (val x) ≡ 𝟙 → (val x ≡ 𝟙) ⊎ (val x ≡ neg 𝟙)
+    by_sign false side same =
+        inl (sym (abs_of_nonneg ℚ_algebra (val x) (nonneg_if x fine side)) ∙ same)
+    by_sign true side same =
+        inr (lin (abs_of_nonneg ℚ_algebra (neg (val x)) (lin (nonpos_if x fine side) (reify atom) unfold follows in tt)
+            & abs-neg ℚ_algebra (val x) & same)
+          (reify atom) unfold follows in tt)
+
+times_one : (x : Float) → Good x → (y : ℚ) → (y ≡ 𝟙) ⊎ (y ≡ neg 𝟙) → IsOne (val x * y)
+times_one x good y (inl is) = (x, good, lin (multiple (val x) is) (reify atom) unfold follows in tt)
+times_one x good y (inr is) =
+    let (fine, value) = neg_val x good.0 in
+    (neg_float x, (fine, neg-fits binary64 x good.1), lin (value & multiple (val x) is) (reify atom) unfold follows in tt)
+
+mod _ (a b r : Float) (a_fit : T (fits binary64 a)) (b_fit : T (fits binary64 b)) (A : IsFinite a) (B : IsFinite b)
+    (r_gave : canonicalize r ≡ mul binary64 (rounded binary64 a) (rounded binary64 b)) where
+  product_gave : canonicalize r ≡ mul binary64 a b
+  product_gave = r_gave ∙ ap₂ (mul binary64) (plain a (A, a_fit)) (plain b (B, b_fit))
+
+  pub product_none : (eq a zero_float ≡ true) ⊎ (eq b zero_float ≡ true) → LiesBetween (r, r) (val a * val b)
+  product_none which =
+      exactly r _ (val a * val b) product_gave (mul_made binary64 a b A B)
+        (zero_float, zero_good, elim which [
+          | inl none ↦ lin (zero_is & multiple (val b) (no_value a A none)) (reify atom) unfold follows in tt
+          | inr none ↦ lin (zero_is & multiple (val a) (no_value b B none)) (reify atom) unfold follows in tt
+        ])
+
+  pub product_by_first : (size : Float) → size ≡ with_sign false a → eq size one ≡ true → LiesBetween (r, r) (val a * val b)
+  product_by_first size is unit =
+      exactly r _ (val a * val b) product_gave (mul_made binary64 a b A B)
+        (subst IsOne (ring (reify atom) unfold alike in tt) (times_one b (B, b_fit) (val a) (one_or_minus a size A is unit)))
+
+  pub product_by_second : (size : Float) → size ≡ with_sign false b → eq size one ≡ true → LiesBetween (r, r) (val a * val b)
+  product_by_second size is unit =
+      exactly r _ (val a * val b) product_gave (mul_made binary64 a b A B)
+        (times_one a (A, a_fit) (val b) (one_or_minus b size B is unit))
+
+  pub product_placed : (ends : Float × Float) → T (fits binary64 r) → T (fits binary64 ends.0) → T (fits binary64 ends.1)
+      → ArePlaced r ends → LiesBetween ends (val a * val b)
+  product_placed ends fit lo_fit hi_fit are =
+      placed r _ ends (val a * val b) product_gave (mul_made binary64 a b A B) fit lo_fit hi_fit are
+
+  pub product_underflows : (ends : Float × Float) → eq r zero_float ≡ true → AreAtZero a b ends → LiesBetween ends (val a * val b)
+  product_underflows ends none are =
+      underflows a b r _ (val a * val b) ends product_gave (mul_made binary64 a b A B) none
+        (λ sides. alike_sides (is_sign_negative b) sides refl) (λ sides. other_sides (is_sign_negative b) sides refl) are
+    where
+      alike_sides : (s : Bool) → is_sign_negative a ≡ s → is_sign_negative b ≡ s → 𝟘 ≤ val a * val b
+      alike_sides false p q = lin (nonneg_if a A p ✕ nonneg_if b B q) (reify atom) unfold follows in tt
+      alike_sides true p q = lin (nonpos_if a A p ✕ nonpos_if b B q) (reify atom) unfold follows in tt
+      other_sides : (s : Bool) → is_sign_negative a ≡ not s → is_sign_negative b ≡ s → val a * val b ≤ 𝟘
+      other_sides false p q = lin (nonpos_if a A p ✕ nonneg_if b B q) (reify atom) unfold follows in tt
+      other_sides true p q = lin (nonneg_if a A p ✕ nonpos_if b B q) (reify atom) unfold follows in tt
+
+-- ---- Quotients
+
+mod _ (a b r : Float) (a_fit : T (fits binary64 a)) (b_fit : T (fits binary64 b)) (A : IsFinite a) (B : IsFinite b)
+    (nonzero : val b ≡ 𝟘 → ⊥) (q : ℚ) (is : q * val b ≡ val a)
+    (r_gave : canonicalize r ≡ div binary64 (rounded binary64 a) (rounded binary64 b)) where
+  quotient_gave : canonicalize r ≡ div binary64 a b
+  quotient_gave = r_gave ∙ ap₂ (div binary64) (plain a (A, a_fit)) (plain b (B, b_fit))
+
+  quotient_is : val a / val b ≡ q
+  quotient_is = lin (multiple q (mul-inv (val b) nonzero) & multiple (inv (val b)) is) (reify atom) unfold follows in tt
+
+  quotient_made : Made binary64 (div binary64 a b) q
+  quotient_made = subst (Made binary64 (div binary64 a b)) quotient_is (div_made binary64 a b A B nonzero)
+
+  pub quotient_none : eq a zero_float ≡ true → LiesBetween (r, r) q
+  quotient_none none =
+      exactly r _ q quotient_gave quotient_made
+        (zero_float, zero_good,
+          zero_is ∙ sym (lin (multiple q (mul-inv (val b) nonzero) & multiple (inv (val b)) (is ∙ no_value a A none))
+            (reify atom) unfold follows in tt))
+
+  pub quotient_by_one : (size : Float) → size ≡ with_sign false b → eq size one ≡ true → LiesBetween (r, r) q
+  quotient_by_one size size_is unit =
+      let which = one_or_minus b size B size_is unit in
+      exactly r _ q quotient_gave quotient_made
+        (subst IsOne (either which) (times_one a (A, a_fit) (val b) which))
+    where
+      either : (val b ≡ 𝟙) ⊎ (val b ≡ neg 𝟙) → val a * val b ≡ q
+      either (inl unit) = lin (is & multiple q unit & multiple (val a) unit) (reify atom) unfold follows in tt
+      either (inr unit) = lin (is & multiple q unit & multiple (val a) unit) (reify atom) unfold follows in tt
+
+  pub quotient_placed : (ends : Float × Float) → T (fits binary64 r) → T (fits binary64 ends.0) → T (fits binary64 ends.1)
+      → ArePlaced r ends → LiesBetween ends q
+  quotient_placed ends fit lo_fit hi_fit are = placed r _ ends q quotient_gave quotient_made fit lo_fit hi_fit are
+
+  pub quotient_underflows : (ends : Float × Float) → eq a zero_float ≡ false → eq r zero_float ≡ true → AreAtZero a b ends
+      → LiesBetween ends q
+  quotient_underflows ends some none are =
+      underflows a b r _ q ends quotient_gave quotient_made none
+        (λ sides. alike_sides (is_sign_negative b) sides refl) (λ sides. other_sides (is_sign_negative b) sides refl) are
+    where
+      apart : (val a ≤ 𝟘) → (𝟘 ≤ val a) → ⊥
+      apart most least = not_nothing a A some (≤_antisymm _ _ most least)
+      alike_sides : (s : Bool) → is_sign_negative a ≡ s → is_sign_negative b ≡ s → 𝟘 ≤ q
+      alike_sides false p t = at_most λ under.
+          apart (lin (under ✕ nonneg_if b B t & is) (reify atom) unfold follows in tt) (nonneg_if a A p)
+      alike_sides true p t = at_most λ under.
+          apart (nonpos_if a A p) (lin (under ✕ nonpos_if b B t & is) (reify atom) unfold follows in tt)
+      other_sides : (s : Bool) → is_sign_negative a ≡ not s → is_sign_negative b ≡ s → q ≤ 𝟘
+      other_sides false p t = at_most λ over.
+          apart (nonpos_if a A p) (lin (over ✕ nonneg_if b B t & is) (reify atom) unfold follows in tt)
+      other_sides true p t = at_most λ over.
+          apart (lin (over ✕ nonpos_if b B t & is) (reify atom) unfold follows in tt) (nonneg_if a A p)
+
+abbrev least_float : Float
+least_float = float_of_bits binary64 1
+
+least_float_is : val least_float ≡ 1 // (2 ^ 1074)
+unfolding val
+least_float_is = //_same _ _ _ _ omega omega omega
+
+pub at_zero_above : (a b least : Float) → least ≡ float_of_bits binary64 1
+    → beq (not (is_sign_negative a)) (not (is_sign_negative b)) ≡ true → AreAtZero a b (zero_float, least)
+at_zero_above a b least is sides =
+    subst (λ z. AreAtZero a b (zero_float, z)) (sym is) (inl (alike_as _ _ sides, zero_is, tt, least_float_is, tt))
+  where
+    alike_as : (s t : Bool) → beq (not s) (not t) ≡ true → s ≡ t
+    alike_as true true _ = refl
+    alike_as false false _ = refl
+    alike_as true false never = absurd (cc only never)
+    alike_as false true never = absurd (cc only never)
+
+pub at_zero_below : (a b least : Float) → least ≡ float_of_bits binary64 1
+    → beq (not (is_sign_negative a)) (not (is_sign_negative b)) ≡ false → AreAtZero a b (neg_float least, zero_float)
+at_zero_below a b least is sides =
+    let (fine, value) = neg_val least_float tt in
+    subst (λ z. AreAtZero a b (neg_float z, zero_float)) (sym is)
+      (inr (other_than _ _ sides, value ∙ ap neg least_float_is, fine, zero_is, tt))
+  where
+    other_than : (s t : Bool) → beq (not s) (not t) ≡ false → s ≡ not t
+    other_than true false _ = refl
+    other_than false true _ = refl
+    other_than true true never = absurd (cc only never)
+    other_than false false never = absurd (cc only never)
+
+pub not_finite : (x : Float) → is_finite x ≡ false → IsFinite x → ⊥
+unfolding is_finite
+not_finite (fin _ _ _) never _ = cc only never
+not_finite (inf _) _ never = never
+not_finite (nan _ _ _) _ never = never

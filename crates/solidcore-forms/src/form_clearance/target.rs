@@ -35,6 +35,9 @@
 //! So a trimmed piece's bound along `u` is off by the bend of its trim curve, not by the piece's
 //! length. A piece to which 1 does not apply (a corner of the trim, a classification not decided)
 //! keeps its whole surface: never less than the face.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
@@ -1427,6 +1430,9 @@ fn walked(b: &Brep, id: FaceId) -> Result<bool> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use solidcore_kernel::math::det;
     use solidcore_kernel::primitive::api_primitives::{create_box, create_cylinder};

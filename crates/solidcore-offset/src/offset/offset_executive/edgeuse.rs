@@ -334,9 +334,9 @@ impl EdgeBrep<'_> {
     }
 
     fn arena_of(&self, brep: &Brep) -> Option<Arena> {
-        if core::ptr::eq(brep, self.original) {
+        if core::ptr::eq(core::ptr::from_ref(brep), core::ptr::from_ref(self.original)) {
             Some(Arena::Original)
-        } else if core::ptr::eq(brep, self.offset) {
+        } else if core::ptr::eq(core::ptr::from_ref(brep), core::ptr::from_ref(self.offset)) {
             Some(Arena::Offset)
         } else {
             None
@@ -1994,6 +1994,9 @@ pub(super) fn mate(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::geom::attribute::ObjectKey;
     use crate::math::det;

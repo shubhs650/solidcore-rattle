@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::forms_view_queries::native_face` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::eval::forms_view_queries::native_face::*;
+pub use ::solidcore_geometry5::eval::forms_view_queries::native_face::*;
 use super::Projection as Proj;
 use crate::eval::ray_tensor::{zip, Interval};
 use crate::math::Vec3;

@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Coordinate stencils used by an editable Catmull–Clark cage.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore_kernel::eval::vec::VecExt;
 use solidcore_kernel::math::det;
 use solidcore_kernel::Vec3;
@@ -644,6 +647,9 @@ pub fn trim_wall(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     fn incidence(faces: &[Vec<usize>], count: usize) -> (Vec<StepEdge>, Vec<Vec<usize>>) {

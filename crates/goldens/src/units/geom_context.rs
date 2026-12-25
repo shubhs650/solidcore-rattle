@@ -124,17 +124,16 @@ struct StepIn {
 }
 
 impl ::serde::Serialize for StepIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("StepIn", 7)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("slot", &self.slot)?;
-        __state.serialize_field("ctx", &self.ctx)?;
-        __state.serialize_field("ctx2", &self.ctx2)?;
-        __state.serialize_field("m", &self.m)?;
-        __state.serialize_field("flag", &self.flag)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "slot", &self.slot)?;
+        ::serde::ser::entry(__sink, "ctx", &self.ctx)?;
+        ::serde::ser::entry(__sink, "ctx2", &self.ctx2)?;
+        ::serde::ser::entry(__sink, "m", &self.m)?;
+        ::serde::ser::entry(__sink, "flag", &self.flag)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        __sink.close_object()
     }
 }
 
@@ -214,15 +213,14 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-        __state.serialize_field("sys_model", &self.sys_model)?;
-        __state.serialize_field("sys_ratio", &self.sys_ratio)?;
-        __state.serialize_field("contexts", &self.contexts)?;
-        __state.serialize_field("slots", &self.slots)?;
-        __state.serialize_field("steps", &self.steps)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "sys_model", &self.sys_model)?;
+        ::serde::ser::entry(__sink, "sys_ratio", &self.sys_ratio)?;
+        ::serde::ser::entry(__sink, "contexts", &self.contexts)?;
+        ::serde::ser::entry(__sink, "slots", &self.slots)?;
+        ::serde::ser::entry(__sink, "steps", &self.steps)?;
+        __sink.close_object()
     }
 }
 

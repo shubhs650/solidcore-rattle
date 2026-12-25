@@ -27,6 +27,9 @@
 //! The wrapper's shim also refused inputs on which upstream dereferences what the harness
 //! cannot provide (opaque corner tags, missing solvers, rails or curves): those existed
 //! only because the C++ crashes there, so the kernel's own result on them is compared.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -85,13 +88,12 @@ pub(crate) struct SolverIn {
 }
 
 impl ::serde::Serialize for SolverIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SolverIn", 3)?;
-        __state.serialize_field("approx", &self.approx)?;
-        __state.serialize_field("ang", &self.ang)?;
-        __state.serialize_field("tang", &self.tang)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "approx", &self.approx)?;
+        ::serde::ser::entry(__sink, "ang", &self.ang)?;
+        ::serde::ser::entry(__sink, "tang", &self.tang)?;
+        __sink.close_object()
     }
 }
 
@@ -132,10 +134,10 @@ enum UvSurface {
 }
 
 impl ::serde::Serialize for UvSurface {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            UvSurface::BSpline(__field0) => __serializer.serialize_newtype_variant("UvSurface", 0, "b_spline", __field0),
-            UvSurface::Analytic(__field0) => __serializer.serialize_newtype_variant("UvSurface", 1, "analytic", __field0),
+            UvSurface::BSpline(__field0) => ::serde::ser::variant(__sink, "b_spline", __field0),
+            UvSurface::Analytic(__field0) => ::serde::ser::variant(__sink, "analytic", __field0),
         }
     }
 }
@@ -192,61 +194,54 @@ enum Query {
 }
 
 impl ::serde::Serialize for Query {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Query::UvCurve { sv, ev, two, surface, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Query", 6)?;
-                __state.serialize_field("q", &"uv_curve")?;
-                __state.serialize_field("sv", sv)?;
-                __state.serialize_field("ev", ev)?;
-                __state.serialize_field("two", two)?;
-                __state.serialize_field("surface", surface)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "q", &"uv_curve")?;
+                ::serde::ser::entry(__sink, "sv", sv)?;
+                ::serde::ser::entry(__sink, "ev", ev)?;
+                ::serde::ser::entry(__sink, "two", two)?;
+                ::serde::ser::entry(__sink, "surface", surface)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             Query::RailIndex { g, v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Query", 3)?;
-                __state.serialize_field("q", &"rail_index")?;
-                __state.serialize_field("g", g)?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "q", &"rail_index")?;
+                ::serde::ser::entry(__sink, "g", g)?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             Query::RailIntExtended { v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Query", 2)?;
-                __state.serialize_field("q", &"rail_int_extended")?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "q", &"rail_int_extended")?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             Query::Int2Fillets { v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Query", 2)?;
-                __state.serialize_field("q", &"int2_fillets")?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "q", &"int2_fillets")?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             Query::Nx2 { v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Query", 2)?;
-                __state.serialize_field("q", &"nx2")?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "q", &"nx2")?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             Query::MakeFace { g } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Query", 2)?;
-                __state.serialize_field("q", &"make_face")?;
-                __state.serialize_field("g", g)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "q", &"make_face")?;
+                ::serde::ser::entry(__sink, "g", g)?;
+                __sink.close_object()
             }
             Query::Blending { g } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Query", 2)?;
-                __state.serialize_field("q", &"blending")?;
-                __state.serialize_field("g", g)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "q", &"blending")?;
+                ::serde::ser::entry(__sink, "g", g)?;
+                __sink.close_object()
             }
         }
     }
@@ -400,14 +395,13 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-        __state.serialize_field("model", &self.model)?;
-        __state.serialize_field("solvers", &self.solvers)?;
-        __state.serialize_field("geom_solvers", &self.geom_solvers)?;
-        __state.serialize_field("query", &self.query)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "model", &self.model)?;
+        ::serde::ser::entry(__sink, "solvers", &self.solvers)?;
+        ::serde::ser::entry(__sink, "geom_solvers", &self.geom_solvers)?;
+        ::serde::ser::entry(__sink, "query", &self.query)?;
+        __sink.close_object()
     }
 }
 
@@ -447,13 +441,10 @@ struct CaseInputs {
 }
 
 impl ::serde::Serialize for CaseInputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeMap as _;
-        let mut __state = __serializer.serialize_map(None)?;
-        {
-            ::serde::Serialize::serialize(&self.inputs, ::serde::__private::FlatSerializer(&mut __state))?;
-        }
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::__private::flat(__sink, &self.inputs)?;
+        __sink.close_object()
     }
 }
 

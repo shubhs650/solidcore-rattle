@@ -1,0 +1,801 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! A ball patch extended as itself ([`Surface::extended_sides`] on a [`BallPatch`]): its
+//! own net continued Natural, still on its sphere.
+//!
+//! Not upstream: upstream extends a ball patch's net as any B-spline's (the base class),
+//! which leaves the sphere. Here (owner, 2026-11-04) the patch's OWN net is continued
+//! Natural past each side (the homogeneous polynomial of its end span carried on), so the
+//! source's net and knots stay bit for bit (a face keeps its UV trims on it: the shell's
+//! extended offset replaces the face's surface with UV trim creation off) and every point
+//! stays on the sphere: the identity `|H - C w|^2 = R^2 w^2` that puts the net on the
+//! sphere is a polynomial identity, so it holds on its continuation. The result is
+//! certified on the sphere on its net ([`lies_on`]), within its rounding, and is the ball
+//! patch on the same sphere.
+//!
+//! The patch is the sphere's triangle with one side collapsed to its pole `P` (proved: the
+//! side's certified diameter's lower bound is 0), the two sides through the pole great
+//! circles (meridians about the axis `C -> P`) and the third side a great circle's arc
+//! across from the pole. The pole's side is collapsed (left). Each other side asked is
+//! extended `distance` across it, capped (said so, [`SideExtension::UpToLimit`]):
+//! - **round the pole** (a side through the pole), no farther than the sphere's radius
+//!   times a quarter of the turn the patch leaves open round its axis (the shell's rule,
+//!   WR-532 / WR-728: its gaps close on the rounds' ends there), and never past half that
+//!   turn in longitude, so the two sides never meet;
+//! - **away from the pole** (the third side), no farther than half the arc left from the
+//!   third side's farthest point to the antipodal pole, where the meridians meet again
+//!   (WR-728).
+//!
+//! **The distance** across a side is measured at the side's middle on the iso across it,
+//! in closed form: that iso lies on the sphere and (certified on its homogeneous control
+//! points: every 4 x 4 determinant of three of them and a fourth zero within its rounding)
+//! in a plane, so it is a circle, and its length from the side to the end is the circle's
+//! radius times the angle swept (away from the pole the isos are meridians: the sphere's
+//! radius times the angle along the great circle). The angle is the one from the side's
+//! point through the extension's middle point to its end: the arc the iso runs. The Ball's
+//! patch is the inverse stereographic image of a rational quadratic arc's sector (blend
+//! corner `ball_triangle_patch`), so its isos run their circles monotonically, and Natural
+//! carries on the same rational map. The extension parameter is solved for the distance
+//! (or the cap) by bisection on that closed form, met to `1e-12` of it.
+//!
+//! **Weights.** An extension whose weights are not all positive is refused
+//! ([`ExtendRefusal::WeightVanishes`]) naming the longest distance found whose weights are.
+//!
+//! Deviations: none (no upstream counterpart). No recursion.
+
+use super::sides::SideExtension;
+use super::{below_resolution, keeps, Continuity, ExtendRefusal, Local};
+use crate::error::surface::SurfaceFailure;
+use crate::error::{Failure, Result, SolidError, SM_ERR};
+use crate::geom::extent2d::Extent2d;
+use crate::geom::vector2d::Point2;
+use crate::geom::vector3d::Vec3;
+use crate::math::det;
+use crate::nurbs::b_spline_surface::BSplineSurface;
+use crate::nurbs::math::{gamma, NOW};
+use crate::nurbs::srf_basic::Direction;
+use crate::nurbs::srf_tool::p1::extract_iso_crv;
+use crate::surface::ball_patch::BallPatch;
+use crate::surface::implicit::{lies_on, Implicit};
+use crate::surface::side::{Across, BoxSide, Bracket};
+use std::f64::consts::PI;
+
+pub const OP: &str = "surface::extend::ball::ball_extended_sides";
+
+/// Doublings of the extension parameter that bracket the distance.
+const BRACKET_TRIES: usize = 60;
+/// Halvings of the bracket: the length met to `MEET` of it, or the bracket a few ulps wide.
+const BISECTIONS: usize = 200;
+/// The relative accuracy the closed-form length is met to, before the rounding of the
+/// points' coordinates ([`solved_length_met`]).
+const MEET: f64 = 1e-12;
+
+/// The angle between `a` and `b`, in radians.
+pub fn angle(a: Vec3, b: Vec3) -> f64 {
+    det::atan2(a.cross(b).length(), a.dot(b))
+}
+
+/// The largest angle (radians) from the pole direction `p` to a point of the great-circle
+/// arc from `a` to `b` (the short way round, normal `m = a x b`): the larger of its ends'
+/// angles, and the angle of the circle's farthest point from `p` where that point lies on
+/// the arc.
+///
+/// The farthest point is the direction of `foot = m (m . p) - p (m . m)` (minus the part of
+/// `p` in the arc's plane), at the angle `pi - atan2(|p . m|, |p x m|)` from `p` (pi less
+/// the angle between `p` and the plane). The angle is taken in that closed form, not as
+/// `angle(p, foot)`: where `p` is (nearly) normal to the plane, every point of the circle
+/// is (nearly) a quarter turn from it, `foot` is the difference of two (nearly) equal terms
+/// and its direction is rounding, so `angle(p, foot)` lands anywhere in `[0, pi]` (pi at the
+/// corner of a rounded box centred on a coordinate plane), while the closed form gives the
+/// quarter turn its arguments say. Whether the point is on the arc is still decided on
+/// `foot`; where its direction is rounding, every point of the circle is within that same
+/// rounding of a quarter turn from `p`, so either answer gives the same angle to it. A
+/// `foot` of exactly zero (`p` normal to the plane) is on the arc: the quarter turn.
+pub fn farthest_from_pole(p: Vec3, a: Vec3, b: Vec3) -> f64 {
+    let m = a.cross(b);
+    let mut theta = angle(p, a).max(angle(p, b));
+    let foot = m * m.dot(p) - p * m.dot(m);
+    if a.cross(foot).dot(m) >= 0.0 && foot.cross(b).dot(m) >= 0.0 {
+        theta = theta.max(PI - det::atan2(m.dot(p).abs(), p.cross(m).length()));
+    }
+    theta
+}
+
+pub fn refused(refusal: ExtendRefusal, distance: Option<f64>) -> SolidError {
+    SolidError::ExtendRefused {
+        operation: OP,
+        refusal,
+        distance,
+    }
+}
+
+/// How far a side may go: round the pole by a length across it (the sphere's radius times
+/// a quarter of the open turn) and no more than an angle of longitude (half the open
+/// turn: the two sides never meet), or away from it by an arc along the meridians
+/// (radians).
+#[derive(Debug, Clone, Copy)]
+pub enum Cap {
+    Round { length: f64, turn: f64 },
+    Arc(f64),
+}
+
+/// The box of `s`'s knots (its B-spline form's ends).
+pub fn knot_box(s: &BSplineSurface) -> Result<Extent2d> {
+    let net = s.gw_nurb().ok_or_else(|| {
+        SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the knot box was asked of a net with no NURB, though every caller passes a ball patch's net (whose NURB the entry checked), an analytic's form `AnalyticSupport::check` proved on its NURB, or an extension built from a NURB",
+            },
+        )
+    })?;
+    let (u, v) = (net.u_knots(), net.v_knots());
+    match (u.first(), u.last(), v.first(), v.last()) {
+        (Some(&u0), Some(&u1), Some(&v0), Some(&v1)) => Ok(Extent2d::from_bounds(u0, v0, u1, v1)),
+        _ => Err(SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the net's NURB has an empty knot vector, though a NURB's knot vectors hold degree + 1 knots at each end",
+            },
+        )),
+    }
+}
+
+/// The source's iso across `side` at `middle` (a point of the side): its point at the
+/// opposite side and its point halfway, which with the side's own point orient the iso's
+/// circle. The extension's own points cannot: at the least step they lie within about
+/// `EFF_ZERO_PARAM` of each other, so their chords are nearly parallel and the sense of
+/// their turn is rounding (a sense flipped by it measures the arc the long way round).
+pub fn source_iso(
+    cur: &BSplineSurface,
+    dom: &Extent2d,
+    side: BoxSide,
+    middle: Point2,
+) -> Result<(Vec3, Vec3)> {
+    let (lo, hi) = (dom.min(), dom.max());
+    let (far, half) = match side {
+        BoxSide::UMin | BoxSide::UMax => {
+            let far = if side == BoxSide::UMin { hi.x } else { lo.x };
+            (
+                Point2::new(far, middle.y),
+                Point2::new(0.5 * (lo.x + hi.x), middle.y),
+            )
+        }
+        BoxSide::VMin | BoxSide::VMax => {
+            let far = if side == BoxSide::VMin { hi.y } else { lo.y };
+            (
+                Point2::new(middle.x, far),
+                Point2::new(middle.x, 0.5 * (lo.y + hi.y)),
+            )
+        }
+    };
+    Ok((cur.evaluate_point(far)?, cur.evaluate_point(half)?))
+}
+
+/// What one ask's extension measures: its length across the side and its turn round the
+/// pole's axis.
+#[derive(Debug, Clone, Copy)]
+pub struct Measure {
+    pub length: f64,
+    pub rounding: f64,
+    pub turn: f64,
+}
+
+/// The world-frame continuation: the source's own net in world coordinates. Its rounding is
+/// sized on the part's position, so a far ask that cannot be certified falls to
+/// [`extend_side_local`].
+pub fn extend_side_world(
+    cur: &BSplineSurface,
+    side: BoxSide,
+    c: Vec3,
+    r: f64,
+    z: Vec3,
+    cap: Cap,
+    distance: f64,
+) -> Result<Option<(BSplineSurface, Across, bool, f64)>> {
+    let net = cur.gw_nurb().ok_or_else(|| {
+        SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the net continued past the side has no NURB, though it is the ball patch's net (whose NURB the entry checked) or an extension built from a NURB",
+            },
+        )
+    })?;
+    let source = Local::of(net, side)?;
+    let dom = knot_box(cur)?;
+    let middle = side.point(&dom, 0.5);
+    let made = |e: f64| -> Result<Built> {
+        let Some(g) = source.extended(Continuity::Natural, e)? else {
+            return Ok(Built::WeightVanishes);
+        };
+        if !g.is_finite() {
+            return Ok(Built::NotExact);
+        }
+        let bound = g.bound();
+        let out = g.surface(side)?;
+        if !keeps(net, &out, side)? {
+            return Err(SolidError::port_invariant(
+                OP,
+                "the extension moved the source's net",
+            ));
+        }
+        let Some(made) = super::extension_surface(net, &out) else {
+            return Ok(Built::NotExact);
+        };
+        Ok(Built::Surface(made, bound))
+    };
+    // the iso across the side at its middle, from the side (0) to the extension's end (1)
+    let from_end = side.at(&dom);
+    let at = |s: &BSplineSurface, f: f64| -> Point2 {
+        let end = knot_box(s).map_or(from_end, |d| side.at(&d));
+        let from = side.at(&dom);
+        let x = from + f * (end - from);
+        if side.is_u() {
+            Point2::new(x, middle.y)
+        } else {
+            Point2::new(middle.x, x)
+        }
+    };
+    // the iso's circle, its plane through the source's own points (`source_iso`), its
+    // normal turning from the source's far end through the side, outward
+    let (x_far, x_half) = source_iso(cur, &dom, side, middle)?;
+    let x_side = cur.evaluate_point(middle)?;
+    let n = {
+        let n = (x_half - x_far).cross(x_side - x_half);
+        let len = n.length();
+        if len.is_nan() || len <= 0.0 {
+            return Err(SolidError::surface(OP, SurfaceFailure::IsoCircleUndefined));
+        }
+        n * (1.0 / len)
+    };
+    let measure = |s: &BSplineSurface| -> Result<Measure> {
+        let x0 = s.evaluate_point(at(s, 0.0))? - c;
+        let x1 = s.evaluate_point(at(s, 1.0))? - c;
+        let cc = n * n.dot(x0);
+        let (u0, u1) = (x0 - cc, x1 - cc);
+        let mut phi = det::atan2(u0.cross(u1).dot(n), u0.dot(u1));
+        if phi < 0.0 {
+            phi += 2.0 * PI;
+        }
+        let (t0, t1) = (x0 - z * x0.dot(z), x1 - z * x1.dot(z));
+        Ok(Measure {
+            length: u0.length() * phi,
+            rounding: 0.0,
+            turn: angle(t0, t1),
+        })
+    };
+    let value = |e: f64, turn: bool| -> Result<Probe> {
+        Ok(match made(e)? {
+            Built::Surface(s, _) => {
+                let m = measure(&s)?;
+                Probe::Value(if turn { m.turn } else { m.length })
+            }
+            Built::WeightVanishes => Probe::WeightVanishes,
+            Built::NotExact => Probe::NotExact,
+        })
+    };
+    // the length across an extension whose construction bound is `bound`, with the closed
+    // form's rounding (the evaluations at the points' size, the cross products, the atan2)
+    // and the points' construction bound through the angle
+    let size = c.length() + r;
+    let across_of = |s: &BSplineSurface, bound: f64| -> Result<Across> {
+        let length = measure(s)?.length;
+        let rounding = gamma(64) * (length + size) + 4.0 * bound;
+        Ok(Across {
+            enclosure: Bracket {
+                lower: (length - rounding).max(0.0),
+                upper: length + rounding,
+            },
+            truncation: 0.0,
+            rounding,
+            converged: true,
+            // a closed form at the points' size: its rounding part is sized on the part
+            resolution: 0.0,
+        })
+    };
+    let range = source.range()?;
+    let least = source.least_step()?;
+    let asked = match cap {
+        Cap::Arc(arc) => distance.min(r * arc),
+        Cap::Round { length, .. } => distance.min(length),
+    };
+    if let Built::Surface(g, bound) = made(least)? {
+        if below_resolution(Some(&across_of(&g, bound)?), bound, asked) {
+            return Ok(None);
+        }
+    }
+    // the extension parameter, the length it was solved to (the distance or its cap; none
+    // where the turn's cap sets it) and whether the cap holds it short of the distance
+    let (e, goal, capped) = match cap {
+        Cap::Arc(arc) => {
+            let target = distance.min(r * arc);
+            (
+                reach(&|e| value(e, false), target, range, least)?,
+                Some(target),
+                target < distance,
+            )
+        }
+        Cap::Round { length, turn } => {
+            // within the length cap and the turn's (none where the turn never gets there)
+            let at_turn = match solve(&|e| value(e, true), turn, range, least)? {
+                Reach::At(e_turn) => {
+                    let Probe::Value(l_turn) = value(e_turn, false)? else {
+                        return Err(SolidError::surface(
+                            OP,
+                            SurfaceFailure::Defect {
+                                why: "the extension at the turn the solve reached could not be made, though the solve returns only an ask it made and measured, and making an ask is deterministic",
+                            },
+                        ));
+                    };
+                    Some((e_turn, l_turn))
+                }
+                Reach::Short(_) => None,
+            };
+            let target = distance.min(length);
+            match at_turn {
+                Some((e_turn, l_turn)) if l_turn <= target => (e_turn, None, true),
+                _ => (
+                    reach(&|e| value(e, false), target, range, least)?,
+                    Some(target),
+                    target < distance,
+                ),
+            }
+        }
+    };
+    let Built::Surface(grown, bound) = made(e)? else {
+        return Err(SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the extension at the distance the solve reached could not be made, though the solve returns only an ask it made and measured, and making an ask is deterministic",
+            },
+        ));
+    };
+    let across = across_of(&grown, bound)?;
+    // a length solved for is met, or the extension is refused naming a length that works
+    if goal.is_some_and(|goal| !solved_length_met(&across, bound, goal, size, e <= least)) {
+        return Err(refused(
+            ExtendRefusal::NotExact,
+            super::workable(Some(&across), bound),
+        ));
+    }
+    certify_circle(&grown, side, middle, c, size)?;
+    Ok(Some((grown, across, capped, bound)))
+}
+
+/// Whether the across length `across` of an extension whose construction bound is `bound`
+/// meets the length `goal` it was solved to: the measure exact at it (converged, its rounding
+/// within the owner's `1e-6` of it) and its middle within the bisection's stop of it, at or
+/// past it at the least step (`least_step`), which can be no shorter. A bisection that ran
+/// out before meeting it does not.
+///
+/// The stop is `MEET` of the goal plus one rounding of the points' coordinates, `size` being
+/// their largest (the centre's distance from the origin and the radius). Far from the origin
+/// the solved length and the one measured differ by a few `1e-12` whatever the goal, a
+/// rounding of coordinates near `1e5`, which `MEET` of a short goal does not cover
+/// (solidcraft#32235). At the origin the added term is a rounding of the ball's own size, well
+/// under `MEET` of any goal the solve is asked.
+pub fn solved_length_met(
+    across: &Across,
+    bound: f64,
+    goal: f64,
+    size: f64,
+    least_step: bool,
+) -> bool {
+    let off = across.enclosure.mid() - goal;
+    let stop = MEET * goal + f64::EPSILON * size;
+    super::exact(across, bound, goal)
+        && if least_step {
+            off >= -stop
+        } else {
+            off.abs() <= stop
+        }
+}
+
+/// What making one extension ask yielded (`extend_side_world`, `analytic::extend_side`).
+pub enum Built {
+    /// Built surface and its construction bound.
+    Surface(BSplineSurface, f64),
+    /// A weight was not positive (or turned past a half turn).
+    WeightVanishes,
+    /// Overflowed or would merge source knots during knot fixup.
+    NotExact,
+}
+
+/// What one extension ask yielded ([`solve`]).
+#[derive(Debug, Clone, Copy)]
+pub enum Probe {
+    /// Made and measured to this value.
+    Value(f64),
+    /// A weight was not positive (or turned past a half turn): refuses with
+    /// [`ExtendRefusal::WeightVanishes`].
+    WeightVanishes,
+    /// Overflowed or would merge source knots during knot fixup: refuses with
+    /// [`ExtendRefusal::NotExact`].
+    NotExact,
+}
+
+/// Where `f` reaches its target ([`solve`]).
+pub enum Reach {
+    /// At this extension parameter.
+    At(f64),
+    /// Never: `f` stops growing (its curve's continuation tends to a point, or a longer ask
+    /// would overflow or merge source knots) short of the target, at this value.
+    Short(f64),
+}
+
+/// The extension parameter where `f` (increasing from 0) reaches `target`: bracketed by
+/// doubling from `e0`, then bisected. A target past every positive ask is refused naming the
+/// longest value found. No ask is below `least`, the shortest extension the side's knot can
+/// carry ([`Local::least_step`]): a target its value is proved past is below the side's
+/// resolution and asked of no solve ([`below_resolution`], the callers' check); a shorter
+/// target is met by it.
+///
+/// [`Local::least_step`]: super::Local::least_step
+pub fn solve(
+    f: &dyn Fn(f64) -> Result<Probe>,
+    target: f64,
+    e0: f64,
+    least: f64,
+) -> Result<Reach> {
+    let (mut lo, mut lo_v) = (0.0_f64, 0.0_f64);
+    let mut hi = None;
+    let mut bad: Option<(f64, bool)> = None;
+    let mut e = e0.max(least);
+    for _ in 0..BRACKET_TRIES {
+        match f(e)? {
+            Probe::Value(v) if v >= target => {
+                hi = Some(e);
+                break;
+            }
+            // no longer growing: the continuation tends to its limit point
+            Probe::Value(v) if lo > 0.0 && v - lo_v <= MEET * v => return Ok(Reach::Short(v)),
+            Probe::Value(v) => {
+                lo = e;
+                lo_v = v;
+                e *= 2.0;
+            }
+            Probe::WeightVanishes => {
+                bad = Some((e, true));
+                break;
+            }
+            Probe::NotExact => {
+                bad = Some((e, false));
+                break;
+            }
+        }
+    }
+    let hi = match (hi, bad) {
+        (Some(h), _) => h,
+        (None, Some((mut b, mut weight_vanishes))) => {
+            // the longest valid ask below the first that could not be made
+            for _ in 0..BISECTIONS {
+                let m = (0.5 * (lo + b)).max(least);
+                if !(m > lo && m < b) {
+                    break;
+                }
+                match f(m)? {
+                    Probe::Value(v) if v >= target => {
+                        return Ok(Reach::At(bisect(f, target, lo, m, least)?))
+                    }
+                    Probe::Value(v) => {
+                        lo = m;
+                        lo_v = v;
+                    }
+                    Probe::WeightVanishes => {
+                        b = m;
+                        weight_vanishes = true;
+                    }
+                    Probe::NotExact => {
+                        b = m;
+                        weight_vanishes = false;
+                    }
+                }
+            }
+            if weight_vanishes {
+                return Err(refused(
+                    ExtendRefusal::WeightVanishes,
+                    (lo_v > 0.0).then_some(lo_v),
+                ));
+            }
+            return Ok(Reach::Short(lo_v));
+        }
+        (None, None) => return Ok(Reach::Short(lo_v)),
+    };
+    Ok(Reach::At(bisect(f, target, lo, hi, least)?))
+}
+
+/// The parameter where `f` reaches `target` (no ask below `least`, [`solve`]), or refused
+/// as not exact naming the longest value reached.
+pub fn reach(
+    f: &dyn Fn(f64) -> Result<Probe>,
+    target: f64,
+    e0: f64,
+    least: f64,
+) -> Result<f64> {
+    match solve(f, target, e0, least)? {
+        Reach::At(e) => Ok(e),
+        Reach::Short(v) => Err(refused(ExtendRefusal::NotExact, (v > 0.0).then_some(v))),
+    }
+}
+
+/// Bisection of `[lo, hi]` (`f(lo) < target <= f(hi)`) until `f` is within `MEET` of the
+/// target, asking nothing below `least` (`least` itself when the target is below its value).
+fn bisect(
+    f: &dyn Fn(f64) -> Result<Probe>,
+    target: f64,
+    lo: f64,
+    hi: f64,
+    least: f64,
+) -> Result<f64> {
+    let (mut lo, mut hi) = (lo, hi);
+    for _ in 0..BISECTIONS {
+        let m = (0.5 * (lo + hi)).max(least);
+        if !(m > lo && m < hi) {
+            break;
+        }
+        let Probe::Value(v) = f(m)? else {
+            return Err(SolidError::surface(
+                OP,
+                SurfaceFailure::ExtensionNotMadeInBracket,
+            ));
+        };
+        if (v - target).abs() <= MEET * target {
+            return Ok(m);
+        }
+        if v < target {
+            lo = m;
+        } else {
+            hi = m;
+        }
+    }
+    Ok(hi)
+}
+
+/// The parameter near `e` where `f` (increasing) is within `MEET` of `target`, for an `e`
+/// solved on another measure of the same length: bracketed from `e` by the share of the target
+/// `f` misses it by, doubled until it is on the other side, then bisected ([`bisect`]). `None`
+/// where the bracket meets an ask that cannot be made or measured, or `least` with `f` still
+/// past the target: `e` stays the answer there.
+pub fn settle(
+    f: &dyn Fn(f64) -> Result<Probe>,
+    target: f64,
+    e: f64,
+    least: f64,
+) -> Result<Option<f64>> {
+    let Probe::Value(v) = f(e)? else {
+        return Ok(None);
+    };
+    let short = v < target;
+    let mut step = 2.0 * e * ((v - target).abs() / target).max(f64::EPSILON);
+    for _ in 0..BRACKET_TRIES {
+        let m = if short {
+            e + step
+        } else {
+            (e - step).max(least)
+        };
+        let Probe::Value(w) = f(m)? else {
+            return Ok(None);
+        };
+        if short && w >= target {
+            return within_bracket(bisect(f, target, e, m, least));
+        }
+        if !short && w < target {
+            return within_bracket(bisect(f, target, m, e, least));
+        }
+        if !short && m <= least {
+            return Ok(None);
+        }
+        step *= 2.0;
+    }
+    Ok(None)
+}
+
+/// [`settle`]'s answer from its [`bisect`]: an ask inside the bracket that cannot be made or
+/// measured leaves `e` the answer (`None`), as a bracket end that cannot does, so the length is
+/// refused naming one that works rather than failing; any other error is passed on.
+fn within_bracket(found: Result<f64>) -> Result<Option<f64>> {
+    match found {
+        Ok(e) => Ok(Some(e)),
+        Err(e)
+            if matches!(
+                e.surface_failure(),
+                Some(SurfaceFailure::ExtensionNotMadeInBracket)
+            ) =>
+        {
+            Ok(None)
+        }
+        Err(e) => Err(e),
+    }
+}
+
+/// Whether the iso across `side` of `s` at the side's middle `middle` lies in a plane:
+/// every determinant of three spread homogeneous control points (from the centre `c`) and
+/// a fourth is zero within its rounding (`size` the points' absolute size), and the three
+/// span a plane. Refused as not exact otherwise.
+fn certify_circle(
+    s: &BSplineSurface,
+    side: BoxSide,
+    middle: Point2,
+    c: Vec3,
+    size: f64,
+) -> Result<()> {
+    let net = s.gw_nurb().ok_or_else(|| {
+        SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the extension certified on its circle has no NURB, though the extension built it from a NURB",
+            },
+        )
+    })?;
+    // the iso along the side's across direction: a u-curve across a u side
+    let (t, dir) = if side.is_u() {
+        (middle.y, Direction::U)
+    } else {
+        (middle.x, Direction::V)
+    };
+    let iso = extract_iso_crv(net, t, dir)?;
+    let mut rows: Vec<[f64; 4]> = Vec::new();
+    let mut mags: Vec<f64> = Vec::new();
+    for p in iso.cpts() {
+        let w = if p.w == NOW { 1.0 } else { p.w };
+        rows.push([p.x - c.x * w, p.y - c.y * w, p.z - c.z * w, w]);
+        mags.push(p.x.abs().max(p.y.abs()).max(p.z.abs()) + (size + 1.0) * w.abs());
+    }
+    let n = rows.len();
+    let (Some(&r0), Some(&rm), Some(&rl)) = (rows.first(), rows.get(n / 2), rows.last()) else {
+        return Err(SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the iso across the side has no control points, though an extracted iso has degree + 1 or more",
+            },
+        ));
+    };
+    let (Some(&m0), Some(&mm), Some(&ml)) = (mags.first(), mags.get(n / 2), mags.last()) else {
+        return Err(SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the iso's magnitudes are fewer than its rows, though one is pushed with each row",
+            },
+        ));
+    };
+    let g = |row: [f64; 4], x: usize| row.get(x).copied().unwrap_or(0.0);
+    // the 3 x 3 minor of the three spread rows on columns i, j, l
+    let minor = |i: usize, j: usize, l: usize| -> f64 {
+        g(r0, i) * (g(rm, j) * g(rl, l) - g(rm, l) * g(rl, j))
+            - g(r0, j) * (g(rm, i) * g(rl, l) - g(rm, l) * g(rl, i))
+            + g(r0, l) * (g(rm, i) * g(rl, j) - g(rm, j) * g(rl, i))
+    };
+    let three = m0 * mm * ml;
+    // the three span a plane: a minor well past its rounding
+    let spans = [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)]
+        .iter()
+        .any(|&(i, j, l)| minor(i, j, l).abs() > 1e3 * 6.0 * gamma(16) * three);
+    if !spans {
+        return Err(refused(ExtendRefusal::NotExact, None));
+    }
+    let (m123, m023, m013, m012) = (
+        minor(1, 2, 3),
+        minor(0, 2, 3),
+        minor(0, 1, 3),
+        minor(0, 1, 2),
+    );
+    for (&row, &mag) in rows.iter().zip(&mags) {
+        // expansion along the fourth row; |fl(det) - det| <= gamma_K per(|A|) <= gamma_K 4!
+        // times the product of the rows' sizes
+        let det = -g(row, 0) * m123 + g(row, 1) * m023 - g(row, 2) * m013 + g(row, 3) * m012;
+        if det.abs() > gamma(32) * 24.0 * three * mag {
+            return Err(refused(ExtendRefusal::NotExact, None));
+        }
+    }
+    Ok(())
+}
+
+/// The local-frame certificate: the net is moved into the ball's own frame (centre `c` at
+/// the origin) before the iso is extracted, so the extraction's rounding, like the
+/// determinant's, is sized on the ball and its extension and not on the centre's distance
+/// from the origin. Far out, a budget sized on the world coordinates covered the plane's own
+/// minor and a perfectly spread plane was refused as not exact (solidcraft#32235). The stored
+/// points' own rounding stays sized on where they are stored, once.
+pub fn certify_circle_local(s: &BSplineSurface, side: BoxSide, middle: Point2, c: Vec3) -> Result<()> {
+    let net = s.gw_nurb().ok_or_else(|| {
+        SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the extension certified on its circle has no NURB, though the extension built it from a NURB",
+            },
+        )
+    })?;
+    // the iso along the side's across direction: a u-curve across a u side
+    let (t, dir) = if side.is_u() {
+        (middle.y, Direction::U)
+    } else {
+        (middle.x, Direction::V)
+    };
+    // The net in the ball's frame: each homogeneous point `(w x, w y, w z, w)` moved to
+    // `(w (x - c), w)`, each coordinate one fused rounding of its exact local value, so its
+    // error is a rounding of the local coordinate and never of `c w` at the centre's size.
+    let mut local_net = net.clone();
+    let (mut input, mut stored) = (0.0_f64, 0.0_f64);
+    for (i, row) in net.cpts().iter().enumerate() {
+        for (j, p) in row.iter().enumerate() {
+            let w = if p.w == NOW { 1.0 } else { p.w };
+            stored = stored.max(p.x.abs().max(p.y.abs()).max(p.z.abs()));
+            let q = local_net.cpt_mut(i, j)?;
+            q.x = (-c.x).mul_add(w, p.x);
+            q.y = (-c.y).mul_add(w, p.y);
+            q.z = (-c.z).mul_add(w, p.z);
+            input = input.max(q.x.abs().max(q.y.abs()).max(q.z.abs()) + w.abs());
+        }
+    }
+    let iso = extract_iso_crv(&local_net, t, dir)?;
+    let degree = if side.is_u() { net.q() } else { net.p() };
+    // Convex de Boor extraction: <=12q+4 operations on a path; the extra five cover the
+    // translation's rounding (relative to the local coordinate) and evaluating this bound
+    // (Higham §3). Every input is local, so that budget is the ball's size, not the world's.
+    // The stored points themselves are known only to their rounding where they are stored, as
+    // `lies_on` reads a net (`|H| + |O| W`): far out a few ulps of the world coordinates, which
+    // no frame they are read in makes smaller. That is the one place the world's size enters.
+    let error = (gamma(12 * degree + 9) * input + gamma(4) * stored) * (1.0 + gamma(8));
+    let mut rows: Vec<[f64; 4]> = Vec::new();
+    let mut mags: Vec<f64> = Vec::new();
+    for p in iso.cpts() {
+        let w = if p.w == NOW { 1.0 } else { p.w };
+        let local = [p.x, p.y, p.z, w];
+        mags.push(local.iter().fold(0.0_f64, |m, x| m.max(x.abs())));
+        rows.push(local);
+    }
+    let n = rows.len();
+    let (Some(&r0), Some(&rm), Some(&rl)) = (rows.first(), rows.get(n / 2), rows.last()) else {
+        return Err(SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the iso across the side has no control points, though an extracted iso has degree + 1 or more",
+            },
+        ));
+    };
+    let (Some(&m0), Some(&mm), Some(&ml)) = (mags.first(), mags.get(n / 2), mags.last()) else {
+        return Err(SolidError::surface(
+            OP,
+            SurfaceFailure::Defect {
+                why: "the iso's magnitudes are fewer than its rows, though one is pushed with each row",
+            },
+        ));
+    };
+    let g = |row: [f64; 4], x: usize| row.get(x).copied().unwrap_or(0.0);
+    // the 3 x 3 minor of the three spread rows on columns i, j, l
+    let minor = |i: usize, j: usize, l: usize| -> f64 {
+        g(r0, i) * (g(rm, j) * g(rl, l) - g(rm, l) * g(rl, j))
+            - g(r0, j) * (g(rm, i) * g(rl, l) - g(rm, l) * g(rl, i))
+            + g(r0, l) * (g(rm, i) * g(rl, j) - g(rm, j) * g(rl, i))
+    };
+    let three = m0 * mm * ml;
+    // Product perturbation without subtracting nearly equal products. These
+    // three terms contain all seven nonempty subsets of perturbed factors.
+    let perturb =
+        ((m0 + error) * (mm + error) * error + (m0 + error) * error * ml + error * mm * ml)
+            * (1.0 + gamma(12));
+    // the three span a plane: a minor well past arithmetic AND input rounding
+    let spans = [(0, 1, 2), (0, 1, 3), (0, 2, 3), (1, 2, 3)]
+        .iter()
+        .any(|&(i, j, l)| minor(i, j, l).abs() > 1e3 * 6.0 * (gamma(16) * three + perturb));
+    if !spans {
+        return Err(refused(ExtendRefusal::NotExact, None));
+    }
+    let (m123, m023, m013, m012) = (
+        minor(1, 2, 3),
+        minor(0, 2, 3),
+        minor(0, 1, 3),
+        minor(0, 1, 2),
+    );
+    for (&row, &mag) in rows.iter().zip(&mags) {
+        // expansion along the fourth row; |fl(det) - det| <= gamma_K per(|A|) <= gamma_K 4!
+        // times the product of the rows' sizes
+        let det = -g(row, 0) * m123 + g(row, 1) * m023 - g(row, 2) * m013 + g(row, 3) * m012;
+        let tolerance = 24.0
+            * (gamma(32) * three * mag + perturb * (mag + error) + three * error)
+            * (1.0 + gamma(12));
+        if det.abs() > tolerance {
+            return Err(refused(ExtendRefusal::NotExact, None));
+        }
+    }
+    Ok(())
+}

@@ -2,6 +2,9 @@
 //! Exact native-curve projection and spline control-budget workflows.
 //!
 //! Geometry is computed only in the kernel; records cross through solidcore-convert.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::spline_projection as kernel;
 use solidcore_convert as convert;

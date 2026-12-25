@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p8` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface::p8::*;
+pub use ::solidcore_geometry9::surface::surface::p8::*;
 
 use super::p1::{
     get_surface_cache, is_node_valid, is_point_valid_with as is_point_valid, LentSurfaceCache,
@@ -62,6 +62,7 @@ use std::sync::OnceLock;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::vector3d::Vec3;

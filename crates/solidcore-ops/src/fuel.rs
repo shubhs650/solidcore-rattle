@@ -25,6 +25,9 @@
 //!   made inside it without imposing a limit of its own, keeping ordinary unlimited calls
 //!   outside it on their parallel path.
 //!   Work that starts threads hands them [`current`] and runs each [`within`] it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::Cell;
 

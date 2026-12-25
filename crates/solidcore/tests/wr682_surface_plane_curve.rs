@@ -14,7 +14,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_geom::p2::{srf_srf_intersection, SrfSrfCurves, SrfSrfOptions};
 use solidcore::error::blend::BlendFailure;

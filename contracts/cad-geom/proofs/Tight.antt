@@ -1,0 +1,90 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- From the least and the greatest of four rounded products to the product of any two numbers inside.
+from Rattle.cad_geom.crate.proofs.Corners use CornerAbove, CornerBelow, product_above, product_below
+from Rattle.cad_geom.crate.proofs.Least use Rounds, from_over, from_under
+from Rattle.cad_geom.specs use HasEnds, Holds, Over, RoundsFrom, RoundsTo, Under
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Proofs.Rounding use fl_mono
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Float use Float, binary64, fin, inf, nan
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use ℚ, ◌*◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ℚ_algebra, ≤_dec
+from reals.Solver.Order use ≤_refl
+from std.Logic use inl, inr
+from std.Path use ◌≡◌
+
+-- One of the two that is no greater than either
+pub least_two : (x y : ℚ) → (m : ℚ) × (m ≤ x) × (m ≤ y) × ((P : ℚ → Type 0) → P x → P y → P m)
+least_two x y = elim (≤_dec x y) [
+  | inl order ↦ (x, ≤_refl ℚ_algebra x, order, λ _ of_x _. of_x)
+  | inr other ↦
+      (y, stable _ _ λ beyond. other (lin beyond (reify atom) unfold follows in tt), ≤_refl ℚ_algebra y, λ _ _ of_y. of_y)
+]
+
+pub greatest_two : (x y : ℚ) → (m : ℚ) × (x ≤ m) × (y ≤ m) × ((P : ℚ → Type 0) → P x → P y → P m)
+greatest_two x y = elim (≤_dec x y) [
+  | inl order ↦ (y, order, ≤_refl ℚ_algebra y, λ _ _ of_y. of_y)
+  | inr other ↦
+      (x, ≤_refl ℚ_algebra x, stable _ _ λ beyond. other (lin beyond (reify atom) unfold follows in tt), λ _ of_x _. of_x)
+]
+
+corner_below : (x y : Float) (bound : ℚ) → IsFinite x → IsFinite y → bound ≤ val x * val y → CornerBelow x y bound
+corner_below (fin _ _ _) (fin _ _ _) _ _ _ it = it
+corner_below (fin _ _ _) (nan _ _ _) _ _ never _ = absurd never
+corner_below (fin _ _ _) (inf _) _ _ never _ = absurd never
+corner_below (nan _ _ _) _ _ never _ _ = absurd never
+corner_below (inf _) _ _ never _ _ = absurd never
+
+corner_above : (x y : Float) (bound : ℚ) → IsFinite x → IsFinite y → val x * val y ≤ bound → CornerAbove x y bound
+corner_above (fin _ _ _) (fin _ _ _) _ _ _ it = it
+corner_above (fin _ _ _) (nan _ _ _) _ _ never _ = absurd never
+corner_above (fin _ _ _) (inf _) _ _ never _ = absurd never
+corner_above (nan _ _ _) _ _ never _ _ = absurd never
+corner_above (inf _) _ _ never _ _ = absurd never
+
+abbrev pub AllRound : (a b : Ivl) (m0 m1 m2 m3 : Float) → Type 0
+AllRound a b m0 m1 m2 m3 =
+    Rounds m0 (val a.lo * val b.lo) × Rounds m1 (val a.lo * val b.hi) × Rounds m2 (val a.hi * val b.lo)
+    × Rounds m3 (val a.hi * val b.hi)
+
+mod _ (a b : Ivl) (m0 m1 m2 m3 r : Float) (corners : AllRound a b m0 m1 m2 m3) (a_ends : HasEnds a) (b_ends : HasEnds b)
+    (fit : T (fits binary64 r)) (p q : ℚ) (p_in : Holds a p) (q_in : Holds b q) where
+  pub product_rounds_from : Under r m0 × Under r m1 × Under r m2 × Under r m3 → RoundsFrom r (p * q)
+  product_rounds_from (u0, u1, u2, u3) fine =
+      let (s, s_ll, s_lh, of_s) = least_two (val a.lo * val b.lo) (val a.lo * val b.hi) in
+      let (t, t_hl, t_hh, of_t) = least_two (val a.hi * val b.lo) (val a.hi * val b.hi) in
+      let (m, m_s, m_t, of_m) = least_two s t in
+      let Good = λ (v : ℚ). val r ≤ fl binary64 v in
+      let good : val r ≤ fl binary64 m =
+        of_m Good
+          (of_s Good (from_under r m0 _ fit fine u0 corners.0) (from_under r m1 _ fit fine u1 corners.1))
+          (of_t Good (from_under r m2 _ fit fine u2 corners.2) (from_under r m3 _ fit fine u3 corners.3)) in
+      let below : m ≤ p * q =
+        product_below a.lo a.hi b.lo b.hi p q m p_in.0 p_in.1 q_in.0 q_in.1
+          (corner_below a.lo b.lo m a_ends.0 b_ends.0 (lin (m_s & s_ll) (reify atom) unfold follows in tt))
+          (corner_below a.lo b.hi m a_ends.0 b_ends.1 (lin (m_s & s_lh) (reify atom) unfold follows in tt))
+          (corner_below a.hi b.lo m a_ends.1 b_ends.0 (lin (m_t & t_hl) (reify atom) unfold follows in tt))
+          (corner_below a.hi b.hi m a_ends.1 b_ends.1 (lin (m_t & t_hh) (reify atom) unfold follows in tt)) in
+      lin (good & fl_mono binary64 _ _ below) (reify atom) unfold follows in tt
+
+  pub product_rounds_to : Over r m0 × Over r m1 × Over r m2 × Over r m3 → RoundsTo r (p * q)
+  product_rounds_to (u0, u1, u2, u3) fine =
+      let (s, s_ll, s_lh, of_s) = greatest_two (val a.lo * val b.lo) (val a.lo * val b.hi) in
+      let (t, t_hl, t_hh, of_t) = greatest_two (val a.hi * val b.lo) (val a.hi * val b.hi) in
+      let (m, m_s, m_t, of_m) = greatest_two s t in
+      let Good = λ (v : ℚ). fl binary64 v ≤ val r in
+      let good : fl binary64 m ≤ val r =
+        of_m Good
+          (of_s Good (from_over r m0 _ fit fine u0 corners.0) (from_over r m1 _ fit fine u1 corners.1))
+          (of_t Good (from_over r m2 _ fit fine u2 corners.2) (from_over r m3 _ fit fine u3 corners.3)) in
+      let above : p * q ≤ m =
+        product_above a.lo a.hi b.lo b.hi p q m p_in.0 p_in.1 q_in.0 q_in.1
+          (corner_above a.lo b.lo m a_ends.0 b_ends.0 (lin (m_s & s_ll) (reify atom) unfold follows in tt))
+          (corner_above a.lo b.hi m a_ends.0 b_ends.1 (lin (m_s & s_lh) (reify atom) unfold follows in tt))
+          (corner_above a.hi b.lo m a_ends.1 b_ends.0 (lin (m_t & t_hl) (reify atom) unfold follows in tt))
+          (corner_above a.hi b.hi m a_ends.1 b_ends.1 (lin (m_t & t_hh) (reify atom) unfold follows in tt)) in
+      lin (good & fl_mono binary64 _ _ above) (reify atom) unfold follows in tt

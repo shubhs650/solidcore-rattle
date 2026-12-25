@@ -39,6 +39,9 @@
 //!
 //! An open target (a surface body) has no inside: its caller reports every point off it as
 //! outside, so a point keeps its own side of the sheet.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{bad, control_normals, finite, unit};
 use solidcore_kernel::{Result, Vec3};
@@ -719,6 +722,9 @@ fn bounded(point: Vec3) -> bool {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use solidcore_kernel::math::det;
 

@@ -39,7 +39,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::float_cmp
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use goldens::case::repo_root;
 use goldens::golden_format1;

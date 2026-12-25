@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::face_normal_angle` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::face_normal_angle::*;
+pub use ::solidcore_brep3::query::face_normal_angle::*;
 
 use crate::blend::fillet_section::station::as_b_spline;
 use crate::curve::curve::{Curve, CurveKind};
@@ -39,8 +39,8 @@ use core::f64::consts::{FRAC_PI_2, PI};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::geom::axis2_placement::Axis2Placement;
     use crate::geom::extent2d::Extent2d;

@@ -2,6 +2,9 @@
 //! Where a face's sampled boundary crosses itself: chords of its loops, in the face's
 //! parameters, that cross another chord of the face although the curves they stand for do not
 //! (two curves running closer together than their chords sag).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::Vec3;
 use super::comp;

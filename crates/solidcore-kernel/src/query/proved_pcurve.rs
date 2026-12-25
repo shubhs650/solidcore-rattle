@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::proved_pcurve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::proved_pcurve::*;
+pub use ::solidcore_brep2::query::proved_pcurve::*;
 
 use crate::curve::curve::CurveKind;
 use crate::error::Result;
@@ -12,8 +12,9 @@ use crate::query::distance_bound::BezierPatches;
 
 #[cfg(test)]
 pub mod tests {
-
     #![allow(clippy::unwrap_used, clippy::expect_used)] // test helpers
+
+use crate::methods::*;
     use super::*;
 
     const W: f64 = std::f64::consts::FRAC_1_SQRT_2;

@@ -37,6 +37,9 @@
 //! Upstream: none (not in SMLib).
 //!
 //! Deviations: no upstream counterpart.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod arrange;
 mod certify;
@@ -2818,6 +2821,9 @@ pub fn flat_wall(wall: &Surface, domain: [[f64; 2]; 2]) -> Option<(Surface, [[f6
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
     /// A heavy rational end span (weights 1, 1, 0.01: a hyperbolic arc) whose end runs along the
     /// slide: carried on past its end, its weights turn round, so no such curve is given; any

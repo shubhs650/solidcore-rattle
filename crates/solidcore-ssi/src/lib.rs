@@ -248,6 +248,9 @@ pub fn intersect(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use solidcore::curve::curve::Curve;
     use solidcore::geom::vector2d::{Point2, Vec2};
     use solidcore::geom::vector3d::Vec3;

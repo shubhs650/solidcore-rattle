@@ -23,6 +23,9 @@
 //!
 //! Points of a curve are placed on each patch by inversion (`invert::Side`),
 //! and each patch's domain clips it by parameters, never by distance.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::expansion::{dot2, two_sum};
 use std::f64::consts::TAU;

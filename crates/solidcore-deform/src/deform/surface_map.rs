@@ -1620,7 +1620,7 @@ fn second_jet_pairs(jac: M3, hess: &[M3; 3]) -> Option<SecondJetEnclosure> {
 }
 
 fn same_surface(a: &Surface, b: &Surface) -> bool {
-    if core::ptr::eq(a, b) {
+    if core::ptr::eq(core::ptr::from_ref(a), core::ptr::from_ref(b)) {
         return true;
     }
     match (a.kind(), b.kind()) {

@@ -6,7 +6,10 @@
     clippy::unwrap_used,
     clippy::indexing_slicing,
     clippy::panic
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::kernel::{Kernel, UpstreamFixes};

@@ -3,6 +3,9 @@
 //! faces closing at both ends, a leaning end, a radius law refused where it runs out, and a
 //! boundary edge with no hull ahead of the edge that limits the room, and a rational law's
 //! rounding bound.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::*;
 use crate::boolean::api_brep::boolean_difference;

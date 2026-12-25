@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Numerical constraints for one damped boundary Match iteration.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use cad_geom::symmetry::MirrorPlane;
 use solidcore_kernel::eval::{plan::SurfaceJet, vec::VecExt};
 use solidcore_kernel::geom::regularized_fit;

@@ -13,6 +13,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::curve::curve::Curve;
 use solidcore::curve::tangent_field::{TangentDirType, TangentField};

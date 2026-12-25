@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::circle_deviation` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::circle_deviation::*;
+pub use ::solidcore_geometry2::nurbs::circle_deviation::*;
 
 use crate::error::query::QueryFailure;
 use crate::error::{Result, SolidError};

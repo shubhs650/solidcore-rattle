@@ -3,6 +3,9 @@
 //! parameters, with the surfaces to evaluate it on in the kernel's plan-evaluator form
 //! ([`solidcore::eval::plan`]). The CPU evaluates it ([`TessPlan::evaluate`]); a GPU evaluates
 //! the same plan in a compute shader.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::eval::plan::EvalSurface;
 use solidcore_record::Vec3;
@@ -638,6 +641,9 @@ impl TessPlan {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::vec::VecExt as _;
     use cad_mesh::DisplayPlan as _;

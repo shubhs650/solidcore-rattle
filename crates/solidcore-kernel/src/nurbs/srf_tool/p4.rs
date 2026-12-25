@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::srf_tool::p4` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::srf_tool::p4::*;
+pub use ::solidcore_geometry2::nurbs::srf_tool::p4::*;
 
 use crate::error::Result;
 #[cfg(doc)]

@@ -55,19 +55,18 @@ pub struct SweepDefinition {
 }
 
 impl ::serde::Serialize for SweepDefinition {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SweepDefinition", 6 + usize::from(!Option::is_none(&self.normal_offset)))?;
-        __state.serialize_field("profile", &self.profile)?;
-        __state.serialize_field("motion", &self.motion)?;
-        __state.serialize_field("stations", &self.stations)?;
-        __state.serialize_field("half_angles", &self.half_angles)?;
-        __state.serialize_field("map", &self.map)?;
-        __state.serialize_field("bound", &self.bound)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "profile", &self.profile)?;
+        ::serde::ser::entry(__sink, "motion", &self.motion)?;
+        ::serde::ser::entry(__sink, "stations", &self.stations)?;
+        ::serde::ser::entry(__sink, "half_angles", &self.half_angles)?;
+        ::serde::ser::entry(__sink, "map", &self.map)?;
+        ::serde::ser::entry(__sink, "bound", &self.bound)?;
         if !Option::is_none(&self.normal_offset) {
-            __state.serialize_field("normal_offset", &self.normal_offset)?;
+            ::serde::ser::entry(__sink, "normal_offset", &self.normal_offset)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -122,13 +121,12 @@ pub struct NormalOffset {
 }
 
 impl ::serde::Serialize for NormalOffset {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("NormalOffset", 3)?;
-        __state.serialize_field("points", &self.points)?;
-        __state.serialize_field("parameters", &self.parameters)?;
-        __state.serialize_field("distance", &self.distance)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "points", &self.points)?;
+        ::serde::ser::entry(__sink, "parameters", &self.parameters)?;
+        ::serde::ser::entry(__sink, "distance", &self.distance)?;
+        __sink.close_object()
     }
 }
 
@@ -173,19 +171,18 @@ pub enum SweepMotion {
 }
 
 impl ::serde::Serialize for SweepMotion {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SweepMotion::Screw { origin, axis, pitch, law } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SweepMotion", 4 + usize::from(!Option::is_none(law)))?;
-                __state.serialize_field("kind", &"screw")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("axis", axis)?;
-                __state.serialize_field("pitch", pitch)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"screw")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "axis", axis)?;
+                ::serde::ser::entry(__sink, "pitch", pitch)?;
                 if !Option::is_none(law) {
-                    __state.serialize_field("law", law)?;
+                    ::serde::ser::entry(__sink, "law", law)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
         }
     }
@@ -236,13 +233,12 @@ pub struct RadialLaw {
 }
 
 impl ::serde::Serialize for RadialLaw {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("RadialLaw", 3)?;
-        __state.serialize_field("direction", &self.direction)?;
-        __state.serialize_field("angles", &self.angles)?;
-        __state.serialize_field("offsets", &self.offsets)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "direction", &self.direction)?;
+        ::serde::ser::entry(__sink, "angles", &self.angles)?;
+        ::serde::ser::entry(__sink, "offsets", &self.offsets)?;
+        __sink.close_object()
     }
 }
 
@@ -283,13 +279,12 @@ pub struct SweepMap {
 }
 
 impl ::serde::Serialize for SweepMap {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SweepMap", 3)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("swapped", &self.swapped)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "swapped", &self.swapped)?;
+        __sink.close_object()
     }
 }
 

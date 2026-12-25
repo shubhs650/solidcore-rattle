@@ -31,8 +31,18 @@ for follow the item, over `support/serde`.
 pub struct Tolerance {                       pub max_angle: f64,
     pub max_angle: f64,             →    }
 }
-                                         impl ::serde::Serialize for Tolerance { … "maxAngle" … }
+                                         impl ::serde::Serialize for Tolerance {
+                                             fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+                                                 __sink.open_object()?;
+                                                 ::serde::ser::entry(__sink, "maxAngle", &self.max_angle)?;
+                                                 __sink.close_object()
+                                             }
+                                         }
 ```
+
+A value writes itself to a `&mut dyn Sink` rather than to a generic `Serializer`, because Rattle can't generate the proof of
+serde's form (decision 33). An `impl Serialize` that is written by hand over a `Serializer` stays as it is, and the rule adds a
+`to_sink` to it that calls it.
 
 On a type, the rule knows `rename_all`, `tag`, `untagged`, `deny_unknown_fields`, `default`, `from`, `try_from`
 and `into`; on a field, `rename`, `default`, `skip_serializing_if`, `with`, `skip` and `flatten`; on a variant,
@@ -74,7 +84,8 @@ include_str!("../../tests/fixtures/a.step")    →    include_str!("../included/
 
 A panic ends the process in Rattle, so a test that catches one would end there. `::caught::catch_unwind` lets
 `tools/rk` run such a test again in a new process, where each call that panicked returns that error at once. So every later check in
-the test still runs. Under `rustc` it is `std`'s function. What a closure changes before it panics is lost.
+the test still runs. Under `rustc` it is `std`'s function. What a closure changes before it panics is lost. Test code is what has
+`#[cfg(test)]` or `#[test]`, and each file that only tests use.
 
 ```rust
 std::panic::catch_unwind(|| decode(&bad))    →    ::caught::catch_unwind(|| decode(&bad))
@@ -129,16 +140,26 @@ Rattle can't start a process. Under `rustc` the names lead to `std`. In Rattle, 
 
 It can't read through a `Box` there. The names are in `tools/port`'s list, and no constant uses them.
 
-### 18. `solidcore-kernel` is cut into crates
+### 18. `solidcore-kernel` and `solidcore-blend` are cut into crates
 
-It is 680,000 lines in one crate. Its modules refer to each other in circles, so no module can move as a whole. `tools/port/cut.txt`
-says where each function, type, method and impl goes: to `solidcore-base`, `-geom`, `-geometry`, `-intersect` or `-brep`, each of which uses
-only those before it, or, if only tests use it, to `solidcore-kernel`, which also re-exports the rest. No logic changes.
+The kernel is 680,000 lines in one crate, and its modules refer to each other in circles, so no module can move as a whole.
+`tools/port/cuts/solidcore-kernel.txt` lists the crates and says where each function, type, method and impl goes. Each crate uses only
+those before it:
+
+- `solidcore-base` and `-geom`;
+- `-geometry1` to `-geometry10`, `-intersect` and `-brep1` to `-brep8`, which are solidcore's own layers `geometry`, `intersect` and
+  `brep`. The prover needs memory in proportion to a crate, so a layer of over 45,000 lines is split;
+- `-kernel`, which has what only tests use, and re-exports the rest. Users need to know of no other crate.
+
+`solidcore-blend`, with 172,000 lines, is cut in the same way into `-blend1` to `-blend6` and itself. `solidcore::methods` has the traits of
+both.
+
+No logic changes.
 
 Every crate has the same tree of modules. A module starts with what the crate below has under its name, so paths stay as they are:
 
 ```rust
-// solidcore-geometry/src/curve/line.rs
+// solidcore-geometry3/src/curve/line.rs
 pub use ::solidcore_geom::curve::line::*;
 use crate::curve::curve::Curve;          // the same line as upstream
 ```
@@ -149,23 +170,27 @@ use crate::curve::curve::Curve;          // the same line as upstream
 | a part that another crate uses, and its types | `pub`, and all fields of a struct whose fields it uses |
 | `#[non_exhaustive]` | left out, since the crates are one |
 | `cfg(test)` in the lower crates: counters and switches for tests | `cfg(feature = "test-support")` |
-| a method that uses more than the crate of its type has (203 of them) | a method of a trait, such as `BrepInBrep`; `methods` in each crate has all of these |
+| a method that uses more than the crate of its type has (1,598 of them) | a method of a trait, such as `BrepInBrep3`; `methods` in each crate has all of these |
+| such a method with the name of one that a trait of the type has too (20 of them), as `Curve::evaluate` and `CurveEvaluate::evaluate` | `evaluate_itself`. The trait's method only passed on to it, and still does, so a call means that one now, and `methods` has the trait too. If the trait's method does more, the port stops: give one of the two another name in the kernel's patch, as was done for three |
 | `macro_rules!` | copied to each crate where the module uses it |
 
-The plan is made by `tools/cut/plan`, not by hand. To make it again, after a new pin or a change of the kernel's patch:
+The plan is made by `tools/cut/plan`, not by hand. To make it again, after a new pin or a change of the patch, or to cut another crate:
 
 ```sh
 port=tools/port/target/release/port
-$port generate --whole --out /tmp/whole           # the kernel in one piece
-ln -s $PWD/support /tmp/whole/support; cp Cargo.lock /tmp/whole/
-tools/refs/run /tmp/whole /tmp/refs -p solidcore-kernel --lib
-tools/refs/run /tmp/whole /tmp/refs -p solidcore-kernel --lib --profile test
-tools/cut/plan /tmp/whole /tmp/refs               # writes tools/port/cut.txt
+crate=solidcore-kernel
+$port generate --out /tmp/whole; $port generate --whole --out /tmp/whole $crate    # it in one piece, and the others as they are
+ln -s $PWD/support $PWD/apps /tmp/whole/; cp Cargo.lock /tmp/whole/
+tools/refs/run /tmp/whole /tmp/refs -p $crate --lib
+tools/refs/run /tmp/whole /tmp/refs -p $crate --lib --profile test
+tools/cut/plan $crate /tmp/whole /tmp/refs        # writes tools/port/cuts/$crate.txt
 $port generate && tools/rk check --tests
 ```
 
 `tools/refs` asks `rustc` what each item uses. The planner then finds, by a minimum cut, the plan that moves the least code away
-from the crate that solidcore's own `layers.toml` intends for its module.
+from the layer that solidcore's own `layers.toml` intends for its module. `tools/cut/split.py` splits each layer that is too large, at
+places that leave few methods above their type. One crate keeps 98,000 lines, `-geometry8`: `Surface` can hold a surface made of
+others, so its evaluation and all that this needs is one circle.
 
 ### 19. Users of the kernel import `methods`
 
@@ -179,6 +204,104 @@ use ::solidcore_kernel::methods::*;
 ### 20. Files have LF line ends
 
 Two of upstream's have CRLF.
+
+### 21. Contracts beside the port
+
+A `.rs` file can't hold a contract, and rustc can't read one. So `contracts/CRATE/` has this project's contracts apart from the code, and
+`port generate` puts them into a copy of each file for Rattle:
+
+```
+contracts/cad-geom/clauses.txt       which function promises what
+contracts/cad-geom/specs/Lib.antt    the definitions that the clauses use
+contracts/cad-geom/proofs/*.antt     the proofs
+```
+
+```text
+src/exact.rs
+use std::lang::rust::native::Ord;
+diff_products_sign::product_key: ensures { specs.IsProductKey a b result }
+src/interval/rounded.rs
+round_up: ensures { specs.StaysAbove x result }
+Ivl::checked: ensures { specs.Encloses a b result }
+Add for Ivl: ghost gives = { λ a b result. specs.Sums a b result };
+```
+
+gives `rounded.rt`, which is the ported file with `#![dialect(Rust)]` and the clauses, and leaves the file for rustc as
+`rounded.rustc.rs`. A function inside another is `OUTER::NAME`, and a `use` line goes above the file's items. Rattle refuses two
+files for one module, so the `mod` above names rustc's on a condition that no Rattle build meets. A `.rt` file knows no condition but
+`cfg(test)`, so what stands under `#[cfg(target_arch = "wasm32")]` is only in the file for rustc:
+
+```rust
+#[cfg_attr(target_feature = "sse2", path = "interval/rounded.rustc.rs")]
+mod rounded;
+```
+
+A crate's root needs no such line: `lib.rs` stays, and Rattle's build names `lib.rt`. A file with contracts can't have modules in files of
+their own below it, so what needs one moves to a file without (`topology/arena.rs`). A `.rt` file sees little of `core`, so there the tool
+writes `std::` for a path that starts with `core::`.
+
+Beside a clause each parameter must be a name. So `add([x, y, z]: Box3, …)` with a clause becomes `add(parameter_1: Box3, …)`, whose body
+starts with `let [x, y, z] = parameter_1;`, and the clause says `parameter_1`.
+
+An impl's method takes its contract from the trait, so the impl gives the trait's `ghost` a meaning instead. A trait of the port gets its
+words and clauses in the same way:
+
+```text
+src/topology/ids.rs
+ArenaId: ghost number: { Self → ℕ };
+ArenaId::index: ensures { result ≡ number self }
+```
+
+Each impl then owes the meaning of `number`. One that a macro writes, or that stands in a `.rs` file, has it in `specs/Impls.antt`,
+as `abbrev pub MODULE-impl-TRAIT-for-TYPE-NAME : TYPE → ℕ`. It has to be an `abbrev`, or no proof sees through it.
+
+Lemmas that proofs in other crates use belong in `specs/` too, since a crate's `proofs/` are its own. They are modules below
+`contracts/CRATE/specs/Lemmas.antt`, such as `Rattle.cad_geom.specs.Lemmas.Neighbours`.
+
+Contracts and proofs may take definitions from any crate below, also from one that the crate's code doesn't use. The tool finds
+these names and declares them to the prover, in `BUILD.bazel` only.
+
+A function can have several clauses, each on a line of its own. All but one then need a name: `two_sum: ensures finite { … }`.
+
+Some of the dialect's functions promise nothing, so a contract can't rest on them. The patch writes such a line another way, with the
+same result:
+
+| Promises nothing | Written instead |
+|---|---|
+| `(a..=b).contains(&x)` on `f64` | `a <= x && x <= b` |
+| `==` on `Ordering`, an array of `f64` or a type that derives `PartialEq` | a `match`, one comparison for each item, or a function of its own |
+| `matches!(…)` with a guard | a `match` |
+| `option.map(\|x\| …)` | a `match`: the closure's contract is hard to use |
+| `a.cmp(&b)` in a file with contracts | the same, with `use std::lang::rust::native::Ord;` in `clauses.txt` |
+
+Check a draft with `tools/rk prove --trial CRATE`, which takes seconds; `tools/rk prove CRATE` is what counts.
+
+### 22. An atomic's `new` passed as a function becomes a closure
+
+`[1; 5].map(AtomicU64::new)` compiles, but a proof refuses it: "a function with starred clauses can't be used as a closure, so write one
+that calls it". It becomes `[1; 5].map(|value| AtomicU64::new(value))`.
+
+### 23. Two references are compared through `ptr::from_ref`
+
+`ptr::eq(a, b)` turns each reference into a raw pointer by itself, which the prover wants a proof by hand for: "this makes or follows a
+raw pointer". `core` has proved that step in a function of its own, so the rule writes
+`ptr::eq(core::ptr::from_ref(a), core::ptr::from_ref(b))`, and `from_ref(&place)` for `&raw const place`. An argument that is a pointer
+already (`.as_ptr()`) stays. `goldens` keeps its calls, since it is never proved.
+
+### 24. A type that a closure borrows from has the lifetime's bound
+
+```rust
+fn surface_of<'g>(geometry: &'g impl ClassGeometry<O>, ...) -> ... { ... |h| geometry.surface(h) ... }          // before
+fn surface_of<'g>(geometry: &'g (impl ClassGeometry<O> + 'g), ...) -> ... { ... |h| geometry.surface(h) ... }   // after
+```
+
+The same goes for `<'g, G: ClassGeometry<O>>(geometry: &'g G)`, which gets `G: ClassGeometry<O> + 'g`. rustc infers this bound from the
+reference. The proof of a closure knows only what is written: "passing on a bound that may be kept for longer than its type is known to
+live". A caller of such a function that returns what it borrows needs the bound too, so functions without such a closure stay as they
+are. What the rule can't see is in the patches: a closure in a closure has no bound between its own lifetimes at all, so it is a `match`.
+
+A written bound spreads to every caller. Where one closure is all that needs it, that closure is better written as a labelled block, with
+`break 'label` for its `return`.
 
 ## For quick test builds: `port test-view`
 
@@ -194,12 +317,13 @@ changes as `patches/CRATE.patch`:
 tools/port/new-patch.sh cad-geom
 ```
 
-The kernel has two. `solidcore-kernel-whole.patch` applies before the cut, and the others after it. To change the first:
+A crate that is cut has two. `solidcore-kernel-whole.patch` and `solidcore-blend-whole.patch` apply before the cut, and the others after
+it. To change one of the first:
 
 ```sh
 tools/port/target/release/port generate --whole --out /tmp/whole solidcore-kernel
 # edit /tmp/whole/crates/solidcore-kernel
-tools/port/new-patch.sh --whole /tmp/whole
+tools/port/new-patch.sh --whole /tmp/whole solidcore-kernel
 ```
 
 If a patch no longer applies, the port stops and says which one. **Save patches before you change a rule.** Otherwise the patch
@@ -218,6 +342,8 @@ What the patches do, by the refusal that they answer:
 | Moving a field out of a value that has private fields to drop | `.clone()`, or `mem::take` |
 | `impl Fn` returned from a function counts as borrowing each argument | `+ use<>`, or a type of its own |
 | A type that inference leaves open, though rustc finds it | the type, written out |
+| Only in proofs: "a call that needs a bound between lifetimes which the function's trait doesn't have". rustc infers bounds such as `'c: 'b` from a signature's types, but a trait's method, an impl or a closure has only those that are written, and the cut makes many methods a trait's | the bound: `&'c mut (dyn X<O> + 'c)` with `O: 'c`, `&'g (impl X + 'g)`, or `'s: 'a` and `T: 'a` on the impl. In a closure, `match &mut it { Some(it) => .. }` in place of `it.as_deref_mut()` |
+| Only in proofs: a pointer to a function that is generic over a type which may borrow | a call by name in each branch |
 | `Box::leak`, `BinaryHeap::try_reserve_exact`, `Cell::as_slice_of_cells`, `{:p}` of a `dyn`, `env::set_var` | what gives the same result |
 
 ## Adding a rule

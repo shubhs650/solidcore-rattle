@@ -11,6 +11,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 #[path = "included/support/solidcraft_fixes.rs"]
 mod solidcraft_fixes;

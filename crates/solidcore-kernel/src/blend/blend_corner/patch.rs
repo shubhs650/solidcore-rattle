@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner::patch` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::blend::blend_corner::patch::*;
+pub use ::solidcore_brep1::blend::blend_corner::patch::*;
 
 use crate::error::blend::BlendFailure;
 use crate::error::{Failure, Result, SolidError, SM_ERR_NULL_POINTER};
@@ -16,6 +16,7 @@ use crate::surface::surface::Surface;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::b_spline_surface::BSplineSurface;

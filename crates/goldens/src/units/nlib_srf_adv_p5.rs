@@ -18,6 +18,9 @@
 //! from a curve (`{"strip": curve, "vec": [x, y, z], "w": weight, "bnd": flag}`, see
 //! [`strip`]). Inputs must be valid clamped surfaces and curves (the FFI wrapper rejects
 //! anything else). Every run has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -51,15 +54,14 @@ struct InlineSrf {
 }
 
 impl ::serde::Serialize for InlineSrf {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineSrf", 5)?;
-        __state.serialize_field("net", &self.net)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("q", &self.q)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "q", &self.q)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        __sink.close_object()
     }
 }
 
@@ -105,13 +107,12 @@ struct InlineCrv {
 }
 
 impl ::serde::Serialize for InlineCrv {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineCrv", 3)?;
-        __state.serialize_field("cpts", &self.cpts)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "cpts", &self.cpts)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        __sink.close_object()
     }
 }
 
@@ -155,16 +156,17 @@ enum CrvIn {
 }
 
 impl ::serde::Serialize for CrvIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CrvIn::File { smc, shift } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CrvIn", 2)?;
-                __state.serialize_field("smc", smc)?;
-                __state.serialize_field("shift", shift)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "smc", smc)?;
+                ::serde::ser::entry(__sink, "shift", shift)?;
+                __sink.close_object()
             }
-            CrvIn::Inline(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            CrvIn::Inline(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -217,18 +219,19 @@ enum SrfIn {
 }
 
 impl ::serde::Serialize for SrfIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SrfIn::Strip { strip, vec, w, bnd } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SrfIn", 4)?;
-                __state.serialize_field("strip", strip)?;
-                __state.serialize_field("vec", vec)?;
-                __state.serialize_field("w", w)?;
-                __state.serialize_field("bnd", bnd)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "strip", strip)?;
+                ::serde::ser::entry(__sink, "vec", vec)?;
+                ::serde::ser::entry(__sink, "w", w)?;
+                ::serde::ser::entry(__sink, "bnd", bnd)?;
+                __sink.close_object()
             }
-            SrfIn::Inline(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            SrfIn::Inline(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -288,21 +291,20 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 11)?;
-        __state.serialize_field("curves", &self.curves)?;
-        __state.serialize_field("der", &self.der)?;
-        __state.serialize_field("cmp", &self.cmp)?;
-        __state.serialize_field("cnt", &self.cnt)?;
-        __state.serialize_field("bnd", &self.bnd)?;
-        __state.serialize_field("rail", &self.rail)?;
-        __state.serialize_field("deg", &self.deg)?;
-        __state.serialize_field("es", &self.es)?;
-        __state.serialize_field("dir", &self.dir)?;
-        __state.serialize_field("ts", &self.ts)?;
-        __state.serialize_field("kns", &self.kns)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "curves", &self.curves)?;
+        ::serde::ser::entry(__sink, "der", &self.der)?;
+        ::serde::ser::entry(__sink, "cmp", &self.cmp)?;
+        ::serde::ser::entry(__sink, "cnt", &self.cnt)?;
+        ::serde::ser::entry(__sink, "bnd", &self.bnd)?;
+        ::serde::ser::entry(__sink, "rail", &self.rail)?;
+        ::serde::ser::entry(__sink, "deg", &self.deg)?;
+        ::serde::ser::entry(__sink, "es", &self.es)?;
+        ::serde::ser::entry(__sink, "dir", &self.dir)?;
+        ::serde::ser::entry(__sink, "ts", &self.ts)?;
+        ::serde::ser::entry(__sink, "kns", &self.kns)?;
+        __sink.close_object()
     }
 }
 

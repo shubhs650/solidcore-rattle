@@ -9,6 +9,9 @@
 //! prisms, thickening, measures and checks, each recording its history as it does) and the blend
 //! itself; this module holds the order of the steps and what each keeps. It computes no
 //! geometry of its own.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use cad_geom::Aabb3;
 use solidcore_record::{Loop2, Plane, Region2, Vec2, Vec3};

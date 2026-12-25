@@ -21,6 +21,9 @@
 //! each of those 8 is decided again: 9 + 8 = 17. The 8 between the two are the proofs taken.
 #![cfg(feature = "profile")]
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::bead::{beads, Joint};
 use solidcore_ops::boolean::boolean_with;

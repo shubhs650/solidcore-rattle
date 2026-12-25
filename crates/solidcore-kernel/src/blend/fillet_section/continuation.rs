@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::continuation` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::fillet_section::continuation::*;
+pub use ::solidcore_geometry1::blend::fillet_section::continuation::*;
 
 use crate::error::blend::{BlendFailure, SectionLimit, SectionProof};
 use crate::error::{Result, SolidError};

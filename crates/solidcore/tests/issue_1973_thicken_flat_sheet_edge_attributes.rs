@@ -9,7 +9,10 @@
     clippy::indexing_slicing,
     clippy::panic,
     clippy::cast_possible_truncation
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::curve::curve::Curve;
 use solidcore::geom::attribute::{Attribute, Behavior};

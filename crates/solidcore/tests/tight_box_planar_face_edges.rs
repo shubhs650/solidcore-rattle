@@ -16,7 +16,10 @@
 //!
 //! [`Kernel::work_counters`] counts each edge curve's tight box (`edge_tight_box_solves`),
 //! the same on every machine.
-#![allow(clippy::unwrap_used)] // test
+#![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test
 
 use solidcore::boolean::api_brep::boolean_difference;
 use solidcore::geom::extent3d::Extent3d;

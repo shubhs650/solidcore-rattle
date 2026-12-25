@@ -21,6 +21,9 @@
 //! Upstream: none (not in SMLib).
 //!
 //! Deviations: no upstream counterpart.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use core::cell::Cell;
 
@@ -814,6 +817,9 @@ pub fn prism_of(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::super::Motion;
     use super::*;
     use crate::math::det;

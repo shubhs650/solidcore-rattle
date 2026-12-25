@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Bounds and placement of written entities, through the kernel's `prism::{bounds, transform}`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::{PathRefusal, PathVertex, MAX_PATH_ITEMS};
 use solidcore::prism::bounds as kernel;
 use solidcore::prism::{arc_conversion, transform};

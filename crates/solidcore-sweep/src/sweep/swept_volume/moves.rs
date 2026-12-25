@@ -9,6 +9,9 @@
 //! Upstream: none (not in SMLib).
 //!
 //! Deviations: no upstream counterpart.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{add, cross, dot, finite, mul, norm, sub, turn, unit, Motion, Refusal, V};
 use crate::eval::geometry::Curve;
@@ -963,6 +966,9 @@ pub fn path(moves: &Moves, p: V, tolerance: f64) -> Result<(Curve, f64), Refusal
 
 #[cfg(test)]
 pub(crate) mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::math::det;
 

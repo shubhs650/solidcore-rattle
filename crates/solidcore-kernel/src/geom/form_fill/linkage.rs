@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::form_fill::linkage` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::geom::form_fill::linkage::*;
+pub use ::solidcore_geometry5::geom::form_fill::linkage::*;
 
 use crate::eval::SurfaceEval;
 use solidcore_nurbs::plan::partials::MAX_PARTIAL_ORDER;

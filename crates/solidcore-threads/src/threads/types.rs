@@ -6,6 +6,9 @@
 //! [`checked_basic_in_order`], [`Limits::checked_as_thread`]). A failure is a [`crate::SolidError`] whose reason is
 //! a [`ThreadFailure`], which the kernel's error module holds. (The row type the oracle tests compare is in the
 //! test-only module `oracle`.)
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use core::fmt;
 

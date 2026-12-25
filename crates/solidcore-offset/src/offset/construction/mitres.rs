@@ -30,6 +30,9 @@
 //! Deviations: not upstream. Pure data shapes and functions with no executive state, no
 //! global or thread-local state, deterministic `BTreeMap`/`Vec` ordering, and cancellation
 //! polled inside loops.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 mod corners;
 pub mod edges;

@@ -25,6 +25,9 @@
 //! ```
 //!
 //! `kind` is 0 manifold solid, 1 solid with voids, 2 faceted, 3 shell model.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_record::step::model::{
     BSplineCurve, BSplineSurface, Body, BodyKind, Bound, Curve, Edge, Face, Frame, Loop,

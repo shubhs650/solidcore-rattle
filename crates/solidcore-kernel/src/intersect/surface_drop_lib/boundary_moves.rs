@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_drop_lib::boundary_moves` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::intersect::surface_drop_lib::boundary_moves::*;
+pub use ::solidcore_geometry8::intersect::surface_drop_lib::boundary_moves::*;
 
 use crate::blend::fillet_section::interval::{round_down, round_up, Ivl};
 use crate::blend::fillet_section::series::V3;
@@ -22,6 +22,7 @@ use core::cell::Cell;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::super::p1::fix_boundary_curves;
     use super::*;

@@ -1,0 +1,5 @@
+# The contracts of solidcore-numerics. `port generate` adds them to a copy of each file: docs/PORTING-RULES.md, rule 21.
+src/lib.rs
+next_up: ensures { specs.IsNextUp x result }
+next_down: ensures { specs.IsNextDown x result }
+next_down: ensures mirrored { specs.IsMirrored x result }

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::partial_coincidence` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::partial_coincidence::*;
+pub use ::solidcore_brep7::heal::partial_coincidence::*;
 
 use std::collections::{BTreeSet, HashSet};
 
@@ -65,6 +65,7 @@ fn midline_curve(
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::{
         bounded_curve_distance_within, cut_one_trim_pole_piece, midline_curve,

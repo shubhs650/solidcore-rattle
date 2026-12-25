@@ -426,6 +426,9 @@ pub fn blended_revolve(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::curve::line::Line;
     use crate::mass::integrator::properties::brep_volume_default;

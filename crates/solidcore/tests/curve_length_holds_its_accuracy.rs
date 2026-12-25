@@ -18,6 +18,9 @@
 //!   step times the estimated length per unit of parameter) plus its own increment
 //!   (`OdeOptions::rate`), shares that add up to at most twice the length.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::curve::curve::Curve;
 use solidcore::curve::ellipse::{Ellipse, EllipseOptions};
 use solidcore::geom::extent1d::Extent1d;

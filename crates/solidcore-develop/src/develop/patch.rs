@@ -27,6 +27,9 @@
 //! flat's knot spans of its B-spline, at most the knot count of each direction.
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::certificate::nurbs_partials_over_piece;
 use crate::blend::fillet_section::interval::Ivl;
@@ -262,6 +265,9 @@ fn comb(a: f64, p: Vec3, b: f64, q: Vec3) -> Vec3 {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::develop::flat::certify_flat;
     use crate::develop::test_surfaces::*;

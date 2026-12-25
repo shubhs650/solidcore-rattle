@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::torus` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::torus::*;
+pub use ::solidcore_geometry9::surface::torus::*;
 
 use crate::math::det;
 use core::ops::Div;
@@ -40,6 +40,7 @@ use crate::topology::database_io::{DatabaseReader, FileType, InputStream};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::error::surface::SurfaceFailure;

@@ -4,6 +4,9 @@
 //! The runner reads the file with the Rust reader (`crate::own_builder::read_as`,
 //! renumbered into upstream's traversal order) and builds/classifies. Planes stay
 //! planes; faces are selected by surface type, loop count and occurrence. The existing synthetic lane and all of its cases are unchanged.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 

@@ -2,6 +2,9 @@
 //! The `primitives` example's checks as a test: box, cylinder, cone, pyramid, sphere and
 //! torus are closed manifold solids with the analytic Euler characteristic, volume, area
 //! and bounding box.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 #[path = "included/primitives/checks.rs"]
 #[allow(dead_code)] // the example also uses its per-check detail (--json)

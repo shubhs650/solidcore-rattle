@@ -42,6 +42,9 @@
     clippy::print_stderr,
     clippy::disallowed_methods
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::fmt::Write as _;
 use std::sync::mpsc;

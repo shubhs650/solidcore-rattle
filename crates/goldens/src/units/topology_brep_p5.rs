@@ -10,6 +10,9 @@
 //! `p5_build` with the Rust kernel). Each op records its status and outputs, then the
 //! semantic graph of the B-rep reachable after it (`combine_target` records only the
 //! target stage, the notifications their lists).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 use solidcore::curve::curve::Curve;
@@ -54,25 +57,24 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 15)?;
-        __state.serialize_field("fixture", &self.fixture)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("editing", &self.editing)?;
-        __state.serialize_field("first", &self.first)?;
-        __state.serialize_field("second", &self.second)?;
-        __state.serialize_field("aux", &self.aux)?;
-        __state.serialize_field("mode", &self.mode)?;
-        __state.serialize_field("tolerance", &self.tolerance)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.serialize_field("y", &self.y)?;
-        __state.serialize_field("scale", &self.scale)?;
-        __state.serialize_field("scale_tolerances", &self.scale_tolerances)?;
-        __state.serialize_field("flag", &self.flag)?;
-        __state.serialize_field("allow_spine_edges", &self.allow_spine_edges)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "fixture", &self.fixture)?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "editing", &self.editing)?;
+        ::serde::ser::entry(__sink, "first", &self.first)?;
+        ::serde::ser::entry(__sink, "second", &self.second)?;
+        ::serde::ser::entry(__sink, "aux", &self.aux)?;
+        ::serde::ser::entry(__sink, "mode", &self.mode)?;
+        ::serde::ser::entry(__sink, "tolerance", &self.tolerance)?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        ::serde::ser::entry(__sink, "y", &self.y)?;
+        ::serde::ser::entry(__sink, "scale", &self.scale)?;
+        ::serde::ser::entry(__sink, "scale_tolerances", &self.scale_tolerances)?;
+        ::serde::ser::entry(__sink, "flag", &self.flag)?;
+        ::serde::ser::entry(__sink, "allow_spine_edges", &self.allow_spine_edges)?;
+        __sink.close_object()
     }
 }
 

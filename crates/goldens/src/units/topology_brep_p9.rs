@@ -48,43 +48,21 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 9)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.serialize_field("selector", &self.selector)?;
-        __state.serialize_field("variant", &self.variant)?;
-        __state.serialize_field("editing", &self.editing)?;
-        __state.serialize_field("same", &self.same)?;
-        {
-            struct __With<'a>(&'a f64);
-            impl ::serde::Serialize for __With<'_> {
-                fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-                    nf::serialize(self.0, __serializer)
-                }
-            }
-            __state.serialize_field("parameter", &__With(&self.parameter))?;
-        }
-        {
-            struct __With<'a>(&'a [f64; 3]);
-            impl ::serde::Serialize for __With<'_> {
-                fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-                    nf_array::serialize(self.0, __serializer)
-                }
-            }
-            __state.serialize_field("point", &__With(&self.point))?;
-        }
-        {
-            struct __With<'a>(&'a [f64; 2]);
-            impl ::serde::Serialize for __With<'_> {
-                fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-                    nf_array::serialize(self.0, __serializer)
-                }
-            }
-            __state.serialize_field("tolerances", &__With(&self.tolerances))?;
-        }
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "selector", &self.selector)?;
+        ::serde::ser::entry(__sink, "variant", &self.variant)?;
+        ::serde::ser::entry(__sink, "editing", &self.editing)?;
+        ::serde::ser::entry(__sink, "same", &self.same)?;
+        __sink.key("parameter")?;
+        nf::serialize(&self.parameter, ::serde::ser::To(__sink))?;
+        __sink.key("point")?;
+        nf_array::serialize(&self.point, ::serde::ser::To(__sink))?;
+        __sink.key("tolerances")?;
+        nf_array::serialize(&self.tolerances, ::serde::ser::To(__sink))?;
+        __sink.close_object()
     }
 }
 
@@ -161,6 +139,9 @@ mod nf {
 }
 // Arrays of `nf` values.
 mod nf_array {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use serde::de::Error as _;
     use serde::ser::SerializeTuple;
     use serde::{Deserialize, Deserializer, Serializer};
@@ -168,6 +149,10 @@ mod nf_array {
 
     struct One(f64);
     impl serde::Serialize for One {
+        fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+            ::serde::Serialize::serialize(self, ::serde::ser::To(__sink))
+        }
+
         fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
             super::nf::serialize(&self.0, s)
         }

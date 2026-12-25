@@ -15,7 +15,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::print_stderr
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use solidcore::curve::curve::p2::Curve;
 use solidcore::geom::vector3d::Vec3;
@@ -398,7 +401,7 @@ fn plane_normals_of_open_chains_certify() {
         let expected = if i == 0 { Vec3::Z } else { -u.cross(v) };
         assert!(n.dot(expected) > 1.0 - 1e-12, "{i}: {n:?}");
         if i > 0 {
-            let reversed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let reversed = ::caught::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 certify(&k, curves, Answer::Normal(-n))
             }));
             assert!(
@@ -409,12 +412,12 @@ fn plane_normals_of_open_chains_certify() {
     }
     // collinear samples of two curves span no plane: a normal for them fails
     let collinear = polyline(&[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [2.0, 0.0, 0.0]]);
-    let line = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+    let line = ::caught::catch_unwind(std::panic::AssertUnwindSafe(|| {
         certify(&k, &collinear, Answer::Normal(Vec3::Z))
     }));
     assert!(line.is_err(), "a normal of collinear samples certifies");
     // the raised Z path's area is certainly along +Z: the reversed plane normal fails
-    let reversed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+    let reversed = ::caught::catch_unwind(std::panic::AssertUnwindSafe(|| {
         certify(&k, &chains[0], Answer::Normal(-Vec3::Z))
     }));
     assert!(

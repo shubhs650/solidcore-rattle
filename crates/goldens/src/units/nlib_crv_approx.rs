@@ -16,6 +16,9 @@
 //! A curve input is inline (`cpts` `[x, y, z, w]`, degree `p`, knots `u`) or an
 //! upstream `.smc` file (`{"smc": {"$upstream_file": "curve0.smc"}}`). Every run has
 //! at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -52,13 +55,12 @@ struct InlineCrv {
 }
 
 impl ::serde::Serialize for InlineCrv {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("InlineCrv", 3)?;
-        __state.serialize_field("cpts", &self.cpts)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "cpts", &self.cpts)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        __sink.close_object()
     }
 }
 
@@ -99,15 +101,16 @@ enum CrvIn {
 }
 
 impl ::serde::Serialize for CrvIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CrvIn::File { smc } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CrvIn", 1)?;
-                __state.serialize_field("smc", smc)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "smc", smc)?;
+                __sink.close_object()
             }
-            CrvIn::Inline(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            CrvIn::Inline(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -152,12 +155,12 @@ enum ParIn {
 }
 
 impl ::serde::Serialize for ParIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ParIn::Uniform => __serializer.serialize_unit_variant("ParIn", 0, "uniform"),
-            ParIn::ChordLength => __serializer.serialize_unit_variant("ParIn", 1, "chord_length"),
-            ParIn::Centripetal => __serializer.serialize_unit_variant("ParIn", 2, "centripetal"),
-            ParIn::Inherited => __serializer.serialize_unit_variant("ParIn", 3, "inherited"),
+            ParIn::Uniform => __sink.put_variant("uniform"),
+            ParIn::ChordLength => __sink.put_variant("chord_length"),
+            ParIn::Centripetal => __sink.put_variant("centripetal"),
+            ParIn::Inherited => __sink.put_variant("inherited"),
         }
     }
 }
@@ -214,11 +217,11 @@ enum SfnMode {
 }
 
 impl ::serde::Serialize for SfnMode {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            SfnMode::Local => __serializer.serialize_unit_variant("SfnMode", 0, "local"),
-            SfnMode::Kept => __serializer.serialize_unit_variant("SfnMode", 1, "kept"),
-            SfnMode::Given => __serializer.serialize_unit_variant("SfnMode", 2, "given"),
+            SfnMode::Local => __sink.put_variant("local"),
+            SfnMode::Kept => __sink.put_variant("kept"),
+            SfnMode::Given => __sink.put_variant("given"),
         }
     }
 }
@@ -280,44 +283,41 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::NumCpts { tol, ang, deg, mode } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"num_cpts")?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("ang", ang)?;
-                __state.serialize_field("deg", deg)?;
-                __state.serialize_field("mode", mode)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"num_cpts")?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "ang", ang)?;
+                ::serde::ser::entry(__sink, "deg", deg)?;
+                ::serde::ser::entry(__sink, "mode", mode)?;
+                __sink.close_object()
             }
             Inputs::CircArc { cen, x, y, rad, as_, ae, ps, pe, deg, nc } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 11)?;
-                __state.serialize_field("op", &"circ_arc")?;
-                __state.serialize_field("cen", cen)?;
-                __state.serialize_field("x", x)?;
-                __state.serialize_field("y", y)?;
-                __state.serialize_field("rad", rad)?;
-                __state.serialize_field("as", as_)?;
-                __state.serialize_field("ae", ae)?;
-                __state.serialize_field("ps", ps)?;
-                __state.serialize_field("pe", pe)?;
-                __state.serialize_field("deg", deg)?;
-                __state.serialize_field("nc", nc)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"circ_arc")?;
+                ::serde::ser::entry(__sink, "cen", cen)?;
+                ::serde::ser::entry(__sink, "x", x)?;
+                ::serde::ser::entry(__sink, "y", y)?;
+                ::serde::ser::entry(__sink, "rad", rad)?;
+                ::serde::ser::entry(__sink, "as", as_)?;
+                ::serde::ser::entry(__sink, "ae", ae)?;
+                ::serde::ser::entry(__sink, "ps", ps)?;
+                ::serde::ser::entry(__sink, "pe", pe)?;
+                ::serde::ser::entry(__sink, "deg", deg)?;
+                ::serde::ser::entry(__sink, "nc", nc)?;
+                __sink.close_object()
             }
             Inputs::NonRat { crv, tol, deg, par, tan } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"non_rat")?;
-                __state.serialize_field("crv", crv)?;
-                __state.serialize_field("tol", tol)?;
-                __state.serialize_field("deg", deg)?;
-                __state.serialize_field("par", par)?;
-                __state.serialize_field("tan", tan)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"non_rat")?;
+                ::serde::ser::entry(__sink, "crv", crv)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                ::serde::ser::entry(__sink, "deg", deg)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                ::serde::ser::entry(__sink, "tan", tan)?;
+                __sink.close_object()
             }
         }
     }

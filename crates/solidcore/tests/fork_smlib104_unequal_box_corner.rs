@@ -16,6 +16,9 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
  // test helpers
 
 use solidcore::blend::blend_corner::BlendCornerEvent;

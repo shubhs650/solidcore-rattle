@@ -5,6 +5,9 @@
 //! axis-aligned affine map `phi: A -> B`) to emit exact `CurveKind::RegionBoundary` arcs for both
 //! full-overlap and partial-overlap (peel-line) coincidences without requiring an analytic `Field`
 //! and without thresholding distances.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{HashMap, HashSet};
 
@@ -988,6 +991,9 @@ fn sample_exact_segment(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// Doot Round 7d #1: two identical unit-weight degree-`(2, 1)` patches on clamped

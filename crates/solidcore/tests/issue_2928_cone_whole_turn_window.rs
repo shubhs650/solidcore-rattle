@@ -12,7 +12,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 use solidcore::geom::{axis2_placement::Axis2Placement, extent2d::Extent2d, vector2d::Point2};
 use solidcore::{kernel::Kernel, math::Vec3, surface::cone::Cone};
 

@@ -4,7 +4,10 @@
 //! and the other side edge: the rail ends on the seam, and the disc's plane ends the round.
 
 #![allow(clippy::disallowed_methods)] // closed-form oracle, not ops geometry
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 use solidcore::math::det;
 
 #[path = "included/support/solidcraft_fixes.rs"]

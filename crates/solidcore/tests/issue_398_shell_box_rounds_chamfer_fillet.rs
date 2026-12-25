@@ -28,6 +28,9 @@
 )]
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
  // test helpers
 use solidcore::math::det;
 

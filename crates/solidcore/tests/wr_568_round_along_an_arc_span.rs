@@ -11,7 +11,10 @@
 //! pi + 2 asin(4 / rho) integrated over the section's corner, 1.8160502 (the fork
 //! measures 1.8161426: the end ribs are fitted within the solver's 4e-5).
 
-#![allow(clippy::unwrap_used)] // test helpers
+#![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::fillet_executive::api::fillet_edges;
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};

@@ -59,6 +59,7 @@ pub use crate::error::SM_ERR_BAD_FIND_DEGEN_PARAM;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::error::SM_ERR;

@@ -50,6 +50,9 @@
 //! after ([`Body::check_solid_allowing_kinks`], in the splice the moves share): a refit within
 //! its tolerance can still pass through another face of a thin solid, and that is refused, not
 //! returned.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

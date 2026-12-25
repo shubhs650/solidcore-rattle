@@ -32,6 +32,9 @@
 //! `calc_geom` cases on the unported callees (`SmSurface::DropCurve` of the UV trim curve
 //! creation, `intersect.surface_drop_lib_p3`; `sm_FindFilletTsectPnt` after
 //! `EvaluateBinormal`, `blend.fillet_solver_p3`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 
@@ -109,36 +112,33 @@ enum SurfaceIn {
 }
 
 impl ::serde::Serialize for SurfaceIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SurfaceIn::Plane { o, x, y, scale, domain } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfaceIn", 6)?;
-                __state.serialize_field("kind", &"plane")?;
-                __state.serialize_field("o", o)?;
-                __state.serialize_field("x", x)?;
-                __state.serialize_field("y", y)?;
-                __state.serialize_field("scale", scale)?;
-                __state.serialize_field("domain", domain)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"plane")?;
+                ::serde::ser::entry(__sink, "o", o)?;
+                ::serde::ser::entry(__sink, "x", x)?;
+                ::serde::ser::entry(__sink, "y", y)?;
+                ::serde::ser::entry(__sink, "scale", scale)?;
+                ::serde::ser::entry(__sink, "domain", domain)?;
+                __sink.close_object()
             }
             SurfaceIn::BSpline { p, q, net, u, v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfaceIn", 6)?;
-                __state.serialize_field("kind", &"b_spline")?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("q", q)?;
-                __state.serialize_field("net", net)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"b_spline")?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "q", q)?;
+                ::serde::ser::entry(__sink, "net", net)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             SurfaceIn::Revolution { surf } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfaceIn", 2)?;
-                __state.serialize_field("kind", &"revolution")?;
-                __state.serialize_field("surf", surf)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"revolution")?;
+                ::serde::ser::entry(__sink, "surf", surf)?;
+                __sink.close_object()
             }
         }
     }
@@ -241,21 +241,20 @@ struct PointIn {
 }
 
 impl ::serde::Serialize for PointIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("PointIn", 11)?;
-        __state.serialize_field("t", &self.t)?;
-        __state.serialize_field("ptype", &self.ptype)?;
-        __state.serialize_field("uv", &self.uv)?;
-        __state.serialize_field("duv", &self.duv)?;
-        __state.serialize_field("pos", &self.pos)?;
-        __state.serialize_field("deriv", &self.deriv)?;
-        __state.serialize_field("param", &self.param)?;
-        __state.serialize_field("angle", &self.angle)?;
-        __state.serialize_field("dev", &self.dev)?;
-        __state.serialize_field("user", &self.user)?;
-        __state.serialize_field("srf", &self.srf)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "t", &self.t)?;
+        ::serde::ser::entry(__sink, "ptype", &self.ptype)?;
+        ::serde::ser::entry(__sink, "uv", &self.uv)?;
+        ::serde::ser::entry(__sink, "duv", &self.duv)?;
+        ::serde::ser::entry(__sink, "pos", &self.pos)?;
+        ::serde::ser::entry(__sink, "deriv", &self.deriv)?;
+        ::serde::ser::entry(__sink, "param", &self.param)?;
+        ::serde::ser::entry(__sink, "angle", &self.angle)?;
+        ::serde::ser::entry(__sink, "dev", &self.dev)?;
+        ::serde::ser::entry(__sink, "user", &self.user)?;
+        ::serde::ser::entry(__sink, "srf", &self.srf)?;
+        __sink.close_object()
     }
 }
 
@@ -330,24 +329,23 @@ struct PointCase {
 }
 
 impl ::serde::Serialize for PointCase {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("PointCase", 14)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("dom1", &self.dom1)?;
-        __state.serialize_field("dom2", &self.dom2)?;
-        __state.serialize_field("radii", &self.radii)?;
-        __state.serialize_field("orient", &self.orient)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("ang_tol", &self.ang_tol)?;
-        __state.serialize_field("tangency_tol", &self.tangency_tol)?;
-        __state.serialize_field("fd", &self.fd)?;
-        __state.serialize_field("uv", &self.uv)?;
-        __state.serialize_field("dir", &self.dir)?;
-        __state.serialize_field("point", &self.point)?;
-        __state.serialize_field("prev", &self.prev)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "dom1", &self.dom1)?;
+        ::serde::ser::entry(__sink, "dom2", &self.dom2)?;
+        ::serde::ser::entry(__sink, "radii", &self.radii)?;
+        ::serde::ser::entry(__sink, "orient", &self.orient)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "ang_tol", &self.ang_tol)?;
+        ::serde::ser::entry(__sink, "tangency_tol", &self.tangency_tol)?;
+        ::serde::ser::entry(__sink, "fd", &self.fd)?;
+        ::serde::ser::entry(__sink, "uv", &self.uv)?;
+        ::serde::ser::entry(__sink, "dir", &self.dir)?;
+        ::serde::ser::entry(__sink, "point", &self.point)?;
+        ::serde::ser::entry(__sink, "prev", &self.prev)?;
+        __sink.close_object()
     }
 }
 
@@ -432,23 +430,22 @@ struct CalcCase {
 }
 
 impl ::serde::Serialize for CalcCase {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CalcCase", 13)?;
-        __state.serialize_field("w", &self.w)?;
-        __state.serialize_field("h", &self.h)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("uv_curves", &self.uv_curves)?;
-        __state.serialize_field("edge", &self.edge)?;
-        __state.serialize_field("eu1_same", &self.eu1_same)?;
-        __state.serialize_field("hermite", &self.hermite)?;
-        __state.serialize_field("geom", &self.geom)?;
-        __state.serialize_field("split", &self.split)?;
-        __state.serialize_field("extend", &self.extend)?;
-        __state.serialize_field("g1", &self.g1)?;
-        __state.serialize_field("radii", &self.radii)?;
-        __state.serialize_field("orient", &self.orient)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "w", &self.w)?;
+        ::serde::ser::entry(__sink, "h", &self.h)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "uv_curves", &self.uv_curves)?;
+        ::serde::ser::entry(__sink, "edge", &self.edge)?;
+        ::serde::ser::entry(__sink, "eu1_same", &self.eu1_same)?;
+        ::serde::ser::entry(__sink, "hermite", &self.hermite)?;
+        ::serde::ser::entry(__sink, "geom", &self.geom)?;
+        ::serde::ser::entry(__sink, "split", &self.split)?;
+        ::serde::ser::entry(__sink, "extend", &self.extend)?;
+        ::serde::ser::entry(__sink, "g1", &self.g1)?;
+        ::serde::ser::entry(__sink, "radii", &self.radii)?;
+        ::serde::ser::entry(__sink, "orient", &self.orient)?;
+        __sink.close_object()
     }
 }
 
@@ -516,10 +513,10 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Inputs::PointValues(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "PointValues", "op", "point_values", __field0),
-            Inputs::CalcGeom(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "CalcGeom", "op", "calc_geom", __field0),
+            Inputs::PointValues(__field0) => ::serde::__private::tagged(__sink, "Inputs", "PointValues", "op", "point_values", __field0),
+            Inputs::CalcGeom(__field0) => ::serde::__private::tagged(__sink, "Inputs", "CalcGeom", "op", "calc_geom", __field0),
         }
     }
 }
@@ -1541,6 +1538,9 @@ fn encodable(i: &Inputs) -> bool {
 }
 
 mod contract {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::rev::{BuildIn, GenIn, InlineCrv, SurfIn};
     use super::{cpt4, point_values, CalcCase, PointCase, SurfaceIn, MAX_G1};
     use crate::cases::blend::knots_ok;
@@ -2133,6 +2133,9 @@ mod tests {
 /// certificate's header bounds).
 #[cfg(test)]
 mod g1r_moved_rows {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::g1r_cert::ExtensionWatch;
 
@@ -2195,6 +2198,9 @@ mod g1r_moved_rows {
 /// bounds).
 #[cfg(test)]
 mod wr458_moved_rows {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::g1r_cert::ExtensionWatch;
 

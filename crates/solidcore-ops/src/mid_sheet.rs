@@ -4,6 +4,9 @@
 //! area, a point dropped onto a plane, a point's coordinates in a plane frame and back, and what
 //! is left of planar regions with their narrow parts worn away. Ops converts the arrays and
 //! sequences the region booleans; the kernel computes.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::surface::face_pair::OutwardPlane as KernelPlane;
 use solidcore::surface::mid_sheet::{
@@ -208,6 +211,9 @@ pub fn from_frame(f: &Frame, uv: [f64; 2]) -> Result<[f64; 3]> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     fn rect(x0: f64, y0: f64, x1: f64, y1: f64) -> Region2 {

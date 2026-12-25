@@ -7,6 +7,7 @@
 //! `SmPseudoBox`, `SmTol`, `SmTransform`, `SmMatrix` and related `geom.*` units of
 //! the port's unit plan.
 
+#[cfg_attr(target_feature = "sse2", path = "geom/certified.rustc.rs")]
 pub mod certified;
 pub mod context;
 pub mod datum;

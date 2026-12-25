@@ -22,6 +22,12 @@
     clippy::indexing_slicing,
     clippy::cast_precision_loss
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 use solidcore::math::det;
 
 #[path = "support/volume_leak.rs"]

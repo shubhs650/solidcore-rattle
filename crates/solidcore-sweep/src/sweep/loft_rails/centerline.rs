@@ -51,6 +51,9 @@
 //! section to the last; sections whose curves do not pair (as the rails' loft).
 //!
 //! Deviations: no upstream counterpart. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     across_curves, blend, centroid, invalid, paired_sections, size_of, skin_through, unsupported,

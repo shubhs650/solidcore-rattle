@@ -1,0 +1,1 @@
+# No contracts, only a proof: the constants of src/mass/integrator.rs are never NaN.

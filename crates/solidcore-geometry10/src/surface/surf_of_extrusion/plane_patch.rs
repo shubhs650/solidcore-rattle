@@ -1,0 +1,1032 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! The coincident region of a surface of extrusion lying in a plane: when the
+//! extrusion vector is perpendicular to the plane normal and a range of the generator
+//! lies in the plane, the surfaces coincide over a 2D region `R`. The boundary of `R`,
+//! typed `RegionBoundary`, is the intersection's answer, as for the extrusion /
+//! extrusion and revolution special cases.
+//!
+//! Upstream: none (not upstream: `SmSurfOfExtrusion::IntersectWithPlane` asks for the
+//! general intersection here, whose answer then depends on its tolerance).
+//!
+//! | Rust                       | Upstream |
+//! |----------------------------|----------|
+//! | `coincident_patch` (crate) | none     |
+//!
+//! Deviations: not a port. In the plane's UV coordinates write `mu` for the
+//! coordinate across the sweep and `nu` for the extrusion parameter along it: the
+//! surface point `C(s) + v E` has `mu = mu(C(s))` and `nu = nu(C(s)) + v`. The image
+//! `I` of the generator ranges swept over `V = [vmin, vmax]` is cut to the plane's
+//! domain box `D`: `R = I ∩ D`. Two configurations are answered, each on a certificate;
+//! any other declines (the caller keeps the general intersection, as upstream):
+//! - **monotone**: one range whose `mu` is monotone (certified on its control
+//!   polygon, see `range_piece`), each flat stretch (along the sweep) spanning less
+//!   than the sweep so that its two copies bound it without overlapping. Then every
+//!   `mu` but those of flat stretches meets the range once, the slice of `I` at `mu`
+//!   is one interval `[nu(s) + vmin, nu(s) + vmax]`, and the slice of `R` is that
+//!   interval cut to the slice of `D`. The boundary is swept along the range: below,
+//!   the copy at `vmin` or the side of `D` above it; above, the copy at `vmax` or the
+//!   side of `D` below it; across, the directrices at the range ends and the sides of
+//!   `D` parallel to the sweep, each cut to `D`. A copy and a side that coincide give
+//!   the side only, and a side parallel to the sweep within the slack of an end's
+//!   `mu` stands for that end's directrix.
+//! - **slab**: ranges whose `mu` ranges overlap (one connected `mu` interval
+//!   `[alpha, beta]`, folds allowed), when every `nu` of `D` in the slab
+//!   `alpha <= mu <= beta` is within `[nu_max + vmin, nu_min + vmax]` (`nu_min`,
+//!   `nu_max` bound `nu` over the ranges' control points). Every slice of `R` is then
+//!   the slice of `D`, so `R` is the convex polygon `D` cut to the slab, and its edges
+//!   are the answer: the fold (or end) directrices at `alpha` and `beta` and the parts
+//!   of `D`'s sides between them.
+//!
+//! The ranges are the solver's, checked and completed here. Every piece of the
+//! generator a certificate reads is split from it exactly at its ends (no zone
+//! tolerance, so a short end span is kept) and certified on its control net (see
+//! `net_points`). A range end inside the generator interval is followed span by span
+//! while the next span is certified in the plane (the range extends over it, merging
+//! ranges it reaches, and absorbs the point solutions inside); then the span past it
+//! must be certified to leave the plane (`past_end`): beyond a parameter whose
+//! generator point is within the tolerance of the end, it is farther from the plane
+//! than the in-plane bound, and a point solution where it may still be within the
+//! solver's tolerance of the plane declines (it is that same departure).
+//!
+//! The monotone sweep's breaks (where `mu` passes a corner of `D`, where a copy
+//! crosses a side) are isolated on control nets (`roots`: a piece whose values keep
+//! one certain sign has no root, one with a single certain sign change has exactly
+//! one, found by bisection; others are halved), and the slab's `alpha`, `beta` are a
+//! branch and bound over control nets (`extreme`): within `extreme_width` of the true
+//! extremes, at an attained value. Both searches share a budget of `PIECE_BUDGET`
+//! split pieces and decline past it.
+//!
+//! A point solution outside the ranges whose directrix (a line of constant `mu`)
+//! meets a region's `[alpha, beta]` declines: it would cross the region or repeat
+//! its edge.
+//!
+//! Ranges with disjoint `mu` ranges have disjoint regions, answered one by one. A
+//! region of no area (a range of constant `mu`, a slab touching `D` at a point)
+//! declines. Every loop is bounded by the number of ranges, knots, domain sides and
+//! the piece budget; nothing recurses (the searches use explicit worklists).
+//!
+//! Every slack is relative to the magnitudes it compares (no absolute floor), so the
+//! certificates hold at every model scale.
+//!
+//! The boundary's straight edges join computed vertices, each carried with a bound
+//! on the error of its UV coordinates (`Vertex`): a generator point's from its
+//! evaluation and projection (`Frame::uv_err`), a side's point at a `mu` from that
+//! `mu`'s error over the sweep's component along the side (`side_vertex`), a cut of
+//! the slab from its ends' and its bound's (`cut_vertex`). Two vertices are one
+//! point when every coordinate differs by at most the sum of their bounds
+//! (`one_point`). One predicate decides every drop and merge (`merges`): the two
+//! vertices are closer than `SM_EFF_ZERO` (no shorter line exists), or they are one
+//! point and within `SM_EFF_ZERO m` of each other (`m` their largest coordinate), a
+//! gap the boundary always closed to. The slab's polygon merges such neighbours
+//! until none is left (`close_ring`: it stays closed), and a monotone region drops
+//! such a segment (`segment`). Two slab neighbours on two sides of the domain box
+//! that meet at a corner (a cut of the slab's line across that corner) merge into
+//! the corner (`merged_corner`), which is within both of their bounds: every edge
+//! along a side stays on it, and only the slab's line, known no better than those
+//! bounds, moves to run through the corner. Keeping one of the two instead would
+//! turn the other's side into a chord across the region, off by the merge distance
+//! over the side's whole length (#18903). The corner may lie outside the cut
+//! polygon (the computed region the extrusion covers), by at most its distance
+//! from either vertex: `close_ring` returns that bound and the patch's deviation
+//! adds it, so a curve through the corner is as close to both surfaces as the cut
+//! polygon's own edges are. Each other merge removes a vertex within `SM_EFF_ZERO m`
+//! of the vertex it merges into, but merges chain: a removed vertex lies within
+//! `(n - 1) SM_EFF_ZERO m` of the polygon (n <= 6), which is also the most a removed
+//! edge can be off, so an overestimated bound can drop an edge main kept. The
+//! region stays sound: the ring is the convex cut polygon up to merges within its
+//! vertices' bounds, and the cover check on its vertices certifies what is emitted.
+//! A bound that is too small only keeps an edge.
+pub use ::solidcore_geometry7::surface::surf_of_extrusion::plane_patch::*;
+use crate::methods::*;
+
+use crate::curve::curve::{Curve, CurveKind};
+use crate::error::{ignore_status, Result};
+use crate::geom::axis2_placement::Axis2Placement;
+use crate::geom::extent1d::Extent1d;
+use crate::geom::extent2d::Extent2d;
+use crate::geom::vector2d::Point2;
+use crate::geom::vector3d::{Point3, Vec3};
+use crate::kernel::Kernel;
+use crate::math::det;
+use crate::math::{EFF_ZERO, EFF_ZERO_PARAM};
+use crate::nurbs::b_spline_curve::BSplineCurve;
+use crate::nurbs::b_spline_curve_n_lib::TrimMode;
+use crate::nurbs::math::gamma;
+use crate::surface::plane::Plane;
+use crate::surface::surface::p2::TsectCurveType;
+
+use super::p1::gen_base;
+
+/// The generator piece over `[lo, hi]`, split exactly at its ends (zone tolerance 0:
+/// no short end span is dropped, so a certificate on the piece covers the generator
+/// itself), with the interval made (snapped to a knot within the split's rounding).
+/// `None` when the split fails (the caller declines).
+fn split(k: &Kernel, gen: &Curve, lo: f64, hi: f64) -> Option<(Curve, Extent1d)> {
+    let ordered = lo < hi;
+    if !ordered {
+        return None;
+    }
+    let mut ivl = Extent1d::from_min_max(lo, hi);
+    let mut piece = gen.clone();
+    let made = ignore_status(piece.trim_with_zone_tol(k, &mut ivl, TrimMode::Silent, 0.0));
+    let ok = made.is_ok() && ivl.min() < ivl.max();
+    ok.then_some((piece, ivl))
+}
+
+/// Bisects for the single root of `g(C(s))` in `[a, b]`, `g` negative at `a` when
+/// `neg_at_a` (on evaluations: the root to the rounding of `g`).
+fn bisect(
+    k: &Kernel,
+    gen: &Curve,
+    g: Affine,
+    (mut a, mut b): (f64, f64),
+    neg_at_a: bool,
+) -> Result<f64> {
+    // (a halving per bit of the parameter: at most a few hundred)
+    for _ in 0..1100 {
+        let m = a + (b - a) / 2.0;
+        let interior = a < m && m < b;
+        if !interior {
+            break;
+        }
+        let v = g.value(gen.evaluate_point(k, m)?);
+        if v == 0.0 {
+            return Ok(m);
+        }
+        if (v < 0.0) == neg_at_a {
+            a = m;
+        } else {
+            b = m;
+        }
+    }
+    Ok(a + (b - a) / 2.0)
+}
+
+/// The parameters of `ivl` where `g(C(s))` may vanish, certified on control nets
+/// (with positive weights the number of roots of a piece is at most the sign changes
+/// of its control values: variation diminishing): a piece whose values all keep one
+/// certain sign has none; one whose values have certain signs with one change has
+/// exactly one (its end values are its end points'), found by bisection; one whose
+/// values are all within their errors of zero may vanish throughout and gives its
+/// ends; any other is halved, down to `MIN_SPLIT` of `ivl`, where it gives its middle.
+/// Every root lies in a returned parameter's piece. `None` past the budget or when a
+/// split fails.
+fn roots(
+    k: &Kernel,
+    gen: &Curve,
+    ivl: &Extent1d,
+    g: Affine,
+    budget: &mut usize,
+) -> Result<Option<Vec<f64>>> {
+    let min_width = (ivl.max() - ivl.min()) * MIN_SPLIT;
+    let mut todo = vec![(ivl.min(), ivl.max())];
+    let mut out = Vec::new();
+    while let Some((a, b)) = todo.pop() {
+        if *budget == 0 {
+            return Ok(None);
+        }
+        *budget -= 1;
+        let Some((piece, _)) = split(k, gen, a, b) else {
+            return Ok(None);
+        };
+        let Some(net) = net_points(&piece) else {
+            return Ok(None);
+        };
+        let vals: Vec<(f64, f64)> = net.pts.iter().map(|&(p, err)| g.at(p, err)).collect();
+        let positive = vals.iter().all(|&(v, err)| v > err);
+        let negative = vals.iter().all(|&(v, err)| v < -err);
+        if positive || negative {
+            continue;
+        }
+        let certain = vals.iter().all(|&(v, err)| v.abs() > err);
+        let changes = vals
+            .windows(2)
+            .filter(|w| matches!(w, [(x, _), (y, _)] if (*x < 0.0) != (*y < 0.0)))
+            .count();
+        if certain && changes == 1 {
+            let neg_at_a = vals.first().is_some_and(|&(v, _)| v < 0.0);
+            out.push(bisect(k, gen, g, (a, b), neg_at_a)?);
+            continue;
+        }
+        let on = vals.iter().all(|&(v, err)| v.abs() <= err);
+        if on {
+            out.extend([a, b]);
+            continue;
+        }
+        let m = a + (b - a) / 2.0;
+        let splits = b - a > min_width && a < m && m < b;
+        if !splits {
+            out.push(m);
+            continue;
+        }
+        todo.push((m, b));
+        todo.push((a, m));
+    }
+    Ok(Some(out))
+}
+
+/// The least value of `sign * mu(C(s))` over `ivl` (`sign` 1 for the least `mu`, -1
+/// for the greatest), by branch and bound on control nets: a piece's least control
+/// value (less its error) bounds it below (convex hull), the evaluated values at the
+/// piece ends bound the extreme above, and the least-bounded piece is halved until
+/// every piece's bound is within `width` of the best value found. The value returned
+/// is attained (an evaluation), within `width` (and the rounding of the evaluations)
+/// of the true extreme. The initial pieces are the knot spans, so a corner of the
+/// generator is an evaluated end. `None` past the budget or when a split fails.
+fn extreme(
+    k: &Kernel,
+    inputs: &PatchInputs<'_>,
+    frame: &Frame,
+    ivl: &Extent1d,
+    sign: f64,
+    width: f64,
+    budget: &mut usize,
+) -> Result<Option<f64>> {
+    let gen = inputs.gen;
+    let mu_at = |s: f64| -> Result<f64> {
+        Ok(sign
+            * frame.mu(inputs
+                .plane
+                .project_point_to_uv_domain(gen.evaluate_point(k, s)?)))
+    };
+    let g = Affine {
+        d: frame.dmu * sign,
+        o: frame.o,
+        c: 0.0,
+    };
+    let mut lower_of = |a: f64, b: f64| -> Option<f64> {
+        if *budget == 0 {
+            return None;
+        }
+        *budget -= 1;
+        let (piece, _) = split(k, gen, a, b)?;
+        let net = net_points(&piece)?;
+        let lb = net
+            .pts
+            .iter()
+            .map(|&(p, err)| {
+                let (v, e) = g.at(p, err);
+                v - e
+            })
+            .fold(f64::INFINITY, f64::min);
+        lb.is_finite().then_some(lb)
+    };
+    let mut cuts = vec![ivl.min()];
+    if let CurveKind::BSpline(bs) = gen.kind() {
+        cuts.extend(
+            bs.knots(None)?
+                .0
+                .into_iter()
+                .filter(|&t| t > ivl.min() && t < ivl.max()),
+        );
+    }
+    cuts.push(ivl.max());
+    let mut upper = f64::INFINITY;
+    for &t in &cuts {
+        upper = upper.min(mu_at(t)?);
+    }
+    let mut cands: Vec<(f64, f64, f64)> = Vec::new();
+    for w in cuts.windows(2) {
+        let [a, b] = w else {
+            continue;
+        };
+        let Some(lb) = lower_of(*a, *b) else {
+            return Ok(None);
+        };
+        cands.push((lb, *a, *b));
+    }
+    loop {
+        // the least-bounded piece (the first of equals)
+        let mut best: Option<(usize, f64)> = None;
+        for (i, &(lb, _, _)) in cands.iter().enumerate() {
+            if best.is_none_or(|(_, b)| lb < b) {
+                best = Some((i, lb));
+            }
+        }
+        let Some((i, lb)) = best else {
+            break;
+        };
+        let bracketed = lb >= upper - width;
+        if bracketed {
+            break;
+        }
+        // take candidate `i`, moving the last into its place (`swap_remove`'s order)
+        let Some(last) = cands.pop() else {
+            break;
+        };
+        let (_, a, b) = match cands.get_mut(i) {
+            Some(slot) => std::mem::replace(slot, last),
+            None => last,
+        };
+        let m = a + (b - a) / 2.0;
+        let interior = a < m && m < b;
+        if !interior {
+            return Ok(None);
+        }
+        upper = upper.min(mu_at(m)?);
+        for (x, y) in [(a, m), (m, b)] {
+            let Some(lb) = lower_of(x, y) else {
+                return Ok(None);
+            };
+            if lb < upper - width {
+                cands.push((lb, x, y));
+            }
+        }
+    }
+    Ok(upper.is_finite().then_some(upper))
+}
+
+/// Splits, certifies and measures the generator range `(a, b)`.
+fn range_piece(
+    k: &Kernel,
+    inputs: &PatchInputs<'_>,
+    frame: &Frame,
+    (a, b): (f64, f64),
+    budget: &mut usize,
+) -> Result<Measured> {
+    let gen = inputs.gen;
+    let lo = a.min(b).max(inputs.gen_ivl.min());
+    let hi = a.max(b).min(inputs.gen_ivl.max());
+    let nonempty = lo < hi;
+    if !nonempty {
+        return Ok(Measured::Empty);
+    }
+    let Some((piece, ivl)) = split(k, gen, lo, hi) else {
+        return Ok(Measured::Declined);
+    };
+    let Some(net) = net_points(&piece) else {
+        return Ok(Measured::Declined);
+    };
+    if !certify_in_plane(&net, inputs.extrusion_vec, inputs.plane) {
+        return Ok(Measured::Declined);
+    }
+    let Some(deviation) = plane_deviation(&net, inputs.plane) else {
+        return Ok(Measured::Declined);
+    };
+    // (every evaluation of the generator for this range is in the piece's interval)
+    let Some(pt_err) = gen_eval_err(gen, lo.min(ivl.min()), hi.max(ivl.max())) else {
+        return Ok(Measured::Declined);
+    };
+    let frame = &frame.with_pt_err(pt_err);
+
+    // mu monotone on the control polygon (each step not against the direction beyond
+    // the values' errors) makes it monotone on the curve: for positive weights the
+    // number of roots of mu(C(s)) = c is at most the number of sign changes of
+    // mu(P_i) - c (variation diminishing), at most one here, for every c. (A step
+    // within the errors may hide a fold no larger than them; a flat stretch is a
+    // segment along the sweep, whose copies are the region's boundary there.)
+    let mus: Vec<(f64, f64)> = net
+        .pts
+        .iter()
+        .map(|&(p, err)| {
+            (
+                frame.dmu.dot(p - frame.o),
+                functional_err(frame.dmu, p, frame.o, err),
+            )
+        })
+        .collect();
+    let (first, last) = (mus.first().map(|m| m.0), mus.last().map(|m| m.0));
+    let rising = mus
+        .windows(2)
+        .all(|w| matches!(w, [(m0, e0), (m1, e1)] if m1 + e1 >= m0 - e0))
+        && first < last;
+    let falling = mus
+        .windows(2)
+        .all(|w| matches!(w, [(m0, e0), (m1, e1)] if m1 - e1 <= m0 + e0))
+        && last < first;
+    // nu over the convex hull of the control points
+    let nus: Vec<(f64, f64)> = net
+        .pts
+        .iter()
+        .map(|&(p, err)| {
+            (
+                frame.dnu.dot(p - frame.o),
+                functional_err(frame.dnu, p, frame.o, err),
+            )
+        })
+        .collect();
+    let (mut nu_lo, mut nu_hi) = (f64::INFINITY, f64::NEG_INFINITY);
+    for &(nu, slack) in &nus {
+        nu_lo = nu_lo.min(nu - slack);
+        nu_hi = nu_hi.max(nu + slack);
+    }
+
+    // a flat stretch (control-polygon steps of mu within the errors) runs along the
+    // sweep; its two copies bound the region there only while they do not overlap,
+    // that is while its nu extent stays below the sweep's length (else the slab's
+    // certificate, or the decline)
+    let sweep = inputs.v_ivl.max() - inputs.v_ivl.min();
+    let short_flats = flat_stretches_shorter_than(&mus, &nus, sweep);
+    let monotone = mus.len() >= 2 && (rising || falling) && short_flats;
+
+    // the extremes of mu: at the ends when monotone (each an evaluated point's mu,
+    // with its error), else the certified search (an attained value within `width`
+    // of the extreme, and an evaluated point's error: any point of the piece, within
+    // its hull)
+    let mu_at = |s: f64| -> Result<(f64, f64)> {
+        let p = gen.evaluate_point(k, s)?;
+        let uv = inputs.plane.project_point_to_uv_domain(p);
+        Ok((frame.mu(uv), frame.mu_err(uv, frame.uv_err(p))))
+    };
+    let (alpha, beta, alpha_err, beta_err) = if monotone {
+        let (m0, m1) = (mu_at(ivl.min())?, mu_at(ivl.max())?);
+        let (lo, hi) = if m0.0 <= m1.0 { (m0, m1) } else { (m1, m0) };
+        (lo.0, hi.0, lo.1, hi.1)
+    } else {
+        let width = extreme_width(&mus);
+        let lo = extreme(k, inputs, frame, &ivl, 1.0, width, budget)?;
+        let hi = extreme(k, inputs, frame, &ivl, -1.0, width, budget)?;
+        let (Some(lo), Some(hi)) = (lo, hi) else {
+            return Ok(Measured::Declined);
+        };
+        // (the piece within the hull of its control points, each known to `err`)
+        let (p_max, po_max) = net
+            .pts
+            .iter()
+            .fold((0.0_f64, 0.0_f64), |(a, b), &(p, err)| {
+                (
+                    a.max(p.max_dimension() + err),
+                    b.max((p - frame.o).max_dimension() * (1.0 + gamma(1)) + err),
+                )
+            });
+        let err = width + frame.mu_err_within(p_max, po_max);
+        (lo, -hi, err, err)
+    };
+    let spread = alpha < beta && alpha.is_finite() && beta.is_finite();
+    if !spread {
+        // (a range of constant mu sweeps no area)
+        return Ok(Measured::Declined);
+    }
+    Ok(Measured::Piece(RangePiece {
+        ivl,
+        pt_err,
+        alpha,
+        beta,
+        alpha_err,
+        beta_err,
+        monotone,
+        nu_lo,
+        nu_hi,
+        deviation,
+    }))
+}
+
+/// The certificate past the range end `end`, going `dir` (`1` or `-1`) along the
+/// generator. The span `Q` from `end` to the next knot (the generator must be a
+/// B-spline curve) is split exactly. Certified in the plane: the range extends over
+/// it. Else `Q` must be one Bezier span: with `f = n . (C - O)` (the distance to the
+/// plane) its control values `c_i` (from the end outward, weights `w_i`) and
+/// `D_i = w_i (c_i - c_0)`, when every `D_i` from an index `j` on has one certain sign
+/// with `|D_i| >= a` and those before it `|D_i| <= eps`, then (Bernstein: the terms
+/// `i >= j` sum to at least `t^j`, the others to at most `1 - (1 - t)^p <= p t`)
+/// `|f(t)| >= (a t^j - eps p t) / w_max - |c_0|`, which exceeds `x` past `t_x`
+/// (`crossing`), and the generator over `[0, t]` stays within
+/// `p t max_i w_i |P_i - P_0| / w_min` of the end point. The departure needs
+/// `t_B < 1` for the in-plane bound `B` of `certify_in_plane` and the end point within
+/// the tolerance of the point at `t_B`; its zone is `t_tol` (the solver's tolerance).
+fn past_end(k: &Kernel, inputs: &PatchInputs<'_>, end: f64, dir: f64) -> Result<Past> {
+    let gen = inputs.gen;
+    let CurveKind::BSpline(bs) = gen.kind() else {
+        return Ok(Past::Declined);
+    };
+    let (ivl_lo, ivl_hi) = (inputs.gen_ivl.min(), inputs.gen_ivl.max());
+    let gap = EFF_ZERO_PARAM * (1.0 + end.abs());
+    let knots = bs.knots(None)?.0;
+    let next = if dir > 0.0 {
+        knots
+            .iter()
+            .copied()
+            .filter(|&t| t > end + gap)
+            .fold(ivl_hi, f64::min)
+    } else {
+        knots
+            .iter()
+            .copied()
+            .filter(|&t| t < end - gap)
+            .fold(ivl_lo, f64::max)
+    };
+    let (a, b) = if dir > 0.0 { (end, next) } else { (next, end) };
+    let Some((piece, made)) = split(k, gen, a, b) else {
+        return Ok(Past::Declined);
+    };
+    let Some(net) = net_points(&piece) else {
+        return Ok(Past::Declined);
+    };
+    if certify_in_plane(&net, inputs.extrusion_vec, inputs.plane) {
+        return Ok(Past::Extends(next));
+    }
+    let p = net.degree;
+    let bezier = p >= 1 && net.pts.len() == p + 1 && net.weights.len() == p + 1;
+    if !bezier {
+        return Ok(Past::Declined);
+    }
+    let n = inputs.plane.position().z_axis();
+    let o = inputs.plane.position().origin();
+    // from the end outward
+    let mut cps: Vec<(Point3, f64, f64)> = net
+        .pts
+        .iter()
+        .zip(&net.weights)
+        .map(|(&(q, err), &w)| (q, err, w))
+        .collect();
+    if dir < 0.0 {
+        cps.reverse();
+    }
+    let vals: Vec<(f64, f64)> = cps
+        .iter()
+        .map(|&(q, err, _)| (n.dot(q - o), functional_err(n, q, o, err)))
+        .collect();
+    let (Some(&(c0, e0)), Some(&(p0, pe0, _))) = (vals.first(), cps.first()) else {
+        return Ok(Past::Declined);
+    };
+    let c0_abs = c0.abs() + e0;
+    // D_i with its error (that of c_i - c_0, and the weight's)
+    let ws = 1.0 + net.weight_err;
+    let diffs: Vec<(f64, f64)> = vals
+        .iter()
+        .zip(&cps)
+        .skip(1)
+        .map(|(&(c, e), &(_, _, w))| {
+            let d = c - c0;
+            (w * d, w * ws * (e + e0 + gamma(2) * (c.abs() + c0.abs())))
+        })
+        .collect();
+    let Some(&(d_last, _)) = diffs.last() else {
+        return Ok(Past::Declined);
+    };
+    let outward = d_last > 0.0;
+    // the tail of certain, common signs
+    let mut j = diffs.len();
+    for (i, &(d, err)) in diffs.iter().enumerate().rev() {
+        let certain = d.abs() > err && (d > 0.0) == outward;
+        if !certain {
+            break;
+        }
+        j = i;
+    }
+    let tail = diffs.get(j..).unwrap_or_default();
+    let head = diffs.get(..j).unwrap_or_default();
+    if tail.is_empty() {
+        return Ok(Past::Declined);
+    }
+    let a_lo = tail
+        .iter()
+        .map(|&(d, err)| d.abs() - err)
+        .fold(f64::INFINITY, f64::min);
+    let eps = head
+        .iter()
+        .map(|&(d, err)| d.abs() + err)
+        .fold(0.0_f64, f64::max);
+    let (w_min, w_max) = net
+        .weights
+        .iter()
+        .fold((f64::INFINITY, 0.0_f64), |(lo, hi), &w| {
+            (lo.min(w), hi.max(w))
+        });
+    let (w_min, w_max) = (w_min / ws, w_max * ws);
+    // (j counts from the first difference, D_1)
+    let power = j + 1;
+    let pf = p as f64;
+    let lower = |t: f64| (a_lo * det::powi(t, power as i32) - eps * pf * t) / w_max - c0_abs;
+    // the extent of the generator over [0, t] from the end point
+    let reach = cps
+        .iter()
+        .skip(1)
+        .map(|&(q, err, w)| w * ws * ((q - p0).length() * (1.0 + gamma(8)) + err + pe0))
+        .fold(0.0_f64, f64::max)
+        / w_min;
+    let extent = |t: f64| pf * t * reach;
+    let bound = EFF_ZERO * net.scale();
+    let Some(t_b) = crossing(lower, bound) else {
+        return Ok(Past::Declined);
+    };
+    let departs = t_b < 1.0 && extent(t_b) <= inputs.tol;
+    if !departs {
+        return Ok(Past::Declined);
+    }
+    let zone = match crossing(lower, inputs.tol) {
+        Some(t) if t < 1.0 => t * (made.max() - made.min()),
+        _ => f64::INFINITY,
+    };
+    Ok(Past::Departs { zone })
+}
+
+/// The boundary of the region of one range of monotone `mu` (see the module
+/// documentation), or `None` when a search declines or a root is missing (the caller
+/// then declines).
+fn monotone_region(
+    k: &Kernel,
+    inputs: &PatchInputs<'_>,
+    frame: &Frame,
+    rp: &RangePiece,
+    budget: &mut usize,
+    out: &mut Vec<Curve>,
+) -> Result<Option<()>> {
+    let gen = inputs.gen;
+    let plane = inputs.plane;
+    let e = inputs.extrusion_vec;
+    let dom = inputs.plane_domain;
+    let (vmin, vmax) = (inputs.v_ivl.min(), inputs.v_ivl.max());
+    let (s0, s1) = (rp.ivl.min(), rp.ivl.max());
+    // (every generator evaluation here is in the range's interval)
+    let frame = &frame.with_pt_err(rp.pt_err);
+    let uv_at = |s: f64| -> Result<Point2> {
+        Ok(plane.project_point_to_uv_domain(gen.evaluate_point(k, s)?))
+    };
+    let sides = sides_of(&dom);
+    let parallel = |side: &Side| frame.e_along(side.axis) == 0.0;
+
+    // the breaks: the range ends, where mu passes a corner of the domain, and where a
+    // copy crosses a side of the domain not parallel to the sweep
+    let mut breaks: Vec<(f64, Option<(f64, f64)>)> = vec![(s0, None), (s1, None)];
+    let corners = [
+        Point2::new(dom.min().x, dom.min().y),
+        Point2::new(dom.max().x, dom.min().y),
+        Point2::new(dom.min().x, dom.max().y),
+        Point2::new(dom.max().x, dom.max().y),
+    ];
+    for c in corners {
+        let mu = frame.mu(c);
+        let g = Affine {
+            d: frame.dmu,
+            o: frame.o,
+            c: mu,
+        };
+        let Some(rs) = roots(k, gen, &rp.ivl, g, budget)? else {
+            return Ok(None);
+        };
+        let err = frame.mu_err(c, Point2::new(0.0, 0.0));
+        for r in rs {
+            breaks.push((r, Some((mu, err))));
+        }
+    }
+    for side in sides.iter().filter(|s| !parallel(s)) {
+        let d = if side.axis == 0 { frame.du } else { frame.dw };
+        let ea = frame.e_along(side.axis);
+        for v in [vmin, vmax] {
+            let g = Affine {
+                d,
+                o: frame.o,
+                c: side.value - v * ea,
+            };
+            let Some(rs) = roots(k, gen, &rp.ivl, g, budget)? else {
+                return Ok(None);
+            };
+            for r in rs {
+                breaks.push((r, None));
+            }
+        }
+    }
+    breaks.retain(|b| s0 <= b.0 && b.0 <= s1);
+    breaks.sort_by(|p, q| p.0.total_cmp(&q.0));
+    // (one break per parameter, keeping a corner's exact mu)
+    let mut merged: Vec<(f64, Option<(f64, f64)>)> = Vec::new();
+    for (s, mu) in breaks {
+        match merged.last_mut() {
+            Some(last) if last.0 == s => {
+                if last.1.is_none() {
+                    last.1 = mu;
+                }
+            }
+            _ => merged.push((s, mu)),
+        }
+    }
+    // (each break's mu with its error: a corner's from its exact UV point, else an
+    // evaluated point's)
+    let mut with_mu = Vec::new();
+    for (s, mu) in merged {
+        let (mu, err) = if let Some(m) = mu {
+            m
+        } else {
+            let p = gen.evaluate_point(k, s)?;
+            let uv = plane.project_point_to_uv_domain(p);
+            (frame.mu(uv), frame.mu_err(uv, frame.uv_err(p)))
+        };
+        with_mu.push((s, mu, err));
+    }
+
+    // the sweep: between breaks the slice's bounds keep their kind
+    let mut lower: Vec<Run> = Vec::new();
+    let mut upper: Vec<Run> = Vec::new();
+    for w in with_mu.windows(2) {
+        let [a, b] = w else {
+            continue;
+        };
+        let increasing = a.0 < b.0;
+        if !increasing {
+            continue;
+        }
+        let uvm = uv_at((a.0 + b.0) / 2.0)?;
+        let Some((dlo, lo_side, dhi, hi_side)) = chord(frame, &dom, uvm) else {
+            continue;
+        };
+        // (each slack relative to the two values compared: a huge sweep does not
+        // swallow a small domain)
+        let slack = |x: f64, y: f64| REL_SLACK * x.abs().max(y.abs());
+        let (lo_v, lo_bound) = match lo_side {
+            Some(side) if dlo >= vmin - slack(dlo, vmin) => (dlo.max(vmin), Bound::Side(side)),
+            _ => (vmin, Bound::Copy),
+        };
+        let (hi_v, hi_bound) = match hi_side {
+            Some(side) if dhi <= vmax + slack(dhi, vmax) => (dhi.min(vmax), Bound::Side(side)),
+            _ => (vmax, Bound::Copy),
+        };
+        let open = lo_v < hi_v - slack(lo_v, hi_v);
+        if !open {
+            continue;
+        }
+        push_run(&mut lower, lo_bound, *a, *b);
+        push_run(&mut upper, hi_bound, *a, *b);
+    }
+
+    // the runs' curves: copies of the generator (split exactly, as certified), or
+    // segments of the sides
+    for (runs, v) in [(&lower, vmin), (&upper, vmax)] {
+        for run in runs {
+            match run.bound {
+                Bound::Copy => {
+                    let Some((mut copy, _)) = split(k, gen, run.a, run.b) else {
+                        return Ok(None);
+                    };
+                    let mut shift = Axis2Placement::IDENTITY;
+                    shift.translate(e * v);
+                    ignore_status(copy.transform(k, &shift, None))?;
+                    out.push(copy);
+                }
+                Bound::Side(side) => {
+                    let side_at =
+                        |(mu, err): (f64, f64)| side_vertex(frame, plane, &dom, side, mu, err);
+                    let (pa, pb) = (side_at(run.mu_a), side_at(run.mu_b));
+                    if push_edge(out, segment(pa, pb)?).is_none() {
+                        return Ok(None);
+                    }
+                }
+            }
+        }
+    }
+
+    // across: the directrices at the range ends, and the sides parallel to the sweep
+    // between them, cut to the domain. A side within the slack of an end's mu stands
+    // for that end's directrix (the side wins the tie, as against the copies): the
+    // directrix may lie just outside the domain, and the side bounds the region there.
+    let (mu0, mu1) = (rp.alpha, rp.beta);
+    let side_mu = |side: &Side| {
+        frame.mu(if side.axis == 0 {
+            Point2::new(side.value, 0.0)
+        } else {
+            Point2::new(0.0, side.value)
+        })
+    };
+    let slack_of = |mu: f64| EFF_ZERO * mu0.abs().max(mu1.abs()).max(mu.abs());
+    for s in [s0, s1] {
+        let p = gen.evaluate_point(k, s)?;
+        let mu_s = frame.mu(plane.project_point_to_uv_domain(p));
+        let at_side = sides.iter().find(|side| {
+            let mu = side_mu(side);
+            parallel(side) && (mu - mu_s).abs() <= slack_of(mu)
+        });
+        if push_edge(out, directrix(inputs, frame, p, at_side.copied())?).is_none() {
+            return Ok(None);
+        }
+    }
+    for side in sides.iter().filter(|s| parallel(s)) {
+        let mu = side_mu(side);
+        let slack = slack_of(mu);
+        let inside = mu0 + slack < mu && mu < mu1 - slack;
+        if !inside {
+            continue;
+        }
+        let g = Affine {
+            d: frame.dmu,
+            o: frame.o,
+            c: mu,
+        };
+        let Some(rs) = roots(k, gen, &rp.ivl, g, budget)? else {
+            return Ok(None);
+        };
+        let [r] = rs.as_slice() else {
+            // (monotone, the side strictly inside: exactly one; else decline)
+            return Ok(None);
+        };
+        let p = gen.evaluate_point(k, *r)?;
+        if push_edge(out, directrix(inputs, frame, p, Some(*side))?).is_none() {
+            return Ok(None);
+        }
+    }
+    Ok(Some(()))
+}
+
+/// The solver's ranges cut to the generator interval, each extended span by span
+/// over the spans certified in the plane past its ends, then merged where they meet;
+/// `None` when an extension does not end.
+fn extended_ranges(
+    k: &Kernel,
+    inputs: &PatchInputs<'_>,
+    ranges: &[(f64, f64)],
+) -> Result<Option<Vec<(f64, f64)>>> {
+    let (ivl_lo, ivl_hi) = (inputs.gen_ivl.min(), inputs.gen_ivl.max());
+    let steps = match inputs.gen.kind() {
+        CurveKind::BSpline(bs) => bs.knots(None)?.0.len() + 2,
+        _ => 2,
+    };
+    let mut spans = Vec::new();
+    for &(a, b) in ranges {
+        let (mut lo, mut hi) = (a.min(b).max(ivl_lo), a.max(b).min(ivl_hi));
+        let nonempty = lo < hi;
+        if !nonempty {
+            continue;
+        }
+        for dir in [-1.0, 1.0] {
+            let mut ended = false;
+            for _ in 0..steps {
+                let end = if dir < 0.0 { lo } else { hi };
+                let inside = ivl_lo < end && end < ivl_hi;
+                if !inside {
+                    ended = true;
+                    break;
+                }
+                match past_end(k, inputs, end, dir)? {
+                    Past::Extends(t) if dir < 0.0 => lo = t,
+                    Past::Extends(t) => hi = t,
+                    Past::Departs { .. } | Past::Declined => {
+                        ended = true;
+                        break;
+                    }
+                }
+            }
+            if !ended {
+                return Ok(None);
+            }
+        }
+        spans.push((lo, hi));
+    }
+    spans.sort_by(|p, q| p.0.total_cmp(&q.0));
+    let mut merged: Vec<(f64, f64)> = Vec::new();
+    for (lo, hi) in spans {
+        match merged.last_mut() {
+            Some(last) if lo <= last.1 => last.1 = last.1.max(hi),
+            _ => merged.push((lo, hi)),
+        }
+    }
+    Ok(Some(merged))
+}
+
+/// The boundary curves of the coincident region of the generator `ranges` (each
+/// `(s0, s1)`) swept over `V`, cut to the plane's domain, with the ranges covered
+/// (extended over the spans in the plane past them and merged), or `None` when no
+/// certificate covers them (the caller then needs the general intersection). Every
+/// range end inside the generator interval (or at the seam of a closed generator)
+/// must be certified to leave the plane (see `past_end`). `points` are the generator
+/// parameters of the point solutions outside the solver's ranges: those inside the
+/// covered ranges are absorbed; one in a departure's zone declines (it is that
+/// departure); the others' directrices are lines of constant `mu`, so one whose `mu`
+/// is within a region's `[alpha, beta]` (with the solver's tolerance) would run
+/// through the region or along its edge, and the region declines.
+///
+/// # Errors
+///
+/// Those of the generator's copies, trims and evaluations.
+pub fn coincident_patch(
+    k: &Kernel,
+    inputs: &PatchInputs<'_>,
+    ranges: &[(f64, f64)],
+    points: &[f64],
+) -> Result<Option<Patch>> {
+    let (vmin, vmax) = (inputs.v_ivl.min(), inputs.v_ivl.max());
+    let sweeps = vmin < vmax && vmin.is_finite() && vmax.is_finite();
+    if !sweeps {
+        return Ok(None);
+    }
+    // (no generator evaluation is bounded at the patch's level: each range's frame
+    // carries its own bound, `range_piece`)
+    let Some(frame) = Frame::new(inputs.plane, inputs.extrusion_vec, 0.0) else {
+        return Ok(None);
+    };
+    let mut budget = PIECE_BUDGET;
+
+    // the ranges covered, and the departures past their ends: (end, direction, zone)
+    let Some(covered) = extended_ranges(k, inputs, ranges)? else {
+        return Ok(None);
+    };
+    let (ivl_lo, ivl_hi) = (inputs.gen_ivl.min(), inputs.gen_ivl.max());
+    let whole = matches!(covered.as_slice(), [(lo, hi)] if *lo <= ivl_lo && *hi >= ivl_hi);
+    let mut departures: Vec<(f64, f64, f64)> = Vec::new();
+    for &(lo, hi) in &covered {
+        for (end, dir) in [(lo, -1.0), (hi, 1.0)] {
+            let inside = ivl_lo < end && end < ivl_hi;
+            // (at the seam of a closed generator, the span past it starts at the
+            // interval's other end)
+            let (from, dir) = if inside {
+                (end, dir)
+            } else if inputs.gen_closed && !whole {
+                (if dir < 0.0 { ivl_hi } else { ivl_lo }, dir)
+            } else {
+                continue;
+            };
+            match past_end(k, inputs, from, dir)? {
+                Past::Departs { zone } => departures.push((from, dir, zone)),
+                // (in the plane past the seam: the range wraps around it)
+                Past::Extends(_) | Past::Declined => return Ok(None),
+            }
+        }
+    }
+
+    // split, certify and measure every range first: one failure keeps today's answer
+    let mut pieces = Vec::new();
+    for &r in &covered {
+        match range_piece(k, inputs, &frame, r, &mut budget)? {
+            Measured::Declined => return Ok(None),
+            Measured::Empty => {}
+            Measured::Piece(p) => pieces.push(p),
+        }
+    }
+    pieces.sort_by(|p, q| p.alpha.total_cmp(&q.alpha));
+
+    // the groups of overlapping mu ranges (ranges merely touching decline: their
+    // regions would share a directrix)
+    let mut groups: Vec<Vec<&RangePiece>> = Vec::new();
+    let mut reach = f64::NEG_INFINITY;
+    for p in &pieces {
+        let slack = EFF_ZERO * reach.abs().max(p.alpha.abs());
+        match groups.last_mut() {
+            Some(g) if p.alpha <= reach => g.push(p),
+            Some(_) if p.alpha <= reach + slack => return Ok(None),
+            _ => groups.push(vec![p]),
+        }
+        reach = reach.max(p.beta);
+    }
+
+    // the point solutions: absorbed inside the covered ranges, declining in a
+    // departure's zone, else their directrices off every region (a point found within
+    // `tol` in space is within `tol |dmu|` of its mu)
+    for &t in points {
+        let absorbed = covered
+            .iter()
+            .any(|&(lo, hi)| lo - EFF_ZERO_PARAM <= t && t <= hi + EFF_ZERO_PARAM);
+        if absorbed {
+            continue;
+        }
+        let departing = departures.iter().any(|&(from, dir, zone)| {
+            let past = (t - from) * dir;
+            past >= 0.0 && past <= zone
+        });
+        if departing || !t.is_finite() {
+            return Ok(None);
+        }
+        let mu = frame.mu(inputs
+            .plane
+            .project_point_to_uv_domain(inputs.gen.evaluate_point(k, t)?));
+        for g in &groups {
+            let alpha = g.iter().map(|p| p.alpha).fold(f64::INFINITY, f64::min);
+            let beta = g.iter().map(|p| p.beta).fold(f64::NEG_INFINITY, f64::max);
+            let slack = inputs.tol * frame.dmu.length()
+                + EFF_ZERO * alpha.abs().max(beta.abs()).max(mu.abs());
+            let on_region = alpha - slack <= mu && mu <= beta + slack;
+            if on_region || !mu.is_finite() {
+                return Ok(None);
+            }
+        }
+    }
+
+    let mut out: Vec<Curve> = Vec::new();
+    // (the in-plane distance of the boundaries from the computed regions, `close_ring`)
+    let mut off = 0.0_f64;
+    for g in &groups {
+        let answered = match g.as_slice() {
+            [rp] if rp.monotone => {
+                monotone_region(k, inputs, &frame, rp, &mut budget, &mut out)?.map(|()| 0.0)
+            }
+            _ => slab_region(inputs, &frame, g, &mut out)?,
+        };
+        let Some(o) = answered else {
+            return Ok(None);
+        };
+        off = off.max(o);
+    }
+    // The profile bound also covers the normal offset of plane-made sides.
+    // Recheck the finished boundaries to include their trim/translation rounding.
+    let mut deviation = pieces.iter().map(|p| p.deviation).fold(0.0_f64, f64::max);
+    for curve in &out {
+        let Some(net) = net_points(curve) else {
+            return Ok(None);
+        };
+        let Some(bound) = plane_deviation(&net, inputs.plane) else {
+            return Ok(None);
+        };
+        deviation = deviation.max(bound);
+    }
+    // A merged corner (`close_ring`) is in the plane but up to `off` from the region
+    // the extrusion covers: a boundary point is within `deviation` of the plane, and
+    // within `deviation + off` of the extrusion.
+    if off > 0.0 {
+        deviation = (deviation + off) * (1.0 + gamma(1));
+    }
+    Ok(Some(Patch {
+        deviation,
+        curves: out
+            .into_iter()
+            .map(|c| (c, TsectCurveType::RegionBoundary))
+            .collect(),
+        ranges: covered,
+    }))
+}

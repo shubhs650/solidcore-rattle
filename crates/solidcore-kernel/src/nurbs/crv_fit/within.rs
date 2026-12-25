@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::crv_fit::within` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::crv_fit::within::*;
+pub use ::solidcore_geometry3::nurbs::crv_fit::within::*;
 
 use crate::math::det;
 use std::f64::consts::PI;

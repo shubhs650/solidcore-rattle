@@ -39,6 +39,7 @@ use crate::surface::surface_point_solve::p3::EmptyAnswer;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::b_spline_curve::BSplineCurve;

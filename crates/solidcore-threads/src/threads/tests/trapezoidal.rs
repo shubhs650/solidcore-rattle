@@ -4,6 +4,9 @@
 //! and their kept values, the kept cells by name, the rows of the draft of ISO 2903-2 and ISO 2902's plan as the
 //! database read them, that the limits file holds the plan's threads only, and hostile input to every public
 //! function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::HashMap;
 

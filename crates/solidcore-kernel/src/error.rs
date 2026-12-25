@@ -1170,8 +1170,8 @@ pub mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         let mut files = Vec::new();
         walk(&root.join("src"), &mut files);
-        for cut in bare_scan::CUT_CRATES {
-            walk(&root.join("..").join(cut).join("src"), &mut files);
+        for cut in bare_scan::cut_crates() {
+            walk(&cut.join("src"), &mut files);
         }
         assert!(files.len() > 400, "{} files under {root:?}", files.len());
         assert!(files.iter().any(|p| p.ends_with("nurbs/crv_common.rs")));
@@ -1204,9 +1204,11 @@ pub mod tests {
         // a file of an area cut into its layer crate is read there, under the same path; one
         // that tools/port cut into several crates is all of them together
         let library = |rel: &str| {
-            let names = bare_scan::CUT_CRATES.iter().chain(&["solidcore-offset"]);
-            let texts: Vec<String> = names
-                .map(|name| crates.join(name).join("src").join(rel))
+            let mut folders = bare_scan::cut_crates();
+            folders.push(crates.join("solidcore-offset"));
+            let texts: Vec<String> = folders
+                .iter()
+                .map(|folder| folder.join("src").join(rel))
                 .filter(|path| path.is_file())
                 .map(|path| std::fs::read_to_string(path).expect("read"))
                 .collect();

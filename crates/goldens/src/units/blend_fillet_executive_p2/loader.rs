@@ -21,14 +21,13 @@ pub(crate) struct LoaderSolverIn {
 }
 
 impl ::serde::Serialize for LoaderSolverIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("LoaderSolverIn", 4)?;
-        __state.serialize_field("edge", &self.edge)?;
-        __state.serialize_field("mask", &self.mask)?;
-        __state.serialize_field("radial", &self.radial)?;
-        __state.serialize_field("geometry_surfaces", &self.geometry_surfaces)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "edge", &self.edge)?;
+        ::serde::ser::entry(__sink, "mask", &self.mask)?;
+        ::serde::ser::entry(__sink, "radial", &self.radial)?;
+        ::serde::ser::entry(__sink, "geometry_surfaces", &self.geometry_surfaces)?;
+        __sink.close_object()
     }
 }
 
@@ -72,15 +71,14 @@ pub(crate) struct LoaderScript {
 }
 
 impl ::serde::Serialize for LoaderScript {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("LoaderScript", 5)?;
-        __state.serialize_field("scale", &self.scale)?;
-        __state.serialize_field("g1", &self.g1)?;
-        __state.serialize_field("solvers", &self.solvers)?;
-        __state.serialize_field("loads", &self.loads)?;
-        __state.serialize_field("drop_pending_after", &self.drop_pending_after)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "scale", &self.scale)?;
+        ::serde::ser::entry(__sink, "g1", &self.g1)?;
+        ::serde::ser::entry(__sink, "solvers", &self.solvers)?;
+        ::serde::ser::entry(__sink, "loads", &self.loads)?;
+        ::serde::ser::entry(__sink, "drop_pending_after", &self.drop_pending_after)?;
+        __sink.close_object()
     }
 }
 

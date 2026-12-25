@@ -11,6 +11,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::curve::crv_on_surf::CrvOnSurf;
 use solidcore::curve::curve::Curve;

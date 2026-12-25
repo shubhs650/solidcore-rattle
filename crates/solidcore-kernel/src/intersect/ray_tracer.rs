@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::ray_tracer` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::ray_tracer::*;
+pub use ::solidcore_brep2::intersect::ray_tracer::*;
 
 use crate::curve::curve::p2::evaluate_geometric;
 use crate::curve::curve::Curve;

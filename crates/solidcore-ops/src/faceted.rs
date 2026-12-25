@@ -8,6 +8,9 @@
 //! The mass-properties integration ([`crate::Body::mass_properties`]) reaches the same volume
 //! to its requested accuracy, at a cost that grows with the faces' count: seconds for a mesh of
 //! a few thousand facets, which Convert Mesh rebuilds as such a body.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::Point3;
 use solidcore::query::poly::{PolyBrep, PolyEdgeId};
@@ -166,6 +169,9 @@ fn faceted_faces(b: &Brep) -> Option<Vec<Vec<(usize, bool)>>> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// A box's volume is exact, and agrees with the integration to its accuracy; a record with an

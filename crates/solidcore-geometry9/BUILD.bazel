@@ -1,0 +1,29 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_geometry9",
+    const_eval = True,
+    crate_edition = "2021",
+    crate_env = {
+        "CARGO_MANIFEST_DIR": "crates/solidcore-geometry9",
+        "CARGO_PKG_NAME": "solidcore-geometry9",
+        "CARGO_PKG_VERSION": "0.0.0",
+    },
+    root = "src/lib.rs",
+    deps = [
+        "//crates/solidcore-base:solidcore_base",
+        "//crates/solidcore-geom:solidcore_geom",
+        "//crates/solidcore-geometry1:solidcore_geometry1",
+        "//crates/solidcore-geometry2:solidcore_geometry2",
+        "//crates/solidcore-geometry3:solidcore_geometry3",
+        "//crates/solidcore-geometry4:solidcore_geometry4",
+        "//crates/solidcore-geometry5:solidcore_geometry5",
+        "//crates/solidcore-geometry6:solidcore_geometry6",
+        "//crates/solidcore-geometry7:solidcore_geometry7",
+        "//crates/solidcore-geometry8:solidcore_geometry8",
+        "//crates/cad-geom:cad_geom",
+        "//crates/solidcore-nurbs:solidcore_nurbs",
+        "@rattle//library/std",
+    ],
+)

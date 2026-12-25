@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! [`solidcore::surface::cylinder_circle`] on plain numbers.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::vector3d::Vec3;
 use solidcore::surface::cylinder_circle as cc;

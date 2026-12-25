@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Assemble one kernel region query from the canonical face, edge uses and shared vertices.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use super::pcurve_pieces;
 pub use solidcore::eval::forms_view_queries::native_face::{
     contains, project_hull, segment_touches_box, visibility_outside, PreparedFace, QueryError,

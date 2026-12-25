@@ -42,6 +42,7 @@ pub use crate::error::SM_ERR_OUTSIDE_OF_DOMAIN;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::surface::plane::Plane;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::from_parameters` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::from_parameters::*;
+pub use ::solidcore_geometry10::surface::from_parameters::*;
 
 use crate::error::surface::SurfaceFailure;
 use crate::error::{Result, SolidError};
@@ -26,6 +26,7 @@ use crate::surface::torus::{Torus, TorusOptions};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::vector2d::Point2;

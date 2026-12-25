@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::projected_wall` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::eval::projected_wall::*;
+pub use ::solidcore_geometry5::eval::projected_wall::*;
 
 use std::f64::consts::{PI, TAU};
 

@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Orthogonal projection onto authored or least-squares line and plane axes.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{bad, finite, unit, MAX_POINTS};
 use solidcore_kernel::geom::matrix::Matrix;
@@ -107,6 +110,9 @@ fn principal_axis(points: &[Vec3], center: Vec3, tool: Projection) -> Result<Vec
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::global_solver` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::geom::global_solver::*;
+pub use ::solidcore_geometry8::geom::global_solver::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
 use crate::error::geom::GeomFailure;
@@ -21,8 +21,8 @@ use crate::math::{max2, max3, Point3, Vec3, BIG_DOUBLE, EFF_ZERO, EFF_ZERO_SQRT,
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::geom::extent1d::Extent1d;
     use crate::geom::solution_array::ObjectKind;

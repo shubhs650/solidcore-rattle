@@ -2,6 +2,9 @@
 //! The Whitworth family (BSW, BSF, BA) against the database: every row of `all/limits-whitworth.csv`, the BSW,
 //! BSF and BA rows of `catalogue/threads.csv`, the crest table and the predictions beyond the tables as
 //! cross-checks, the ties, the misprint and the kept BA cell by name, and hostile input to every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common::{
     self, compare, failure, read_csv, Comparison, Covered, Table, HOSTILE_F64, HOSTILE_TEXT,

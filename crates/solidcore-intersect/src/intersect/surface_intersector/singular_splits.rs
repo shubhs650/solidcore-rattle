@@ -49,6 +49,7 @@
 //! otherwise it is put back. A moved piece's deviation is its 3D
 //! curve's: it does not cover how far each surface's image of its UV curve is from it
 //! (open: `docs/ssi.md` section 8, item 4).
+use crate::methods::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::curve::curve::{Curve, CurveKind};

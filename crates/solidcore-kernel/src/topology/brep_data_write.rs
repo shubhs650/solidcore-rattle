@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep_data_write` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep_data_write::*;
+pub use ::solidcore_brep2::topology::brep_data_write::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::topology::TopologyFailure;
@@ -32,6 +32,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::kernel::Kernel;

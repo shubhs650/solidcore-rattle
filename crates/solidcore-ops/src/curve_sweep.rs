@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! A curve in space swept along one direction, as the sheet a face is split along: the kernel's
 //! [`solidcore::geom::curve_sweep`] on records' numbers. Ops converts; the kernel computes.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::curve_sweep as k;
 use solidcore::geom::vector3d::Vec3;

@@ -12,6 +12,9 @@
 //! NURBS entities. Curved faces carry one pcurve per actual edge use, so a seam edge
 //! used twice carries the two pcurves the writer joins into one `SEAM_CURVE`; a closed
 //! edge used once (a cap circle) is no seam.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 
@@ -630,6 +633,9 @@ pub fn brep_to_model(brep: &Brep) -> Result<Model, ExportModelError> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::kernel::Kernel;
     use solidcore::math::det;

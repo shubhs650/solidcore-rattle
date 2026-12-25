@@ -8,6 +8,9 @@
 //! `ssi` traces the other surface against; it is attached only when the net's points
 //! lie on it. A face's domain inside the surface's is cut out by
 //! outward interval-tracked homogeneous knot insertion, which keeps the parameters.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::geom3::{Frame, V3};
 use crate::patches::patch::{insert_knot, span_of};
@@ -574,6 +577,9 @@ pub fn patch(k: &Kernel, surface: &Surface, domain: &Extent2d) -> Result<Patch, 
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use solidcore::geom::vector2d::{Point2, Vec2};
     use solidcore::surface::cone::Cone;
     use solidcore::surface::plane::Plane;

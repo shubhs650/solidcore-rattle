@@ -10,7 +10,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::disallowed_methods
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use std::f64::consts::PI;
 

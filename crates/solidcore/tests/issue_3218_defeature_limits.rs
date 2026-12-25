@@ -23,6 +23,9 @@
 )]
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
  // test helpers
 
 use solidcore::blend::feature_executive::{FeatureExecutive, KeptFeature, RebuildBrepType};
@@ -1470,6 +1473,9 @@ fn certify_feature(k: &mut Kernel, features: Vec<Option<Brep>>, removed: Removed
 mod ring_grooves {
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
 
     use solidcore::blend::feature_executive::{FeatureExecutive, KeptFeature, RebuildBrepType};
     use solidcore::boolean::api_brep::boolean_union;

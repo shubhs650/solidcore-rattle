@@ -1,0 +1,20 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_blend1",
+    const_eval = True,
+    crate_edition = "2021",
+    crate_env = {
+        "CARGO_MANIFEST_DIR": "crates/solidcore-blend1",
+        "CARGO_PKG_NAME": "solidcore-blend1",
+        "CARGO_PKG_VERSION": "0.0.0",
+    },
+    root = "src/lib.rs",
+    deps = [
+        "//crates/solidcore-kernel:solidcore_kernel",
+        "//crates/solidcore-sweep:solidcore_sweep",
+        "//crates/solidcore-weld-values:solidcore_weld_values",
+        "@rattle//library/std",
+    ],
+)

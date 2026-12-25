@@ -189,7 +189,7 @@ class Rattle:
         shutil.rmtree(self.folder / ".rk", ignore_errors=True)
 
     def build(self, memory=False, optimize=False):
-        words = [self.folder / "tools/rk", "build", "program:program", *(["-O"] if optimize else [])]
+        words = [self.folder / "tools/rk", "build", "program:program", *(["-O", "--whole"] if optimize else [])]
         return run(words, self.folder, memory)
 
     def tests(self, memory=False, options=("--no-run",)):

@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Rotation-minimizing quad sweeps and closed-loop frame correction.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{bad, length};
 use crate::form_cage::{CageGeometry, MAX_FACES, MAX_POINTS};
@@ -293,6 +296,9 @@ fn frames(points: &[Vec3], closed: bool) -> Result<Vec<Frame>> {
 
 #[cfg(test)]
 mod transport_pin {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     /// The transport before it moved to `cad-geom`, kept verbatim as the oracle.

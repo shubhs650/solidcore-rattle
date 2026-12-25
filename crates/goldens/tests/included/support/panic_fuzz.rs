@@ -23,7 +23,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     dead_code
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;

@@ -10347,6 +10347,9 @@ fn a_tube_joined_to_a_flared_loft_shells_open_at_both_ends() {
 /// Drafts against closed forms (SolidCraft's `draft_*` cases, on record face indices), the oblique
 /// neutral plane's, and the refusals.
 mod drafts {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::{all_fixes, block, face, order, rel, top, volume, ABC};
     use crate::offset::{draft, draft_with, mark_moved, moved_faces};
     use crate::{make_box, make_cone, make_cylinder, Contract, Error, Order};
@@ -19457,6 +19460,9 @@ fn issue_32126_shell_open_narrow_cavity_on_large_block() {
 /// torus face of major radius `rho` and minor `d` closing at the apex on the axis at
 /// `h* = sqrt(d^2 - rho^2)` above the rim's plane, the dimple above it left out.
 mod tube_pinch {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::surface::surface::SurfaceKind;
     use solidcore::topology::vertex;

@@ -1,0 +1,183 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- From the least and the greatest of four rounded quotients to each r that gives p when multiplied by q.
+from Rattle.cad_geom.crate.proofs.Corners use sides
+from Rattle.cad_geom.crate.proofs.Intervals use as_finite, made_value
+from Rattle.cad_geom.crate.proofs.Least use Rounds, from_over, from_under
+from Rattle.cad_geom.crate.proofs.Nearest use one, one_value
+from Rattle.cad_geom.crate.proofs.Products use stands_as_made, stands_made
+from Rattle.cad_geom.crate.proofs.Sizes use at_itself, from_low, less, none, none_value, to_high
+from Rattle.cad_geom.crate.proofs.Steps use Gave
+from Rattle.cad_geom.crate.proofs.Tight use greatest_two, least_two
+from Rattle.cad_geom.specs use HasEnds, Holds, Over, RoundsFrom, RoundsTo, StandsFor, Under
+pub from Rattle.cad_geom.specs.Lemmas use holds_one
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Proofs.ErrorFree use canonicalize_finite
+from RattleFloats.Proofs.FloatOps use Made, div_made
+from RattleFloats.Proofs.Rounding use fl_mono
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Arithmetic use div
+from RattleIeee.Compare use lt
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use NotNan, fits
+from RattleSep.Proofs.Ieee.Nan use is_nan-round
+from RattleTriples.Tests use T
+from reals.Rational.Rat use nat, neg, ℚ, 𝟘, ◌*◌, ◌/◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use mul-inv, ℚ_algebra, ≤_antisymm
+from reals.Solver.Order use mul_cancel
+from std.Bool use not, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, ap₂, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- ---- Of rationals
+
+-- By numbers from b1 to b2, all above zero, of a p that isn't below a
+low : (a p q r b1 b2 c1 c2 bound : ℚ) → 𝟘 < b1 → b1 ≤ q → q ≤ b2 → a ≤ p → r * q ≡ p → c1 * b1 ≡ a → c2 * b2 ≡ a
+    → bound ≤ c1 → bound ≤ c2 → bound ≤ r
+low a p q r b1 b2 c1 c2 bound above from to order is is1 is2 under1 under2 =
+    let q_above : 𝟘 < q = lin (above & from) (reify atom) unfold follows in tt in
+    let b1_nonneg : 𝟘 ≤ b1 = lin above (reify atom) unfold follows in tt in
+    let b2_nonneg : 𝟘 ≤ b2 = lin (above & from & to) (reify atom) unfold follows in tt in
+    mul_cancel ℚ_algebra bound r q q_above (elim (sides bound) [
+      | inl nonneg ↦ lin (is & order & is2 & to ✕ nonneg & under2 ✕ b2_nonneg) (reify atom) unfold follows in tt
+      | inr nonpos ↦ lin (is & order & is1 & from ✕ nonpos & under1 ✕ b1_nonneg) (reify atom) unfold follows in tt
+    ])
+
+same_by : (r s q : ℚ) → 𝟘 < q → r * q ≡ s * q → r ≡ s
+same_by r s q above is =
+    ≤_antisymm _ _
+      (mul_cancel ℚ_algebra r s q above (lin is (reify atom) unfold follows in tt))
+      (mul_cancel ℚ_algebra s r q above (lin is (reify atom) unfold follows in tt))
+
+abbrev pub Apart : (low high : ℚ) → Type 0
+Apart low high = (𝟘 < low) ⊎ (high < 𝟘)
+
+pub same_by_either : (r s q low high : ℚ) → Apart low high → low ≤ q → q ≤ high → r * q ≡ s * q → r ≡ s
+same_by_either r s q low high side from to is = elim side [
+  | inl above ↦ same_by r s q (lin (above & from) (reify atom) unfold follows in tt) is
+  | inr below ↦
+      same_by r s (neg q) (lin (below & to) (reify atom) unfold follows in tt) (lin is (reify atom) unfold follows in tt)
+]
+
+back : (a b : ℚ) → (b ≡ 𝟘 → ⊥) → a / b * b ≡ a
+back a b nonzero = lin (multiple a (mul-inv b nonzero)) (reify atom) unfold follows in tt
+
+-- ---- Of rounded quotients
+
+not_nan : (y : Float) (q : ℚ) → Made binary64 y q → NotNan y
+not_nan y q (s, a, c, _, is, _) = subst⁻¹ NotNan is (subst⁻¹ (λ b. T (not b)) (is_nan-round binary64 s a c) tt)
+
+pub quotient_rounds : (x y m : Float) → T (fits binary64 x) → T (fits binary64 y) → IsFinite x → IsFinite y
+    → (val y ≡ 𝟘 → ⊥)
+    → Gave m (div binary64 (rounded binary64 x) (rounded binary64 y))
+    → Rounds m (val x / val y)
+quotient_rounds x y m x_fit y_fit x_fine y_fine nonzero gave =
+    let given : canonicalize m ≡ div binary64 x y =
+      gave ∙ ap₂ (div binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)
+      ∙ ap₂ (div binary64) (canonicalize_finite x x_fine) (canonicalize_finite y y_fine) in
+    let made = div_made binary64 x y x_fine y_fine nonzero in
+    (stands_as_made m _ (subst (λ z. StandsFor z (val x / val y)) (sym given)
+        (stands_made _ _ made (not_nan _ _ made))),
+      λ fine. made_value (subst (λ z. Made binary64 z _) (sym (as_finite m _ given fine)) made) fine)
+
+-- ---- Of intervals
+
+abbrev pub AllQuotients : (a b : Ivl) (m0 m1 m2 m3 : Float) → Type 0
+AllQuotients a b m0 m1 m2 m3 =
+    Rounds m0 (val a.lo / val b.lo) × Rounds m1 (val a.lo / val b.hi) × Rounds m2 (val a.hi / val b.lo)
+    × Rounds m3 (val a.hi / val b.hi)
+
+pub nonzero_ends : (b : Ivl) → HasEnds b → Apart (val b.lo) (val b.hi) → (val b.lo ≡ 𝟘 → ⊥) × (val b.hi ≡ 𝟘 → ⊥)
+nonzero_ends b ends side = elim side [
+  | inl above ↦
+      (λ is. above (lin is (reify atom) unfold follows in tt),
+        λ is. above (lin (is & ends.2) (reify atom) unfold follows in tt))
+  | inr below ↦
+      (λ is. below (lin (is & ends.2) (reify atom) unfold follows in tt),
+        λ is. below (lin is (reify atom) unfold follows in tt))
+]
+
+mod _ (a b : Ivl) (m0 m1 m2 m3 end : Float) (all : AllQuotients a b m0 m1 m2 m3) (a_ends : HasEnds a) (b_ends : HasEnds b)
+    (side : Apart (val b.lo) (val b.hi)) (fit : T (fits binary64 end)) (p q r : ℚ) (p_in : Holds a p) (q_in : Holds b q)
+    (is : r * q ≡ p) where
+  -- Two of the four decide.
+  above_two : (c1 c2 : ℚ) → val end ≤ fl binary64 c1 → val end ≤ fl binary64 c2
+      → ((bound : ℚ) → bound ≤ c1 → bound ≤ c2 → bound ≤ r)
+      → val end ≤ fl binary64 r
+  above_two c1 c2 one two follows_on =
+      let (m, m1, m2, of_m) = least_two c1 c2 in
+      let good : val end ≤ fl binary64 m = of_m (λ v. val end ≤ fl binary64 v) one two in
+      lin (good & fl_mono binary64 _ _ (follows_on m m1 m2)) (reify atom) unfold follows in tt
+
+  below_two : (c1 c2 : ℚ) → fl binary64 c1 ≤ val end → fl binary64 c2 ≤ val end
+      → ((bound : ℚ) → c1 ≤ bound → c2 ≤ bound → r ≤ bound)
+      → fl binary64 r ≤ val end
+  below_two c1 c2 one two follows_on =
+      let (m, m1, m2, of_m) = greatest_two c1 c2 in
+      let good : fl binary64 m ≤ val end = of_m (λ v. fl binary64 v ≤ val end) one two in
+      lin (good & fl_mono binary64 _ _ (follows_on m m1 m2)) (reify atom) unfold follows in tt
+
+  pub quotient_rounds_from : Under end m0 × Under end m1 × Under end m2 × Under end m3 → RoundsFrom end r
+  quotient_rounds_from (u0, u1, u2, u3) fine =
+      let (lo_nonzero, hi_nonzero) = nonzero_ends b b_ends side in
+      elim side [
+        | inl above ↦
+            above_two _ _ (from_under end m0 _ fit fine u0 all.0) (from_under end m1 _ fit fine u1 all.1)
+              λ bound under0 under1.
+                low (val a.lo) p q r (val b.lo) (val b.hi) (val a.lo / val b.lo) (val a.lo / val b.hi) bound above
+                  (from_low b b_ends q q_in) (to_high b b_ends q q_in) (from_low a a_ends p p_in) is
+                  (back _ _ lo_nonzero) (back _ _ hi_nonzero) under0 under1
+        | inr below ↦
+            above_two _ _ (from_under end m3 _ fit fine u3 all.3) (from_under end m2 _ fit fine u2 all.2)
+              λ bound under3 under2.
+                low (neg (val a.hi)) (neg p) (neg q) r (neg (val b.hi)) (neg (val b.lo)) (val a.hi / val b.hi)
+                  (val a.hi / val b.lo) bound (lin below (reify atom) unfold follows in tt)
+                  (lin (to_high b b_ends q q_in) (reify atom) unfold follows in tt)
+                  (lin (from_low b b_ends q q_in) (reify atom) unfold follows in tt)
+                  (lin (to_high a a_ends p p_in) (reify atom) unfold follows in tt)
+                  (lin is (reify atom) unfold follows in tt)
+                  (lin (back (val a.hi) (val b.hi) hi_nonzero) (reify atom) unfold follows in tt)
+                  (lin (back (val a.hi) (val b.lo) lo_nonzero) (reify atom) unfold follows in tt) under3 under2
+      ]
+
+  pub quotient_rounds_to : Over end m0 × Over end m1 × Over end m2 × Over end m3 → RoundsTo end r
+  quotient_rounds_to (u0, u1, u2, u3) fine =
+      let (lo_nonzero, hi_nonzero) = nonzero_ends b b_ends side in
+      elim side [
+        | inl above ↦
+            below_two _ _ (from_over end m2 _ fit fine u2 all.2) (from_over end m3 _ fit fine u3 all.3)
+              λ bound over2 over3.
+                lin
+                  (low (neg (val a.hi)) (neg p) q (neg r) (val b.lo) (val b.hi) (neg (val a.hi / val b.lo))
+                    (neg (val a.hi / val b.hi)) (neg bound) above
+                    (from_low b b_ends q q_in) (to_high b b_ends q q_in)
+                    (lin (to_high a a_ends p p_in) (reify atom) unfold follows in tt)
+                    (lin is (reify atom) unfold follows in tt)
+                    (lin (back (val a.hi) (val b.lo) lo_nonzero) (reify atom) unfold follows in tt)
+                    (lin (back (val a.hi) (val b.hi) hi_nonzero) (reify atom) unfold follows in tt)
+                    (lin over2 (reify atom) unfold follows in tt) (lin over3 (reify atom) unfold follows in tt))
+                  (reify atom) unfold follows in tt
+        | inr below ↦
+            below_two _ _ (from_over end m1 _ fit fine u1 all.1) (from_over end m0 _ fit fine u0 all.0)
+              λ bound over1 over0.
+                lin
+                  (low (val a.lo) p (neg q) (neg r) (neg (val b.hi)) (neg (val b.lo)) (neg (val a.lo / val b.hi))
+                    (neg (val a.lo / val b.lo)) (neg bound) (lin below (reify atom) unfold follows in tt)
+                    (lin (to_high b b_ends q q_in) (reify atom) unfold follows in tt)
+                    (lin (from_low b b_ends q q_in) (reify atom) unfold follows in tt)
+                    (from_low a a_ends p p_in)
+                    (lin is (reify atom) unfold follows in tt)
+                    (lin (back (val a.lo) (val b.hi) hi_nonzero) (reify atom) unfold follows in tt)
+                    (lin (back (val a.lo) (val b.lo) lo_nonzero) (reify atom) unfold follows in tt)
+                    (lin over1 (reify atom) unfold follows in tt) (lin over0 (reify atom) unfold follows in tt))
+                  (reify atom) unfold follows in tt
+      ]
+
+pub on_a_side : (b : Ivl) → HasEnds b → (lt none b.lo ≡ true) ⊎ (lt b.hi none ≡ true) → Apart (val b.lo) (val b.hi)
+on_a_side b ends side = elim side [
+  | inl above ↦ inl (lin (less none b.lo tt ends.0 above & none_value) (reify atom) unfold follows in tt)
+  | inr below ↦ inr (lin (less b.hi none ends.1 tt below & none_value) (reify atom) unfold follows in tt)
+]

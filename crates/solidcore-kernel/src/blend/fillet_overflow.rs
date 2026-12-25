@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_overflow` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::blend::fillet_overflow::*;
+pub use ::solidcore_brep8::blend::fillet_overflow::*;
 
 pub mod shallow_bore;
 
@@ -39,6 +39,7 @@ use crate::topology::{edge, face, vertex, Brep, BrepId, EdgeId, EdgeuseId, FaceI
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::primitive::api_primitives::{create_box, create_cylindrical_box};

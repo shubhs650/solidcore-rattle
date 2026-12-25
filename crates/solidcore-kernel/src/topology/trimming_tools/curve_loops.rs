@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::trimming_tools::curve_loops` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::trimming_tools::curve_loops::*;
+pub use ::solidcore_brep2::topology::trimming_tools::curve_loops::*;
 
 use crate::curve::curve::Curve;
 use crate::error::topology::TopologyFailure;

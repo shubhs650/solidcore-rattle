@@ -32,6 +32,9 @@
 //! B-rep walks of `sm_AreConnected` and point classifications on bare topology (units
 //! `topology.edge`, `topology.vertex`, `topology.face_p2`), and
 //! `SmProtoVertex::ContainsPoint` (unit `query.face_p2`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::{json, Value};
 
@@ -1636,6 +1639,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use std::collections::BTreeMap;
 
     use solidcore::error::topology::TopologyFailure;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::iso_curve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::iso_curve::*;
+pub use ::solidcore_geometry9::curve::iso_curve::*;
 
 use crate::curve::curve::p2::{self as curve_base, ISO_CURVE_TYPE};
 use crate::curve::curve::Curve;
@@ -22,6 +22,7 @@ use crate::topology::database_io::{DatabaseReader, FileType, InputStream};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::math::CPoint;

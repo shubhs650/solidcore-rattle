@@ -10,6 +10,9 @@
     clippy::disallowed_methods,
     clippy::float_cmp
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 mod common;
 use std::f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, FRAC_PI_3, FRAC_PI_4, PI, TAU};

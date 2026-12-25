@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::shared_vertex_run` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::curve_class::shared_vertex_run::*;
+pub use ::solidcore_brep6::intersect::curve_class::shared_vertex_run::*;
 
 use super::p1::CurveClassification;
 use crate::boolean::api_brep::coincidence_bound;
@@ -19,8 +19,8 @@ use crate::topology::VertexId;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::curve::CurveKind;
     use crate::intersect::point_class::PointClassType;

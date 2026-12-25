@@ -9,6 +9,9 @@
 //! torus's are the circles of its minor radius about its spine, in the planes through its axis.
 //! A round's supports meet it along its run, never along a section, and a mitre to the next
 //! round along an ellipse, so neither is capped.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::feature_executive::{
     round_section, round_section_tolerance, EndCap, RoundSection, RoundSurface,

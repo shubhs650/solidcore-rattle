@@ -1,0 +1,153 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the Taylor models of a fillet's section promise.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use ℕ
+pub from Rattle.cad_geom.specs use Differences, Holds, Products, Sums
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Float use Float
+from RattleOwnership.References use MutValue
+from native.List use get_elem?, length, take
+from reals.Rational.Rat use neg, ℚ, 𝟘, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+use reals.Rational.Rat as Q
+from std.Bool use Bool, true
+from std.List use List, [], ◌∷◌
+from std.Option use some
+from std.Path use ◌≡◌
+
+-- Rational powers, and polynomials with their least coefficient first
+unfoldable pub power : ℚ → ℕ → ℚ
+power _ N.zero = 1 // 1
+power t (N.suc n) = Q.◌*◌ t (power t n)
+
+unfoldable pub polynomial : List ℚ → ℚ → ℚ
+polynomial [] _ = 𝟘
+polynomial (c ∷ rest) t = c + Q.◌*◌ t (polynomial rest t)
+
+abbrev pub IsInUnit : ℚ → Type 0
+IsInUnit t = (neg (1 // 1) ≤ t) × (t ≤ 1 // 1)
+
+abbrev pub TellsZero : Ivl → Bool → Type 0
+TellsZero i tells = tells ≡ true → (q : ℚ) → Holds i q → q ≡ 𝟘
+
+abbrev pub Negates : (i result : Ivl) → Type 0
+Negates i result = (q : ℚ) → Holds i q → Holds result (neg q)
+
+-- The result holds t ^ j, or a number of the interval times that, for each t from -1 to 1.
+abbrev pub IsPowerRange : ℕ → Ivl → Type 0
+IsPowerRange j result = (t : ℚ) → IsInUnit t → Holds result (power t j)
+
+abbrev pub TimesPowerRange : Ivl → ℕ → Ivl → Type 0
+TimesPowerRange i j result = (q t : ℚ) → Holds i q → IsInUnit t → Holds result (Q.◌*◌ q (power t j))
+
+-- Each interval holds the number at its place.
+abbrev pub AreIn : List Ivl → List ℚ → Type 0
+AreIn [] [] = Unit
+AreIn (i ∷ intervals) (c ∷ numbers) = Holds i c × AreIn intervals numbers
+AreIn [] (_ ∷ _) = ⊥
+AreIn (_ ∷ _) [] = ⊥
+
+-- A model with these coefficients and this remainder lets y be the value at t: y is the value of a polynomial with
+-- coefficients from those intervals, and a number of the remainder.
+abbrev pub Models : (c : List Ivl) (rem : Ivl) (t y : ℚ) → Type 0
+Models c rem t y =
+    (numbers : List ℚ) × (rest : ℚ) × AreIn c numbers × Holds rem rest × (y ≡ polynomial numbers t + rest)
+
+abbrev pub HoldsPolynomials : (c : List Ivl) (result : Ivl) → Type 0
+HoldsPolynomials c result =
+    (t : ℚ) (numbers : List ℚ) → IsInUnit t → AreIn c numbers → Holds result (polynomial numbers t)
+
+abbrev pub HoldsModel : (c : List Ivl) (rem result : Ivl) → Type 0
+HoldsModel c rem result = (t y : ℚ) → IsInUnit t → Models c rem t y → Holds result y
+
+abbrev pub HoldsModelAt : (c : List Ivl) (rem : Ivl) (t : Float) (result : Ivl) → Type 0
+HoldsModelAt c rem t result = IsFinite t → (y : ℚ) → Models c rem (val t) y → Holds result y
+
+-- r holds the value of the terms before the n-th one, of each polynomial from those intervals, and `left` are the
+-- intervals of the other terms.
+abbrev pub HoldsTerms : (c left : List Ivl) (n : ℕ) (r : Ivl) (t : ℚ) → Type 0
+HoldsTerms c left n r t =
+    (numbers : List ℚ)
+    → AreIn c numbers
+    → (sum : ℚ) × (others : List ℚ) × Holds r sum × AreIn left others
+      × (polynomial numbers t ≡ sum + Q.◌*◌ (power t n) (polynomial others t))
+
+-- The counter and what is left make up all places.
+abbrev pub KeepsCount : (all left : List Ivl) (n : ℕ) → Type 0
+KeepsCount all left n = N.◌+◌ n (length left) ≡ length all
+
+-- ---- The operations on models
+
+abbrev pub ModelsConstant : (x : Ivl) (c : List Ivl) (rem : Ivl) → Type 0
+ModelsConstant x c rem = N.◌<◌ 0 (length c) → (t y : ℚ) → Holds x y → Models c rem t y
+
+-- Any value at all, for a function that could be anything.
+abbrev pub ModelsAll : (c : List Ivl) (rem : Ivl) → Type 0
+ModelsAll c rem = (t y : ℚ) → Models c rem t y
+
+abbrev pub AddsRemainder : (c : List Ivl) (rem r : Ivl) (new : List Ivl) (new_rem : Ivl) → Type 0
+AddsRemainder c rem r new new_rem = (t y q : ℚ) → Models c rem t y → Holds r q → Models new new_rem t (y + q)
+
+abbrev pub ScalesModel : (c : List Ivl) (rem x : Ivl) (new : List Ivl) (new_rem : Ivl) → Type 0
+ScalesModel c rem x new new_rem = (t y q : ℚ) → Models c rem t y → Holds x q → Models new new_rem t (Q.◌*◌ y q)
+
+abbrev pub AddsNumber : (c : List Ivl) (rem x : Ivl) (new : List Ivl) (new_rem : Ivl) → Type 0
+AddsNumber c rem x new new_rem = N.◌<◌ 0 (length c) → (t y q : ℚ) → Models c rem t y → Holds x q → Models new new_rem t (y + q)
+
+abbrev pub SumsModels : (a : List Ivl) (a_rem : Ivl) (b : List Ivl) (b_rem : Ivl) (new : List Ivl) (new_rem : Ivl) → Type 0
+SumsModels a a_rem b b_rem new new_rem =
+    (t p q : ℚ) → Models a a_rem t p → Models b b_rem t q → Models new new_rem t (p + q)
+
+abbrev pub SubtractsModels : (a : List Ivl) (a_rem : Ivl) (b : List Ivl) (b_rem : Ivl) (new : List Ivl) (new_rem : Ivl) → Type 0
+SubtractsModels a a_rem b b_rem new new_rem =
+    (t p q : ℚ) → Models a a_rem t p → Models b b_rem t q → Models new new_rem t (p - q)
+
+-- From -1 to 1 only, since the terms that the new model has no place for go to its remainder.
+abbrev pub MultipliesModels : (a : List Ivl) (a_rem : Ivl) (b : List Ivl) (b_rem : Ivl) (new : List Ivl) (new_rem : Ivl) → Type 0
+MultipliesModels a a_rem b b_rem new new_rem =
+    (t p q : ℚ) → IsInUnit t → Models a a_rem t p → Models b b_rem t q → Models new new_rem t (Q.◌*◌ p q)
+
+-- Three lists of one length, with these three at each place.
+abbrev pub ArePairwise : (gives : Ivl → Ivl → Ivl → Type 0) → (a b new : List Ivl) → Type 0
+ArePairwise _ [] [] [] = Unit
+ArePairwise gives (x ∷ a) (y ∷ b) (z ∷ new) = gives x y z × ArePairwise gives a b new
+ArePairwise _ [] [] (_ ∷ _) = ⊥
+ArePairwise _ [] (_ ∷ _) _ = ⊥
+ArePairwise _ (_ ∷ _) [] _ = ⊥
+ArePairwise _ (_ ∷ _) (_ ∷ _) [] = ⊥
+
+-- A loop over all three: once the rest of the new list is right, all of it is.
+abbrev pub KeepsPairwise : (gives : Ivl → Ivl → Ivl → Type 0) (rest : MutValue (List Ivl)) (a_rest b_rest a b new : List Ivl) → Type 0
+KeepsPairwise gives rest a_rest b_rest a b new =
+    (length a_rest ≡ length rest.old) × (length b_rest ≡ length rest.old)
+    × (ArePairwise gives a_rest b_rest rest.new → ArePairwise gives a b new)
+
+-- ---- A product's loops. All of them look only at the first m of its places, since nothing gets to the others.
+
+-- The terms before the n-th one of a, times b, are in `full`. `left` are the other terms of a.
+abbrev pub HoldsRows : (m : ℕ) (a b full left : List Ivl) (n : ℕ) → Type 0
+HoldsRows m a b full left n =
+    (t : ℚ) (ps qs : List ℚ) → AreIn a ps → AreIn b qs
+    → (done : ℚ) × (others fs : List ℚ) × AreIn left others × AreIn (take m full) fs
+      × (polynomial fs t ≡ Q.◌*◌ done (polynomial qs t))
+      × (polynomial ps t ≡ done + Q.◌*◌ (power t n) (polynomial others t))
+
+-- To what was in `full` at first, the terms before the n-th one of b have been added, times x and the i-th power.
+abbrev pub HoldsRow : (m i : ℕ) (x : Ivl) (b first full left : List Ivl) (n : ℕ) → Type 0
+HoldsRow m i x b first full left n =
+    (t p : ℚ) (fs qs : List ℚ) → Holds x p → AreIn (take m first) fs → AreIn b qs
+    → (done : ℚ) × (others gs : List ℚ) × AreIn left others × AreIn (take m full) gs
+      × (polynomial gs t ≡ polynomial fs t + Q.◌*◌ (Q.◌*◌ p (power t i)) done)
+      × (polynomial qs t ≡ done + Q.◌*◌ (power t n) (polynomial others t))
+
+-- The terms before the n-th one of `full` are in c, or in r where c has no place for them.
+abbrev pub HoldsCut : (m : ℕ) (full c : List Ivl) (r : Ivl) (left : List Ivl) (n : ℕ) → Type 0
+HoldsCut m full c r left n =
+    (t : ℚ) (fs : List ℚ) → IsInUnit t → AreIn (take m full) fs
+    → (ds others : List ℚ) × (rest : ℚ) × AreIn c ds × Holds r rest × AreIn left others
+      × (polynomial fs t ≡ polynomial ds t + rest + Q.◌*◌ (power t n) (polynomial others t))
+
+-- From the n-th place on, nothing has been put there yet.
+abbrev pub IsUntouched : (nothing : Ivl) (c : List Ivl) (n : ℕ) → Type 0
+IsUntouched nothing c n = (k : ℕ) → N.◌≤◌ n k → N.◌<◌ k (length c) → get_elem? c k ≡ some nothing

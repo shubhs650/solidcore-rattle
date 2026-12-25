@@ -33,7 +33,10 @@
     clippy::unwrap_used,
     clippy::indexing_slicing,
     clippy::disallowed_methods
-)] // test (it measures its fixture, as noisy_round_tests)
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test (it measures its fixture, as noisy_round_tests)
 
 use solidcore::geom::vector3d::Point3;
 use solidcore::kernel::Kernel;

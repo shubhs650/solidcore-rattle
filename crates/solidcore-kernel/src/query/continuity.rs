@@ -2,7 +2,7 @@
 //! What `query::continuity` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_brep::query::continuity::*;
+pub use ::solidcore_brep1::query::continuity::*;
  // NaN-refusing tests
 
 use crate::curve::curve::Curve;
@@ -30,6 +30,7 @@ use crate::topology::{Brep, EdgeId, FaceId, FaceuseId};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::kernel::KernelOptions;

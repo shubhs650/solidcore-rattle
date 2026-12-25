@@ -10,6 +10,9 @@
 //! evaluated or solved.
 #![cfg(feature = "profile")]
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::profile::Counter;
 use solidcore_ops::boolean::boolean_with;

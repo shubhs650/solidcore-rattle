@@ -1,0 +1,9 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! What `heal::stitch` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_brep6::heal::stitch::*;
+
+pub mod p1;
+
+// Supported public paths; numbered modules are implementation partitions.
+pub use p1::api_stitch_into_solid;

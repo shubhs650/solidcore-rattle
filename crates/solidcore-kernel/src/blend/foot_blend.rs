@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::foot_blend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::blend::foot_blend::*;
+pub use ::solidcore_brep6::blend::foot_blend::*;
 
 pub mod foot_end;
 pub use bead_end::{
@@ -40,6 +40,7 @@ use crate::topology::{Brep, EdgeId, FaceId, LoopId};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::{
         foot_on_cell, joint_pair_clears, least_bound, on_rim, part_bound, strip_margin,

@@ -38,6 +38,9 @@
 //! | [`STORED_ROUNDINGS`]    | (none)   |
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::blend::fillet_section::station::{ders_basis, Nurbs};

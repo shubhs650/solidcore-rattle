@@ -14,6 +14,9 @@
 //! costs the boolean. [`Contract::Proved`] (the `_with` calls) also proves each operand and
 //! the result valid and facing out, refuses a result it cannot prove, and keeps the proof on
 //! the result for the next proved operation that takes it (#14830).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -1164,6 +1167,9 @@ fn imprinted(body: Body, tool: Body, contract: Contract) -> Result<(Body, [usize
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use std::sync::{Arc, Mutex, PoisonError};
 
     use super::*;

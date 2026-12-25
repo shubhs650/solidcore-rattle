@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::topology_intersector::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::boolean::topology_intersector::p1::*;
+pub use ::solidcore_brep7::boolean::topology_intersector::p1::*;
 
 use core::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -53,6 +53,7 @@ use crate::EntityRef;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
 
     #[test]
@@ -171,7 +172,7 @@ pub mod tests {
         // both faces resolved before the request, the owner first; the same face index
         // of an identical copy is resolved too and must be refused by identity
         let candidates = [(1u8, &b, first), (2, &b, last), (3, &other, first)];
-        let on_b = |x: &Brep| core::ptr::eq(x, core::ptr::from_ref(&b));
+        let on_b = |x: &Brep| core::ptr::eq(core::ptr::from_ref(x), core::ptr::from_ref(&b));
         assert_eq!(trim_owner_face(&candidates, on_b, eu), Some(1));
         let reversed = [(3u8, &other, first), (2, &b, last), (1, &b, first)];
         assert_eq!(trim_owner_face(&reversed, on_b, eu), Some(1));

@@ -3,6 +3,9 @@
 //! boundary roles, ported from upstream `SmTransSweepGeometry`; checked against its golden.
 // Fixed wire layout / test geometry indices are validated before use.
 #![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::case::CaseContext;
 use crate::{Case, HarnessError, Output, Rng, UnitDiff};
@@ -53,21 +56,20 @@ struct Input {
 }
 
 impl ::serde::Serialize for Input {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Input", 11)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("sweep", &self.sweep)?;
-        __state.serialize_field("point", &self.point)?;
-        __state.serialize_field("tolerances", &self.tolerances)?;
-        __state.serialize_field("epsilon", &self.epsilon)?;
-        __state.serialize_field("analytics", &self.analytics)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("points", &self.points)?;
-        __state.serialize_field("interval", &self.interval)?;
-        __state.serialize_field("swap", &self.swap)?;
-        __state.serialize_field("face_kind", &self.face_kind)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "sweep", &self.sweep)?;
+        ::serde::ser::entry(__sink, "point", &self.point)?;
+        ::serde::ser::entry(__sink, "tolerances", &self.tolerances)?;
+        ::serde::ser::entry(__sink, "epsilon", &self.epsilon)?;
+        ::serde::ser::entry(__sink, "analytics", &self.analytics)?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "points", &self.points)?;
+        ::serde::ser::entry(__sink, "interval", &self.interval)?;
+        ::serde::ser::entry(__sink, "swap", &self.swap)?;
+        ::serde::ser::entry(__sink, "face_kind", &self.face_kind)?;
+        __sink.close_object()
     }
 }
 
@@ -518,6 +520,9 @@ impl UnitDiff for Runner {
 #[cfg(test)]
 mod moved_rows {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     const ROWS: [&str; 6] = [

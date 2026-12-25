@@ -1,0 +1,139 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The exact sign of a difference of two products.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use bit_and, bit_or, log2, suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.cad_geom.specs.Lemmas.Fields use digits_by_field, digits_of_small, finite_field, steps_are
+from Rattle.cad_geom.specs.Lemmas.Signs use differs, signed_product, split
+from Rattle.cad_geom.specs use IsSignificand, exponent_of
+from RattleFloats.Proofs.Exact use //_same
+from RattleFloats.Proofs.Signed use signed-mul-//
+from RattleFloats.Solve.Rat use atom, follows, lin
+from RattleFloats.Value use IsFinite, signed, val
+from RattleIeee.Bits use to_bits
+from RattleIeee.Float use Float, binary64, is_sign_negative, with_sign
+from RattleIntegers.Integer use neg_ℤ, pos, ℤ, ◌+ℤ◌, ◌-ℤ◌
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleLanguage.Syntax use i32, u32, u64
+from RattleTriples.Tests use T
+from RattleTyping.Scalars use converted, int_sort, truncating
+from native.Bits use
+    bit_and-two-pow, bit_or-add-bit_and, log2_self-le, lt-log2_self, test_bit_of_lt-two-pow,
+    two-pow-pos
+from native.Nat use mul-le-mul, mul-lt-mul_of_pos_right, mul-pos, pow-add
+from reals.Rational.Rat use 𝟘, ◌//◌
+use reals.Rational.Rat as Q
+from std.Bool use Bool, cond, false, true
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Whole numbers, as the kernel casts and moves them
+
+pub cast_small {𝓁} : (n : ℕ) → n < 2 ^ 31 → (converted {𝓁} truncating (int_sort u64) (int_sort i32) n).result ≡ pos n
+cast_small n few = grind_qf
+
+pub cast_smaller {𝓁} : (n : ℕ) → n < 2 ^ 31
+    → (converted {𝓁} truncating (int_sort u32) (int_sort i32) n).result ≡ pos n
+cast_smaller n few = grind_qf
+
+lower : (k n : ℕ) → pos (suc k) -ℤ pos (suc n) ≡ pos k -ℤ pos n
+lower k n = grind_qf
+
+-- ---- A float's size
+
+pub significand_small : (x : Float) (fraction : ℕ) → T (fits binary64 x) → exponent_of x ≡ 0
+    → fraction ≡ to_bits binary64 x % 2 ^ 52
+    → IsSignificand x (fraction, neg_ℤ (pos 1074))
+significand_small x fraction fit field is fine =
+    let whole : to_bits binary64 x % 2 ^ 52 ≡ fraction * 1 = omega only is in
+    (0, refl, omega only is, omega, digits_of_small x fit field ∙ ap (λ m. m // (2 ^ 1074)) whole)
+
+-- The leading digit, which a normal float's bits leave out
+with_leading : (n : ℕ) → n < 2 ^ 52 → bit_or n (2 ^ 52) ≡ 2 ^ 52 + n
+with_leading n few =
+    let none : bit_and n (2 ^ 52) ≡ 0 =
+      bit_and-two-pow 52 n ∙ ap (λ b. cond b (2 ^ 52) 0) (test_bit_of_lt-two-pow 52 n 52 few omega) in
+    omega only (bit_or-add-bit_and n (2 ^ 52), none)
+
+pub significand_normal : (x : Float) (fraction : ℕ) (k : ℕ) → T (fits binary64 x) → exponent_of x ≡ suc k
+    → fraction ≡ to_bits binary64 x % 2 ^ 52
+    → IsSignificand x (bit_or fraction (2 ^ 52), pos (suc k) -ℤ pos 1075)
+significand_normal x fraction k fit field is fine =
+    let few : k ≤ 2045 = omega only (field, finite_field x fit fine) in
+    let digits : fraction < 2 ^ 52 = omega only is in
+    let own = with_leading fraction digits in
+    let whole : 2 ^ 52 + to_bits binary64 x % 2 ^ 52 ≡ bit_or fraction (2 ^ 52) = omega only (own, is) in
+    (k, lower k 1074, omega only (own, digits), few,
+      (digits_by_field x k fit field few).1 ∙ steps_are _ k ∙ ap (λ m. (m * 2 ^ k) // (2 ^ 1074)) whole)
+
+-- ---- A product's size and its key
+
+pub same_pair : (k l : ℕ) (e f : ℤ) (shift : ℕ) → e ≡ pos k -ℤ pos 1074 → f ≡ pos l -ℤ pos 1074 → shift ≤ 127
+    → e +ℤ f +ℤ pos 127 -ℤ pos shift ≡ pos (k + l + (127 - shift)) -ℤ pos 2148
+same_pair k l e f shift e_is f_is few = rw (e_is, f_is) grind_qf
+
+four : (m n p q : ℕ) → m * p * (n * q) ≡ m * n * (p * q)
+four m n p q = grind_qf
+
+pub size_of_product : (a b : Float) (m n k l : ℕ)
+    → IsFinite a
+    → IsFinite b
+    → val (with_sign false a) ≡ (m * 2 ^ k) // (2 ^ 1074)
+    → val (with_sign false b) ≡ (n * 2 ^ l) // (2 ^ 1074)
+    → Q.◌*◌ (val a) (val b)
+      ≡ signed (differs (is_sign_negative a) (is_sign_negative b)) ((m * n * 2 ^ (k + l)) // (2 ^ 2148))
+size_of_product a b m n k l a_fine b_fine a_is b_is =
+    let whole : m * 2 ^ k * (n * 2 ^ l) ≡ m * n * 2 ^ (k + l) = four m n (2 ^ k) (2 ^ l) ∙ ap (λ (p : ℕ). m * n * p) (sym (pow-add 2 k l)) in
+    ap₂ Q.◌*◌ (split a a_fine) (split b b_fine)
+    ∙ signed_product (is_sign_negative a) (is_sign_negative b) _ _
+    ∙ ap (signed (differs (is_sign_negative a) (is_sign_negative b)))
+        (ap₂ Q.◌*◌ a_is b_is ∙ signed-mul-// omega omega false (m * 2 ^ k) false (n * 2 ^ l)
+        ∙ ap₂ (λ x y. x // y) whole refl)
+
+pub nothing : (a b : Float) (m n k l : ℕ)
+    → IsFinite a
+    → IsFinite b
+    → val (with_sign false a) ≡ (m * 2 ^ k) // (2 ^ 1074)
+    → val (with_sign false b) ≡ (n * 2 ^ l) // (2 ^ 1074)
+    → m * n ≡ 0
+    → Q.◌*◌ (val a) (val b) ≡ 𝟘
+nothing a b m n k l a_fine b_fine a_is b_is none =
+    size_of_product a b m n k l a_fine b_fine a_is b_is
+    ∙ ap (λ (p : ℕ). signed (differs (is_sign_negative a) (is_sign_negative b)) ((p * 2 ^ (k + l)) // (2 ^ 2148))) none
+    ∙ of_zero (differs (is_sign_negative a) (is_sign_negative b))
+  where
+    is_zero : (0 * 2 ^ (k + l)) // (2 ^ 2148) ≡ 𝟘
+    is_zero = //_same _ _ _ _ omega omega omega
+    of_zero : (s : Bool) → signed s ((0 * 2 ^ (k + l)) // (2 ^ 2148)) ≡ 𝟘
+    of_zero false = is_zero
+    of_zero true = lin is_zero (reify atom) unfold follows in tt
+
+-- The digits of p moved to the front
+in_front : (p shift : ℕ) → 0 < p → log2 p + 1 + shift ≡ 128 → (2 ^ 127 ≤ p * 2 ^ shift) × (p * 2 ^ shift < 2 ^ 128)
+in_front p shift some_digit all =
+    let digits : log2 p + shift ≡ 127 = omega only all in
+    let more : suc (log2 p) + shift ≡ 128 = omega only all in
+    let low : 2 ^ log2 p * 2 ^ shift ≡ 2 ^ 127 =
+      sym (pow-add 2 (log2 p) shift) ∙ ap (λ (j : ℕ). 2 ^ j) digits in
+    let high : 2 ^ suc (log2 p) * 2 ^ shift ≡ 2 ^ 128 =
+      sym (pow-add 2 (suc (log2 p)) shift) ∙ ap (λ (j : ℕ). 2 ^ j) more in
+    let shifted : 0 < 2 ^ shift = two-pow-pos shift in
+    let same : 2 ^ shift ≤ 2 ^ shift = omega in
+    (subst (λ (m : ℕ). m ≤ p * 2 ^ shift) low (mul-le-mul (log2_self-le p some_digit) same),
+      subst (λ (m : ℕ). p * 2 ^ shift < m) high (mul-lt-mul_of_pos_right (lt-log2_self p) shifted))
+
+pub key_of_product : (p shift j : ℕ) → 0 < p → log2 p + 1 + shift ≡ 128
+    → (2 ^ 127 ≤ p * 2 ^ shift)
+      × (p * 2 ^ shift < 2 ^ 128)
+      × (0 < p * 2 ^ j)
+      × (p * 2 ^ j * 2 ^ 127 ≡ p * 2 ^ shift * 2 ^ (j + (127 - shift)))
+key_of_product p shift j some_digit all =
+    let (low, high) = in_front p shift some_digit all in
+    let parts : 127 ≡ shift + (127 - shift) = omega only all in
+    let split_127 : 2 ^ 127 ≡ 2 ^ shift * 2 ^ (127 - shift) =
+      ap (λ (i : ℕ). 2 ^ i) parts ∙ pow-add 2 shift (127 - shift) in
+    (low, high, mul-pos some_digit (two-pow-pos j),
+      ap (λ (m : ℕ). p * 2 ^ j * m) split_127 ∙ four' p (2 ^ j) (2 ^ shift) (2 ^ (127 - shift))
+      ∙ ap (λ (m : ℕ). p * 2 ^ shift * m) (sym (pow-add 2 j (127 - shift))))
+  where
+    four' : (m p q r : ℕ) → m * p * (q * r) ≡ m * q * (p * r)
+    four' m p q r = grind_qf

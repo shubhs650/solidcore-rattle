@@ -42,6 +42,9 @@
 //! [`no_zero`] proves that a box about a point holds no zero (a point an old answer
 //! returned), and [`on_tube`] that a point lies in a tube's box, where the only zero is
 //! the tube's.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::fillet_section::interval::Ivl;
 use solidcore::blend::fillet_section::station::as_b_spline;

@@ -726,6 +726,9 @@ pub(crate) fn certify_brep(k: &Kernel, b: &Brep) -> Result<Vec<TrimCertificate>,
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// A part ending on an interior knot takes the span on its own side, even where its

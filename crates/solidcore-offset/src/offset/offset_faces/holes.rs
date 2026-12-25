@@ -18,6 +18,9 @@
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 
 use super::{
     face_across, face_edges, marked_moved, FollowedBlendMark, OffsetFacesExecutive,

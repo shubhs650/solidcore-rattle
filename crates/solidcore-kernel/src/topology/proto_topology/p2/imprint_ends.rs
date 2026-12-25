@@ -2,7 +2,7 @@
 //! What `topology::proto_topology::p2::imprint_ends` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_brep::topology::proto_topology::p2::imprint_ends::*;
+pub use ::solidcore_brep6::topology::proto_topology::p2::imprint_ends::*;
  // the fork's NaN-safe tests
 
 use super::{curve_of, dangling, ignore_soft, EdgeDefId, ProtoBrep, ProtoTopologyManager};
@@ -24,8 +24,9 @@ use crate::surface::surface::p4::NoObject;
 
 #[cfg(test)]
 pub mod tests {
-
     #![allow(clippy::unwrap_used, clippy::indexing_slicing)] // test helpers
+
+use crate::methods::*;
     use super::*;
 
     /// #3062: the certified bound of a span off two planes is its distance from them, to

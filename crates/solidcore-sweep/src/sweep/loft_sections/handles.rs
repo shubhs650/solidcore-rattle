@@ -15,6 +15,9 @@
 //!
 //! Deviations: none (new code). Points and directions are plain `[x, y, z]` arrays, as an
 //! application holds them.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::{det, Vec3};
 

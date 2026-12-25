@@ -679,6 +679,9 @@ pub fn chain_gap(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::{make_box, make_cylinder};
 

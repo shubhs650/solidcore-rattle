@@ -9,7 +9,10 @@
     clippy::indexing_slicing,
     clippy::panic,
     clippy::cast_possible_truncation
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::boolean::api_brep::{boolean_2d, Boolean2dOutcome};
 use solidcore::curve::curve::Curve;

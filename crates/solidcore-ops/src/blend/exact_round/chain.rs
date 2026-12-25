@@ -803,6 +803,9 @@ fn built_chain(
 #[cfg(test)]
 #[allow(clippy::disallowed_methods)] // a test measures the round by hand
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use crate::blend::{blend_ordered, Blend, BlendOptions, Corners};
     use solidcore_record::brep as r;
 

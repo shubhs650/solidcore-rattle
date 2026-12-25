@@ -14,6 +14,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::session::certifying;
 use solidcore_ops::stitch::sew;

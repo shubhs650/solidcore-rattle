@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Allocation-checked SMC decoding shared by the runner and non-C++ regression tests.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::HarnessError;
 use solidcore::math::det;

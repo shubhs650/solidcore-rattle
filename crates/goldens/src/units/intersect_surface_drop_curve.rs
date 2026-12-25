@@ -23,6 +23,9 @@
 //! (`curve.crv_on_surf`).
 //!
 //! At least [`MIN_GENERATED`] generated cases run.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -76,15 +79,14 @@ struct SurfData {
 }
 
 impl ::serde::Serialize for SurfData {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SurfData", 5)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("q", &self.q)?;
-        __state.serialize_field("net", &self.net)?;
-        __state.serialize_field("u", &self.u)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "q", &self.q)?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        ::serde::ser::entry(__sink, "u", &self.u)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        __sink.close_object()
     }
 }
 
@@ -134,19 +136,18 @@ enum SurfIn {
 }
 
 impl ::serde::Serialize for SurfIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            SurfIn::Bspline(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "SurfIn", "Bspline", "kind", "bspline", __field0),
+            SurfIn::Bspline(__field0) => ::serde::__private::tagged(__sink, "SurfIn", "Bspline", "kind", "bspline", __field0),
             SurfIn::Plane { o, x, y, scale, domain } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("SurfIn", 6)?;
-                __state.serialize_field("kind", &"plane")?;
-                __state.serialize_field("o", o)?;
-                __state.serialize_field("x", x)?;
-                __state.serialize_field("y", y)?;
-                __state.serialize_field("scale", scale)?;
-                __state.serialize_field("domain", domain)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"plane")?;
+                ::serde::ser::entry(__sink, "o", o)?;
+                ::serde::ser::entry(__sink, "x", x)?;
+                ::serde::ser::entry(__sink, "y", y)?;
+                ::serde::ser::entry(__sink, "scale", scale)?;
+                ::serde::ser::entry(__sink, "domain", domain)?;
+                __sink.close_object()
             }
         }
     }
@@ -200,13 +201,12 @@ struct CurveData {
 }
 
 impl ::serde::Serialize for CurveData {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CurveData", 3)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("cpts", &self.cpts)?;
-        __state.serialize_field("knots", &self.knots)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "cpts", &self.cpts)?;
+        ::serde::ser::entry(__sink, "knots", &self.knots)?;
+        __sink.close_object()
     }
 }
 
@@ -244,17 +244,16 @@ enum CurveIn {
 }
 
 impl ::serde::Serialize for CurveIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CurveIn::Segment { a, b } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 3)?;
-                __state.serialize_field("kind", &"segment")?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"segment")?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()
             }
-            CurveIn::Bspline(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "CurveIn", "Bspline", "kind", "bspline", __field0),
+            CurveIn::Bspline(__field0) => ::serde::__private::tagged(__sink, "CurveIn", "Bspline", "kind", "bspline", __field0),
         }
     }
 }
@@ -338,106 +337,93 @@ enum OpIn {
 }
 
 impl ::serde::Serialize for OpIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             OpIn::Cpv { param, uv, use_prev } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 4)?;
-                __state.serialize_field("op", &"cpv")?;
-                __state.serialize_field("param", param)?;
-                __state.serialize_field("uv", uv)?;
-                __state.serialize_field("use_prev", use_prev)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"cpv")?;
+                ::serde::ser::entry(__sink, "param", param)?;
+                ::serde::ser::entry(__sink, "uv", uv)?;
+                ::serde::ser::entry(__sink, "use_prev", use_prev)?;
+                __sink.close_object()
             }
             OpIn::Step { param, old } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 3)?;
-                __state.serialize_field("op", &"step")?;
-                __state.serialize_field("param", param)?;
-                __state.serialize_field("old", old)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"step")?;
+                ::serde::ser::entry(__sink, "param", param)?;
+                ::serde::ser::entry(__sink, "old", old)?;
+                __sink.close_object()
             }
             OpIn::AddBreak { values, new } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 3)?;
-                __state.serialize_field("op", &"add_break")?;
-                __state.serialize_field("values", values)?;
-                __state.serialize_field("new", new)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"add_break")?;
+                ::serde::ser::entry(__sink, "values", values)?;
+                ::serde::ser::entry(__sink, "new", new)?;
+                __sink.close_object()
             }
             OpIn::TestPoint { domain, uv, point, tol } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 5)?;
-                __state.serialize_field("op", &"test_point")?;
-                __state.serialize_field("domain", domain)?;
-                __state.serialize_field("uv", uv)?;
-                __state.serialize_field("point", point)?;
-                __state.serialize_field("tol", tol)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"test_point")?;
+                ::serde::ser::entry(__sink, "domain", domain)?;
+                ::serde::ser::entry(__sink, "uv", uv)?;
+                ::serde::ser::entry(__sink, "point", point)?;
+                ::serde::ser::entry(__sink, "tol", tol)?;
+                __sink.close_object()
             }
             OpIn::Graze { p1, curve, p2 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 4)?;
-                __state.serialize_field("op", &"graze")?;
-                __state.serialize_field("p1", p1)?;
-                __state.serialize_field("curve", curve)?;
-                __state.serialize_field("p2", p2)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"graze")?;
+                ::serde::ser::entry(__sink, "p1", p1)?;
+                ::serde::ser::entry(__sink, "curve", curve)?;
+                ::serde::ser::entry(__sink, "p2", p2)?;
+                __sink.close_object()
             }
             OpIn::Lps { param, guess } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 3)?;
-                __state.serialize_field("op", &"lps")?;
-                __state.serialize_field("param", param)?;
-                __state.serialize_field("guess", guess)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"lps")?;
+                ::serde::ser::entry(__sink, "param", param)?;
+                ::serde::ser::entry(__sink, "guess", guess)?;
+                __sink.close_object()
             }
             OpIn::Next { first, kind, step } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 4)?;
-                __state.serialize_field("op", &"next")?;
-                __state.serialize_field("first", first)?;
-                __state.serialize_field("kind", kind)?;
-                __state.serialize_field("step", step)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"next")?;
+                ::serde::ser::entry(__sink, "first", first)?;
+                ::serde::ser::entry(__sink, "kind", kind)?;
+                ::serde::ser::entry(__sink, "step", step)?;
+                __sink.close_object()
             }
             OpIn::Span { step } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 2)?;
-                __state.serialize_field("op", &"span")?;
-                __state.serialize_field("step", step)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"span")?;
+                ::serde::ser::entry(__sink, "step", step)?;
+                __sink.close_object()
             }
             OpIn::Trace2 => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 1)?;
-                __state.serialize_field("op", &"trace2")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"trace2")?;
+                __sink.close_object()
             }
             OpIn::Interior => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 1)?;
-                __state.serialize_field("op", &"interior")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"interior")?;
+                __sink.close_object()
             }
             OpIn::Boundary => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 1)?;
-                __state.serialize_field("op", &"boundary")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"boundary")?;
+                __sink.close_object()
             }
             OpIn::DoTrace => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 1)?;
-                __state.serialize_field("op", &"do_trace")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"do_trace")?;
+                __sink.close_object()
             }
             OpIn::Hooks { point } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 2)?;
-                __state.serialize_field("op", &"hooks")?;
-                __state.serialize_field("point", point)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"hooks")?;
+                ::serde::ser::entry(__sink, "point", point)?;
+                __sink.close_object()
             }
         }
     }
@@ -641,22 +627,21 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 12)?;
-        __state.serialize_field("surface", &self.surface)?;
-        __state.serialize_field("domain", &self.domain)?;
-        __state.serialize_field("curve", &self.curve)?;
-        __state.serialize_field("interval", &self.interval)?;
-        __state.serialize_field("on_surface", &self.on_surface)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("ang", &self.ang)?;
-        __state.serialize_field("working_interval", &self.working_interval)?;
-        __state.serialize_field("working_domain", &self.working_domain)?;
-        __state.serialize_field("knots", &self.knots)?;
-        __state.serialize_field("breaks", &self.breaks)?;
-        __state.serialize_field("ops", &self.ops)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "surface", &self.surface)?;
+        ::serde::ser::entry(__sink, "domain", &self.domain)?;
+        ::serde::ser::entry(__sink, "curve", &self.curve)?;
+        ::serde::ser::entry(__sink, "interval", &self.interval)?;
+        ::serde::ser::entry(__sink, "on_surface", &self.on_surface)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "ang", &self.ang)?;
+        ::serde::ser::entry(__sink, "working_interval", &self.working_interval)?;
+        ::serde::ser::entry(__sink, "working_domain", &self.working_domain)?;
+        ::serde::ser::entry(__sink, "knots", &self.knots)?;
+        ::serde::ser::entry(__sink, "breaks", &self.breaks)?;
+        ::serde::ser::entry(__sink, "ops", &self.ops)?;
+        __sink.close_object()
     }
 }
 
@@ -1749,6 +1734,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// `adv_trace2_start_outside` starts the trace at `(-5, -5)`, outside the plane's

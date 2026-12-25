@@ -3,6 +3,9 @@
 //! cage edges (the neighbour average, also called umbrella or Laplacian smoothing). A point on a
 //! rim or on a crease slides along it as it is given, toward the middle of its two neighbours
 //! on it, and a corner stays.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::projection::bounded;
 use super::{bad, unit, MAX_FACES, MAX_POINTS};
@@ -348,6 +351,9 @@ fn moved(points: &[Vec3], site: &Site<'_>, mode: Smoothing) -> Result<Vec3> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use solidcore_kernel::math::det;
 

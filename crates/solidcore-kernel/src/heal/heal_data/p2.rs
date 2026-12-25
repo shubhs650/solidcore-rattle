@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::heal_data::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::heal_data::p2::*;
+pub use ::solidcore_brep6::heal::heal_data::p2::*;
 
 use crate::error::heal::HealFailure;
 use crate::error::{Result, SolidError};
@@ -34,6 +34,7 @@ use crate::EntityRef;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::intersect::point_class::{ClassObject, ClassObjectKind};

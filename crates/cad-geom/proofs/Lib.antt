@@ -1,0 +1,1016 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget, length, ⊤
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use bit_and, bit_or, bit_xor, suc, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.cad_geom.specs use IsLeastSize, Products as HoldsProducts, Squares
+from Rattle.cad_geom.specs use
+    HaveSpanned, Holds, IsAbove, IsBelow, IsProduct, IsRoundedProduct, IsSignOf, IsSignificand, StaysAbove,
+    StaysBelow, exponent_of
+use Rattle.core.specs.Numbers.F64.Plain as F
+from Rattle.core.specs.Lemmas.Traits.Listing use folds, items
+from Rattle.core.specs.Traits.Cmp use Equal, int_cmp
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌
+from RattleFloats.Value use signed, val
+from RattleIeee.Bits use of_bits, to_bits
+from RattleIeee.Compare use lt
+from RattleIeee.Float use binary64, is_sign_negative, with_sign
+from RattleIntegers.Integer use neg_ℤ, pos, ℤ, ◌+ℤ◌, ◌-ℤ◌
+from native.Bits use bit_and-sub-one
+from native.Nat use mod-eq_of_lt
+from reals.Rational.Rat use inv, neg, ℚ, 𝟘, ◌//◌
+use reals.Rational.Rat as Q
+from std.Bool use beq, cond, false, false≢true, not, true
+from std.List use [], ◌∷◌
+from std.Logic use inl, inr, ◌≢◌, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, subst⁻¹, subst₂, sym, ◌∙◌, ◌≡◌
+mod Ends
+mod Steps
+mod Widening
+mod Tiny
+mod Power
+mod Join
+mod Intervals
+mod Small
+mod Products
+mod Corners
+mod Order
+mod Multiply
+mod Separate
+mod Divide
+mod Exact
+mod Finite
+mod Keys
+mod Sizes
+mod Nearest
+mod Least
+mod Tight
+mod Quotient
+mod Vectors
+mod Roots
+mod Lengths
+use Rattle.cad_geom.crate.needs {𝓁} as needs
+from Rattle.cad_geom.crate.proofs.Divide use inside
+from Rattle.cad_geom.crate.proofs.Exact use
+    cast_small, cast_smaller, key_of_product, nothing, same_pair, size_of_product, significand_normal,
+    significand_small
+from Rattle.cad_geom.crate.proofs.Ends use round_down_is_below, round_up_is_above
+from Rattle.cad_geom.crate.proofs.Intervals use
+    difference_above, difference_below, enclosed, rounded_in, sum_above, sum_below, whole_holds
+from Rattle.cad_geom.crate.proofs.Join use by_formula, from_size, of_finite
+from Rattle.cad_geom.crate.proofs.Least use greatest_of, is_number, least_of, product_rounds
+from Rattle.cad_geom.crate.proofs.Lengths use all_none, by_three, is_bound, sized, squared_is, these
+from Rattle.cad_geom.crate.proofs.Multiply use by_corners
+from Rattle.cad_geom.crate.proofs.Finite use AllFinite, all_finite, finite_at
+from Rattle.cad_geom.crate.proofs.Keys use answer, by_key, sign_by_keys
+from Rattle.cad_geom.specs.Lemmas.Neighbours use lets_in, lets_in_below
+from Rattle.cad_geom.crate.proofs.Nearest use
+    difference_rounds_from, difference_rounds_to, holds_zero, no_difference, only_one, only_zero, sum_rounds_from,
+    sum_rounds_to
+from Rattle.cad_geom.crate.proofs.Order use
+    all_three, ended, none_seen, one_more, over_itself, same_float, spans_still, took, two_span, under_itself
+from Rattle.cad_geom.crate.proofs.Power use in_range, shifted_in
+from Rattle.cad_geom.crate.proofs.Products use chosen, fields_small, plain_product
+from Rattle.cad_geom.crate.proofs.Quotient use
+    holds_one, nonzero_ends, on_a_side, quotient_rounds, quotient_rounds_from, quotient_rounds_to, same_by_either
+from Rattle.cad_geom.crate.proofs.Separate use
+    ahead, ahead_ahead, ahead_behind, behind, behind_ahead, behind_behind, zero_float
+from Rattle.cad_geom.specs.Lemmas.Signs use differs
+from Rattle.cad_geom.crate.proofs.Roots use
+    at_most_none, no_more, root_comes_above, root_comes_below, root_from, root_to, under_none
+from Rattle.cad_geom.crate.proofs.Sizes use
+    from_low, to_high, at_itself, at_least_none, at_point, by_nothing, finite, hull_above, hull_below, in_order,
+    least_high, least_low, least_none, none_value, lower_still, most_size, not_negative, point, positive_low,
+    square_side, squared, upper_still
+from Rattle.cad_geom.crate.proofs.Small use small_product
+from Rattle.cad_geom.crate.proofs.Tight use product_rounds_from, product_rounds_to
+from Rattle.cad_geom.crate.proofs.Tiny use
+    from_grid, half_above, half_below, in_size, nearest_within, power, product_is, to_grid
+from Rattle.cad_geom.crate.proofs.Widening use absolute, good_absolute
+
+from Rattle.cad_geom.crate.proofs.Vectors use apart, each_of, not_below_zero, squares_nonneg
+
+pub interval-rounded-round_down-returns : needs.interval-rounded-round_down-returns-goal
+interval-rounded-round_down-returns known =
+    round_down_is_below known.args.x known.widening.result known.sub.result known.ranges.x.0
+      known.widening.range.0 known.widening.ensures.value known.sub.ensures.value
+
+pub interval-rounded-round_up-returns : needs.interval-rounded-round_up-returns-goal
+interval-rounded-round_up-returns known =
+    round_up_is_above known.args.x known.widening.result known.add.result known.ranges.x.0
+      known.widening.range.0 known.widening.ensures.value known.add.ensures.value
+
+pub interval-rounded-pow2-returns : needs.interval-rounded-pow2-returns-goal
+interval-rounded-pow2-returns known low high =
+    known.from_bits.ensures.value ∙ ap (of_bits binary64) (shifted_in (pos 1023 +ℤ known.args.n) low high)
+
+pub interval-rounded-two_product-returns : needs.interval-rounded-two_product-returns-goal
+interval-rounded-two_product-returns known =
+    product_is known.args.x known.args.y known.mul-p.result known.ranges.x.0 known.ranges.y.0
+      known.mul-p.ensures.value
+
+pub interval-rounded-grid_rounded-returns : needs.interval-rounded-grid_rounded-returns-goal
+interval-rounded-grid_rounded-returns known inside =
+    let p_fit = known.ranges.p.0 in
+    let p = known.args.p in
+    let nearest =
+      nearest_within p p_fit inside known.add.result known.sub-n.result known.add.range.0
+        known.add.ensures.value known.sub-n.ensures.value in
+    elim known.after-if-e-ne0.branch [
+      | inl odd ↦ elim odd.if-e-gt0.branch [
+          | inl above ↦ rw (odd.value-is, above.value-is)
+              (half_above p p_fit inside _ above.add-then-e-gt0.ensures.value)
+          | inr below ↦ rw (odd.value-is, below.value-is)
+              (half_below p p_fit inside _ below.sub-else-e-gt0.ensures.value)
+        ]
+      | inr even ↦ rw even.value-is nearest
+    ]
+
+pub interval-rounded-widening_tiny-returns : needs.interval-rounded-widening_tiny-returns-goal
+interval-rounded-widening_tiny-returns known tiny =
+    let a = known.args.a in
+    let a_fit = known.ranges.a.0 in
+    let up = known.pow2.ensures.value (in_range 1623 omega).0 (in_range 1623 omega).1 in
+    let to_units = known.pow2-2.ensures.value (in_range 1497 omega).0 (in_range 1497 omega).1 in
+    let from_units = known.pow2-3.ensures.value (in_range 549 omega).0 (in_range 549 omega).1 in
+    let up_again = known.pow2-4.ensures.value (in_range 1623 omega).0 (in_range 1623 omega).1 in
+    let home = known.pow2-5.ensures.value (in_range 423 omega).0 (in_range 423 omega).1 in
+    let raised : IsProduct a (power 1623) known.mul.result =
+      subst (λ y. IsProduct a y known.mul.result) up
+        (product_is a _ _ a_fit known.pow2.range.0 known.mul.ensures.value) in
+    let units : IsProduct known.two_product-p.result.0 (power 1497) known.mul-2.result =
+      subst (λ y. IsProduct known.two_product-p.result.0 y known.mul-2.result) to_units
+        (product_is _ _ _ known.two_product-p.range-field-0.0 known.pow2-2.range.0
+          known.mul-2.ensures.value) in
+    let within =
+      known.grid_rounded.ensures.value (
+        to_grid a _ _ _
+          (a_fit, known.mul.range.0, known.two_product-p.range-field-0.0, known.mul-2.range.0)
+          tiny raised known.two_product-p.ensures.value units) in
+    let t : IsProduct known.grid_rounded.result (power 549) known.mul-t.result =
+      subst (λ y. IsProduct known.grid_rounded.result y known.mul-t.result) from_units
+        (product_is _ _ _ known.grid_rounded.range.0 known.pow2-3.range.0
+          known.mul-t.ensures.value) in
+    let c : IsProduct absolute (power 1623) known.mul-3.result =
+      subst (λ y. IsProduct absolute y known.mul-3.result) up_again
+        (product_is _ _ _ good_absolute.1 known.pow2-4.range.0 known.mul-3.ensures.value) in
+    let last : IsProduct known.add.result (power 423) known.mul-4.result =
+      subst (λ y. IsProduct known.add.result y known.mul-4.result) home
+        (product_is _ _ _ known.add.range.0 known.pow2-5.range.0 known.mul-4.ensures.value) in
+    of_finite a known.mul-4.result (in_size a tiny).0 (
+      from_grid a _ _ _ _ _
+        (known.grid_rounded.range.0, known.mul-t.range.0, known.mul-3.range.0, known.add.range.0)
+        tiny within.0 t c known.add.ensures.value last)
+
+pub interval-rounded-widening-returns-then-a-lt : needs.interval-rounded-widening-returns-then-a-lt-goal
+interval-rounded-widening-returns-then-a-lt known =
+    from_size known.args.x known.abs-a.result known.widening_tiny.result known.abs-a.ensures.value
+      (known.widening_tiny.ensures.value (known.if-a-gt0.is, known.if-a-lt.is))
+
+pub interval-rounded-widening-returns : needs.interval-rounded-widening-returns-goal
+interval-rounded-widening-returns known =
+    by_formula known.args.x known.abs-a.result known.mul.result known.add.result
+      known.abs-a.ensures.value (known.abs-a.range.0, known.mul.range.0) known.mul.ensures.value
+      known.add.ensures.value
+
+-- ---- The product
+
+pub interval-rounded-product_subnormal-returns-then-units-pow2 :
+    needs.interval-rounded-product_subnormal-returns-then-units-pow2-goal
+interval-rounded-product_subnormal-returns-then-units-pow2 _ _ = tt
+
+pub interval-rounded-product_subnormal-returns : needs.interval-rounded-product_subnormal-returns-goal
+interval-rounded-product_subnormal-returns known small =
+    let a = known.args.a in
+    let b = known.args.b in
+    let raise = known.pow2.ensures.value (in_range 1323 omega).0 (in_range 1323 omega).1 in
+    let raise' = known.pow2-2.ensures.value (in_range 1323 omega).0 (in_range 1323 omega).1 in
+    let to_units = known.pow2-3.ensures.value (in_range 1497 omega).0 (in_range 1497 omega).1 in
+    let limit = known.pow2-4.ensures.value (in_range 1075 omega).0 (in_range 1075 omega).1 in
+    let x : IsProduct (with_sign false a) (power 1323) known.mul.result =
+      subst₂ (λ x y. IsProduct x y known.mul.result) known.abs.ensures.value raise
+        (product_is known.abs.result known.pow2.result known.mul.result known.abs.range.0 known.pow2.range.0
+          known.mul.ensures.value) in
+    let y : IsProduct (with_sign false b) (power 1323) known.mul-2.result =
+      subst₂ (λ x y. IsProduct x y known.mul-2.result) known.abs-2.ensures.value raise'
+        (product_is known.abs-2.result known.pow2-2.result known.mul-2.result known.abs-2.range.0
+          known.pow2-2.range.0 known.mul-2.ensures.value) in
+    let units : IsProduct known.two_product-p.result.0 (power 1497) known.mul-units.result =
+      subst (λ y. IsProduct known.two_product-p.result.0 y known.mul-units.result) to_units
+        (product_is known.two_product-p.result.0 known.pow2-3.result known.mul-units.result
+          known.two_product-p.range-field-0.0 known.pow2-3.range.0 known.mul-units.ensures.value) in
+    small_product a b known.mul.result known.mul-2.result known.two_product-p.result.0 known.mul-units.result
+      known.pow2-4.result known.grid_rounded.result known.from_bits.result known.cast-n.result
+      known.ranges.a.0 known.ranges.b.0 small known.mul.range.0 known.mul-2.range.0
+      known.two_product-p.range-field-0.0 x y known.two_product-p.ensures.value units limit
+      known.if-units-pow2.is known.grid_rounded.ensures.value known.cast-n.ensures.value
+      (known.from_bits.ensures.value
+      ∙ ap (λ sign. of_bits binary64 (bit_or sign known.cast-n.result))
+          (known.sign.is
+          ∙ ap₂ (λ x y. bit_and (bit_xor x y) (2 ^ 63)) known.to_bits.ensures.value
+              known.to_bits-2.ensures.value))
+
+pub interval-rounded-product-returns-then-eb-eq0 : needs.interval-rounded-product-returns-then-eb-eq0-goal
+interval-rounded-product-returns-then-eb-eq0 known =
+    plain_product known.args.a known.args.b known.mul.result known.ranges.a.0 known.ranges.b.0
+      known.mul.ensures.value
+
+pub interval-rounded-product-returns : needs.interval-rounded-product-returns-goal
+interval-rounded-product-returns known =
+    let a = known.args.a in
+    let b = known.args.b in
+    let a_bits = known.to_bits.ensures.value in
+    let b_bits = known.to_bits-2.ensures.value in
+    let small =
+      fields_small a b known.to_bits.result known.to_bits-2.result known.wrapping_sub.result a_bits b_bits
+        known.wrapping_sub.ensures.exact known.if-wrapping_sub-ge54.is known.if-ea-eq0.is
+        known.if-eb-eq0.is in
+    chosen a b known.mul-2.result known.unwrap_or.result known.product_subnormal.result
+      known.unwrap_or.ensures.chooses (known.product_subnormal.ensures.value small)
+      (plain_product a b known.mul-2.result known.ranges.a.0 known.ranges.b.0 known.mul-2.ensures.value)
+
+-- ---- Intervals
+
+pub interval-rounded-impl-Ivl-new-returns : needs.interval-rounded-impl-Ivl-new-returns-goal
+interval-rounded-impl-Ivl-new-returns _ = (refl, refl)
+
+pub interval-rounded-impl-Ivl-whole-returns : needs.interval-rounded-impl-Ivl-whole-returns-goal
+interval-rounded-impl-Ivl-whole-returns known = known.new.ensures.value
+
+pub interval-rounded-impl-Ivl-checked-returns : needs.interval-rounded-impl-Ivl-checked-returns-goal
+interval-rounded-impl-Ivl-checked-returns known =
+    elim known.after-if-is_nan.branch [
+      | inl nan ↦
+          let all = λ (q : ℚ). whole_holds _ q nan.whole.ensures.value in
+          rw nan.value-is (λ q _. (all q).0, λ q _. (all q).1)
+      | inr number ↦ rw number.value-is (
+          subst⁻¹ (StaysBelow known.args.a) number.new.ensures.value.0 number.round_down.ensures.value,
+          subst⁻¹ (StaysAbove known.args.b) number.new.ensures.value.1 number.round_up.ensures.value)
+    ]
+
+pub interval-rounded-impl-Add-for-Ivl-add-returns : needs.interval-rounded-impl-Add-for-Ivl-add-returns-goal
+interval-rounded-impl-Add-for-Ivl-add-returns known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    enclosed known.checked.ensures.value (Q.◌+◌ p q)
+      (sum_below a.lo b.lo _ known.ranges.self-lo.0 known.ranges.b-lo.0 known.add.ensures.value p q left.0 right.0)
+      (sum_above a.hi b.hi _ known.ranges.self-hi.0 known.ranges.b-hi.0 known.add-2.ensures.value p q left.1 right.1)
+
+pub interval-rounded-impl-Sub-for-Ivl-sub-returns : needs.interval-rounded-impl-Sub-for-Ivl-sub-returns-goal
+interval-rounded-impl-Sub-for-Ivl-sub-returns known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    enclosed known.checked.ensures.value (Q.◌-◌ p q)
+      (difference_below a.lo b.hi _ known.ranges.self-lo.0 known.ranges.b-hi.0 known.sub.ensures.value p q left.0 right.1)
+      (difference_above a.hi b.lo _ known.ranges.self-hi.0 known.ranges.b-lo.0 known.sub-2.ensures.value p q left.1 right.0)
+
+pub interval-rounded-cmin-returns : needs.interval-rounded-cmin-returns-goal
+interval-rounded-cmin-returns known =
+    elim known.if-b-a.branch [
+      | inl below ↦ below.value-is ∙ sym (ap (λ test. cond test known.args.b known.args.a) below.if-b-a.is)
+      | inr above ↦ above.value-is ∙ sym (ap (λ test. cond test known.args.b known.args.a) above.if-b-a.is)
+    ]
+
+pub interval-rounded-cmax-returns : needs.interval-rounded-cmax-returns-goal
+interval-rounded-cmax-returns known =
+    elim known.if-a-b.branch [
+      | inl below ↦ below.value-is ∙ sym (ap (λ test. cond test known.args.b known.args.a) below.if-a-b.is)
+      | inr above ↦ above.value-is ∙ sym (ap (λ test. cond test known.args.b known.args.a) above.if-a-b.is)
+    ]
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-returns-then-is_nan :
+    needs.interval-rounded-impl-Mul-for-Ivl-mul-returns-then-is_nan-goal
+interval-rounded-impl-Mul-for-Ivl-mul-returns-then-is_nan known p q _ _ =
+    whole_holds known.whole.result (Q.◌*◌ p q) known.whole.ensures.value
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-returns-then-is_nan-2 :
+    needs.interval-rounded-impl-Mul-for-Ivl-mul-returns-then-is_nan-2-goal
+interval-rounded-impl-Mul-for-Ivl-mul-returns-then-is_nan-2 known p q _ _ =
+    whole_holds known.whole-then-is_nan.result (Q.◌*◌ p q) known.whole-then-is_nan.ensures.value
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-returns-then-hi-lt :
+    needs.interval-rounded-impl-Mul-for-Ivl-mul-returns-then-hi-lt-goal
+interval-rounded-impl-Mul-for-Ivl-mul-returns-then-hi-lt known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    let (low, high) =
+      ahead_ahead a b _ _ p q left right
+        (ahead a.lo a.hi known.if-lo-hi.is known.if-lo-gt0.is known.if-hi-lt.is)
+        (ahead b.lo b.hi known.if-lo-hi-then-lo-hi.is known.if-lo-gt0-then-hi-lt.is known.if-hi-lt-then-lo-gt0.is)
+        known.product-then-hi-lt.ensures.value known.product-then-hi-lt-2.ensures.value in
+    enclosed known.checked-then-hi-lt.ensures.value (Q.◌*◌ p q) low high
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-returns-then-lo-gt :
+    needs.interval-rounded-impl-Mul-for-Ivl-mul-returns-then-lo-gt-goal
+interval-rounded-impl-Mul-for-Ivl-mul-returns-then-lo-gt known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    let (low, high) =
+      ahead_behind a b _ _ p q left right
+        (ahead a.lo a.hi known.if-lo-hi.is known.if-lo-gt0.is known.if-hi-lt.is)
+        (behind b.lo b.hi known.if-lo-hi-then-lo-hi.is known.if-hi-lt0.is known.if-lo-gt.is)
+        known.product-then-lo-gt.ensures.value known.product-then-lo-gt-2.ensures.value in
+    enclosed known.checked-then-lo-gt.ensures.value (Q.◌*◌ p q) low high
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-returns-then-lo-gt-2 :
+    needs.interval-rounded-impl-Mul-for-Ivl-mul-returns-then-lo-gt-2-goal
+interval-rounded-impl-Mul-for-Ivl-mul-returns-then-lo-gt-2 known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    let (low, high) =
+      behind_behind a b _ _ p q left right
+        (behind a.lo a.hi known.if-lo-hi.is known.if-hi-lt0-else-lo-gt0.is known.if-lo-gt-then-hi-lt0.is)
+        (behind b.lo b.hi known.if-lo-hi-then-lo-hi.is known.if-hi-lt0-then-lo-gt.is known.if-lo-gt-then-hi-lt0-2.is)
+        known.product-then-lo-gt-3.ensures.value known.product-then-lo-gt-4.ensures.value in
+    enclosed known.checked-then-lo-gt-2.ensures.value (Q.◌*◌ p q) low high
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-returns-then-hi-lt-2 :
+    needs.interval-rounded-impl-Mul-for-Ivl-mul-returns-then-hi-lt-2-goal
+interval-rounded-impl-Mul-for-Ivl-mul-returns-then-hi-lt-2 known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    let (low, high) =
+      behind_ahead a b _ _ p q left right
+        (behind a.lo a.hi known.if-lo-hi.is known.if-hi-lt0-else-lo-gt0.is known.if-lo-gt-then-hi-lt0.is)
+        (ahead b.lo b.hi known.if-lo-hi-then-lo-hi.is known.if-lo-gt0-then-lo-gt.is known.if-hi-lt-then-lo-gt0-2.is)
+        known.product-then-hi-lt-3.ensures.value known.product-then-hi-lt-4.ensures.value in
+    enclosed known.checked-then-hi-lt-2.ensures.value (Q.◌*◌ p q) low high
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-loop-pi-init :
+    needs.interval-rounded-impl-Mul-for-Ivl-mul-loop-pi-init-goal
+interval-rounded-impl-Mul-for-Ivl-mul-loop-pi-init known =
+    let first = known.product-p0.result in
+    ((under_itself first, over_itself first), none_seen first first known.into_iter.result)
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-loop-pi-preserved :
+    needs.interval-rounded-impl-Mul-for-Ivl-mul-loop-pi-preserved-goal
+interval-rounded-impl-Mul-for-Ivl-mul-loop-pi-preserved known =
+    let (first, seen) = known.loop-pi.invariant in
+    let number = sym known.is_nan-2.ensures.value ∙ known.if-is_nan-2.is in
+    (spans_still known.loop-pi.lo known.loop-pi.hi _ _ _ number known.cmin-lo.ensures.value
+        known.cmax-hi.ensures.value _ first,
+      one_more known.loop-pi.lo known.loop-pi.hi _ _ _ number known.cmin-lo.ensures.value
+        known.cmax-hi.ensures.value _ _ 
+        (subst (HaveSpanned known.loop-pi.lo known.loop-pi.hi known.into_iter.result)
+          (took _ _ _ _ known.next.ensures.value.lower known.in-Some.is) seen))
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-returns : needs.interval-rounded-impl-Mul-for-Ivl-mul-returns-goal
+interval-rounded-impl-Mul-for-Ivl-mul-returns known p q left right =
+    let (first, seen) = known.loop-pi.invariant in
+    let (second, third, fourth) =
+      all_three _ _ known.product-2.result known.product-3.result known.product-4.result _ _
+        known.into_iter.ensures.value
+        (ended _ _ _ known.next.ensures.value.lower known.in-None.is) seen in
+    let (low, high) =
+      by_corners known.args.self known.args.b _ _ _ _ _ _ known.product-p0.ensures.value
+        known.product-2.ensures.value known.product-3.ensures.value known.product-4.ensures.value
+        known.ranges-loop-pi.lo.0 known.ranges-loop-pi.hi.0 (first, second, third, fourth) p q left right in
+    enclosed known.checked-2.ensures.value (Q.◌*◌ p q) low high
+
+pub interval-rounded-impl-Mul-for-Ivl-mul-returns-then-to_bits-to_bits :
+    needs.interval-rounded-impl-Mul-for-Ivl-mul-returns-then-to_bits-to_bits-goal
+interval-rounded-impl-Mul-for-Ivl-mul-returns-then-to_bits-to_bits known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    let pair = known.if-to_bits-to_bits-then-to_bits-to_bits in
+    let (first, second) =
+      two_span pair.value-field-0 pair.value-field-1 known.cmin.result known.cmax.result
+        (sym known.is_nan-else-is_nan.ensures.value ∙ known.if-is_nan-else-is_nan.is)
+        known.cmin.ensures.value known.cmax.ensures.value in
+    let hold = enclosed known.checked.ensures.value (Q.◌*◌ p q) in
+    elim pair.branch [
+      | inl b_point ↦
+          let same : b.lo ≡ b.hi =
+            same_float b.lo b.hi known.ranges.b-lo.0 known.ranges.b-hi.0
+              known.to_bits-then-to_bits-to_bits.ensures.value known.to_bits-then-to_bits-to_bits-2.ensures.value
+              b_point.if-to_bits-to_bits-then-to_bits-to_bits.is in
+          let at_lo : IsRoundedProduct a.lo b.lo pair.value-field-0 =
+            subst (IsRoundedProduct a.lo b.lo) (sym b_point.value-field-0-is) b_point.product.ensures.value in
+          let at_hi : IsRoundedProduct a.hi b.lo pair.value-field-1 =
+            subst (IsRoundedProduct a.hi b.lo) (sym b_point.value-field-1-is)
+              b_point.product-then-to_bits-to_bits.ensures.value in
+          let (low, high) =
+            by_corners a b _ _ _ _ _ _ at_lo
+              (subst (λ y. IsRoundedProduct a.lo y pair.value-field-0) same at_lo) at_hi
+              (subst (λ y. IsRoundedProduct a.hi y pair.value-field-1) same at_hi) known.cmin.range.0
+              known.cmax.range.0 (first, first, second, second) p q left right in
+          hold low high
+      | inr a_point ↦
+          let same : a.lo ≡ a.hi =
+            elim known.after-if-to_bits-to_bits-2.branch [
+              | inl b_point ↦
+                  absurd
+                    (a_point.if-to_bits-to_bits-then-to_bits-to_bits.is
+                      (known.to_bits-then-to_bits-to_bits.ensures.value ∙ sym known.to_bits.ensures.value
+                      ∙ b_point.if-to_bits-to_bits.is
+                      ∙ known.to_bits-2.ensures.value
+                      ∙ sym known.to_bits-then-to_bits-to_bits-2.ensures.value))
+              | inr point ↦
+                  same_float a.lo a.hi known.ranges.self-lo.0 known.ranges.self-hi.0
+                    point.to_bits-else-to_bits-to_bits.ensures.value point.to_bits-else-to_bits-to_bits-2.ensures.value
+                    point.if-to_bits-to_bits-else-to_bits-to_bits.is
+            ] in
+          let at_lo : IsRoundedProduct a.lo b.lo pair.value-field-0 =
+            subst (IsRoundedProduct a.lo b.lo) (sym a_point.value-field-0-is)
+              a_point.product-else-to_bits-to_bits.ensures.value in
+          let at_hi : IsRoundedProduct a.lo b.hi pair.value-field-1 =
+            subst (IsRoundedProduct a.lo b.hi) (sym a_point.value-field-1-is)
+              a_point.product-else-to_bits-to_bits-2.ensures.value in
+          let (low, high) =
+            by_corners a b _ _ _ _ _ _ at_lo at_hi
+              (subst (λ x. IsRoundedProduct x b.lo pair.value-field-0) same at_lo)
+              (subst (λ x. IsRoundedProduct x b.hi pair.value-field-1) same at_hi) known.cmin.range.0
+              known.cmax.range.0 (first, second, first, second) p q left right in
+          hold low high
+    ]
+
+pub interval-rounded-impl-Div-for-Ivl-div-returns-then-not-excludes_zero :
+    needs.interval-rounded-impl-Div-for-Ivl-div-returns-then-not-excludes_zero-goal
+interval-rounded-impl-Div-for-Ivl-div-returns-then-not-excludes_zero known _ _ r _ _ _ =
+    whole_holds known.whole.result r known.whole.ensures.value
+
+pub interval-rounded-impl-Div-for-Ivl-div-returns : needs.interval-rounded-impl-Div-for-Ivl-div-returns-goal
+interval-rounded-impl-Div-for-Ivl-div-returns known p q r left right is =
+    let b = known.args.b in
+    let one_side : (lt zero_float b.lo ≡ true) ⊎ (lt b.hi zero_float ≡ true) =
+      elim known.after-if-lo-gt0.branch [
+        | inl either ↦ elim either.after-if-lo-gt0-2.branch [
+            | inl above ↦ inl above.if-lo-gt0.is
+            | inr below ↦ inr below.if-hi-lt0.is
+          ]
+        | inr neither ↦ absurd (cc only (neither.excludes_zero-is, known.if-not-excludes_zero.is))
+      ] in
+    let (own, low, high) =
+      inside b.lo b.hi known.div.result known.div-2.result known.ranges.b-lo.0 known.ranges.b-hi.0
+        known.div.ensures.value known.div-2.ensures.value one_side q right.0 right.1 in
+    let whole : Q.◌*◌ p (inv q) ≡ r =
+      lin (multiple (inv q) is & multiple r own) (reify atom) unfold follows in tt in
+    subst (Holds known.mul.result) whole
+      (known.mul.ensures.value p (inv q) left (enclosed known.checked.ensures.value (inv q) low high))
+
+-- ---- The exact sign
+
+pub exact-significand_exponent-returns : needs.exact-significand_exponent-returns-goal
+exact-significand_exponent-returns known =
+    let x = known.args.value in
+    let b = known.to_bits-bits.result in
+    let digits : known.fraction.result ≡ to_bits binary64 x % 2 ^ 52 =
+      known.fraction.is ∙ bit_and-sub-one b (2 ^ 52) omega refl ∙ ap (λ m. m % 2 ^ 52) known.to_bits-bits.ensures.value in
+    let field : known.exponent.result ≡ pos (exponent_of x) =
+      known.exponent.is ∙ cast_small {𝓁} _ (omega only (bit_and-sub-one (b / 2 ^ 52) 2048 omega refl))
+      ∙ ap pos (bit_and-sub-one (b / 2 ^ 52) 2048 omega refl ∙ ap (λ m. m / 2 ^ 52 % 2048) known.to_bits-bits.ensures.value) in
+    elim known.if-exponent-eq0.branch [
+      | inl subnormal ↦
+          subst (IsSignificand x) (sym subnormal.value-is)
+            (significand_small x _ known.ranges.value.0 (cc only (sym field ∙ subnormal.if-exponent-eq0.is)) digits)
+      | inr normal ↦
+          let k = exponent_of x - 1 in
+          let some_field : exponent_of x ≢ 0 = λ none. normal.if-exponent-eq0.is (field ∙ ap pos none) in
+          let above : exponent_of x ≡ suc k = omega only some_field in
+          subst (IsSignificand x)
+            (sym
+              (normal.value-is
+              ∙ ap (λ e. (bit_or known.fraction.result (2 ^ 52), e -ℤ pos 1075)) (field ∙ ap pos above)))
+            (significand_normal x _ k known.ranges.value.0 above digits)
+    ]
+
+pub exact-diff_products_sign-block-1-product_key-returns-then-product-eq0 :
+    needs.exact-diff_products_sign-block-1-product_key-returns-then-product-eq0-goal
+exact-diff_products_sign-block-1-product_key-returns-then-product-eq0 known a_fine b_fine =
+    let (k, _, _, _, a_is) = known.significand_exponent-sa.ensures.value a_fine in
+    let (l, _, _, _, b_is) = known.significand_exponent-sb.ensures.value b_fine in
+    let none : known.significand_exponent-sa.result.0 * known.significand_exponent-sb.result.0 ≡ 0 =
+      ap₂ (λ (m n : ℕ). m * n) (sym known.from.ensures.value) (sym known.from-2.ensures.value)
+      ∙ sym known.mul-product.ensures.value
+      ∙ known.if-product-eq0.is in
+    inl (refl, refl, nothing known.args.a known.args.b _ _ k l a_fine b_fine a_is b_is none)
+
+pub exact-diff_products_sign-block-1-product_key-returns :
+    needs.exact-diff_products_sign-block-1-product_key-returns-goal
+exact-diff_products_sign-block-1-product_key-returns known a_fine b_fine =
+    let (k, e_is, _, _, a_is) = known.significand_exponent-sa.ensures.value a_fine in
+    let (l, f_is, _, _, b_is) = known.significand_exponent-sb.ensures.value b_fine in
+    let p = known.mul-product.result in
+    let shift = known.leading_zeros-shift.result in
+    let product : p ≡ known.significand_exponent-sa.result.0 * known.significand_exponent-sb.result.0 =
+      known.mul-product.ensures.value
+      ∙ ap₂ (λ (m n : ℕ). m * n) known.from.ensures.value known.from-2.ensures.value in
+    let some_digit : 0 < p = omega only known.if-product-eq0.is in
+    let all = known.leading_zeros-shift.ensures.value.above_one some_digit in
+    let (low, high, above, same) = key_of_product p shift (k + l) some_digit all in
+    let few : shift < 2 ^ 31 = omega only all in
+    let digits : known.shl.result ≡ p * 2 ^ shift =
+      known.shl.ensures.value.1 ∙ mod-eq_of_lt high in
+    let few_enough : shift ≤ 127 = omega only all in
+    let exponent =
+      ap (λ s. known.significand_exponent-sa.result.1 +ℤ known.significand_exponent-sb.result.1 +ℤ pos 127 -ℤ s) (cast_smaller {𝓁} shift few)
+      ∙ same_pair k l _ _ shift e_is f_is few_enough in
+    let size =
+      size_of_product known.args.a known.args.b _ _ k l a_fine b_fine a_is b_is
+      ∙ ap (λ (p : ℕ). signed (differs (is_sign_negative known.args.a) (is_sign_negative known.args.b)) ((p * 2 ^ (k + l)) // (2 ^ 2148))) (sym product) in
+    let apart : differs (is_sign_negative known.args.a) (is_sign_negative known.args.b)
+        ≡ not (beq known.is_sign_negative.result known.is_sign_negative-2.result) =
+      ap₂ differs (sym known.is_sign_negative.ensures.value) (sym known.is_sign_negative-2.ensures.value) in
+    let sign_is : ((known.if-is_sign_negative-is_sign_negative.sign ≡ pos 1) × (Q.◌*◌ (val known.args.a) (val known.args.b) ≡ (p * 2 ^ (k + l)) // (2 ^ 2148)))
+        ⊎ ((known.if-is_sign_negative-is_sign_negative.sign ≡ neg_ℤ (pos 1)) × (Q.◌*◌ (val known.args.a) (val known.args.b) ≡ neg ((p * 2 ^ (k + l)) // (2 ^ 2148)))) = elim known.if-is_sign_negative-is_sign_negative.branch [
+      | inl alike ↦ inl (alike.sign-is, size ∙ ap (λ s. signed s ((p * 2 ^ (k + l)) // (2 ^ 2148))) (apart ∙ ap not alike.if-is_sign_negative-is_sign_negative.is))
+      | inr unlike ↦ inr (unlike.sign-is, size ∙ ap (λ s. signed s ((p * 2 ^ (k + l)) // (2 ^ 2148))) (apart ∙ ap not unlike.if-is_sign_negative-is_sign_negative.is))
+    ] in
+    inr (p * 2 ^ (k + l), above, (k + l + (127 - shift), exponent, subst (λ m. 2 ^ 127 ≤ m) (sym digits) low, subst (λ m. m < 2 ^ 128) (sym digits) high, same ∙ ap (λ (m : ℕ). m * 2 ^ (k + l + (127 - shift))) (sym digits)), sign_is)
+
+pub exact-diff_products_sign-returns-then-not-all : needs.exact-diff_products_sign-returns-then-not-all-goal
+exact-diff_products_sign-returns-then-not-all known fine =
+    let (rest, f, kept, runs, ending) = known.all.ensures.value in
+    elim ending [
+      | inl (_, every) ↦ absurd (cc only (every.lower, known.if-not-all.is))
+      | inr (x, step, (is, _, answer)) ↦
+          let good =
+            finite_at _ (λ _ _ _ _ _ it. sym it.lower) known.into_iter.result _ _ runs
+              (subst AllFinite (sym known.into_iter.ensures.value) (fine.0, (fine.1, (fine.2, (fine.3, tt))))) x _ step.lower in
+          absurd (cc only (good, is, answer.lower))
+    ]
+
+pub exact-diff_products_sign-returns : needs.exact-diff_products_sign-returns-goal
+exact-diff_products_sign-returns known =
+    let (rest, f, kept, runs, ending) = known.all.ensures.value in
+    let s = known.product_key-s1.result.0 in
+    let keys = by_key known.product_key-s1.result.1 known.product_key-s2.result.1 in
+    let ended : rest ≡ [] = elim ending [
+      | inl (step, _) ↦ step.lower.0
+      | inr (_, _, (is, _, _)) ↦ absurd (cc only (is, known.if-not-all.is))
+    ] in
+    let (a_fine, (b_fine, (c_fine, (d_fine, _)))) : AllFinite (known.args.a1 ∷ (known.args.b1 ∷ (known.args.a2 ∷ (known.args.b2 ∷ [])))) =
+      subst AllFinite known.into_iter.ensures.value
+        (all_finite _ (λ _ _ _ _ _ it. sym it.lower) known.into_iter.result _ _ runs ended) in
+    let signs : known.cmp.result ≡ int_cmp s known.product_key-s2.result.0 = known.cmp.ensures.value in
+    let is : known.match-cmp.value ≡ answer (int_cmp s known.product_key-s2.result.0) keys s =
+      elim known.match-cmp.branch [
+        | inl less ↦ less.value-is ∙ ap (λ o. answer o keys s) (sym less.in-Less.is ∙ signs)
+        | inr (inl greater) ↦ greater.value-is ∙ ap (λ o. answer o keys s) (sym greater.in-Greater.is ∙ signs)
+        | inr (inr equal) ↦
+            let order : equal.cmp-in-Equal.result ≡ keys = equal.cmp-in-Equal.ensures.value in
+            let tied : answer Equal keys s ≡ answer (int_cmp s known.product_key-s2.result.0) keys s =
+              ap (λ o. answer o keys s) (sym equal.in-Equal.is ∙ signs) in
+            equal.value-is
+            ∙ elim equal.match-cmp-in-Equal.branch [
+                | inl less ↦ less.value-is ∙ ap (λ o. answer Equal o s) (sym less.in-Less-cmp.is ∙ order)
+                | inr (inl same) ↦ same.value-is ∙ ap (λ o. answer Equal o s) (sym same.in-Equal-cmp.is ∙ order)
+                | inr (inr greater) ↦
+                    greater.value-is ∙ ap (λ o. answer Equal o s) (sym greater.in-Greater-cmp.is ∙ order)
+              ]
+            ∙ tied
+      ] in
+    (a_fine, b_fine, c_fine, d_fine,
+      subst (λ r. IsSignOf r (Q.◌-◌ (Q.◌*◌ (val known.args.a1) (val known.args.b1)) (Q.◌*◌ (val known.args.a2) (val known.args.b2)))) (sym is)
+        (sign_by_keys _ _ s known.product_key-s2.result.0 known.product_key-s1.result.1 known.product_key-s2.result.1
+          (known.product_key-s1.ensures.value a_fine b_fine)
+          (known.product_key-s2.ensures.value c_fine d_fine)))
+
+pub interval-rounded-impl-Ivl-is_finite-returns : needs.interval-rounded-impl-Ivl-is_finite-returns-goal
+interval-rounded-impl-Ivl-is_finite-returns known tells =
+    elim known.after-if-is_finite.branch [
+      | inl way ↦
+          let lo_fine = finite known.is_finite.ensures.value way.if-is_finite.is in
+          let hi_fine = finite way.is_finite-then-is_finite.ensures.value way.if-is_finite-then-is_finite.is in
+          (lo_fine, hi_fine, in_order _ _ lo_fine hi_fine way.if-lo-hi.is)
+      | inr way ↦ absurd (cc only (tells, way.value-is))
+    ]
+
+pub interval-rounded-impl-Ivl-mag-returns : needs.interval-rounded-impl-Ivl-mag-returns-goal
+interval-rounded-impl-Ivl-mag-returns known ends =
+    most_size known.args.self _ _ _ known.abs.ensures.value known.abs-2.ensures.value known.cmax.ensures.value ends
+
+pub interval-rounded-impl-Ivl-hull-returns : needs.interval-rounded-impl-Ivl-hull-returns-goal
+interval-rounded-impl-Ivl-hull-returns known lo_number hi_number q inside =
+    let a = known.args.self in
+    let b = known.args.b in
+    (subst (λ x. IsBelow x q) (sym (known.new.ensures.value.0 ∙ known.cmin.ensures.value))
+        (hull_below a.lo b.lo q lo_number (elim inside [ | inl a ↦ inl a.0 | inr b ↦ inr b.0 ])),
+      subst (λ x. IsAbove x q) (sym (known.new.ensures.value.1 ∙ known.cmax.ensures.value))
+        (hull_above a.hi b.hi q hi_number (elim inside [ | inl a ↦ inl a.1 | inr b ↦ inr b.1 ])))
+
+pub interval-rounded-impl-Ivl-is_positive-returns : needs.interval-rounded-impl-Ivl-is_positive-returns-goal
+interval-rounded-impl-Ivl-is_positive-returns known tells q inside = positive_low known.args.self tells q inside
+
+pub interval-rounded-impl-Ivl-mig-returns : needs.interval-rounded-impl-Ivl-mig-returns-goal
+interval-rounded-impl-Ivl-mig-returns known ends =
+    let i = known.args.self in
+    elim known.if-lo-gt0.branch [
+      | inl way ↦ subst⁻¹ (IsLeastSize i) way.value-is (λ ends. least_low i way.if-lo-gt0.is ends) ends
+      | inr way ↦ subst⁻¹ (IsLeastSize i) way.value-is (λ ends. elim way.if-hi-lt0.branch [
+          | inl way ↦ subst⁻¹ (IsLeastSize i) way.value-is (λ ends. least_high i way.if-hi-lt0.is ends) ends
+          | inr way ↦ subst⁻¹ (IsLeastSize i) way.value-is (λ ends. least_none i ends) ends
+        ]) ends
+    ]
+
+pub interval-rounded-impl-Ivl-square-returns-then-not-is_finite : needs.interval-rounded-impl-Ivl-square-returns-then-not-is_finite-goal
+interval-rounded-impl-Ivl-square-returns-then-not-is_finite known q _ = whole_holds _ (Q.◌*◌ q q) known.whole.ensures.value
+
+pub interval-rounded-impl-Ivl-square-returns : needs.interval-rounded-impl-Ivl-square-returns-goal
+interval-rounded-impl-Ivl-square-returns known q inside =
+    let ends = known.is_finite.ensures.value known.if-not-is_finite.is in
+    let (a_fine, a_side, a_least) = known.mig.ensures.value ends in
+    let (b_fine, b_side, b_least) = known.mig-2.ensures.value ends in
+    let (c_fine, c_side, c_most) = known.mag.ensures.value ends in
+    let (d_fine, d_side, d_most) = known.mag-2.ensures.value ends in
+    let low = known.mul-lower.ensures.value _ _ (at_itself _ _ known.from.ensures.value a_fine) (at_itself _ _ known.from-2.ensures.value b_fine) in
+    let high = known.mul-upper.ensures.value _ _ (at_itself _ _ known.from-3.ensures.value c_fine) (at_itself _ _ known.from-4.ensures.value d_fine) in
+    (subst⁻¹ (λ x. IsBelow x (Q.◌*◌ q q)) known.new.ensures.value.0
+        (not_negative _ _ _ known.max.ensures.value (square_side q)
+          (lower_still _ _ _ ((squared q _ _ a_side b_side).0 (a_least q inside) (b_least q inside)) low.0)),
+      subst⁻¹ (λ x. IsAbove x (Q.◌*◌ q q)) known.new.ensures.value.1
+        (upper_still _ _ _ ((squared q _ _ c_side d_side).1 (c_most q inside) (d_most q inside)) high.1))
+
+pub interval-rounded-impl-Ivl-mul_f64-returns-then-is_finite : needs.interval-rounded-impl-Ivl-mul_f64-returns-then-is_finite-goal
+interval-rounded-impl-Ivl-mul_f64-returns-then-is_finite known fine q _ =
+    by_nothing known.new.result known.args.s q known.new.ensures.value known.if-s-eq0.is fine
+
+pub interval-rounded-impl-Ivl-mul_f64-returns-then-is_nan : needs.interval-rounded-impl-Ivl-mul_f64-returns-then-is_nan-goal
+interval-rounded-impl-Ivl-mul_f64-returns-then-is_nan known _ q _ = whole_holds _ (Q.◌*◌ q (val known.args.s)) known.whole.ensures.value
+
+pub interval-rounded-impl-Ivl-mul_f64-returns : needs.interval-rounded-impl-Ivl-mul_f64-returns-goal
+interval-rounded-impl-Ivl-mul_f64-returns known fine q inside =
+    let s = known.args.s in
+    let (first, second) =
+      two_span _ _ known.cmin.result known.cmax.result
+        (sym known.is_nan-else-is_nan.ensures.value ∙ known.if-is_nan-else-is_nan.is)
+        known.cmin.ensures.value known.cmax.ensures.value in
+    let at_lo = known.product-p0.ensures.value in
+    let at_hi = known.product-p1.ensures.value in
+    let (low, high) =
+      by_corners known.args.self (point s) _ _ _ _ _ _ at_lo at_lo at_hi at_hi known.cmin.range.0 known.cmax.range.0
+        (first, first, second, second) q (val s) inside (at_point s fine) in
+    enclosed known.checked.ensures.value (Q.◌*◌ q (val s)) low high
+
+pub interval-rounded-impl-From-f64-for-Ivl-from-returns : needs.interval-rounded-impl-From-f64-for-Ivl-from-returns-goal
+interval-rounded-impl-From-f64-for-Ivl-from-returns _ = (refl, refl)
+
+pub interval-rounded-impl-Ivl-outward_ulp-returns : needs.interval-rounded-impl-Ivl-outward_ulp-returns-goal
+interval-rounded-impl-Ivl-outward_ulp-returns known =
+    elim known.after-if-is_finite.branch [
+      | inl way ↦
+          let lo_fine = finite known.is_finite.ensures.value way.if-is_finite.is in
+          let hi_fine = finite way.is_finite-then-is_finite.ensures.value way.if-is_finite-then-is_finite.is in
+          rw way.value-is (
+            λ q t near from. subst⁻¹ (λ x. IsBelow x q) way.new.ensures.value.0
+              (lets_in_below known.args.lo way.next_up.result known.ranges.lo.0 way.next_up.range.0 lo_fine
+                way.next_up.ensures.value q t near (from lo_fine)),
+            λ q t near to. subst⁻¹ (λ x. IsAbove x q) way.new.ensures.value.1
+              (lets_in known.args.hi way.next_up-then-lo-hi.result known.ranges.hi.0 way.next_up-then-lo-hi.range.0 hi_fine
+                way.next_up-then-lo-hi.ensures.value q t near (to hi_fine)))
+      | inr way ↦
+          let all = λ (q : ℚ). whole_holds way.whole.result q way.whole.ensures.value in
+          rw way.value-is (λ q _ _ _. (all q).0, λ q _ _ _. (all q).1)
+    ]
+
+pub interval-rounded-impl-Ivl-is_same-returns : needs.interval-rounded-impl-Ivl-is_same-returns-goal
+interval-rounded-impl-Ivl-is_same-returns known tells =
+    elim known.after-if-lo-lo.branch [
+      | inl way ↦ (way.if-lo-lo.is, way.if-hi-hi.is)
+      | inr way ↦ absurd (false≢true (sym way.value-is ∙ tells))
+    ]
+
+pub interval-rounded-impl-Ivl-add_ulp-returns : needs.interval-rounded-impl-Ivl-add_ulp-returns-goal
+interval-rounded-impl-Ivl-add_ulp-returns known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    elim known.after-if-not-is_finite.branch [
+      | inl way ↦ rw way.value-is (whole_holds way.whole.result (Q.◌+◌ p q) way.whole.ensures.value)
+      | inr way ↦
+          let a_ends = known.is_finite.ensures.value way.if-not-is_finite.is in
+          let b_ends = way.is_finite-else-not-is_finite.ensures.value way.if-not-is_finite-else-not-is_finite.is in
+          rw way.value-is
+            (elim way.if-is_same.branch [
+              | inl same ↦
+                  let none : p ≡ 𝟘 =
+                    only_zero a way.from.result p a_ends (way.is_same.ensures.value same.if-is_same.is)
+                      way.from.ensures.value left in
+                  rw same.value-is (subst⁻¹ (Holds b) (lin none (reify atom) unfold follows in tt) right)
+              | inr other ↦ rw other.value-is
+                  (elim other.if-is_same-else-is_same.branch [
+                    | inl same ↦
+                        let none : q ≡ 𝟘 =
+                          only_zero b other.from-else-is_same.result q b_ends
+                            (other.is_same-else-is_same.ensures.value same.if-is_same-else-is_same.is)
+                            other.from-else-is_same.ensures.value right in
+                        rw same.value-is (subst⁻¹ (Holds a) (lin none (reify atom) unfold follows in tt) left)
+                    | inr both ↦ rw both.value-is
+                        (rounded_in both.outward_ulp.ensures.value (Q.◌+◌ p q)
+                          (sum_rounds_from a.lo b.lo _ known.ranges.self-lo.0 known.ranges.b-lo.0 both.add.ensures.value p q left.0 right.0)
+                          (sum_rounds_to a.hi b.hi _ known.ranges.self-hi.0 known.ranges.b-hi.0 both.add-else-is_same.ensures.value p q left.1 right.1))
+                  ])
+            ])
+    ]
+
+pub interval-rounded-impl-Ivl-sub_ulp-returns : needs.interval-rounded-impl-Ivl-sub_ulp-returns-goal
+interval-rounded-impl-Ivl-sub_ulp-returns known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    elim known.after-if-not-is_finite.branch [
+      | inl way ↦ rw way.value-is (whole_holds way.whole.result (Q.◌-◌ p q) way.whole.ensures.value)
+      | inr way ↦
+          let a_ends = known.is_finite.ensures.value way.if-not-is_finite.is in
+          let b_ends = way.is_finite-else-not-is_finite.ensures.value way.if-not-is_finite-else-not-is_finite.is in
+          rw way.value-is
+            (elim way.after-if-lo-hi.branch [
+              | inl same ↦ rw same.value-is
+                  (holds_zero same.from.result (Q.◌-◌ p q) same.from.ensures.value
+                    (no_difference a b p q a_ends b_ends same.if-lo-hi.is (same.is_same.ensures.value same.if-is_same.is)
+                      left right))
+              | inr other ↦ rw other.value-is
+                  (elim other.if-is_same-else-lo-hi.branch [
+                    | inl zero ↦
+                        let none : q ≡ 𝟘 =
+                          only_zero b other.from-else-lo-hi.result q b_ends
+                            (other.is_same-else-lo-hi.ensures.value zero.if-is_same-else-lo-hi.is)
+                            other.from-else-lo-hi.ensures.value right in
+                        rw zero.value-is (subst⁻¹ (Holds a) (lin none (reify atom) unfold follows in tt) left)
+                    | inr both ↦ rw both.value-is
+                        (rounded_in both.outward_ulp.ensures.value (Q.◌-◌ p q)
+                          (difference_rounds_from a.lo b.hi _ known.ranges.self-lo.0 known.ranges.b-hi.0 both.sub.ensures.value
+                            p q left.0 right.1)
+                          (difference_rounds_to a.hi b.lo _ known.ranges.self-hi.0 known.ranges.b-lo.0
+                            both.sub-else-is_same.ensures.value p q left.1 right.0))
+                  ])
+            ])
+    ]
+
+pub interval-rounded-impl-Ivl-mul_ulp-returns-then-not-is_finite : needs.interval-rounded-impl-Ivl-mul_ulp-returns-then-not-is_finite-goal
+interval-rounded-impl-Ivl-mul_ulp-returns-then-not-is_finite known p q _ _ = whole_holds _ (Q.◌*◌ p q) known.whole.ensures.value
+
+pub interval-rounded-impl-Ivl-mul_ulp-returns : needs.interval-rounded-impl-Ivl-mul_ulp-returns-goal
+interval-rounded-impl-Ivl-mul_ulp-returns known p q left right =
+    let a = known.args.self in
+    let b = known.args.b in
+    let a_ends = known.is_finite.ensures.value known.if-not-is_finite.is in
+    let b_ends = known.is_finite-else-not-is_finite.ensures.value known.if-not-is_finite-else-not-is_finite.is in
+    let ll = product_rounds a.lo b.lo _ known.ranges.self-lo.0 known.ranges.b-lo.0 a_ends.0 b_ends.0 known.mul.ensures.value in
+    let lh = product_rounds a.lo b.hi _ known.ranges.self-lo.0 known.ranges.b-hi.0 a_ends.0 b_ends.1 known.mul-2.ensures.value in
+    let hl = product_rounds a.hi b.lo _ known.ranges.self-hi.0 known.ranges.b-lo.0 a_ends.1 b_ends.0 known.mul-3.ensures.value in
+    let hh = product_rounds a.hi b.hi _ known.ranges.self-hi.0 known.ranges.b-hi.0 a_ends.1 b_ends.1 known.mul-4.ensures.value in
+    let least = folds {h = F.least} known.fold.ensures.value (items known.into_iter.ensures.value) grind in
+    let greatest = folds {h = F.greatest} known.fold-2.ensures.value (items known.into_iter-2.ensures.value) grind in
+    rounded_in known.outward_ulp.ensures.value (Q.◌*◌ p q)
+      (product_rounds_from a b _ _ _ _ known.fold.result (ll, lh, hl, hh) a_ends b_ends known.fold.range.0 p q left right
+        (least_of _ _ _ _ (is_number _ _ ll) (is_number _ _ lh) (is_number _ _ hl) (is_number _ _ hh) _ least))
+      (product_rounds_to a b _ _ _ _ known.fold-2.result (ll, lh, hl, hh) a_ends b_ends known.fold-2.range.0 p q left right
+        (greatest_of _ _ _ _ (is_number _ _ ll) (is_number _ _ lh) (is_number _ _ hl) (is_number _ _ hh) _ greatest))
+
+pub interval-rounded-impl-Ivl-mul_ulp-returns-then-is_same : needs.interval-rounded-impl-Ivl-mul_ulp-returns-then-is_same-goal
+interval-rounded-impl-Ivl-mul_ulp-returns-then-is_same known p q left right =
+    let a_ends = known.is_finite.ensures.value known.if-not-is_finite.is in
+    let b_ends = known.is_finite-else-not-is_finite.ensures.value known.if-not-is_finite-else-not-is_finite.is in
+    holds_zero known.from-then-is_same.result (Q.◌*◌ p q) known.from-then-is_same.ensures.value
+      (elim known.after-if-is_same-2.branch [
+        | inl same ↦
+            ap (λ p. Q.◌*◌ p q)
+              (only_zero known.args.self known.from.result p a_ends (known.is_same.ensures.value same.if-is_same.is)
+                known.from.ensures.value left)
+            ∙ lin tt (reify atom) unfold follows in tt
+        | inr other ↦
+            ap (λ q. Q.◌*◌ p q)
+              (only_zero known.args.b other.from-else-is_same.result q b_ends
+                (other.is_same-else-is_same.ensures.value other.if-is_same-else-is_same.is)
+                other.from-else-is_same.ensures.value right)
+            ∙ lin tt (reify atom) unfold follows in tt
+      ])
+
+pub interval-rounded-impl-Ivl-mul_ulp-returns-then-is_same-2 : needs.interval-rounded-impl-Ivl-mul_ulp-returns-then-is_same-2-goal
+interval-rounded-impl-Ivl-mul_ulp-returns-then-is_same-2 known p q left right =
+    let a_ends = known.is_finite.ensures.value known.if-not-is_finite.is in
+    let single =
+      only_one known.args.self known.from-2.result p a_ends (known.is_same-2.ensures.value known.if-is_same-2.is)
+        known.from-2.ensures.value left in
+    subst⁻¹ (Holds known.args.b) (ap (λ p. Q.◌*◌ p q) single ∙ lin tt (reify atom) unfold follows in tt) right
+
+pub interval-rounded-impl-Ivl-mul_ulp-returns-then-is_same-3 : needs.interval-rounded-impl-Ivl-mul_ulp-returns-then-is_same-3-goal
+interval-rounded-impl-Ivl-mul_ulp-returns-then-is_same-3 known p q left right =
+    let b_ends = known.is_finite-else-not-is_finite.ensures.value known.if-not-is_finite-else-not-is_finite.is in
+    let single =
+      only_one known.args.b known.from-3.result q b_ends (known.is_same-3.ensures.value known.if-is_same-3.is)
+        known.from-3.ensures.value right in
+    subst⁻¹ (Holds known.args.self) (ap (λ q. Q.◌*◌ p q) single ∙ lin tt (reify atom) unfold follows in tt) left
+
+pub interval-rounded-impl-Ivl-div_ulp-returns-then-not-excludes_zero : needs.interval-rounded-impl-Ivl-div_ulp-returns-then-not-excludes_zero-goal
+interval-rounded-impl-Ivl-div_ulp-returns-then-not-excludes_zero known _ _ r _ _ _ =
+    whole_holds known.whole.result r known.whole.ensures.value
+
+pub interval-rounded-impl-Ivl-div_ulp-returns-then-is_same : needs.interval-rounded-impl-Ivl-div_ulp-returns-then-is_same-goal
+interval-rounded-impl-Ivl-div_ulp-returns-then-is_same known p q r left right is =
+    let a = known.args.self in
+    let b = known.args.b in
+    let a_ends = known.is_finite.ensures.value known.if-not-is_finite.is in
+    let b_ends = known.is_finite-else-not-is_finite.ensures.value known.if-not-is_finite-else-not-is_finite.is in
+    let side = on_a_side b b_ends (elim known.after-if-lo-gt0.branch [
+        | inl way ↦ elim way.after-if-lo-gt0-2.branch [
+            | inl above ↦ inl above.if-lo-gt0.is
+            | inr below ↦ inr below.if-hi-lt0.is
+          ]
+        | inr way ↦ absurd (false≢true (sym way.excludes_zero-is ∙ known.if-not-excludes_zero.is))
+      ]) in
+    let same : r ≡ p =
+      elim known.after-if-is_same-2.branch [
+        | inl zero ↦
+            let none =
+              only_zero a known.from.result p a_ends (known.is_same.ensures.value zero.if-is_same.is)
+                known.from.ensures.value left in
+            same_by_either r p q (val b.lo) (val b.hi) side (from_low b b_ends q right) (to_high b b_ends q right)
+              (lin (is & none & multiple q none) (reify atom) unfold follows in tt)
+        | inr other ↦
+            let single =
+              only_one b other.from-else-is_same.result q b_ends
+                (other.is_same-else-is_same.ensures.value other.if-is_same-else-is_same.is)
+                other.from-else-is_same.ensures.value right in
+            lin (is & multiple r single) (reify atom) unfold follows in tt
+      ] in
+    subst⁻¹ (Holds a) same left
+
+pub interval-rounded-impl-Ivl-div_ulp-returns-then-is_same-2 : needs.interval-rounded-impl-Ivl-div_ulp-returns-then-is_same-2-goal
+interval-rounded-impl-Ivl-div_ulp-returns-then-is_same-2 known p q r left right is =
+    let a = known.args.self in
+    let b = known.args.b in
+    let a_ends = known.is_finite.ensures.value known.if-not-is_finite.is in
+    let b_ends = known.is_finite-else-not-is_finite.ensures.value known.if-not-is_finite-else-not-is_finite.is in
+    let side = on_a_side b b_ends (elim known.after-if-lo-gt0.branch [
+        | inl way ↦ elim way.after-if-lo-gt0-2.branch [
+            | inl above ↦ inl above.if-lo-gt0.is
+            | inr below ↦ inr below.if-hi-lt0.is
+          ]
+        | inr way ↦ absurd (false≢true (sym way.excludes_zero-is ∙ known.if-not-excludes_zero.is))
+      ]) in
+    let none =
+      no_difference a b p q a_ends b_ends known.if-lo-hi.is
+        (known.is_same-then-lo-hi.ensures.value known.if-is_same-then-lo-hi.is) left right in
+    holds_one known.from-then-is_same.result r known.from-then-is_same.ensures.value
+      (same_by_either r (Q.nat 1) q (val b.lo) (val b.hi) side (from_low b b_ends q right) (to_high b b_ends q right)
+        (lin (is & none) (reify atom) unfold follows in tt))
+
+pub interval-rounded-impl-Ivl-div_ulp-returns : needs.interval-rounded-impl-Ivl-div_ulp-returns-goal
+interval-rounded-impl-Ivl-div_ulp-returns known p q r left right is =
+    let a = known.args.self in
+    let b = known.args.b in
+    let a_ends = known.is_finite.ensures.value known.if-not-is_finite.is in
+    let b_ends = known.is_finite-else-not-is_finite.ensures.value known.if-not-is_finite-else-not-is_finite.is in
+    let side = on_a_side b b_ends (elim known.after-if-lo-gt0.branch [
+        | inl way ↦ elim way.after-if-lo-gt0-2.branch [
+            | inl above ↦ inl above.if-lo-gt0.is
+            | inr below ↦ inr below.if-hi-lt0.is
+          ]
+        | inr way ↦ absurd (false≢true (sym way.excludes_zero-is ∙ known.if-not-excludes_zero.is))
+      ]) in
+    let (lo_nonzero, hi_nonzero) = nonzero_ends b b_ends side in
+    let ll = quotient_rounds a.lo b.lo _ known.ranges.self-lo.0 known.ranges.b-lo.0 a_ends.0 b_ends.0 lo_nonzero known.div.ensures.value in
+    let lh = quotient_rounds a.lo b.hi _ known.ranges.self-lo.0 known.ranges.b-hi.0 a_ends.0 b_ends.1 hi_nonzero known.div-2.ensures.value in
+    let hl = quotient_rounds a.hi b.lo _ known.ranges.self-hi.0 known.ranges.b-lo.0 a_ends.1 b_ends.0 lo_nonzero known.div-3.ensures.value in
+    let hh = quotient_rounds a.hi b.hi _ known.ranges.self-hi.0 known.ranges.b-hi.0 a_ends.1 b_ends.1 hi_nonzero known.div-4.ensures.value in
+    let least = folds {h = F.least} known.fold.ensures.value (items known.into_iter.ensures.value) grind in
+    let greatest = folds {h = F.greatest} known.fold-2.ensures.value (items known.into_iter-2.ensures.value) grind in
+    rounded_in known.outward_ulp.ensures.value r
+      (quotient_rounds_from a b _ _ _ _ known.fold.result (ll, lh, hl, hh) a_ends b_ends side known.fold.range.0 p q r left right is
+        (least_of _ _ _ _ (is_number _ _ ll) (is_number _ _ lh) (is_number _ _ hl) (is_number _ _ hh) _ least))
+      (quotient_rounds_to a b _ _ _ _ known.fold-2.result (ll, lh, hl, hh) a_ends b_ends side known.fold-2.range.0 p q r left right is
+        (greatest_of _ _ _ _ (is_number _ _ ll) (is_number _ _ lh) (is_number _ _ hl) (is_number _ _ hh) _ greatest))
+
+-- ---- Vectors of intervals
+
+pub interval-box3-add-returns : needs.interval-box3-add-returns-goal
+interval-box3-add-returns known x y z u v w a_in b_in =
+    let (x_in, y_in, z_in) = apart known.args.parameter_1 _ _ _ known.element-parameter_1.is known.element-parameter_1-2.is known.element-parameter_1-3.is x y z a_in in
+    let (u_in, v_in, w_in) = apart known.args.parameter_2 _ _ _ known.element-parameter_2.is known.element-parameter_2-2.is known.element-parameter_2-3.is u v w b_in in
+    (known.add.ensures.value x u x_in u_in, known.add-2.ensures.value y v y_in v_in, known.add-3.ensures.value z w z_in w_in)
+
+pub interval-box3-subtract-returns : needs.interval-box3-subtract-returns-goal
+interval-box3-subtract-returns known x y z u v w a_in b_in =
+    let (x_in, y_in, z_in) = apart known.args.parameter_1 _ _ _ known.element-parameter_1.is known.element-parameter_1-2.is known.element-parameter_1-3.is x y z a_in in
+    let (u_in, v_in, w_in) = apart known.args.parameter_2 _ _ _ known.element-parameter_2.is known.element-parameter_2-2.is known.element-parameter_2-3.is u v w b_in in
+    (known.sub.ensures.value x u x_in u_in, known.sub-2.ensures.value y v y_in v_in, known.sub-3.ensures.value z w z_in w_in)
+
+pub interval-box3-dot-returns : needs.interval-box3-dot-returns-goal
+interval-box3-dot-returns known x y z u v w a_in b_in =
+    let (x_in, y_in, z_in) = apart known.args.parameter_1 _ _ _ known.element-parameter_1.is known.element-parameter_1-2.is known.element-parameter_1-3.is x y z a_in in
+    let (u_in, v_in, w_in) = apart known.args.parameter_2 _ _ _ known.element-parameter_2.is known.element-parameter_2-2.is known.element-parameter_2-3.is u v w b_in in
+    known.add-2.ensures.value _ _
+      (known.add.ensures.value _ _ (known.mul.ensures.value x u x_in u_in) (known.mul-2.ensures.value y v y_in v_in))
+      (known.mul-3.ensures.value z w z_in w_in)
+
+pub interval-box3-cross-returns : needs.interval-box3-cross-returns-goal
+interval-box3-cross-returns known x y z u v w a_in b_in =
+    let (x_in, y_in, z_in) = apart known.args.parameter_1 _ _ _ known.element-parameter_1.is known.element-parameter_1-2.is known.element-parameter_1-3.is x y z a_in in
+    let (u_in, v_in, w_in) = apart known.args.parameter_2 _ _ _ known.element-parameter_2.is known.element-parameter_2-2.is known.element-parameter_2-3.is u v w b_in in
+    (known.sub.ensures.value _ _ (known.mul.ensures.value y w y_in w_in) (known.mul-2.ensures.value z v z_in v_in),
+      known.sub-2.ensures.value _ _ (known.mul-3.ensures.value z u z_in u_in) (known.mul-4.ensures.value x w x_in w_in),
+      known.sub-3.ensures.value _ _ (known.mul-5.ensures.value x v x_in v_in) (known.mul-6.ensures.value y u y_in u_in))
+
+pub interval-box3-boxed-returns : needs.interval-box3-boxed-returns-goal
+interval-box3-boxed-returns known =
+    let (x, y, z, i, j, k, is, new_is, i_is, j_is, k_is) =
+      each_of _ (λ _. ⊤) (λ x i. (i.lo ≡ x) × (i.hi ≡ x)) (λ _ _ _ _ _ is. (tt, is.lower)) _ _ _ known.ranges.coordinates-length tt known.map.ensures.value in
+    rw (is, new_is) (λ x_fine y_fine z_fine. (at_itself x i i_is x_fine, at_itself y j j_is y_fine, at_itself z k k_is z_fine))
+
+pub interval-box3-scale-returns : needs.interval-box3-scale-returns-goal
+interval-box3-scale-returns known x y z k a_in k_in =
+    let (a, b, c, i, j, l, is, new_is, i_is, j_is, l_is) =
+      each_of _ (λ state. state.scalar.now ≡ known.args.scalar) (λ i result. HoldsProducts i known.args.scalar result) 
+        (λ state next item result good step. (rw step.lower.end-value good, rw (step.lower.self-returns, sym good) step.lower.mul.ensures))
+        _ _ _ known.ranges.vector-length refl known.map.ensures.value in
+    let (x_in, y_in, z_in) = rw is at a_in in
+    rw new_is (i_is x k x_in k_in, j_is y k y_in k_in, l_is z k z_in k_in)
+
+pub interval-box3-norm_squared-returns : needs.interval-box3-norm_squared-returns-goal
+interval-box3-norm_squared-returns known x y z a_in =
+    let (a, b, c, i, j, k, is, new_is, i_is, j_is, k_is) =
+      each_of _ (λ _. ⊤) Squares (λ _ _ _ _ _ is. (tt, is.lower)) _ _ _ known.ranges.vector-length tt known.map-x.ensures.value in
+    let (x_in, y_in, z_in) = rw is at a_in in
+    let (first, second, third) = apart known.map-x.result _ _ _ known.element-value.is known.element-value-2.is known.element-value-3.is _ _ _
+      (rw new_is (i_is x x_in, j_is y y_in, k_is z z_in)) in
+    let (low, high) = known.add-sum.ensures.value _ _ (known.add.ensures.value _ _ first second) third in
+    (rw (known.new.ensures.value.0) (not_below_zero _ _ _ known.max.ensures.value low (squares_nonneg x y z)), rw (known.new.ensures.value.1) high)
+
+-- ---- Roots
+
+pub vector-non_negative_sqrt-returns : needs.vector-non_negative_sqrt-returns-goal
+vector-non_negative_sqrt-returns known =
+    elim known.if-x-le0.branch [
+      | inl under ↦ rw (under.value-is, under.if-x-le0.is) refl
+      | inr over ↦ rw (over.value-is, over.if-x-le0.is) over.sqrt.ensures.value
+    ]
+
+pub interval-rounded-impl-Ivl-sqrt-returns-then-not-has_non_negative : needs.interval-rounded-impl-Ivl-sqrt-returns-then-not-has_non_negative-goal
+interval-rounded-impl-Ivl-sqrt-returns-then-not-has_non_negative known _ r _ _ =
+    let all = whole_holds _ r known.whole.ensures.value in
+    (λ _. all.0, λ _. all.1)
+
+pub interval-rounded-impl-Ivl-sqrt-returns : needs.interval-rounded-impl-Ivl-sqrt-returns-goal
+interval-rounded-impl-Ivl-sqrt-returns known q r inside side =
+    let i = known.args.self in
+    let (below, above) = known.checked.ensures.value in
+    (λ under. below r (root_comes_below _ _ r known.non_negative_sqrt.ensures.value side
+        (at_least_none i.lo known.cmax.result (Q.◌*◌ r r) known.cmax.ensures.value (square_side r)
+          (lower_still i.lo q (Q.◌*◌ r r) under inside.0))),
+      λ over. above r (root_comes_above i.hi _ r known.non_negative_sqrt-2.ensures.value
+        (upper_still i.hi q (Q.◌*◌ r r) over inside.1)))
+
+pub interval-box3-norm-returns : needs.interval-box3-norm-returns-goal
+interval-box3-norm-returns known x y z r a_in side =
+    known.sqrt.ensures.value _ r (known.norm_squared.ensures.value x y z a_in) side
+
+pub interval-rounded-impl-Ivl-sqrt_ulp-returns-then-hi-lt0 : needs.interval-rounded-impl-Ivl-sqrt_ulp-returns-then-hi-lt0-goal
+interval-rounded-impl-Ivl-sqrt_ulp-returns-then-hi-lt0 known _ r _ _ =
+    let all = whole_holds _ r known.whole.ensures.value in
+    (λ _. all.0, λ _. all.1)
+
+pub interval-rounded-impl-Ivl-sqrt_ulp-returns-then-hi-eq0 : needs.interval-rounded-impl-Ivl-sqrt_ulp-returns-then-hi-eq0-goal
+interval-rounded-impl-Ivl-sqrt_ulp-returns-then-hi-eq0 known q r inside side =
+    let i = known.args.self in
+    let ends = known.is_finite.ensures.value known.if-not-is_finite.is in
+    let (lo_is, hi_is) = known.from.ensures.value in
+    (λ _. subst⁻¹ (λ x. IsBelow x r) lo_is (lin (none_value & side) (reify atom) unfold follows in tt),
+      λ over. subst⁻¹ (λ x. IsAbove x r) hi_is
+        (lin (none_value & no_more r (under_none i.hi (Q.◌*◌ r r) (at_most_none i.hi ends.1 known.if-hi-eq0.is)
+            (upper_still i.hi q (Q.◌*◌ r r) over inside.1)))
+          (reify atom) unfold follows in tt))
+
+pub interval-rounded-impl-Ivl-sqrt_ulp-returns : needs.interval-rounded-impl-Ivl-sqrt_ulp-returns-goal
+interval-rounded-impl-Ivl-sqrt_ulp-returns known q r inside side =
+    let i = known.args.self in
+    let (below, above) = known.outward_ulp-root.ensures.value in
+    (λ under.
+        let (t, near, from) = root_from i.lo _ r known.non_negative_sqrt.ensures.value side
+          (lower_still i.lo q (Q.◌*◌ r r) under inside.0) in
+        subst⁻¹ (λ x. IsBelow x r) known.new.ensures.value.0
+          (not_below_zero _ _ _ known.max.ensures.value (below r t near from) side),
+      λ over.
+        let (t, near, to) = root_to i.hi _ r known.non_negative_sqrt-2.ensures.value
+          (upper_still i.hi q (Q.◌*◌ r r) over inside.1) in
+        subst⁻¹ (λ x. IsAbove x r) known.new.ensures.value.1 (above r t near to))
+
+pub interval-rounded-norm3_upper-returns-then-not-all : needs.interval-rounded-norm3_upper-returns-then-not-all-goal
+interval-rounded-norm3_upper-returns-then-not-all known = by_three known.args.v _ (λ _ _ _ _ _ _ _ _ _ _. tt)
+
+pub interval-rounded-norm3_upper-returns-then-m-eq0 : needs.interval-rounded-norm3_upper-returns-then-m-eq0-goal
+interval-rounded-norm3_upper-returns-then-m-eq0 known =
+    by_three known.args.v _ λ x y z is x_fine y_fine z_fine r side less.
+      let (x_is, y_is, z_is) = these known.args.v x y z _ _ _ is known.element-v.is known.element-v-2.is known.element-v-3.is in
+      let sizes = sized x y z _ _ _ _ _ (known.abs.ensures.value ∙ ap (with_sign false) x_is)
+        (known.abs-2.ensures.value ∙ ap (with_sign false) y_is) (known.abs-3.ensures.value ∙ ap (with_sign false) z_is)
+        known.max.ensures.value known.max-m.ensures.value x_fine y_fine z_fine in
+      lin (none_value & all_none sizes known.if-m-eq0.is r less) (reify atom) unfold follows in tt
+
+pub interval-rounded-norm3_upper-returns : needs.interval-rounded-norm3_upper-returns-goal
+interval-rounded-norm3_upper-returns known =
+    by_three known.args.v _ λ x y z is x_fine y_fine z_fine r side less.
+      let (x_is, y_is, z_is) = these known.args.v x y z _ _ _ is known.element-v.is known.element-v-2.is known.element-v-3.is in
+      let sizes = sized x y z _ _ _ _ _ (known.abs.ensures.value ∙ ap (with_sign false) x_is)
+        (known.abs-2.ensures.value ∙ ap (with_sign false) y_is) (known.abs-3.ensures.value ∙ ap (with_sign false) z_is)
+        known.max.ensures.value known.max-m.ensures.value x_fine y_fine z_fine in
+      let i_from = known.squared.ensures.value.lower in
+      let j_from = known.squared-2.ensures.value.lower in
+      let k_from = known.squared-3.ensures.value.lower in
+      is_bound sizes _ _ _ _ _ _ _ _ known.from-scale.ensures.value known.if-m-eq0.is
+        (squared_is _ _ _ _ _ _ _ _ _ known.abs.ensures.value i_from.abs.ensures sizes.a_is.0 sizes.fine i_from.from.ensures
+          known.from-scale.ensures.value i_from.div_ulp-t.ensures i_from.mul_ulp.ensures i_from.self-returns)
+        (squared_is _ _ _ _ _ _ _ _ _ known.abs-2.ensures.value j_from.abs.ensures sizes.b_is.0 sizes.fine j_from.from.ensures
+          known.from-scale.ensures.value j_from.div_ulp-t.ensures j_from.mul_ulp.ensures j_from.self-returns)
+        (squared_is _ _ _ _ _ _ _ _ _ known.abs-3.ensures.value k_from.abs.ensures sizes.c_is.0 sizes.fine k_from.from.ensures
+          known.from-scale.ensures.value k_from.div_ulp-t.ensures k_from.mul_ulp.ensures k_from.self-returns)
+        known.add_ulp.ensures.value known.add_ulp-2.ensures.value known.sqrt_ulp.ensures.value known.mul_ulp.ensures.value r side less

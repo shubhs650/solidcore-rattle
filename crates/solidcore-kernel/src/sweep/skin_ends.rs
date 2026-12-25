@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `sweep::skin_ends` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::sweep::skin_ends::*;
+pub use ::solidcore_brep2::sweep::skin_ends::*;
 
 use crate::error::{sweep::SweepFailure, Result, SolidError};
 use crate::kernel::Kernel;
@@ -45,6 +45,7 @@ fn curve_section_plane_box(
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::math::det;

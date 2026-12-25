@@ -6,6 +6,9 @@
 //! hole. The motorcycle graph then runs with the squares as the obstacles (Lyon et al. 2019 §4):
 //! a square's corners are its concave peaks, so the traces extend the squares' sides, and every
 //! patch outside the collars is a rectangle bounded by iso-lines.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::motorcycle::{self, End as Stop};
 use super::pieces::{End, Segment};

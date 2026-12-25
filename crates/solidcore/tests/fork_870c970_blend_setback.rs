@@ -33,7 +33,10 @@
     clippy::cast_precision_loss,
     clippy::needless_range_loop,
     clippy::neg_cmp_op_on_partial_ord
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::blend::blend_setback::{
     certified_scale, containment, distances, ease_surface, fill_hole, fill_hole_to, EaseRamp, Edge,

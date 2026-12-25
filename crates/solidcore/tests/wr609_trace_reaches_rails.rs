@@ -20,6 +20,12 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 
 use solidcore::blend::fillet_executive::api::variable_radius_fillet;
 use solidcore::blend::fillet_executive::session::{FilletObject, FilletSession};

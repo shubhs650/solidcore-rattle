@@ -42,6 +42,9 @@
 //!
 //! The variant of a refusal is [`DatumRefusal`]; the index a record call fills is the edge or
 //! face the call read.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::*;
 use crate::{make_box, make_cylinder, make_sphere};

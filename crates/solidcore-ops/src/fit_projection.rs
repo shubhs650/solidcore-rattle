@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Fit-spline projection workflows, converting planar records to the kernel's construction.
 //! Every interpolation, compact conversion and certified extent calculation is kernel-owned.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::fit_projection as kernel;
 use solidcore_convert::{record_vec2, vec2};

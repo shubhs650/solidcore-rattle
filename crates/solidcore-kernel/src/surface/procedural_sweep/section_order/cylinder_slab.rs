@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::procedural_sweep::section_order::cylinder_slab` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::procedural_sweep::section_order::cylinder_slab::*;
+pub use ::solidcore_geometry1::surface::procedural_sweep::section_order::cylinder_slab::*;
 
 use crate::blend::fillet_section::interval::box3::{boxed, cross, dot, norm, scale, subtract};
 use crate::blend::fillet_section::interval::Ivl;

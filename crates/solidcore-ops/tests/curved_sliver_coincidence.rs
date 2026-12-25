@@ -2,7 +2,10 @@
 //! Two pie slices whose arc centre misses the apex, the second turned so that the facing walls
 //! overlap by a thin wedge: the two arc cylinders, whose axes lie 8.4e-5 apart, coincide only
 //! over the sliver between the two corners.
-#![allow(clippy::unwrap_used, clippy::indexing_slicing)] // test
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use std::f64::consts::PI;
 

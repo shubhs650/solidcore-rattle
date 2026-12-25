@@ -1,11 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! Fillet geometry: the fillet vertex / edge / edge use / vertex use records of the
-//! pseudo B-rep, the per-surface fillet geometry and the helpers of
-//! `SmFilletGeom.cpp`.
-//!
-//! Upstream: `source/SMLib/inc/SmFilletGeom.h`, `source/SMLib/src/SmFilletGeom.cpp`.
-//! The file is split into parts (the port's unit plan, units `blend.fillet_geom_p1` ..
-//! `blend.fillet_geom_p6`); each part is a submodule.
+//! What `blend::fillet_geom` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_blend4::blend::fillet_geom::*;
 
 pub mod p1;
 pub mod p2;

@@ -39,6 +39,9 @@
 //! need a product name, author, organization, schema, layer, colour or material use
 //! [`write_with_metadata`] (or [`write_faceted_with_metadata`]), which emits those
 //! entities directly; no post-write text rewriting is required.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 /// A kernel body as the neutral model this writer writes (moved from step-brep).
 pub mod brep_to_model;
@@ -1480,6 +1483,9 @@ fn refs(ids: &[u64]) -> String {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore_record::step::model::{Edge, Face, Loop, OrientedEdge, Shell, Vertex};
     use solidcore_record::step::p21::Header;

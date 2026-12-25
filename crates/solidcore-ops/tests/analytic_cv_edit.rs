@@ -13,6 +13,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::body::{make_cylinder, make_sphere, make_torus};
 use solidcore_ops::surface_cvs::{

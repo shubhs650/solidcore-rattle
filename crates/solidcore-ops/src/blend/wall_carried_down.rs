@@ -11,6 +11,9 @@
 //! - everywhere else, what the round takes off the body less everything above the face it rolls
 //!   on (the wedges left out), less the walls' foot carried down, taken off the body;
 //! - the pieces joined, the result checked, and the body takes it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::wall_carried_down::{
     edge_between, lie_on, marks_of, may_apply, plan, same_volume, stands_upright, Prism, Stroke,

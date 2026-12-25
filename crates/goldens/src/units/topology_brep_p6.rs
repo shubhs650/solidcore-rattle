@@ -74,13 +74,12 @@ struct NetEdge {
 }
 
 impl ::serde::Serialize for NetEdge {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("NetEdge", 3)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("curve", &self.curve)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "curve", &self.curve)?;
+        __sink.close_object()
     }
 }
 
@@ -119,12 +118,11 @@ struct NetIn {
 }
 
 impl ::serde::Serialize for NetIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("NetIn", 2)?;
-        __state.serialize_field("points", &self.points)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "points", &self.points)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        __sink.close_object()
     }
 }
 
@@ -172,21 +170,20 @@ struct FaceIn {
 }
 
 impl ::serde::Serialize for FaceIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("FaceIn", 11)?;
-        __state.serialize_field("surface", &self.surface)?;
-        __state.serialize_field("region", &self.region)?;
-        __state.serialize_field("calc_trims", &self.calc_trims)?;
-        __state.serialize_field("verify", &self.verify)?;
-        __state.serialize_field("opposite", &self.opposite)?;
-        __state.serialize_field("loops", &self.loops)?;
-        __state.serialize_field("path", &self.path)?;
-        __state.serialize_field("edgeuses", &self.edgeuses)?;
-        __state.serialize_field("loop_points", &self.loop_points)?;
-        __state.serialize_field("vertices", &self.vertices)?;
-        __state.serialize_field("uv_curves", &self.uv_curves)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "surface", &self.surface)?;
+        ::serde::ser::entry(__sink, "region", &self.region)?;
+        ::serde::ser::entry(__sink, "calc_trims", &self.calc_trims)?;
+        ::serde::ser::entry(__sink, "verify", &self.verify)?;
+        ::serde::ser::entry(__sink, "opposite", &self.opposite)?;
+        ::serde::ser::entry(__sink, "loops", &self.loops)?;
+        ::serde::ser::entry(__sink, "path", &self.path)?;
+        ::serde::ser::entry(__sink, "edgeuses", &self.edgeuses)?;
+        ::serde::ser::entry(__sink, "loop_points", &self.loop_points)?;
+        ::serde::ser::entry(__sink, "vertices", &self.vertices)?;
+        ::serde::ser::entry(__sink, "uv_curves", &self.uv_curves)?;
+        __sink.close_object()
     }
 }
 
@@ -259,19 +256,18 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 9)?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.serialize_field("net", &self.net)?;
-        __state.serialize_field("faces", &self.faces)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("seed", &self.seed)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("repeat", &self.repeat)?;
-        __state.serialize_field("lock_mask", &self.lock_mask)?;
-        __state.serialize_field("flags", &self.flags)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        ::serde::ser::entry(__sink, "faces", &self.faces)?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "seed", &self.seed)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "repeat", &self.repeat)?;
+        ::serde::ser::entry(__sink, "lock_mask", &self.lock_mask)?;
+        ::serde::ser::entry(__sink, "flags", &self.flags)?;
+        __sink.close_object()
     }
 }
 

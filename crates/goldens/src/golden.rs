@@ -48,6 +48,9 @@
 //! blessed. A listed case still runs (a harness error or panic still fails), has no golden
 //! line, and is counted as known failing. The fix removes its entry and blesses the correct
 //! result. A listed case that has a golden line, or that the run does not produce, fails.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -638,6 +641,9 @@ pub fn blessed(old: &Golden, res: &GoldenResult, filtered: bool) -> Golden {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::output::Topology;
 

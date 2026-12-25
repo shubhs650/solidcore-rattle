@@ -15,6 +15,9 @@
 //! (upstream returns `SM_SUCCESS` with an uninitialised value; Rust returns
 //! `SolidError::InvalidInput`). An extraction whose sentry fails stores nothing:
 //! its `None` is recorded as the variable's initial sentinel, as upstream reports it. Every run has at least [`MIN_GENERATED`] generated cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -107,12 +110,12 @@ enum SourceKind {
 }
 
 impl ::serde::Serialize for SourceKind {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            SourceKind::Bytes => __serializer.serialize_unit_variant("SourceKind", 0, "bytes"),
-            SourceKind::File => __serializer.serialize_unit_variant("SourceKind", 1, "file"),
-            SourceKind::Default => __serializer.serialize_unit_variant("SourceKind", 2, "default"),
-            SourceKind::FileTypeOnly => __serializer.serialize_unit_variant("SourceKind", 3, "file_type_only"),
+            SourceKind::Bytes => __sink.put_variant("bytes"),
+            SourceKind::File => __sink.put_variant("file"),
+            SourceKind::Default => __sink.put_variant("default"),
+            SourceKind::FileTypeOnly => __sink.put_variant("file_type_only"),
         }
     }
 }
@@ -160,22 +163,21 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 3 + usize::from(!Option::is_none(&self.text)) + usize::from(!Option::is_none(&self.data)) + usize::from(!Option::is_none(&self.path)))?;
-        __state.serialize_field("source", &self.source)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "source", &self.source)?;
         if !Option::is_none(&self.text) {
-            __state.serialize_field("text", &self.text)?;
+            ::serde::ser::entry(__sink, "text", &self.text)?;
         }
         if !Option::is_none(&self.data) {
-            __state.serialize_field("data", &self.data)?;
+            ::serde::ser::entry(__sink, "data", &self.data)?;
         }
         if !Option::is_none(&self.path) {
-            __state.serialize_field("path", &self.path)?;
+            ::serde::ser::entry(__sink, "path", &self.path)?;
         }
-        __state.serialize_field("file_type", &self.file_type)?;
-        __state.serialize_field("ops", &self.ops)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "file_type", &self.file_type)?;
+        ::serde::ser::entry(__sink, "ops", &self.ops)?;
+        __sink.close_object()
     }
 }
 

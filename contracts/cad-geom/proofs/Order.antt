@@ -1,0 +1,163 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- `cmin` and `cmax`, and what the loop that uses them keeps.
+from Prim.Native.Nat use ℕ
+from Rattle.cad_geom.specs use HaveSpanned, Over, Spans, Under, larger, smaller
+from Rattle.core.specs.Traits.Iterator use YieldsFirst
+from RattleFloats.Proofs.Compare use lt_iff
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use val
+from RattleIeee.Bits use of_bits, to_bits
+from RattleIeee.Compare use lt
+from RattleIeee.Float use Float, binary64, fin, inf, is_nan, nan
+from RattleSep.Proofs.Ieee.Bits use of_bits-to_bits
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use ℚ, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ℚ_algebra
+from reals.Solver.Order use ≤_refl
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌↔◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+pub at_most : {x y : ℚ} → x < y → x ≤ y
+at_most less = stable _ _ λ beyond. less (lin beyond (reify atom) unfold follows in tt)
+
+pub under_itself : (x : Float) → Under x x
+under_itself (nan _ _ _) = tt
+under_itself (inf true) = tt
+under_itself (inf false) = refl
+under_itself (fin s m e) = ≤_refl ℚ_algebra (val (fin s m e))
+
+pub over_itself : (x : Float) → Over x x
+over_itself (nan _ _ _) = tt
+over_itself (inf false) = tt
+over_itself (inf true) = refl
+over_itself (fin s m e) = ≤_refl ℚ_algebra (val (fin s m e))
+
+-- What `smaller` keeps: all that lo was under, and now y too.
+abbrev Lowers : (lo y r : Float) → Type 0
+Lowers lo y r = Under r y × ((z : Float) → Under lo z → Under r z)
+
+lowers : (lo y : Float) → is_nan y ≡ false → Lowers lo y (smaller lo y)
+lowers _ (nan _ _ _) never = absurd (cc only never)
+lowers (nan _ _ _) (inf _) _ = (tt, λ _ _. tt)
+lowers (nan _ _ _) (fin _ _ _) _ = (tt, λ _ _. tt)
+lowers (inf true) (inf true) _ = (tt, λ _ _. tt)
+lowers (inf true) (inf false) _ = (tt, λ _ _. tt)
+lowers (inf true) (fin _ _ _) _ = (tt, λ _ _. tt)
+lowers (inf false) (inf true) _ = (tt, λ _ _. tt)
+lowers (inf false) (inf false) _ = (refl, λ _ it. it)
+lowers (inf false) (fin t n d) _ =
+    (under_itself (fin t n d), λ z it. subst (Under (fin t n d)) (sym it) tt)
+lowers (fin _ _ _) (inf true) _ = (tt, λ _ _. tt)
+lowers (fin _ _ _) (inf false) _ = (tt, λ _ it. it)
+lowers (fin s m e) (fin t n d) _ = by_test (lt (fin t n d) (fin s m e)) refl
+  where
+    both : T (lt (fin t n d) (fin s m e)) ↔ (val (fin t n d) < val (fin s m e))
+    both = lt_iff (fin t n d) (fin s m e) tt tt
+
+    by_test : (test : Bool) → lt (fin t n d) (fin s m e) ≡ test
+        → Lowers (fin s m e) (fin t n d) (cond test (fin t n d) (fin s m e))
+    by_test true is =
+        let less = both.0 (subst T (sym is) tt) in
+        (under_itself (fin t n d), after less)
+      where
+        after : val (fin t n d) < val (fin s m e) → (z : Float) → Under (fin s m e) z → Under (fin t n d) z
+        after _ (nan _ _ _) never = never
+        after _ (inf _) it = it
+        after less (fin _ _ _) it = lin (at_most less & it) (reify atom) unfold follows in tt
+    by_test false is = (stable _ _ λ beyond. subst T is (both.1 λ no_more. beyond no_more), λ _ it. it)
+
+abbrev Raises : (hi y r : Float) → Type 0
+Raises hi y r = Over r y × ((z : Float) → Over hi z → Over r z)
+
+raises : (hi y : Float) → is_nan y ≡ false → Raises hi y (larger hi y)
+raises _ (nan _ _ _) never = absurd (cc only never)
+raises (nan _ _ _) (inf _) _ = (tt, λ _ _. tt)
+raises (nan _ _ _) (fin _ _ _) _ = (tt, λ _ _. tt)
+raises (inf false) (inf true) _ = (tt, λ _ _. tt)
+raises (inf false) (inf false) _ = (tt, λ _ _. tt)
+raises (inf false) (fin _ _ _) _ = (tt, λ _ _. tt)
+raises (inf true) (inf false) _ = (tt, λ _ _. tt)
+raises (inf true) (inf true) _ = (refl, λ _ it. it)
+raises (inf true) (fin t n d) _ = (over_itself (fin t n d), λ z it. subst (Over (fin t n d)) (sym it) tt)
+raises (fin _ _ _) (inf false) _ = (tt, λ _ _. tt)
+raises (fin _ _ _) (inf true) _ = (tt, λ _ it. it)
+raises (fin s m e) (fin t n d) _ = by_test (lt (fin s m e) (fin t n d)) refl
+  where
+    both : T (lt (fin s m e) (fin t n d)) ↔ (val (fin s m e) < val (fin t n d))
+    both = lt_iff (fin s m e) (fin t n d) tt tt
+
+    by_test : (test : Bool) → lt (fin s m e) (fin t n d) ≡ test
+        → Raises (fin s m e) (fin t n d) (cond test (fin t n d) (fin s m e))
+    by_test true is =
+        let less = both.0 (subst T (sym is) tt) in
+        (over_itself (fin t n d), after less)
+      where
+        after : val (fin s m e) < val (fin t n d) → (z : Float) → Over (fin s m e) z → Over (fin t n d) z
+        after _ (nan _ _ _) never = never
+        after _ (inf _) it = it
+        after less (fin _ _ _) it = lin (at_most less & it) (reify atom) unfold follows in tt
+    by_test false is = (stable _ _ λ beyond. subst T is (both.1 λ no_more. beyond no_more), λ _ it. it)
+
+-- Before the loop
+pub none_seen : (lo hi : Float) (all : List Float) → HaveSpanned lo hi all all
+none_seen _ _ [] = refl
+none_seen _ _ (_ ∷ _) = inl refl
+
+mod _ (lo hi y lo' hi' : Float) (number : is_nan y ≡ false) (low : lo' ≡ smaller lo y) (high : hi' ≡ larger hi y) where
+  pub spans_new : Spans lo' hi' y
+  spans_new = rw (low, high) ((lowers lo y number).0, (raises hi y number).0)
+
+  pub spans_still : (z : Float) → Spans lo hi z → Spans lo' hi' z
+  spans_still z (under, over) = rw (low, high) ((lowers lo y number).1 z under, (raises hi y number).1 z over)
+
+  all_still : (all left : List Float) → HaveSpanned lo hi all left → HaveSpanned lo' hi' all left
+  all_still [] _ it = it
+  all_still (x ∷ rest) left (inl none_yet) = inl none_yet
+  all_still (x ∷ rest) left (inr (this, others)) = inr (spans_still x this, all_still rest left others)
+
+  -- One more step
+  pub one_more : (all left : List Float) → HaveSpanned lo hi all (y ∷ left) → HaveSpanned lo' hi' all left
+  one_more [] _ never = absurd (cc only never)
+  one_more (x ∷ rest) left (inl is) =
+      inr
+        (subst (Spans lo' hi') (cc only is) spans_new,
+          subst (HaveSpanned lo' hi' rest) (cc only is) (none_seen lo' hi' rest))
+  one_more (x ∷ rest) left (inr (this, others)) = inr (spans_still x this, one_more rest left others)
+
+-- What the iterator says of a step
+pub took : (before after : List Float) (x : Float) (r : Option Float) → YieldsFirst before r after → r ≡ some x
+    → before ≡ x ∷ after
+took before after x r it is = subst (λ r. YieldsFirst before r after) is it
+
+pub ended : (before after : List Float) (r : Option Float) → YieldsFirst before r after → r ≡ none → before ≡ []
+ended before after r it is = (subst (λ r. YieldsFirst before r after) is it).0
+
+pub all_three : (lo hi x y z : Float) (all left : List Float) → all ≡ x ∷ (y ∷ (z ∷ [])) → left ≡ []
+    → HaveSpanned lo hi all left
+    → Spans lo hi x × Spans lo hi y × Spans lo hi z
+all_three lo hi x y z all left are empty it = by_cases (subst₂ (HaveSpanned lo hi) are empty it)
+  where
+    by_cases : HaveSpanned lo hi (x ∷ (y ∷ (z ∷ []))) [] → Spans lo hi x × Spans lo hi y × Spans lo hi z
+    by_cases (inl never) = absurd (cc only never)
+    by_cases (inr (first, inl never)) = absurd (cc only never)
+    by_cases (inr (first, inr (second, inl never))) = absurd (cc only never)
+    by_cases (inr (first, inr (second, inr (third, _)))) = (first, second, third)
+
+pub same_float : (x y : Float) {m n : ℕ} → T (fits binary64 x) → T (fits binary64 y) → m ≡ to_bits binary64 x
+    → n ≡ to_bits binary64 y
+    → m ≡ n → x ≡ y
+same_float x y x_fit y_fit x_bits y_bits same =
+    sym (of_bits-to_bits binary64 x x_fit)
+    ∙ ap (of_bits binary64) (sym x_bits ∙ same ∙ y_bits)
+    ∙ of_bits-to_bits binary64 y y_fit
+
+-- Without a loop, for two products
+pub two_span : (x y lo hi : Float) → is_nan y ≡ false → lo ≡ smaller x y → hi ≡ larger x y
+    → Spans lo hi x × Spans lo hi y
+two_span x y lo hi number low high =
+    (spans_still x x y lo hi number low high x (under_itself x, over_itself x), spans_new x x y lo hi number low high)

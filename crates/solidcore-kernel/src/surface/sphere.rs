@@ -53,8 +53,8 @@ use crate::topology::database_io::{DatabaseReader, FileType, InputStream};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::error::surface::SurfaceFailure;
     use crate::nurbs::math::{CPoint, NOW};

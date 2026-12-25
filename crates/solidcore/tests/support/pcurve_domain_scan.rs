@@ -8,7 +8,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     dead_code
-)] // test helpers; each probe uses a subset
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers; each probe uses a subset
 
 use solidcore::geom::extent1d::Extent1d;
 use solidcore::topology::edgeuse::p1::uv_trim_curve_pointer;

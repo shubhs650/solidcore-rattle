@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p5` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::curve_class::p5::*;
+pub use ::solidcore_brep6::intersect::curve_class::p5::*;
 
 use super::p1::{
     missing_defect, out_of_bounds, set_xsect_curve_through_point, EDGE_NO_VERTEX, EVAL_1ST,
@@ -42,8 +42,8 @@ use crate::EntityRef;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::line::{BoundedLineOptions, Line};
     use crate::math::Vec3;

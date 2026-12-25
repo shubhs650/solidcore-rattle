@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Exact evaluation of a portable curve in its record parameters.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::eval::{CurveEval, EvalError};
 use solidcore_convert::record_vec3;

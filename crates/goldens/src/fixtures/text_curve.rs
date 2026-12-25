@@ -15,6 +15,9 @@
 //! declared payload is checked (`checked_add`/`checked_mul`) and compared with the
 //! numbers actually present before any output grows. Parsing stays eager: every token
 //! must be a number before the headers are inspected, and numeric tails are ignored.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::vec::IntoIter;
 
@@ -137,6 +140,9 @@ fn decode_impl(text: &str, path: &str, only_3d: bool) -> Result<SmcCurve, Harnes
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     const PATH: &str = "fixtures/example.smc";

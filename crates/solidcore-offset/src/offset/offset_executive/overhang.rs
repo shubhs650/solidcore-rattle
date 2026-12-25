@@ -37,6 +37,9 @@
 //!
 //! Deviations: none (no upstream counterpart). No recursion; the search is bounded by the open
 //! faces' vertices and the faces at each.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::error::Result;
 use crate::geom::tol::ANG_TOL_DEG;
@@ -254,6 +257,9 @@ pub(super) fn overhang_on_opening(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     /// The segment from (0, 0, 0) to (1, 1, 0), by its two ends as a line's hull points, lies

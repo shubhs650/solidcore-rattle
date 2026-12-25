@@ -5,6 +5,9 @@
 //! functions on plain data, and its banded linear solve. A spline lies in the plane `z = 0` of
 //! the kernel's space and is not weighted. Every function is the kernel's routine on plain
 //! numbers, so a caller shares its one implementation.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::nurbs::crv_basic::Curve as NurbCurve;
 use solidcore::nurbs::crv_deviation::certified_distance;

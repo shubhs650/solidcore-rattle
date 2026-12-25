@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::trace_refit` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::intersect::trace_refit::*;
+pub use ::solidcore_geometry8::intersect::trace_refit::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::{Result, SolidError};

@@ -12,7 +12,10 @@
 //! below and above; the radii below bracket both ends.
 
 #![allow(clippy::disallowed_methods)] // closed-form oracle, not ops geometry
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 use solidcore::math::det;
 
 mod common;

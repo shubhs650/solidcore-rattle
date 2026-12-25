@@ -32,6 +32,9 @@
 //!
 //! Ported from Form Studio's `src/kernel/intersect.js` (same author) as of its
 //! 2026-10-22 fixes, and grown past it since.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::OnceCell;
 use std::collections::HashMap;

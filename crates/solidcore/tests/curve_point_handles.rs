@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Duplicate point/curve solutions retain arena identities and use live geometry.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::curve::curve::p2::CpGlobalSolver;
 use solidcore::curve::curve::Curve;

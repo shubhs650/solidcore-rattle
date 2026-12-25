@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::witness` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::curve_class::witness::*;
+pub use ::solidcore_brep2::intersect::curve_class::witness::*;
 
 use super::p1::CurveClassification;
 use crate::curve::curve::{Curve, CurveKind};
@@ -21,6 +21,7 @@ use crate::topology::{Brep, FaceId, VertexId};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

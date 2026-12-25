@@ -36,6 +36,7 @@ use crate::surface::surface_cache::SurfaceCache;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::surface::plane::Plane;

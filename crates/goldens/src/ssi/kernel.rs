@@ -4,6 +4,9 @@
 //! written out sampled the way the corpus' C++ runner samples it (`write_intersection`).
 //! The port (`rust`) and `solidcore-ssi` (the `solidcore-ssi` crate on the same surfaces)
 //! both use them.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::curve::curve::Curve;
 use solidcore::geom::axis2_placement::Axis2Placement;

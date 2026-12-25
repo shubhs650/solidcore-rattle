@@ -60,6 +60,9 @@
 //! within `tau` of the circle (for `tau <= rho / 2`), plus `atan2`'s and the sum's rounding,
 //! well under `gamma(ROUNDING_OPS)` a span: (S) allows `3 tau / rho + gamma(ROUNDING_OPS)`
 //! for each span over the full turn.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::kernel::Kernel;
 use solidcore::math::det;
@@ -536,6 +539,9 @@ pub(crate) fn certify_as_itself(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::geom::extent2d::Extent2d;
     use solidcore::geom::vector2d::Point2;

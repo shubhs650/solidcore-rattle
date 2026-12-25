@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::tol` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::geom::tol::*;
+pub use ::solidcore_brep2::geom::tol::*;
 
 use crate::math::det;
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,6 +26,7 @@ use crate::topology::{Brep, EdgeId, FaceId, VertexId};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
 
     #[test]

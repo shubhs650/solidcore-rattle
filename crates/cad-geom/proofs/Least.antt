@@ -1,0 +1,185 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The least and the greatest of the four rounded products or quotients, and what they round from.
+from Rattle.cad_geom.crate.proofs.Intervals use as_finite, made_value
+from Rattle.cad_geom.crate.proofs.Order use at_most, over_itself, under_itself
+from Rattle.cad_geom.crate.proofs.Products use plain_product
+from Rattle.cad_geom.crate.proofs.Steps use Gave
+from Rattle.cad_geom.specs use IsRoundedProduct, Over, StandsFor, Under
+from Rattle.core.specs.Numbers.F64.Plain use greatest, least
+from RattleFloats.Proofs.Compare use lt_iff
+from RattleFloats.Proofs.ErrorFree use canonicalize_finite
+from RattleFloats.Proofs.Exact use fl-val
+from RattleFloats.Proofs.FloatOps use Made, mul_made
+from RattleFloats.Proofs.Patterns use Good_in_range
+from RattleFloats.Proofs.Rounding use fl_mono
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleIeee.Arithmetic use mul
+from RattleIeee.Compare use lt
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, is_nan, nan
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use ℚ, ◌*◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ℚ_algebra, ≤_dec
+from reals.Solver.Order use ≤_refl
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.Logic use inl, inr
+from std.Path use ap₂, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- ---- Of two floats
+
+not_less : (x y : Float) → IsFinite x → IsFinite y → lt x y ≡ false → val y ≤ val x
+not_less x y x_fine y_fine is = stable _ _ λ beyond. subst T is ((lt_iff x y x_fine y_fine).1 λ no_more. beyond no_more)
+
+abbrev pub Lower : (x y r : Float) → Type 0
+Lower x y r = (is_nan r ≡ false) × Under r x × Under r y
+
+pub lower : (x y : Float) → is_nan x ≡ false → is_nan y ≡ false → Lower x y (least x y)
+lower (nan _ _ _) _ never _ = absurd (cc only never)
+lower _ (nan _ _ _) _ never = absurd (cc only never)
+lower (inf true) (inf true) _ _ = (refl, tt, tt)
+lower (inf true) (inf false) _ _ = (refl, tt, tt)
+lower (inf true) (fin _ _ _) _ _ = (refl, tt, tt)
+lower (inf false) (inf true) _ _ = (refl, tt, tt)
+lower (inf false) (inf false) _ _ = (refl, refl, refl)
+lower (inf false) (fin t n d) _ _ = (refl, tt, under_itself (fin t n d))
+lower (fin _ _ _) (inf true) _ _ = (refl, tt, tt)
+lower (fin s m e) (inf false) _ _ = (refl, under_itself (fin s m e), tt)
+lower (fin s m e) (fin t n d) _ _ = by_test (lt (fin s m e) (fin t n d)) refl
+  where
+    by_test : (test : Bool) → lt (fin s m e) (fin t n d) ≡ test
+        → Lower (fin s m e) (fin t n d) (cond (test || false) (fin s m e) (fin t n d))
+    by_test true is =
+        (refl, under_itself (fin s m e), at_most ((lt_iff (fin s m e) (fin t n d) tt tt).0 (subst T (sym is) tt)))
+    by_test false is = (refl, not_less (fin s m e) (fin t n d) tt tt is, under_itself (fin t n d))
+
+abbrev pub Higher : (x y r : Float) → Type 0
+Higher x y r = (is_nan r ≡ false) × Over r x × Over r y
+
+pub higher : (x y : Float) → is_nan x ≡ false → is_nan y ≡ false → Higher x y (greatest x y)
+higher (nan _ _ _) _ never _ = absurd (cc only never)
+higher _ (nan _ _ _) _ never = absurd (cc only never)
+higher (inf true) (inf true) _ _ = (refl, refl, refl)
+higher (inf true) (inf false) _ _ = (refl, tt, tt)
+higher (inf true) (fin t n d) _ _ = (refl, tt, over_itself (fin t n d))
+higher (inf false) (inf true) _ _ = (refl, tt, tt)
+higher (inf false) (inf false) _ _ = (refl, tt, tt)
+higher (inf false) (fin _ _ _) _ _ = (refl, tt, tt)
+higher (fin s m e) (inf true) _ _ = (refl, over_itself (fin s m e), tt)
+higher (fin _ _ _) (inf false) _ _ = (refl, tt, tt)
+higher (fin s m e) (fin t n d) _ _ = by_test (lt (fin t n d) (fin s m e)) refl
+  where
+    by_test : (test : Bool) → lt (fin t n d) (fin s m e) ≡ test
+        → Higher (fin s m e) (fin t n d) (cond (test || false) (fin s m e) (fin t n d))
+    by_test true is =
+        (refl, over_itself (fin s m e), at_most ((lt_iff (fin t n d) (fin s m e) tt tt).0 (subst T (sym is) tt)))
+    by_test false is = (refl, not_less (fin t n d) (fin s m e) tt tt is, over_itself (fin t n d))
+
+pub under_trans : (x y z : Float) → is_nan y ≡ false → Under x y → Under y z → Under x z
+under_trans (nan _ _ _) _ _ _ _ _ = tt
+under_trans (inf true) _ _ _ _ _ = tt
+under_trans (inf false) _ z _ is over = subst (λ y. Under y z) is over
+under_trans (fin _ _ _) (nan _ _ _) _ never _ _ = absurd (cc only never)
+under_trans (fin _ _ _) (inf true) _ _ never _ = absurd never
+under_trans (fin _ _ _) (inf false) _ _ _ is = subst⁻¹ (Under (fin _ _ _)) is tt
+under_trans (fin _ _ _) (fin _ _ _) (nan _ _ _) _ _ never = absurd never
+under_trans (fin _ _ _) (fin _ _ _) (inf _) _ _ it = it
+under_trans (fin _ _ _) (fin _ _ _) (fin _ _ _) _ one two = lin (one & two) (reify atom) unfold follows in tt
+
+pub over_trans : (x y z : Float) → is_nan y ≡ false → Over x y → Over y z → Over x z
+over_trans (nan _ _ _) _ _ _ _ _ = tt
+over_trans (inf false) _ _ _ _ _ = tt
+over_trans (inf true) _ z _ is under = subst (λ y. Over y z) is under
+over_trans (fin _ _ _) (nan _ _ _) _ never _ _ = absurd (cc only never)
+over_trans (fin _ _ _) (inf false) _ _ never _ = absurd never
+over_trans (fin _ _ _) (inf true) _ _ _ is = subst⁻¹ (Over (fin _ _ _)) is tt
+over_trans (fin _ _ _) (fin _ _ _) (nan _ _ _) _ _ never = absurd never
+over_trans (fin _ _ _) (fin _ _ _) (inf _) _ _ it = it
+over_trans (fin _ _ _) (fin _ _ _) (fin _ _ _) _ one two = lin (one & two) (reify atom) unfold follows in tt
+
+-- ---- Of four, from an infinity on
+
+mod _ (a b c d : Float) (a_is : is_nan a ≡ false) (b_is : is_nan b ≡ false) (c_is : is_nan c ≡ false)
+    (d_is : is_nan d ≡ false) where
+  pub least_of : (r : Float) → r ≡ least (least (least (least (inf false) a) b) c) d
+      → Under r a × Under r b × Under r c × Under r d
+  least_of r is =
+      let (one_is, _, one_a) = lower (inf false) a refl a_is in
+      let (two_is, two_one, two_b) = lower _ b one_is b_is in
+      let (three_is, three_two, three_c) = lower _ c two_is c_is in
+      let (_, four_three, four_d) = lower _ d three_is d_is in
+      let to_two = under_trans _ _ _ three_is four_three three_two in
+      let to_one = under_trans _ _ _ two_is to_two two_one in
+      subst⁻¹ (λ r. Under r a × Under r b × Under r c × Under r d) is
+        (under_trans _ _ _ one_is to_one one_a, under_trans _ _ _ two_is to_two two_b,
+          under_trans _ _ _ three_is four_three three_c, four_d)
+
+  pub greatest_of : (r : Float) → r ≡ greatest (greatest (greatest (greatest (inf true) a) b) c) d
+      → Over r a × Over r b × Over r c × Over r d
+  greatest_of r is =
+      let (one_is, _, one_a) = higher (inf true) a refl a_is in
+      let (two_is, two_one, two_b) = higher _ b one_is b_is in
+      let (three_is, three_two, three_c) = higher _ c two_is c_is in
+      let (_, four_three, four_d) = higher _ d three_is d_is in
+      let to_two = over_trans _ _ _ three_is four_three three_two in
+      let to_one = over_trans _ _ _ two_is to_two two_one in
+      subst⁻¹ (λ r. Over r a × Over r b × Over r c × Over r d) is
+        (over_trans _ _ _ one_is to_one one_a, over_trans _ _ _ two_is to_two two_b,
+          over_trans _ _ _ three_is four_three three_c, four_d)
+
+-- ---- What a float that isn't above a rounded number says of its rounding
+
+-- The float m is q, rounded: with its value if it is finite, and past the largest float if not.
+abbrev pub Rounds : Float → ℚ → Type 0
+Rounds m q = StandsFor m q × (IsFinite m → val m ≡ fl binary64 q)
+
+pub is_number : (m : Float) (q : ℚ) → Rounds m q → is_nan m ≡ false
+is_number (nan _ _ _) _ never = absurd never.0
+is_number (inf _) _ _ = refl
+is_number (fin _ _ _) _ _ = refl
+
+pub from_under : (r m : Float) (q : ℚ) → T (fits binary64 r) → IsFinite r → Under r m → Rounds m q → val r ≤ fl binary64 q
+from_under (nan _ _ _) _ _ _ never _ _ = absurd never
+from_under (inf _) _ _ _ never _ _ = absurd never
+from_under (fin _ _ _) (nan _ _ _) _ _ _ never _ = absurd never
+from_under (fin _ _ _) (inf true) _ _ _ never _ = absurd never
+from_under (fin s n e) (inf false) q fit _ _ (above, _) =
+    subst (λ v. v ≤ fl binary64 q) (fl-val binary64 (fin s n e) fit tt)
+      (fl_mono binary64 _ _
+        (lin (above & (Good_in_range (fin s n e) (tt, fit)).1) (reify atom) unfold follows in tt))
+from_under (fin _ _ _) (fin _ _ _) _ _ _ under (_, value) = lin (under & value tt) (reify atom) unfold follows in tt
+
+pub from_over : (r m : Float) (q : ℚ) → T (fits binary64 r) → IsFinite r → Over r m → Rounds m q → fl binary64 q ≤ val r
+from_over (nan _ _ _) _ _ _ never _ _ = absurd never
+from_over (inf _) _ _ _ never _ _ = absurd never
+from_over (fin _ _ _) (nan _ _ _) _ _ _ never _ = absurd never
+from_over (fin _ _ _) (inf false) _ _ _ never _ = absurd never
+from_over (fin s n e) (inf true) q fit _ _ (below, _) =
+    subst (λ v. fl binary64 q ≤ v) (fl-val binary64 (fin s n e) fit tt)
+      (fl_mono binary64 _ _
+        (lin (below & (Good_in_range (fin s n e) (tt, fit)).0) (reify atom) unfold follows in tt))
+from_over (fin _ _ _) (fin _ _ _) _ _ _ over (_, value) = lin (over & value tt) (reify atom) unfold follows in tt
+
+-- ---- A product of two finite floats
+
+stands : (x y m : Float) → IsFinite x → IsFinite y → IsRoundedProduct x y m → StandsFor m (val x * val y)
+stands (fin _ _ _) (fin _ _ _) _ _ _ it = it
+stands (fin _ _ _) (nan _ _ _) _ _ never _ = absurd never
+stands (fin _ _ _) (inf _) _ _ never _ = absurd never
+stands (nan _ _ _) _ _ never _ _ = absurd never
+stands (inf _) _ _ never _ _ = absurd never
+
+pub product_rounds : (x y m : Float) → T (fits binary64 x) → T (fits binary64 y) → IsFinite x → IsFinite y
+    → Gave m (mul binary64 (rounded binary64 x) (rounded binary64 y))
+    → Rounds m (val x * val y)
+product_rounds x y m x_fit y_fit x_fine y_fine gave =
+    (stands x y m x_fine y_fine (plain_product x y m x_fit y_fit gave),
+      λ fine.
+        let is : m ≡ mul binary64 (canonicalize x) (canonicalize y) =
+          as_finite m _ (gave ∙ ap₂ (mul binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)) fine in
+        let own : m ≡ mul binary64 x y =
+          is ∙ ap₂ (mul binary64) (canonicalize_finite x x_fine) (canonicalize_finite y y_fine) in
+        made_value (subst (λ z. Made binary64 z _) (sym own) (mul_made binary64 x y x_fine y_fine)) fine)

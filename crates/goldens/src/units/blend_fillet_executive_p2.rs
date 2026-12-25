@@ -102,12 +102,11 @@ struct BoxIn {
 }
 
 impl ::serde::Serialize for BoxIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("BoxIn", 2)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("size", &self.size)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "size", &self.size)?;
+        __sink.close_object()
     }
 }
 
@@ -187,67 +186,62 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::LawLinear { start, end, map } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"law_linear")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.serialize_field("map", map)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"law_linear")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                ::serde::ser::entry(__sink, "map", map)?;
+                __sink.close_object()
             }
             Inputs::LawElliptic { start, end, outer, span, start_deriv, end_deriv, map } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-                __state.serialize_field("op", &"law_elliptic")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.serialize_field("outer", outer)?;
-                __state.serialize_field("span", span)?;
-                __state.serialize_field("start_deriv", start_deriv)?;
-                __state.serialize_field("end_deriv", end_deriv)?;
-                __state.serialize_field("map", map)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"law_elliptic")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                ::serde::ser::entry(__sink, "outer", outer)?;
+                ::serde::ser::entry(__sink, "span", span)?;
+                ::serde::ser::entry(__sink, "start_deriv", start_deriv)?;
+                ::serde::ser::entry(__sink, "end_deriv", end_deriv)?;
+                ::serde::ser::entry(__sink, "map", map)?;
+                __sink.close_object()
             }
             Inputs::SetParams { has_brep, bx, edges, xsect_types, radius_types, radius_values, laws, approx, ang, tan, xsect, continuity, thumbweight } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 14)?;
-                __state.serialize_field("op", &"set_params")?;
-                __state.serialize_field("has_brep", has_brep)?;
-                __state.serialize_field("box", bx)?;
-                __state.serialize_field("edges", edges)?;
-                __state.serialize_field("xsect_types", xsect_types)?;
-                __state.serialize_field("radius_types", radius_types)?;
-                __state.serialize_field("radius_values", radius_values)?;
-                __state.serialize_field("laws", laws)?;
-                __state.serialize_field("approx", approx)?;
-                __state.serialize_field("ang", ang)?;
-                __state.serialize_field("tan", tan)?;
-                __state.serialize_field("xsect", xsect)?;
-                __state.serialize_field("continuity", continuity)?;
-                __state.serialize_field("thumbweight", thumbweight)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"set_params")?;
+                ::serde::ser::entry(__sink, "has_brep", has_brep)?;
+                ::serde::ser::entry(__sink, "box", bx)?;
+                ::serde::ser::entry(__sink, "edges", edges)?;
+                ::serde::ser::entry(__sink, "xsect_types", xsect_types)?;
+                ::serde::ser::entry(__sink, "radius_types", radius_types)?;
+                ::serde::ser::entry(__sink, "radius_values", radius_values)?;
+                ::serde::ser::entry(__sink, "laws", laws)?;
+                ::serde::ser::entry(__sink, "approx", approx)?;
+                ::serde::ser::entry(__sink, "ang", ang)?;
+                ::serde::ser::entry(__sink, "tan", tan)?;
+                ::serde::ser::entry(__sink, "xsect", xsect)?;
+                ::serde::ser::entry(__sink, "continuity", continuity)?;
+                ::serde::ser::entry(__sink, "thumbweight", thumbweight)?;
+                __sink.close_object()
             }
             Inputs::Exec { sub, solvers, bx } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"exec")?;
-                __state.serialize_field("sub", sub)?;
-                __state.serialize_field("solvers", solvers)?;
-                __state.serialize_field("box", bx)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"exec")?;
+                ::serde::ser::entry(__sink, "sub", sub)?;
+                ::serde::ser::entry(__sink, "solvers", solvers)?;
+                ::serde::ser::entry(__sink, "box", bx)?;
+                __sink.close_object()
             }
             Inputs::TempRadius { variable, start, end, bx } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"temp_radius")?;
-                __state.serialize_field("variable", variable)?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.serialize_field("box", bx)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"temp_radius")?;
+                ::serde::ser::entry(__sink, "variable", variable)?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                ::serde::ser::entry(__sink, "box", bx)?;
+                __sink.close_object()
             }
         }
     }

@@ -3,6 +3,9 @@
 //! interior lines (spaced by the surface's own curvature), joined to the shared edge nodes on
 //! each side by a zipped strip (after Cadium's structured and zipped grids: the larger side
 //! fans into the smaller one, so the edge nodes are used exactly as they are).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 /// Most grid points of one trimmed or blended face (`coons`, `cut_grid`).
 pub(crate) const MAX_FACE_GRID: usize = 150_000;
@@ -290,6 +293,9 @@ fn zip(uv: &[[f64; 2]], outer: &[u32], inner: &[u32], d: usize, eps: f64, flip: 
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// A unit square boundary with `k` nodes per side, counter-clockwise from (0, 0).

@@ -1,0 +1,421 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget, length
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
+from Rattle.cad_geom.specs use Differences, Holds, IsWhole, Sums
+from Rattle.cad_geom.specs.Lemmas use
+    at_itself, finite, from_low, holds_one, holds_zero, larger_is, most_size, to_high, whole_holds
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from Rattle.solidcore_geometry1.specs use ArePairwise, polynomial, power
+from RattleFloats.Proofs.FloatOps use neg_val
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use val
+from native.List use set, take
+from reals.Rational.Rat use ℚ, 𝟘
+use reals.Rational.Rat as Q
+from std.Bool use false≢true
+from std.List use []
+from std.Logic use inl, inr
+from std.Path use ap, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+mod Taylor
+mod Models
+mod Product
+use Rattle.solidcore_geometry1.crate.needs {𝓁} as needs
+from Rattle.solidcore_geometry1.crate.proofs.Models use
+    all_models, all_scaled, constant_is, differences_model, first_grows, model_scales, pairs_end, pairs_on,
+    rest_grows, so_many, sums_model, zeros
+from Rattle.solidcore_geometry1.crate.proofs.Product use
+    counts_one, cut_drops, cut_keeps, cut_starts, first_taken, get_of_replicate, next_row, next_term, no_row,
+    none_taken, product_models, row_starts, rows_start, untouched_past, whole_row
+from Rattle.solidcore_geometry1.crate.proofs.Taylor use
+    all_terms, another_power, chosen_by, counted_on, even_power, finite_ends, from_nothing, holds_nothing_else,
+    in_unit, just_one, lets_in, minus_nothing, neg_above, neg_below, no_terms, nothing_minus, nothing_plus,
+    nothing_times, odd_power, one_term, plus_nothing, power_even, power_small, same_start, smaller_is, times_nothing,
+    zero_float, zero_value
+
+pub blend-fillet_section-taylor_model-is_zero-returns : needs.blend-fillet_section-taylor_model-is_zero-returns-goal
+blend-fillet_section-taylor_model-is_zero-returns known tells q inside =
+    elim known.after-if-lo-eq0.branch [
+      | inl way ↦ holds_nothing_else known.args.x way.if-lo-eq0.is way.if-hi-eq0.is q inside
+      | inr way ↦ absurd (false≢true (sym way.value-is ∙ tells))
+    ]
+
+pub blend-fillet_section-taylor_model-neg-returns : needs.blend-fillet_section-taylor_model-neg-returns-goal
+blend-fillet_section-taylor_model-neg-returns known q (below, above) =
+    let (low, high) = known.new.ensures.value in
+    (neg_below known.args.b.hi known.new.result.lo q low above, neg_above known.args.b.lo known.new.result.hi q high below)
+
+pub blend-fillet_section-taylor_model-power_range-returns : needs.blend-fillet_section-taylor_model-power_range-returns-goal
+blend-fillet_section-taylor_model-power_range-returns known t small =
+    let j = known.args.j in
+    elim known.if-j-eq0.branch [
+      | inl way ↦ rw (way.value-is, way.if-j-eq0.is)
+          (holds_one way.from.result _ way.from.ensures.value (just_one t))
+      | inr way ↦ elim way.if-rem-eq1.branch [
+          | inl odd ↦ rw (way.value-is, odd.value-is) (in_unit odd.new.result _ odd.new.ensures.value (power_small t small j))
+          | inr even ↦ rw (way.value-is, even.value-is)
+              (from_nothing even.new-else-rem-eq1.result _ even.new-else-rem-eq1.ensures.value
+                (power_even t small j (omega only even.if-rem-eq1.is))
+                (power_small t small j).1)
+        ]
+    ]
+
+pub blend-fillet_section-taylor_model-add0-returns : needs.blend-fillet_section-taylor_model-add0-returns-goal
+blend-fillet_section-taylor_model-add0-returns known p q left right =
+    elim known.if-is_zero.branch [
+      | inl way ↦ rw (way.value-is, nothing_plus p q (known.is_zero.ensures.value way.if-is_zero.is p left)) right
+      | inr way ↦ elim way.if-is_zero-else-is_zero.branch [
+          | inl none ↦ rw (way.value-is, none.value-is,
+                plus_nothing p q (way.is_zero-else-is_zero.ensures.value none.if-is_zero-else-is_zero.is q right)) left
+          | inr both ↦ rw (way.value-is, both.value-is) (both.add.ensures.value p q left right)
+        ]
+    ]
+
+pub blend-fillet_section-taylor_model-sub0-returns : needs.blend-fillet_section-taylor_model-sub0-returns-goal
+blend-fillet_section-taylor_model-sub0-returns known p q left right =
+    elim known.if-is_zero.branch [
+      | inl way ↦ rw (way.value-is, minus_nothing p q (known.is_zero.ensures.value way.if-is_zero.is q right)) left
+      | inr way ↦ elim way.if-is_zero-else-is_zero.branch [
+          | inl none ↦ rw (way.value-is, none.value-is,
+                nothing_minus p q (way.is_zero-else-is_zero.ensures.value none.if-is_zero-else-is_zero.is p left))
+              (none.neg.ensures.value q right)
+          | inr both ↦ rw (way.value-is, both.value-is) (both.sub.ensures.value p q left right)
+        ]
+    ]
+
+pub blend-fillet_section-taylor_model-mul0-returns : needs.blend-fillet_section-taylor_model-mul0-returns-goal
+blend-fillet_section-taylor_model-mul0-returns known p q left right =
+    elim known.after-if-is_zero.branch [
+      | inl way ↦
+          let none : Q.◌*◌ p q ≡ 𝟘 = elim way.after-if-is_zero-2.branch [
+            | inl first ↦ nothing_times p q (known.is_zero.ensures.value first.if-is_zero.is p left)
+            | inr second ↦ times_nothing p q
+                (second.is_zero-else-is_zero.ensures.value second.if-is_zero-else-is_zero.is q right)
+          ] in
+          rw way.value-is (holds_zero _ _ (refl, refl) none)
+      | inr both ↦ rw both.value-is (both.mul.ensures.value p q left right)
+    ]
+
+pub blend-fillet_section-taylor_model-times_power_range-returns : needs.blend-fillet_section-taylor_model-times_power_range-returns-goal
+blend-fillet_section-taylor_model-times_power_range-returns known q t inside small =
+    known.mul0.ensures.value q _ inside (known.power_range.ensures.value t small)
+
+pub blend-fillet_section-taylor_model-times_power_range-returns-2 : needs.blend-fillet_section-taylor_model-times_power_range-returns-2-goal
+blend-fillet_section-taylor_model-times_power_range-returns-2 known q t inside small =
+    let i = known.args.x in
+    let lo_fine = finite known.is_finite.ensures.value known.if-is_finite.is in
+    let hi_fine = finite known.is_finite-then-is_finite.ensures.value known.if-is_finite-then-is_finite.is in
+    let ends = finite_ends i q lo_fine hi_fine inside in
+    elim known.if-rem-eq1.branch [
+      | inl odd ↦
+          let is = chosen_by _ _ _ _ (elim odd.if-a-b.branch [
+            | inl way ↦ inl (way.if-a-b.is, way.m-is)
+            | inr way ↦ inr (way.if-a-b.is, way.m-is)
+          ]) in
+          let (m_fine, _, most) =
+            most_size i _ _ _ odd.abs.ensures.value odd.abs-then-rem-eq1.ensures.value is ends in
+          let (low, high) = odd_power q _ _ (most q inside) (power_small t small known.args.j) in
+          rw odd.value-is
+            (lets_in _ _ _ _ odd.checked.ensures.value
+              (lin (low & (neg_val _ m_fine).1) (reify atom) unfold follows in tt) high)
+      | inr even ↦
+          let lo_is = chosen_by _ _ _ _ (elim even.if-lo-lt0.branch [
+            | inl way ↦ inl (way.if-lo-lt0.is, way.lo-is)
+            | inr way ↦ inr (way.if-lo-lt0.is, way.lo-is)
+          ]) in
+          let lower_is = chosen_by _ _ _ _ (elim even.if-hi-lo.branch [
+            | inl way ↦ inl (way.if-hi-lo.is, way.lo-is)
+            | inr way ↦ inr (way.if-hi-lo.is, way.lo-is)
+          ]) in
+          let hi_is = chosen_by _ _ _ _ (elim even.if-lo-gt0.branch [
+            | inl way ↦ inl (way.if-lo-gt0.is, way.hi-is)
+            | inr way ↦ inr (way.if-lo-gt0.is, way.hi-is)
+          ]) in
+          let higher_is = chosen_by _ _ _ _ (elim even.if-hi-hi.branch [
+            | inl way ↦ inl (way.if-hi-hi.is, way.hi-is)
+            | inr way ↦ inr (way.if-hi-hi.is, way.hi-is)
+          ]) in
+          let (a_fine, a_zero, a_lo) = smaller_is zero_float i.lo _ lo_is tt lo_fine in
+          let (b_fine, b_a, b_hi) = smaller_is _ i.hi _ lower_is a_fine hi_fine in
+          let (c_fine, zero_c, lo_c) = larger_is zero_float i.lo _ hi_is tt lo_fine in
+          let (d_fine, c_d, hi_d) = larger_is _ i.hi _ higher_is c_fine hi_fine in
+          let low = from_low i ends q inside in
+          let high = to_high i ends q inside in
+          let (above, below) =
+            even_power q _ _ _
+              (lin (b_a & a_zero & zero_value) (reify atom) unfold follows in tt)
+              (lin (b_a & a_lo & low) (reify atom) unfold follows in tt)
+              (lin (c_d & zero_c & zero_value) (reify atom) unfold follows in tt)
+              (lin (hi_d & high) (reify atom) unfold follows in tt)
+              (power_even t small known.args.j (omega only even.if-rem-eq1.is))
+              (power_small t small known.args.j).1 in
+          rw even.value-is (lets_in _ _ _ _ even.checked-else-rem-eq1.ensures.value above below)
+    ]
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-poly_range-loop-j-init : needs.blend-fillet_section-taylor_model-impl-TmN-N-poly_range-loop-j-init-goal
+blend-fillet_section-taylor_model-impl-TmN-N-poly_range-loop-j-init generics known =
+    rw (known.enumerate.ensures.value, known.iter.ensures.value) (omega only, λ t _.
+      no_terms t known.args.self.now.c (record { lo = zero_float; hi = zero_float; }) (λ p is. holds_zero _ p (refl, refl) is))
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-poly_range-loop-j-preserved : needs.blend-fillet_section-taylor_model-impl-TmN-N-poly_range-loop-j-preserved-goal
+blend-fillet_section-taylor_model-impl-TmN-N-poly_range-loop-j-preserved generics known =
+    let (first, j_is, counted) = rw known.in-Some.is at known.next.ensures.value in
+    let (counts, so_far) = known.loop-j.invariant in
+    let (next_is, still) = counted_on _ _ _ _ _ _ _ _ first.lower counted counts known.ranges.self-c-length (omega (known.ranges.generics-N, known.target-width)) in
+    (still, λ t small. one_term t _ _ _ _ _ _ _ _ _ first.lower next_is
+      (λ q inside. subst (λ j. Holds known.times_power_range.result (Q.◌*◌ q (power t j))) j_is (known.times_power_range.ensures.value q t inside small))
+      known.add0-r.ensures.value (so_far t small))
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-poly_range-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-poly_range-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-poly_range-returns generics known t numbers small inside =
+    let (ended, _) = rw known.in-None.is at known.next.ensures.value in
+    all_terms t _ _ _ _ ended.lower.0 (known.loop-j.invariant.1 t small) numbers inside
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-range-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-range-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-range-returns generics known t y small (numbers, rest, inside, left, is) =
+    rw is (known.add0.ensures.value _ _ (known.poly_range.ensures.value t numbers small inside) left)
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-at-loop-j-init : needs.blend-fillet_section-taylor_model-impl-TmN-N-at-loop-j-init-goal
+blend-fillet_section-taylor_model-impl-TmN-N-at-loop-j-init generics known =
+    let t = val known.args.t in
+    rw (known.enumerate.ensures.value, known.iter.ensures.value) (omega only, λ fine.
+      (no_terms t known.args.self.now.c (record { lo = zero_float; hi = zero_float; }) (λ p is. holds_zero _ p (refl, refl) is),
+        holds_one known.from-pow.result _ known.from-pow.ensures.value (just_one t)))
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-at-loop-j-preserved : needs.blend-fillet_section-taylor_model-impl-TmN-N-at-loop-j-preserved-goal
+blend-fillet_section-taylor_model-impl-TmN-N-at-loop-j-preserved generics known =
+    let t = val known.args.t in
+    let (first, j_is, counted) = rw known.in-Some.is at known.next.ensures.value in
+    let (next_is, still) =
+      counted_on _ _ _ _ _ _ _ _ first.lower counted known.loop-j.invariant.0 known.ranges.self-c-length (omega (known.ranges.generics-N, known.target-width)) in
+    (still, λ fine.
+    let (so_far, last) = known.loop-j.invariant.1 fine in
+    let n = known.loop-j.j-iterator.count in
+    let next_power : Holds known.if-j-gt0.pow (power t n) = elim known.if-j-gt0.branch [
+      | inl way ↦
+          rw way.pow-is
+            (another_power t _ _ _ n (rw j_is at way.if-j-gt0.is) last (at_itself known.args.t way.from.result way.from.ensures.value fine)
+              way.mul-pow.ensures.value)
+      | inr way ↦ rw way.pow-is (subst (λ j. Holds known.loop-j.pow (power t j)) (same_start n (rw j_is at way.if-j-gt0.is)) last)
+    ] in
+    (one_term t _ _ _ _ _ _ _ _ _ first.lower next_is
+        (λ q inside. known.mul0.ensures.value q _ inside next_power)
+        known.add0-r.ensures.value so_far,
+      subst (λ j. Holds known.if-j-gt0.pow (power t j)) (omega only next_is) next_power))
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-at-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-at-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-at-returns generics known fine y (numbers, rest, inside, left, is) =
+    let (ended, _) = rw known.in-None.is at known.next.ensures.value in
+    rw is
+      (known.add0.ensures.value _ _
+        (all_terms (val known.args.t) _ _ _ _ ended.lower.0 (known.loop-j.invariant.1 fine).0 numbers inside) left)
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-constant-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-constant-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-constant-returns generics known some_c t y inside =
+    let n = generics.N in
+    let some_n : 0 < n = omega only (some_c, known.ranges-c.value-length) in
+    elim known.after-match-first_mut.branch [
+      | inl way ↦
+          let (_, (_, new_is)) = rw way.in-Some.is at known.first_mut.ensures.value in
+          rw (new_is, way.end-c0) (constant_is n known.args.x t y some_n inside)
+      | inr way ↦
+          absurd ((rw way.in-None.is at known.first_mut.ensures.value).0 (subst⁻¹ (λ k. 0 < k) (so_many n zeros) some_n))
+    ]
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-with_rem-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-with_rem-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-with_rem-returns generics known t y q = rest_grows _ _ _ _ t y q known.add0.ensures.value
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-add_ivl-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-add_ivl-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-add_ivl-returns generics known some_c t y q model more =
+    elim known.after-match-first_mut.branch [
+      | inl way ↦
+          let (_, (was, new_is)) = rw way.in-Some.is at known.first_mut.ensures.value in
+          rw (new_is, way.end-c0)
+            (first_grows known.args.self.c known.args.self.rem known.args.x way.in-Some.field-0.old way.add0-c0.result t y q was
+              way.add0-c0.ensures.value model more)
+      | inr way ↦ absurd ((rw way.in-None.is at known.first_mut.ensures.value).0 some_c)
+    ]
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-scale-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-scale-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-scale-returns generics known t y q =
+    model_scales known.args.self.c known.map.result known.args.self.rem known.args.x known.mul0.result t y q
+      (all_scaled _ (λ state. state.x.now ≡ known.args.x) known.args.x
+        (λ state next item result good step. (rw step.lower.end-value good, rw (step.lower.self-returns, sym good) step.lower.mul0.ensures)) _ _ _ refl known.map.ensures.value)
+      known.mul0.ensures.value
+
+pub blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-loop-ci-init : needs.blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-loop-ci-init-goal
+blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-loop-ci-init generics known =
+    let zipped = known.zip-2.ensures in
+    let pair = known.zip.ensures in
+    let lent = known.iter_mut.ensures.value.0 in
+    rw (zipped.left, zipped.right, pair.left, pair.right, lent, known.iter.ensures.value) 
+      (known.ranges.self-c-length ∙ sym (so_many generics.N zeros), known.ranges.b-c-length ∙ sym (so_many generics.N zeros), λ all. all)
+
+pub blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-loop-ci-preserved : needs.blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-loop-ci-preserved-goal
+blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-loop-ci-preserved generics known =
+    let (first, second) = rw known.in-Some.is at known.next.ensures.value in
+    pairs_on Sums known.loop-ci.ci-iterator.left.rest known.borrow-next.new.left.rest _ _ _ _ _ _ _ known.in-Some.field-0.0 _ _
+      first.lower.0 first.lower.1 second.0.lower second.1.lower (rw known.end-ci known.add0-ci.ensures.value) known.loop-ci.invariant
+
+pub blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-returns : needs.blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-returns-goal
+blend-fillet_section-taylor_model-impl-Add-for-TmN-N-add-returns generics known =
+    let ended = rw known.in-None.is at known.next.ensures.value in
+    let (a_long, b_long, _) = known.loop-ci.invariant in
+    let left = known.loop-ci.ci-iterator.left.rest in
+    let all : ArePairwise Sums known.args.self.c known.args.b.c known.borrow-iter_mut.new = elim ended [
+      | inl (none_left, _) ↦ 
+          subst (ArePairwise Sums known.args.self.c known.args.b.c)
+            (ap (λ it. it.rest.new) known.zip-2.ensures.left ∙ ap (λ list. list.new) known.iter_mut.ensures.value.0)
+            (pairs_end Sums left _ _ _ _ _ none_left.lower.0.0 none_left.lower.1.0 known.loop-ci.invariant)
+      | inr (one, some_left, others) ↦ 
+          let old_long = ap length some_left.lower.0 in
+          absurd (elim others [
+            | inl (none_there, _) ↦ omega only (old_long, a_long, ap length none_there.lower.0)
+            | inr (_, _, none_there) ↦ omega only (old_long, b_long, ap length none_there.lower.0)
+          ])
+    ] in
+    λ t p q. sums_model _ _ _ _ _ _ t p q all known.add0.ensures.value
+
+pub blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-loop-ci-init : needs.blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-loop-ci-init-goal
+blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-loop-ci-init generics known =
+    let zipped = known.zip-2.ensures in
+    let pair = known.zip.ensures in
+    let lent = known.iter_mut.ensures.value.0 in
+    rw (zipped.left, zipped.right, pair.left, pair.right, lent, known.iter.ensures.value) 
+      (known.ranges.self-c-length ∙ sym (so_many generics.N zeros), known.ranges.b-c-length ∙ sym (so_many generics.N zeros), λ all. all)
+
+pub blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-loop-ci-preserved : needs.blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-loop-ci-preserved-goal
+blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-loop-ci-preserved generics known =
+    let (first, second) = rw known.in-Some.is at known.next.ensures.value in
+    pairs_on Differences known.loop-ci.ci-iterator.left.rest known.borrow-next.new.left.rest _ _ _ _ _ _ _ known.in-Some.field-0.0 _ _
+      first.lower.0 first.lower.1 second.0.lower second.1.lower (rw known.end-ci known.sub0-ci.ensures.value) known.loop-ci.invariant
+
+pub blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-returns : needs.blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-returns-goal
+blend-fillet_section-taylor_model-impl-Sub-for-TmN-N-sub-returns generics known =
+    let ended = rw known.in-None.is at known.next.ensures.value in
+    let (a_long, b_long, _) = known.loop-ci.invariant in
+    let left = known.loop-ci.ci-iterator.left.rest in
+    let all : ArePairwise Differences known.args.self.c known.args.b.c known.borrow-iter_mut.new = elim ended [
+      | inl (none_left, _) ↦ 
+          subst (ArePairwise Differences known.args.self.c known.args.b.c)
+            (ap (λ it. it.rest.new) known.zip-2.ensures.left ∙ ap (λ list. list.new) known.iter_mut.ensures.value.0)
+            (pairs_end Differences left _ _ _ _ _ none_left.lower.0.0 none_left.lower.1.0 known.loop-ci.invariant)
+      | inr (one, some_left, others) ↦ 
+          let old_long = ap length some_left.lower.0 in
+          absurd (elim others [
+            | inl (none_there, _) ↦ omega only (old_long, a_long, ap length none_there.lower.0)
+            | inr (_, _, none_there) ↦ omega only (old_long, b_long, ap length none_there.lower.0)
+          ])
+    ] in
+    λ t p q. differences_model _ _ _ _ _ _ t p q all known.sub0.ensures.value
+
+pub blend-fillet_section-taylor_model-impl-TmN-N-whole-returns : needs.blend-fillet_section-taylor_model-impl-TmN-N-whole-returns-goal
+blend-fillet_section-taylor_model-impl-TmN-N-whole-returns generics known t y = all_models generics.N known.whole.result t y (whole_holds known.whole.result y known.whole.ensures.value)
+
+pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-returns-then-gt16 : needs.blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-returns-then-gt16-goal
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-returns-then-gt16 generics known t p q _ _ _ = known.whole.ensures.value t _
+
+pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-i-init : needs.blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-i-init-goal
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-i-init generics known =
+    rw (known.enumerate.ensures.value, known.iter.ensures.value) (omega only, rows_start (2 * generics.N - 1) 31 known.args.self.c known.args.b.c)
+
+pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-i-preserved : needs.blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-i-preserved-goal
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-i-preserved generics known =
+    let (first, i_is, counted) = rw known.in-Some.is at known.next.ensures.value in
+    let (counts, so_far) = known.loop-i.invariant in
+    let (next_is, still) = counted_on _ _ _ _ _ _ _ _ first.lower counted counts known.ranges.self-c-length (omega (known.ranges.generics-N, known.target-width)) in
+    (still, next_row _ _ _ _ _ _ _ _ _ _ first.lower next_is
+      (no_row _ _ _ _ _ (known.is_zero.ensures.value known.if-is_zero.is)) so_far)
+
+pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-j-init : needs.blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-j-init-goal
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-j-init generics known =
+    rw (known.enumerate-2.ensures.value, known.iter-2.ensures.value) (omega only, row_starts (2 * generics.N - 1) _ _ _ _)
+
+pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-j-preserved : needs.blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-j-preserved-goal
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-j-preserved generics known =
+    let (first_i, i_is, _) = rw known.in-Some.is at known.next.ensures.value in
+    let (first, j_is, counted) = rw known.in-Some-next.is at known.next-2.ensures.value in
+    let (counts, so_far) = known.loop-j.invariant in
+    let (next_is, still) = counted_on _ _ _ _ _ _ _ _ first.lower counted counts known.ranges.b-c-length (omega (known.ranges.generics-N, known.target-width)) in
+    let i_below : known.in-Some.field-0.0 < generics.N =
+      omega only (i_is, known.loop-i.invariant.0, known.ranges.self-c-length, ap length first_i.lower) in
+    let j_below : known.loop-j.j-iterator.count < generics.N = omega only (counts, known.ranges.b-c-length, ap length first.lower) in
+    elim known.after-match-get_mut.branch [
+      | inl way ↦
+          let (_, (at, new_is)) = rw (way.in-Some-get_mut.is, j_is) at known.get_mut.ensures.value in
+          (still, next_term (2 * generics.N - 1) known.in-Some.field-0.0 _ _ _ _ _ _ _ _ _ _ _ _ _ first.lower next_is
+            (omega only (i_below, j_below)) at way.mul0.ensures.value way.add0-f.ensures.value (new_is ∙ ap (λ x. set known.loop-j.full (known.in-Some.field-0.0 + known.loop-j.j-iterator.count) x) way.end-f) so_far)
+      | inr way ↦
+          absurd ((rw (way.in-None.is, j_is) at known.get_mut.ensures.value).0
+            (omega only (i_below, j_below, known.if-gt16.is, known.ranges-loop-j.full-length)))
+    ]
+
+pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-i-preserved-2 : needs.blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-i-preserved-2-goal
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-i-preserved-2 generics known =
+    let (first, i_is, counted) = rw known.in-Some.is at known.next.ensures.value in
+    let (ended, _) = rw known.in-None-next.is at known.next-2.ensures.value in
+    let (counts, so_far) = known.loop-i.invariant in
+    let (next_is, still) = counted_on _ _ _ _ _ _ _ _ first.lower counted counts known.ranges.self-c-length (omega (known.ranges.generics-N, known.target-width)) in
+    (still, next_row _ _ _ _ _ _ _ _ _ _ first.lower next_is
+      (whole_row _ _ _ _ _ _ _ _ ended.lower.0 (rw i_is at known.loop-j.invariant.1)) so_far)
+
+pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-n-init : needs.blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-n-init-goal
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-n-init generics known =
+    let n = generics.N in
+    rw (known.take.ensures.value, known.enumerate-3.ensures.value, known.iter-3.ensures.value, known.saturating_sub.ensures.value)
+      (omega only,
+        λ k _ below. get_of_replicate n k zeros (subst (λ long. k < long) (so_many n zeros) below),
+        cut_starts (2 * n - 1) n known.loop-i.full)
+
+pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-n-preserved : needs.blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-n-preserved-goal
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-loop-n-preserved generics known =
+    let given = rw known.in-Some-next-2.is at known.next-3.ensures.value in
+    elim given [
+      | inl (_, never, _) ↦ absurd (cc only never)
+      | inr ((first, n_is, counted), left_is) ↦
+          let it = known.loop-n.n-iterator in
+          let n = it.source.count in
+          let (counts, untouched, so_far) = known.loop-n.invariant in
+          let (next_is, still) = counts_one n _ _ _ (2 * generics.N) _ counted counts left_is (omega (known.mul.passed, known.target-width)) in
+          let source_is = first_taken it.count known.borrow-next-3.new.count it.source.source _ _ left_is first.lower in
+          elim known.match-get_mut-2.branch [
+            | inl way ↦
+                let (fits, (at, new_is)) = rw (way.in-Some-get_mut-2.is, n_is) at known.get_mut-2.ensures.value in
+                let new_is = new_is ∙ ap (λ x. set known.loop-n.c n x) way.end-cn in
+                (still, rw new_is (untouched_past known.loop-n.c n _ _ next_is untouched),
+                  rw way.rem-is (cut_keeps _ _ known.loop-n.c _ _ _ _ n _ source_is next_is so_far _ (untouched n (omega only) fits) new_is))
+            | inr way ↦
+                let (_, kept) = rw (way.in-None-get_mut.is, n_is) at known.get_mut-2.ensures.value in
+                (still, rw kept (λ k past. untouched k (omega only (next_is, past))),
+                  rw (kept, way.rem-is) (cut_drops _ _ known.loop-n.c _ _ _ _ n _ source_is next_is so_far way.times_power_range.result way.add0-rem.result
+                    (rw n_is at way.times_power_range.ensures.value) way.add0-rem.ensures.value))
+          ]
+    ]
+
+pub blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-returns : needs.blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-returns-goal
+blend-fillet_section-taylor_model-impl-Mul-for-TmN-N-mul-returns generics known =
+    let given = rw known.in-None-next-3.is at known.next-3.ensures.value in
+    let it = known.loop-n.n-iterator in
+    let (rows_ended, _) = rw known.in-None-next-2.is at known.next.ensures.value in
+    let cut_ended : take it.count it.source.source ≡ [] = none_taken _ _ (elim given [ inl (none_left, _, _) ↦ inl none_left | inr (ended, _) ↦ inr ended.0.lower.0 ]) in
+    product_models (2 * generics.N - 1) known.args.self.c known.args.b.c known.loop-i.full known.loop-n.c _ _ known.args.self.rem known.args.b.rem
+      known.loop-n.rem known.add0-rem-2.result _ _ rows_ended.lower.0 cut_ended known.loop-i.invariant.1 known.loop-n.invariant.2
+      (λ t rest p q ps qs small ps_in qs_in rest_in p_in q_in.
+        let one : Holds known.if-not-is_zero.rem (Q.◌+◌ rest (Q.◌*◌ p (polynomial qs t))) = elim known.if-not-is_zero.branch [
+          | inl way ↦ rw way.rem-is
+              (way.add0-rem-then-not-is_zero.ensures.value _ _ rest_in
+                (way.mul0-then-not-is_zero.ensures.value _ _ p_in (way.poly_range.ensures.value t qs small qs_in)))
+          | inr way ↦ rw way.rem-is
+              (subst⁻¹ (Holds known.loop-n.rem)
+                (plus_nothing rest _ (nothing_times p (polynomial qs t) (known.is_zero-2.ensures.value way.if-not-is_zero.is p p_in))) rest_in)
+        ] in
+        let two : Holds known.if-not-is_zero-2.rem (Q.◌+◌ (Q.◌+◌ rest (Q.◌*◌ p (polynomial qs t))) (Q.◌*◌ q (polynomial ps t))) = elim known.if-not-is_zero-2.branch [
+          | inl way ↦ rw way.rem-is
+              (way.add0-rem-then-not-is_zero-2.ensures.value _ _ one
+                (way.mul0-then-not-is_zero-2.ensures.value _ _ q_in (way.poly_range-then-not-is_zero.ensures.value t ps small ps_in)))
+          | inr way ↦ rw way.rem-is
+              (subst⁻¹ (Holds known.if-not-is_zero.rem)
+                (plus_nothing _ _ (nothing_times q (polynomial ps t) (known.is_zero-3.ensures.value way.if-not-is_zero-2.is q q_in))) one)
+        ] in
+        known.add0-rem-2.ensures.value _ _ two (known.mul0-2.ensures.value p q p_in q_in))

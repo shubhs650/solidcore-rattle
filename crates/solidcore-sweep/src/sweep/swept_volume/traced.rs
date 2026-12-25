@@ -26,6 +26,9 @@
 //! Upstream: none (not in SMLib).
 //!
 //! Deviations: no upstream counterpart.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{add, cross, dot, mul, norm, sub, unit, Motion, Reach, Refusal, V};
 use crate::eval::geometry::{Curve, Surface};
@@ -793,6 +796,9 @@ pub fn tolerance(reach: Reach<'_>) -> f64 {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::eval::geometry::Frame;
     use crate::math::det;

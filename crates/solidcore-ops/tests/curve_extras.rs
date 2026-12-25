@@ -10,6 +10,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use solidcore_ops::curve::{arc_about, curve_comb, extend_curve, CurveEndAt, CurveExtension};

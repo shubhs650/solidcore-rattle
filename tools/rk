@@ -5,12 +5,14 @@
     tools/rk build [CRATE[:BINARY]]... [-O]  compile, without proofs, and link the binaries
     tools/rk check [CRATE]... [--tests]      check types and borrows in all crates, and show every error
     tools/rk watch CRATE[:BINARY]            build again each time that a file changes
-    tools/rk test [CRATE]... [-k TEXT]       run the tests, each in a process of its own
+    tools/rk test [CRATE]... [-k TEXT] [-O]  run the tests, each in a process of its own
     tools/rk quick [CRATE]... [-k TEXT]      the same from one program, which builds faster; with
                                              --watch, at each change
     tools/rk run CRATE[:BINARY] [-- ARG...]  build a binary and run it
     tools/rk prove [CRATE]...                prove memory safety, with Bazel (slow)
+    tools/rk prove --trial CRATE [--only P]  report what has no proof, faster and in less memory, but prove nothing
     tools/rk list                            name the crates, each after the ones that it uses
+    tools/rk --also FOLDER COMMAND ...       the same with the crates of FOLDER/graph.json, a program that uses the kernel
 
 With no crate named, build, test and prove take them all. Outputs go to .rk/, and a step runs again
 only if what it reads has changed. The compiler is where scripts/setup.sh put it, or in $RATTLE_HOME.
@@ -33,6 +35,8 @@ STORE = Path(os.environ.get("SOLIDCORE_RATTLE_STORE", Path.home() / ".cache/soli
 HOME = Path(os.environ.get("RATTLE_HOME", STORE / "toolchain/rattle/rattle"))
 RATTLE = HOME / "build/rattle"
 LIBRARY = ["core", "os", "access", "heap", "global", "alloc", "std"]
+# Mostly tables and checks. solidcore builds it without optimisation too, since that takes longer than it saves.
+PLAIN = {"goldens"}
 OUT = ROOT / ".rk"
 PORT = ROOT / "tools/port/target/release/port"
 
@@ -58,8 +62,26 @@ class NoTests(Exception):
 
 
 class Graph:
-    def __init__(self):
+    def __init__(self, others=()):
         self.crates = json.loads((ROOT / "graph.json").read_text())["crates"]
+        for other in others:
+            self.add(Path(other).resolve())
+
+    def add(self, other):
+        """The crates of a program that lives elsewhere, with what its graph.json leaves out."""
+        usual = {"root": "", "edition": "2024", "deps": [], "dev_deps": [], "binaries": {}, "tests": {}}
+        try:
+            crates = json.loads((other / "graph.json").read_text())["crates"]
+        except (OSError, KeyError, ValueError) as error:
+            raise Failure(f"{other / 'graph.json'}: {error!r}") from error
+        for name, info in crates.items():
+            if name in self.crates:
+                raise Failure(f"{other / 'graph.json'} has a crate {name}, which is taken")
+            self.crates[name] = {**usual, **info, "folder": str(other / info["folder"])}
+        for name in crates:
+            for dep in self.crates[name]["deps"] + self.crates[name]["dev_deps"]:
+                if dep not in self.crates:
+                    raise Failure(f"{name} uses {dep}, which no graph.json has")
 
     def closure(self, names):
         """The crates and all below them, each after the ones that it uses."""
@@ -116,8 +138,10 @@ def digest_of(path, known={}):
 class Steps:
     """Runs the compiler's steps for tests, which `rattle build` doesn't take."""
 
-    def __init__(self, graph, jobs):
+    def __init__(self, graph, jobs, optimize=False):
         self.graph = graph
+        # Whether a crate's object comes from the optimiser. Everything else is the same for both.
+        self.optimize = optimize
         self.free = asyncio.Semaphore(jobs)
         self.jobs = jobs
         self.started = {}
@@ -130,7 +154,9 @@ class Steps:
 
     async def step(self, words, inputs, outputs):
         known = hashlib.blake2b(digest_size=16)
-        for word in [digest_of(RATTLE), *words, *[digest_of(Path(path)) for path in inputs]]:
+        # How many threads a step may take says nothing about what it writes.
+        named = [word for before, word in zip([None, *words], words) if "--threads" not in (before, word)]
+        for word in [digest_of(RATTLE), *named, *[digest_of(Path(path)) for path in inputs]]:
             known.update(str(word).encode() + b"\0")
         key = known.hexdigest()
         stamp = outputs[0].with_name(outputs[0].name + ".key")
@@ -160,7 +186,7 @@ class Steps:
 
     def sources(self, name):
         folder = ROOT / self.graph.crates[name]["folder"]
-        return sorted(path for path in folder.rglob("*") if path.is_file())
+        return sorted(path for path in folder.rglob("*") if path.is_file() and path.name != "BUILD.bazel")
 
     async def compiled(self, output, crate, root, deps, options, sources, tests):
         """Writes a crate's interface, layouts, bodies and exports, once those below it exist."""
@@ -204,10 +230,18 @@ class Steps:
             return_exceptions=False,
         )
 
+    def optimizes(self, output):
+        return self.optimize and output not in LIBRARY and output.partition(".")[0] not in PLAIN
+
+    def object_file(self, output):
+        return self.file(output, "o3.rts" if self.optimizes(output) else "rts")
+
     async def object(self, output, crate, below):
-        rtb, rts = self.file(output, "rtb"), self.file(output, "rts")
+        rtb, rts = self.file(output, "rtb"), self.object_file(output)
         exports = [self.file(name, "rtg") for name in below]
         words = ["object", "--crate-name", crate, "--threads", self.jobs, "--output", rts, rtb, *exports]
+        if self.optimizes(output):
+            words.append("-O3")
         await self.step(words, [rtb, *exports], [rts])
 
     def library(self, name):
@@ -225,6 +259,24 @@ class Steps:
             await self.object(name, name, LIBRARY + below[:-1])
 
         return self.once(("object", name), make)
+
+    async def binary(self, package, binary):
+        """Links a binary from the objects of its crates. An edit then costs the optimiser that crate again, and
+        those that take code from it, where `rattle build -O3` optimises every crate each time, all in one process."""
+        info = self.graph.crates[package]
+        # A binary may have its library's name, but two crates of one program can't share theirs.
+        crate = f"{binary}_main" if binary == package and info["root"] else binary
+        deps = info["deps"] + ([package] if info["root"] else [])
+        below = self.graph.closure(deps)
+        output = f"{package}.bin.{binary}"
+        root = ROOT / info["folder"] / info["binaries"][binary]
+        options = self.graph.options(package, crate, for_tests=False)
+        await self.compiled(output, crate, root, deps, options, self.sources(package), False)
+        await asyncio.gather(self.object(output, crate, LIBRARY + below), *[self.library_object(name) for name in below])
+        objects = [self.object_file(name) for name in [*LIBRARY, *below, output]]
+        program = built_binary(binary, self.optimize)
+        await self.step(["link", "--crate-name", crate, "--unproved", "--output", program, *objects], objects, [program])
+        return program
 
     async def test_program(self, package, test):
         """Links the program that runs one test crate, and reads the list of its tests."""
@@ -262,8 +314,8 @@ class Steps:
             self.object(output, crate, LIBRARY + below),
             *[self.library_object(name) for name in below],
         )
-        program = self.file(output, "program")
-        objects = [self.file(name, "rts") for name in [*LIBRARY, *below, output, harness]]
+        program = self.file(output, "o3.program" if self.optimize else "program")
+        objects = [self.object_file(name) for name in [*LIBRARY, *below, output]] + [self.file(harness, "rts")]
         await self.step(["link", "--crate-name", "harness", "--unproved", "--output", program, *objects], objects, [program])
         return output, program, [listed_test(line) for line in listed.read_text().splitlines()]
 
@@ -374,7 +426,7 @@ def exit_word(code):
 async def test(graph, options):
     (OUT / "tmp").mkdir(parents=True, exist_ok=True)
     names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
-    steps = Steps(graph, options.jobs)
+    steps = Steps(graph, options.jobs, options.optimize)
     start = time.monotonic()
     wanted = [(name, None) for name in names if graph.crates[name]["root"]]
     wanted += [(name, test) for name in names for test in graph.crates[name]["tests"]]
@@ -487,8 +539,13 @@ class Quick:
             info = graph.crates[name]
             tests = {"unit": info["root"], **info["tests"]} if info["root"] else info["tests"]
             for test, root in tests.items():
-                self.roots[f"{name}__{test}"] = (name, self.out / info["folder"] / root)
+                self.roots[f"{name}__{test}"] = (name, self.copied(name) / root)
         self.write_main()
+
+    def copied(self, name):
+        """Where a crate's copy goes. A folder outside this repository has a full path, which needs another place."""
+        folder = Path(self.graph.crates[name]["folder"])
+        return self.out / ("also" / Path(name) if folder.is_absolute() else folder)
 
     def write_main(self):
         calls = "\n".join(f'    add("{crate}", {crate}::rk_tests);' for crate in self.roots)
@@ -509,7 +566,7 @@ class Quick:
             for path in (ROOT / folder).rglob("*"):
                 if path.is_dir():
                     continue
-                copy = self.out / folder / path.relative_to(ROOT / folder)
+                copy = self.copied(name) / path.relative_to(ROOT / folder)
                 kept.add(copy)
                 if path.suffix != ".rs":
                     if not copy.is_symlink():
@@ -518,7 +575,7 @@ class Quick:
                         linked = True
                 elif not copy.exists() or copy.stat().st_mtime_ns < path.stat().st_mtime_ns:
                     words += ["ROOT" if copy in roots else "MODULE", path, copy]
-            for copy in (self.out / folder).rglob("*"):
+            for copy in self.copied(name).rglob("*"):
                 if not copy.is_dir() and copy not in kept:
                     copy.unlink()
                     linked = True
@@ -607,6 +664,12 @@ async def quick(graph, options):
         compiler.stdin.flush()
 
 
+def built_binary(binary, optimize):
+    output = OUT / ("release" if optimize else "debug") / binary
+    output.parent.mkdir(parents=True, exist_ok=True)
+    return output
+
+
 def build_command(graph, name, binary, options):
     """The compiler's own build, which redoes only what has changed when it watches."""
     info = graph.crates[name]
@@ -627,8 +690,7 @@ def build_command(graph, name, binary, options):
     deps = info["deps"] + ([name] if info["root"] else [])
     words += [",".join([f"{crate}={root}", "core", "std", *deps])]
     words += graph.options(name, crate, for_tests=False)
-    output = OUT / ("release" if options.optimize else "debug") / binary
-    output.parent.mkdir(parents=True, exist_ok=True)
+    output = built_binary(binary, options.optimize)
     return output, words + ["--crate-name", crate, "--output", output]
 
 
@@ -644,17 +706,20 @@ def chosen_binary(graph, word):
 
 async def build(graph, options):
     start = time.monotonic()
-    steps = Steps(graph, options.jobs)
+    steps = Steps(graph, options.jobs, options.optimize)
     # `rattle build` compiles all that a binary uses, so only a library that is asked for has steps.
     libraries = [graph.find(word)[0] for word in options.crates if ":" not in word] or ([] if options.crates else list(graph.crates))
     await asyncio.gather(*[steps.library_object(name) for name in libraries if graph.crates[name]["root"]])
     binaries = [chosen_binary(graph, word) for word in options.crates if ":" in word] + graph.binaries(libraries)
     for name, binary in binaries:
+        if options.optimize and not options.whole:
+            print((await steps.binary(name, binary)).relative_to(ROOT))
+            continue
         output, words = build_command(graph, name, binary, options)
         if subprocess.run(words).returncode:
             return 1
         print(output.relative_to(ROOT))
-    print(f"built in {time.monotonic() - start:.2f} s ({steps.ran} library steps)")
+    print(f"built in {time.monotonic() - start:.2f} s ({steps.ran} steps of its own)")
     return 0
 
 
@@ -662,24 +727,39 @@ def bazel(graph, options):
     names = [graph.find(word)[0] for word in options.crates] or list(graph.crates)
     targets = [f"//{graph.crates[name]['folder']}:{name}" for name in names]
     # The standard library's proof takes over ten minutes, so another checkout shall find it.
-    words = ["bazel", "build", f"--override_module=rattle={HOME}", f"--disk_cache={STORE / 'bazel'}"]
-    return subprocess.run([*words, *targets], cwd=ROOT).returncode
+    # A large crate's theorem is a gigabyte, so the oldest ones have to go.
+    words = ["bazel", "build", f"--override_module=rattle={HOME}", f"--jobs={options.jobs}"]
+    words += [f"--disk_cache={STORE / 'bazel'}", "--experimental_disk_cache_gc_max_size=12G"]
+    if not options.trial:
+        return subprocess.run([*words, *targets], cwd=ROOT).returncode
+    words[1] = "run"
+    chosen = ["--threads", str(options.jobs)]
+    for prefix in options.only:
+        chosen += ["--only", prefix, "--no-callees"]
+    kind = ".tests.dev" if options.tests else ".dev"
+    return max([subprocess.run([*words, target + kind, "--", *chosen], cwd=ROOT).returncode for target in targets])
 
 
 def main():
     parser = argparse.ArgumentParser(prog="rk", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--also", action="append", default=[], metavar="FOLDER", help="add the crates of FOLDER/graph.json")
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("build", "check", "test", "quick", "prove", "watch", "run", "list"):
         command = commands.add_parser(name)
         command.add_argument("-j", "--jobs", type=int, default=os.cpu_count())
-        if name in ("build", "watch", "run"):
+        if name in ("build", "test", "watch", "run"):
             command.add_argument("-O", "--optimize", action="store_true", help="compile with -O3")
+        if name == "build":
+            command.add_argument("--whole", action="store_true", help="with -O, optimise all crates at once, which takes up to 13 GB")
         if name in ("build", "check", "test", "quick", "prove"):
             command.add_argument("crates", nargs="*")
         if name in ("watch", "run"):
             command.add_argument("binary")
-        if name == "check":
-            command.add_argument("--tests", action="store_true", help="check the tests too")
+        if name == "prove":
+            command.add_argument("--trial", action="store_true", help="only report what has no proof")
+            command.add_argument("--only", action="append", default=[], metavar="PREFIX", help="with --trial, only the functions so named")
+        if name in ("check", "prove"):
+            command.add_argument("--tests", action="store_true", help="check the tests too (a proof without --trial always does)")
         if name == "watch":
             command.add_argument("--on-request", action="store_true", help="build at each line of standard input instead")
         if name == "run":
@@ -695,11 +775,13 @@ def main():
     try:
         if not RATTLE.exists():
             raise Failure(f"{RATTLE} is missing: run scripts/setup.sh")
-        graph = Graph()
+        graph = Graph(options.also)
         if options.command == "list":
             print("\n".join(graph.closure(graph.crates)))
             return 0
         if options.command == "prove":
+            if options.also:
+                raise Failure("prove takes only this repository's crates")
             return bazel(graph, options)
         if options.command in ("build", "check", "test", "quick"):
             return asyncio.run({"build": build, "check": check, "test": test, "quick": quick}[options.command](graph, options))

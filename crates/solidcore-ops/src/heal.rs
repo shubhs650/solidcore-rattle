@@ -21,6 +21,9 @@
 //! bucket (the check then passes because the tolerances shrank, and fails on any real gap the
 //! old tolerances covered), and its degenerate-edge step finds short edges against the
 //! context's tolerance, not the edge's own.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 
@@ -1440,6 +1443,9 @@ pub fn heal_face_loops(body: &Body, order: &Order) -> Result<(Option<HealedBody>
 #[cfg(test)]
 #[allow(clippy::disallowed_methods)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::heal_tolerance_defects;
     use crate::{Body, Order};
     use solidcore::geom::axis2_placement::Axis2Placement;

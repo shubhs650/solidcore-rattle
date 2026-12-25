@@ -1,0 +1,14 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! The topology solver (`SmTopologySolver`): a global solver over spatial trees of
+//! topology objects (vertices, edge curves, face surfaces) and the local solvers it
+//! runs on pairs of tree objects.
+//!
+//! Upstream: `source/SMLib/src/SmTopologySolver.cpp`, `source/SMLib/inc/SmTopologySolver.h`.
+//! The file is split over the plan units `intersect.topology_solver_p1` and `_p2`;
+//! each lives in its own submodule.
+
+pub mod p2;
+pub mod projected_metric;
+
+pub mod projected_bound;
+pub mod projected_residual;

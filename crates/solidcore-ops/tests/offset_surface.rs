@@ -9,6 +9,9 @@
     clippy::cast_possible_truncation,
     clippy::disallowed_methods // the closed forms' oracle, not ops geometry
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::PI;
 

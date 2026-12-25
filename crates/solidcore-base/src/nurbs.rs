@@ -7,4 +7,5 @@
 //! `SmNurbs*` / `SmBSpline*` wrappers. Units are listed in the port's unit plan.
 
 pub mod b_spline_surface;
+#[cfg_attr(target_feature = "sse2", path = "nurbs/math.rustc.rs")]
 pub mod math;

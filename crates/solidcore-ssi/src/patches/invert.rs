@@ -4,6 +4,9 @@
 //! run past the patch's boundary where the exact surface goes on. The piece
 //! comes from a hint (the previous point along a curve) or, failing that, from
 //! `ImplicitCAM`'s certified closest point.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::geom3::V3 as Exact3;
 use crate::patches::surface3::NurbsSurf;

@@ -3,6 +3,9 @@
 //! OBJ, 3MF, PLY) and analysis meshers, never for display. Every face goes through constrained
 //! Delaunay with an equilateral lattice of seeds, refinement for sag and side length, and
 //! Ruppert shaping; it is slow by design.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_record::{Vec3, brep};
 

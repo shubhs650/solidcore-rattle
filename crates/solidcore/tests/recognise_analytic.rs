@@ -9,6 +9,9 @@
 //! rational quadratic quarter circle, so each is exactly its shape.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::geom::vector3d::Vec3;
 use solidcore::kernel::Kernel;

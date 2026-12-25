@@ -22,6 +22,9 @@
 //! the span subdivision stack, `AddToCurve`, the `CrvOnSurf` gap).
 //!
 //! At least [`MIN_GENERATED`] generated cases run.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -70,17 +73,16 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-        __state.serialize_field("surface", &self.surface)?;
-        __state.serialize_field("curve", &self.curve)?;
-        __state.serialize_field("domain", &self.domain)?;
-        __state.serialize_field("interval", &self.interval)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("keep_all", &self.keep_all)?;
-        __state.serialize_field("want_record", &self.want_record)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "surface", &self.surface)?;
+        ::serde::ser::entry(__sink, "curve", &self.curve)?;
+        ::serde::ser::entry(__sink, "domain", &self.domain)?;
+        ::serde::ser::entry(__sink, "interval", &self.interval)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "keep_all", &self.keep_all)?;
+        ::serde::ser::entry(__sink, "want_record", &self.want_record)?;
+        __sink.close_object()
     }
 }
 

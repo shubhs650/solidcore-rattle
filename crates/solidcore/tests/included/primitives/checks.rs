@@ -3,6 +3,9 @@
 //! box, cylinder, cone and pyramid, and a sphere and a torus with their variants, through
 //! the public API and prove each is a closed manifold solid with the analytic
 //! Euler-Poincare characteristic, volume, area and bounding box.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::kernel::Kernel;

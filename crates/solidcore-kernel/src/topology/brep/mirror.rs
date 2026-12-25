@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::mirror` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::mirror::*;
+pub use ::solidcore_brep7::topology::brep::mirror::*;
 
 use crate::error::topology::TopologyFailure;
 use crate::error::{ignore_status, Failure, Result, SolidError};
@@ -28,8 +28,8 @@ use crate::EntityRef;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::math::det;
     use crate::primitive::api_primitives::create_box;

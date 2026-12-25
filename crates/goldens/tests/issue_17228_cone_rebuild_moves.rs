@@ -41,6 +41,9 @@
     clippy::panic,
     clippy::indexing_slicing
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use goldens::case::repo_root;
 use goldens::{registry, CaseContext};

@@ -36,12 +36,12 @@ pub enum BlendDefinition {
 }
 
 impl ::serde::Serialize for BlendDefinition {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            BlendDefinition::Procedural(__field0) => __serializer.serialize_newtype_variant("BlendDefinition", 0, "procedural", __field0),
-            BlendDefinition::ExactRound(__field0) => __serializer.serialize_newtype_variant("BlendDefinition", 1, "exact_round", __field0),
-            BlendDefinition::Offset(__field0) => __serializer.serialize_newtype_variant("BlendDefinition", 2, "offset", __field0),
-            BlendDefinition::BlendOffset(__field0) => __serializer.serialize_newtype_variant("BlendDefinition", 3, "blend_offset", __field0),
+            BlendDefinition::Procedural(__field0) => ::serde::ser::variant(__sink, "procedural", __field0),
+            BlendDefinition::ExactRound(__field0) => ::serde::ser::variant(__sink, "exact_round", __field0),
+            BlendDefinition::Offset(__field0) => ::serde::ser::variant(__sink, "offset", __field0),
+            BlendDefinition::BlendOffset(__field0) => ::serde::ser::variant(__sink, "blend_offset", __field0),
         }
     }
 }
@@ -91,14 +91,13 @@ pub struct OffsetDefinitionRecord {
 }
 
 impl ::serde::Serialize for OffsetDefinitionRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("OffsetDefinitionRecord", 4)?;
-        __state.serialize_field("base", &self.base)?;
-        __state.serialize_field("distance", &self.distance)?;
-        __state.serialize_field("bound", &self.bound)?;
-        __state.serialize_field("map", &self.map)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "base", &self.base)?;
+        ::serde::ser::entry(__sink, "distance", &self.distance)?;
+        ::serde::ser::entry(__sink, "bound", &self.bound)?;
+        ::serde::ser::entry(__sink, "map", &self.map)?;
+        __sink.close_object()
     }
 }
 
@@ -175,13 +174,12 @@ pub struct BlendOffsetRecord {
 }
 
 impl ::serde::Serialize for BlendOffsetRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("BlendOffsetRecord", 3)?;
-        __state.serialize_field("blend", &self.blend)?;
-        __state.serialize_field("distance", &self.distance)?;
-        __state.serialize_field("net_bound", &self.net_bound)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "blend", &self.blend)?;
+        ::serde::ser::entry(__sink, "distance", &self.distance)?;
+        ::serde::ser::entry(__sink, "net_bound", &self.net_bound)?;
+        __sink.close_object()
     }
 }
 
@@ -266,16 +264,15 @@ pub struct NurbsCurveRecord {
 }
 
 impl ::serde::Serialize for NurbsCurveRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("NurbsCurveRecord", 6)?;
-        __state.serialize_field("dim", &self.dim)?;
-        __state.serialize_field("points_3d", &self.points_3d)?;
-        __state.serialize_field("degree", &self.degree)?;
-        __state.serialize_field("knots", &self.knots)?;
-        __state.serialize_field("points", &self.points)?;
-        __state.serialize_field("weights", &self.weights)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "dim", &self.dim)?;
+        ::serde::ser::entry(__sink, "points_3d", &self.points_3d)?;
+        ::serde::ser::entry(__sink, "degree", &self.degree)?;
+        ::serde::ser::entry(__sink, "knots", &self.knots)?;
+        ::serde::ser::entry(__sink, "points", &self.points)?;
+        ::serde::ser::entry(__sink, "weights", &self.weights)?;
+        __sink.close_object()
     }
 }
 
@@ -337,18 +334,17 @@ pub struct NurbsSurfaceRecord {
 }
 
 impl ::serde::Serialize for NurbsSurfaceRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("NurbsSurfaceRecord", 8)?;
-        __state.serialize_field("u_degree", &self.u_degree)?;
-        __state.serialize_field("v_degree", &self.v_degree)?;
-        __state.serialize_field("u_count", &self.u_count)?;
-        __state.serialize_field("v_count", &self.v_count)?;
-        __state.serialize_field("u_knots", &self.u_knots)?;
-        __state.serialize_field("v_knots", &self.v_knots)?;
-        __state.serialize_field("points", &self.points)?;
-        __state.serialize_field("weights", &self.weights)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "u_degree", &self.u_degree)?;
+        ::serde::ser::entry(__sink, "v_degree", &self.v_degree)?;
+        ::serde::ser::entry(__sink, "u_count", &self.u_count)?;
+        ::serde::ser::entry(__sink, "v_count", &self.v_count)?;
+        ::serde::ser::entry(__sink, "u_knots", &self.u_knots)?;
+        ::serde::ser::entry(__sink, "v_knots", &self.v_knots)?;
+        ::serde::ser::entry(__sink, "points", &self.points)?;
+        ::serde::ser::entry(__sink, "weights", &self.weights)?;
+        __sink.close_object()
     }
 }
 
@@ -412,15 +408,14 @@ pub struct RevolutionRecord {
 }
 
 impl ::serde::Serialize for RevolutionRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("RevolutionRecord", 5)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("x_axis", &self.x_axis)?;
-        __state.serialize_field("y_axis", &self.y_axis)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("semi_angle_deg", &self.semi_angle_deg)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "x_axis", &self.x_axis)?;
+        ::serde::ser::entry(__sink, "y_axis", &self.y_axis)?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "semi_angle_deg", &self.semi_angle_deg)?;
+        __sink.close_object()
     }
 }
 
@@ -473,14 +468,13 @@ pub struct PlaneSupportRecord {
 }
 
 impl ::serde::Serialize for PlaneSupportRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("PlaneSupportRecord", 4)?;
-        __state.serialize_field("origin", &self.origin)?;
-        __state.serialize_field("x_axis", &self.x_axis)?;
-        __state.serialize_field("y_axis", &self.y_axis)?;
-        __state.serialize_field("uv_scale", &self.uv_scale)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "origin", &self.origin)?;
+        ::serde::ser::entry(__sink, "x_axis", &self.x_axis)?;
+        ::serde::ser::entry(__sink, "y_axis", &self.y_axis)?;
+        ::serde::ser::entry(__sink, "uv_scale", &self.uv_scale)?;
+        __sink.close_object()
     }
 }
 
@@ -533,14 +527,14 @@ pub enum SupportKindRecord {
 }
 
 impl ::serde::Serialize for SupportKindRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            SupportKindRecord::Free => __serializer.serialize_unit_variant("SupportKindRecord", 0, "Free"),
-            SupportKindRecord::Plane => __serializer.serialize_unit_variant("SupportKindRecord", 1, "Plane"),
-            SupportKindRecord::Cylinder => __serializer.serialize_unit_variant("SupportKindRecord", 2, "Cylinder"),
-            SupportKindRecord::Cone => __serializer.serialize_unit_variant("SupportKindRecord", 3, "Cone"),
-            SupportKindRecord::Sphere => __serializer.serialize_unit_variant("SupportKindRecord", 4, "Sphere"),
-            SupportKindRecord::Torus => __serializer.serialize_unit_variant("SupportKindRecord", 5, "Torus"),
+            SupportKindRecord::Free => __sink.put_variant("Free"),
+            SupportKindRecord::Plane => __sink.put_variant("Plane"),
+            SupportKindRecord::Cylinder => __sink.put_variant("Cylinder"),
+            SupportKindRecord::Cone => __sink.put_variant("Cone"),
+            SupportKindRecord::Sphere => __sink.put_variant("Sphere"),
+            SupportKindRecord::Torus => __sink.put_variant("Torus"),
         }
     }
 }
@@ -603,22 +597,23 @@ pub enum SupportRecord {
 }
 
 impl ::serde::Serialize for SupportRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             SupportRecord::Nurbs { kind, form, revolution, plane } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("SupportRecord", 0, "Nurbs", 2 + usize::from(!Option::is_none(revolution)) + usize::from(!Option::is_none(plane)))?;
-                __state.serialize_field("kind", kind)?;
-                __state.serialize_field("form", form)?;
+                __sink.open_variant("Nurbs")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", kind)?;
+                ::serde::ser::entry(__sink, "form", form)?;
                 if !Option::is_none(revolution) {
-                    __state.serialize_field("revolution", revolution)?;
+                    ::serde::ser::entry(__sink, "revolution", revolution)?;
                 }
                 if !Option::is_none(plane) {
-                    __state.serialize_field("plane", plane)?;
+                    ::serde::ser::entry(__sink, "plane", plane)?;
                 }
-                __state.end()
+                __sink.close_object()?;
+                __sink.close_variant()
             }
-            SupportRecord::Blend(__field0) => __serializer.serialize_newtype_variant("SupportRecord", 1, "Blend", __field0),
+            SupportRecord::Blend(__field0) => ::serde::ser::variant(__sink, "Blend", __field0),
         }
     }
 }
@@ -685,17 +680,18 @@ pub enum RadiusRecord {
 }
 
 impl ::serde::Serialize for RadiusRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             RadiusRecord::Constant { offsets } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("RadiusRecord", 0, "Constant", 1)?;
-                __state.serialize_field("offsets", offsets)?;
-                __state.end()
+                __sink.open_variant("Constant")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "offsets", offsets)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
-            RadiusRecord::Law(__field0) => __serializer.serialize_newtype_variant("RadiusRecord", 1, "Law", __field0),
-            RadiusRecord::Edge => __serializer.serialize_unit_variant("RadiusRecord", 2, "Edge"),
-            RadiusRecord::EqualSetback => __serializer.serialize_unit_variant("RadiusRecord", 3, "EqualSetback"),
+            RadiusRecord::Law(__field0) => ::serde::ser::variant(__sink, "Law", __field0),
+            RadiusRecord::Edge => __sink.put_variant("Edge"),
+            RadiusRecord::EqualSetback => __sink.put_variant("EqualSetback"),
         }
     }
 }
@@ -757,17 +753,18 @@ pub enum ChamferSizeRecord {
 }
 
 impl ::serde::Serialize for ChamferSizeRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ChamferSizeRecord::Distances(__field0) => __serializer.serialize_newtype_variant("ChamferSizeRecord", 0, "Distances", __field0),
+            ChamferSizeRecord::Distances(__field0) => ::serde::ser::variant(__sink, "Distances", __field0),
             ChamferSizeRecord::DistanceAngle { distance, angle } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("ChamferSizeRecord", 1, "DistanceAngle", 2)?;
-                __state.serialize_field("distance", distance)?;
-                __state.serialize_field("angle", angle)?;
-                __state.end()
+                __sink.open_variant("DistanceAngle")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "distance", distance)?;
+                ::serde::ser::entry(__sink, "angle", angle)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
-            ChamferSizeRecord::Chord(__field0) => __serializer.serialize_newtype_variant("ChamferSizeRecord", 2, "Chord", __field0),
+            ChamferSizeRecord::Chord(__field0) => ::serde::ser::variant(__sink, "Chord", __field0),
         }
     }
 }
@@ -828,10 +825,10 @@ pub enum ChamferKindRecord {
 }
 
 impl ::serde::Serialize for ChamferKindRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ChamferKindRecord::Offsets => __serializer.serialize_unit_variant("ChamferKindRecord", 0, "Offsets"),
-            ChamferKindRecord::Setbacks => __serializer.serialize_unit_variant("ChamferKindRecord", 1, "Setbacks"),
+            ChamferKindRecord::Offsets => __sink.put_variant("Offsets"),
+            ChamferKindRecord::Setbacks => __sink.put_variant("Setbacks"),
         }
     }
 }
@@ -880,15 +877,14 @@ pub struct ChamferRecord {
 }
 
 impl ::serde::Serialize for ChamferRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ChamferRecord", 2 + usize::from(!ChamferKindRecord::is_offsets(&self.kind)))?;
-        __state.serialize_field("size", &self.size)?;
-        __state.serialize_field("wedge", &self.wedge)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "size", &self.size)?;
+        ::serde::ser::entry(__sink, "wedge", &self.wedge)?;
         if !ChamferKindRecord::is_offsets(&self.kind) {
-            __state.serialize_field("kind", &self.kind)?;
+            ::serde::ser::entry(__sink, "kind", &self.kind)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -932,13 +928,12 @@ pub struct ParameterMapRecord {
 }
 
 impl ::serde::Serialize for ParameterMapRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ParameterMapRecord", 3)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("swapped", &self.swapped)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "swapped", &self.swapped)?;
+        __sink.close_object()
     }
 }
 
@@ -995,22 +990,21 @@ pub struct BlendDefinitionRecord {
 }
 
 impl ::serde::Serialize for BlendDefinitionRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("BlendDefinitionRecord", 9 + usize::from(!Option::is_none(&self.chamfer)))?;
-        __state.serialize_field("supports", &self.supports)?;
-        __state.serialize_field("sides", &self.sides)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("order", &self.order)?;
-        __state.serialize_field("thumbweight", &self.thumbweight)?;
-        __state.serialize_field("leader", &self.leader)?;
-        __state.serialize_field("seeds", &self.seeds)?;
-        __state.serialize_field("bound", &self.bound)?;
-        __state.serialize_field("map", &self.map)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "supports", &self.supports)?;
+        ::serde::ser::entry(__sink, "sides", &self.sides)?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "order", &self.order)?;
+        ::serde::ser::entry(__sink, "thumbweight", &self.thumbweight)?;
+        ::serde::ser::entry(__sink, "leader", &self.leader)?;
+        ::serde::ser::entry(__sink, "seeds", &self.seeds)?;
+        ::serde::ser::entry(__sink, "bound", &self.bound)?;
+        ::serde::ser::entry(__sink, "map", &self.map)?;
         if !Option::is_none(&self.chamfer) {
-            __state.serialize_field("chamfer", &self.chamfer)?;
+            ::serde::ser::entry(__sink, "chamfer", &self.chamfer)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -1073,12 +1067,11 @@ pub struct ProceduralBlendRecord {
 }
 
 impl ::serde::Serialize for ProceduralBlendRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ProceduralBlendRecord", 2)?;
-        __state.serialize_field("definition", &self.definition)?;
-        __state.serialize_field("net", &self.net)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "definition", &self.definition)?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        __sink.close_object()
     }
 }
 
@@ -1126,15 +1119,15 @@ pub enum ExactClassRecord {
 }
 
 impl ::serde::Serialize for ExactClassRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ExactClassRecord::Line => __serializer.serialize_unit_variant("ExactClassRecord", 0, "Line"),
-            ExactClassRecord::Circle => __serializer.serialize_unit_variant("ExactClassRecord", 1, "Circle"),
-            ExactClassRecord::Point => __serializer.serialize_unit_variant("ExactClassRecord", 2, "Point"),
-            ExactClassRecord::Chord => __serializer.serialize_unit_variant("ExactClassRecord", 3, "Chord"),
-            ExactClassRecord::Conic => __serializer.serialize_unit_variant("ExactClassRecord", 4, "Conic"),
-            ExactClassRecord::ConicPair => __serializer.serialize_unit_variant("ExactClassRecord", 5, "ConicPair"),
-            ExactClassRecord::NodalQuartic => __serializer.serialize_unit_variant("ExactClassRecord", 6, "NodalQuartic"),
+            ExactClassRecord::Line => __sink.put_variant("Line"),
+            ExactClassRecord::Circle => __sink.put_variant("Circle"),
+            ExactClassRecord::Point => __sink.put_variant("Point"),
+            ExactClassRecord::Chord => __sink.put_variant("Chord"),
+            ExactClassRecord::Conic => __sink.put_variant("Conic"),
+            ExactClassRecord::ConicPair => __sink.put_variant("ConicPair"),
+            ExactClassRecord::NodalQuartic => __sink.put_variant("NodalQuartic"),
         }
     }
 }
@@ -1202,16 +1195,16 @@ pub enum ExactNetKindRecord {
 }
 
 impl ::serde::Serialize for ExactNetKindRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            ExactNetKindRecord::Plane => __serializer.serialize_unit_variant("ExactNetKindRecord", 0, "Plane"),
-            ExactNetKindRecord::Cylinder => __serializer.serialize_unit_variant("ExactNetKindRecord", 1, "Cylinder"),
-            ExactNetKindRecord::Cone => __serializer.serialize_unit_variant("ExactNetKindRecord", 2, "Cone"),
-            ExactNetKindRecord::Sphere => __serializer.serialize_unit_variant("ExactNetKindRecord", 3, "Sphere"),
-            ExactNetKindRecord::Torus => __serializer.serialize_unit_variant("ExactNetKindRecord", 4, "Torus"),
-            ExactNetKindRecord::Revolution => __serializer.serialize_unit_variant("ExactNetKindRecord", 5, "Revolution"),
-            ExactNetKindRecord::BallPatch => __serializer.serialize_unit_variant("ExactNetKindRecord", 6, "BallPatch"),
-            ExactNetKindRecord::BSpline => __serializer.serialize_unit_variant("ExactNetKindRecord", 7, "BSpline"),
+            ExactNetKindRecord::Plane => __sink.put_variant("Plane"),
+            ExactNetKindRecord::Cylinder => __sink.put_variant("Cylinder"),
+            ExactNetKindRecord::Cone => __sink.put_variant("Cone"),
+            ExactNetKindRecord::Sphere => __sink.put_variant("Sphere"),
+            ExactNetKindRecord::Torus => __sink.put_variant("Torus"),
+            ExactNetKindRecord::Revolution => __sink.put_variant("Revolution"),
+            ExactNetKindRecord::BallPatch => __sink.put_variant("BallPatch"),
+            ExactNetKindRecord::BSpline => __sink.put_variant("BSpline"),
         }
     }
 }
@@ -1279,16 +1272,15 @@ pub struct ClassInputsRecord {
 }
 
 impl ::serde::Serialize for ClassInputsRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ClassInputsRecord", 6)?;
-        __state.serialize_field("uv", &self.uv)?;
-        __state.serialize_field("offsets", &self.offsets)?;
-        __state.serialize_field("centre", &self.centre)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("ball_on_collapsed", &self.ball_on_collapsed)?;
-        __state.serialize_field("radii_can_change", &self.radii_can_change)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "uv", &self.uv)?;
+        ::serde::ser::entry(__sink, "offsets", &self.offsets)?;
+        ::serde::ser::entry(__sink, "centre", &self.centre)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "ball_on_collapsed", &self.ball_on_collapsed)?;
+        ::serde::ser::entry(__sink, "radii_can_change", &self.radii_can_change)?;
+        __sink.close_object()
     }
 }
 
@@ -1341,13 +1333,12 @@ pub struct LeaderMapRecord {
 }
 
 impl ::serde::Serialize for LeaderMapRecord {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("LeaderMapRecord", 3)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("along_v", &self.along_v)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "along_v", &self.along_v)?;
+        __sink.close_object()
     }
 }
 
@@ -1404,21 +1395,20 @@ pub struct ExactRoundDefinition {
 }
 
 impl ::serde::Serialize for ExactRoundDefinition {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ExactRoundDefinition", 8 + usize::from(!Option::is_none(&self.chamfer)))?;
-        __state.serialize_field("class", &self.class)?;
-        __state.serialize_field("supports", &self.supports)?;
-        __state.serialize_field("radius", &self.radius)?;
-        __state.serialize_field("order", &self.order)?;
-        __state.serialize_field("leader", &self.leader)?;
-        __state.serialize_field("inputs", &self.inputs)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "class", &self.class)?;
+        ::serde::ser::entry(__sink, "supports", &self.supports)?;
+        ::serde::ser::entry(__sink, "radius", &self.radius)?;
+        ::serde::ser::entry(__sink, "order", &self.order)?;
+        ::serde::ser::entry(__sink, "leader", &self.leader)?;
+        ::serde::ser::entry(__sink, "inputs", &self.inputs)?;
         if !Option::is_none(&self.chamfer) {
-            __state.serialize_field("chamfer", &self.chamfer)?;
+            ::serde::ser::entry(__sink, "chamfer", &self.chamfer)?;
         }
-        __state.serialize_field("leader_map", &self.leader_map)?;
-        __state.serialize_field("net_kind", &self.net_kind)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "leader_map", &self.leader_map)?;
+        ::serde::ser::entry(__sink, "net_kind", &self.net_kind)?;
+        __sink.close_object()
     }
 }
 

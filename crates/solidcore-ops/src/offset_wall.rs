@@ -4,6 +4,9 @@
 //! ([`solidcore::query::offset_wall`]), and whether points lie in such a wall. Ops converts the
 //! indices and arrays and sequences the kernel's reading over the candidate pairs; the kernel
 //! computes.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::query::offset_wall::{
     read_wall, sheet_offset_bound, wall_candidates, wall_holds as kernel_wall_holds,
@@ -295,7 +298,7 @@ pub fn offset_sheet_bound(
     depth: f64,
     budget: f64,
 ) -> Result<Option<f64>> {
-    if std::ptr::eq(body, sheet) {
+    if std::ptr::eq(core::ptr::from_ref(body), core::ptr::from_ref(sheet)) {
         return Err(Error::Argument);
     }
     let (f, fs) = (

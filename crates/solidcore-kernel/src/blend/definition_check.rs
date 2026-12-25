@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::definition_check` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::blend::definition_check::*;
+pub use ::solidcore_brep4::blend::definition_check::*;
 
 use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendTurn};
 use crate::error::{EntityRef, Result, SolidError};

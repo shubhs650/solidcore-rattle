@@ -8,6 +8,9 @@
     clippy::expect_used,
     clippy::disallowed_methods // the closed form's oracle, not ops geometry
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::PI;
 

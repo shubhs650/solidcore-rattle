@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::plane::cover` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::plane::cover::*;
+pub use ::solidcore_geometry5::surface::plane::cover::*;
 
 use crate::geom::extent3d::Extent3d;
 use crate::geom::vector3d::{Point3, Vec3};

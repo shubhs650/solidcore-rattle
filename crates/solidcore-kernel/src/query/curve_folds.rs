@@ -2,7 +2,7 @@
 //! What `query::curve_folds` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_brep::query::curve_folds::*;
+pub use ::solidcore_brep3::query::curve_folds::*;
  // NaN-refusing tests
 
 use super::tangent_edge::{bernstein_roots, MAX_DEPTH, MAX_SUBDIVISIONS};

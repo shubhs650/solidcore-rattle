@@ -14,6 +14,9 @@
 //! the operation's values with booleans as `1.0`/`0.0`; an operation whose
 //! upstream status is not `SM_SUCCESS` is compared as the error `status_<code>`.
 //! Every run uses at least [`MIN_GENERATED`] generated inputs (more with `--seeds`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -86,14 +89,13 @@ struct ConicIn {
 }
 
 impl ::serde::Serialize for ConicIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("ConicIn", 4)?;
-        __state.serialize_field("type", &self.conic_type)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("transforms", &self.transforms)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "type", &self.conic_type)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "transforms", &self.transforms)?;
+        __sink.close_object()
     }
 }
 
@@ -141,19 +143,18 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 9)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("t", &self.t)?;
-        __state.serialize_field("n", &self.n)?;
-        __state.serialize_field("flags", &self.flags)?;
-        __state.serialize_field("w", &self.w)?;
-        __state.serialize_field("data", &self.data)?;
-        __state.serialize_field("binary", &self.binary)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "t", &self.t)?;
+        ::serde::ser::entry(__sink, "n", &self.n)?;
+        ::serde::ser::entry(__sink, "flags", &self.flags)?;
+        ::serde::ser::entry(__sink, "w", &self.w)?;
+        ::serde::ser::entry(__sink, "data", &self.data)?;
+        ::serde::ser::entry(__sink, "binary", &self.binary)?;
+        __sink.close_object()
     }
 }
 

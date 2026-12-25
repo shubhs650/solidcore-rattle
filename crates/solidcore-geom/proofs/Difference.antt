@@ -1,0 +1,134 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- One rounding, bounded by a computed multiple of the rounded number
+from Prim.Native.Nat use ℕ, ◌^◌
+from Rattle.solidcore_base.specs use IsGamma
+from Rattle.solidcore_geom.specs use BoundsDifference
+from RattleFloats.Proofs.ErrorFree use Good, Held-val, canonicalize_finite
+from RattleFloats.Proofs.Exact use Multiple-add, Short, fl_of_Multiple
+from RattleFloats.Proofs.ExactSteps use exact_sum
+from RattleFloats.Proofs.Held use
+    Held, Held-abs, Held-neg, Held-power, Multiple-zero_step, binade, fl_reaches, half
+from RattleFloats.Proofs.FloatOps use Gives, Made, abs_val, mul_made, round_gives, sub_made
+from RattleFloats.Proofs.Rounding use fl_error_in_binade, fl_mono, step_pos
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, step, val
+from RattleIeee.Arithmetic use mul, sub
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan, with_sign
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from reals.Rational.RatLaws use ℚ_algebra, ≤_trans
+from reals.Solver.Order use abs-≤, abs-add, abs-neg, abs_nonneg
+from std.Bool use false
+from std.Logic use inl, inr
+from std.Path use ap₂, subst, subst⁻¹, subst₂, sym, ◌∙◌, ◌≡◌
+
+abbrev unit : ℚ
+unit = 1 // (2 ^ 53)
+
+-- Relative to the rounded number, and with nothing for underflow: a sum of floats is exact there.
+sum_error : (a b : ℚ) → Held binary64 a → Held binary64 b
+    → abs (a + b - fl binary64 (a + b)) ≤ unit * abs (fl binary64 (a + b))
+sum_error a b a_held b_held =
+    let q = a + b in
+    let r = fl binary64 q in
+    let (k, (short, place)) = binade binary64 q in
+    let near = fl_error_in_binade binary64 k q short in
+    let some = abs_nonneg ℚ_algebra r in
+    let bounded : (e : ℚ) → q - r ≤ e → r - q ≤ e → abs (q - r) ≤ e = λ e above below.
+      abs-≤ ℚ_algebra _ _ above (lin below (reify atom) unfold follows in tt) in
+    elim place [
+      | inl lowest ↦
+          let whole = Multiple-add binary64 0 a b (Multiple-zero_step binary64 a a_held) (Multiple-zero_step binary64 b b_held) in
+          let exact : r ≡ q =
+            fl_of_Multiple binary64 0 q whole (subst (λ (j : ℕ). Short binary64 j q) lowest short) in
+          bounded _ (lin (exact & some) (reify atom) unfold follows in tt)
+            (lin (exact & some) (reify atom) unfold follows in tt)
+      | inr large ↦
+          let reached : half binary64 * step binary64 k ≤ abs r =
+            fl_reaches binary64 _ q (Held-power binary64 52 k) large in
+          let part : 1 // 2 * step binary64 k ≡ unit * (half binary64 * step binary64 k) =
+            ring (reify atom) unfold alike in tt in
+          bounded _ (lin (near.0 & near.1 & part & reached) (reify atom) unfold follows in tt)
+            (lin (near.0 & near.1 & part & reached) (reify atom) unfold follows in tt)
+    ]
+
+gives : {r : Float} {q : ℚ} → Made binary64 r q → Gives binary64 r q
+gives (s, a, c, positive, result, value) =
+    subst₂ (Gives binary64) (sym result) (sym value) (round_gives binary64 s a c positive)
+
+-- A finite result of an operation is the rounded number.
+is_rounded : (r y : Float) (q : ℚ) → canonicalize r ≡ y → Made binary64 y q → IsFinite r → val r ≡ fl binary64 q
+is_rounded (fin s m e) y q is made _ = (gives (subst (λ z. Made binary64 z q) (sym is) made) (inr tt)).1
+is_rounded (inf _) _ _ _ _ never = absurd never
+is_rounded (nan _ _ _) _ _ _ _ never = absurd never
+
+fine_before : (x : Float) → IsFinite (with_sign false x) → IsFinite x
+fine_before (fin _ _ _) fine = tt
+fine_before (inf _) never = never
+fine_before (nan _ _ _) never = never
+
+plain : (x : Float) → IsFinite x → T (fits binary64 x) → rounded binary64 x ≡ x
+plain x fine fit = rounded_same binary64 x fit ∙ canonicalize_finite x fine
+
+-- r is the rounded a - b, g the factor and p the rounded product of the two.
+with_size : (a b r g p : Float)
+    → T (fits binary64 a)
+    → T (fits binary64 b)
+    → T (fits binary64 (with_sign false r))
+    → T (fits binary64 g)
+    → canonicalize r ≡ sub binary64 (rounded binary64 a) (rounded binary64 b)
+    → IsGamma 1 g
+    → canonicalize p ≡ mul binary64 (rounded binary64 g) (rounded binary64 (with_sign false r))
+    → BoundsDifference a b (record { value = with_sign false r; bound = p })
+with_size a b r g p a_fit b_fit size_fit g_fit r_is g_is p_is a_fine b_fine size_fine p_fine =
+    let r_fine = fine_before r size_fine in
+    let (g_fine, _, g_large) = g_is omega in
+    let size_is : val (with_sign false r) ≡ abs (val r) = (abs_val r r_fine).1 in
+    let q = val a - val b in
+    let r_value : val r ≡ fl binary64 q = is_rounded r _ q
+      (r_is ∙ ap₂ (sub binary64) (plain a a_fine a_fit) (plain b b_fine b_fit)) (sub_made binary64 a b a_fine b_fine) r_fine in
+    let p_value : val p ≡ fl binary64 (val g * val (with_sign false r)) = is_rounded p _ _
+      (p_is ∙ ap₂ (mul binary64) (plain g g_fine g_fit) (plain (with_sign false r) size_fine size_fit))
+      (mul_made binary64 g (with_sign false r) g_fine size_fine) p_fine in
+    let error = q - fl binary64 q in
+    let error_held : Held binary64 (abs error) = Held-abs binary64 error
+      (exact_sum binary64 (val a) (neg (val b)) (Held-val a (a_fine, a_fit)) (Held-neg binary64 _ (Held-val b (b_fine, b_fit)))).error in
+    let small : abs error ≤ unit * abs (val r) =
+      subst (λ z. abs error ≤ unit * abs z) (sym r_value)
+        (sum_error (val a) (neg (val b)) (Held-val a (a_fine, a_fit)) (Held-neg binary64 _ (Held-val b (b_fine, b_fit)))) in
+    let larger : unit * abs (val r) ≤ val g * val (with_sign false r) =
+      lin (size_is & g_large ✕ abs_nonneg ℚ_algebra (val r) & multiple (val g) size_is) (reify atom) unfold follows in tt in
+    let below : abs error ≤ val p =
+      subst₂ ◌≤◌ error_held (sym p_value) (fl_mono binary64 _ _ (≤_trans _ _ _ small larger)) in
+    let forth : abs (val r) ≤ abs q + abs error = sizes (val r) q error (lin r_value (reify atom) unfold follows in tt) in
+    let back : abs q ≤ abs (val r) + abs error = other_way (val r) q error (lin r_value (reify atom) unfold follows in tt) in
+    abs-≤ ℚ_algebra _ _ (lin (size_is & below & forth) (reify atom) unfold follows in tt)
+      (lin (size_is & below & back) (reify atom) unfold follows in tt)
+  where
+    sizes : (x y e : ℚ) → x ≡ y - e → abs x ≤ abs y + abs e
+    sizes x y e is =
+        let sum : abs (y + neg e) ≤ abs y + abs (neg e) = abs-add ℚ_algebra y (neg e) in
+        subst⁻¹ (λ z. abs z ≤ abs y + abs e) is (subst (λ z. abs (y - e) ≤ abs y + z) (abs-neg ℚ_algebra e) sum)
+
+    other_way : (x y e : ℚ) → x ≡ y - e → abs y ≤ abs x + abs e
+    other_way x y e is =
+        subst⁻¹ (λ z. abs z ≤ abs x + abs e) {x = y} (lin is (reify atom) unfold follows in tt) (abs-add ℚ_algebra x e)
+
+pub difference_bounded : (a b r v g p : Float)
+    → T (fits binary64 a)
+    → T (fits binary64 b)
+    → T (fits binary64 v)
+    → T (fits binary64 g)
+    → canonicalize r ≡ sub binary64 (rounded binary64 a) (rounded binary64 b)
+    → v ≡ with_sign false r
+    → IsGamma 1 g
+    → canonicalize p ≡ mul binary64 (rounded binary64 g) (rounded binary64 v)
+    → BoundsDifference a b (record { value = v; bound = p })
+difference_bounded a b r v g p a_fit b_fit v_fit g_fit r_is v_is g_is p_is =
+    subst⁻¹ (λ z. BoundsDifference a b (record { value = z; bound = p })) v_is (
+      with_size a b r g p a_fit b_fit (subst (λ z. T (fits binary64 z)) v_is v_fit) g_fit r_is g_is
+        (subst (λ z. canonicalize p ≡ mul binary64 (rounded binary64 g) (rounded binary64 z)) v_is p_is))

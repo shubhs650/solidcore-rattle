@@ -79,20 +79,19 @@ struct VolIn {
 }
 
 impl ::serde::Serialize for VolIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("VolIn", 4 + usize::from(!Option::is_none(&self.orient)) + usize::from(!Vec::is_empty(&self.next)))?;
-        __state.serialize_field("hi", &self.hi)?;
-        __state.serialize_field("deg", &self.deg)?;
-        __state.serialize_field("knots", &self.knots)?;
-        __state.serialize_field("cpts", &self.cpts)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "hi", &self.hi)?;
+        ::serde::ser::entry(__sink, "deg", &self.deg)?;
+        ::serde::ser::entry(__sink, "knots", &self.knots)?;
+        ::serde::ser::entry(__sink, "cpts", &self.cpts)?;
         if !Option::is_none(&self.orient) {
-            __state.serialize_field("orient", &self.orient)?;
+            ::serde::ser::entry(__sink, "orient", &self.orient)?;
         }
         if !Vec::is_empty(&self.next) {
-            __state.serialize_field("next", &self.next)?;
+            ::serde::ser::entry(__sink, "next", &self.next)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -161,46 +160,42 @@ enum CurveIn {
 }
 
 impl ::serde::Serialize for CurveIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             CurveIn::Bspline { p, cpts, knots } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 4)?;
-                __state.serialize_field("kind", &"bspline")?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("cpts", cpts)?;
-                __state.serialize_field("knots", knots)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"bspline")?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "cpts", cpts)?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                __sink.close_object()
             }
             CurveIn::Line { p, v, d } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 4)?;
-                __state.serialize_field("kind", &"line")?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("v", v)?;
-                __state.serialize_field("d", d)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"line")?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                ::serde::ser::entry(__sink, "d", d)?;
+                __sink.close_object()
             }
             CurveIn::Ellipse { c, x, y, d, r } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 6)?;
-                __state.serialize_field("kind", &"ellipse")?;
-                __state.serialize_field("c", c)?;
-                __state.serialize_field("x", x)?;
-                __state.serialize_field("y", y)?;
-                __state.serialize_field("d", d)?;
-                __state.serialize_field("r", r)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"ellipse")?;
+                ::serde::ser::entry(__sink, "c", c)?;
+                ::serde::ser::entry(__sink, "x", x)?;
+                ::serde::ser::entry(__sink, "y", y)?;
+                ::serde::ser::entry(__sink, "d", d)?;
+                ::serde::ser::entry(__sink, "r", r)?;
+                __sink.close_object()
             }
             CurveIn::Hermite { p1, d1, p2, d2 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("CurveIn", 5)?;
-                __state.serialize_field("kind", &"hermite")?;
-                __state.serialize_field("p1", p1)?;
-                __state.serialize_field("d1", d1)?;
-                __state.serialize_field("p2", p2)?;
-                __state.serialize_field("d2", d2)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"hermite")?;
+                ::serde::ser::entry(__sink, "p1", p1)?;
+                ::serde::ser::entry(__sink, "d1", d1)?;
+                ::serde::ser::entry(__sink, "p2", p2)?;
+                ::serde::ser::entry(__sink, "d2", d2)?;
+                __sink.close_object()
             }
         }
     }
@@ -327,35 +322,32 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Conts { vol, e, geom } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"conts")?;
-                __state.serialize_field("vol", vol)?;
-                __state.serialize_field("e", e)?;
-                __state.serialize_field("geom", geom)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"conts")?;
+                ::serde::ser::entry(__sink, "vol", vol)?;
+                ::serde::ser::entry(__sink, "e", e)?;
+                ::serde::ser::entry(__sink, "geom", geom)?;
+                __sink.close_object()
             }
             Inputs::HasDisc { vol, given, geom } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"has_disc")?;
-                __state.serialize_field("vol", vol)?;
-                __state.serialize_field("given", given)?;
-                __state.serialize_field("geom", geom)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"has_disc")?;
+                ::serde::ser::entry(__sink, "vol", vol)?;
+                ::serde::ser::entry(__sink, "given", given)?;
+                ::serde::ser::entry(__sink, "geom", geom)?;
+                __sink.close_object()
             }
             Inputs::CurveIn { vol, which, comp, curve } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"curve_in")?;
-                __state.serialize_field("vol", vol)?;
-                __state.serialize_field("which", which)?;
-                __state.serialize_field("comp", comp)?;
-                __state.serialize_field("curve", curve)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"curve_in")?;
+                ::serde::ser::entry(__sink, "vol", vol)?;
+                ::serde::ser::entry(__sink, "which", which)?;
+                ::serde::ser::entry(__sink, "comp", comp)?;
+                ::serde::ser::entry(__sink, "curve", curve)?;
+                __sink.close_object()
             }
         }
     }

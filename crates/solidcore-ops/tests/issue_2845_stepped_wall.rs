@@ -10,7 +10,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::disallowed_methods
-)] // test: the closed form uses pi
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test: the closed form uses pi
 use solidcore::math::det;
 
 #[path = "included/support/solidcraft_fixes.rs"]

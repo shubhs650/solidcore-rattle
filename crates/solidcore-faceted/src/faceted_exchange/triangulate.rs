@@ -6,6 +6,9 @@
 //! is tolerant: damaged files have faces whose rings touch or cross themselves, and those are
 //! still cut into triangles that hang together along every edge. It adds no corners, and a
 //! corner on a straight run may be left out (see [`triangulate`]).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::geometry::signed_area;
 use crate::math::det;
@@ -284,6 +287,9 @@ pub fn triangulate_face(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

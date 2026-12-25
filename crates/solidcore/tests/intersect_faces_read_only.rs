@@ -12,7 +12,10 @@
 //! point among them), and a read-only call on bodies an earlier `intersect_faces` left its
 //! caches on.
 
-#![allow(clippy::unwrap_used, clippy::panic)] // test
+#![allow(clippy::unwrap_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test
 
 use solidcore::curve::curve::Curve;
 use solidcore::error::SolidError;

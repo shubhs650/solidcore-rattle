@@ -8,6 +8,9 @@
 //!
 //! A hollow open to the outside (a pocket behind a wall) is not a void shell, so its refusal
 //! stands.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::geom::attribute::{ids, Attribute, AttributeHandle, AttributeHandlers, Behavior};
 use solidcore::EntityRef;
@@ -449,6 +452,9 @@ pub(super) fn blend_past_voids(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::super::edge_point;
     use super::{blend_past_voids, void_solids, void_tool};
     use crate::blend::{Blend, BlendOptions};

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::srf_offset` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::srf_offset::*;
+pub use ::solidcore_geometry2::nurbs::srf_offset::*;
 
 use crate::error::{nurbs::NurbsFailure, Result, SolidError};
 use crate::math::det;
@@ -24,6 +24,7 @@ use crate::nurbs::srf_tool::p3::remove_all_knots;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::crv_fit::p1::ParamMethod;

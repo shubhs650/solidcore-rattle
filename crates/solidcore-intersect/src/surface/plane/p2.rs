@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::plane::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::plane::p2::*;
+pub use ::solidcore_geometry9::surface::plane::p2::*;
+use crate::methods::*;
 
 use crate::curve::curve::p8::CurveIntersectOptions;
 use crate::curve::curve::{Curve, CurveKind};

@@ -11,6 +11,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::sweep::birail::sweep_two_rails;
 use solidcore_ops::sweep::railed::RailFit;

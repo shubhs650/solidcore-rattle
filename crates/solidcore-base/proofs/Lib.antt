@@ -1,0 +1,47 @@
+-- SPDX-License-Identifier: Apache-2.0
+from RattleGenerated.Prelude use ThisTarget
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+mod Certified
+mod Gamma
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.solidcore_base.crate.needs {𝓁} as needs
+from Rattle.solidcore_base.crate.proofs.Certified use difference_beyond, exact_most, finite_if, sum_before
+from Rattle.solidcore_base.crate.proofs.Gamma use gamma_is
+from Rattle.solidcore_base.specs use TellsAtMost
+from std.Logic use inl, inr
+from std.Path use subst⁻¹, sym, ◌∙◌
+
+pub nurbs-math-gamma-returns : needs.nurbs-math-gamma-returns-goal
+nurbs-math-gamma-returns known few =
+    gamma_is known.args.n few known.mul-nu.result known.sub.result known.div.result
+      known.mul-nu.ensures.value known.sub.ensures.value known.div.ensures.value few
+
+pub geom-certified-impl-Bounded-at_most-returns : needs.geom-certified-impl-Bounded-at_most-returns-goal
+geom-certified-impl-Bounded-at_most-returns known = elim known.after-if-is_finite.branch [
+  | inl way ↦ subst⁻¹ (TellsAtMost known.args.self known.args.tol) way.value-is tt
+  | inr way ↦
+      let b = known.args.self in
+      let tol = known.args.tol in
+      let fine = finite_if b.value (sym known.is_finite.ensures.value ∙ way.if-is_finite.is) in
+      let bound_fine =
+        finite_if b.bound (sym way.is_finite-then-is_finite.ensures.value ∙ way.if-is_finite-then-is_finite.is) in
+      let fit = known.ranges.self-value.0 in
+      let bound_fit = known.ranges.self-bound.0 in
+      subst⁻¹ (TellsAtMost b tol) way.value-is (
+        elim way.after-if-add-tol.branch [
+          | inl below ↦ subst⁻¹ (TellsAtMost b tol) below.value-is (
+              elim below.after-if-add-tol-2.branch [
+                | inl less ↦ sum_before b tol fine bound_fine fit bound_fit known.ranges.tol.0
+                    way.add.result way.add.ensures.value less.if-add-tol.is
+                | inr exact ↦ exact_most b tol fine bound_fine fit bound_fit known.ranges.tol.0
+                    exact.if-bound-eq0.is exact.if-value-tol.is
+              ])
+          | inr other ↦ subst⁻¹ (TellsAtMost b tol) other.value-is (
+              elim other.if-sub-tol.branch [
+                | inl more ↦ subst⁻¹ (TellsAtMost b tol) more.value-is (
+                    difference_beyond b tol fine bound_fine fit bound_fit known.ranges.tol.0
+                      other.sub.result other.sub.ensures.value more.if-sub-tol.is)
+                | inr neither ↦ subst⁻¹ (TellsAtMost b tol) neither.value-is tt
+              ])
+        ])
+]

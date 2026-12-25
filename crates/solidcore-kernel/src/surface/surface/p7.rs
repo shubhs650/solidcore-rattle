@@ -51,8 +51,8 @@ use super::{Surface, SurfaceKind};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::hermite_curve::HermiteCurve;
     use crate::surface::plane::Plane;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::bspline_coincide::exact_rat` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::bspline_coincide::exact_rat::*;
+pub use ::solidcore_geometry1::surface::bspline_coincide::exact_rat::*;
 
 use core::cmp::Ordering;
 

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::path_plane` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::path_plane::*;
+pub use ::solidcore_brep2::query::path_plane::*;
 
 use crate::math::det;
 use crate::math::Vec3;

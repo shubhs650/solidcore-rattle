@@ -24,6 +24,9 @@
 // Harness code: the input builders index their own freshly sized arrays; a panic
 // would fail the case (runner panics are caught).
 #![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -91,71 +94,66 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::ParamValues { ptp, grid, par } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"param_values")?;
-                __state.serialize_field("ptp", ptp)?;
-                __state.serialize_field("grid", grid)?;
-                __state.serialize_field("par", par)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"param_values")?;
+                ::serde::ser::entry(__sink, "ptp", ptp)?;
+                ::serde::ser::entry(__sink, "grid", grid)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                __sink.close_object()
             }
             Inputs::InterpParams { ptp, grid, par, dir } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"interp_params")?;
-                __state.serialize_field("ptp", ptp)?;
-                __state.serialize_field("grid", grid)?;
-                __state.serialize_field("par", par)?;
-                __state.serialize_field("dir", dir)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"interp_params")?;
+                ::serde::ser::entry(__sink, "ptp", ptp)?;
+                ::serde::ser::entry(__sink, "grid", grid)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                ::serde::ser::entry(__sink, "dir", dir)?;
+                __sink.close_object()
             }
             Inputs::Interp { ptp, grid, u, v, u_knots, v_knots, p, q } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5 + usize::from(!Option::is_none(u)) + usize::from(!Option::is_none(v)) + usize::from(!Option::is_none(u_knots)) + usize::from(!Option::is_none(v_knots)))?;
-                __state.serialize_field("op", &"interp")?;
-                __state.serialize_field("ptp", ptp)?;
-                __state.serialize_field("grid", grid)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"interp")?;
+                ::serde::ser::entry(__sink, "ptp", ptp)?;
+                ::serde::ser::entry(__sink, "grid", grid)?;
                 if !Option::is_none(u) {
-                    __state.serialize_field("u", u)?;
+                    ::serde::ser::entry(__sink, "u", u)?;
                 }
                 if !Option::is_none(v) {
-                    __state.serialize_field("v", v)?;
+                    ::serde::ser::entry(__sink, "v", v)?;
                 }
                 if !Option::is_none(u_knots) {
-                    __state.serialize_field("u_knots", u_knots)?;
+                    ::serde::ser::entry(__sink, "u_knots", u_knots)?;
                 }
                 if !Option::is_none(v_knots) {
-                    __state.serialize_field("v_knots", v_knots)?;
+                    ::serde::ser::entry(__sink, "v_knots", v_knots)?;
                 }
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("q", q)?;
-                __state.end()
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "q", q)?;
+                __sink.close_object()
             }
             Inputs::Approx { grid, n, m, p, q, par } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-                __state.serialize_field("op", &"approx")?;
-                __state.serialize_field("grid", grid)?;
-                __state.serialize_field("n", n)?;
-                __state.serialize_field("m", m)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("q", q)?;
-                __state.serialize_field("par", par)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"approx")?;
+                ::serde::ser::entry(__sink, "grid", grid)?;
+                ::serde::ser::entry(__sink, "n", n)?;
+                ::serde::ser::entry(__sink, "m", m)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "q", q)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                __sink.close_object()
             }
             Inputs::Func { values, p, q, u, v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"func")?;
-                __state.serialize_field("values", values)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("q", q)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"func")?;
+                ::serde::ser::entry(__sink, "values", values)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "q", q)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
         }
     }

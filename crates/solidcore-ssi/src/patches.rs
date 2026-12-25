@@ -27,6 +27,9 @@
 // `x <= 0.0` would pass; and index loops run over parallel arrays (Bernstein
 // coefficients, control rows) whose arithmetic reads best indexed.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::needless_range_loop)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 mod algebraic;
 mod bspline_coincide;

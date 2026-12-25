@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The fix set, taken by name: its own test binary, as the fix set is the process kernel's.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::{make_box, make_sphere, session, CheckLevel};
 

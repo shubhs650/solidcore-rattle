@@ -1,0 +1,57 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What it says of a list of floats that a search for one that isn't finite has ended, or stopped.
+from Rattle.core.specs.Lemmas.Traits.Iterator use runs_keep
+from Rattle.core.specs.Numbers.F64.Plain use is_finite
+from Rattle.core.specs.Traits.Iterator use Lifted, Runs, Turn, YieldsFirst
+from RattleFloats.Value use IsFinite
+from RattleIeee.Float use Float, fin, inf, nan
+from std.Bool use true
+from std.List use List, [], ◌∷◌
+from std.Path use refl, subst, sym, ◌≡◌
+
+abbrev pub AllFinite : List Float → Type 0
+AllFinite [] = Unit
+AllFinite (x ∷ xs) = IsFinite x × AllFinite xs
+
+finite_if : (x : Float) → is_finite x ≡ true → IsFinite x
+finite_if (fin _ _ _) _ = tt
+finite_if (inf _) never = absurd (cc only never)
+finite_if (nan _ _ _) never = absurd (cc only never)
+
+true_if : (x : Float) → IsFinite x → is_finite x ≡ true
+true_if (fin _ _ _) _ = refl
+true_if (inf _) never = absurd never
+true_if (nan _ _ _) never = absurd never
+
+mod _ {ℓ} {F K : Type 0} (turn : Turn {ℓ} F K Float)
+    (passes : (f : F) (kept : K) (x : Float) (next : K) (g : F) → turn f kept x next g → is_finite x ≡ true)
+    (source : List Float) (function : F) (start : K) where
+  -- It went on to the end.
+  pub all_finite : {rest : List Float} {f : F} {kept : K}
+      → Runs (Lifted {ℓ} YieldsFirst) turn source function start rest f kept
+      → rest ≡ []
+      → AllFinite source
+  all_finite runs ended =
+      runs_keep (Lifted {ℓ} YieldsFirst) turn source function start
+        (λ rest _ _. AllFinite rest → AllFinite source)
+        (λ it. it)
+        (λ rest f kept x after g next so_far step turned others.
+          so_far (subst AllFinite (sym step.lower) (finite_if x (passes f kept x next g turned), others)))
+        runs
+        (subst AllFinite (sym ended) tt)
+
+  -- It stopped at a float.
+  pub finite_at : {rest : List Float} {f : F} {kept : K}
+      → Runs (Lifted {ℓ} YieldsFirst) turn source function start rest f kept
+      → AllFinite source
+      → (x : Float) (after : List Float) → rest ≡ x ∷ after
+      → is_finite x ≡ true
+  finite_at runs all x after is =
+      true_if x
+        (subst AllFinite is
+          (runs_keep (Lifted {ℓ} YieldsFirst) turn source function start
+            (λ rest _ _. AllFinite rest)
+            all
+            (λ rest f kept x after g next so_far step turned. (subst AllFinite step.lower so_far).1)
+            runs)).0

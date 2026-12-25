@@ -1,0 +1,342 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The product of two Taylor models: its rows, term by term, and where it is cut off.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use suc, zero, ℕ
+from Rattle.solidcore_geometry1.crate.proofs.Models use all_nothing, in_zeros, only_nothing, zeros
+from Rattle.solidcore_geometry1.crate.proofs.Taylor use nothing_plus
+from Rattle.cad_geom.specs use Holds, Products, Sums
+from Rattle.solidcore_geometry1.specs use
+    AreIn, HoldsCut, HoldsRow, HoldsRows, IsInUnit, IsUntouched, Models, TimesPowerRange, polynomial, power
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Solve.Rat use alike, atom, ring
+from native.List use get_elem?, length, replicate, set, take
+from native.Nat use suc-add, zero-add
+from reals.Rational.Rat use ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- ---- Lists
+
+pub set_in_first : (m : ℕ) (list : List Ivl) (k : ℕ) (x : Ivl) → take m (set list k x) ≡ set (take m list) k x
+unfolding set take
+set_in_first zero _ _ _ = refl
+set_in_first (suc m) [] _ _ = refl
+set_in_first (suc m) (_ ∷ _) zero _ = refl
+set_in_first (suc m) (first ∷ list) (suc k) x = ap (λ it. first ∷ it) (set_in_first m list k x)
+
+pub get_in_first : (m : ℕ) (list : List Ivl) (k : ℕ) → N.◌<◌ k m → get_elem? (take m list) k ≡ get_elem? list k
+unfolding get_elem? take
+get_in_first zero _ _ never = absurd (omega only never)
+get_in_first (suc m) [] _ _ = refl
+get_in_first (suc m) (_ ∷ _) zero _ = refl
+get_in_first (suc m) (_ ∷ list) (suc k) below = get_in_first m list k (omega only below)
+
+pub get_elsewhere : (list : List Ivl) (k j : ℕ) (x : Ivl) → N.◌<◌ k j → get_elem? (set list k x) j ≡ get_elem? list j
+unfolding get_elem? set
+get_elsewhere [] _ _ _ _ = refl
+get_elsewhere (_ ∷ _) _ zero _ never = absurd (omega only never)
+get_elsewhere (_ ∷ _) zero (suc _) _ _ = refl
+get_elsewhere (_ ∷ list) (suc k) (suc j) x below = get_elsewhere list k j x (omega only below)
+
+pub get_of_replicate : (n k : ℕ) (x : Ivl) → N.◌<◌ k n → get_elem? (replicate n x) k ≡ some x
+unfolding get_elem? replicate
+get_of_replicate zero _ _ never = absurd (omega only never)
+get_of_replicate (suc _) zero _ _ = refl
+get_of_replicate (suc n) (suc k) x below = get_of_replicate n k x (omega only below)
+
+pub still_as_long : (list : List Ivl) (k : ℕ) (x : Ivl) → length (set list k x) ≡ length list
+unfolding set
+still_as_long [] _ _ = refl
+still_as_long (_ ∷ _) zero _ = refl
+still_as_long (_ ∷ list) (suc k) x = ap suc (still_as_long list k x)
+
+-- ---- One coefficient more
+
+pub power_of_sum : (t : ℚ) (i j : ℕ) → power t (N.◌+◌ i j) ≡ power t i * power t j
+unfolding power
+power_of_sum t zero j = rw (zero-add j) (once (power t j))
+  where
+    once : (p : ℚ) → p ≡ 1 // 1 * p
+    once p = ring (reify atom) unfold alike in tt
+power_of_sum t (suc i) j = rw (suc-add i j) (ap (λ p. t * p) (power_of_sum t i j) ∙ moved t (power t i) (power t j))
+  where
+    moved : (t p q : ℚ) → t * (p * q) ≡ (t * p) * q
+    moved t p q = ring (reify atom) unfold alike in tt
+
+grow_at : (list : List Ivl) (k : ℕ) (was x new : Ivl) → get_elem? list k ≡ some was → Sums was x new
+    → (t y : ℚ) (gs : List ℚ) → AreIn list gs → Holds x y
+    → (hs : List ℚ) × AreIn (set list k new) hs × (polynomial hs t ≡ polynomial gs t + y * power t k)
+unfolding get_elem? polynomial power set
+grow_at [] _ _ _ _ never _ _ _ _ _ _ = absurd (cc only never)
+grow_at (_ ∷ _) _ _ _ _ _ _ _ _ [] never _ = absurd never
+grow_at (first ∷ list) zero was x new is sums t y (g ∷ gs) (one, inside) y_in =
+    ((g + y) ∷ gs, (sums g y (subst (λ i. Holds i g) (cc only is) one) y_in, inside), moved g (t * polynomial gs t) y)
+  where
+    moved : (g p y : ℚ) → g + y + p ≡ g + p + y * (1 // 1)
+    moved g p y = ring (reify atom) unfold alike in tt
+grow_at (first ∷ list) (suc k) was x new is sums t y (g ∷ gs) (one, inside) y_in =
+    let (hs, all_in, same) = grow_at list k was x new is sums t y gs inside y_in in
+    (g ∷ hs, (one, all_in), ap (λ p. g + t * p) same ∙ moved g t (polynomial gs t) y (power t k))
+  where
+    moved : (g t p y w : ℚ) → g + t * (p + y * w) ≡ g + t * p + y * (t * w)
+    moved g t p y w = ring (reify atom) unfold alike in tt
+
+pub grow_in_first : (m : ℕ) (list : List Ivl) (k : ℕ) (was x new : Ivl) → N.◌<◌ k m → get_elem? list k ≡ some was → Sums was x new
+    → (t y : ℚ) (gs : List ℚ) → AreIn (take m list) gs → Holds x y
+    → (hs : List ℚ) × AreIn (take m (set list k new)) hs × (polynomial hs t ≡ polynomial gs t + y * power t k)
+grow_in_first m list k was x new below is sums t y gs inside y_in =
+    rw (set_in_first m list k new) (grow_at (take m list) k was x new (get_in_first m list k below ∙ is) sums t y gs inside y_in)
+
+none_of : (others : List ℚ) (left : List Ivl) (t : ℚ) → left ≡ [] → AreIn left others → polynomial others t ≡ 𝟘
+unfolding polynomial
+none_of others left t ended inside = nothing others (subst (λ s. AreIn s others) ended inside)
+  where
+    nothing : (others : List ℚ) → AreIn [] others → polynomial others t ≡ 𝟘
+    nothing [] _ = refl
+    nothing (_ ∷ _) never = absurd never
+
+-- ---- A row
+
+pub row_starts : (m i : ℕ) (x : Ivl) (b full : List Ivl) → HoldsRow m i x b full full b 0
+unfolding power
+row_starts m i x b full t p fs qs p_in fs_in qs_in =
+    (𝟘, qs, fs, qs_in, fs_in, no_more (polynomial fs t) (p * power t i), all_left (polynomial qs t))
+  where
+    no_more : (f p : ℚ) → f ≡ f + p * 𝟘
+    no_more f p = ring (reify atom) unfold alike in tt
+
+    all_left : (q : ℚ) → q ≡ 𝟘 + 1 // 1 * q
+    all_left q = ring (reify atom) unfold alike in tt
+
+pub next_term : (m i : ℕ) (x y prod was new : Ivl) (b first full next source rest : List Ivl) (n j : ℕ)
+    → source ≡ y ∷ rest
+    → j ≡ suc n
+    → N.◌<◌ (N.◌+◌ i n) m
+    → get_elem? full (N.◌+◌ i n) ≡ some was
+    → Products x y prod
+    → Sums was prod new
+    → next ≡ set full (N.◌+◌ i n) new
+    → HoldsRow m i x b first full source n
+    → HoldsRow m i x b first next rest j
+unfolding polynomial power
+next_term m i x y prod was new b first full next source rest n j source_is j_is below at products sums next_is so_far t p fs qs p_in fs_in qs_in =
+    let (done, others, gs, left, gs_in, gs_is, q_is) = so_far t p fs qs p_in fs_in qs_in in
+    rw (next_is, j_is) (take_one done others gs (subst (λ s. AreIn s others) source_is left) gs_in gs_is q_is)
+  where
+    more_done : (done q w o : ℚ) → done + w * (q + t * o) ≡ done + q * w + t * w * o
+    more_done done q w o = ring (reify atom) unfold alike in tt
+
+    more_in : (f done q w_i w : ℚ) → f + p * w_i * done + p * q * (w_i * w) ≡ f + p * w_i * (done + q * w)
+    more_in f done q w_i w = ring (reify atom) unfold alike in tt
+
+    take_one : (done : ℚ) (others gs : List ℚ) → AreIn (y ∷ rest) others → AreIn (take m full) gs
+        → polynomial gs t ≡ polynomial fs t + p * power t i * done
+        → polynomial qs t ≡ done + power t n * polynomial others t
+        → (done : ℚ) × (others gs : List ℚ) × AreIn rest others × AreIn (take m (set full (N.◌+◌ i n) new)) gs
+          × (polynomial gs t ≡ polynomial fs t + p * power t i * done)
+          × (polynomial qs t ≡ done + power t (suc n) * polynomial others t)
+    take_one done [] gs never _ _ _ = absurd never
+    take_one done (q ∷ more) gs (q_in, left) gs_in gs_is q_is =
+        let (hs, hs_in, hs_is) = grow_in_first m full (N.◌+◌ i n) was prod new below at sums t (p * q) gs gs_in (products p q p_in q_in) in
+        (done + q * power t n, more, hs, left, hs_in,
+          hs_is ∙ ap (λ g. g + p * q * power t (N.◌+◌ i n)) gs_is
+            ∙ ap (λ w. polynomial fs t + p * power t i * done + p * q * w) (power_of_sum t i n)
+            ∙ more_in (polynomial fs t) done q (power t i) (power t n),
+          q_is ∙ more_done done q (power t n) (polynomial more t))
+
+-- ---- All rows
+
+nothing_in_first : (m n : ℕ) → (fs : List ℚ) × AreIn (take m (replicate n zeros)) fs × ((t : ℚ) → polynomial fs t ≡ 𝟘)
+unfolding polynomial replicate take
+nothing_in_first zero _ = ([], tt, λ _. refl)
+nothing_in_first (suc _) zero = ([], tt, λ _. refl)
+nothing_in_first (suc m) (suc n) =
+    let (fs, inside, is) = nothing_in_first m n in
+    (𝟘 ∷ fs, (in_zeros 𝟘 refl, inside), λ t. ap (λ y. 𝟘 + t * y) (is t) ∙ still t)
+  where
+    still : (t : ℚ) → 𝟘 + t * 𝟘 ≡ 𝟘
+    still t = ring (reify atom) unfold alike in tt
+
+pub rows_start : (m n : ℕ) (a b : List Ivl) → HoldsRows m a b (replicate n zeros) a 0
+unfolding power
+rows_start m n a b t ps qs ps_in qs_in =
+    let (fs, inside, is) = nothing_in_first m n in
+    (𝟘, ps, fs, ps_in, inside, is t ∙ none (polynomial qs t), all_left (polynomial ps t))
+  where
+    none : (q : ℚ) → 𝟘 ≡ 𝟘 * q
+    none q = ring (reify atom) unfold alike in tt
+
+    all_left : (q : ℚ) → q ≡ 𝟘 + 1 // 1 * q
+    all_left q = ring (reify atom) unfold alike in tt
+
+pub next_row : (m : ℕ) (a b full next source rest : List Ivl) (i : Ivl) (n j : ℕ)
+    → source ≡ i ∷ rest
+    → j ≡ suc n
+    → ((t p : ℚ) (fs qs : List ℚ) → Holds i p → AreIn (take m full) fs → AreIn b qs
+      → (gs : List ℚ) × AreIn (take m next) gs × (polynomial gs t ≡ polynomial fs t + p * power t n * polynomial qs t))
+    → HoldsRows m a b full source n
+    → HoldsRows m a b next rest j
+unfolding polynomial power
+next_row m a b full next source rest i n j source_is j_is row so_far t ps qs ps_in qs_in =
+    let (done, others, fs, left, fs_in, fs_is, p_is) = so_far t ps qs ps_in qs_in in
+    rw j_is (take_one done others fs (subst (λ s. AreIn s others) source_is left) fs_in fs_is p_is)
+  where
+    more_done : (done q w o : ℚ) → done + w * (q + t * o) ≡ done + q * w + t * w * o
+    more_done done q w o = ring (reify atom) unfold alike in tt
+
+    more_in : (done p w q : ℚ) → done * q + p * w * q ≡ (done + p * w) * q
+    more_in done p w q = ring (reify atom) unfold alike in tt
+
+    take_one : (done : ℚ) (others fs : List ℚ) → AreIn (i ∷ rest) others → AreIn (take m full) fs
+        → polynomial fs t ≡ done * polynomial qs t
+        → polynomial ps t ≡ done + power t n * polynomial others t
+        → (done : ℚ) × (others fs : List ℚ) × AreIn rest others × AreIn (take m next) fs
+          × (polynomial fs t ≡ done * polynomial qs t)
+          × (polynomial ps t ≡ done + power t (suc n) * polynomial others t)
+    take_one done [] fs never _ _ _ = absurd never
+    take_one done (p ∷ more) fs (p_in, left) fs_in fs_is p_is =
+        let (gs, gs_in, gs_is) = row t p fs qs p_in fs_in qs_in in
+        (done + p * power t n, more, gs, left, gs_in,
+          gs_is ∙ ap (λ f. f + p * power t n * polynomial qs t) fs_is ∙ more_in done p (power t n) (polynomial qs t),
+          p_is ∙ more_done done p (power t n) (polynomial more t))
+
+-- A row that is done has all of b.
+pub whole_row : (m i : ℕ) (x : Ivl) (b first full left : List Ivl) (n : ℕ) → left ≡ [] → HoldsRow m i x b first full left n
+    → (t p : ℚ) (fs qs : List ℚ) → Holds x p → AreIn (take m first) fs → AreIn b qs
+    → (gs : List ℚ) × AreIn (take m full) gs × (polynomial gs t ≡ polynomial fs t + p * power t i * polynomial qs t)
+whole_row m i x b first full left n ended row t p fs qs p_in fs_in qs_in =
+    let (done, others, gs, none_in, gs_in, gs_is, q_is) = row t p fs qs p_in fs_in qs_in in
+    let all_done : polynomial qs t ≡ done = q_is ∙ ap (λ o. done + power t n * o) (none_of others left t ended none_in) ∙ still done (power t n) in
+    (gs, gs_in, gs_is ∙ ap (λ q. polynomial fs t + p * power t i * q) (sym all_done))
+  where
+    still : (d w : ℚ) → d + w * 𝟘 ≡ d
+    still d w = ring (reify atom) unfold alike in tt
+
+-- One of nothing but zero adds nothing.
+pub no_row : (m n : ℕ) (x : Ivl) (b full : List Ivl) → ((p : ℚ) → Holds x p → p ≡ 𝟘)
+    → (t p : ℚ) (fs qs : List ℚ) → Holds x p → AreIn (take m full) fs → AreIn b qs
+    → (gs : List ℚ) × AreIn (take m full) gs × (polynomial gs t ≡ polynomial fs t + p * power t n * polynomial qs t)
+no_row m n x b full only_zero t p fs qs p_in fs_in _ =
+    (fs, fs_in, subst⁻¹ (λ p. polynomial fs t ≡ polynomial fs t + p * power t n * polynomial qs t) (only_zero p p_in)
+      (nothing (polynomial fs t) (power t n) (polynomial qs t)))
+  where
+    nothing : (f w q : ℚ) → f ≡ f + 𝟘 * w * q
+    nothing f w q = ring (reify atom) unfold alike in tt
+
+-- ---- The cut
+
+pub cut_starts : (m n : ℕ) (full : List Ivl) → HoldsCut m full (replicate n zeros) zeros (take m full) 0
+unfolding power
+cut_starts m n full t fs _ fs_in =
+    let (nothing, inside, is) = all_nothing n in
+    (nothing, fs, 𝟘, inside, in_zeros 𝟘 refl, fs_in, all_left (polynomial fs t) ∙ ap (λ d. d + 𝟘 + 1 // 1 * polynomial fs t) (sym (is t)))
+  where
+    all_left : (f : ℚ) → f ≡ 𝟘 + 𝟘 + 1 // 1 * f
+    all_left f = ring (reify atom) unfold alike in tt
+
+mod _ (m : ℕ) (full c source rest : List Ivl) (r i : Ivl) (n j : ℕ) (source_is : source ≡ i ∷ rest) (j_is : j ≡ suc n)
+    (so_far : HoldsCut m full c r source n) where
+  more_done : (d r w q t o : ℚ) → d + r + w * (q + t * o) ≡ d + q * w + r + t * w * o
+  more_done d r w q t o = ring (reify atom) unfold alike in tt
+
+  more_rest : (d r w q t o : ℚ) → d + r + w * (q + t * o) ≡ d + (r + q * w) + t * w * o
+  more_rest d r w q t o = ring (reify atom) unfold alike in tt
+
+  -- There is a place for it,
+  pub cut_keeps : (new : List Ivl) → get_elem? c n ≡ some zeros → new ≡ set c n i → HoldsCut m full new r rest j
+  unfolding polynomial power
+  cut_keeps new at new_is t fs small fs_in =
+      let (ds, others, sum, ds_in, sum_in, left, is) = so_far t fs small fs_in in
+      rw (new_is, j_is) (take_one ds others sum ds_in sum_in (subst (λ s. AreIn s others) source_is left) is)
+    where
+      from_zero : Sums zeros i i
+      from_zero p q p_in q_in = subst⁻¹ (Holds i) (nothing_plus p q (only_nothing p p_in)) q_in
+
+      take_one : (ds others : List ℚ) (sum : ℚ) → AreIn c ds → Holds r sum → AreIn (i ∷ rest) others
+          → polynomial fs t ≡ polynomial ds t + sum + power t n * polynomial others t
+          → (ds others : List ℚ) × (sum : ℚ) × AreIn (set c n i) ds × Holds r sum × AreIn rest others
+            × (polynomial fs t ≡ polynomial ds t + sum + power t (suc n) * polynomial others t)
+      take_one ds [] sum _ _ never _ = absurd never
+      take_one ds (q ∷ more) sum ds_in sum_in (q_in, left) is =
+          let (hs, hs_in, hs_is) = grow_at c n zeros i i at from_zero t q ds ds_in q_in in
+          (hs, more, sum, hs_in, sum_in, left,
+            is ∙ more_done (polynomial ds t) sum (power t n) q t (polynomial more t)
+              ∙ ap (λ d. d + sum + t * power t n * polynomial more t) (sym hs_is))
+
+  -- or it goes to the remainder.
+  pub cut_drops : (term new : Ivl) → TimesPowerRange i n term → Sums r term new → HoldsCut m full c new rest j
+  unfolding polynomial power
+  cut_drops term new times sums t fs small fs_in =
+      let (ds, others, sum, ds_in, sum_in, left, is) = so_far t fs small fs_in in
+      rw j_is (take_one ds others sum ds_in sum_in (subst (λ s. AreIn s others) source_is left) is)
+    where
+      take_one : (ds others : List ℚ) (sum : ℚ) → AreIn c ds → Holds r sum → AreIn (i ∷ rest) others
+          → polynomial fs t ≡ polynomial ds t + sum + power t n * polynomial others t
+          → (ds others : List ℚ) × (sum : ℚ) × AreIn c ds × Holds new sum × AreIn rest others
+            × (polynomial fs t ≡ polynomial ds t + sum + power t (suc n) * polynomial others t)
+      take_one ds [] sum _ _ never _ = absurd never
+      take_one ds (q ∷ more) sum ds_in sum_in (q_in, left) is =
+          (ds, more, sum + q * power t n, ds_in, sums sum _ sum_in (times q t q_in small), left,
+            is ∙ more_rest (polynomial ds t) sum (power t n) q t (polynomial more t))
+
+-- ---- All of it
+
+pub product_models : (m : ℕ) (a b full c rows_left cut_left : List Ivl) (a_rem b_rem r new : Ivl) (n k : ℕ)
+    → rows_left ≡ [] → cut_left ≡ []
+    → HoldsRows m a b full rows_left n
+    → HoldsCut m full c r cut_left k
+    → ((t rest p q : ℚ) (ps qs : List ℚ) → IsInUnit t → AreIn a ps → AreIn b qs → Holds r rest → Holds a_rem p → Holds b_rem q
+      → Holds new (rest + p * polynomial qs t + q * polynomial ps t + p * q))
+    → (t p q : ℚ) → IsInUnit t → Models a a_rem t p → Models b b_rem t q → Models c new t (p * q)
+product_models m a b full c rows_left cut_left a_rem b_rem r new n k rows_end cut_end rows cut rem t p q small
+      (ps, p_rest, ps_in, p_rest_in, p_is) (qs, q_rest, qs_in, q_rest_in, q_is) =
+    let (done, others, fs, none_in, fs_in, fs_is, ps_is) = rows t ps qs ps_in qs_in in
+    let (ds, more, rest, ds_in, rest_in, none_there, cut_is) = cut t fs small fs_in in
+    let all_done : polynomial ps t ≡ done = ps_is ∙ ap (λ o. done + power t n * o) (none_of others rows_left t rows_end none_in) ∙ still done (power t n) in
+    let all_cut : polynomial fs t ≡ polynomial ds t + rest =
+          cut_is ∙ ap (λ o. polynomial ds t + rest + power t k * o) (none_of more cut_left t cut_end none_there) ∙ still (polynomial ds t + rest) (power t k) in
+    (ds, _, ds_in, rem t rest p_rest q_rest ps qs small ps_in qs_in rest_in p_rest_in q_rest_in,
+      rw (p_is, q_is) (apart (polynomial ps t) (polynomial qs t) p_rest q_rest
+        ∙ ap (λ f. f + (p_rest * polynomial qs t + q_rest * polynomial ps t + p_rest * q_rest))
+            (ap (λ d. d * polynomial qs t) all_done ∙ sym fs_is ∙ all_cut)
+        ∙ together (polynomial ds t) rest (p_rest * polynomial qs t) (q_rest * polynomial ps t) (p_rest * q_rest)))
+  where
+    still : (d w : ℚ) → d + w * 𝟘 ≡ d
+    still d w = ring (reify atom) unfold alike in tt
+
+    apart : (p q r s : ℚ) → (p + r) * (q + s) ≡ p * q + (r * q + s * p + r * s)
+    apart p q r s = ring (reify atom) unfold alike in tt
+
+    together : (d r x y z : ℚ) → d + r + (x + y + z) ≡ d + (r + x + y + z)
+    together d r x y z = ring (reify atom) unfold alike in tt
+
+-- ---- The iterator that stops at the cut
+
+pub first_taken : (left more : ℕ) (source rest : List Ivl) (i : Ivl) → N.◌+◌ more 1 ≡ left → source ≡ i ∷ rest
+    → take left source ≡ i ∷ take more rest
+unfolding take
+first_taken left more source rest i left_is source_is = rw (source_is, longer) refl
+  where
+    longer : left ≡ suc more
+    longer = omega only left_is
+
+pub none_taken : (left : ℕ) (source : List Ivl) → (left ≡ 0) ⊎ (source ≡ []) → take left source ≡ []
+unfolding take
+none_taken zero _ _ = refl
+none_taken (suc _) [] _ = refl
+none_taken (suc _) (_ ∷ _) never = absurd (elim never [ inl is ↦ omega only is | inr is ↦ cc only is ])
+
+pub untouched_past : (c : List Ivl) (n j : ℕ) (x : Ivl) → j ≡ suc n → IsUntouched zeros c n → IsUntouched zeros (set c n x) j
+untouched_past c n j x j_is untouched k past below =
+    get_elsewhere c n k x (omega only (j_is, past)) ∙ untouched k (omega only (j_is, past)) (subst (λ long. N.◌<◌ k long) (still_as_long c n x) below)
+
+pub counts_one : (n m more left all top : ℕ) → (m ≡ N.◌+◌ n 1) ⊎ N.◌≤◌ top (N.◌+◌ n 1)
+    → N.◌+◌ n left ≡ N.◌-◌ all 1 → N.◌+◌ more 1 ≡ left → N.◌<◌ all top
+    → (m ≡ suc n) × (N.◌+◌ m more ≡ N.◌-◌ all 1)
+counts_one n m more left all top counted counts left_is fits = elim counted [
+  | inl is ↦ (omega only is, omega only (is, counts, left_is))
+  | inr over ↦ absurd (omega only (over, counts, left_is, fits))
+]

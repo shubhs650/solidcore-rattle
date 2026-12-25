@@ -20,18 +20,22 @@ where
 {
     fn is_edge_inside(&self, points: [Point2<S>; 2]) -> bool;
 
-    fn is_handle_inside<V, DE, UE, F>(&self, handle: UndirectedEdgeHandle<V, DE, UE, F>) -> bool
-    where
-        V: HasPosition<Scalar = S>,
-    {
-        self.is_edge_inside(handle.positions())
-    }
-
     fn distance_to_point(&self, point: Point2<S>) -> S;
 
     fn is_point_inside(&self, point: Point2<S>) -> bool {
         self.distance_to_point(point) <= zero()
     }
+}
+
+// Upstream, this is a method of `DistanceMetric`. The prover can't check the copy that each implementation takes of
+// a default method with type parameters of its own.
+fn is_handle_inside<S, M, V, DE, UE, F>(metric: &M, handle: UndirectedEdgeHandle<V, DE, UE, F>) -> bool
+where
+    S: SpadeNum,
+    M: DistanceMetric<S>,
+    V: HasPosition<Scalar = S>,
+{
+    metric.is_edge_inside(handle.positions())
 }
 
 /// Defines the shape of circle.
@@ -340,7 +344,7 @@ where
         if t.all_vertices_on_line() {
             return t
                 .undirected_edges()
-                .filter(|edge| metric.is_handle_inside(*edge))
+                .filter(|edge| is_handle_inside(metric, *edge))
                 .flat_map(|edge| [edge.as_directed().fix(), edge.as_directed().rev().fix()])
                 .collect();
         }
@@ -377,7 +381,7 @@ where
                 }
 
                 loop {
-                    if metric.is_handle_inside(current_edge.as_undirected()) {
+                    if is_handle_inside(metric, current_edge.as_undirected()) {
                         break current_edge.rev().face().as_inner();
                     }
 
@@ -464,7 +468,7 @@ where
     )> {
         if let Some(pending) = self.pending.take() {
             let pending = self.t.directed_edge(pending);
-            if self.metric.is_handle_inside(pending.as_undirected()) {
+            if is_handle_inside(&self.metric, pending.as_undirected()) {
                 return Some((pending, None));
             }
         }
@@ -472,7 +476,7 @@ where
         while let Some(next) = self.edge_loop.pop_front() {
             let next = self.t.directed_edge(next);
 
-            if !self.metric.is_handle_inside(next.as_undirected()) {
+            if !is_handle_inside(&self.metric, next.as_undirected()) {
                 continue;
             }
 
@@ -529,8 +533,8 @@ where
             // comment above).
             let new_vertex = new_edge_1.to();
             if !self.already_visited.insert(new_vertex.fix()) {
-                let is_e1_inside = self.metric.is_handle_inside(new_edge_1.as_undirected());
-                let is_e2_inside = self.metric.is_handle_inside(new_edge_2.as_undirected());
+                let is_e1_inside = is_handle_inside(&self.metric, new_edge_1.as_undirected());
+                let is_e2_inside = is_handle_inside(&self.metric, new_edge_2.as_undirected());
 
                 match (is_e1_inside, is_e2_inside) {
                     (true, true) => {
@@ -559,7 +563,7 @@ mod test {
     use alloc::{vec, vec::Vec};
 
     use crate::{
-        flood_fill_iterator::{CircleMetric, DistanceMetric, RectangleMetric},
+        flood_fill_iterator::{is_handle_inside, CircleMetric, DistanceMetric, RectangleMetric},
         test_utilities::random_points_with_seed,
         ConstrainedDelaunayTriangulation, DelaunayTriangulation, FloatTriangulation,
         InsertionError, Point2, Triangulation,
@@ -671,7 +675,7 @@ mod test {
                     let edges = d.get_edges_in_rectangle(lower, upper);
                     let expected_count = d
                         .undirected_edges()
-                        .filter(|edge| rectangle_metric.is_handle_inside(*edge))
+                        .filter(|edge| is_handle_inside(&rectangle_metric, *edge))
                         .count();
 
                     assert_eq!(edges.count(), expected_count);
@@ -684,7 +688,7 @@ mod test {
                     let edges = d.get_edges_in_circle(center, radius_2);
                     let expected_count = d
                         .undirected_edges()
-                        .filter(|edge| circle_metric.is_handle_inside(*edge))
+                        .filter(|edge| is_handle_inside(&circle_metric, *edge))
                         .count();
 
                     assert_eq!(edges.count(), expected_count);

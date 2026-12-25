@@ -3,6 +3,9 @@
 //! ([`Brep::validate`], [`Brep::validate_built`]) and then the kernel's checks of every edge's
 //! and face's geometric records ([`solidcore::eval::check`]: frames orthonormal, planes that span
 //! two directions, placed revolutions about a unit axis under a non-singular placement).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::eval::check as k;
 use solidcore_record::brep::{Brep, Curve, Frame, Invalid, Result, Surface};

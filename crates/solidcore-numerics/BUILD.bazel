@@ -3,8 +3,14 @@ load("@rattle//bazel:rules.bzl", "rattle_library")
 
 rattle_library(
     name = "solidcore_numerics",
+    const_eval = True,
     crate_edition = "2021",
-    root = "src/lib.rs",
+    crate_env = {
+        "CARGO_MANIFEST_DIR": "crates/solidcore-numerics",
+        "CARGO_PKG_NAME": "solidcore-numerics",
+        "CARGO_PKG_VERSION": "0.0.0",
+    },
+    root = "src/lib.rt",
     deps = [
         "@rattle//library/std",
     ],

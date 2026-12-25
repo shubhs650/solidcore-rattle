@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The STI family against the database: every row of `all/limits-sti.csv`, the STI rows of
 //! `catalogue/threads.csv`, the cells kept as printed by name, and hostile input to every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common::{
     self, compare, failure, read_csv, Comparison, Covered, Table, HOSTILE_F64, HOSTILE_TEXT,

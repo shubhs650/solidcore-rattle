@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::context` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::geom::context::*;
+pub use ::solidcore_geometry7::geom::context::*;
 
 use std::sync::{
     atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
@@ -16,8 +16,8 @@ use crate::kernel::Kernel;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     #[test]
     fn a_shared_context_claims_and_unlocks_a_mark() {
         let mut k = Kernel::default();

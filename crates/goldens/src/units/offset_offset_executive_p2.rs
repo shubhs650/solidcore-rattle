@@ -161,14 +161,14 @@ enum Operation {
 }
 
 impl ::serde::Serialize for Operation {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Operation::StaticOffset => __serializer.serialize_unit_variant("Operation", 0, "static_offset"),
-            Operation::StaticShell => __serializer.serialize_unit_variant("Operation", 1, "static_shell"),
-            Operation::Solid => __serializer.serialize_unit_variant("Operation", 2, "solid"),
-            Operation::Extended => __serializer.serialize_unit_variant("Operation", 3, "extended"),
-            Operation::ApiShell => __serializer.serialize_unit_variant("Operation", 4, "api_shell"),
-            Operation::ApiOffset => __serializer.serialize_unit_variant("Operation", 5, "api_offset"),
+            Operation::StaticOffset => __sink.put_variant("static_offset"),
+            Operation::StaticShell => __sink.put_variant("static_shell"),
+            Operation::Solid => __sink.put_variant("solid"),
+            Operation::Extended => __sink.put_variant("extended"),
+            Operation::ApiShell => __sink.put_variant("api_shell"),
+            Operation::ApiOffset => __sink.put_variant("api_offset"),
         }
     }
 }
@@ -263,75 +263,67 @@ enum Fixture {
 }
 
 impl ::serde::Serialize for Fixture {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Fixture::Empty => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Fixture", 1)?;
-                __state.serialize_field("kind", &"empty")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"empty")?;
+                __sink.close_object()
             }
             Fixture::Wire { start, end, domain, interval } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Fixture", 5)?;
-                __state.serialize_field("kind", &"wire")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.serialize_field("domain", domain)?;
-                __state.serialize_field("interval", interval)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"wire")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                ::serde::ser::entry(__sink, "domain", domain)?;
+                ::serde::ser::entry(__sink, "interval", interval)?;
+                __sink.close_object()
             }
             Fixture::PlaneSheet { origin, x_axis, y_axis, scale, domain } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Fixture", 6)?;
-                __state.serialize_field("kind", &"plane_sheet")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("x_axis", x_axis)?;
-                __state.serialize_field("y_axis", y_axis)?;
-                __state.serialize_field("scale", scale)?;
-                __state.serialize_field("domain", domain)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"plane_sheet")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "x_axis", x_axis)?;
+                ::serde::ser::entry(__sink, "y_axis", y_axis)?;
+                ::serde::ser::entry(__sink, "scale", scale)?;
+                ::serde::ser::entry(__sink, "domain", domain)?;
+                __sink.close_object()
             }
             Fixture::Box { origin, size } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Fixture", 3)?;
-                __state.serialize_field("kind", &"box")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("size", size)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"box")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                __sink.close_object()
             }
             Fixture::Cylinder { origin, radius, height } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Fixture", 4)?;
-                __state.serialize_field("kind", &"cylinder")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cylinder")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()
             }
             Fixture::Sphere { origin, radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Fixture", 3)?;
-                __state.serialize_field("kind", &"sphere")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"sphere")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             Fixture::File { path } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Fixture", 2)?;
-                __state.serialize_field("kind", &"file")?;
-                __state.serialize_field("path", path)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"file")?;
+                ::serde::ser::entry(__sink, "path", path)?;
+                __sink.close_object()
             }
             Fixture::CylinderSheet { origin, radius, height } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Fixture", 4)?;
-                __state.serialize_field("kind", &"cylinder_sheet")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("height", height)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"cylinder_sheet")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                __sink.close_object()
             }
         }
     }
@@ -519,27 +511,24 @@ enum Selection {
 }
 
 impl ::serde::Serialize for Selection {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Selection::Source(__field0) => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Selection", 2)?;
-                __state.serialize_field("origin", &"source")?;
-                __state.serialize_field("index", __field0)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "origin", &"source")?;
+                ::serde::ser::entry(__sink, "index", __field0)?;
+                __sink.close_object()
             }
             Selection::Foreign(__field0) => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Selection", 2)?;
-                __state.serialize_field("origin", &"foreign")?;
-                __state.serialize_field("index", __field0)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "origin", &"foreign")?;
+                ::serde::ser::entry(__sink, "index", __field0)?;
+                __sink.close_object()
             }
             Selection::Null => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Selection", 1)?;
-                __state.serialize_field("origin", &"null")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "origin", &"null")?;
+                __sink.close_object()
             }
         }
     }
@@ -577,19 +566,18 @@ struct Config {
 }
 
 impl ::serde::Serialize for Config {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Config", 9)?;
-        __state.serialize_field("offset_distance", &self.offset_distance)?;
-        __state.serialize_field("member_distance", &self.member_distance)?;
-        __state.serialize_field("member_approx_tol", &self.member_approx_tol)?;
-        __state.serialize_field("member_operation", &self.member_operation)?;
-        __state.serialize_field("inset", &self.inset)?;
-        __state.serialize_field("extend_convex", &self.extend_convex)?;
-        __state.serialize_field("merge_results", &self.merge_results)?;
-        __state.serialize_field("create_offset_solid", &self.create_offset_solid)?;
-        __state.serialize_field("skip_stitch_merge", &self.skip_stitch_merge)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "offset_distance", &self.offset_distance)?;
+        ::serde::ser::entry(__sink, "member_distance", &self.member_distance)?;
+        ::serde::ser::entry(__sink, "member_approx_tol", &self.member_approx_tol)?;
+        ::serde::ser::entry(__sink, "member_operation", &self.member_operation)?;
+        ::serde::ser::entry(__sink, "inset", &self.inset)?;
+        ::serde::ser::entry(__sink, "extend_convex", &self.extend_convex)?;
+        ::serde::ser::entry(__sink, "merge_results", &self.merge_results)?;
+        ::serde::ser::entry(__sink, "create_offset_solid", &self.create_offset_solid)?;
+        ::serde::ser::entry(__sink, "skip_stitch_merge", &self.skip_stitch_merge)?;
+        __sink.close_object()
     }
 }
 
@@ -704,26 +692,25 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 7 + usize::from(!Option::is_none(&self.attributed)) + usize::from(!Option::is_none(&self.volume_query)) + usize::from(!std::ops::Not::not(&self.box_refusal_is_result)))?;
-        __state.serialize_field("operation", &self.operation)?;
-        __state.serialize_field("source", &self.source)?;
-        __state.serialize_field("foreign", &self.foreign)?;
-        __state.serialize_field("faces", &self.faces)?;
-        __state.serialize_field("tolerance", &self.tolerance)?;
-        __state.serialize_field("config", &self.config)?;
-        __state.serialize_field("heap_ordered_vertices", &self.heap_ordered_vertices)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "operation", &self.operation)?;
+        ::serde::ser::entry(__sink, "source", &self.source)?;
+        ::serde::ser::entry(__sink, "foreign", &self.foreign)?;
+        ::serde::ser::entry(__sink, "faces", &self.faces)?;
+        ::serde::ser::entry(__sink, "tolerance", &self.tolerance)?;
+        ::serde::ser::entry(__sink, "config", &self.config)?;
+        ::serde::ser::entry(__sink, "heap_ordered_vertices", &self.heap_ordered_vertices)?;
         if !Option::is_none(&self.attributed) {
-            __state.serialize_field("attributed", &self.attributed)?;
+            ::serde::ser::entry(__sink, "attributed", &self.attributed)?;
         }
         if !Option::is_none(&self.volume_query) {
-            __state.serialize_field("volume_query", &self.volume_query)?;
+            ::serde::ser::entry(__sink, "volume_query", &self.volume_query)?;
         }
         if !std::ops::Not::not(&self.box_refusal_is_result) {
-            __state.serialize_field("box_refusal_is_result", &self.box_refusal_is_result)?;
+            ::serde::ser::entry(__sink, "box_refusal_is_result", &self.box_refusal_is_result)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -782,10 +769,10 @@ enum VolumeQuery {
 }
 
 impl ::serde::Serialize for VolumeQuery {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            VolumeQuery::Result => __serializer.serialize_unit_variant("VolumeQuery", 0, "result"),
-            VolumeQuery::SourceFirst => __serializer.serialize_unit_variant("VolumeQuery", 1, "source_first"),
+            VolumeQuery::Result => __sink.put_variant("result"),
+            VolumeQuery::SourceFirst => __sink.put_variant("source_first"),
         }
     }
 }
@@ -2553,6 +2540,9 @@ fn generated(rng: &mut Rng) -> Inputs {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::math::det;
 

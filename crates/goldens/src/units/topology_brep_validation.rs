@@ -52,18 +52,17 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.serialize_field("grid_faces", &self.grid_faces)?;
-        __state.serialize_field("shared_boundaries", &self.shared_boundaries)?;
-        __state.serialize_field("level", &self.level)?;
-        __state.serialize_field("walk", &self.walk)?;
-        __state.serialize_field("mutation", &self.mutation)?;
-        __state.serialize_field("index", &self.index)?;
-        __state.serialize_field("value", &self.value)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "grid_faces", &self.grid_faces)?;
+        ::serde::ser::entry(__sink, "shared_boundaries", &self.shared_boundaries)?;
+        ::serde::ser::entry(__sink, "level", &self.level)?;
+        ::serde::ser::entry(__sink, "walk", &self.walk)?;
+        ::serde::ser::entry(__sink, "mutation", &self.mutation)?;
+        ::serde::ser::entry(__sink, "index", &self.index)?;
+        ::serde::ser::entry(__sink, "value", &self.value)?;
+        __sink.close_object()
     }
 }
 

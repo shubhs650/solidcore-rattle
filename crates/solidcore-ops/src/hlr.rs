@@ -7,6 +7,9 @@
 //! record's vectors and segments.
 //!
 //! Nothing here computes: every answer is the kernel's, its numbers copied field by field.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::hlr as k;
 use solidcore_convert::{record_seg2, record_vec3, vec3};
@@ -167,15 +170,14 @@ pub struct Piece {
 }
 
 impl ::serde::Serialize for Piece {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Piece", 5)?;
-        __state.serialize_field("t", &self.t)?;
-        __state.serialize_field("visibility", &self.visibility)?;
-        __state.serialize_field("covered", &self.covered)?;
-        __state.serialize_field("geometry", &self.geometry)?;
-        __state.serialize_field("accuracy", &self.accuracy)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "t", &self.t)?;
+        ::serde::ser::entry(__sink, "visibility", &self.visibility)?;
+        ::serde::ser::entry(__sink, "covered", &self.covered)?;
+        ::serde::ser::entry(__sink, "geometry", &self.geometry)?;
+        ::serde::ser::entry(__sink, "accuracy", &self.accuracy)?;
+        __sink.close_object()
     }
 }
 
@@ -191,13 +193,12 @@ pub struct Line {
 }
 
 impl ::serde::Serialize for Line {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Line", 3)?;
-        __state.serialize_field("placement", &self.placement)?;
-        __state.serialize_field("source", &self.source)?;
-        __state.serialize_field("pieces", &self.pieces)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "placement", &self.placement)?;
+        ::serde::ser::entry(__sink, "source", &self.source)?;
+        ::serde::ser::entry(__sink, "pieces", &self.pieces)?;
+        __sink.close_object()
     }
 }
 
@@ -214,13 +215,12 @@ pub struct Drawing {
 }
 
 impl ::serde::Serialize for Drawing {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Drawing", 3)?;
-        __state.serialize_field("lines", &self.lines)?;
-        __state.serialize_field("unsupported", &self.unsupported)?;
-        __state.serialize_field("stats", &self.stats)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "lines", &self.lines)?;
+        ::serde::ser::entry(__sink, "unsupported", &self.unsupported)?;
+        ::serde::ser::entry(__sink, "stats", &self.stats)?;
+        __sink.close_object()
     }
 }
 
@@ -521,6 +521,9 @@ pub fn silhouettes_on(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::math::det;
     use solidcore_record::brep::Curve;

@@ -1,0 +1,174 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The sign of an expansion is that of its last component that isn't zero.
+from Prim.Native.Nat use ℕ
+from Rattle.solidcore_geom.specs use AreMultiples, IsExpansion, IsMultiple, total
+from Rattle.solidcore_geom.crate.proofs.Products use zero_float, zero_is
+from Rattle.core.specs.Lemmas.Traits.Iterator use runs_keep
+from Rattle.core.specs.Traits.Iterator use Runs, Steps, Turn
+from RattleFloats.Proofs.Compare use lt_iff
+from RattleFloats.Proofs.Exact use Multiple-add, zero_or_step
+from RattleFloats.Proofs.Held use Multiple-abs, Multiple-sub
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, ring, ◌&◌
+from RattleFloats.Value use IsFinite, step, val
+from RattleIeee.Compare use lt
+from RattleIeee.Float use Float, binary64
+from RattleOwnership.References use RefValue
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, neg, ℚ, 𝟘, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ℚ_algebra, ≤_antisymm
+from reals.Solver.Order use abs-neg, abs-≤, ≤-abs, ≤_refl
+from std.Bool use Bool, false, not, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Option use Option, none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+under_size : (x : ℚ) → neg x ≤ abs x
+under_size x = subst (λ z. neg x ≤ z) (abs-neg ℚ_algebra x) (≤-abs ℚ_algebra (neg x))
+
+size_of_sum : (x y : ℚ) → abs (x + y) ≤ abs x + abs y
+size_of_sum x y =
+    abs-≤ ℚ_algebra _ _ (lin (≤-abs ℚ_algebra x & ≤-abs ℚ_algebra y) (reify atom) unfold follows in tt)
+      (lin (under_size x & under_size y) (reify atom) unfold follows in tt)
+
+total_multiple : (j : ℕ) (xs : List Float) → AreMultiples j xs → IsMultiple j (total xs)
+total_multiple j [] _ = (0, 0, ring (reify atom) unfold alike in tt)
+total_multiple j (x ∷ xs) (own, more) = Multiple-add binary64 j _ _ own (total_multiple j xs more)
+
+-- A number that is smaller than a step can't make up for some of them.
+pub first_stays : (x : Float) (xs : List Float) → IsExpansion (x ∷ xs) → total (x ∷ xs) ≡ 𝟘 → val x ≡ 𝟘
+first_stays x xs (_, (j, small, whole), _) none_left =
+    elim (zero_or_step binary64 j (total xs) (total_multiple j xs whole)) [
+      | inl gone ↦ lin (none_left & gone) (reify atom) unfold follows in tt
+      | inr reached ↦
+          let same : abs (total xs) ≡ abs (val x) =
+            ap abs (lin none_left (reify atom) unfold follows in tt) ∙ abs-neg ℚ_algebra (val x) in
+          absurd (small (subst (λ z. step binary64 j ≤ z) same reached))
+    ]
+
+multiples_of_last : (j : ℕ) (ys : List Float) (x : Float) → AreMultiples j (ys ++ (x ∷ []))
+    → AreMultiples j ys × IsMultiple j (val x)
+multiples_of_last j [] x (own, _) = (tt, own)
+multiples_of_last j (y ∷ ys) x (own, more) =
+    let (others, last) = multiples_of_last j ys x more in ((own, others), last)
+
+-- All that lies below a component is smaller than it.
+pub others_smaller : (ys : List Float) (x : Float) → IsExpansion (ys ++ (x ∷ [])) → (val x ≡ 𝟘 → ⊥)
+    → abs (total ys) < abs (val x)
+others_smaller [] x _ there = λ reached.
+    let below : abs 𝟘 ≤ 𝟘 = abs-≤ ℚ_algebra _ _ (≤_refl ℚ_algebra 𝟘) (lin tt (reify atom) unfold follows in tt) in
+    let above = ≤-abs ℚ_algebra (val x) in
+    let turned : neg (val x) ≤ abs (val x) = under_size (val x) in
+    there (≤_antisymm _ _ (lin (above & reached & below) (reify atom) unfold follows in tt)
+      (lin (turned & reached & below) (reify atom) unfold follows in tt))
+others_smaller (y ∷ ys) x (_, (j, small, whole), more) there =
+    let (others, last) = multiples_of_last j ys x whole in
+    let less = others_smaller ys x more there in
+    let gap = zero_or_step binary64 j (abs (val x) - abs (total ys))
+      (Multiple-sub binary64 j _ _ (Multiple-abs binary64 j _ last) (Multiple-abs binary64 j _ (total_multiple j ys others))) in
+    let size : abs (val y + total ys) ≤ abs (val y) + abs (total ys) = size_of_sum (val y) (total ys) in
+    elim gap [
+      | inl level ↦ absurd (less (lin level (reify atom) unfold follows in tt))
+      | inr reached ↦
+          let whole_gap : abs (abs (val x) - abs (total ys)) ≤ abs (val x) - abs (total ys) =
+            abs-≤ ℚ_algebra _ _ (≤_refl ℚ_algebra _) (lin less (reify atom) unfold follows in tt) in
+          lin (size & small & reached & whole_gap) (reify atom) unfold follows in tt
+    ]
+
+-- ---- The searches: what was passed over is zero.
+
+abbrev pub SameValue : (whole rest : List Float) → Type 0
+SameValue whole rest = (total whole ≡ total rest) × (IsExpansion whole → IsExpansion rest)
+
+pub drop_first : (whole rest others : List Float) (x : Float) → SameValue whole rest → rest ≡ x ∷ others → val x ≡ 𝟘
+    → SameValue whole others
+drop_first whole rest others x (same, moves) is gone =
+    (lin (same & ap total is & gone)
+        (reify atom) unfold follows in tt, λ given. (subst IsExpansion is (moves given)).2)
+
+pub ends_empty : (whole rest : List Float) → SameValue whole rest → rest ≡ [] → total whole ≡ 𝟘
+ends_empty whole rest (same, _) is = same ∙ ap total is
+
+pub stops_at : (whole rest others : List Float) (x : Float) → SameValue whole rest → rest ≡ x ∷ others
+    → (IsFinite x → val x ≡ 𝟘 → ⊥) → IsExpansion whole → total whole ≡ 𝟘 → ⊥
+stops_at whole rest others x (same, moves) is there given none_left =
+    let left = subst IsExpansion is (moves given) in
+    there left.0 (first_stays x others left (sym (same ∙ ap total is) ∙ none_left))
+
+-- What each turn keeps holds where the turns lead.
+pub along {ℓ} : {S A F K : Type 0} {steps : Steps {ℓ} S A} {turn : Turn {ℓ} F K A} {source rest : S} {function f : F}
+    {start kept : K}
+    → Runs steps turn source function start rest f kept
+    → (Holds : S → Type 0)
+    → Holds source
+    → ((rest : S) (f : F) (kept : K) (x : A) (after : S) (g : F) (next : K)
+      → Holds rest → steps rest (some x) after → turn f kept x next g → Holds after)
+    → Holds rest
+along {steps = steps} {turn = turn} {source = source} {function = function} {start = start} runs Holds first keeps =
+    runs_keep steps turn source function start (λ rest _ _. Holds rest) first keeps runs
+
+-- ---- From the last component down
+
+append_total : (xs : List Float) (x : Float) → total (xs ++ (x ∷ [])) ≡ total xs + val x
+append_total [] x = ring (reify atom) unfold alike in tt
+append_total (y ∷ xs) x = lin (append_total xs x) (reify atom) unfold follows in tt
+
+multiples_before : (j : ℕ) (xs : List Float) (x : Float) → AreMultiples j (xs ++ (x ∷ [])) → AreMultiples j xs
+multiples_before j xs x all = (multiples_of_last j xs x all).0
+
+all_but_last : (xs : List Float) (x : Float) → IsExpansion (xs ++ (x ∷ [])) → IsExpansion xs × IsFinite x
+all_but_last [] x (fine, _, _) = (tt, fine)
+all_but_last (y ∷ xs) x (fine, (j, small, whole), more) =
+    let (before, last) = all_but_last xs x more in
+    ((fine, (j, small, multiples_before j xs x whole), before), last)
+
+pub drop_last : (whole rest others : List Float) (x : Float) → SameValue whole rest
+    → rest ≡ others ++ (x ∷ []) → val x ≡ 𝟘
+    → SameValue whole others
+drop_last whole rest others x (same, moves) is gone =
+    (lin (same & ap total is & append_total others x & gone) (reify atom) unfold follows in tt,
+      λ given. (all_but_last others x (subst IsExpansion is (moves given))).0)
+
+-- The last component that isn't zero has the sign of the whole.
+pub decides : (whole rest others : List Float) (x : Float) → SameValue whole rest → rest ≡ others ++ (x ∷ [])
+    → (IsFinite x → val x ≡ 𝟘 → ⊥) → IsExpansion whole
+    → IsFinite x × (𝟘 < val x → 𝟘 < total whole) × ((𝟘 < val x → ⊥) → total whole < 𝟘)
+decides whole rest others x (same, moves) is there given =
+    let left = subst IsExpansion is (moves given) in
+    let fine = (all_but_last others x left).1 in
+    let less = others_smaller others x left (there fine) in
+    let above = ≤-abs ℚ_algebra (total others) in
+    let below = under_size (total others) in
+    let sum : total whole ≡ total others + val x = same ∙ ap total is ∙ append_total others x in
+    (fine,
+      (λ positive.
+        let size : abs (val x) ≤ val x =
+          abs-≤ ℚ_algebra _ _ (≤_refl ℚ_algebra _) (lin positive (reify atom) unfold follows in tt) in
+        lin (size & less & below & sum) (reify atom) unfold follows in tt),
+      λ not_positive.
+        let negative : val x ≤ 𝟘 = stable _ _ not_positive in
+        let size : abs (val x) ≤ neg (val x) =
+          abs-≤ ℚ_algebra _ _ (lin negative (reify atom) unfold follows in tt) (≤_refl ℚ_algebra _) in
+        lin (size & less & above & sum) (reify atom) unfold follows in tt)
+
+-- ---- What the comparison with zero says
+
+pub turned_true : (b : Bool) → false ≡ not b → b ≡ true
+turned_true true _ = refl
+turned_true false is = absurd (cc only is)
+
+pub turned_false : (b : Bool) → true ≡ not b → b ≡ false
+turned_false false _ = refl
+turned_false true is = absurd (cc only is)
+
+pub found_same : (found : Option (RefValue Float)) (x y : RefValue Float) → found ≡ some x → found ≡ some y
+    → y.now ≡ x.now
+found_same found x y one other = ap (λ o. elim o [ some z ↦ z.now | none ↦ x.now ]) (sym other ∙ one)
+
+pub above_zero : (x : Float) → IsFinite x → lt zero_float x ≡ true → 𝟘 < val x
+above_zero x fine is = subst (λ z. z < val x) zero_is ((lt_iff zero_float x tt fine).0 (subst T (sym is) tt))
+
+pub not_above_zero : (x : Float) → IsFinite x → lt zero_float x ≡ false → 𝟘 < val x → ⊥
+not_above_zero x fine is positive =
+    subst T is ((lt_iff zero_float x tt fine).1 (subst (λ z. z < val x) (sym zero_is) positive))

@@ -118,7 +118,8 @@
 //! - **Not ported here.** `SmTsectPnt::Dump` / `Draw` (debug output) and the
 //!   `SM_DEBUG_CODE` blocks (graphics and jump statistics).
 //!
-pub use ::solidcore_geometry::intersect::surface_intersector::p1::*;
+pub use ::solidcore_geometry6::intersect::surface_intersector::p1::*;
+use crate::methods::*;
 
 use crate::blend::fillet_law::FilletLaw;
 use crate::curve::curve::p3::PointSolveOptions;
@@ -630,7 +631,7 @@ impl<'s> SurfaceIntersector<'s> {
             trace_budget_refused: false,
             lone_start_on_found_curve: None,
             check_for_interior_curves: true,
-            doing_self_intersection: core::ptr::eq(surface1, surface2),
+            doing_self_intersection: core::ptr::eq(core::ptr::from_ref(surface1), core::ptr::from_ref(surface2)),
             clipped_by_through_point: false,
             do_boundary_point_on_curve_test: true,
             points: Vec::new(),

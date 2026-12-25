@@ -2,6 +2,9 @@
 //! A bounded probe for a reachable resolution refusal, not an SSI solver.
 //! The score only chooses which child to check. Every followed edge is an
 //! actual edge of the reference subdivision tree, with its unmodified pieces.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::{subdivision, Ctx};
 use crate::patches::piece::{boxes_apart, cross, loop_free, norm, pieces_apart, scale, sub, Piece};
@@ -235,6 +238,9 @@ pub(super) fn witness(a: &Piece, b: &Piece, ctx: &Ctx) -> bool {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::patches::intersect::{intersect_bodies, Options};
     use crate::patches::patch::Patch;

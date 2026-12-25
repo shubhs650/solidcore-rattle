@@ -1,0 +1,146 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The sizes and the squares of what an interval holds, and the hull of two.
+from Rattle.cad_geom.crate.proofs.Intervals use above_value, below_value
+from Rattle.cad_geom.crate.proofs.Order use two_span
+from Rattle.cad_geom.specs use HasEnds, Holds, IsAbove, IsBelow, Over, Under, larger, smaller
+pub from Rattle.cad_geom.specs.Lemmas use
+    at_itself, finite, from_low, in_order, larger_is, less, most_size, none, none_value, not_less, to_high, within
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from Rattle.core.specs.Numbers.F64.Plain use is_finite
+from RattleFloats.Proofs.Compare use eq_iff, le_iff, lt_iff
+from RattleFloats.Proofs.FloatOps use abs_val, neg_val
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Bits use of_bits
+from RattleIeee.Compare use eq, le, lt
+from RattleIeee.Float use Float, binary64, fin, inf, is_nan, nan, with_sign
+use RattleIeee.Float as F
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, neg, ℚ, 𝟘, ◌*◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ℚ_algebra
+from reals.Solver.Order use abs-square, abs-≤, abs_nonneg, neg-≤-abs, ≤-abs
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+-- ---- `mag`, `mig` and the square
+
+abbrev pub Least : Ivl → Float → Type 0
+Least i r = IsFinite r × (𝟘 ≤ val r) × ((q : ℚ) → Holds i q → val r ≤ abs q)
+
+pub least_low : (i : Ivl) → lt none i.lo ≡ true → HasEnds i → Least i i.lo
+least_low i above ends =
+    let positive = less none i.lo tt ends.0 above in
+    (ends.0,
+      lin (positive & none_value) (reify atom) unfold follows in tt,
+      λ q inside. lin (from_low i ends q inside & ≤-abs ℚ_algebra q) (reify atom) unfold follows in tt)
+
+pub least_high : (i : Ivl) → lt i.hi none ≡ true → HasEnds i → Least i (F.neg i.hi)
+least_high i under ends =
+    let negative = less i.hi none ends.1 tt under in
+    let (fine, value) = neg_val i.hi ends.1 in
+    (fine,
+      lin (negative & value & none_value) (reify atom) unfold follows in tt,
+      λ q inside. lin (to_high i ends q inside & value & neg-≤-abs ℚ_algebra q) (reify atom) unfold follows in tt)
+
+pub least_none : (i : Ivl) → HasEnds i → Least i none
+least_none i ends = (tt, lin none_value (reify atom) unfold follows in tt,
+      λ q inside. lin (none_value & abs_nonneg ℚ_algebra q) (reify atom) unfold follows in tt)
+
+-- An end that lets q in lets in what lies further inside.
+pub lower_still : (x : Float) (p q : ℚ) → p ≤ q → IsBelow x p → IsBelow x q
+lower_still (nan _ _ _) _ _ _ _ = tt
+lower_still (inf _) _ _ _ it = it
+lower_still (fin _ _ _) _ _ more it = lin (it & more) (reify atom) unfold follows in tt
+
+pub upper_still : (x : Float) (p q : ℚ) → q ≤ p → IsAbove x p → IsAbove x q
+upper_still (nan _ _ _) _ _ _ _ = tt
+upper_still (inf _) _ _ _ it = it
+upper_still (fin _ _ _) _ _ more it = lin (it & more) (reify atom) unfold follows in tt
+
+pub squared : (q a b : ℚ) → 𝟘 ≤ a → 𝟘 ≤ b → (a ≤ abs q → b ≤ abs q → a * b ≤ q * q) × (abs q ≤ a → abs q ≤ b → q * q ≤ a * b)
+squared q a b a_side b_side =
+    let same = abs-square ℚ_algebra q in
+    let side = abs_nonneg ℚ_algebra q in
+    (λ a_less b_less. lin (same & a_less ✕ b_side & b_less ✕ side) (reify atom) unfold follows in tt,
+      λ a_more b_more. lin (same & a_more ✕ side & b_more ✕ a_side) (reify atom) unfold follows in tt)
+
+pub not_negative : (x r : Float) (q : ℚ) → r ≡ cond (lt none x || is_nan none) x none → 𝟘 ≤ q → IsBelow x q → IsBelow r q
+not_negative x r q is side below = subst⁻¹ (λ r. IsBelow r q) is (either (lt none x || is_nan none))
+  where
+    either : (test : Bool) → IsBelow (cond test x none) q
+    either true = below
+    either false = lin (none_value & side) (reify atom) unfold follows in tt
+
+pub at_least_none : (x r : Float) (q : ℚ) → r ≡ cond (lt x none) none x → 𝟘 ≤ q → IsBelow x q → IsBelow r q
+at_least_none x r q is side below = subst⁻¹ (λ r. IsBelow r q) is (either (lt x none))
+  where
+    either : (test : Bool) → IsBelow (cond test none x) q
+    either true = lin (none_value & side) (reify atom) unfold follows in tt
+    either false = below
+
+pub square_side : (q : ℚ) → 𝟘 ≤ q * q
+square_side q =
+    let side = abs_nonneg ℚ_algebra q in
+    lin (abs-square ℚ_algebra q & side ✕ side) (reify atom) unfold follows in tt
+
+-- ---- The hull
+
+through_under : (r x : Float) (q : ℚ) → Under r x → IsBelow x q → IsBelow r q
+through_under (nan _ _ _) _ _ _ _ = tt
+through_under (inf true) _ _ _ _ = tt
+through_under (inf false) x q is below = subst (λ x. IsBelow x q) is below
+through_under (fin _ _ _) (nan _ _ _) _ never _ = absurd never
+through_under (fin _ _ _) (inf true) _ never _ = absurd never
+through_under (fin _ _ _) (inf false) _ _ never = absurd never
+through_under (fin _ _ _) (fin _ _ _) _ less below = lin (less & below) (reify atom) unfold follows in tt
+
+through_over : (r x : Float) (q : ℚ) → Over r x → IsAbove x q → IsAbove r q
+through_over (nan _ _ _) _ _ _ _ = tt
+through_over (inf false) _ _ _ _ = tt
+through_over (inf true) x q is above = subst (λ x. IsAbove x q) is above
+through_over (fin _ _ _) (nan _ _ _) _ never _ = absurd never
+through_over (fin _ _ _) (inf false) _ never _ = absurd never
+through_over (fin _ _ _) (inf true) _ _ never = absurd never
+through_over (fin _ _ _) (fin _ _ _) _ more above = lin (more & above) (reify atom) unfold follows in tt
+
+pub hull_below : (x y : Float) (q : ℚ) → is_nan y ≡ false → IsBelow x q ⊎ IsBelow y q → IsBelow (smaller x y) q
+hull_below x y q number either =
+    let (of_x, of_y) = two_span x y _ _ number refl refl in
+    elim either [
+      | inl below ↦ through_under _ x q of_x.0 below
+      | inr below ↦ through_under _ y q of_y.0 below
+    ]
+
+pub hull_above : (x y : Float) (q : ℚ) → is_nan y ≡ false → IsAbove x q ⊎ IsAbove y q → IsAbove (larger x y) q
+hull_above x y q number either =
+    let (of_x, of_y) = two_span x y _ _ number refl refl in
+    elim either [
+      | inl above ↦ through_over _ x q of_x.1 above
+      | inr above ↦ through_over _ y q of_y.1 above
+    ]
+
+pub positive_low : (i : Ivl) → lt none i.lo ≡ true → (q : ℚ) → Holds i q → 𝟘 < q
+positive_low i above q (low, _) = by_cases i.lo above low
+  where
+    by_cases : (x : Float) → lt none x ≡ true → IsBelow x q → 𝟘 < q
+    by_cases (nan _ _ _) never _ = absurd (cc only never)
+    by_cases (inf true) never _ = absurd (cc only never)
+    by_cases (inf false) _ never = absurd never
+    by_cases (fin s m e) above low = lin (less none (fin s m e) tt tt above & none_value & low) (reify atom) unfold follows in tt
+
+-- ---- A product with a number
+
+abbrev pub point : Float → Ivl
+point s = record { lo = s; hi = s; }
+
+pub at_point : (s : Float) → IsFinite s → Holds (point s) (val s)
+at_point s fine = at_itself s (point s) (refl, refl) fine
+
+pub by_nothing : (i : Ivl) (s : Float) (q : ℚ) → (i.lo ≡ none) × (i.hi ≡ none) → eq s none ≡ true → IsFinite s → Holds i (q * val s)
+by_nothing i s q ends zero fine =
+    let is : val s ≡ 𝟘 = (eq_iff s none fine tt).0 (subst T (sym zero) tt) ∙ none_value in
+    let product : q * val s ≡ val none =
+      ap (λ z. q * z) is ∙ lin none_value (reify atom) unfold follows in tt in
+    subst⁻¹ (Holds i) product (at_itself none i ends tt)

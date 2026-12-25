@@ -21,14 +21,13 @@ pub struct PlanarSpline {
 }
 
 impl ::serde::Serialize for PlanarSpline {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("PlanarSpline", 4)?;
-        __state.serialize_field("degree", &self.degree)?;
-        __state.serialize_field("knots", &self.knots)?;
-        __state.serialize_field("points", &self.points)?;
-        __state.serialize_field("weights", &self.weights)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "degree", &self.degree)?;
+        ::serde::ser::entry(__sink, "knots", &self.knots)?;
+        ::serde::ser::entry(__sink, "points", &self.points)?;
+        ::serde::ser::entry(__sink, "weights", &self.weights)?;
+        __sink.close_object()
     }
 }
 
@@ -72,10 +71,10 @@ pub enum PlanarPiece {
 }
 
 impl ::serde::Serialize for PlanarPiece {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            PlanarPiece::Seg(__field0) => __serializer.serialize_newtype_variant("PlanarPiece", 0, "seg", __field0),
-            PlanarPiece::Spline(__field0) => __serializer.serialize_newtype_variant("PlanarPiece", 1, "spline", __field0),
+            PlanarPiece::Seg(__field0) => ::serde::ser::variant(__sink, "seg", __field0),
+            PlanarPiece::Spline(__field0) => ::serde::ser::variant(__sink, "spline", __field0),
         }
     }
 }
@@ -142,41 +141,45 @@ pub enum Projection {
 }
 
 impl ::serde::Serialize for Projection {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Projection::Segment(__field0) => __serializer.serialize_newtype_variant("Projection", 0, "segment", __field0),
-            Projection::Point(__field0) => __serializer.serialize_newtype_variant("Projection", 1, "point", __field0),
+            Projection::Segment(__field0) => ::serde::ser::variant(__sink, "segment", __field0),
+            Projection::Point(__field0) => ::serde::ser::variant(__sink, "point", __field0),
             Projection::Line(__field0, __field1) => {
-                use ::serde::ser::SerializeTupleVariant as _;
-                let mut __state = __serializer.serialize_tuple_variant("Projection", 2, "line", 2)?;
-                __state.serialize_field(__field0)?;
-                __state.serialize_field(__field1)?;
-                __state.end()
+                __sink.open_variant("line")?;
+                __sink.open_array()?;
+                ::serde::ser::element(__sink, __field0)?;
+                ::serde::ser::element(__sink, __field1)?;
+                __sink.close_array()?;
+                __sink.close_variant()
             }
             Projection::Spline { spline, degree, implicit } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Projection", 3, "spline", 3)?;
-                __state.serialize_field("spline", spline)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("implicit", implicit)?;
-                __state.end()
+                __sink.open_variant("spline")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "spline", spline)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "implicit", implicit)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Projection::Conic { a, apex, b, rho } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Projection", 4, "conic", 4)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("apex", apex)?;
-                __state.serialize_field("b", b)?;
-                __state.serialize_field("rho", rho)?;
-                __state.end()
+                __sink.open_variant("conic")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "apex", apex)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                ::serde::ser::entry(__sink, "rho", rho)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Projection::Ellipse { center, major, minor } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Projection", 5, "ellipse", 3)?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("major", major)?;
-                __state.serialize_field("minor", minor)?;
-                __state.end()
+                __sink.open_variant("ellipse")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "major", major)?;
+                ::serde::ser::entry(__sink, "minor", minor)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -286,13 +289,12 @@ pub struct PlaneRelation {
 }
 
 impl ::serde::Serialize for PlaneRelation {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("PlaneRelation", 3)?;
-        __state.serialize_field("parallel", &self.parallel)?;
-        __state.serialize_field("edge_on", &self.edge_on)?;
-        __state.serialize_field("flip", &self.flip)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "parallel", &self.parallel)?;
+        ::serde::ser::entry(__sink, "edge_on", &self.edge_on)?;
+        ::serde::ser::entry(__sink, "flip", &self.flip)?;
+        __sink.close_object()
     }
 }
 
@@ -378,57 +380,63 @@ pub enum OutlinePiece {
 }
 
 impl ::serde::Serialize for OutlinePiece {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            OutlinePiece::Point(__field0) => __serializer.serialize_newtype_variant("OutlinePiece", 0, "point", __field0),
+            OutlinePiece::Point(__field0) => ::serde::ser::variant(__sink, "point", __field0),
             OutlinePiece::Line(__field0, __field1) => {
-                use ::serde::ser::SerializeTupleVariant as _;
-                let mut __state = __serializer.serialize_tuple_variant("OutlinePiece", 1, "line", 2)?;
-                __state.serialize_field(__field0)?;
-                __state.serialize_field(__field1)?;
-                __state.end()
+                __sink.open_variant("line")?;
+                __sink.open_array()?;
+                ::serde::ser::element(__sink, __field0)?;
+                ::serde::ser::element(__sink, __field1)?;
+                __sink.close_array()?;
+                __sink.close_variant()
             }
             OutlinePiece::Circle(__field0, __field1) => {
-                use ::serde::ser::SerializeTupleVariant as _;
-                let mut __state = __serializer.serialize_tuple_variant("OutlinePiece", 2, "circle", 2)?;
-                __state.serialize_field(__field0)?;
-                __state.serialize_field(__field1)?;
-                __state.end()
+                __sink.open_variant("circle")?;
+                __sink.open_array()?;
+                ::serde::ser::element(__sink, __field0)?;
+                ::serde::ser::element(__sink, __field1)?;
+                __sink.close_array()?;
+                __sink.close_variant()
             }
             OutlinePiece::Arc { c, a, b } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("OutlinePiece", 3, "arc", 3)?;
-                __state.serialize_field("c", c)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_variant("arc")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "c", c)?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             OutlinePiece::Conic { a, apex, b, rho } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("OutlinePiece", 4, "conic", 4)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("apex", apex)?;
-                __state.serialize_field("b", b)?;
-                __state.serialize_field("rho", rho)?;
-                __state.end()
+                __sink.open_variant("conic")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "apex", apex)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                ::serde::ser::entry(__sink, "rho", rho)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             OutlinePiece::Ellipse { c, major, minor } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("OutlinePiece", 5, "ellipse", 3)?;
-                __state.serialize_field("c", c)?;
-                __state.serialize_field("major", major)?;
-                __state.serialize_field("minor", minor)?;
-                __state.end()
+                __sink.open_variant("ellipse")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "c", c)?;
+                ::serde::ser::entry(__sink, "major", major)?;
+                ::serde::ser::entry(__sink, "minor", minor)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             OutlinePiece::Spline { pts, control, degree, periodic, nurbs } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("OutlinePiece", 6, "spline", 5)?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("control", control)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("periodic", periodic)?;
-                __state.serialize_field("nurbs", nurbs)?;
-                __state.end()
+                __sink.open_variant("spline")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "control", control)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "periodic", periodic)?;
+                ::serde::ser::entry(__sink, "nurbs", nurbs)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }

@@ -12,6 +12,9 @@
     clippy::float_arithmetic,
     clippy::disallowed_methods // the test's own sampling and radii, not ops computing geometry
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use solidcore_ops::curve::{circle, tube_on_surface};

@@ -16,6 +16,9 @@
 //! computation. A moment through zero (a centred static moment) is held to that size,
 //! not to its own value.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use solidcore::curve::curve::Curve;
 use solidcore::geom::extent1d::Extent1d;
 use solidcore::geom::vector3d::Vec3;

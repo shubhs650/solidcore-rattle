@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `sweep::topology_sweep::store::merge` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::sweep::topology_sweep::store::merge::*;
+pub use ::solidcore_brep7::sweep::topology_sweep::store::merge::*;
 
 use super::super::access::{BTreeEdgeMap, SweepAccess, SweepMergeId};
 use super::{
@@ -35,8 +35,8 @@ use crate::error::sweep::MERGE_OTHER_CONSUMED as CONSUMED_OTHER;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::curve::Curve;
     use crate::geom::attribute::TagData;

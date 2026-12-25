@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Misdeclared faceted STEP shells. A doubled triangle has no enclosed volume. When these
 //! shells extend beyond the alleged outer shell, keep the distinct faces as open surfaces.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

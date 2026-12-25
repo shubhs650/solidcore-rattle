@@ -1,0 +1,139 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A knot vector that passes its check ascends.
+from Prim.Native.Nat use ℕ, suc, zero, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Traits.Iterator use runs_keep
+from Rattle.core.specs.Traits.Iterator use Lifted, Runs, Steps, Turn
+from Rattle.core.specs.Traits.Iterator.Results use Checks
+from Rattle.core.specs.Numbers.F64.Plain use is_finite
+from Rattle.core.specs.Sequences.Slice use HasAt
+from Rattle.core.specs.Sequences.Slice.Chunks use Cutting, Slides
+from Rattle.solidcore_nurbs.crate.proofs.Spans use either_way, not_less, the_same
+from Rattle.solidcore_nurbs.specs use IsAscending, IsChecked, IsRefused
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Compare use lt
+from RattleIeee.Float use Float
+from RattleLanguage.Options use any
+from RattleOwnership.References use RefValue
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleTriples.Tests use T
+from native.List use drop, length, take
+use reals.Rational.Rat as Q
+from reals.Rational.RatLaws use ℚ_algebra
+from reals.Solver.Order use ≤_refl
+from std.Bool use Bool, false, not
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr
+from std.Option use none, some
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- No knot is below the one before it.
+abbrev pub Orderly : List Float → Type 0
+Orderly [] = Unit
+Orderly (x ∷ []) = Unit
+Orderly (x ∷ y ∷ rest) = (lt y x ≡ false) × Orderly (y ∷ rest)
+
+-- What the search over the pairs keeps: the knots are orderly if those to come are.
+abbrev pub StillOrderly : (knots : List Float) (rest : Cutting Float) → Type 0
+StillOrderly knots rest = (rest.size ≡ 2) × (Orderly rest.rest → Orderly knots)
+
+pub slides : (knots : List Float) (rest after : Cutting Float) (window : RefValue (List Float))
+    → StillOrderly knots rest
+    → Slides rest (some window) after
+    → ((a b : Float) → window.now ≡ a ∷ b ∷ [] → lt b a ≡ false)
+    → StillOrderly knots after
+slides knots rest after window (two, moves) (long, is, (left, same)) level =
+    (same ∙ two, λ orderly.
+      moves (joins rest.rest (subst (λ n. n ≤ length rest.rest) two long)
+        (λ a b starts. level a b (is ∙ ap (λ n. take n rest.rest) two ∙ starts)) (subst Orderly left orderly)))
+  where
+    joins : (list : List Float) → 2 ≤ length list → ((a b : Float) → take 2 list ≡ a ∷ b ∷ [] → lt b a ≡ false)
+        → Orderly (drop 1 list) → Orderly list
+    joins [] _ _ _ = tt
+    joins (_ ∷ []) _ _ _ = tt
+    joins (x ∷ y ∷ rest) _ level more = (level x y refl, more)
+
+pub ends_orderly : (knots : List Float) (rest after : Cutting Float) → StillOrderly knots rest → Slides rest none after
+    → Orderly knots
+ends_orderly knots rest after (two, moves) (short, _) = moves (alone rest.rest (subst (λ n. length rest.rest < n) two short))
+  where
+    alone : (list : List Float) → length list < 2 → Orderly list
+    alone [] _ = tt
+    alone (_ ∷ []) _ = tt
+    alone (_ ∷ _ ∷ _) less = absurd omega
+
+abbrev pub AreFinite : List Float → Type 0
+AreFinite knots = any (λ x. not (is_finite x)) knots ≡ false
+
+pub finite_first : (x : Float) (knots : List Float) → AreFinite (x ∷ knots) → IsFinite x × AreFinite knots
+finite_first x knots none_is =
+    elim (either_way (is_finite x)) [
+      | inl fine ↦ (subst T (sym fine) tt, rw fine at none_is)
+      | inr unfit ↦ absurd (cc only (rw unfit at none_is))
+    ]
+
+finite_at : (knots : List Float) (i : ℕ) (a : Float) → AreFinite knots → HasAt knots i a → IsFinite a
+finite_at [] _ _ _ is = absurd (cc only is)
+finite_at (x ∷ knots) zero a fine is = subst IsFinite (the_same refl is) (finite_first x knots fine).0
+finite_at (x ∷ knots) (suc i) a fine is = finite_at knots i a (finite_first x knots fine).1 is
+
+-- The first is no larger than any that follow.
+first_least : (x : Float) (knots : List Float) (j : ℕ) (b : Float) → AreFinite (x ∷ knots) → Orderly (x ∷ knots)
+    → HasAt (x ∷ knots) j b → Q.◌≤◌ (val x) (val b)
+first_least x knots zero b _ _ is = subst (λ y. Q.◌≤◌ (val x) (val y)) (the_same refl is) (≤_refl ℚ_algebra _)
+first_least x [] (suc _) b _ _ is = absurd (cc only is)
+first_least x (y ∷ knots) (suc j) b fine (level, more) is =
+    let (x_fine, others) = finite_first x (y ∷ knots) fine in
+    let (y_fine, _) = finite_first y knots others in
+    lin (not_less y x y_fine x_fine level & first_least y knots j b others more is) (reify atom)
+      unfold follows in tt
+
+tail_orderly : (x : Float) (knots : List Float) → Orderly (x ∷ knots) → Orderly knots
+tail_orderly _ [] _ = tt
+tail_orderly _ (_ ∷ _) (_, more) = more
+
+pub ascends : (knots : List Float) → AreFinite knots → Orderly knots → IsAscending knots
+ascends [] _ _ _ _ _ _ is _ _ = absurd (cc only is)
+ascends (x ∷ knots) fine orderly zero j a b a_is b_is _ =
+    let same : x ≡ a = the_same refl a_is in
+    (subst IsFinite same (finite_first x knots fine).0, finite_at (x ∷ knots) j b fine b_is,
+      subst (λ y. Q.◌≤◌ (val y) (val b)) same (first_least x knots j b fine orderly b_is))
+ascends (x ∷ knots) fine orderly (suc i) zero a b a_is b_is least = absurd omega
+ascends (x ∷ knots) fine orderly (suc i) (suc j) a b a_is b_is least =
+    ascends knots (finite_first x knots fine).1 (tail_orderly x knots orderly) i j a b a_is b_is omega
+
+pub refused : {E : Type 0} (knots : List Float) (result : Result Unit E) → IsRefused result → IsChecked knots result
+refused knots (Ok _) never = absurd never
+refused knots (Err _) _ = tt
+
+-- What each turn keeps holds where the turns lead.
+pub along {ℓ} : {S A F K : Type 0} {steps : Steps {ℓ} S A} {turn : Turn {ℓ} F K A} {source rest : S} {function f : F}
+    {start kept : K}
+    → Runs steps turn source function start rest f kept
+    → (Holds : S → Type 0)
+    → Holds source
+    → ((rest : S) (f : F) (kept : K) (x : A) (after : S) (g : F) (next : K)
+      → Holds rest → steps rest (some x) after → turn f kept x next g → Holds after)
+    → Holds rest
+along {steps = steps} {turn = turn} {source = source} {function = function} {start = start} runs Holds first keeps =
+    runs_keep steps turn source function start (λ rest _ _. Holds rest) first keeps runs
+
+-- No pair passes the test, so the knots are orderly.
+pub pairs_level {ℓ} : {F : Type 0} (post : F → RefValue (List Float) → Bool → F → Type ℓ) (knots : List Float)
+    {source after : Cutting Float} {function : F} {result : Bool}
+    → source.rest ≡ knots
+    → source.size ≡ 2
+    → Checks (Lifted {ℓ} Slides) post false source function result after
+    → result ≡ false
+    → ((f : F) (window : RefValue (List Float)) (g : F) (a b : Float)
+      → post f window false g → window.now ≡ a ∷ b ∷ [] → lt b a ≡ false)
+    → Orderly knots
+pairs_level post knots {after = after} all two (rest, _, _, runs, stopped) none_is tests =
+    let held = along runs (StillOrderly knots) (two, λ orderly. subst Orderly all orderly)
+      (λ rest f _ window next g _ so_far step turned.
+        slides knots rest next window so_far step.lower λ a b pair. tests f window g a b turned pair) in
+    elim stopped [
+      | inl (ended, _) ↦ ends_orderly knots rest after held ended.lower
+      | inr (_, _, (is, _, _)) ↦ absurd (cc only (is, none_is))
+    ]

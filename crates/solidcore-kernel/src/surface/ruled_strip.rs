@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::ruled_strip` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::ruled_strip::*;
+pub use ::solidcore_geometry2::surface::ruled_strip::*;
 
 use crate::geom::vector3d::Vec3;
 

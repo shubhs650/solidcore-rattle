@@ -18,6 +18,9 @@
 //!
 //! Errors are normalised to `nlib_<NL_*_ERR number>` on both sides. Every case runs
 //! with at least [`MIN_GENERATED`] generated inputs (more with `--seeds`).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -43,10 +46,10 @@ enum Flag {
 }
 
 impl ::serde::Serialize for Flag {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Flag::Left => __serializer.serialize_unit_variant("Flag", 0, "left"),
-            Flag::Right => __serializer.serialize_unit_variant("Flag", 1, "right"),
+            Flag::Left => __sink.put_variant("left"),
+            Flag::Right => __sink.put_variant("right"),
         }
     }
 }
@@ -136,93 +139,84 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Roundtrip { buf, m, new_m } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"roundtrip")?;
-                __state.serialize_field("buf", buf)?;
-                __state.serialize_field("m", m)?;
-                __state.serialize_field("new_m", new_m)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"roundtrip")?;
+                ::serde::ser::entry(__sink, "buf", buf)?;
+                ::serde::ser::entry(__sink, "m", m)?;
+                ::serde::ser::entry(__sink, "new_m", new_m)?;
+                __sink.close_object()
             }
             Inputs::ParamChecks { knots, u } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"param_checks")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("u", u)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"param_checks")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                __sink.close_object()
             }
             Inputs::IsValid { knots, degree } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"is_valid")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("degree", degree)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"is_valid")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                __sink.close_object()
             }
             Inputs::SpanCount { knots, degree } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"span_count")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("degree", degree)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"span_count")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                __sink.close_object()
             }
             Inputs::FindSpan { knots, degree, u, flag } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"find_span")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("flag", flag)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"find_span")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "flag", flag)?;
+                __sink.close_object()
             }
             Inputs::FindSpanAndMult { knots, degree, u, flag } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"find_span_and_mult")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("flag", flag)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"find_span_and_mult")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "flag", flag)?;
+                __sink.close_object()
             }
             Inputs::BasisEval { knots, degree, u, flag } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"basis_eval")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("flag", flag)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"basis_eval")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "flag", flag)?;
+                __sink.close_object()
             }
             Inputs::BasisIEval { knots, index, degree, u, flag } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"basis_i_eval")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("index", index)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("flag", flag)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"basis_i_eval")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "index", index)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "flag", flag)?;
+                __sink.close_object()
             }
             Inputs::BasisIDerivs { knots, index, degree, u, flag, der } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-                __state.serialize_field("op", &"basis_i_derivs")?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("index", index)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("flag", flag)?;
-                __state.serialize_field("der", der)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"basis_i_derivs")?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "index", index)?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "flag", flag)?;
+                ::serde::ser::entry(__sink, "der", der)?;
+                __sink.close_object()
             }
         }
     }

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::setback_station` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::fillet_section::setback_station::*;
+pub use ::solidcore_geometry10::blend::fillet_section::setback_station::*;
 
 use super::station::{surface_partials, vec3, STATION_STEP};
 use crate::error::Result;
@@ -18,6 +18,7 @@ pub mod tests {
     //! distance d along a section of curvature k, from the edge along t with w the normal
     //! toward the other support, is `C + d (cos β t + sin β w)`, `β = asin(d k / 2)`.
 
+use crate::methods::*;
     use super::*;
     use crate::blend::fillet_section::station::as_b_spline;
     use crate::geom::extent2d::Extent2d;

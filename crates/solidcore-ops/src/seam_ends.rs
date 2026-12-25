@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Where the faces beside a seam run on past its ends: a floor's cut edge going on beyond the
 //! foot of a wall that stands inside it. Read from a record, on its own edge and face order.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeSet;
 

@@ -112,11 +112,11 @@ enum What {
 }
 
 impl ::serde::Serialize for What {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            What::Point => __serializer.serialize_unit_variant("What", 0, "point"),
-            What::Normal => __serializer.serialize_unit_variant("What", 1, "normal"),
-            What::Derivatives => __serializer.serialize_unit_variant("What", 2, "derivatives"),
+            What::Point => __sink.put_variant("point"),
+            What::Normal => __sink.put_variant("normal"),
+            What::Derivatives => __sink.put_variant("derivatives"),
         }
     }
 }
@@ -157,22 +157,14 @@ struct EvalIn {
 }
 
 impl ::serde::Serialize for EvalIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("EvalIn", 4)?;
-        __state.serialize_field("what", &self.what)?;
-        __state.serialize_field("surf", &self.surf)?;
-        {
-            struct __With<'a>(&'a [f64; 2]);
-            impl ::serde::Serialize for __With<'_> {
-                fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-                    non_finite2::serialize(self.0, __serializer)
-                }
-            }
-            __state.serialize_field("uv", &__With(&self.uv))?;
-        }
-        __state.serialize_field("sentinel", &self.sentinel)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "what", &self.what)?;
+        ::serde::ser::entry(__sink, "surf", &self.surf)?;
+        __sink.key("uv")?;
+        non_finite2::serialize(&self.uv, ::serde::ser::To(__sink))?;
+        ::serde::ser::entry(__sink, "sentinel", &self.sentinel)?;
+        __sink.close_object()
     }
 }
 
@@ -215,11 +207,11 @@ enum Kind {
 }
 
 impl ::serde::Serialize for Kind {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Kind::DecimateVertex => __serializer.serialize_unit_variant("Kind", 0, "decimate_vertex"),
-            Kind::QuadricVertex => __serializer.serialize_unit_variant("Kind", 1, "quadric_vertex"),
-            Kind::QuadricEdge => __serializer.serialize_unit_variant("Kind", 2, "quadric_edge"),
+            Kind::DecimateVertex => __sink.put_variant("decimate_vertex"),
+            Kind::QuadricVertex => __sink.put_variant("quadric_vertex"),
+            Kind::QuadricEdge => __sink.put_variant("quadric_edge"),
         }
     }
 }
@@ -263,15 +255,14 @@ struct AttrIn {
 }
 
 impl ::serde::Serialize for AttrIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("AttrIn", 5)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("id", &self.id)?;
-        __state.serialize_field("behavior", &self.behavior)?;
-        __state.serialize_field("data", &self.data)?;
-        __state.serialize_field("sort", &self.sort)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "id", &self.id)?;
+        ::serde::ser::entry(__sink, "behavior", &self.behavior)?;
+        ::serde::ser::entry(__sink, "data", &self.data)?;
+        ::serde::ser::entry(__sink, "sort", &self.sort)?;
+        __sink.close_object()
     }
 }
 
@@ -317,12 +308,12 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            Inputs::Evaluate(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Evaluate", "op", "evaluate", __field0),
-            Inputs::Attribute(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Attribute", "op", "attribute", __field0),
-            Inputs::Box(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Box", "op", "box", __field0),
-            Inputs::Classify(__field0) => ::serde::__private::serialize_tagged_newtype(__serializer, "Inputs", "Classify", "op", "classify", __field0),
+            Inputs::Evaluate(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Evaluate", "op", "evaluate", __field0),
+            Inputs::Attribute(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Attribute", "op", "attribute", __field0),
+            Inputs::Box(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Box", "op", "box", __field0),
+            Inputs::Classify(__field0) => ::serde::__private::tagged(__sink, "Inputs", "Classify", "op", "classify", __field0),
         }
     }
 }
@@ -363,30 +354,27 @@ enum At {
 }
 
 impl ::serde::Serialize for At {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             At::Vertex { index } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("At", 2)?;
-                __state.serialize_field("at", &"vertex")?;
-                __state.serialize_field("index", index)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "at", &"vertex")?;
+                ::serde::ser::entry(__sink, "index", index)?;
+                __sink.close_object()
             }
             At::Face { index, u, v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("At", 4)?;
-                __state.serialize_field("at", &"face")?;
-                __state.serialize_field("index", index)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "at", &"face")?;
+                ::serde::ser::entry(__sink, "index", index)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             At::Point { p } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("At", 2)?;
-                __state.serialize_field("at", &"point")?;
-                __state.serialize_field("p", p)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "at", &"point")?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                __sink.close_object()
             }
         }
     }
@@ -462,17 +450,14 @@ struct ClassifyIn {
 }
 
 impl ::serde::Serialize for ClassifyIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeMap as _;
-        let mut __state = __serializer.serialize_map(None)?;
-        __state.serialize_entry(&"brep", &self.brep)?;
-        {
-            ::serde::Serialize::serialize(&self.at, ::serde::__private::FlatSerializer(&mut __state))?;
-        }
-        __state.serialize_entry(&"offset", &self.offset)?;
-        __state.serialize_entry(&"tol", &self.tol)?;
-        __state.serialize_entry(&"do_bnd", &self.do_bnd)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::__private::flat(__sink, &self.at)?;
+        ::serde::ser::entry(__sink, "offset", &self.offset)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "do_bnd", &self.do_bnd)?;
+        __sink.close_object()
     }
 }
 
@@ -523,37 +508,33 @@ enum StepIn {
 }
 
 impl ::serde::Serialize for StepIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             StepIn::Box { approx, tight, expand, defaults } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("StepIn", 5)?;
-                __state.serialize_field("step", &"box")?;
-                __state.serialize_field("approx", approx)?;
-                __state.serialize_field("tight", tight)?;
-                __state.serialize_field("expand", expand)?;
-                __state.serialize_field("defaults", defaults)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"box")?;
+                ::serde::ser::entry(__sink, "approx", approx)?;
+                ::serde::ser::entry(__sink, "tight", tight)?;
+                ::serde::ser::entry(__sink, "expand", expand)?;
+                ::serde::ser::entry(__sink, "defaults", defaults)?;
+                __sink.close_object()
             }
             StepIn::Tight => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("StepIn", 1)?;
-                __state.serialize_field("step", &"tight")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"tight")?;
+                __sink.close_object()
             }
             StepIn::Lock { tight, defaults } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("StepIn", 3)?;
-                __state.serialize_field("step", &"lock")?;
-                __state.serialize_field("tight", tight)?;
-                __state.serialize_field("defaults", defaults)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"lock")?;
+                ::serde::ser::entry(__sink, "tight", tight)?;
+                ::serde::ser::entry(__sink, "defaults", defaults)?;
+                __sink.close_object()
             }
             StepIn::Unlock => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("StepIn", 1)?;
-                __state.serialize_field("step", &"unlock")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "step", &"unlock")?;
+                __sink.close_object()
             }
         }
     }
@@ -620,12 +601,11 @@ struct BoxIn {
 }
 
 impl ::serde::Serialize for BoxIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("BoxIn", 2)?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.serialize_field("steps", &self.steps)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "steps", &self.steps)?;
+        __sink.close_object()
     }
 }
 

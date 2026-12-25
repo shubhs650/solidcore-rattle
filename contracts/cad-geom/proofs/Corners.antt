@@ -1,0 +1,234 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- A product of two numbers lies between the products of the ends of the intervals that hold them.
+from Prim.Native.Nat use suc, zero, ℕ
+from Rattle.cad_geom.specs use IsAbove, IsBelow
+from RattleFloats.Proofs.FloatOps use neg_val
+from RattleFloats.Proofs.Fractions use //_pos
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Arithmetic use mul
+from RattleIeee.Float use Float, binary64, fin, inf, nan
+use RattleIeee.Float as F
+from RattleIntegers.Integer use ℤ
+from RattleSep.Proofs.Ieee.Fits use down_pos, up_pos
+from RattleSep.Proofs.Ieee.Numbers use eqb-suc-zero
+from reals.Rational.Rat use neg, ℚ, 𝟘, ◌*◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use stable, ≤_dec
+use native.Nat as Nat
+from std.Bool use Bool, false, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use refl, ◌≡◌
+
+-- Two ends' product isn't below a bound. With an infinite end it is an infinity, and no NaN.
+abbrev pub CornerBelow : (x y : Float) → ℚ → Type 0
+CornerBelow (fin s m e) (fin t n d) bound = bound ≤ val (fin s m e) * val (fin t n d)
+CornerBelow x y _ = mul binary64 x y ≡ inf false
+
+abbrev pub CornerAbove : (x y : Float) → ℚ → Type 0
+CornerAbove (fin s m e) (fin t n d) bound = val (fin s m e) * val (fin t n d) ≤ bound
+CornerAbove x y _ = mul binary64 x y ≡ inf true
+
+-- ---- Ends that a corner rules out
+
+positive : (n : ℕ) (d : ℤ) → 𝟘 < val (fin false (suc n) d)
+unfolding val
+positive n d = //_pos _ _ (Nat.mul-pos {m = suc n} omega (up_pos d)) (down_pos d)
+
+negative : (n : ℕ) (d : ℤ) → val (fin true (suc n) d) < 𝟘
+unfolding val
+negative n d =
+    lin (//_pos _ _ (Nat.mul-pos {m = suc n} omega (up_pos d)) (down_pos d)) (reify atom) unfold follows in tt
+
+top_times : (y : Float) → IsFinite y → mul binary64 (inf false) y ≡ inf false → 𝟘 < val y
+top_times (fin false (suc n) d) _ _ = positive n d
+top_times (fin _ zero _) _ never = absurd (cc only never)
+top_times (fin true (suc n) _) _ never = absurd (cc only (rw (eqb-suc-zero n) at never))
+top_times (nan _ _ _) never _ = absurd never
+top_times (inf _) never _ = absurd never
+
+bottom_times : (y : Float) → IsFinite y → mul binary64 (inf true) y ≡ inf false → val y < 𝟘
+bottom_times (fin true (suc n) d) _ _ = negative n d
+bottom_times (fin _ zero _) _ never = absurd (cc only never)
+bottom_times (fin false (suc n) _) _ never = absurd (cc only (rw (eqb-suc-zero n) at never))
+bottom_times (nan _ _ _) never _ = absurd never
+bottom_times (inf _) never _ = absurd never
+
+times_top : (x : Float) → IsFinite x → mul binary64 x (inf false) ≡ inf false → 𝟘 < val x
+times_top (fin false (suc m) e) _ _ = positive m e
+times_top (fin _ zero _) _ never = absurd (cc only never)
+times_top (fin true (suc n) _) _ never = absurd (cc only (rw (eqb-suc-zero n) at never))
+times_top (nan _ _ _) never _ = absurd never
+times_top (inf _) never _ = absurd never
+
+times_bottom : (x : Float) → IsFinite x → mul binary64 x (inf true) ≡ inf false → val x < 𝟘
+times_bottom (fin true (suc m) e) _ _ = negative m e
+times_bottom (fin _ zero _) _ never = absurd (cc only never)
+times_bottom (fin false (suc n) _) _ never = absurd (cc only (rw (eqb-suc-zero n) at never))
+times_bottom (nan _ _ _) never _ = absurd never
+times_bottom (inf _) never _ = absurd never
+
+-- ---- The lower bound
+
+pub sides : (q : ℚ) → (𝟘 ≤ q) ⊎ (q ≤ 𝟘)
+sides q = elim (≤_dec 𝟘 q) [
+  | inl above ↦ inl above
+  | inr below ↦ inr (stable _ _ λ beyond. below (lin beyond (reify atom) unfold follows in tt))
+]
+
+-- With one factor's finite end fixed, by its sign.
+from_low : (x b_lo b_hi : Float) (q bound : ℚ)
+    → IsFinite x
+    → IsBelow b_lo q
+    → IsAbove b_hi q
+    → CornerBelow x b_lo bound
+    → CornerBelow x b_hi bound
+    → bound ≤ val x * q
+from_low x b_lo b_hi q bound fine low high first second = elim (sides (val x)) [
+  | inl x_nonneg ↦ by_low x b_lo fine low first x_nonneg
+  | inr x_nonpos ↦ by_high x b_hi fine high second x_nonpos
+]
+  where
+    by_low : (x b_lo : Float) → IsFinite x → IsBelow b_lo q → CornerBelow x b_lo bound → 𝟘 ≤ val x → bound ≤ val x * q
+    by_low (fin s m e) (fin t n d) _ low first nonneg =
+        lin (first & low ✕ nonneg) (reify atom) unfold follows in tt
+    by_low (fin s m e) (inf true) _ _ first nonneg =
+        absurd (lin (times_bottom (fin s m e) tt first & nonneg) (reify atom) unfold follows in tt)
+    by_low (fin _ _ _) (inf false) _ never _ _ = absurd never
+    by_low (fin _ _ _) (nan _ _ _) _ _ never _ = absurd (cc only never)
+    by_low (nan _ _ _) _ never _ _ _ = absurd never
+    by_low (inf _) _ never _ _ _ = absurd never
+
+    by_high : (x b_hi : Float) → IsFinite x → IsAbove b_hi q → CornerBelow x b_hi bound → val x ≤ 𝟘
+        → bound ≤ val x * q
+    by_high (fin s m e) (fin t n d) _ high second nonpos =
+        lin (second & high ✕ nonpos) (reify atom) unfold follows in tt
+    by_high (fin s m e) (inf false) _ _ second nonpos =
+        absurd (lin (times_top (fin s m e) tt second & nonpos) (reify atom) unfold follows in tt)
+    by_high (fin _ _ _) (inf true) _ never _ _ = absurd never
+    by_high (fin _ _ _) (nan _ _ _) _ _ never _ = absurd (cc only never)
+    by_high (nan _ _ _) _ never _ _ _ = absurd never
+    by_high (inf _) _ never _ _ _ = absurd never
+
+nan_corner : (s q : Bool) (k : ℕ) (y : Float) (bound : ℚ) → CornerBelow (nan s q k) y bound → ⊥
+nan_corner _ _ _ _ _ never = absurd (cc only never)
+
+mod _ (a_lo a_hi b_lo b_hi : Float) (p q bound : ℚ) where
+  pub product_below :
+      IsBelow a_lo p
+      → IsAbove a_hi p
+      → IsBelow b_lo q
+      → IsAbove b_hi q
+      → CornerBelow a_lo b_lo bound
+      → CornerBelow a_lo b_hi bound
+      → CornerBelow a_hi b_lo bound
+      → CornerBelow a_hi b_hi bound
+      → bound ≤ p * q
+  product_below a_low a_high b_low b_high ll lh hl hh = elim (sides q) [
+    | inl nonneg ↦ by_a_lo a_lo a_low ll lh nonneg
+    | inr nonpos ↦ by_a_hi a_hi a_high hl hh nonpos
+  ]
+    where
+      -- An infinite end leaves no sign for q.
+      no_bottom : (y : Float) → IsAbove y q → CornerBelow (inf true) y bound → 𝟘 ≤ q → ⊥
+      no_bottom (fin t n d) high corner nonneg =
+          lin (bottom_times (fin t n d) tt corner & high & nonneg) (reify atom) unfold follows in tt
+      no_bottom (inf false) _ never _ = absurd (cc only never)
+      no_bottom (inf true) never _ _ = absurd never
+      no_bottom (nan _ _ _) _ never _ = absurd (cc only never)
+
+      no_top : (y : Float) → IsBelow y q → CornerBelow (inf false) y bound → q ≤ 𝟘 → ⊥
+      no_top (fin t n d) low corner nonpos =
+          lin (top_times (fin t n d) tt corner & low & nonpos) (reify atom) unfold follows in tt
+      no_top (inf true) _ never _ = absurd (cc only never)
+      no_top (inf false) never _ _ = absurd never
+      no_top (nan _ _ _) _ never _ = absurd (cc only never)
+
+      by_a_lo : (x : Float) → IsBelow x p → CornerBelow x b_lo bound → CornerBelow x b_hi bound → 𝟘 ≤ q
+          → bound ≤ p * q
+      by_a_lo (fin s m e) low first second nonneg =
+          lin (from_low (fin s m e) b_lo b_hi q bound tt b_low b_high first second & low ✕ nonneg)
+            (reify atom) unfold follows in tt
+      by_a_lo (inf true) _ _ second nonneg = absurd (no_bottom b_hi b_high second nonneg)
+      by_a_lo (inf false) never _ _ _ = absurd never
+      by_a_lo (nan s k n) _ first _ _ = absurd (nan_corner s k n b_lo bound first)
+
+      by_a_hi : (x : Float) → IsAbove x p → CornerBelow x b_lo bound → CornerBelow x b_hi bound → q ≤ 𝟘
+          → bound ≤ p * q
+      by_a_hi (fin s m e) high first second nonpos =
+          lin (from_low (fin s m e) b_lo b_hi q bound tt b_low b_high first second & high ✕ nonpos)
+            (reify atom) unfold follows in tt
+      by_a_hi (inf false) _ first _ nonpos = absurd (no_top b_lo b_low first nonpos)
+      by_a_hi (inf true) never _ _ _ = absurd never
+      by_a_hi (nan s k n) _ first _ _ = absurd (nan_corner s k n b_lo bound first)
+
+-- ---- The upper bound, which is the lower one with one factor's sign turned
+
+val-neg : (x : Float) → IsFinite x → val (F.neg x) ≡ neg (val x)
+val-neg x fine = (neg_val x fine).1
+
+turned_below : (x : Float) (p : ℚ) → IsAbove x p → IsBelow (F.neg x) (neg p)
+turned_below (nan _ _ _) _ _ = tt
+turned_below (inf false) _ _ = tt
+turned_below (inf true) _ never = never
+turned_below (fin s m e) p it =
+    lin (it & val-neg (fin s m e) tt) (reify atom) unfold follows in tt
+
+turned_above : (x : Float) (p : ℚ) → IsBelow x p → IsAbove (F.neg x) (neg p)
+turned_above (nan _ _ _) _ _ = tt
+turned_above (inf true) _ _ = tt
+turned_above (inf false) _ never = never
+turned_above (fin s m e) p it =
+    lin (it & val-neg (fin s m e) tt) (reify atom) unfold follows in tt
+
+-- A product that is an infinity turns with its factor.
+turned_left : (s : Bool) (y : Float) → mul binary64 (inf s) y ≡ inf true → mul binary64 (F.neg (inf s)) y ≡ inf false
+turned_left true (inf true) is = absurd (cc only is)
+turned_left true (inf false) is = refl
+turned_left false (inf true) is = refl
+turned_left false (inf false) is = absurd (cc only is)
+turned_left _ (fin _ zero _) is = absurd (cc only is)
+turned_left true (fin true (suc n) _) is = absurd (cc only (rw (eqb-suc-zero n) at is))
+turned_left true (fin false (suc n) _) is = rw (eqb-suc-zero n) refl
+turned_left false (fin true (suc n) _) is = rw (eqb-suc-zero n) refl
+turned_left false (fin false (suc n) _) is = absurd (cc only (rw (eqb-suc-zero n) at is))
+turned_left _ (nan _ _ _) is = absurd (cc only is)
+
+turned_right : (x : Float) (t : Bool) → IsFinite x → mul binary64 x (inf t) ≡ inf true
+    → mul binary64 (F.neg x) (inf t) ≡ inf false
+turned_right (fin _ zero _) _ _ is = absurd (cc only is)
+turned_right (fin true (suc m) _) true _ is = absurd (cc only (rw (eqb-suc-zero m) at is))
+turned_right (fin true (suc m) _) false _ is = rw (eqb-suc-zero m) refl
+turned_right (fin false (suc m) _) true _ is = rw (eqb-suc-zero m) refl
+turned_right (fin false (suc m) _) false _ is = absurd (cc only (rw (eqb-suc-zero m) at is))
+turned_right (nan _ _ _) _ never _ = absurd never
+turned_right (inf _) _ never _ = absurd never
+
+turned_corner : (x y : Float) (bound : ℚ) → CornerAbove x y bound → CornerBelow (F.neg x) y (neg bound)
+turned_corner (fin s m e) (fin t n d) bound it =
+    lin (it & multiple (val (fin t n d)) (val-neg (fin s m e) tt)) (reify atom) unfold follows in tt
+turned_corner (fin s m e) (inf t) _ it = turned_right (fin s m e) t tt it
+turned_corner (fin _ _ _) (nan _ _ _) _ it = absurd (cc only it)
+turned_corner (nan _ _ _) _ _ it = absurd (cc only it)
+turned_corner (inf s) (fin t n d) _ it = turned_left s (fin t n d) it
+turned_corner (inf s) (inf t) _ it = turned_left s (inf t) it
+turned_corner (inf _) (nan _ _ _) _ it = absurd (cc only it)
+
+mod _ (a_lo a_hi b_lo b_hi : Float) (p q bound : ℚ) where
+  pub product_above :
+      IsBelow a_lo p
+      → IsAbove a_hi p
+      → IsBelow b_lo q
+      → IsAbove b_hi q
+      → CornerAbove a_lo b_lo bound
+      → CornerAbove a_lo b_hi bound
+      → CornerAbove a_hi b_lo bound
+      → CornerAbove a_hi b_hi bound
+      → p * q ≤ bound
+  product_above a_low a_high b_low b_high ll lh hl hh =
+      lin
+        (product_below (F.neg a_hi) (F.neg a_lo) b_lo b_hi (neg p) q (neg bound)
+          (turned_below a_hi p a_high) (turned_above a_lo p a_low) b_low b_high
+          (turned_corner a_hi b_lo bound hl) (turned_corner a_hi b_hi bound hh)
+          (turned_corner a_lo b_lo bound ll) (turned_corner a_lo b_hi bound lh))
+        (reify atom) unfold follows in tt

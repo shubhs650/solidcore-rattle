@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::line_meeting` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::line_meeting::*;
+pub use ::solidcore_brep8::query::line_meeting::*;
 
 use crate::query::FaceLineHit;
 use crate::{Point3, Vec3};

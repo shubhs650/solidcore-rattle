@@ -13,6 +13,9 @@
 //! within each whole column joined back on. Inside a column the result is the part as it was;
 //! outside, the blend on the part without the walls: the blend keeps its size and stops on the
 //! walls carried on.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::round_into_wall::{end_points, plan, run_no_further, WallColumn, WallPiece};
 use solidcore::geom::attribute::{ids, Attribute, AttributeHandle, AttributeHandlers, Behavior};
@@ -564,6 +567,9 @@ fn build(
 #[cfg(test)]
 #[allow(clippy::disallowed_methods)] // the test's closed-form oracle, not ops geometry
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::sweep::{extrude, DraftCorner};
     use crate::{make_cylinder, session, CheckLevel};

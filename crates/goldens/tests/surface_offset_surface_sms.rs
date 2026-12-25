@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Non-C++ tests of the production offset-surface SMS decoder.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 pub use goldens::HarnessError;
 use solidcore::math::det;

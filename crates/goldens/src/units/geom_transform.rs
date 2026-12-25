@@ -166,13 +166,12 @@ struct TransformIn {
 }
 
 impl ::serde::Serialize for TransformIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("TransformIn", 3)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.serialize_field("zf", &self.zf)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        ::serde::ser::entry(__sink, "zf", &self.zf)?;
+        __sink.close_object()
     }
 }
 
@@ -226,18 +225,17 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("w", &self.w)?;
-        __state.serialize_field("flag", &self.flag)?;
-        __state.serialize_field("n", &self.n)?;
-        __state.serialize_field("data", &self.data)?;
-        __state.serialize_field("binary", &self.binary)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "w", &self.w)?;
+        ::serde::ser::entry(__sink, "flag", &self.flag)?;
+        ::serde::ser::entry(__sink, "n", &self.n)?;
+        ::serde::ser::entry(__sink, "data", &self.data)?;
+        ::serde::ser::entry(__sink, "binary", &self.binary)?;
+        __sink.close_object()
     }
 }
 

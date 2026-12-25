@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::section_corners` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::section_corners::*;
+pub use ::solidcore_brep2::query::section_corners::*;
 
 use crate::error::{Result, SolidError};
 use crate::math::{Point2, Point3, Vec3};

@@ -4,6 +4,9 @@
 //! Inputs are coordinates in millimetres and angles in radians, not file entities.
 //!
 //! Not upstream. No recursion. A circular sweep samples at most one revolution.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::geometry::{Bounds, Placement};
 use crate::geom::extent3d::Extent3d;
@@ -775,6 +778,9 @@ impl HalfSpacePlane {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

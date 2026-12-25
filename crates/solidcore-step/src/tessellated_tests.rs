@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Tessellated solids and shells read from small files written here: a box of 1 × 2 × 3 units,
 //! whose triangles, volume and outward directions follow from its corners.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_record::Vec3;
 

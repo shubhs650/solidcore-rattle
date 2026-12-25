@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Tests for [`crate::threads::camera_filter`] (ISO 1948:1987 / JIS B 7111:2019 photographic lens filter threads).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common::{HOSTILE_F64, HOSTILE_TEXT, HOSTILE_U64};
 use crate::threads::camera_filter::{self, Series, Thread, SIZES};

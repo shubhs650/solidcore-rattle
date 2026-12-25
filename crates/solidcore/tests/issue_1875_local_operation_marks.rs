@@ -10,7 +10,10 @@
 //! with the surface. The one difference (a merge that keeps an unpicked survivor) is
 //! finding `topology.brep_local_operation--1875-face-mark-for-surface-mark`.
 
-#![allow(clippy::expect_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::attribute::{Attribute, AttributeStore, Behavior, ObjectKey};
 use solidcore::geom::object::ObjectRef;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surf_of_revolution::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surf_of_revolution::p1::*;
+pub use ::solidcore_geometry9::surface::surf_of_revolution::p1::*;
 
 use crate::curve::curve::p7::PropertyAnalysisOptions;
 use crate::curve::curve::{Curve, CurveKind, CurvePropertyType};
@@ -36,8 +36,8 @@ use crate::surface::surface::p2::{
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::line::{BoundedLineOptions, Line};
     use crate::math::INFINITE_PARAMETER;

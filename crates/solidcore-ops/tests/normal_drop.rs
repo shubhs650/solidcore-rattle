@@ -11,6 +11,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use solidcore_ops::sweep::{drop_curves, Curve};

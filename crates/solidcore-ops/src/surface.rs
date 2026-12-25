@@ -399,6 +399,9 @@ pub fn reverse_sheet(sheet: &Record) -> Result<(Record, Vec<u32>)> {
 // The tests check against a sphere's radius; ops itself computes none.
 #[allow(clippy::disallowed_methods)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::eval::SurfaceEval;
     use solidcore::math::det;

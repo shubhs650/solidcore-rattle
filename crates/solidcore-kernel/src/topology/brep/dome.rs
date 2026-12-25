@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::dome` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::dome::*;
+pub use ::solidcore_brep7::topology::brep::dome::*;
 
 use crate::curve::curve::p2::evaluate_continuity;
 use crate::curve::curve::{Curve, CurveKind};
@@ -31,6 +31,7 @@ use crate::{Result, SolidError};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

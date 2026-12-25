@@ -11,6 +11,9 @@
 //!
 //! Integers, topology and error strings must match exactly; key sets and
 //! array lengths must match.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::output::{Output, Topology};
 

@@ -5,6 +5,9 @@
 //! install a hook (`operand_trim_rows`, which blinds or certifies the bodies' trims;
 //! `merged_vertex_rows`, which replays the bodies' vertex tolerances); with none, [`observe`]
 //! does nothing.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::topology::Brep;
 use std::cell::RefCell;

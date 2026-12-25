@@ -11,6 +11,9 @@
 //! metric) along their iso-line; each stops where it reaches the boundary, a trace another
 //! motorcycle laid earlier, or another motorcycle head-on (both stop where they meet). The
 //! traces cut the face into patches that are rectangles with corners cut by free boundary.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::comp;
 
@@ -278,6 +281,9 @@ enum Stop {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::math::det;
 

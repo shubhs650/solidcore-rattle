@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Record-facing viewport queries for the Form editor.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 /// Raw topology and stored trims for native face selection.
 pub mod native_face;

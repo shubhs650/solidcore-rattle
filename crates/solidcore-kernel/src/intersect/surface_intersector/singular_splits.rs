@@ -23,6 +23,7 @@ use super::tangent_tracer::{SolveMode, TangentTracer, TcPt};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::b_spline_curve::BSplineCurve;

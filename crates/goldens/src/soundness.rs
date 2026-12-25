@@ -10,6 +10,9 @@
 //! positive volume. Where the runner named its input ([`input`]) and that was a manifold solid,
 //! the body must be one too, of positive volume ([`validation::Soundness::sound`], #13685): a
 //! solid's offset that comes back as loose sheets or as nothing is not sound.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::RefCell;
 

@@ -48,8 +48,8 @@ use super::plane_patch::{
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::line::Line;
     use crate::nurbs::b_spline_curve::BSplineCurve;

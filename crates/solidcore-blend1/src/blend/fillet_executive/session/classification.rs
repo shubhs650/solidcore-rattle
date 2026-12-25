@@ -1,0 +1,357 @@
+// Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+//! Borrowed target/pseudo geometry for the executive's attached rail classifications.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
+
+use crate::blend::fillet_classification::{FilletBody, FilletClassObject};
+use crate::curve::curve::Curve;
+use crate::error::EntityRef;
+use crate::geom::object::ObjectRef;
+use crate::intersect::curve_class::p5::ClassGeometryMut;
+use crate::intersect::point_class::ClassGeometry;
+use crate::math::Point3;
+use crate::query::face::p2::{
+    curve_on_classify_mut, CurveOnClassifyBrep, CurveOnClassifyObjects, FaceBrep,
+};
+use crate::surface::surface::Surface;
+use crate::surface::volume::Volume;
+use crate::topology::{Brep, BrepId, EdgeId, EdgeuseId, FaceId, LoopId, VertexId, VertexuseId};
+
+/// Each body is borrowed from the same live session during the classification loan.
+/// No indexed/legacy handles are accepted by this production provider.
+/// `second` is a surface/surface fillet's second base B-rep when it is not the
+/// target; `classified` names the body whose face is being classified (the target
+/// outside a second rail's classification).
+pub struct Objects<'a> {
+    pub target: &'a Brep,
+    pub pseudo: &'a Brep,
+    pub second: Option<&'a Brep>,
+    pub classified: FilletBody,
+    /// The curves of [`FilletClassObject::FreeCurve`] handles: a 3D curve and its UV
+    /// curve in no body.
+    pub free: [Option<&'a Curve>; 2],
+}
+
+#[cfg(feature = "test-support")]
+impl<'a> Objects<'a> {
+    /// The target and pseudo bodies, classifying a target face.
+    pub fn new(target: &'a Brep, pseudo: &'a Brep) -> Self {
+        Self {
+            target,
+            pseudo,
+            second: None,
+            classified: FilletBody::Target,
+            free: [None, None],
+        }
+    }
+}
+
+impl Objects<'_> {
+    fn body(&self, body: FilletBody) -> &Brep {
+        match body {
+            FilletBody::Target => self.target,
+            FilletBody::Pseudo => self.pseudo,
+            // Second-base handles are only issued with a second base present.
+            FilletBody::SecondBase => self.second.unwrap_or(self.target),
+        }
+    }
+
+    fn body_of(&self, brep: &Brep) -> Option<FilletBody> {
+        if std::ptr::eq(core::ptr::from_ref(brep), core::ptr::from_ref(self.target)) {
+            Some(FilletBody::Target)
+        } else if std::ptr::eq(core::ptr::from_ref(brep), core::ptr::from_ref(self.pseudo)) {
+            Some(FilletBody::Pseudo)
+        } else if self.second.is_some_and(|second| std::ptr::eq(core::ptr::from_ref(brep), core::ptr::from_ref(second))) {
+            Some(FilletBody::SecondBase)
+        } else {
+            None
+        }
+    }
+}
+
+impl ClassGeometry<FilletClassObject> for Objects<'_> {
+    fn curve(&self, object: FilletClassObject) -> Option<&Curve> {
+        match object {
+            FilletClassObject::Curve(body, edge) => self.body(body).edge(edge).ok()?.curve.as_ref(),
+            FilletClassObject::TrimCurve(body, eu) => {
+                self.body(body).edgeuse(eu).ok()?.uv_trim_curve.as_ref()
+            }
+            FilletClassObject::FreeCurve(i) => self.free.get(usize::from(i)).copied().flatten(),
+            _ => None,
+        }
+    }
+    fn surface(&self, object: FilletClassObject) -> Option<&Surface> {
+        let FilletClassObject::Surface(body, face) = object else {
+            return None;
+        };
+        self.body(body).face(face).ok()?.surface.as_ref()
+    }
+    fn volume(&self, _: FilletClassObject) -> Option<&Volume> {
+        None
+    }
+    fn point(&self, object: FilletClassObject) -> Option<Point3> {
+        let FilletClassObject::Topology(body, EntityRef::Vertex(vertex)) = object else {
+            return None;
+        };
+        Some(self.body(body).vertex(vertex).ok()?.point)
+    }
+    fn classification_vertex_point(&self, object: FilletClassObject) -> Option<Point3> {
+        self.point(object)
+    }
+    fn topology_zone_tol_3d(&self, object: FilletClassObject) -> Option<f64> {
+        let FilletClassObject::Topology(body, entity) = object else {
+            return None;
+        };
+        let brep = self.body(body);
+        match entity {
+            EntityRef::Vertex(id) => Some(brep.vertex(id).ok()?.tolerance),
+            EntityRef::Edge(id) => Some(brep.edge(id).ok()?.tolerance),
+            EntityRef::Face(id) => Some(brep.face(id).ok()?.tolerance),
+            EntityRef::Edgeuse(id) => Some(brep.edge(brep.edgeuse(id).ok()?.edge?).ok()?.tolerance),
+            _ => None,
+        }
+    }
+    fn topology_entity(&self, object: FilletClassObject) -> Option<(&Brep, EntityRef)> {
+        let FilletClassObject::Topology(body, entity) = object else {
+            return None;
+        };
+        Some((self.body(body), entity))
+    }
+    fn topology_handle(&self, entity: EntityRef) -> Option<FilletClassObject> {
+        Some(FilletClassObject::Topology(self.classified, entity))
+    }
+    fn topology_handle_in(&self, brep: &Brep, entity: EntityRef) -> Option<FilletClassObject> {
+        Some(FilletClassObject::Topology(self.body_of(brep)?, entity))
+    }
+    fn brep_id(&self, brep: &Brep) -> Option<BrepId> {
+        self.body_of(brep)?;
+        // These are the actual distinct serials issued by the kernel constructor,
+        // not local topology indices or synthesized offsets between body arenas.
+        Some(BrepId::from_index(
+            u32::try_from(brep.notify_serial()?).ok()?,
+        ))
+    }
+    fn owner_entity(&self, owner: ObjectRef) -> Option<(&Brep, EntityRef)> {
+        for brep in [Some(self.target), Some(self.pseudo), self.second]
+            .into_iter()
+            .flatten()
+        {
+            let Some(serial) = brep.notify_serial() else {
+                continue;
+            };
+            let Some(entity) = crate::topology::brep::p3::topology_entity(serial, owner.key) else {
+                continue;
+            };
+            if crate::topology::brep::p3::topology_ref(serial, entity) == owner {
+                return Some((brep, entity));
+            }
+        }
+        None
+    }
+}
+
+impl CurveOnClassifyObjects<FilletClassObject> for Objects<'_> {
+    fn face(&self, id: FaceId) -> FilletClassObject {
+        FilletClassObject::Topology(self.classified, EntityRef::Face(id))
+    }
+    fn vertex(&self, id: VertexId) -> FilletClassObject {
+        FilletClassObject::Topology(self.classified, EntityRef::Vertex(id))
+    }
+    fn edge(&self, id: EdgeId) -> FilletClassObject {
+        FilletClassObject::Topology(self.classified, EntityRef::Edge(id))
+    }
+    fn vertexuse(&self, id: VertexuseId) -> FilletClassObject {
+        FilletClassObject::Topology(self.classified, EntityRef::Vertexuse(id))
+    }
+    fn edgeuse(&self, id: EdgeuseId) -> FilletClassObject {
+        FilletClassObject::Topology(self.classified, EntityRef::Edgeuse(id))
+    }
+    fn edge_curve(&self, id: EdgeId) -> FilletClassObject {
+        FilletClassObject::Curve(self.classified, id)
+    }
+    fn trim_curve(&self, id: EdgeuseId) -> FilletClassObject {
+        FilletClassObject::TrimCurve(self.classified, id)
+    }
+    fn face_surface(&self, id: FaceId) -> Option<FilletClassObject> {
+        self.body(self.classified).face(id).ok()?.surface.as_ref()?;
+        Some(FilletClassObject::Surface(self.classified, id))
+    }
+    fn loop_id(&self, object: FilletClassObject) -> Option<LoopId> {
+        match object {
+            FilletClassObject::Topology(body, EntityRef::Loop(id)) if body == self.classified => {
+                Some(id)
+            }
+            _ => None,
+        }
+    }
+}
+
+/// Mutable target adapter for classifying directly on `target` without snapshotting
+/// and diffing the whole B-rep on each rail classification.
+pub struct ObjectsMut<'a> {
+    pub target: &'a mut Brep,
+    pub pseudo: &'a Brep,
+    pub free: [Option<&'a Curve>; 2],
+}
+
+impl<'a> ObjectsMut<'a> {
+    pub fn new(target: &'a mut Brep, pseudo: &'a Brep) -> Self {
+        Self {
+            target,
+            pseudo,
+            free: [None, None],
+        }
+    }
+
+    fn body(&self, body: FilletBody) -> &Brep {
+        match body {
+            FilletBody::Target | FilletBody::SecondBase => self.target,
+            FilletBody::Pseudo => self.pseudo,
+        }
+    }
+
+    fn body_of(&self, brep: &Brep) -> Option<FilletBody> {
+        if std::ptr::eq(core::ptr::from_ref(brep), core::ptr::from_ref(&*self.target)) {
+            Some(FilletBody::Target)
+        } else if std::ptr::eq(core::ptr::from_ref(brep), core::ptr::from_ref(self.pseudo)) {
+            Some(FilletBody::Pseudo)
+        } else {
+            None
+        }
+    }
+}
+
+impl ClassGeometry<FilletClassObject> for ObjectsMut<'_> {
+    fn curve(&self, object: FilletClassObject) -> Option<&Curve> {
+        match object {
+            FilletClassObject::Curve(body, edge) => self.body(body).edge(edge).ok()?.curve.as_ref(),
+            FilletClassObject::TrimCurve(body, eu) => {
+                self.body(body).edgeuse(eu).ok()?.uv_trim_curve.as_ref()
+            }
+            FilletClassObject::FreeCurve(i) => self.free.get(usize::from(i)).copied().flatten(),
+            _ => None,
+        }
+    }
+    fn surface(&self, object: FilletClassObject) -> Option<&Surface> {
+        let FilletClassObject::Surface(body, face) = object else {
+            return None;
+        };
+        self.body(body).face(face).ok()?.surface.as_ref()
+    }
+    fn volume(&self, _: FilletClassObject) -> Option<&Volume> {
+        None
+    }
+    fn point(&self, object: FilletClassObject) -> Option<Point3> {
+        let FilletClassObject::Topology(body, EntityRef::Vertex(vertex)) = object else {
+            return None;
+        };
+        Some(self.body(body).vertex(vertex).ok()?.point)
+    }
+    fn classification_vertex_point(&self, object: FilletClassObject) -> Option<Point3> {
+        self.point(object)
+    }
+    fn topology_zone_tol_3d(&self, object: FilletClassObject) -> Option<f64> {
+        let FilletClassObject::Topology(body, entity) = object else {
+            return None;
+        };
+        let brep = self.body(body);
+        match entity {
+            EntityRef::Vertex(id) => Some(brep.vertex(id).ok()?.tolerance),
+            EntityRef::Edge(id) => Some(brep.edge(id).ok()?.tolerance),
+            EntityRef::Face(id) => Some(brep.face(id).ok()?.tolerance),
+            EntityRef::Edgeuse(id) => Some(brep.edge(brep.edgeuse(id).ok()?.edge?).ok()?.tolerance),
+            _ => None,
+        }
+    }
+    fn topology_entity(&self, object: FilletClassObject) -> Option<(&Brep, EntityRef)> {
+        let FilletClassObject::Topology(body, entity) = object else {
+            return None;
+        };
+        Some((self.body(body), entity))
+    }
+    fn topology_handle(&self, entity: EntityRef) -> Option<FilletClassObject> {
+        Some(FilletClassObject::Topology(FilletBody::Target, entity))
+    }
+    fn topology_handle_in(&self, brep: &Brep, entity: EntityRef) -> Option<FilletClassObject> {
+        Some(FilletClassObject::Topology(self.body_of(brep)?, entity))
+    }
+    fn brep_id(&self, brep: &Brep) -> Option<BrepId> {
+        self.body_of(brep)?;
+        Some(BrepId::from_index(
+            u32::try_from(brep.notify_serial()?).ok()?,
+        ))
+    }
+    fn owner_entity(&self, owner: ObjectRef) -> Option<(&Brep, EntityRef)> {
+        for brep in [&*self.target, self.pseudo] {
+            let Some(serial) = brep.notify_serial() else {
+                continue;
+            };
+            let Some(entity) = crate::topology::brep::p3::topology_entity(serial, owner.key) else {
+                continue;
+            };
+            if crate::topology::brep::p3::topology_ref(serial, entity) == owner {
+                return Some((brep, entity));
+            }
+        }
+        None
+    }
+}
+
+impl ClassGeometryMut<FilletClassObject> for ObjectsMut<'_> {
+    fn curve_mut(&mut self, _o: FilletClassObject) -> Option<&mut Curve> {
+        None
+    }
+    fn topology_entity_mut(&mut self, object: FilletClassObject) -> Option<(&mut Brep, EntityRef)> {
+        let FilletClassObject::Topology(FilletBody::Target, entity) = object else {
+            return None;
+        };
+        Some((self.target, entity))
+    }
+}
+
+impl FaceBrep for ObjectsMut<'_> {
+    fn brep(&self) -> &Brep {
+        self.target
+    }
+}
+
+impl CurveOnClassifyObjects<FilletClassObject> for ObjectsMut<'_> {
+    fn face(&self, id: FaceId) -> FilletClassObject {
+        FilletClassObject::Topology(FilletBody::Target, EntityRef::Face(id))
+    }
+    fn vertex(&self, id: VertexId) -> FilletClassObject {
+        FilletClassObject::Topology(FilletBody::Target, EntityRef::Vertex(id))
+    }
+    fn edge(&self, id: EdgeId) -> FilletClassObject {
+        FilletClassObject::Topology(FilletBody::Target, EntityRef::Edge(id))
+    }
+    fn vertexuse(&self, id: VertexuseId) -> FilletClassObject {
+        FilletClassObject::Topology(FilletBody::Target, EntityRef::Vertexuse(id))
+    }
+    fn edgeuse(&self, id: EdgeuseId) -> FilletClassObject {
+        FilletClassObject::Topology(FilletBody::Target, EntityRef::Edgeuse(id))
+    }
+    fn edge_curve(&self, id: EdgeId) -> FilletClassObject {
+        FilletClassObject::Curve(FilletBody::Target, id)
+    }
+    fn trim_curve(&self, id: EdgeuseId) -> FilletClassObject {
+        FilletClassObject::TrimCurve(FilletBody::Target, id)
+    }
+    fn face_surface(&self, id: FaceId) -> Option<FilletClassObject> {
+        self.target.face(id).ok()?.surface.as_ref()?;
+        Some(FilletClassObject::Surface(FilletBody::Target, id))
+    }
+    fn loop_id(&self, object: FilletClassObject) -> Option<LoopId> {
+        match object {
+            FilletClassObject::Topology(FilletBody::Target, EntityRef::Loop(id)) => Some(id),
+            _ => None,
+        }
+    }
+}
+
+impl CurveOnClassifyBrep<FilletClassObject> for ObjectsMut<'_> {
+    fn brep_mut(&mut self) -> &mut Brep {
+        self.target
+    }
+}

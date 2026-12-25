@@ -21,6 +21,9 @@
 )]
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
  // test helpers
 
 use solidcore::blend::fillet_executive::session::FilletSession;

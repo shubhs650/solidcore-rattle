@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::crv_fit::shared` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::crv_fit::shared::*;
+pub use ::solidcore_geometry2::nurbs::crv_fit::shared::*;
 
 use crate::error::nurbs::NurbsFailure;
 use crate::error::query::QueryFailure;

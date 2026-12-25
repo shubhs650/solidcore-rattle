@@ -17,3 +17,6 @@ syn = { version = "2", features = ["full", "visit", "visit-mut", "extra-traits"]
 
 [profile.dev]
 opt-level = 1
+
+[profile.release]
+incremental = true

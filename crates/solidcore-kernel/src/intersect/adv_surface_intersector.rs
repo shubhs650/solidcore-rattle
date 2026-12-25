@@ -38,6 +38,7 @@ pub mod tangent_contacts;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::math::det;

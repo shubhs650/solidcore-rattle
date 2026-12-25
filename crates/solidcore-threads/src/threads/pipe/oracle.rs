@@ -3,6 +3,9 @@
 //! `all/limits-pipe-r.csv`, `all/limits-pipe-npt.csv`, `all/limits-pipe-straight.csv` and the pipe rows of
 //! `catalogue/threads.csv`, the database's spellings and ids, its free-text columns, the order its files list the
 //! threads in, and the precision its collection stored a pitch with.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::american::{self, AngleOn, GaugePlane};
 use super::iso;

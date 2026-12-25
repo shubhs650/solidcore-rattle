@@ -4,6 +4,9 @@
 //! Undirected edges are grouped with their incident face and direction.
 //! Disconnected vertex links are accepted, as they were by the reducer's
 //! original edge-based validation.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{
     buffer, check_cancel, check_stride, collision, dot, face_normal, filled, invalid, invariant,

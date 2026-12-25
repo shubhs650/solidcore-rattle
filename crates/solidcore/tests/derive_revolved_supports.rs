@@ -14,6 +14,9 @@
 //! four spans (`data/long_swept_revolution_net.jsonl`), derived with `derive_revolution`.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::geom::vector3d::Vec3;
 use solidcore::kernel::Kernel;

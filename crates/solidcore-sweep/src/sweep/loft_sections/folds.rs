@@ -33,6 +33,9 @@
 //! Deviations: both are only for sections in parallel planes, where the skin keeps the starts
 //! the match gives (`create_skin_from_faces_traced` moves a start where a section's plane turns
 //! from the one before).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{cross3, derivative, det, dot3, to_world, wrap, Point2, Seg2, Traced, Vec2, Vec3};
 

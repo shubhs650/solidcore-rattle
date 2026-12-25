@@ -10,6 +10,9 @@
     clippy::indexing_slicing,
     clippy::panic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::curve::{blend_curve, curve_comb, Contact, End};
 use solidcore_ops::Error;

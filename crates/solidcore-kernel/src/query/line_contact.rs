@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::line_contact` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::line_contact::*;
+pub use ::solidcore_brep7::query::line_contact::*;
 
 use crate::curve::curve::{p8::CurveIntersectOptions, Curve};
 use crate::curve::line::Line;

@@ -54,6 +54,9 @@
 //! Cells are dyadic, so every centre and width is exact.
 //!
 //! [`Ivl`]: solidcore::blend::fillet_section::interval::Ivl
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::fillet_section::interval::Ivl;
 use std::collections::BTreeMap;

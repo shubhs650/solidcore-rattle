@@ -7,6 +7,9 @@
 //! dimensions in the same arithmetic (`rule_uspipe.hose_rules` rounds the unrounded E1 to four places). Every
 //! operation is checked: `None` where an `i128` numerator or denominator would overflow, which only absurd inputs
 //! reach.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use core::cmp::Ordering;
 use core::fmt;
@@ -398,6 +401,9 @@ q_op!(Div, div, checked_div);
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

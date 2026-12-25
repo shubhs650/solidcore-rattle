@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Edge nodes: every edge of a body sampled once, so the faces on either side share the very
 //! same boundary points (watertight by construction).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::Vec3;
 use solidcore_record::brep::{self, Curve};
@@ -620,6 +623,9 @@ pub(crate) fn turn(a: Vec3, b: Vec3) -> f64 {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// A direction's angle does not depend on its length: a derivative of 1e160 along a chord

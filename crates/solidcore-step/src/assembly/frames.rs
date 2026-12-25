@@ -25,6 +25,9 @@
 //! the tube start (`crate::kernel::form::on_tube`), unless one is about another round face's axis (a
 //! pipe's cylinder meeting the tube), which labels it on its own grid: the tube start is then
 //! the one of the two that puts the tube's grid on that face's.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::vec::Vec3Geom as _;
 use std::f64::consts::TAU;

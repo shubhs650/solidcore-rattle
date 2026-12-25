@@ -9,6 +9,9 @@
 //! the parameters with them. A segment whose surfaces are parallel at an end
 //! (a coincident region's boundary, sampled finely where it was made) has no
 //! such tangent and is left as it is.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::intersect::{Curve, CurvePoint, Intersection, Param};
 use crate::patches::patch::Patch;

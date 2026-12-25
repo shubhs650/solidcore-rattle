@@ -37,18 +37,17 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-        __state.serialize_field("exact", &self.exact)?;
-        __state.serialize_field("build", &self.build)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("vertices", &self.vertices)?;
-        __state.serialize_field("faces", &self.faces)?;
-        __state.serialize_field("resize", &self.resize)?;
-        __state.serialize_field("resize_edges", &self.resize_edges)?;
-        __state.serialize_field("queries", &self.queries)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "exact", &self.exact)?;
+        ::serde::ser::entry(__sink, "build", &self.build)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "vertices", &self.vertices)?;
+        ::serde::ser::entry(__sink, "faces", &self.faces)?;
+        ::serde::ser::entry(__sink, "resize", &self.resize)?;
+        ::serde::ser::entry(__sink, "resize_edges", &self.resize_edges)?;
+        ::serde::ser::entry(__sink, "queries", &self.queries)?;
+        __sink.close_object()
     }
 }
 

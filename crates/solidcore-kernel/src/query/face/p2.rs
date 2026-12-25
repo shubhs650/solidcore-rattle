@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::face::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::face::p2::*;
+pub use ::solidcore_brep6::query::face::p2::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::query::QueryFailure;

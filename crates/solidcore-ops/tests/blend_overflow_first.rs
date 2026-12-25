@@ -8,7 +8,10 @@
 //! (`crates/solidcore/tests/issue_2364_alpha1_ends.rs`); with the cap the plate has 2 pi - 16/3
 //! more and the block 15 faces. Its own test binary: the fix set is the process kernel's.
 
-#![allow(clippy::unwrap_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 /// #16735's leak checks on a body read into the kernel: test code measuring geometry, which
 /// this crate itself does not (docs/layers.md §4).

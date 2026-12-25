@@ -3,6 +3,9 @@
 //!
 //! A hit needs a certified material witness before every possible different
 //! identity. Unsupported and unresolved native faces remain possible blockers.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 mod face;
 use solidcore::eval::ray_tensor as tensor;
 
@@ -267,6 +270,9 @@ fn choose<Record: Borrow<Brep>, Owner: Copy + Eq>(
 mod tests {
     //! The scene's faces are prepared once (#28660). The old query is the same scene with its
     //! preparations cleared before every ray: each ray then prepares its candidates anew.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::fixtures::fixture;
     use std::cell::Cell;

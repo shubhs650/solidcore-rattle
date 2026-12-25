@@ -17,6 +17,9 @@
 //! constructor curves, and B-splines made by inserting knots into a Bezier curve (so
 //! that the knots are removable), with one control point moved by up to about the
 //! tolerance, at small, moderate and large scales.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::Value;
@@ -51,6 +54,10 @@ pub struct Runner;
 struct F(f64);
 
 impl Serialize for F {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        ::serde::Serialize::serialize(self, ::serde::ser::To(__sink))
+    }
+
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         if self.0.is_nan() {
             s.serialize_str("NaN")
@@ -150,117 +157,105 @@ enum In {
 }
 
 impl ::serde::Serialize for In {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             In::LineSegment { start, end } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 3)?;
-                __state.serialize_field("op", &"line_segment")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("end", end)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"line_segment")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "end", end)?;
+                __sink.close_object()
             }
             In::Line { start, direction } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 3)?;
-                __state.serialize_field("op", &"line")?;
-                __state.serialize_field("start", start)?;
-                __state.serialize_field("direction", direction)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"line")?;
+                ::serde::ser::entry(__sink, "start", start)?;
+                ::serde::ser::entry(__sink, "direction", direction)?;
+                __sink.close_object()
             }
             In::Circle { center, radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 3)?;
-                __state.serialize_field("op", &"circle")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"circle")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             In::AnalyticCircle { center, radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 3)?;
-                __state.serialize_field("op", &"analytic_circle")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"analytic_circle")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             In::Ellipse { origin, radius1, radius2 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 4)?;
-                __state.serialize_field("op", &"ellipse")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("radius1", radius1)?;
-                __state.serialize_field("radius2", radius2)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"ellipse")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "radius1", radius1)?;
+                ::serde::ser::entry(__sink, "radius2", radius2)?;
+                __sink.close_object()
             }
             In::Arc { center, radius, start_deg, end_deg } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 5)?;
-                __state.serialize_field("op", &"arc")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("radius", radius)?;
-                __state.serialize_field("start_deg", start_deg)?;
-                __state.serialize_field("end_deg", end_deg)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"arc")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                ::serde::ser::entry(__sink, "start_deg", start_deg)?;
+                ::serde::ser::entry(__sink, "end_deg", end_deg)?;
+                __sink.close_object()
             }
             In::Helix { origin, height, radius_start, radius_end, num_turns, right_handed, tolerance } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 8)?;
-                __state.serialize_field("op", &"helix")?;
-                __state.serialize_field("origin", origin)?;
-                __state.serialize_field("height", height)?;
-                __state.serialize_field("radius_start", radius_start)?;
-                __state.serialize_field("radius_end", radius_end)?;
-                __state.serialize_field("num_turns", num_turns)?;
-                __state.serialize_field("right_handed", right_handed)?;
-                __state.serialize_field("tolerance", tolerance)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"helix")?;
+                ::serde::ser::entry(__sink, "origin", origin)?;
+                ::serde::ser::entry(__sink, "height", height)?;
+                ::serde::ser::entry(__sink, "radius_start", radius_start)?;
+                ::serde::ser::entry(__sink, "radius_end", radius_end)?;
+                ::serde::ser::entry(__sink, "num_turns", num_turns)?;
+                ::serde::ser::entry(__sink, "right_handed", right_handed)?;
+                ::serde::ser::entry(__sink, "tolerance", tolerance)?;
+                __sink.close_object()
             }
             In::Rectangle { center, length, width } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 4)?;
-                __state.serialize_field("op", &"rectangle")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("length", length)?;
-                __state.serialize_field("width", width)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"rectangle")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "length", length)?;
+                ::serde::ser::entry(__sink, "width", width)?;
+                __sink.close_object()
             }
             In::Polygon { center, sides, radius } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 4)?;
-                __state.serialize_field("op", &"polygon")?;
-                __state.serialize_field("center", center)?;
-                __state.serialize_field("sides", sides)?;
-                __state.serialize_field("radius", radius)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"polygon")?;
+                ::serde::ser::entry(__sink, "center", center)?;
+                ::serde::ser::entry(__sink, "sides", sides)?;
+                ::serde::ser::entry(__sink, "radius", radius)?;
+                __sink.close_object()
             }
             In::Curve { points } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 2)?;
-                __state.serialize_field("op", &"curve")?;
-                __state.serialize_field("points", points)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"curve")?;
+                ::serde::ser::entry(__sink, "points", points)?;
+                __sink.close_object()
             }
             In::Canonical { points, knots, mults, weights, degree, form } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 6 + usize::from(!Option::is_none(weights)))?;
-                __state.serialize_field("op", &"canonical")?;
-                __state.serialize_field("points", points)?;
-                __state.serialize_field("knots", knots)?;
-                __state.serialize_field("mults", mults)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"canonical")?;
+                ::serde::ser::entry(__sink, "points", points)?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                ::serde::ser::entry(__sink, "mults", mults)?;
                 if !Option::is_none(weights) {
-                    __state.serialize_field("weights", weights)?;
+                    ::serde::ser::entry(__sink, "weights", weights)?;
                 }
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("form", form)?;
-                __state.end()
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "form", form)?;
+                __sink.close_object()
             }
             In::RemoveKnots { curve } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("In", 2)?;
-                __state.serialize_field("op", &"remove_knots")?;
-                __state.serialize_field("curve", curve)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"remove_knots")?;
+                ::serde::ser::entry(__sink, "curve", curve)?;
+                __sink.close_object()
             }
         }
     }

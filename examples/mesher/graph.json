@@ -1,0 +1,10 @@
+{
+  "crates": {
+    "mesher": {
+      "folder": ".",
+      "root": "src/lib.rs",
+      "binaries": { "mesher": "src/main.rs" },
+      "deps": ["step_mesh"]
+    }
+  }
+}

@@ -23,6 +23,9 @@
 //!
 //! Exact fractions throughout ([`Ratio`]); each value is rounded once to the places the handbook prints, a tie to
 //! the even digit unless a rule says otherwise.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{exact, float, Class, ClassLimits, Series, Size, Unit, ARITH};
 use crate::math::det;

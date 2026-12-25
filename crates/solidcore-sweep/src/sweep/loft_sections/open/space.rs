@@ -27,6 +27,9 @@
 //!
 //! Deviations: none (new code). Work is bounded by the pieces and `max_segments`, as the planar
 //! match's is.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use cad_geom::bezier::{split, HPoint, SpaceBezier};
 use cad_geom::path::PathSpan;
@@ -372,6 +375,9 @@ pub fn space_curve_point(spans: &[PathSpan], fraction: f64) -> Option<cad_values
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::error::sweep::SweepFailure;
     use cad_values::{Plane, Vec2, Vec3 as V};

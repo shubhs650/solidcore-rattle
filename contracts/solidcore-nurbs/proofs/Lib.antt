@@ -1,0 +1,238 @@
+-- SPDX-License-Identifier: Apache-2.0
+from RattleGenerated.Prelude use ThisTarget
+
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, ◌+◌, ◌-◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Traits.Calls use each_call
+from Rattle.core.specs.Numbers.F64.Plain use greatest, is_finite, least
+from Rattle.solidcore_nurbs.crate.closures {𝓁} use
+    knot_cut-insert_knot_with-closure-2-FnMut-members, knot_span-find_span-closure-1-Value as IsAtMost,
+    parameter_line-check_knots-closure-2-FnMut-members
+from Rattle.core.specs.Sequences.Slice use HasAt
+from Rattle.core.specs.Sequences.Search use IsPartitioned, SplitsAt
+from Rattle.core.specs.Lemmas.Traits.Listing use any_passes, collects, copied, items, skipped, taken
+use Rattle.solidcore_nurbs.crate.needs {𝓁} as needs
+use Rattle.solidcore_nurbs.specs as specs
+from Rattle.solidcore_nurbs.specs use IsAscending, IsNotNegative, MayEndAt
+from RattleFloats.Value use IsFinite
+from RattleIeee.Arithmetic use add, div, mul, sub
+from RattleIeee.Compare use le, lt
+from RattleIeee.Float use binary64
+from RattleLanguage.Options use any
+from native.List use drop, get_elem?, length, take
+from std.Bool use not
+from std.List use ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Option use some
+from std.Path use ap, ap₂, refl, subst, subst⁻¹, sym, ◌∙◌, ◌≡◌
+
+mod Spans
+mod Checks
+mod Insertion
+mod NotNegative
+mod Basis
+from Basis use
+    all_lent, before, distance, ended, given, kept, lent_on, next_made, no_wrap, over, past, plus, put, read, times
+from Checks use ascends, pairs_level, refused
+from Insertion use all_counted, drained, found, inserted, joined, one_longer
+from Spans use
+    IsClamped, at_most, at_the_end, at_the_split, below, clamped, finite, is_span, picked,
+    step_back, the_same, was_taken
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub knot_span-find_span-loop-k-init : needs.knot_span-find_span-loop-k-init-goal
+knot_span-find_span-loop-k-init known =
+    let knots = known.args.knots.now in
+    let p = known.args.p in
+    let n = known.args.n in
+    let lo = known.in_ok-get.field-0.now in
+    let hi = known.in_ok-get-2.field-0.now in
+    let u = known.min-u.result in
+    let size = sym known.len.ensures.value ∙ known.if-len-add.is in
+    let lo_is = picked _ _ known.get.ensures.value known.in_ok-get.is in
+    let hi_is = picked _ _ known.get-2.ensures.value known.in_ok-get-2.is in
+    let u_is : u ≡ least (greatest known.args.u lo) hi =
+      known.min-u.ensures.value ∙ ap (λ up. least up hi) known.max-3.ensures.value in
+    let u_fine = λ (ascending : IsAscending knots). subst IsFinite (sym u_is) (
+        let (lo_fine, hi_fine, ordered) = ascending p n lo hi lo_is hi_is (below known.if-n-p.is) in
+        IsClamped.fine (clamped lo hi known.args.u lo_fine hi_fine (finite known.is_finite.ensures.value known.if-not-is_finite.is) ordered)) in
+    elim known.if-u-hi.branch [
+      | inl way ↦
+          subst (λ k. MayEndAt knots p n k u) (sym (way.k-is ∙ way.k.is))
+            (at_the_end knots p n hi u known.if-n-p.is hi_is λ ascending.
+              let (hi_fine, _, _) = ascending n n hi hi hi_is hi_is omega in
+              at_most hi u hi_fine (u_fine ascending) way.if-u-hi.is)
+      | inr way ↦
+          let part_is = picked _ _ way.get-else-u-hi.ensures.value way.in_ok-get-3.is in
+          let (found, less) = was_taken _ _ _ _ way.checked_sub.ensures.value way.in_ok-checked_sub.is in
+          let part = way.in_ok-get-3.field-0.now in
+          let count = way.partition_point-below.result in
+          subst (λ k. MayEndAt knots p n k u) (sym (way.k-is ∙ way.k.is ∙ ap (λ m. p + m) less))
+            (at_the_split knots p n count u known.if-n-p.is size u_fine
+              (subst (λ list. count ≤ length list) part_is way.partition_point-below.ensures.in_bounds)
+              found
+              (subst (λ list. IsPartitioned (λ x. le x u) list → SplitsAt (λ x. le x u) list count) part_is
+                (way.partition_point-below.ensures.splits (λ x. le x u)
+                  (each_call _ (λ f. f.u.now ≡ u) _ (λ f x answer g holds called. (ap (λ g. g.u.now) called.lower.end-value ∙ holds, called.lower.self-returns ∙ ap (le x.now) holds)) refl))))
+    ]
+
+pub knot_span-find_span-loop-k-preserved : needs.knot_span-find_span-loop-k-preserved-goal
+knot_span-find_span-loop-k-preserved known =
+    let a_is = picked _ _ known.get-then-k-p.ensures.value known.in_ok-get-4.is in
+    let b_is = picked _ _ known.get-then-k-p-2.ensures.value known.in_ok-get-5.is in
+    subst (λ k. MayEndAt known.args.knots.now known.args.p known.args.n k known.min-u.result) (sym known.k.is)
+      (step_back _ _ _ _ _ _ _ known.if-k-p.is a_is b_is known.if-not-get-get.is known.loop-k.invariant)
+
+pub knot_span-find_span-returns : needs.knot_span-find_span-returns-goal
+knot_span-find_span-returns known =
+    let lo = known.in_ok-get.field-0.now in
+    let hi = known.in_ok-get-2.field-0.now in
+    let lo_is = picked _ _ known.get.ensures.value known.in_ok-get.is in
+    let hi_is = picked _ _ known.get-2.ensures.value known.in_ok-get-2.is in
+    let u_is : known.min-u.result ≡ least (greatest known.args.u lo) hi =
+      known.min-u.ensures.value ∙ ap (λ up. least up hi) known.max-3.ensures.value in
+    is_span _ _ _ _ lo hi _ known.if-n-p.is (sym known.len.ensures.value ∙ known.if-len-add.is)
+      (finite known.is_finite.ensures.value known.if-not-is_finite.is) lo_is hi_is
+      (subst (MayEndAt _ _ _ _) u_is known.loop-k.invariant)
+      (elim known.not-then-k-p.branch [
+        | inl way ↦ inl way.if-k-p.is
+        | inr way ↦
+            inr (_, _, picked _ _ way.get-then-k-p.ensures.value way.in_ok-get-4.is,
+              picked _ _ way.get-then-k-p-2.ensures.value way.in_ok-get-5.is, way.if-not-get-get.is)
+      ])
+
+pub parameter_line-check_knots-returns-then-any : needs.parameter_line-check_knots-returns-then-any-goal
+parameter_line-check_knots-returns-then-any known = refused _ _ known.invalid.ensures.value
+
+pub parameter_line-check_knots-returns-then-any-2 : needs.parameter_line-check_knots-returns-then-any-2-goal
+parameter_line-check_knots-returns-then-any-2 known = refused _ _ known.invalid-then-any.ensures.value
+
+pub parameter_line-check_knots-returns : needs.parameter_line-check_knots-returns-goal
+parameter_line-check_knots-returns known =
+    let knots = known.args.knots.now in
+    let fine : known.any.result ≡ any (λ x. not (is_finite x)) knots =
+      any_passes known.any.ensures.value (items known.iter.ensures.value) grind in
+    let (_, all, two) = known.windows.ensures.value in
+    ascends knots (sym fine ∙ known.if-any.is)
+      (pairs_level (parameter_line-check_knots-closure-2-FnMut-members record {}).post knots all two known.any-2.ensures.value known.if-any-2.is λ _ _ _ a b post pair.
+        let passed = post.lower.matches!after-if-len-eq2 in
+        elim passed.branch [
+          | inl way ↦ absurd (cc only (post.lower.self-returns, way.value-is))
+          | inr way ↦ elim way.matches!not-then-len-eq2.branch [
+              | inl way ↦ absurd (way.matches!if-len-eq2.is (ap length pair))
+              | inr way ↦
+                  let a_is = the_same way.element-w.is (ap (λ list. get_elem? list 0) pair) in
+                  let b_is = the_same way.element-w-2.is (ap (λ list. get_elem? list 1) pair) in
+                  ap₂ lt (sym b_is) (sym a_is) ∙ way.matches!if-b-a-then-len-eq2.is
+            ]
+        ])
+
+pub knot_cut-insert_knot_with-returns : needs.knot_cut-insert_knot_with-returns-goal
+knot_cut-insert_knot_with-returns generics known =
+    let knots = known.args.knots.now in
+    let k = known.in_ok-k.field-0 in
+    let n = length known.args.ctrl.now in
+    let next_is : k + 1 ≡ suc k = omega in
+    let n_is = known.len-n.ensures.value in
+    let span : specs.IsSpanOf knots known.args.p n known.args.u (some k) =
+      subst (λ m. specs.IsSpanOf knots known.args.p m known.args.u (some k)) n_is
+        (subst (specs.IsSpanOf knots known.args.p known.len-n.result known.args.u)
+          (found _ _ known.ok_or-k.ensures.value known.in_ok-k.is) known.find_span.ensures.value) in
+    let front : known.collect-nk.result ≡ take (k + 1) knots =
+      collects known.collect-nk.ensures.value
+        (copied known.copied.ensures.value (taken known.take.ensures.value (items known.iter-2.ensures.value))) in
+    let (made, is, (xs, drains, added)) = known.extend.ensures.value in
+    let back = drained (skipped (is ∙ known.skip.ensures.value) (items known.iter-3.ensures.value)) xs drains in
+    let whole : known.borrow-extend.new ≡ take (suc k) knots ++ known.args.u ∷ drop (suc k) knots =
+      joined _ _ _ (suc k) known.args.u (front ∙ ap (λ i. take i knots) next_is) known.push-2.ensures.value
+        (added ∙ ap (λ l. known.borrow-push-2.new ++ l) (back ∙ ap (λ i. drop i knots) next_is)) in
+    let ended = rw known.in-None-next-2.is at known.next.ensures.value in
+    let points = all_counted _ _ _ _ _ known.loop-i.invariant ended.lower.0 in
+    let longer = ap length whole ∙ one_longer knots (suc k) known.args.u in
+    let size : length knots ≡ n + known.args.p + 1 =
+      subst (λ m. length knots ≡ m + known.args.p + 1) n_is (sym known.len.ensures.value ∙ known.if-len-add.is) in
+    let fine : known.any.result ≡ any (λ x. not (is_finite x)) knots =
+      any_passes known.any.ensures.value (items known.iter.ensures.value) grind in
+    let (_, all, two) = known.windows.ensures.value in
+    let ascending = ascends knots (sym fine ∙ known.if-any.is)
+      (pairs_level 
+          (knot_cut-insert_knot_with-closure-2-FnMut-members generics.impl-Fn.Value generics.impl-Fn-Fn
+            generics.impl-Fn-Drop record {}).post
+          knots all two known.any-else-any.ensures.value known.if-any-else-any.is λ _ _ _ a b post pair.
+        let passed = post.lower.matches!after-if-len-eq2 in
+        elim passed.branch [
+          | inl way ↦ absurd (cc only (post.lower.self-returns, way.value-is))
+          | inr way ↦ elim way.matches!not-then-len-eq2.branch [
+              | inl way ↦ absurd (way.matches!if-len-eq2.is (ap length pair))
+              | inr way ↦
+                  let a_is = the_same way.element-w.is (ap (λ list. get_elem? list 0) pair) in
+                  let b_is = the_same way.element-w-2.is (ap (λ list. get_elem? list 1) pair) in
+                  ap₂ lt (sym b_is) (sym a_is) ∙ way.matches!if-b-a-then-len-eq2.is
+            ]
+        ]) in
+    (points, omega only (longer, size, points), (suc k, whole), λ first last first_is last_is low high.
+      subst IsAscending (sym whole)
+        (inserted knots _ n k known.args.u ascending span first last first_is last_is low high))
+
+pub span-basis_funs-loop-j-preserved : needs.span-basis_funs-loop-j-preserved-goal
+span-basis_funs-loop-j-preserved known =
+    let knots = known.args.knots.now in
+    let next = rw known.in-Some.is at known.next.ensures.value in
+    let none = rw known.in-None.is at known.next-2.ensures.value in
+    next_made knots known.args.span known.args.p known.args.t known.loop-j.n _ _ _ _ _ _ _ _ next.lower
+      (λ ascending inside.
+        let (saved_fine, all_fine) = all_lent knots known.args.span known.args.t _ _ _ _ _ _ (ended _ _ none) known.loop-r.invariant ascending inside in
+        put _ _ _ _ _ _ known.get_mut.ensures.value known.in_ok-get_mut.is known.end-value-2 all_fine saved_fine)
+      known.loop-j.invariant
+
+pub span-basis_funs-loop-r-preserved : needs.span-basis_funs-loop-r-preserved-goal
+span-basis_funs-loop-r-preserved known =
+    let knots = known.args.knots.now in
+    let span = known.args.span in
+    let t = known.args.t in
+    let r = known.in-Some-next.field-0.0 in
+    let nr = known.in-Some-next.field-0.1 in
+    let next = rw known.in-Some.is at known.next.ensures.value in
+    let (old, new, is_r, sum, left) = given _ _ r nr (rw known.in-Some-next.is at known.next-2.ensures.value) in
+    let a = known.in_ok-kn.field-0 in
+    let b = known.in_ok-kn-2.field-0 in
+    let at_a = known.kn.ensures.value.lower in
+    let at_b = known.kn-2.ensures.value.lower in
+    let a_is : HasAt knots (span + r + 1) a =
+      read knots (span + r + 1) _ _ _ at_a.get.ensures (at_a.self-returns ∙ at_a.copied.ensures) known.in_ok-kn.is in
+    let b_is : HasAt knots known.in_ok-checked_sub.field-0 b =
+      read knots known.in_ok-checked_sub.field-0 _ _ _ at_b.get.ensures (at_b.self-returns ∙ at_b.copied.ensures) known.in_ok-kn-2.is in
+    let place = was_taken _ _ _ _ known.checked_sub.ensures.value known.in_ok-checked_sub.is in
+    lent_on knots span t known.borrow-iter_mut.new _ _ nr known.loop-r.saved known.mul-saved.result _ _ _ _ _
+      (no_wrap _ _ _ _ sum known.target-width omega) left old new
+      (λ ascending inside less saved_fine old_fine.
+        let (t_fine, a_fine, above) = past knots span _ t a ascending inside omega a_is in
+        let (_, b_fine, below) = before knots span _ t b ascending inside omega b_is in
+        let a_fits = known.ranges-value-field-0.value.0 in
+        let b_fits = known.ranges-value-field-0-3.value.0 in
+        let t_fits = known.ranges.t.0 in
+        let nr_fits = known.ranges-nr.nr.0 in
+        let right_fits = known.sub-right.range.0 in
+        let left_fits = known.sub-left.range.0 in
+        let temp_fits = known.ranges-if-den-ne0.temp.0 in
+        let right_fine = distance _ _ known.sub-right.result a_fine t_fine above
+              (kept (sub binary64) _ _ _ a_fits t_fits known.sub-right.ensures.value) in
+        let left_fine = distance _ _ known.sub-left.result t_fine b_fine below
+              (kept (sub binary64) _ _ _ t_fits b_fits known.sub-left.ensures.value) in
+        let den_fine = plus _ _ known.add-den.result right_fine left_fine
+              (kept (add binary64) _ _ _ right_fits left_fits known.add-den.ensures.value) in
+        let temp_fine : IsNotNegative known.if-den-ne0.temp = elim known.if-den-ne0.branch [
+          | inl way ↦ subst⁻¹ IsNotNegative way.temp-is
+              (over _ _ way.div-temp.result old_fine den_fine way.if-den-ne0.is
+                (kept (div binary64) _ _ _ nr_fits known.add-den.range.0 way.div-temp.ensures.value))
+          | inr way ↦ subst⁻¹ IsNotNegative way.temp-is tt
+        ] in
+        let part_fine = times _ _ known.mul.result right_fine temp_fine
+              (kept (mul binary64) _ _ _ right_fits temp_fits known.mul.ensures.value) in
+        (subst⁻¹ IsNotNegative known.end-nr (plus _ _ known.add-nr.result saved_fine part_fine
+              (kept (add binary64) _ _ _ known.ranges-loop-r.saved.0 known.mul.range.0 known.add-nr.ensures.value)),
+          times _ _ known.mul-saved.result left_fine temp_fine
+              (kept (mul binary64) _ _ _ left_fits temp_fits known.mul-saved.ensures.value)))
+      known.loop-r.invariant

@@ -34,7 +34,10 @@
 //! | [`FlatFace::mirrored`] | (none) |
 //!
 //! Deviations: no upstream counterpart. No recursion.
-#![allow(clippy::neg_cmp_op_on_partial_ord)] // NaN-refusing comparisons, kept as written
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // NaN-refusing comparisons, kept as written
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::develop::chart::Chart;
@@ -992,6 +995,9 @@ fn straight(c: &Curve2) -> Option<[[f64; 2]; 2]> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::eval::{Frame, Surface};
     use crate::math::{det, Vec2, HALF_PI};

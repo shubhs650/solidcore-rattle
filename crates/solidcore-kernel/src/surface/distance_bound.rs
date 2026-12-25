@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::distance_bound` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::distance_bound::*;
+pub use ::solidcore_geometry9::surface::distance_bound::*;
 
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
@@ -25,6 +25,7 @@ use crate::{Result, SolidError};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::vector2d::{Point2, Vec2};

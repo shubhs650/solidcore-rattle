@@ -17,6 +17,7 @@ mod vector;
 
 pub use mesh::{Mesh, MeshOptions, mesh};
 pub use model::{Failure, Measures, Model, Part, read_step};
+pub use vector::Point;
 
 /// Why something could not be done, in words.
 #[derive(Clone, Debug, PartialEq, Eq)]

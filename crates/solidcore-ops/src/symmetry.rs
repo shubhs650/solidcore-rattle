@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Whether solids are their own mirror image in a plane ([`mirror_symmetric`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::affine::reflection;
 use crate::boolean::{boolean, union_all, BooleanOp};

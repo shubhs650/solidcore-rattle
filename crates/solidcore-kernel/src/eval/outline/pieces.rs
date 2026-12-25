@@ -2,7 +2,7 @@
 //! What `eval::outline::pieces` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_geometry::eval::outline::pieces::*;
+pub use ::solidcore_geometry2::eval::outline::pieces::*;
 
 use crate::math::det;
 use crate::math::Vec2;

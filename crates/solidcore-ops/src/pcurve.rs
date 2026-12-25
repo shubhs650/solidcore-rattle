@@ -8,6 +8,9 @@
 //!
 //! The request types a kernel that makes the remaining pcurves takes ([`TrimFace`], [`Trims`])
 //! are here too: they hold records.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::eval::pcurve as k;
 use solidcore_record::brep::{

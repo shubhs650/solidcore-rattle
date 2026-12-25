@@ -11,6 +11,9 @@
     clippy::float_arithmetic,
     clippy::disallowed_methods // the test's own sampling and radii, not ops computing geometry
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use solidcore_ops::curve::{circle, offset_on_surface, offset_on_surface_over, OffsetSide};

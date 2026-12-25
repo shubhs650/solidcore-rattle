@@ -28,17 +28,16 @@ struct Input {
 }
 
 impl ::serde::Serialize for Input {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Input", 7)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("coefficients", &self.coefficients)?;
-        __state.serialize_field("initial", &self.initial)?;
-        __state.serialize_field("scale", &self.scale)?;
-        __state.serialize_field("controls", &self.controls)?;
-        __state.serialize_field("max_steps", &self.max_steps)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "coefficients", &self.coefficients)?;
+        ::serde::ser::entry(__sink, "initial", &self.initial)?;
+        ::serde::ser::entry(__sink, "scale", &self.scale)?;
+        ::serde::ser::entry(__sink, "controls", &self.controls)?;
+        ::serde::ser::entry(__sink, "max_steps", &self.max_steps)?;
+        __sink.close_object()
     }
 }
 
@@ -309,27 +308,25 @@ enum Geometry {
 }
 
 impl ::serde::Serialize for Geometry {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Geometry::Edge { kind, p, weights, controls, query } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Geometry", 6)?;
-                __state.serialize_field("op", &"edge")?;
-                __state.serialize_field("kind", kind)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("weights", weights)?;
-                __state.serialize_field("controls", controls)?;
-                __state.serialize_field("query", query)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"edge")?;
+                ::serde::ser::entry(__sink, "kind", kind)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "weights", weights)?;
+                ::serde::ser::entry(__sink, "controls", controls)?;
+                ::serde::ser::entry(__sink, "query", query)?;
+                __sink.close_object()
             }
             Geometry::Face { kind, parameters, query } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Geometry", 4)?;
-                __state.serialize_field("op", &"face")?;
-                __state.serialize_field("kind", kind)?;
-                __state.serialize_field("parameters", parameters)?;
-                __state.serialize_field("query", query)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"face")?;
+                ::serde::ser::entry(__sink, "kind", kind)?;
+                ::serde::ser::entry(__sink, "parameters", parameters)?;
+                ::serde::ser::entry(__sink, "query", query)?;
+                __sink.close_object()
             }
         }
     }
@@ -775,6 +772,9 @@ fn geometry_rust(g: &Geometry) -> Output {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

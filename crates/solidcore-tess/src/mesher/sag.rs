@@ -7,6 +7,9 @@
 //! that leave it are split in two, both triangles on them together, so the face stays
 //! conforming. Sides on the face's boundary are never split: they are the edges' own nodes,
 //! which the neighbouring face shares.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::vec::VecExt as _;
 use crate::hash::BitsMap;

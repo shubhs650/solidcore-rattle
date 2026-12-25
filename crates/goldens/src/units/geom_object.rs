@@ -88,16 +88,15 @@ struct NotifyIn {
 }
 
 impl ::serde::Serialize for NotifyIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("NotifyIn", 6)?;
-        __state.serialize_field("has_context", &self.has_context)?;
-        __state.serialize_field("user", &self.user)?;
-        __state.serialize_field("sys", &self.sys)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("caller", &self.caller)?;
-        __state.serialize_field("data", &self.data)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "has_context", &self.has_context)?;
+        ::serde::ser::entry(__sink, "user", &self.user)?;
+        ::serde::ser::entry(__sink, "sys", &self.sys)?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "caller", &self.caller)?;
+        ::serde::ser::entry(__sink, "data", &self.data)?;
+        __sink.close_object()
     }
 }
 
@@ -150,16 +149,17 @@ enum SourceIn {
 }
 
 impl ::serde::Serialize for SourceIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            SourceIn::None => __serializer.serialize_unit_variant("SourceIn", 0, "none"),
-            SourceIn::Box(__field0) => __serializer.serialize_newtype_variant("SourceIn", 1, "box", __field0),
+            SourceIn::None => __sink.put_variant("none"),
+            SourceIn::Box(__field0) => ::serde::ser::variant(__sink, "box", __field0),
             SourceIn::File(__field0, __field1) => {
-                use ::serde::ser::SerializeTupleVariant as _;
-                let mut __state = __serializer.serialize_tuple_variant("SourceIn", 2, "file", 2)?;
-                __state.serialize_field(__field0)?;
-                __state.serialize_field(__field1)?;
-                __state.end()
+                __sink.open_variant("file")?;
+                __sink.open_array()?;
+                ::serde::ser::element(__sink, __field0)?;
+                ::serde::ser::element(__sink, __field1)?;
+                __sink.close_array()?;
+                __sink.close_variant()
             }
         }
     }
@@ -215,41 +215,37 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Types { ts } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("kind", &"types")?;
-                __state.serialize_field("ts", ts)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"types")?;
+                ::serde::ser::entry(__sink, "ts", ts)?;
+                __sink.close_object()
             }
             Inputs::Notify { steps } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("kind", &"notify")?;
-                __state.serialize_field("steps", steps)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"notify")?;
+                ::serde::ser::entry(__sink, "steps", steps)?;
+                __sink.close_object()
             }
             Inputs::Tcv { ty, init, steps } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("kind", &"tcv")?;
-                __state.serialize_field("ty", ty)?;
-                __state.serialize_field("init", init)?;
-                __state.serialize_field("steps", steps)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"tcv")?;
+                ::serde::ser::entry(__sink, "ty", ty)?;
+                ::serde::ser::entry(__sink, "init", init)?;
+                ::serde::ser::entry(__sink, "steps", steps)?;
+                __sink.close_object()
             }
             Inputs::Shape { source, whole_brep, faces, edges, vertices } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("kind", &"shape")?;
-                __state.serialize_field("source", source)?;
-                __state.serialize_field("whole_brep", whole_brep)?;
-                __state.serialize_field("faces", faces)?;
-                __state.serialize_field("edges", edges)?;
-                __state.serialize_field("vertices", vertices)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"shape")?;
+                ::serde::ser::entry(__sink, "source", source)?;
+                ::serde::ser::entry(__sink, "whole_brep", whole_brep)?;
+                ::serde::ser::entry(__sink, "faces", faces)?;
+                ::serde::ser::entry(__sink, "edges", edges)?;
+                ::serde::ser::entry(__sink, "vertices", vertices)?;
+                __sink.close_object()
             }
         }
     }

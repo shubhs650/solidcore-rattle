@@ -2,7 +2,7 @@
 //! What `eval::ray_spline` has in this crate, besides all that the crates below have under this name.
 #![allow(missing_docs)]
 
-pub use ::solidcore_geometry::eval::ray_spline::*;
+pub use ::solidcore_geometry1::eval::ray_spline::*;
 
 use super::ray_tensor::{Control, Interval as I, ProofError, MAX_DEGREE};
 

@@ -44,6 +44,9 @@
 //! reference of an earlier `StartEdge` result, a vertex reference of an earlier
 //! `StartVertexOfLoop` / `StartVertex` result. Each curve and surface is used at most
 //! once (the call takes it over).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::flat::{decode_curve, decode_surface, encode_curve, encode_surface};
 use solidcore::math::det;

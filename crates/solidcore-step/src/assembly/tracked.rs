@@ -19,6 +19,9 @@
 //! surface's derivatives give (the edge's velocity taken into parameters by least squares),
 //! halved until its middle lies no farther from the edge than the nearest point of the surface
 //! does, within [`FIT`] (or than its ends do: the kernel's ends may lie a little off the edge).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::kernel::{CurveEval, SurfaceEval};
 use crate::vec::Vec3Geom as _;

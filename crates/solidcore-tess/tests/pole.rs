@@ -3,7 +3,10 @@
 //! normal per triangle where the kernel gives it, else the mean of the triangles' normals, on
 //! the planner's layout either way, named in the plan's stats.
 
-#![allow(clippy::panic, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::panic, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 use solidcore::math::det;
 
 mod pole_faces;

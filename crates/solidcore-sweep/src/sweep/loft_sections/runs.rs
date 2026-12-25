@@ -54,6 +54,9 @@
 //! ([`smooth_joints`]); a joint that cannot be certified stays creased, as before.
 //!
 //! Deviations: none. Sizes are bounded by [`MAX_DEGREE`] and [`MAX_SPANS`].
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::error::{Result, SolidError};
 use crate::math::{det, Vec3};
@@ -1914,6 +1917,9 @@ pub fn unify_curves(columns: &[Vec<SectionCurve>]) -> Result<Vec<Vec<SectionCurv
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::indexing_slicing)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     fn cubic(p: [[f64; 3]; 4]) -> SectionCurve {
@@ -1930,7 +1936,7 @@ mod tests {
         let a = c.knots[c.degree];
         let mut start = a;
         for (s, w) in spans.iter().zip(&widths) {
-            if u <= start + w || std::ptr::eq(s, spans.last().unwrap()) {
+            if u <= start + w || std::ptr::eq(core::ptr::from_ref(s), core::ptr::from_ref(spans.last().unwrap())) {
                 let (l, _) = split(s, ((u - start) / w).clamp(0.0, 1.0));
                 return point(*l.last().unwrap());
             }

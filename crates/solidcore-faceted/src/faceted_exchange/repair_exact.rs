@@ -5,6 +5,9 @@
 //! multiple of `2^-1074`, so each coordinate is taken as that whole number, and the
 //! determinant is summed in integers as wide as it needs: slow, and only asked where the
 //! floating-point expansions cannot answer.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::cmp::Ordering;
 

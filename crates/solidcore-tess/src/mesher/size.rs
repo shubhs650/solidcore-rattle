@@ -8,6 +8,9 @@
 //! normal turns the caller's facet angle (when one is given, see [`Turn`]), and the chord that
 //! sags the tolerance; an edge takes the smaller size of its two faces, so a curved face and
 //! its flat neighbour meet at the same spacing.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::Vec3;
 use crate::vec::VecExt as _;

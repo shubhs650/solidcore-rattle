@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::brep::ray` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::brep::ray::*;
+pub use ::solidcore_brep6::query::brep::ray::*;
 
 pub use live::{
     solve_mutable_brep_point, solve_mutable_brep_point_kept, solve_mutable_ray, KeptFaceCaches,
@@ -33,8 +33,8 @@ use crate::topology::{Brep, EdgeuseId, FaceId};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::curve::curve::Curve;
     use crate::math::Point3;

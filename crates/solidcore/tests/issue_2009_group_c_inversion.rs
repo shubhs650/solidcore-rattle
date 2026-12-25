@@ -3,7 +3,10 @@
 //! (WR-662; the SolidCraft fork's tangency-labs/smlib dfc7cb6). The fork's own test: the statuses and locations for
 //! points on, off and outside a quarter cylinder and a sphere.
 
-#![allow(clippy::expect_used, clippy::indexing_slicing, clippy::panic)] // test helpers
+#![allow(clippy::expect_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::error::{SM_ERR, SM_ERR_NOT_WITHIN_TOLERANCE, SM_ERR_OUTSIDE_OF_DOMAIN};
 use solidcore::geom::axis2_placement::Axis2Placement;

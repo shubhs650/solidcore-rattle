@@ -6,7 +6,10 @@
 //! of the point are built in turns, each ending there on the ridge's face on its side, carried
 //! on behind the wall.
 #![allow(clippy::disallowed_methods)] // closed-form oracle, not ops geometry
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 mod common;
 

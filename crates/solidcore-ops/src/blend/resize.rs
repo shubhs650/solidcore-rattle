@@ -17,6 +17,9 @@
 //!   ([`ResizeRefusal::NotABlend`], with why), the removal is refused (with the kernel's
 //!   cause, typed, never a bare status), or the new round is refused (the blend's own refusal,
 //!   with the radius that fits where the kernel finds one).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

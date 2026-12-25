@@ -2,7 +2,7 @@
 //! What `surface::procedural_sweep` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_geometry::surface::procedural_sweep::*;
+pub use ::solidcore_geometry10::surface::procedural_sweep::*;
 
 use crate::math::det;
 use std::f64::consts::TAU;
@@ -31,6 +31,7 @@ use screw_offset::ScrewOffsetSection;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

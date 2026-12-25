@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::srf_tool::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::srf_tool::p1::*;
+pub use ::solidcore_geometry1::nurbs::srf_tool::p1::*;
 
 use std::borrow::Cow;
 
@@ -14,8 +14,8 @@ use crate::nurbs::srf_basic::{Direction, Surface};
 
 #[cfg(test)]
 pub mod tests {
+pub use ::solidcore_geometry1::nurbs::srf_tool::p1::tests::*;
 
-pub use ::solidcore_geometry::nurbs::srf_tool::p1::tests::*;
     use super::*;
     use crate::math::det;
     use crate::nurbs::math::NOW;

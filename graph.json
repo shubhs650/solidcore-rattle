@@ -274,6 +274,12 @@
     "solidcore_blend": {
       "binaries": {},
       "deps": [
+        "solidcore_blend1",
+        "solidcore_blend2",
+        "solidcore_blend3",
+        "solidcore_blend4",
+        "solidcore_blend5",
+        "solidcore_blend6",
         "solidcore_kernel",
         "solidcore_sweep",
         "solidcore_weld_values",
@@ -288,22 +294,359 @@
       "test_features": [],
       "tests": {}
     },
-    "solidcore_brep": {
+    "solidcore_blend1": {
+      "binaries": {},
+      "deps": [
+        "solidcore_kernel",
+        "solidcore_sweep",
+        "solidcore_weld_values"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-blend1",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_blend2": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend1",
+        "solidcore_kernel",
+        "solidcore_sweep"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-blend2",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_blend3": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend1",
+        "solidcore_blend2",
+        "solidcore_kernel",
+        "solidcore_sweep"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-blend3",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_blend4": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend1",
+        "solidcore_blend2",
+        "solidcore_blend3",
+        "solidcore_kernel",
+        "solidcore_sweep"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-blend4",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_blend5": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend1",
+        "solidcore_blend2",
+        "solidcore_blend3",
+        "solidcore_blend4",
+        "solidcore_kernel",
+        "solidcore_sweep",
+        "unstable"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-blend5",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_blend6": {
+      "binaries": {},
+      "deps": [
+        "solidcore_blend1",
+        "solidcore_blend2",
+        "solidcore_blend3",
+        "solidcore_blend4",
+        "solidcore_blend5",
+        "solidcore_kernel",
+        "solidcore_sweep",
+        "solidcore_weld_values"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-blend6",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_brep1": {
       "binaries": {},
       "deps": [
         "cad_geom",
-        "cad_values",
         "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
+        "solidcore_intersect",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-brep1",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_brep2": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "solidcore_base",
+        "solidcore_brep1",
         "solidcore_failure",
         "solidcore_geom",
-        "solidcore_geometry",
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
         "solidcore_intersect",
         "solidcore_nurbs",
         "unstable"
       ],
       "dev_deps": [],
       "edition": "2021",
-      "folder": "crates/solidcore-brep",
+      "folder": "crates/solidcore-brep2",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_brep3": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "solidcore_base",
+        "solidcore_brep1",
+        "solidcore_brep2",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
+        "solidcore_intersect"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-brep3",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_brep4": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_brep1",
+        "solidcore_brep2",
+        "solidcore_brep3",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
+        "solidcore_intersect"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-brep4",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_brep5": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "solidcore_base",
+        "solidcore_brep1",
+        "solidcore_brep2",
+        "solidcore_brep3",
+        "solidcore_brep4",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
+        "solidcore_intersect",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-brep5",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_brep6": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "solidcore_base",
+        "solidcore_brep1",
+        "solidcore_brep2",
+        "solidcore_brep3",
+        "solidcore_brep4",
+        "solidcore_brep5",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
+        "solidcore_intersect",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-brep6",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_brep7": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "solidcore_base",
+        "solidcore_brep1",
+        "solidcore_brep2",
+        "solidcore_brep3",
+        "solidcore_brep4",
+        "solidcore_brep5",
+        "solidcore_brep6",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
+        "solidcore_intersect"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-brep7",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_brep8": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "solidcore_base",
+        "solidcore_brep1",
+        "solidcore_brep2",
+        "solidcore_brep3",
+        "solidcore_brep4",
+        "solidcore_brep5",
+        "solidcore_brep6",
+        "solidcore_brep7",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
+        "solidcore_intersect"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-brep8",
       "root": "src/lib.rs",
       "test_features": [
         "test-support"
@@ -409,23 +752,229 @@
       ],
       "tests": {}
     },
-    "solidcore_geometry": {
+    "solidcore_geometry1": {
       "binaries": {},
       "deps": [
         "cad_geom",
         "cad_values",
-        "rayon",
         "serde",
         "solidcore_base",
         "solidcore_failure",
         "solidcore_geom",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry1",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry10": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
+        "solidcore_nurbs",
+        "solidcore_par"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry10",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry2": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
         "solidcore_nurbs",
         "solidcore_par",
         "solidcore_weld_values"
       ],
       "dev_deps": [],
       "edition": "2021",
-      "folder": "crates/solidcore-geometry",
+      "folder": "crates/solidcore-geometry2",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry3": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry2",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry3",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry4": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry4",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry5": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry5",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry6": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "rayon",
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_nurbs",
+        "solidcore_par"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry6",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry7": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "cad_values",
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry7",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry8": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry8",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_geometry9": {
+      "binaries": {},
+      "deps": [
+        "cad_geom",
+        "solidcore_base",
+        "solidcore_geom",
+        "solidcore_geometry1",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_nurbs"
+      ],
+      "dev_deps": [],
+      "edition": "2021",
+      "folder": "crates/solidcore-geometry9",
       "root": "src/lib.rs",
       "test_features": [
         "test-support"
@@ -450,7 +999,16 @@
       "deps": [
         "solidcore_base",
         "solidcore_geom",
-        "solidcore_geometry"
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9"
       ],
       "dev_deps": [],
       "edition": "2021",
@@ -470,10 +1028,26 @@
         "rayon",
         "serde",
         "solidcore_base",
-        "solidcore_brep",
+        "solidcore_brep1",
+        "solidcore_brep2",
+        "solidcore_brep3",
+        "solidcore_brep4",
+        "solidcore_brep5",
+        "solidcore_brep6",
+        "solidcore_brep7",
+        "solidcore_brep8",
         "solidcore_failure",
         "solidcore_geom",
-        "solidcore_geometry",
+        "solidcore_geometry1",
+        "solidcore_geometry10",
+        "solidcore_geometry2",
+        "solidcore_geometry3",
+        "solidcore_geometry4",
+        "solidcore_geometry5",
+        "solidcore_geometry6",
+        "solidcore_geometry7",
+        "solidcore_geometry8",
+        "solidcore_geometry9",
         "solidcore_intersect",
         "solidcore_nurbs",
         "solidcore_par",
@@ -525,7 +1099,7 @@
       "dev_deps": [],
       "edition": "2021",
       "folder": "crates/solidcore-numerics",
-      "root": "src/lib.rs",
+      "root": "src/lib.rt",
       "test_features": [],
       "tests": {}
     },

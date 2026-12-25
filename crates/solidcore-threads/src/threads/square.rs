@@ -19,6 +19,9 @@
 //! None: [`Class`] has no values, [`Thread::classes`] is empty and [`Thread::limits`] cannot be called.
 //!
 //! Numbers are millimetres.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use core::fmt;
 

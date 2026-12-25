@@ -536,7 +536,7 @@ pub fn sheet_seams(
     let twice = sheets
         .iter()
         .enumerate()
-        .any(|(i, (a, _))| sheets.iter().skip(i + 1).any(|(b, _)| std::ptr::eq(*a, *b)));
+        .any(|(i, (a, _))| sheets.iter().skip(i + 1).any(|(b, _)| std::ptr::eq(core::ptr::from_ref(*a), core::ptr::from_ref(*b))));
     if sheets.len() < 2
         || twice
         || !(zone_mm.is_finite() && zone_mm > 0.0)

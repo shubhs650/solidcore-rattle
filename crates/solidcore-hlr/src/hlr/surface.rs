@@ -23,6 +23,9 @@
     clippy::unnecessary_wraps,
     clippy::doc_markdown
 )]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::body::Face;
 use super::curve::{as_circle, frame_axes, v3, C3};

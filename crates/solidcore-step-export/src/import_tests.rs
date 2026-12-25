@@ -6,7 +6,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // tests
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // tests
 
 use crate::map::{import, Limits};
 use solidcore_record::step::model::{self, Bound, Curve, Surface};

@@ -86,50 +86,46 @@ enum OpIn {
 }
 
 impl ::serde::Serialize for OpIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             OpIn::Create { eu, want_dev, has_fail, sample_lift } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 4 + usize::from(!std::ops::Not::not(sample_lift)))?;
-                __state.serialize_field("op", &"create")?;
-                __state.serialize_field("eu", eu)?;
-                __state.serialize_field("want_dev", want_dev)?;
-                __state.serialize_field("has_fail", has_fail)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"create")?;
+                ::serde::ser::entry(__sink, "eu", eu)?;
+                ::serde::ser::entry(__sink, "want_dev", want_dev)?;
+                ::serde::ser::entry(__sink, "has_fail", has_fail)?;
                 if !std::ops::Not::not(sample_lift) {
-                    __state.serialize_field("sample_lift", sample_lift)?;
+                    ::serde::ser::entry(__sink, "sample_lift", sample_lift)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             OpIn::Binormal { eu, frac, use_3d, want_uv_vector } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 5)?;
-                __state.serialize_field("op", &"binormal")?;
-                __state.serialize_field("eu", eu)?;
-                __state.serialize_field("frac", frac)?;
-                __state.serialize_field("use_3d", use_3d)?;
-                __state.serialize_field("want_uv_vector", want_uv_vector)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"binormal")?;
+                ::serde::ser::entry(__sink, "eu", eu)?;
+                ::serde::ser::entry(__sink, "frac", frac)?;
+                ::serde::ser::entry(__sink, "use_3d", use_3d)?;
+                ::serde::ser::entry(__sink, "want_uv_vector", want_uv_vector)?;
+                __sink.close_object()
             }
             OpIn::Normalized { eu, t, parameter_space, want_deriv, ok_make } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 6)?;
-                __state.serialize_field("op", &"normalized")?;
-                __state.serialize_field("eu", eu)?;
-                __state.serialize_field("t", t)?;
-                __state.serialize_field("parameter_space", parameter_space)?;
-                __state.serialize_field("want_deriv", want_deriv)?;
-                __state.serialize_field("ok_make", ok_make)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"normalized")?;
+                ::serde::ser::entry(__sink, "eu", eu)?;
+                ::serde::ser::entry(__sink, "t", t)?;
+                ::serde::ser::entry(__sink, "parameter_space", parameter_space)?;
+                ::serde::ser::entry(__sink, "want_deriv", want_deriv)?;
+                ::serde::ser::entry(__sink, "ok_make", ok_make)?;
+                __sink.close_object()
             }
             OpIn::GetOrCreate { eu, ok_make, want_dist, want_dev } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("OpIn", 5)?;
-                __state.serialize_field("op", &"get_or_create")?;
-                __state.serialize_field("eu", eu)?;
-                __state.serialize_field("ok_make", ok_make)?;
-                __state.serialize_field("want_dist", want_dist)?;
-                __state.serialize_field("want_dev", want_dev)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"get_or_create")?;
+                ::serde::ser::entry(__sink, "eu", eu)?;
+                ::serde::ser::entry(__sink, "ok_make", ok_make)?;
+                ::serde::ser::entry(__sink, "want_dist", want_dist)?;
+                ::serde::ser::entry(__sink, "want_dev", want_dev)?;
+                __sink.close_object()
             }
         }
     }
@@ -250,16 +246,13 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeMap as _;
-        let mut __state = __serializer.serialize_map(None)?;
-        __state.serialize_entry(&"brep", &self.brep)?;
-        __state.serialize_entry(&"validate_only", &self.validate_only)?;
-        __state.serialize_entry(&"init_gaps", &self.init_gaps)?;
-        {
-            ::serde::Serialize::serialize(&self.op, ::serde::__private::FlatSerializer(&mut __state))?;
-        }
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        ::serde::ser::entry(__sink, "validate_only", &self.validate_only)?;
+        ::serde::ser::entry(__sink, "init_gaps", &self.init_gaps)?;
+        ::serde::__private::flat(__sink, &self.op)?;
+        __sink.close_object()
     }
 }
 

@@ -13,6 +13,9 @@
 //! are never compared: hit arrays are cut to `count`, and the distance of a
 //! degenerate-segment `segment_segment_closest_point` is not compared (upstream
 //! leaves it unset). Every run uses at least [`MIN_GENERATED`] generated inputs.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -99,13 +102,12 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("x", &self.x)?;
-        __state.serialize_field("n", &self.n)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "x", &self.x)?;
+        ::serde::ser::entry(__sink, "n", &self.n)?;
+        __sink.close_object()
     }
 }
 

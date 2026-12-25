@@ -3,6 +3,9 @@
 //!
 //! Certified arcs construct cylinder surfaces directly; source facets share exact indexed topology.
 //! Deviations: no upstream counterpart. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::topology::{self, Face, Region, Side};
 use solidcore_kernel::boolean::api_brep::{Boolean2dOutcome, boolean, boolean_2d};

@@ -7,6 +7,9 @@
 //! `WRONG TOPOLOGY`, `INACCURATE`, `PASS` (and `N/A` for default-tolerance runs below
 //! the feature size floor). The runner, the truth generators and the multiprocessing
 //! driver are not ported.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::BTreeMap;
 use std::path::Path;

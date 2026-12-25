@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The boolean family on bodies whose answers are known.
-#![allow(clippy::unwrap_used, clippy::indexing_slicing)] // test
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 use solidcore::math::det;
 
 #[path = "included/support/solidcraft_fixes.rs"]
@@ -4353,6 +4356,9 @@ fn round_tripped(body: &Body) -> Body {
 /// `boolean_join_fills_pocket_with_hole_at_its_corner.rs`.
 #[allow(clippy::expect_used, clippy::panic)] // test helpers
 mod pocket_with_hole_at_its_corner {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use std::f64::consts::TAU;
 
     use solidcore_ops::boolean::{boolean, BooleanOp};

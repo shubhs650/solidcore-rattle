@@ -1,4 +1,5 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
+use crate::methods::*;
 use super::*;
 use crate::math::det;
 use core::f64::consts::{FRAC_PI_2, PI, TAU};

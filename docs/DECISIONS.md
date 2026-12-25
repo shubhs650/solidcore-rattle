@@ -9,8 +9,8 @@ Technical choices, newest last, each with its reason. A later entry may replace 
 2. **The generated tree is committed.** A session or a person can build and read it without the tool, and
    `port check` shows that it is what the tool writes.
 3. **The ported files compile under `rustc` too.** That tells a rule's mistake from the compiler's.
-4. **serde is replaced by `support/serde`.** `Serialize` and `Serializer` keep serde's shape, because the record's
-   binary format is a hand-written `Serializer`. `Deserialize` is new: a value is read from a tree
+4. **serde is replaced by `support/serde`.** `Serialize` first kept serde's shape; decision 33 changed that.
+   `Deserialize` is new: a value is read from a tree
    (`de::Content`), so an impl is one plain function with no visitor and no generics, which compiles quickly.
    Known differences: an error in the data doesn't name its line and column; a struct that is given as a list
    doesn't fill trailing `default` fields; a map keyed by an enum words the error for a key that isn't text in its
@@ -69,3 +69,30 @@ Technical choices, newest last, each with its reason. A later entry may replace 
     quadratic element even.
 32. **The vessels' STEP files are fixtures,** made with the Rust version and kept in `fixtures/vessels`. The port has to write the same
     text when it models them, so they test the modelling and the STEP writer too.
+33. **`Serialize` writes to a `&mut dyn Sink`.** serde's `serialize<S: Serializer>` needs a format's generic methods, which need
+    `serialize` again, and Rattle can't generate a proof of such a cycle yet: 83 functions of `cad-values` had that one refusal.
+    Now each impl is one function that isn't generic over the format. It is also shorter, and is compiled once rather than once for
+    each format. The record's binary format, upstream's one hand-written `Serializer`, became a `Sink` by a patch. The wire formats
+    are the same.
+34. **Slow tests run optimised.** `tools/rk test -O` builds the same tests with `-O3`. Some of `solidcore-ops` take over 7 minutes each
+    without it.
+35. **Contracts are added to a copy, by the port tool.** A contract needs a `.rt` file. Turning ported files into `.rt` for good would end
+    both the comparison with rustc on the same files and the easy merge of upstream changes. The clauses are a list of their own
+    instead, so they survive a new upstream as long as the function keeps its name (rule 21).
+36. **The thread pool's thread-local holds a weak reference.** Rattle asks for a proof that dropping a thread-local ends, and that of an
+    `Arc` of the pool can't be had, since the pool holds jobs of any type.
+37. **What an interval promises.** `cad-geom`'s interval arithmetic promises that its result holds the exact result for any two numbers
+    that the operands hold. An end that is a NaN promises nothing, and no test on an interval passes with one.
+38. **Optimised programs are built crate by crate.** `rattle build -O` compiles all crates as one, which takes 13 GB for the whole kernel.
+    `tools/rk build -O` optimises each crate by itself and links them: 3 GB, and only the crates that changed. `--whole` gives the
+    compiler's own way, which `tools/bench/compile` measures.
+39. **A parallel call starts threads only when they are worth it.** rayon keeps a pool of threads. `support/rayon` can't without `unsafe`,
+    so it starts them for each call, at 50 to 70 microseconds each. Most of the kernel's parallel calls are shorter than that. The caller now works
+    alone until the time that its items take says that the rest is worth more than a start. The results don't depend on who does what.
+40. **The kernel's largest layers are split by size, into crates with numbers.** The prover's memory grows with a crate, and
+    `-geometry` and `-brep` were ten times too large for it. The numbers have no meaning of their own, and no user needs to name one of these
+    crates: `solidcore-kernel` re-exports all.
+41. **`solidcore-blend` is cut into six crates** by the same tool, as its 235,000 lines are too many for one proof. Its own crate keeps its tests
+    and re-exports the rest, like the kernel's. `-offset` (79,000 lines) and `-ops` (69,000) stay whole.
+42. **The topology's store is a file of its own,** `topology/arena.rs`, by a patch after the cut. A file with contracts can't have modules in files
+    below it, and `topology.rs` has many. Its path in the crate's interface is the same as before.

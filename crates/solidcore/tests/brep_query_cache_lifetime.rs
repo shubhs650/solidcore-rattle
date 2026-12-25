@@ -8,7 +8,10 @@
 //! In solidcore the ray's tree of a face whose loops close is built against the face as
 //! it is, whatever the editing flag; a face whose loops are open mid-edit is refused
 //! (#2624).
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::boolean::api_brep::boolean_union;
 use solidcore::curve::curve::Curve;

@@ -3,6 +3,9 @@
 //! straight-extrusion certificate; cutting never makes a faceted B-rep.
 //!
 //! Deviations: no upstream counterpart. Shoulder decomposition descends at most eight levels.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore_kernel::math::det;
 use std::collections::{BTreeMap, VecDeque};

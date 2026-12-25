@@ -250,6 +250,9 @@
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
+#[allow(unused_imports)]
+use ::solidcore_blend::methods::*;
+
 
 mod net_cells;
 mod thread_cap_rail;
@@ -12351,6 +12354,9 @@ fn runs_round_same_side<O: ClassObject + SolutionObject>(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::nurbs::math::CPoint;
 

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::loopuse` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::loopuse::*;
+pub use ::solidcore_brep1::topology::loopuse::*;
 
 use std::collections::BTreeSet;
 use std::ops::Deref;
@@ -32,8 +32,8 @@ use crate::topology::{
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::nurbs::b_spline_curve::BSplineCurve;
     use crate::nurbs::crv_basic::Curve as NlCurve;

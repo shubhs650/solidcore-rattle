@@ -12,7 +12,7 @@
 use std::cell::RefCell;
 use std::fmt;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 pub mod prelude;
 
@@ -29,8 +29,9 @@ struct Shared {
 }
 
 std::thread_local! {
-    /// The pool that this thread belongs to, and its number there.
-    static CURRENT: RefCell<Option<(Arc<Shared>, usize)>> = const { RefCell::new(None) };
+    /// The pool that this thread belongs to, and its number there. The thread's `Member` keeps the pool. This
+    /// doesn't, since a thread local's drop has to be proved to end, and a pool holds closures.
+    static CURRENT: RefCell<Option<(Weak<Shared>, usize)>> = const { RefCell::new(None) };
 }
 
 /// The number of this thread in its pool, or `None` outside of any.
@@ -47,7 +48,7 @@ pub fn current_num_threads() -> usize {
 }
 
 fn current() -> Option<Arc<Shared>> {
-    CURRENT.with(|current| current.borrow().as_ref().map(|(shared, _)| Arc::clone(shared)))
+    CURRENT.with(|current| current.borrow().as_ref().and_then(|(shared, _)| shared.upgrade()))
 }
 
 fn available() -> usize {
@@ -81,7 +82,7 @@ struct Member(Arc<Shared>);
 
 impl Member {
     fn join(shared: Arc<Shared>, index: usize) -> Member {
-        CURRENT.with(|current| *current.borrow_mut() = Some((Arc::clone(&shared), index)));
+        CURRENT.with(|current| *current.borrow_mut() = Some((Arc::downgrade(&shared), index)));
         if let Some(start) = &shared.start {
             start(index);
         }

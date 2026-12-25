@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::object` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::geom::object::*;
+pub use ::solidcore_brep5::geom::object::*;
 
 use std::collections::BTreeSet;
 
@@ -24,8 +24,8 @@ use crate::topology::{edge, vertex, Brep, BrepId, EdgeId, FaceId, VertexId};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use std::sync::{Arc, Mutex};
 
     use super::*;

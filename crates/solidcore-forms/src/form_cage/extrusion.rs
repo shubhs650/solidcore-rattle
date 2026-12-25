@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Stable quad extrusion with explicit cap controls and oriented side faces.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{bad, finite, CageGeometry, MAX_FACES, MAX_POINTS};
 use solidcore_kernel::{Result, Vec3};

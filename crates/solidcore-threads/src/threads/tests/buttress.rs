@@ -2,6 +2,9 @@
 //! The buttress family against the database: every row of `all/limits-buttress.csv`, the buttress rows of
 //! `catalogue/threads.csv`, the handbook's worked example, the kept cells and the misprint by name, the metric
 //! pairs held out, and hostile input to every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::common::{
     self, compare, failure, read_csv, Comparison, Covered, Table, HOSTILE_F64, HOSTILE_TEXT,

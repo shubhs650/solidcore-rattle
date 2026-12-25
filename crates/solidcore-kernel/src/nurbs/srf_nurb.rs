@@ -2,7 +2,7 @@
 //! What `nurbs::srf_nurb` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::if_not_else)]
 
-pub use ::solidcore_geometry::nurbs::srf_nurb::*;
+pub use ::solidcore_geometry1::nurbs::srf_nurb::*;
 
 use crate::error::{nurbs::NurbsFailure, Result, SolidError};
 use crate::geom::a_object::reverse_knots;

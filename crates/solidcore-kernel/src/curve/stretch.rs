@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::stretch` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::stretch::*;
+pub use ::solidcore_geometry2::curve::stretch::*;
 
 use crate::error::{Result, SolidError};
 use crate::math::{Point3, Vec3};

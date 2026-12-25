@@ -79,21 +79,20 @@ struct Fixture {
 }
 
 impl ::serde::Serialize for Fixture {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Fixture", 11)?;
-        __state.serialize_field("pick", &self.pick)?;
-        __state.serialize_field("editing", &self.editing)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("scale", &self.scale)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("flags", &self.flags)?;
-        __state.serialize_field("index", &self.index)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("input", &self.input)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "pick", &self.pick)?;
+        ::serde::ser::entry(__sink, "editing", &self.editing)?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "scale", &self.scale)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "flags", &self.flags)?;
+        ::serde::ser::entry(__sink, "index", &self.index)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "input", &self.input)?;
+        __sink.close_object()
     }
 }
 

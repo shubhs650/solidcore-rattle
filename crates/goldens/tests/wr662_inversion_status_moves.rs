@@ -37,7 +37,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::print_stdout
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use std::collections::{BTreeMap, BTreeSet};
 

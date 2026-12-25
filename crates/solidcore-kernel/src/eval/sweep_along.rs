@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::sweep_along` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::eval::sweep_along::*;
+pub use ::solidcore_geometry3::eval::sweep_along::*;
 
 use super::geometry::{Frame, Surface};
 use super::vec::{v3, VecExt};

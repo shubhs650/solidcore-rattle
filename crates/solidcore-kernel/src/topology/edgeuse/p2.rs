@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::edgeuse::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::edgeuse::p2::*;
+pub use ::solidcore_brep1::topology::edgeuse::p2::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
 use crate::curve::curve::Curve;
@@ -33,6 +33,7 @@ use crate::topology::{Brep, EdgeuseId, ObjectHandle};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::topology::{Edge, EdgeId, Edgeuse, EdgeuseOwner, Vertex};

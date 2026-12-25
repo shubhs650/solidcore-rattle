@@ -41,6 +41,9 @@
 //! check's own comparison ([`flagged_pairs`]: `GlobalCoincidenceChecker` of each pair of the
 //! face's edges within the larger tolerance, as `assert_test_face34`, on every pair, not only
 //! those its box search keeps).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::{norm_hi, round_up, Ivl, V3};
 use crate::trims_on_edges::curve_nurbs;

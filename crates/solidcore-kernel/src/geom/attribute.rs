@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::attribute` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::geom::attribute::*;
+pub use ::solidcore_geometry6::geom::attribute::*;
 
 use core::any::Any;
 use std::collections::BTreeMap;
@@ -14,8 +14,8 @@ use crate::topology::database_io::{DatabaseReader, FileType, InputStream};
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
 
     const O1: ObjectKey = ObjectKey(1);

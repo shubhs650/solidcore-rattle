@@ -10,6 +10,9 @@
 //! calls on an `SmFilletErrorInfo`, or of those and the setters on a new
 //! `SmFilletExecutive`, and dumps the resulting members. A `remove_topo_edges` case
 //! ([`topo`]) runs `RemoveTopoEdges` on a fixture B-rep and compares the B-reps after it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -68,28 +71,25 @@ enum LawIn {
 }
 
 impl ::serde::Serialize for LawIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             LawIn::Base => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LawIn", 1)?;
-                __state.serialize_field("kind", &"base")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"base")?;
+                __sink.close_object()
             }
             LawIn::Linear { r0, r1 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LawIn", 3)?;
-                __state.serialize_field("kind", &"linear")?;
-                __state.serialize_field("r0", r0)?;
-                __state.serialize_field("r1", r1)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"linear")?;
+                ::serde::ser::entry(__sink, "r0", r0)?;
+                ::serde::ser::entry(__sink, "r1", r1)?;
+                __sink.close_object()
             }
             LawIn::Bspline { c } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LawIn", 2)?;
-                __state.serialize_field("kind", &"bspline")?;
-                __state.serialize_field("c", c)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "kind", &"bspline")?;
+                ::serde::ser::entry(__sink, "c", c)?;
+                __sink.close_object()
             }
         }
     }
@@ -147,13 +147,12 @@ struct Call {
 }
 
 impl ::serde::Serialize for Call {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Call", 3)?;
-        __state.serialize_field("t", &self.t)?;
-        __state.serialize_field("ivl", &self.ivl)?;
-        __state.serialize_field("reverse", &self.reverse)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "t", &self.t)?;
+        ::serde::ser::entry(__sink, "ivl", &self.ivl)?;
+        ::serde::ser::entry(__sink, "reverse", &self.reverse)?;
+        __sink.close_object()
     }
 }
 
@@ -195,16 +194,15 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 3 + usize::from(!Option::is_none(&self.map)))?;
-        __state.serialize_field("law", &self.law)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "law", &self.law)?;
         if !Option::is_none(&self.map) {
-            __state.serialize_field("map", &self.map)?;
+            ::serde::ser::entry(__sink, "map", &self.map)?;
         }
-        __state.serialize_field("calls", &self.calls)?;
-        __state.serialize_field("kinds", &self.kinds)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "calls", &self.calls)?;
+        ::serde::ser::entry(__sink, "kinds", &self.kinds)?;
+        __sink.close_object()
     }
 }
 
@@ -660,174 +658,155 @@ enum Step {
 }
 
 impl ::serde::Serialize for Step {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Step::Note { code, comment } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 3)?;
-                __state.serialize_field("call", &"note")?;
-                __state.serialize_field("code", code)?;
-                __state.serialize_field("comment", comment)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"note")?;
+                ::serde::ser::entry(__sink, "code", code)?;
+                ::serde::ser::entry(__sink, "comment", comment)?;
+                __sink.close_object()
             }
             Step::Edge { edge, status, code, comment } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 5)?;
-                __state.serialize_field("call", &"edge")?;
-                __state.serialize_field("edge", edge)?;
-                __state.serialize_field("status", status)?;
-                __state.serialize_field("code", code)?;
-                __state.serialize_field("comment", comment)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"edge")?;
+                ::serde::ser::entry(__sink, "edge", edge)?;
+                ::serde::ser::entry(__sink, "status", status)?;
+                ::serde::ser::entry(__sink, "code", code)?;
+                ::serde::ser::entry(__sink, "comment", comment)?;
+                __sink.close_object()
             }
             Step::Merge { code, status, edge, face, fillet_edge, surface, comment } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 8)?;
-                __state.serialize_field("call", &"merge")?;
-                __state.serialize_field("code", code)?;
-                __state.serialize_field("status", status)?;
-                __state.serialize_field("edge", edge)?;
-                __state.serialize_field("face", face)?;
-                __state.serialize_field("fillet_edge", fillet_edge)?;
-                __state.serialize_field("surface", surface)?;
-                __state.serialize_field("comment", comment)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"merge")?;
+                ::serde::ser::entry(__sink, "code", code)?;
+                ::serde::ser::entry(__sink, "status", status)?;
+                ::serde::ser::entry(__sink, "edge", edge)?;
+                ::serde::ser::entry(__sink, "face", face)?;
+                ::serde::ser::entry(__sink, "fillet_edge", fillet_edge)?;
+                ::serde::ser::entry(__sink, "surface", surface)?;
+                ::serde::ser::entry(__sink, "comment", comment)?;
+                __sink.close_object()
             }
             Step::Corner { code, corner, status, name, vertex, surfaces, fillet_vertices, comment } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 9)?;
-                __state.serialize_field("call", &"corner")?;
-                __state.serialize_field("code", code)?;
-                __state.serialize_field("corner", corner)?;
-                __state.serialize_field("status", status)?;
-                __state.serialize_field("name", name)?;
-                __state.serialize_field("vertex", vertex)?;
-                __state.serialize_field("surfaces", surfaces)?;
-                __state.serialize_field("fillet_vertices", fillet_vertices)?;
-                __state.serialize_field("comment", comment)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"corner")?;
+                ::serde::ser::entry(__sink, "code", code)?;
+                ::serde::ser::entry(__sink, "corner", corner)?;
+                ::serde::ser::entry(__sink, "status", status)?;
+                ::serde::ser::entry(__sink, "name", name)?;
+                ::serde::ser::entry(__sink, "vertex", vertex)?;
+                ::serde::ser::entry(__sink, "surfaces", surfaces)?;
+                ::serde::ser::entry(__sink, "fillet_vertices", fillet_vertices)?;
+                ::serde::ser::entry(__sink, "comment", comment)?;
+                __sink.close_object()
             }
             Step::FilletEdge { code, status, fe_type, fillet_edge, name, comment } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 7)?;
-                __state.serialize_field("call", &"fillet_edge")?;
-                __state.serialize_field("code", code)?;
-                __state.serialize_field("status", status)?;
-                __state.serialize_field("fe_type", fe_type)?;
-                __state.serialize_field("fillet_edge", fillet_edge)?;
-                __state.serialize_field("name", name)?;
-                __state.serialize_field("comment", comment)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"fillet_edge")?;
+                ::serde::ser::entry(__sink, "code", code)?;
+                ::serde::ser::entry(__sink, "status", status)?;
+                ::serde::ser::entry(__sink, "fe_type", fe_type)?;
+                ::serde::ser::entry(__sink, "fillet_edge", fillet_edge)?;
+                ::serde::ser::entry(__sink, "name", name)?;
+                ::serde::ser::entry(__sink, "comment", comment)?;
+                __sink.close_object()
             }
             Step::Intersection { code, status, edge, surfaces, curves, edges, at, comment } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 9)?;
-                __state.serialize_field("call", &"intersection")?;
-                __state.serialize_field("code", code)?;
-                __state.serialize_field("status", status)?;
-                __state.serialize_field("edge", edge)?;
-                __state.serialize_field("surfaces", surfaces)?;
-                __state.serialize_field("curves", curves)?;
-                __state.serialize_field("edges", edges)?;
-                __state.serialize_field("at", at)?;
-                __state.serialize_field("comment", comment)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"intersection")?;
+                ::serde::ser::entry(__sink, "code", code)?;
+                ::serde::ser::entry(__sink, "status", status)?;
+                ::serde::ser::entry(__sink, "edge", edge)?;
+                ::serde::ser::entry(__sink, "surfaces", surfaces)?;
+                ::serde::ser::entry(__sink, "curves", curves)?;
+                ::serde::ser::entry(__sink, "edges", edges)?;
+                ::serde::ser::entry(__sink, "at", at)?;
+                ::serde::ser::entry(__sink, "comment", comment)?;
+                __sink.close_object()
             }
             Step::GlobalMerge { on } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"global_merge")?;
-                __state.serialize_field("on", on)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"global_merge")?;
+                ::serde::ser::entry(__sink, "on", on)?;
+                __sink.close_object()
             }
             Step::Trimming { on } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"trimming")?;
-                __state.serialize_field("on", on)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"trimming")?;
+                ::serde::ser::entry(__sink, "on", on)?;
+                __sink.close_object()
             }
             Step::Handler { h } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"handler")?;
-                __state.serialize_field("h", h)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"handler")?;
+                ::serde::ser::entry(__sink, "h", h)?;
+                __sink.close_object()
             }
             Step::AddGenerator { h } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"add_generator")?;
-                __state.serialize_field("h", h)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"add_generator")?;
+                ::serde::ser::entry(__sink, "h", h)?;
+                __sink.close_object()
             }
             Step::AddTopoEdge { h } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"add_topo_edge")?;
-                __state.serialize_field("h", h)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"add_topo_edge")?;
+                ::serde::ser::entry(__sink, "h", h)?;
+                __sink.close_object()
             }
             Step::RemoveTopoEdge { h } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"remove_topo_edge")?;
-                __state.serialize_field("h", h)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"remove_topo_edge")?;
+                ::serde::ser::entry(__sink, "h", h)?;
+                __sink.close_object()
             }
             Step::MapCorner { v, c } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 3)?;
-                __state.serialize_field("call", &"map_corner")?;
-                __state.serialize_field("v", v)?;
-                __state.serialize_field("c", c)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"map_corner")?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                ::serde::ser::entry(__sink, "c", c)?;
+                __sink.close_object()
             }
             Step::MapSolver { eu, s } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 3)?;
-                __state.serialize_field("call", &"map_solver")?;
-                __state.serialize_field("eu", eu)?;
-                __state.serialize_field("s", s)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"map_solver")?;
+                ::serde::ser::entry(__sink, "eu", eu)?;
+                ::serde::ser::entry(__sink, "s", s)?;
+                __sink.close_object()
             }
             Step::CornerOf { v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"corner_of")?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"corner_of")?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             Step::SolverOf { eu } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"solver_of")?;
-                __state.serialize_field("eu", eu)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"solver_of")?;
+                ::serde::ser::entry(__sink, "eu", eu)?;
+                __sink.close_object()
             }
             Step::MakeCorner { v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"make_corner")?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"make_corner")?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             Step::Bevel { v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 2)?;
-                __state.serialize_field("call", &"bevel")?;
-                __state.serialize_field("v", v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"bevel")?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                __sink.close_object()
             }
             Step::NoteFilletError { code, fe_type, status, comment } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Step", 5)?;
-                __state.serialize_field("call", &"note_fillet_error")?;
-                __state.serialize_field("code", code)?;
-                __state.serialize_field("fe_type", fe_type)?;
-                __state.serialize_field("status", status)?;
-                __state.serialize_field("comment", comment)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "call", &"note_fillet_error")?;
+                ::serde::ser::entry(__sink, "code", code)?;
+                ::serde::ser::entry(__sink, "fe_type", fe_type)?;
+                ::serde::ser::entry(__sink, "status", status)?;
+                ::serde::ser::entry(__sink, "comment", comment)?;
+                __sink.close_object()
             }
         }
     }
@@ -1221,23 +1200,21 @@ enum ObjectIn {
 }
 
 impl ::serde::Serialize for ObjectIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             ObjectIn::ErrorInfo { exec, script } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ObjectIn", 3)?;
-                __state.serialize_field("object", &"error_info")?;
-                __state.serialize_field("exec", exec)?;
-                __state.serialize_field("script", script)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "object", &"error_info")?;
+                ::serde::ser::entry(__sink, "exec", exec)?;
+                ::serde::ser::entry(__sink, "script", script)?;
+                __sink.close_object()
             }
             ObjectIn::Executive { target, script } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("ObjectIn", 3)?;
-                __state.serialize_field("object", &"executive")?;
-                __state.serialize_field("target", target)?;
-                __state.serialize_field("script", script)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "object", &"executive")?;
+                ::serde::ser::entry(__sink, "target", target)?;
+                ::serde::ser::entry(__sink, "script", script)?;
+                __sink.close_object()
             }
         }
     }

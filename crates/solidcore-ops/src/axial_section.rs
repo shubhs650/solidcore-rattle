@@ -2,6 +2,9 @@
 //! The section of a face on a surface of revolution by a plane through its axis, in closed
 //! form: the kernel's [`solidcore::geom::axial_section::axial_section`] on records' numbers
 //! (#17496, #17498, #17499, #17500). Ops converts.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 pub use solidcore::geom::axial_section::AxisSpread;
 use solidcore::geom::axial_section::{

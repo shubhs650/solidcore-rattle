@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Portable opaque ordered spline-fit solve operators.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 pub use kernel::MAX_SHARED_UNKNOWNS;
 use solidcore::geom::ordered_solve as kernel;
 /// Portable numerical-stage refusal.

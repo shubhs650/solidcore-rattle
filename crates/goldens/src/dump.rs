@@ -18,6 +18,9 @@
 //! makes can measure differently once read back, and the reader refuses some degenerate
 //! curves the writer writes. [`capture`] keeps [`Brep::clone_standing_for_self`] copies,
 //! which are exact.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

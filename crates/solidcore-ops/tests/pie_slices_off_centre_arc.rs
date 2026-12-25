@@ -1,7 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Two pie slices whose arc centre misses the apex, side by side with a gap between their
 //! facing walls: the union is the two slices touching along the apex edge.
-#![allow(clippy::unwrap_used, clippy::indexing_slicing)] // test
+#![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use std::f64::consts::PI;
 

@@ -13,6 +13,9 @@
     clippy::indexing_slicing,
     clippy::float_arithmetic
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::face_surface::FaceSurface;
 use solidcore_ops::surface::ruled;

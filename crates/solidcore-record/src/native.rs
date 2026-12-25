@@ -59,13 +59,12 @@ pub struct Saved {
 }
 
 impl ::serde::Serialize for Saved {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Saved", 3)?;
-        __state.serialize_field("solid", &self.solid)?;
-        __state.serialize_field("metadata", &self.metadata)?;
-        __state.serialize_field("runtime", &self.runtime)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "solid", &self.solid)?;
+        ::serde::ser::entry(__sink, "metadata", &self.metadata)?;
+        ::serde::ser::entry(__sink, "runtime", &self.runtime)?;
+        __sink.close_object()
     }
 }
 
@@ -106,12 +105,11 @@ pub struct Runtime {
 }
 
 impl ::serde::Serialize for Runtime {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Runtime", 2)?;
-        __state.serialize_field("size", &self.size)?;
-        __state.serialize_field("coarse_missing", &self.coarse_missing)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "size", &self.size)?;
+        ::serde::ser::entry(__sink, "coarse_missing", &self.coarse_missing)?;
+        __sink.close_object()
     }
 }
 

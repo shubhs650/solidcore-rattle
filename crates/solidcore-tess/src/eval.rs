@@ -93,6 +93,9 @@ pub mod uv {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::basis::{Side, basis_derivatives, binomial, local_basis, local_basis_array};
     use super::partials::{MAX_PARTIAL_ORDER, orders, tabulate, trig_derivative};
     use super::uv::{

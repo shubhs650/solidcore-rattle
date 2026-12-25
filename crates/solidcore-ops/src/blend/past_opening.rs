@@ -13,6 +13,9 @@
 //! away again. The column's sides are the opening's own walls, so nothing of the fill is left
 //! outside the opening, and the round outside the column is the one on the part before the
 //! opening was cut.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::fill_past_rim::Piece;
 use solidcore::blend::past_opening::{edges_through, join_run_on, plan, PastOpening, Support};
@@ -445,6 +448,9 @@ pub(super) fn round_past_opening(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::boolean::boolean;
     use solidcore::blend::past_opening::runs_on_through;

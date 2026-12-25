@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::merge::coincident_edges` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::boolean::merge::coincident_edges::*;
+pub use ::solidcore_brep4::boolean::merge::coincident_edges::*;
 
 use crate::boolean::topology_intersector::p1::Relations;
 use crate::curve::curve::{Curve, CurveKind};

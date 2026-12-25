@@ -2,6 +2,9 @@
 //! Non-CPP coverage of the production query.tess SMS reader.
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use solidcore::math::det;
 
 #[path = "included/fixtures/query_tess_sms.rs"]

@@ -27,6 +27,9 @@
 // Harness code: the input builders index their own freshly sized arrays; a panic
 // would fail the case (runner panics are caught).
 #![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -60,14 +63,13 @@ struct MatrixIn {
 }
 
 impl ::serde::Serialize for MatrixIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("MatrixIn", 4)?;
-        __state.serialize_field("n", &self.n)?;
-        __state.serialize_field("mtp", &self.mtp)?;
-        __state.serialize_field("bw", &self.bw)?;
-        __state.serialize_field("storage", &self.storage)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "n", &self.n)?;
+        ::serde::ser::entry(__sink, "mtp", &self.mtp)?;
+        ::serde::ser::entry(__sink, "bw", &self.bw)?;
+        ::serde::ser::entry(__sink, "storage", &self.storage)?;
+        __sink.close_object()
     }
 }
 
@@ -165,114 +167,105 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::FuncInterp { f, u, p } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"func_interp")?;
-                __state.serialize_field("f", f)?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("p", p)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"func_interp")?;
+                ::serde::ser::entry(__sink, "f", f)?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                __sink.close_object()
             }
             Inputs::Interp { pts, p, par } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"interp")?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("par", par)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"interp")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                __sink.close_object()
             }
             Inputs::LstSq { pts, n, p, par } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"lst_sq")?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("n", n)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("par", par)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"lst_sq")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "n", n)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                __sink.close_object()
             }
             Inputs::CrvMatrix { ptp, pts, p, matrix } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4 + usize::from(!Option::is_none(matrix)))?;
-                __state.serialize_field("op", &"crv_matrix")?;
-                __state.serialize_field("ptp", ptp)?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("p", p)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"crv_matrix")?;
+                ::serde::ser::entry(__sink, "ptp", ptp)?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "p", p)?;
                 if !Option::is_none(matrix) {
-                    __state.serialize_field("matrix", matrix)?;
+                    ::serde::ser::entry(__sink, "matrix", matrix)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Inputs::DerivMatrix { ptp, pts, p, knots, t, whr, matrix } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6 + usize::from(!Option::is_none(knots)) + usize::from(!Option::is_none(matrix)))?;
-                __state.serialize_field("op", &"deriv_matrix")?;
-                __state.serialize_field("ptp", ptp)?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("p", p)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"deriv_matrix")?;
+                ::serde::ser::entry(__sink, "ptp", ptp)?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "p", p)?;
                 if !Option::is_none(knots) {
-                    __state.serialize_field("knots", knots)?;
+                    ::serde::ser::entry(__sink, "knots", knots)?;
                 }
-                __state.serialize_field("t", t)?;
-                __state.serialize_field("whr", whr)?;
+                ::serde::ser::entry(__sink, "t", t)?;
+                ::serde::ser::entry(__sink, "whr", whr)?;
                 if !Option::is_none(matrix) {
-                    __state.serialize_field("matrix", matrix)?;
+                    ::serde::ser::entry(__sink, "matrix", matrix)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Inputs::Weighted { ptp, pts, wp, d, wd, idx, u, knots, n, p } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 9 + usize::from(!Option::is_none(u)) + usize::from(!Option::is_none(knots)))?;
-                __state.serialize_field("op", &"weighted")?;
-                __state.serialize_field("ptp", ptp)?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("wp", wp)?;
-                __state.serialize_field("d", d)?;
-                __state.serialize_field("wd", wd)?;
-                __state.serialize_field("idx", idx)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"weighted")?;
+                ::serde::ser::entry(__sink, "ptp", ptp)?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "wp", wp)?;
+                ::serde::ser::entry(__sink, "d", d)?;
+                ::serde::ser::entry(__sink, "wd", wd)?;
+                ::serde::ser::entry(__sink, "idx", idx)?;
                 if !Option::is_none(u) {
-                    __state.serialize_field("u", u)?;
+                    ::serde::ser::entry(__sink, "u", u)?;
                 }
                 if !Option::is_none(knots) {
-                    __state.serialize_field("knots", knots)?;
+                    ::serde::ser::entry(__sink, "knots", knots)?;
                 }
-                __state.serialize_field("n", n)?;
-                __state.serialize_field("p", p)?;
-                __state.end()
+                ::serde::ser::entry(__sink, "n", n)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                __sink.close_object()
             }
             Inputs::KnotsDerivs { u, p } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"knots_derivs")?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("p", p)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"knots_derivs")?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                __sink.close_object()
             }
             Inputs::HighEndKnots { u, p, k, l } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"high_end_knots")?;
-                __state.serialize_field("u", u)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("k", k)?;
-                __state.serialize_field("l", l)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"high_end_knots")?;
+                ::serde::ser::entry(__sink, "u", u)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "k", k)?;
+                ::serde::ser::entry(__sink, "l", l)?;
+                __sink.close_object()
             }
             Inputs::CalcMatrix { u, knots, p, itp } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4 + usize::from(!Option::is_none(knots)))?;
-                __state.serialize_field("op", &"calc_matrix")?;
-                __state.serialize_field("u", u)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"calc_matrix")?;
+                ::serde::ser::entry(__sink, "u", u)?;
                 if !Option::is_none(knots) {
-                    __state.serialize_field("knots", knots)?;
+                    ::serde::ser::entry(__sink, "knots", knots)?;
                 }
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("itp", itp)?;
-                __state.end()
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "itp", itp)?;
+                __sink.close_object()
             }
         }
     }

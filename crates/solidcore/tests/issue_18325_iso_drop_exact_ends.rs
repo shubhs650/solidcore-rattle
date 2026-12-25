@@ -15,7 +15,10 @@
 //! `u = 0` row collapses to a point, cut to the face domain `[0.1, 0.8] x [0.2, 0.9]`. Each
 //! of the four natural trim curves drops to a UV line between two exact domain corners.
 
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::extent1d::Extent1d;
 use solidcore::geom::extent2d::Extent2d;

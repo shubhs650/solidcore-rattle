@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::topology_solver::projected_residual` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::intersect::topology_solver::projected_residual::*;
+pub use ::solidcore_brep1::intersect::topology_solver::projected_residual::*;
 
 use crate::blend::fillet_section::certificate::knot_cuts;
 use crate::blend::fillet_section::interval::Ivl;
@@ -13,8 +13,8 @@ use crate::math::Vec3;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
 
     fn hidden_peak() -> Nurbs {

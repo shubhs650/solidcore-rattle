@@ -1,3 +1,6 @@
+
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 use super::*;
 
@@ -759,6 +762,9 @@ fn a_capped_edge_is_judged_against_its_own_tolerance() {
 }
 
 mod refusals {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use crate::fixtures::{fixture, size_of};
     use crate::{MeshTolerance, Result, TessPlan, plan};
     use solidcore_record::brep::{self, Loop};

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::b_spline_volume` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::b_spline_volume::*;
+pub use ::solidcore_geometry6::surface::b_spline_volume::*;
 
 use crate::curve::curve::p2::Curve;
 use crate::error::surface::SurfaceFailure;
@@ -23,6 +23,7 @@ use crate::surface::volume::VolumeKind;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::spiral::allocate_nurb_volume;

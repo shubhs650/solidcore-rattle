@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::krawczyk` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::geom::krawczyk::*;
+pub use ::solidcore_geometry2::geom::krawczyk::*;
 
 use crate::blend::fillet_section::certificate::inverse4;
 use crate::blend::fillet_section::interval::{cmax, round_up, Ivl};
@@ -15,8 +15,8 @@ pub mod tests {
     //! Closed forms of the one operator (#15140): `x² − 2` has its root √2 bracketed;
     //! over `[2, 3]` its operator lies wholly below the box, so the box holds no root; a
     //! singular Jacobian has no inverse, and Newton refuses it.
-
     #![allow(clippy::unwrap_used, clippy::indexing_slicing)] // test
+
 
     use super::*;
     use crate::blend::fillet_section::interval::round_down;

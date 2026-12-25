@@ -765,6 +765,9 @@ pub fn angles_held(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::super::Motion;
     use super::*;
 

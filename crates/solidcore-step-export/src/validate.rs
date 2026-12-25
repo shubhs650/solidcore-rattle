@@ -5,6 +5,9 @@
 //! that build or edit a [`Model`] themselves. It does not replace schema validation;
 //! it checks internal consistency and references that the parser can leave outside
 //! mapped bodies.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::fmt;
 

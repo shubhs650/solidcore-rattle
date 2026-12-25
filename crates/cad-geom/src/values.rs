@@ -43,9 +43,9 @@ fn max(a: Vec3, b: Vec3) -> Vec3 {
 pub struct UnitVec3(Vec3);
 
 impl ::serde::Serialize for UnitVec3 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         let value: Vec3 = ::std::convert::Into::into(self.clone());
-        ::serde::Serialize::serialize(&value, __serializer)
+        ::serde::Serialize::to_sink(&value, __sink)
     }
 }
 
@@ -155,12 +155,11 @@ pub struct Aabb3 {
 }
 
 impl ::serde::Serialize for Aabb3 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Aabb3", 2)?;
-        __state.serialize_field("min", &self.min)?;
-        __state.serialize_field("max", &self.max)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "min", &self.min)?;
+        ::serde::ser::entry(__sink, "max", &self.max)?;
+        __sink.close_object()
     }
 }
 

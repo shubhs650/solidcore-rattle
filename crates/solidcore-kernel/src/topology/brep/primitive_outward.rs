@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::primitive_outward` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::brep::primitive_outward::*;
+pub use ::solidcore_brep7::topology::brep::primitive_outward::*;
 
 use crate::blend::fillet_section::certificate::NurbsCurve;
 use crate::blend::fillet_section::interval::Ivl;
@@ -16,8 +16,8 @@ use crate::Result;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::primitive::api_primitives as p;
 

@@ -1,3 +1,153 @@
+diff -ruN a/crates/solidcore-kernel/src/beside.rs b/crates/solidcore-kernel/src/beside.rs
+--- a/crates/solidcore-kernel/src/beside.rs
++++ b/crates/solidcore-kernel/src/beside.rs
+@@ -159,6 +159,12 @@
+     }
+ }
+ 
++/// How much work a helper has to save to be started (the port's, not solidcore's).
++///
++/// rayon's pool keeps its threads, and wakes one in a few microseconds. The port's starts a thread for each helper,
++/// which takes about 60, and most calls end sooner than that. The answers don't depend on who works them out.
++const WORTH_A_START: std::time::Duration = std::time::Duration::from_micros(200);
++
+ /// The calling thread marked as one of [`work_beside`]'s workers while it takes items, and
+ /// put back as it was (`.0`) when dropped, also by a panic.
+ struct MarkedWorker(bool);
+@@ -177,15 +183,47 @@
+     made: &[std::sync::Mutex<Option<(T, Counted)>>],
+     work: &(impl Fn(&Kernel, usize) -> T + Sync),
+ ) {
+-    loop {
+-        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+-        let Some(slot) = made.get(i) else { break };
+-        let answer = work(wk, i);
+-        let counted = wk.work_counters.take_counted();
+-        *slot
+-            .lock()
+-            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some((answer, counted));
++    while take_item(wk, next, made, work) {}
++}
++
++/// [`take_items`] by the caller alone, until the rest is worth some helpers: how many, or 0 if none is left.
++/// It takes the items to be as long as those before them.
++fn take_items_alone<T>(
++    wk: &Kernel,
++    next: &std::sync::atomic::AtomicUsize,
++    made: &[std::sync::Mutex<Option<(T, Counted)>>],
++    work: &(impl Fn(&Kernel, usize) -> T + Sync),
++) -> usize {
++    let start = std::time::Instant::now();
++    while take_item(wk, next, made, work) {
++        let taken = next.load(std::sync::atomic::Ordering::Relaxed).min(made.len());
++        let left = made.len() - taken;
++        let rest = start.elapsed().as_nanos() * left as u128 / taken.max(1) as u128;
++        let worth = usize::try_from(rest / WORTH_A_START.as_nanos()).unwrap_or(usize::MAX);
++        // (the caller goes on with one of the items itself)
++        let helpers = worth.min(left.saturating_sub(1));
++        if helpers > 0 {
++            return helpers;
++        }
+     }
++    0
++}
++
++/// One item of a worker's share, unless none is left.
++fn take_item<T>(
++    wk: &Kernel,
++    next: &std::sync::atomic::AtomicUsize,
++    made: &[std::sync::Mutex<Option<(T, Counted)>>],
++    work: &(impl Fn(&Kernel, usize) -> T + Sync),
++) -> bool {
++    let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++    let Some(slot) = made.get(i) else { return false };
++    let answer = work(wk, i);
++    let counted = wk.work_counters.take_counted();
++    *slot
++        .lock()
++        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some((answer, counted));
++    true
+ }
+ 
+ /// `work(kernel, i)` for every `i` in `0..n`, on threads beside each other: each item's
+@@ -302,18 +340,18 @@
+         let caller = k.metadata_view(&k.context);
+         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+             pool.in_place_scope(|scope| {
+-                for _ in 0..helpers {
++                // (the caller takes items too, as one of the workers: an item it works
++                // out that asks for items of its own works them out itself, unless this
++                // call is nesting and it asks through `work_beside_within`)
++                let _marked = MarkedWorker(A_WORKER.with(|w| w.replace(true)));
++                let _nesting = NestingItem::enter(nesting);
++                for _ in 0..helpers.min(take_items_alone(&caller, next, made, work)) {
+                     let wk = k.metadata_view(&k.context);
+                     scope.spawn(move |_| {
+                         let _nesting = NestingItem::enter(nesting);
+                         take_items(&wk, next, made, work);
+                     });
+                 }
+-                // (the caller takes items too, as one of the workers: an item it works
+-                // out that asks for items of its own works them out itself, unless this
+-                // call is nesting and it asks through `work_beside_within`)
+-                let _marked = MarkedWorker(A_WORKER.with(|w| w.replace(true)));
+-                let _nesting = NestingItem::enter(nesting);
+                 take_items(&caller, next, made, work);
+             });
+         }))
+@@ -347,17 +385,17 @@
+     let pool = pool()?;
+     let helpers = (workers - 1).min(pool.current_num_threads());
+     let caller = k.metadata_view(&k.context);
+-    let kernels: Vec<Kernel> = (0..helpers).map(|_| k.metadata_view(&k.context)).collect();
+     Some(
+         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+             pool.in_place_scope(|scope| {
+-                for wk in kernels {
++                let _nesting = NestingItem::enter(false);
++                for _ in 0..helpers.min(take_items_alone(&caller, next, made, work)) {
++                    let wk = k.metadata_view(&k.context);
+                     scope.spawn(move |_| {
+                         let _nesting = NestingItem::enter(false);
+                         take_items(&wk, next, made, work);
+                     });
+                 }
+-                let _nesting = NestingItem::enter(false);
+                 take_items(&caller, next, made, work);
+             });
+         }))
+diff -ruN a/crates/solidcore-kernel/src/blend/fillet_section/certificate.rs b/crates/solidcore-kernel/src/blend/fillet_section/certificate.rs
+--- a/crates/solidcore-kernel/src/blend/fillet_section/certificate.rs
++++ b/crates/solidcore-kernel/src/blend/fillet_section/certificate.rs
+@@ -1703,8 +1703,10 @@
+         let [n0, n1] = faces_n;
+         let [l0, l1, l2, l3] = xl;
+         let [h0, h1, h2, h3] = xh;
+-        let (d0, d1) = match defs.as_deref_mut() {
++        // A plain reborrow: the prover knows no bound between the lifetimes in a closure's captures.
++        let (d0, d1) = match &mut defs {
+             Some(d) => {
++                let d: &mut GnDefs<'_> = d;
+                 let [a0, a1] = &mut d.faces;
+                 (a0.as_mut(), a1.as_mut())
+             }
+diff -ruN a/crates/solidcore-kernel/src/blend/fillet_section/feet_tm.rs b/crates/solidcore-kernel/src/blend/fillet_section/feet_tm.rs
+--- a/crates/solidcore-kernel/src/blend/fillet_section/feet_tm.rs
++++ b/crates/solidcore-kernel/src/blend/fillet_section/feet_tm.rs
+@@ -549,11 +549,11 @@
+     let mut partials = |x: &[Ft; 4], lk: usize| -> Result<[Partials<Ft>; 2]> {
+         let [n0, n1] = faces_n;
+         let [x0, x1, x2, x3] = *x;
+-        let p0 = match d0.as_deref_mut() {
++        let p0 = match &mut d0 {
+             Some(d) => definition_partials_tm(k, d, n0, ku0, kv0, x0, x1, lk)?,
+             None => nurbs_partials_tm(n0, ku0, kv0, x0, x1, lk)?,
+         };
+-        let p1 = match d1.as_deref_mut() {
++        let p1 = match &mut d1 {
+             Some(d) => definition_partials_tm(k, d, n1, ku1, kv1, x2, x3, lk)?,
+             None => nurbs_partials_tm(n1, ku1, kv1, x2, x3, lk)?,
+         };
 diff -ruN a/crates/solidcore-kernel/src/blend/fillet_section/section.rs b/crates/solidcore-kernel/src/blend/fillet_section/section.rs
 --- a/crates/solidcore-kernel/src/blend/fillet_section/section.rs
 +++ b/crates/solidcore-kernel/src/blend/fillet_section/section.rs
@@ -126,6 +276,58 @@ diff -ruN a/crates/solidcore-kernel/src/boolean/merge/p5.rs b/crates/solidcore-k
          }
      }
  
+diff -ruN a/crates/solidcore-kernel/src/curve/curve/p2.rs b/crates/solidcore-kernel/src/curve/curve/p2.rs
+--- a/crates/solidcore-kernel/src/curve/curve/p2.rs
++++ b/crates/solidcore-kernel/src/curve/curve/p2.rs
+@@ -361,7 +361,8 @@
+     /// # Errors
+     ///
+     /// Those of [`CurveEvaluate::evaluate`].
+-    fn evaluate_into(
++    /// (the port's name, and not `evaluate_into`: another method of [`Curve`] has that)
++    fn try_evaluate_into(
+         &self,
+         _k: &Kernel,
+         _t: f64,
+@@ -563,7 +564,7 @@
+         Self::evaluate(self, k, t, num_derivs, from_left, non_zero_tangents)
+     }
+ 
+-    fn evaluate_into(
++    fn try_evaluate_into(
+         &self,
+         k: &Kernel,
+         t: f64,
+@@ -1752,7 +1753,7 @@
+             CurveKind::CrvInVolume(c) => c.evaluate(k, t, num_derivs, from_left, non_zero_tangents),
+             CurveKind::CrvOnSurf(c) => c.evaluate(k, t, num_derivs, from_left, non_zero_tangents),
+             // SmTangentField::Evaluate (bFromLeft and bNonZeroTangents unused)
+-            CurveKind::TangentField(c) => c.evaluate(k, t, num_derivs),
++            CurveKind::TangentField(c) => c.evaluate_derivs(k, t, num_derivs),
+             CurveKind::Line(c) => {
+                 // The line evaluator is infallible: bound its output size here.
+                 crate::curve::check_eval_derivs(num_derivs, OP_EVAL)?;
+@@ -3279,7 +3280,7 @@
+     } else {
+         SurfParamType::U
+     };
+-    Ok(surface.knots(k, param, None)?.0.len())
++    Ok(surface.knots_with_nurb(k, param, None)?.0.len())
+ }
+ 
+ /// `SmSurface::DropPoint`: the surface parameters and distance of the drop, `None`
+diff -ruN a/crates/solidcore-kernel/src/curve/curve/p3.rs b/crates/solidcore-kernel/src/curve/curve/p3.rs
+--- a/crates/solidcore-kernel/src/curve/curve/p3.rs
++++ b/crates/solidcore-kernel/src/curve/curve/p3.rs
+@@ -197,7 +197,7 @@
+     non_zero_tangents: bool,
+ ) -> Result<[Vec3; N]> {
+     let mut out = [Vec3::UNDEF; N];
+-    if curve.evaluate_into(k, t, num_derivs, &mut out)? {
++    if curve.try_evaluate_into(k, t, num_derivs, &mut out)? {
+         return Ok(out);
+     }
+     let v = curve.evaluate(k, t, num_derivs, from_left, non_zero_tangents)?;
 diff -ruN a/crates/solidcore-kernel/src/curve/spline_projection.rs b/crates/solidcore-kernel/src/curve/spline_projection.rs
 --- a/crates/solidcore-kernel/src/curve/spline_projection.rs
 +++ b/crates/solidcore-kernel/src/curve/spline_projection.rs
@@ -144,6 +346,28 @@ diff -ruN a/crates/solidcore-kernel/src/curve/spline_projection.rs b/crates/soli
          knots
              .get(i)
              .copied()
+diff -ruN a/crates/solidcore-kernel/src/curve/tangent_field.rs b/crates/solidcore-kernel/src/curve/tangent_field.rs
+--- a/crates/solidcore-kernel/src/curve/tangent_field.rs
++++ b/crates/solidcore-kernel/src/curve/tangent_field.rs
+@@ -758,7 +758,8 @@
+     /// # Errors
+     ///
+     /// `SM_ERR` for `num_derivs > 1`; those of [`Self::evaluate_point`].
+-    pub fn evaluate(&self, k: &Kernel, t: f64, num_derivs: usize) -> Result<Vec<Vec3>> {
++    // (the port's name, and not `evaluate`: `CurveEvaluate` has that with other arguments)
++    pub fn evaluate_derivs(&self, k: &Kernel, t: f64, num_derivs: usize) -> Result<Vec<Vec3>> {
+         field_evaluate(|t| self.evaluate_point(k, t), t, num_derivs)
+     }
+ 
+@@ -803,7 +804,7 @@
+         _from_left: bool,
+         _non_zero_tangents: bool,
+     ) -> Result<Vec<Vec3>> {
+-        Self::evaluate(self, k, t, num_derivs)
++        Self::evaluate_derivs(self, k, t, num_derivs)
+     }
+ 
+     fn evaluate_point(&self, k: &Kernel, t: f64) -> Result<Point3> {
 diff -ruN a/crates/solidcore-kernel/src/error.rs b/crates/solidcore-kernel/src/error.rs
 --- a/crates/solidcore-kernel/src/error.rs
 +++ b/crates/solidcore-kernel/src/error.rs
@@ -172,6 +396,29 @@ diff -ruN a/crates/solidcore-kernel/src/error.rs b/crates/solidcore-kernel/src/e
          }
      }
  
+diff -ruN a/crates/solidcore-kernel/src/geom/analytic_sign.rs b/crates/solidcore-kernel/src/geom/analytic_sign.rs
+--- a/crates/solidcore-kernel/src/geom/analytic_sign.rs
++++ b/crates/solidcore-kernel/src/geom/analytic_sign.rs
+@@ -85,7 +85,8 @@
+ #[inline]
+ pub(super) fn in_window(x: f64) -> bool {
+     let a = x.abs();
+-    x == 0.0 || (WINDOW_LO..=WINDOW_HI).contains(&a)
++    // two comparisons: the dialect's `contains` has no contract
++    x == 0.0 || (WINDOW_LO <= a && a <= WINDOW_HI)
+ }
+ 
+ #[inline]
+@@ -253,7 +254,8 @@
+         Some(side) => side,
+         None => cone_radius_exact(x, origin, axis, radius, tan_angle)?,
+     };
+-    if rad_side == Ordering::Less {
++    // a match: the dialect's `==` has no contract
++    if matches!(rad_side, Ordering::Less) {
+         return Some(Ordering::Greater);
+     }
+     // h^2 9, |d|^2 - h^2 10, radius squared 13, difference 14
 diff -ruN a/crates/solidcore-kernel/src/geom/context.rs b/crates/solidcore-kernel/src/geom/context.rs
 --- a/crates/solidcore-kernel/src/geom/context.rs
 +++ b/crates/solidcore-kernel/src/geom/context.rs
@@ -206,6 +453,116 @@ diff -ruN a/crates/solidcore-kernel/src/geom/context.rs b/crates/solidcore-kerne
              );
              assert!(k.context.metadata_relay.is_none());
              let expected = vec![ObjectKey(1), ObjectKey(2), ObjectKey(3)];
+diff -ruN a/crates/solidcore-kernel/src/geom/expansion.rs b/crates/solidcore-kernel/src/geom/expansion.rs
+--- a/crates/solidcore-kernel/src/geom/expansion.rs
++++ b/crates/solidcore-kernel/src/geom/expansion.rs
+@@ -314,51 +314,71 @@
+ /// Exact orientation of three finite binary64 points, including a zero area.
+ /// Products of exact coordinate differences reuse the two-product comparison.
+ pub(crate) fn orient2d_sign(a: [f64; 2], b: [f64; 2], c: [f64; 2]) -> Option<std::cmp::Ordering> {
+-    if a.into_iter().chain(b).chain(c).any(|x| !x.is_finite()) {
++    let [ax, ay] = a;
++    let [bx, by] = b;
++    let [cx, cy] = c;
++    let finite = ax.is_finite() && ay.is_finite() && bx.is_finite() && by.is_finite() && cx.is_finite() && cy.is_finite();
++    if !finite {
+         return None;
+     }
+-    let [(bx, e0), (by, e1), (cx, e2), (cy, e3)] = [
+-        two_sum(b[0], -a[0]),
+-        two_sum(b[1], -a[1]),
+-        two_sum(c[0], -a[0]),
+-        two_sum(c[1], -a[1]),
+-    ];
+-    if [e0, e1, e2, e3] == [0.0; 4] {
+-        return diff_products_sign(bx, cy, by, cx).map(|sign| sign.cmp(&0));
++    let (ux, e0) = two_sum(bx, -ax);
++    let (uy, e1) = two_sum(by, -ay);
++    let (vx, e2) = two_sum(cx, -ax);
++    let (vy, e3) = two_sum(cy, -ay);
++    if e0 == 0.0 && e1 == 0.0 && e2 == 0.0 && e3 == 0.0 {
++        return match diff_products_sign(ux, vy, uy, vx) {
++            Some(sign) => Some(sign.cmp(&0)),
++            None => None,
++        };
+     }
+     // A finite f64 is an integer times 2^-1074. In units of 2^-2148 a
+     // product fits 4196 bits; adding six magnitudes needs at most 4199.
+     // 66 little-endian u64 words cover both sums with no dynamic allocation.
+     let mut positive = [0u64; 66];
+     let mut negative = [0u64; 66];
+-    for (p, q) in [(a, b), (b, c), (c, a)] {
+-        for (x, y, subtract) in [(p[0], q[1], false), (p[1], q[0], true)] {
+-            let (mx, ex) = significand_exponent(x);
+-            let (my, ey) = significand_exponent(y);
+-            let product = u128::from(mx) * u128::from(my);
+-            let words = if x.is_sign_negative() ^ y.is_sign_negative() ^ subtract {
+-                &mut negative
+-            } else {
+-                &mut positive
+-            };
+-            let offset = (ex + ey + 2148) as usize;
+-            for (i, part) in [product as u64, (product >> 64) as u64]
+-                .into_iter()
+-                .enumerate()
+-            {
+-                let mut carry = u128::from(part) << (offset % 64);
+-                for word in words.iter_mut().skip(offset / 64 + i) {
+-                    if carry == 0 {
+-                        break;
+-                    }
+-                    carry += u128::from(*word);
+-                    *word = carry as u64;
+-                    carry >>= 64;
+-                }
+-            }
++    add_product(&mut positive, &mut negative, ax, by, false);
++    add_product(&mut positive, &mut negative, ay, bx, true);
++    add_product(&mut positive, &mut negative, bx, cy, false);
++    add_product(&mut positive, &mut negative, by, cx, true);
++    add_product(&mut positive, &mut negative, cx, ay, false);
++    add_product(&mut positive, &mut negative, cy, ax, true);
++    Some(compare_words(&positive, &negative))
++}
++
++/// Adds the size of `x y`, or of `-x y` if `subtract`, to the sum that has its sign.
++fn add_product(positive: &mut [u64; 66], negative: &mut [u64; 66], x: f64, y: f64, subtract: bool) {
++    let (mx, ex) = significand_exponent(x);
++    let (my, ey) = significand_exponent(y);
++    let product = u128::from(mx) * u128::from(my);
++    let below = x.is_sign_negative() ^ y.is_sign_negative() ^ subtract;
++    let words = if below { negative } else { positive };
++    let offset = (ex + ey + 2148) as usize;
++    add_shifted(words, product as u64, offset);
++    add_shifted(words, (product >> 64) as u64, offset + 64);
++}
++
++/// Adds `part 2^offset`.
++fn add_shifted(words: &mut [u64; 66], part: u64, offset: usize) {
++    let mut carry = u128::from(part) << (offset % 64);
++    let mut at = offset / 64;
++    while carry != 0 && at < 66 {
++        carry += u128::from(words[at]);
++        words[at] = carry as u64;
++        carry >>= 64;
++        at += 1;
++    }
++}
++
++/// Which of two numbers in little-endian words is larger.
++fn compare_words(a: &[u64; 66], b: &[u64; 66]) -> std::cmp::Ordering {
++    let mut at = 66;
++    while at > 0 {
++        at -= 1;
++        if a[at] != b[at] {
++            return if a[at] < b[at] { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater };
+         }
+     }
+-    Some(positive.iter().rev().cmp(negative.iter().rev()))
++    std::cmp::Ordering::Equal
+ }
+ 
+ /// `a1 * b1 - a2 * b2` as an expansion without intermediate allocations.
 diff -ruN a/crates/solidcore-kernel/src/geom/form_fill/regularity.rs b/crates/solidcore-kernel/src/geom/form_fill/regularity.rs
 --- a/crates/solidcore-kernel/src/geom/form_fill/regularity.rs
 +++ b/crates/solidcore-kernel/src/geom/form_fill/regularity.rs
@@ -218,6 +575,113 @@ diff -ruN a/crates/solidcore-kernel/src/geom/form_fill/regularity.rs b/crates/so
          Poly::new(
              degree,
              controls
+diff -ruN a/crates/solidcore-kernel/src/intersect/curve_class/p1.rs b/crates/solidcore-kernel/src/intersect/curve_class/p1.rs
+--- a/crates/solidcore-kernel/src/intersect/curve_class/p1.rs
++++ b/crates/solidcore-kernel/src/intersect/curve_class/p1.rs
+@@ -2422,20 +2422,24 @@
+ 
+     // locals
+     let resolve_surface = |h: Option<O>| -> Result<Option<&'g Surface>> {
+-        h.map(|h| {
+-            geometry
++        // A closure in a closure has no bound between its lifetimes that a proof could use.
++        match h {
++            Some(h) => geometry
+                 .surface(h)
+                 .ok_or(SolidError::invalid_input(OP, "unresolved surface handle"))
+-        })
+-        .transpose()
++                .map(Some),
++            None => Ok(None),
++        }
+     };
+     let resolve_curve = |h: Option<O>| -> Result<Option<&'g Curve>> {
+-        h.map(|h| {
+-            geometry
++        // A closure in a closure has no bound between its lifetimes that a proof could use.
++        match h {
++            Some(h) => geometry
+                 .curve(h)
+                 .ok_or(SolidError::invalid_input(OP, "unresolved UV curve handle"))
+-        })
+-        .transpose()
++                .map(Some),
++            None => Ok(None),
++        }
+     };
+     let surface1 = resolve_surface(classification.surface1())?;
+     let surface2 = resolve_surface(classification.surface2())?;
+diff -ruN a/crates/solidcore-kernel/src/intersect/curve_class/p3.rs b/crates/solidcore-kernel/src/intersect/curve_class/p3.rs
+--- a/crates/solidcore-kernel/src/intersect/curve_class/p3.rs
++++ b/crates/solidcore-kernel/src/intersect/curve_class/p3.rs
+@@ -1253,10 +1253,10 @@
+     /// objects, and for a surf/surf/surf point a merge propagates to a vertex
+     /// classification (`SmVertex::SetPoint`; [`Self::insert_point_class_mut`] makes
+     /// the move).
+-    pub fn insert_point_class(
++    pub fn insert_point_class<'g>(
+         &mut self,
+         k: &Kernel,
+-        geometry: &impl ClassGeometry<O>,
++        geometry: &'g (impl ClassGeometry<O> + 'g),
+         point_class: &PointClassification<O>,
+         curve_param: f64,
+         last_curve_param: f64,
+diff -ruN a/crates/solidcore-kernel/src/intersect/curve_class/p6.rs b/crates/solidcore-kernel/src/intersect/curve_class/p6.rs
+--- a/crates/solidcore-kernel/src/intersect/curve_class/p6.rs
++++ b/crates/solidcore-kernel/src/intersect/curve_class/p6.rs
+@@ -237,10 +237,10 @@
+     /// a restart without progress return an error instead of recursing indefinitely.
+     /// A surf/surf/surf point propagated to a vertex classification defers
+     /// (`SmVertex::SetPoint`; [`Self::insert_curve_interval_mut`] makes the move).
+-    pub fn insert_curve_interval(
++    pub fn insert_curve_interval<'g>(
+         &mut self,
+         k: &Kernel,
+-        geometry: &impl ClassGeometry<O>,
++        geometry: &'g (impl ClassGeometry<O> + 'g),
+         input: &CurveInterval<O>,
+     ) -> Result<()> {
+         self.insert_curve_interval_in(&mut ReadOnly { k, g: geometry }, input)
+@@ -322,15 +322,17 @@
+         hi: f64,
+         far: f64,
+     ) -> Result<bool> {
+-        let r: Result<bool> = (|| {
++        // Rattle port: a block in place of the closure, which would need a bound on `a`'s lifetime.
++        let r: Result<bool> = 'points: {
+             let part = Extent1d::from_min_max(lo, hi);
+             for t in [part.evaluate(0.5), far] {
+-                if !self.point_lies_on(a, on, t)? {
+-                    return Ok(false);
++                match self.point_lies_on(a, on, t) {
++                    Ok(true) => {}
++                    other => break 'points other,
+                 }
+             }
+             Ok(true)
+-        })();
++        };
+         match r {
+             Ok(on) => Ok(on),
+             Err(e)
+diff -ruN a/crates/solidcore-kernel/src/intersect/surface_tracer.rs b/crates/solidcore-kernel/src/intersect/surface_tracer.rs
+--- a/crates/solidcore-kernel/src/intersect/surface_tracer.rs
++++ b/crates/solidcore-kernel/src/intersect/surface_tracer.rs
+@@ -1898,9 +1898,11 @@
+     tracer: &'a mut T,
+ }
+ 
+-impl<'s, 't, T, O> GlobalSolve<'t, O> for InteriorSolver<'_, 't, T, O>
++// (the bounds on `'s` and `T`, which rustc finds by itself, are for the prover)
++impl<'a, 's, 't, T, O> GlobalSolve<'t, O> for InteriorSolver<'a, 't, T, O>
+ where
+-    T: SurfaceTrace<'s> + ?Sized,
++    's: 'a + 't,
++    T: SurfaceTrace<'s> + ?Sized + 'a,
+     O: SolutionObject + 't,
+ {
+     fn solver(&self) -> &GlobalSolver<'t, O> {
 diff -ruN a/crates/solidcore-kernel/src/lib.rs b/crates/solidcore-kernel/src/lib.rs
 --- a/crates/solidcore-kernel/src/lib.rs
 +++ b/crates/solidcore-kernel/src/lib.rs
@@ -229,6 +693,25 @@ diff -ruN a/crates/solidcore-kernel/src/lib.rs b/crates/solidcore-kernel/src/lib
  pub mod surface;
  pub mod sweep;
  
+diff -ruN a/crates/solidcore-kernel/src/nurbs/b_spline_surface/p1.rs b/crates/solidcore-kernel/src/nurbs/b_spline_surface/p1.rs
+--- a/crates/solidcore-kernel/src/nurbs/b_spline_surface/p1.rs
++++ b/crates/solidcore-kernel/src/nurbs/b_spline_surface/p1.rs
+@@ -2384,13 +2384,13 @@
+ 
+         if !local_succeeded {
+             solutions.extend(match context {
+-                Some(context) => global_point_solve_with_context(
++                Some((context, handle)) => global_point_solve_with_context(
+                     k,
+                     surface,
+                     anal_domain,
+                     point_on_surf,
+                     tol_3d,
+-                    context,
++                    (context, handle),
+                 )?,
+                 None => global_point_solve(k, surface, anal_domain, point_on_surf, tol_3d)?,
+             });
 diff -ruN a/crates/solidcore-kernel/src/nurbs/network.rs b/crates/solidcore-kernel/src/nurbs/network.rs
 --- a/crates/solidcore-kernel/src/nurbs/network.rs
 +++ b/crates/solidcore-kernel/src/nurbs/network.rs
@@ -289,7 +772,45 @@ diff -ruN a/crates/solidcore-kernel/src/query/brep.rs b/crates/solidcore-kernel/
 diff -ruN a/crates/solidcore-kernel/src/query/curve_surface_gap.rs b/crates/solidcore-kernel/src/query/curve_surface_gap.rs
 --- a/crates/solidcore-kernel/src/query/curve_surface_gap.rs
 +++ b/crates/solidcore-kernel/src/query/curve_surface_gap.rs
-@@ -6738,9 +6738,11 @@
+@@ -455,7 +455,10 @@
+ #[cfg(not(target_arch = "wasm32"))]
+ std::thread_local! {
+     /// The net a worker built last ([`NetCopies::with`]), by its seed's number.
+-    static WORKER_NET: Cell<Option<(u64, NetSurface<'static>)>> =
++    /// It is there as its `net`, `ends`, `offset`, `far_from_origin` and `memo` (the port's, not solidcore's). A
++    /// worker's net never has a `def`, and nothing proves that dropping one at the thread's end comes to an end.
++    #[allow(clippy::type_complexity)]
++    static WORKER_NET: Cell<Option<(u64, (Nurbs, EndContinuation, Option<Ivl>, bool, Box<MiddleMemo>))>> =
+         const { Cell::new(None) };
+ }
+ 
+@@ -495,7 +498,14 @@
+         {
+             let seed = self.seed.get()?;
+             let net = match WORKER_NET.with(Cell::take) {
+-                Some((id, net)) if id == seed.id => net,
++                Some((id, (net, ends, offset, far_from_origin, memo))) if id == seed.id => NetSurface {
++                    net,
++                    ends,
++                    offset,
++                    far_from_origin,
++                    memo,
++                    def: None,
++                },
+                 _ => NetSurface {
+                     net: seed.net.clone(),
+                     ends: seed.ends,
+@@ -506,7 +516,8 @@
+                 },
+             };
+             let answer = f(&net);
+-            WORKER_NET.with(|w| w.set(Some((seed.id, net))));
++            let NetSurface { net, ends, offset, far_from_origin, memo, .. } = net;
++            WORKER_NET.with(|w| w.set(Some((seed.id, (net, ends, offset, far_from_origin, memo)))));
+             Some(answer)
+         }
+     }
+@@ -6738,9 +6749,11 @@
              .enumerate()
              .max_by(|a, b| from_seam(a.1).total_cmp(&from_seam(b.1)))
              .map_or(0, |(i, _)| i);
@@ -303,7 +824,7 @@ diff -ruN a/crates/solidcore-kernel/src/query/curve_surface_gap.rs b/crates/soli
                  let mut at = along(uv);
                  if let Some(l) = last.filter(|l| (at - l).abs() > half) {
                      at = if l - lo < hi - l { lo } else { hi };
-@@ -6753,8 +6755,9 @@
+@@ -6753,8 +6766,9 @@
                  last = Some(at);
              }
          };
@@ -470,6 +991,27 @@ diff -ruN a/crates/solidcore-kernel/src/surface/offset_surface.rs b/crates/solid
      }
      let uv = *uv_out;
      if domain.contains_point(uv, 0.0) || have.contains_point(uv, 0.0) {
+@@ -5173,7 +5174,7 @@
+         self.off.approx_eq(k, &Surface::from(other.off.clone()))
+     }
+ 
+-    fn knots(
++    fn knots_with_nurb(
+         &self,
+         k: &Kernel,
+         param: SurfParamType,
+diff -ruN a/crates/solidcore-kernel/src/surface/surf_of_extrusion/p1.rs b/crates/solidcore-kernel/src/surface/surf_of_extrusion/p1.rs
+--- a/crates/solidcore-kernel/src/surface/surf_of_extrusion/p1.rs
++++ b/crates/solidcore-kernel/src/surface/surf_of_extrusion/p1.rs
+@@ -3275,7 +3275,7 @@
+         for param in [SurfParamType::U, SurfParamType::V] {
+             let want = made.knots(param, None).unwrap();
+             assert_eq!(
+-                SurfaceEvaluate::knots(&surf, &k, param, None).unwrap(),
++                SurfaceEvaluate::knots_with_nurb(&surf, &k, param, None).unwrap(),
+                 want
+             );
+         }
 diff -ruN a/crates/solidcore-kernel/src/surface/surf_of_revolution/p3.rs b/crates/solidcore-kernel/src/surface/surf_of_revolution/p3.rs
 --- a/crates/solidcore-kernel/src/surface/surf_of_revolution/p3.rs
 +++ b/crates/solidcore-kernel/src/surface/surf_of_revolution/p3.rs
@@ -541,6 +1083,299 @@ diff -ruN a/crates/solidcore-kernel/src/surface/surf_of_revolution/p3.rs b/crate
      other_uv_domain: &Extent2d,
      approx_tol_3d: Option<f64>,
      contact_tol: f64,
+diff -ruN a/crates/solidcore-kernel/src/surface/surface/p2.rs b/crates/solidcore-kernel/src/surface/surface/p2.rs
+--- a/crates/solidcore-kernel/src/surface/surface/p2.rs
++++ b/crates/solidcore-kernel/src/surface/surface/p2.rs
+@@ -5934,7 +5934,8 @@
+     /// # Errors
+     ///
+     /// Those of the knot query.
+-    fn knots(
++    /// (the port's name, and not `knots`: another method of a surface has that)
++    fn knots_with_nurb(
+         &self,
+         k: &Kernel,
+         param: SurfParamType,
+@@ -6093,7 +6094,7 @@
+         )
+     }
+ 
+-    fn knots(
++    fn knots_with_nurb(
+         &self,
+         k: &Kernel,
+         param: SurfParamType,
+@@ -6248,7 +6249,7 @@
+         Self::evaluate_point(self, uv)
+     }
+ 
+-    fn knots(
++    fn knots_with_nurb(
+         &self,
+         _k: &Kernel,
+         param: SurfParamType,
+diff -ruN a/crates/solidcore-kernel/src/surface/surface/p3.rs b/crates/solidcore-kernel/src/surface/surface/p3.rs
+--- a/crates/solidcore-kernel/src/surface/surface/p3.rs
++++ b/crates/solidcore-kernel/src/surface/surface/p3.rs
+@@ -1186,13 +1186,13 @@
+     ///
+     /// As [`Surface::cover_coincident_surface_deferring_trims`], with those of the
+     /// context.
+-    pub fn cover_coincident_surface_deferring_trims_with_context<O: SolutionObject>(
++    pub fn cover_coincident_surface_deferring_trims_with_context<'c, O: SolutionObject + 'c>(
+         &mut self,
+         k: &Kernel,
+         other: &Surface,
+         tol: f64,
+         other_domain: Option<&Extent2d>,
+-        context: (&mut dyn SurfaceSolveContext<O>, Option<O>),
++        context: (&'c mut (dyn SurfaceSolveContext<O> + 'c), Option<O>),
+         across_wrapped_seams: bool,
+     ) -> Result<CoverCoincident> {
+         // Expand our domain, for the scope of this routine.
+@@ -1216,13 +1216,13 @@
+ 
+     /// The body of [`Surface::cover_coincident_surface_deferring_trims`] with out-of-bounds
+     /// evaluation on.
+-    fn cover_coincident_surface_inner<O: SolutionObject>(
++    fn cover_coincident_surface_inner<'c, O: SolutionObject + 'c>(
+         &mut self,
+         k: &Kernel,
+         other: &Surface,
+         tol: f64,
+         other_domain: Option<&Extent2d>,
+-        mut context: Option<(&mut dyn SurfaceSolveContext<O>, Option<O>)>,
++        mut context: Option<(&'c mut (dyn SurfaceSolveContext<O> + 'c), Option<O>)>,
+         across_wrapped_seams: bool,
+     ) -> Result<CoverCoincident> {
+         // the statuses SMLib drops here are passed on, as the fork (WR-663,
+diff -ruN a/crates/solidcore-kernel/src/surface/surface/p4.rs b/crates/solidcore-kernel/src/surface/surface/p4.rs
+--- a/crates/solidcore-kernel/src/surface/surface/p4.rs
++++ b/crates/solidcore-kernel/src/surface/surface/p4.rs
+@@ -1837,12 +1837,12 @@
+     }
+ 
+     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+-    fn global_point_solve_in<O: SolutionObject>(
++    fn global_point_solve_in<'c, O: SolutionObject + 'c>(
+         &self,
+         k: &Kernel,
+         surface: Option<O>,
+         cache: Option<&crate::surface::surface_cache::SurfaceCache<O>>,
+-        mut context: Option<&mut dyn super::p1::SurfaceSolveContext<O>>,
++        mut context: Option<&'c mut (dyn super::p1::SurfaceSolveContext<O> + 'c)>,
+         uv_domain: &Extent2d,
+         op: SolverOperation,
+         test_point: Point3,
+diff -ruN a/crates/solidcore-kernel/src/surface/surface/p7.rs b/crates/solidcore-kernel/src/surface/surface/p7.rs
+--- a/crates/solidcore-kernel/src/surface/surface/p7.rs
++++ b/crates/solidcore-kernel/src/surface/surface/p7.rs
+@@ -1718,12 +1718,12 @@
+     }
+ 
+     #[allow(clippy::too_many_arguments)]
+-    pub(crate) fn global_point_solve_0_in<O: SolutionObject>(
++    pub(crate) fn global_point_solve_0_in<'c, O: SolutionObject + 'c>(
+         &self,
+         k: &Kernel,
+         surface: O,
+         cache: Option<&SurfaceCache<O>>,
+-        context: Option<&mut dyn SurfaceSolveContext<O>>,
++        context: Option<&'c mut (dyn SurfaceSolveContext<O> + 'c)>,
+         point_test_off: bool,
+         uv_domain: &Extent2d,
+         op: SolverOperation,
+@@ -1759,12 +1759,12 @@
+     ///
+     /// As [`Surface::global_point_solve_0`].
+     #[allow(clippy::too_many_arguments)]
+-    pub(crate) fn global_point_solve_0_answer_in<O: SolutionObject>(
++    pub(crate) fn global_point_solve_0_answer_in<'c, O: SolutionObject + 'c>(
+         &self,
+         k: &Kernel,
+         surface: O,
+         cache: Option<&SurfaceCache<O>>,
+-        mut context: Option<&mut dyn SurfaceSolveContext<O>>,
++        mut context: Option<&'c mut (dyn SurfaceSolveContext<O> + 'c)>,
+         point_test_off: bool,
+         uv_domain: &Extent2d,
+         op: SolverOperation,
+@@ -1933,8 +1933,8 @@
+         mut context: Option<&mut dyn SurfaceSolveContext<O>>,
+     ) -> Result<SolutionArray<O>> {
+         // get target cache locals (NER: a cache that cannot be built or has no tree)
+-        let surface_cache = match context.as_deref_mut() {
+-            Some(context) => solve_surface_cache_with(k, self, handles[1], context)?,
++        let surface_cache = match &mut context {
++            Some(context) => solve_surface_cache_with(k, self, handles[1], &mut **context)?,
+             None => solve_surface_cache(k, self, handles[1])?,
+         };
+         let surface_tree = surface_cache.tree().ok_or_else(|| {
+@@ -2138,12 +2138,12 @@
+         mut context: Option<&mut dyn SurfaceSolveContext<O>>,
+     ) -> Result<(SolutionArray<O>, Vec<SolutionNodes>)> {
+         // both surface caches and trees (NER)
+-        let (cache1, cache2) = match context.as_deref_mut() {
++        let (cache1, cache2) = match &mut context {
+             Some(context) => {
+-                let cache1 = solve_surface_cache_with(k, self, handles[0], context)?;
++                let cache1 = solve_surface_cache_with(k, self, handles[0], &mut **context)?;
+                 (
+                     cache1,
+-                    solve_surface_cache_with(k, other, handles[1], context)?,
++                    solve_surface_cache_with(k, other, handles[1], &mut **context)?,
+                 )
+             }
+             None => (
+diff -ruN a/crates/solidcore-kernel/src/surface/surface/p8.rs b/crates/solidcore-kernel/src/surface/surface/p8.rs
+--- a/crates/solidcore-kernel/src/surface/surface/p8.rs
++++ b/crates/solidcore-kernel/src/surface/surface/p8.rs
+@@ -1862,12 +1862,12 @@
+     /// # Errors
+     /// Those of the line solve, cache preparation and trimmed point classification.
+     #[allow(clippy::too_many_arguments)]
+-    pub fn global_line_intersect_with_context<O: SolutionObject>(
++    pub fn global_line_intersect_with_context<'c, O: SolutionObject + 'c>(
+         &self,
+         k: &Kernel,
+         surface: Option<O>,
+         cache: Option<&mut SurfaceCache<O>>,
+-        context: &mut dyn SurfaceSolveContext<O>,
++        context: &'c mut (dyn SurfaceSolveContext<O> + 'c),
+         uv_domain: &Extent2d,
+         line_point: Point3,
+         line_vector: Vec3,
+@@ -1901,12 +1901,12 @@
+     ///
+     /// Those of the kind's body.
+     #[allow(clippy::too_many_arguments)]
+-    pub(crate) fn global_line_intersect_under<O: SolutionObject>(
++    pub(crate) fn global_line_intersect_under<'c, O: SolutionObject + 'c>(
+         &self,
+         k: &Kernel,
+         surface: Option<O>,
+         cache: Option<&mut SurfaceCache<O>>,
+-        context: Option<&mut dyn SurfaceSolveContext<O>>,
++        context: Option<&'c mut (dyn SurfaceSolveContext<O> + 'c)>,
+         modes: Option<SolveModes>,
+         uv_domain: &Extent2d,
+         line_point: Point3,
+@@ -2140,12 +2140,12 @@
+         )
+     }
+ 
+-    fn global_line_intersect_held_from<O: SolutionObject>(
++    fn global_line_intersect_held_from<'c, O: SolutionObject + 'c>(
+         &self,
+         k: &Kernel,
+         surface: O,
+         held: &mut HeldSolveCache<O>,
+-        context: Option<&mut dyn SurfaceSolveContext<O>>,
++        context: Option<&'c mut (dyn SurfaceSolveContext<O> + 'c)>,
+         uv_domain: &Extent2d,
+         line_point: Point3,
+         line_vector: Vec3,
+@@ -2238,12 +2238,12 @@
+     /// The body of [`Surface::base_global_line_intersect_in`] with the cache from
+     /// `source`, the solve running in `modes` (`None`: the cache's own).
+     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+-    fn base_global_line_intersect_from<O: SolutionObject>(
++    fn base_global_line_intersect_from<'c, O: SolutionObject + 'c>(
+         &self,
+         k: &Kernel,
+         surface: Option<O>,
+         source: LineCacheSource<'_, O>,
+-        mut context: Option<&mut dyn SurfaceSolveContext<O>>,
++        mut context: Option<&'c mut (dyn SurfaceSolveContext<O> + 'c)>,
+         modes: Option<SolveModes>,
+         uv_domain: &Extent2d,
+         line_point: Point3,
+@@ -2943,12 +2943,12 @@
+     ///
+     /// Those of [`Surface::global_curve_intersect`].
+     #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+-    pub(crate) fn global_curve_intersect_from<O: SolutionObject>(
++    pub(crate) fn global_curve_intersect_from<'c, O: SolutionObject + 'c>(
+         &self,
+         k: &Kernel,
+         handles: [Option<O>; 2],
+         mut cache: Option<&mut SurfaceCache<O>>,
+-        mut context: Option<&mut dyn SurfaceSolveContext<O>>,
++        mut context: Option<&'c mut (dyn SurfaceSolveContext<O> + 'c)>,
+         modes: Option<SolveModes>,
+         uv_domain: &Extent2d,
+         curve: &Curve,
+@@ -2966,25 +2966,37 @@
+             // call found before failing stays in the solutions)
+             let mut sols: SolutionArray<O> = SolutionArray::new();
+             let solve = if let Some(context) = context {
+-                let point_solve = if point_test_off {
+-                    Self::global_point_solve_into_with_context_point_test_off
++                // Each by its name: the prover takes no pointer to a function at an `O` that may
++                // borrow.
++                if point_test_off {
++                    self.global_point_solve_into_with_context_point_test_off(
++                        k,
++                        surface_handle,
++                        cache.as_deref(),
++                        context,
++                        uv_domain,
++                        SolverOperation::Intersect,
++                        pnt,
++                        distance_tolerance,
++                        None,
++                        SolutionRequested::Single,
++                        &mut sols,
++                    )
+                 } else {
+-                    Self::global_point_solve_into_with_context
+-                };
+-                point_solve(
+-                    self,
+-                    k,
+-                    surface_handle,
+-                    cache.as_deref(),
+-                    context,
+-                    uv_domain,
+-                    SolverOperation::Intersect,
+-                    pnt,
+-                    distance_tolerance,
+-                    None,
+-                    SolutionRequested::Single,
+-                    &mut sols,
+-                )
++                    self.global_point_solve_into_with_context(
++                        k,
++                        surface_handle,
++                        cache.as_deref(),
++                        context,
++                        uv_domain,
++                        SolverOperation::Intersect,
++                        pnt,
++                        distance_tolerance,
++                        None,
++                        SolutionRequested::Single,
++                        &mut sols,
++                    )
++                }
+             } else {
+                 self.global_point_solve_into::<O>(
+                     k,
+@@ -3330,12 +3342,12 @@
+     /// drop's trace gets the surface's cache (`smsurf_GetSurfaceCache`: the face's,
+     /// through a face-aware context).
+     #[allow(clippy::too_many_arguments)] // the solve's operands and options
+-    fn coincident_drop<'c, O: SolutionObject>(
++    fn coincident_drop<'b, 'c: 'b, O: SolutionObject + 'c>(
+         &self,
+         k: &Kernel,
+         surface_handle: Option<O>,
+         cache: Option<&mut SurfaceCache<O>>,
+-        mut context: Option<&mut (dyn SurfaceSolveContext<O> + 'c)>,
++        mut context: Option<&'b mut (dyn SurfaceSolveContext<O> + 'c)>,
+         uv_domain: &Extent2d,
+         curve: &Curve,
+         interval: &Extent1d,
 diff -ruN a/crates/solidcore-kernel/src/topology/brep/p10.rs b/crates/solidcore-kernel/src/topology/brep/p10.rs
 --- a/crates/solidcore-kernel/src/topology/brep/p10.rs
 +++ b/crates/solidcore-kernel/src/topology/brep/p10.rs

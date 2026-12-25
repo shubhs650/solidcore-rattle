@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p8` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::intersect::curve_class::p8::*;
+pub use ::solidcore_geometry9::intersect::curve_class::p8::*;
 
 use super::p1::EVAL_1ST;
 use crate::curve::crv_on_surf::CrvOnSurf;
@@ -36,6 +36,7 @@ use crate::surface::volume::{Discontinuities3d, Volume};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::error::SM_ERR;

@@ -27,6 +27,9 @@
 // Harness code: the input builders index their own freshly sized arrays; a panic
 // would fail the case (runner panics are caught).
 #![allow(clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -61,13 +64,12 @@ struct CurIn {
 }
 
 impl ::serde::Serialize for CurIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CurIn", 3)?;
-        __state.serialize_field("n", &self.n)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("knots", &self.knots)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "n", &self.n)?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "knots", &self.knots)?;
+        __sink.close_object()
     }
 }
 
@@ -158,96 +160,89 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::EndDerivs { pts, p, ds, de, par, cur } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6 + usize::from(!Option::is_none(cur)))?;
-                __state.serialize_field("op", &"end_derivs")?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("ds", ds)?;
-                __state.serialize_field("de", de)?;
-                __state.serialize_field("par", par)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"end_derivs")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "ds", ds)?;
+                ::serde::ser::entry(__sink, "de", de)?;
+                ::serde::ser::entry(__sink, "par", par)?;
                 if !Option::is_none(cur) {
-                    __state.serialize_field("cur", cur)?;
+                    ::serde::ser::entry(__sink, "cur", cur)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
             Inputs::CubicSpline { pts, ds, de, par } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"cubic_spline")?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("ds", ds)?;
-                __state.serialize_field("de", de)?;
-                __state.serialize_field("par", par)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"cubic_spline")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "ds", ds)?;
+                ::serde::ser::entry(__sink, "de", de)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                __sink.close_object()
             }
             Inputs::FirstDerivs { pts, d, p, vec, par } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"first_derivs")?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("d", d)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("vec", vec)?;
-                __state.serialize_field("par", par)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"first_derivs")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "d", d)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "vec", vec)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                __sink.close_object()
             }
             Inputs::KnotsAndTangents { pts, u, tan, ts, te, der, knots, per, p } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 8 + usize::from(!Option::is_none(u)) + usize::from(!Option::is_none(knots)))?;
-                __state.serialize_field("op", &"knots_and_tangents")?;
-                __state.serialize_field("pts", pts)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"knots_and_tangents")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
                 if !Option::is_none(u) {
-                    __state.serialize_field("u", u)?;
+                    ::serde::ser::entry(__sink, "u", u)?;
                 }
-                __state.serialize_field("tan", tan)?;
-                __state.serialize_field("ts", ts)?;
-                __state.serialize_field("te", te)?;
-                __state.serialize_field("der", der)?;
+                ::serde::ser::entry(__sink, "tan", tan)?;
+                ::serde::ser::entry(__sink, "ts", ts)?;
+                ::serde::ser::entry(__sink, "te", te)?;
+                ::serde::ser::entry(__sink, "der", der)?;
                 if !Option::is_none(knots) {
-                    __state.serialize_field("knots", knots)?;
+                    ::serde::ser::entry(__sink, "knots", knots)?;
                 }
-                __state.serialize_field("per", per)?;
-                __state.serialize_field("p", p)?;
-                __state.end()
+                ::serde::ser::entry(__sink, "per", per)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                __sink.close_object()
             }
             Inputs::ClosedConditions { pts, p, d, k, par } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5 + usize::from(!Option::is_none(d)))?;
-                __state.serialize_field("op", &"closed_conditions")?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("p", p)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"closed_conditions")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "p", p)?;
                 if !Option::is_none(d) {
-                    __state.serialize_field("d", d)?;
+                    ::serde::ser::entry(__sink, "d", d)?;
                 }
-                __state.serialize_field("k", k)?;
-                __state.serialize_field("par", par)?;
-                __state.end()
+                ::serde::ser::entry(__sink, "k", k)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                __sink.close_object()
             }
             Inputs::HighDerivs { pts, p, ds, de, par } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"high_derivs")?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("ds", ds)?;
-                __state.serialize_field("de", de)?;
-                __state.serialize_field("par", par)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"high_derivs")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "ds", ds)?;
+                ::serde::ser::entry(__sink, "de", de)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                __sink.close_object()
             }
             Inputs::HighDerivsParams { pts, p, ds, de, par } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 6)?;
-                __state.serialize_field("op", &"high_derivs_params")?;
-                __state.serialize_field("pts", pts)?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("ds", ds)?;
-                __state.serialize_field("de", de)?;
-                __state.serialize_field("par", par)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"high_derivs_params")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "ds", ds)?;
+                ::serde::ser::entry(__sink, "de", de)?;
+                ::serde::ser::entry(__sink, "par", par)?;
+                __sink.close_object()
             }
         }
     }

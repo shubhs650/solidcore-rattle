@@ -1,0 +1,227 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The next float after x is above every number that rounds to x or to less.
+from Prim.Native.Nat use suc, zero, ℕ, ◌%◌, ◌*◌, ◌+◌, ◌/◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.cad_geom.specs.Lemmas.Fields use digits_by_field, digits_of_small, finite_field, steps_are
+from Rattle.cad_geom.specs.Lemmas.Signs use split
+from Rattle.cad_geom.specs.Words use IsAbove, IsBelow, exponent_of
+from Rattle.core.specs.Numbers.F64.Methods use IsNextUp, rank, zero as nought
+from RattleFloats.Proofs.Compare use eq_iff
+from RattleFloats.Proofs.Exact use fl-val
+from RattleFloats.Proofs.FloatOps use neg_val
+from RattleFloats.Ordered use root_slack
+from RattleFloats.Proofs.Held use fl_nearest
+from RattleFloats.Proofs.Patterns use steps
+from RattleFloats.Proofs.Rounding use fl-neg, fl_mono, step-suc, step_mono
+from RattleFloats.Solve.Rat use atom, follows, lin, multiple, ◌&◌
+from RattleFloats.Value use IsFinite, fl, signed, step, val
+from RattleIeee.Bits use to_bits
+from RattleIeee.Compare use eq, lt
+from RattleIeee.Float use Float, binary64, fin, inf, is_sign_negative, nan, with_sign
+from RattleIeee.Float use neg as neg_float
+from RattleIntegers.Integer use negsuc, pos, ◌+ℤ◌
+from RattleSep.Proofs.Ieee.Bits use to_bits-lt
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Fits use neg-fits
+from RattleSep.Proofs.Ieee.Numbers use is_true
+from RattleTriples.Tests use T
+from reals.Rational.Rat use nat, neg, ℚ, 𝟘, ◌//◌
+use reals.Rational.Rat as Q
+from reals.Rational.RatLaws use nat-add, stable, ≤_dec, ℚ_algebra
+from reals.Solver.Order use abs_of_nonneg, neg-≤-abs
+from std.Bool use Bool, cond, false, false≢true, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- A float's size by all its bits but the sign
+
+abbrev pub size_bits : Float → ℕ
+size_bits x = to_bits binary64 x % 2 ^ 63
+
+-- The size is n steps, each 2 ^ k times the least one.
+abbrev pub Digits : (bits k n : ℕ) → Type 0
+Digits bits k n = (n < 2 ^ 53) × ((k ≡ 0) ⊎ (2 ^ 52 ≤ n)) × (bits ≡ k * 2 ^ 52 + n)
+
+by_field : (x : Float) → T (fits binary64 x) → IsFinite x → (field : ℕ) → exponent_of x ≡ field
+    → (k : ℕ) × (n : ℕ) × Digits (size_bits x) k n × (val (with_sign false x) ≡ steps n k)
+by_field x fit fine zero is =
+    let few : to_bits binary64 x % 2 ^ 52 < 2 ^ 53 = omega in
+    let whole : size_bits x ≡ 0 * 2 ^ 52 + to_bits binary64 x % 2 ^ 52 = omega (is, to_bits-lt binary64 x fit) in
+    let once : to_bits binary64 x % 2 ^ 52 ≡ to_bits binary64 x % 2 ^ 52 * 2 ^ 0 = omega in
+    (0, to_bits binary64 x % 2 ^ 52, (few, inl refl, whole),
+      digits_of_small x fit is ∙ ap (λ (m : ℕ). m // (2 ^ 1074)) once ∙ sym (steps_are (to_bits binary64 x % 2 ^ 52) 0))
+by_field x fit fine (suc k) is =
+    let below : k ≤ 2045 = omega (finite_field x fit fine, is) in
+    let few : 2 ^ 52 + to_bits binary64 x % 2 ^ 52 < 2 ^ 53 = omega in
+    let whole : size_bits x ≡ k * 2 ^ 52 + (2 ^ 52 + to_bits binary64 x % 2 ^ 52) =
+      omega (is, to_bits-lt binary64 x fit) in
+    (k, 2 ^ 52 + to_bits binary64 x % 2 ^ 52, (few, inr omega, whole), (digits_by_field x k fit is below).1)
+
+pub magnitude : (x : Float) → T (fits binary64 x) → IsFinite x
+    → (k : ℕ) × (n : ℕ) × Digits (size_bits x) k n × (val (with_sign false x) ≡ steps n k)
+magnitude x fit fine = by_field x fit fine (exponent_of x) refl
+
+-- At least the least step of all.
+pub farther : (a b k n l m : ℕ) → Digits a k n → Digits b l m → b ≡ suc a
+    → Q.◌≤◌ (Q.◌+◌ (steps n k) (step binary64 0)) (steps m l)
+farther a b k n l m (n_few, n_full, a_is) (m_few, m_full, b_is) next =
+    let cases : ((l ≡ k) × (m ≡ n + 1)) ⊎ ((l ≡ suc k) × (n + 1 ≡ 2 ^ 53) × (m ≡ 2 ^ 52)) = omega in
+    elim cases [
+      | inl (same, more) ↦
+          let whole : nat m ≡ Q.◌+◌ (nat n) (nat 1) = ap nat more ∙ nat-add n 1 in
+          subst (λ l. Q.◌≤◌ (Q.◌+◌ (steps n k) (step binary64 0)) (steps m l)) (sym same)
+            (subst (λ (q : ℚ). Q.◌≤◌ (Q.◌+◌ (steps n k) (step binary64 0)) (Q.◌*◌ q (step binary64 k))) (sym whole)
+              (lin (step_mono binary64 0 k omega) (reify atom) unfold follows in tt))
+      | inr (up, full, least) ↦
+          let whole : Q.◌+◌ (nat n) (nat 1) ≡ nat (2 ^ 53) = sym (nat-add n 1) ∙ ap nat full in
+          subst (λ l. Q.◌≤◌ (Q.◌+◌ (steps n k) (step binary64 0)) (steps m l)) (sym up)
+            (subst (λ m. Q.◌≤◌ (Q.◌+◌ (steps n k) (step binary64 0)) (steps m (suc k))) (sym least)
+              (subst (λ (q : ℚ). Q.◌≤◌ (Q.◌+◌ (steps n k) (step binary64 0)) (Q.◌*◌ (nat (2 ^ 52)) q)) (sym (step-suc binary64 k))
+                (lin (step_mono binary64 0 k omega & multiple (step binary64 k) whole) (reify atom) unfold follows in tt)))
+    ]
+
+-- ---- The next float
+
+-- Its place in the order by bits says its sign and its size.
+place_is : (x : Float) (size : ℕ) → rank binary64 x ≡ pos size → (is_sign_negative x ≡ false) × (size_bits x ≡ size)
+place_is x size is = by_sign (is_sign_negative x) is
+  where
+    by_sign : (s : Bool) → cond s (negsuc (size_bits x)) (pos (size_bits x)) ≡ pos size
+        → (s ≡ false) × (size_bits x ≡ size)
+    by_sign true never = absurd (cc only never)
+    by_sign false same = (refl, cc only same)
+
+place_below : (x : Float) (size : ℕ) → rank binary64 x ≡ negsuc size → (is_sign_negative x ≡ true) × (size_bits x ≡ size)
+place_below x size is = by_sign (is_sign_negative x) is
+  where
+    by_sign : (s : Bool) → cond s (negsuc (size_bits x)) (pos (size_bits x)) ≡ negsuc size
+        → (s ≡ true) × (size_bits x ≡ size)
+    by_sign true same = (refl, cc only same)
+    by_sign false never = absurd (cc only never)
+
+-- One of these: up from zero, away from it, or towards it.
+abbrev pub Moves : (x next : Float) → Type 0
+Moves x next =
+    ((val x ≡ 𝟘) × (is_sign_negative next ≡ false) × (size_bits next ≡ 1))
+    ⊎ ((is_sign_negative x ≡ false) × (is_sign_negative next ≡ false) × (size_bits next ≡ suc (size_bits x)))
+    ⊎ ((is_sign_negative x ≡ true) × (is_sign_negative next ≡ true) × (size_bits x ≡ suc (size_bits next)))
+
+has_next : (x : Float) → IsFinite x → lt x (inf false) ≡ true
+has_next (fin _ _ _) _ = refl
+has_next (nan _ _ _) never = absurd never
+has_next (inf _) never = absurd never
+
+from_negative : (n : ℕ) → negsuc (suc n) +ℤ pos 1 ≡ negsuc n
+from_negative n = grind_qf
+
+none_at_zero : (x : Float) → T (fits binary64 x) → IsFinite x → size_bits x ≡ 0 → val x ≡ 𝟘
+none_at_zero x fit fine none =
+    let (k, n, (few, full, whole), value) = magnitude x fit fine in
+    let nothing : n ≡ 0 = omega in
+    let size : val (with_sign false x) ≡ 𝟘 =
+      value ∙ ap (λ n. steps n k) nothing ∙ lin tt (reify atom) unfold follows in tt in
+    split x fine ∙ ap (signed (is_sign_negative x)) size ∙ either (is_sign_negative x)
+  where
+    either : (s : Bool) → signed s 𝟘 ≡ 𝟘
+    either true = lin tt (reify atom) unfold follows in tt
+    either false = refl
+
+nought_value : 𝟘 ≡ val nought
+unfolding reals.Rational.Rat.◌//◌ val
+nought_value = refl
+
+pub moves : (x next : Float) → T (fits binary64 x) → IsFinite x → IsNextUp binary64 x next → Moves x next
+moves x next fit fine up = by_zero (eq x nought) refl (subst (λ b. cond b (rank binary64 next ≡ rank binary64 (cond (eq x nought) nought x) +ℤ pos 1) (next ≡ x)) (has_next x fine) up)
+  where
+    by_sign : (s : Bool) → is_sign_negative x ≡ s → (n : ℕ) → size_bits x ≡ n → eq x nought ≡ false
+        → rank binary64 next ≡ cond s (negsuc n) (pos n) +ℤ pos 1 → Moves x next
+    by_sign false sign n size _ is =
+        let (after, more) = place_is next (n + 1) is in
+        inr (inl (sign, after, omega only (more, size)))
+    by_sign true sign zero size never _ =
+        let same : eq x nought ≡ true = is_true _ ((eq_iff x nought fine tt).1 (none_at_zero x fit fine size ∙ nought_value)) in
+        absurd (false≢true (sym never ∙ same))
+    by_sign true sign (suc n) size _ is =
+        let (after, less) = place_below next n (is ∙ from_negative n) in
+        inr (inr (sign, after, omega only (size, less)))
+    by_zero : (z : Bool) → eq x nought ≡ z → rank binary64 next ≡ rank binary64 (cond z nought x) +ℤ pos 1 → Moves x next
+    by_zero true zero_is is =
+        let (after, one) = place_is next 1 is in
+        inl ((eq_iff x nought fine tt).0 (subst T (sym zero_is) tt) ∙ sym nought_value, after, one)
+    by_zero false other is = by_sign (is_sign_negative x) refl (size_bits x) refl other is
+
+-- So it is above, by the least step or more.
+rises : (x next : Float) → T (fits binary64 x) → T (fits binary64 next) → IsFinite x → IsFinite next → Moves x next
+    → Q.◌≤◌ (Q.◌+◌ (val x) (step binary64 0)) (val next)
+rises x next fit next_fit fine next_fine move =
+    let (k, n, digits, value) = magnitude x fit fine in
+    let (l, m, digits', value') = magnitude next next_fit next_fine in
+    let x_is = split x fine in
+    let next_is = split next next_fine in
+    elim move [
+      | inl (none, after, one) ↦
+          let few : m < 2 ^ 53 = digits'.0 in
+          let full : (l ≡ 0) ⊎ (2 ^ 52 ≤ m) = digits'.1 in
+          let whole : size_bits next ≡ l * 2 ^ 52 + m = digits'.2 in
+          let single : m ≡ 1 = omega only (few, full, whole, one) in
+          let is : val next ≡ steps 1 l = next_is ∙ ap₂ signed after (value' ∙ ap (λ m. steps m l) single) in
+          lin (none & is & step_mono binary64 0 l omega) (reify atom) unfold follows in tt
+      | inr (inl (sign, after, more)) ↦
+          let less = farther _ _ k n l m digits digits' more in
+          lin (less & (x_is ∙ ap₂ signed sign value) & (next_is ∙ ap₂ signed after value')) (reify atom) unfold follows in tt
+      | inr (inr (sign, after, more)) ↦
+          let less = farther _ _ l m k n digits' digits more in
+          lin (less & (x_is ∙ ap₂ signed sign value) & (next_is ∙ ap₂ signed after value')) (reify atom) unfold follows in tt
+    ]
+
+-- The last float in the order isn't next after a finite one.
+not_last : (x : Float) → T (fits binary64 x) → IsFinite x → Moves x (inf true) → ⊥
+not_last x fit fine move =
+    elim move [
+      | inl (_, never, _) ↦ absurd (cc only never)
+      | inr (inl (_, never, _)) ↦ absurd (cc only never)
+      | inr (inr (_, _, more)) ↦
+          let below = finite_field x fit fine in
+          let top : size_bits (inf true) ≡ 2047 * 2 ^ 52 = refl in
+          omega only (below, top, more, to_bits-lt binary64 x fit)
+    ]
+
+-- q may lie a little beyond the number t that was rounded, as a root does (`root_to_round`).
+pub lets_in : (x next : Float) → T (fits binary64 x) → T (fits binary64 next) → IsFinite x → IsNextUp binary64 x next
+    → (q t : ℚ) → Q.◌≤◌ q (Q.◌+◌ t root_slack) → Q.◌≤◌ (fl binary64 t) (val x) → IsAbove next q
+lets_in x (nan _ _ _) _ _ _ _ _ _ _ _ = tt
+lets_in x (inf false) _ _ _ _ _ _ _ _ = tt
+lets_in x (inf true) fit next_fit fine up _ _ _ _ = absurd (not_last x fit fine (moves x _ fit fine up))
+lets_in x (fin s m e) fit next_fit fine up q t near rounds =
+    stable _ _ λ beyond.
+      let next = fin s m e in
+      let held : fl binary64 (val next) ≡ val next = fl-val binary64 next next_fit tt in
+      let gap = rises x next fit next_fit fine tt (moves x next fit fine up) in
+      elim (≤_dec (val next) t) [
+        | inl past ↦
+            let still : Q.◌≤◌ (val next) (fl binary64 t) =
+              subst (λ y. Q.◌≤◌ y (fl binary64 t)) held (fl_mono binary64 _ _ past) in
+            lin (gap & still & rounds) (reify atom) unfold follows in tt
+        | inr before ↦
+            let size = abs_of_nonneg ℚ_algebra (Q.◌-◌ (val next) t) (lin before (reify atom) unfold follows in tt) in
+            lin (gap & rounds & near & beyond & fl_nearest binary64 t (val next) held & size
+                & neg-≤-abs ℚ_algebra (Q.◌-◌ (fl binary64 t) t))
+              (reify atom) unfold follows in tt
+      ]
+
+pub lets_in_below : (x further : Float) → T (fits binary64 x) → T (fits binary64 further) → IsFinite x
+    → IsNextUp binary64 (neg_float x) further
+    → (q t : ℚ) → Q.◌≤◌ t (Q.◌+◌ q root_slack) → Q.◌≤◌ (val x) (fl binary64 t) → IsBelow (neg_float further) q
+lets_in_below x further fit further_fit fine up q t near rounds =
+    let (x_fine, x_value) = neg_val x fine in
+    turned further q
+      (lets_in (neg_float x) further (neg-fits binary64 x fit) further_fit x_fine up
+        (neg q) (neg t) (lin near (reify atom) unfold follows in tt)
+        (lin (rounds & x_value & fl-neg binary64 t) (reify atom) unfold follows in tt))
+  where
+    turned : (y : Float) (q : ℚ) → IsAbove y (neg q) → IsBelow (neg_float y) q
+    turned (nan _ _ _) _ _ = tt
+    turned (inf false) _ _ = tt
+    turned (inf true) _ never = absurd never
+    turned (fin s m e) q above =
+        lin (above & (neg_val (fin s m e) tt).1) (reify atom) unfold follows in tt

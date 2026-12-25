@@ -122,6 +122,9 @@
 //! The taper pipe threads R, NPT and NPTF have no limits of size: a taper thread is toleranced by where its gauge
 //! comes to rest. Their classes are listed, [`Thread::limits`] refuses them, and [`Thread::taper`] gives the
 //! family's [`pipe::Taper`] instead.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use core::fmt;
 

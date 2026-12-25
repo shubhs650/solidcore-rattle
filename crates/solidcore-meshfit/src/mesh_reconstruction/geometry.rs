@@ -2,6 +2,9 @@
 //! Coordinates and planar geometry for mesh reconstruction.
 //!
 //! Deviations: no upstream counterpart. No recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore_kernel::Result;
 use solidcore_kernel::eval::Frame;

@@ -13,6 +13,9 @@
 //! lifted onto a surface (a file read as `SmBSplineSurface::ReadFromFile` does, or a
 //! patch / plane / torus as above) over its natural or a given domain and interval; the
 //! status, `rdMaxDistToSurf` and the whole lifted curve are compared.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 use crate::{Case, CaseContext, HarnessError, Output, Rng, UnitDiff};
 use serde_json::Value;
 use solidcore::curve::curve::p2::BSPLINE_CURVE_TYPE;
@@ -59,13 +62,12 @@ struct SurfaceIn {
 }
 
 impl ::serde::Serialize for SurfaceIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SurfaceIn", 3)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("net", &self.net)?;
-        __state.serialize_field("domain", &self.domain)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "net", &self.net)?;
+        ::serde::ser::entry(__sink, "domain", &self.domain)?;
+        __sink.close_object()
     }
 }
 
@@ -110,18 +112,17 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 8)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("b", &self.b)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("guesses", &self.guesses)?;
-        __state.serialize_field("plane_normal", &self.plane_normal)?;
-        __state.serialize_field("previous_uv", &self.previous_uv)?;
-        __state.serialize_field("boundary_testing", &self.boundary_testing)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "b", &self.b)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "guesses", &self.guesses)?;
+        ::serde::ser::entry(__sink, "plane_normal", &self.plane_normal)?;
+        ::serde::ser::entry(__sink, "previous_uv", &self.previous_uv)?;
+        ::serde::ser::entry(__sink, "boundary_testing", &self.boundary_testing)?;
+        __sink.close_object()
     }
 }
 
@@ -208,18 +209,19 @@ enum LiftSurfaceIn {
 }
 
 impl ::serde::Serialize for LiftSurfaceIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             LiftSurfaceIn::File { file, domain } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LiftSurfaceIn", 1 + usize::from(!Option::is_none(domain)))?;
-                __state.serialize_field("file", file)?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "file", file)?;
                 if !Option::is_none(domain) {
-                    __state.serialize_field("domain", domain)?;
+                    ::serde::ser::entry(__sink, "domain", domain)?;
                 }
-                __state.end()
+                __sink.close_object()
             }
-            LiftSurfaceIn::Inline(__field0) => ::serde::Serialize::serialize(__field0, __serializer),
+            LiftSurfaceIn::Inline(__field0) => {
+                ::serde::Serialize::to_sink(__field0, __sink)
+            }
         }
     }
 }
@@ -271,21 +273,19 @@ enum LiftCurveIn {
 }
 
 impl ::serde::Serialize for LiftCurveIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             LiftCurveIn::File { file } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LiftCurveIn", 1)?;
-                __state.serialize_field("file", file)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                __sink.close_object()
             }
             LiftCurveIn::Inline { degree, cpts, knots } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("LiftCurveIn", 3)?;
-                __state.serialize_field("degree", degree)?;
-                __state.serialize_field("cpts", cpts)?;
-                __state.serialize_field("knots", knots)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "degree", degree)?;
+                ::serde::ser::entry(__sink, "cpts", cpts)?;
+                ::serde::ser::entry(__sink, "knots", knots)?;
+                __sink.close_object()
             }
         }
     }
@@ -351,18 +351,17 @@ struct LiftInputs {
 }
 
 impl ::serde::Serialize for LiftInputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("LiftInputs", 5 + usize::from(!Option::is_none(&self.interval)))?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("surface", &self.surface)?;
-        __state.serialize_field("curve", &self.curve)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "surface", &self.surface)?;
+        ::serde::ser::entry(__sink, "curve", &self.curve)?;
         if !Option::is_none(&self.interval) {
-            __state.serialize_field("interval", &self.interval)?;
+            ::serde::ser::entry(__sink, "interval", &self.interval)?;
         }
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("skip_continuity_checks", &self.skip_continuity_checks)?;
-        __state.end()
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "skip_continuity_checks", &self.skip_continuity_checks)?;
+        __sink.close_object()
     }
 }
 
@@ -1076,6 +1075,9 @@ fn generate_lift(rng: &mut Rng) -> Option<Value> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore::nurbs::b_spline_surface::SurfParamType;
     use solidcore::surface::surface::p2::SurfaceKind;

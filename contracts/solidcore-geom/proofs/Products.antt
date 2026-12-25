@@ -1,0 +1,198 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The error-free product of two floats.
+from Prim.Native.Nat use suc, zero, ℕ, ◌^◌
+from Rattle.solidcore_geom.crate.proofs.Pairs use Gave, as_finite, fine_if, made_value
+from Rattle.solidcore_geom.crate.proofs.Residual use apart, bounded, error_held
+from Rattle.solidcore_geom.specs use Expands, IsMultiple, MayBeTwoProduct
+from Rattle.core.specs.Numbers.F64.Plain use is_finite
+from RattleFloats.Proofs.ErrorFree use Good-neg, Held-val, canonicalize_finite
+from RattleFloats.Proofs.Compare use eq_iff, le_iff
+from RattleFloats.Proofs.FloatOps use InRange, Made, abs_val, mul_add_val, mul_made
+from RattleFloats.Proofs.Fractions use //_same
+from RattleFloats.Proofs.Exact use zero_or_step
+from RattleFloats.Proofs.Held use Held, full
+from RattleFloats.Proofs.Patterns use Good_in_range
+from RattleFloats.Proofs.Rounding use step-add, step_pos
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌
+from RattleFloats.Value use IsFinite, fl, largest, step, val
+from RattleIeee.Arithmetic use mul, mul_add
+from RattleIeee.Bits use of_bits
+from RattleIeee.Compare use eq, le
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan, with_sign
+use RattleIeee.Float as F
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleSep.Proofs.Ieee.Numbers use eqb-suc-zero
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, nat, ℚ, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌<◌, ◌≤◌
+use reals.Rational.Rat as Q
+from reals.Rational.RatLaws use ℚ_algebra, ≤_trans
+from reals.Solver.Order use abs-neg, abs-≤, ≤-abs, ≤_refl
+from std.Bool use Bool, false, true
+from std.List use [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, ap₂, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+not_large : (s : ℚ) → 𝟘 < s → full binary64 * s ≤ abs 𝟘 → ⊥
+not_large s above large =
+    let none_left : abs 𝟘 ≤ 𝟘 = abs-≤ ℚ_algebra _ _ (≤_refl ℚ_algebra 𝟘) (lin (≤_refl ℚ_algebra 𝟘)
+        (reify atom) unfold follows in tt) in
+    lin (above & large & none_left) (reify atom) unfold follows in tt
+
+-- What is lost in rounding is smaller than a rounded value that isn't zero, so it doesn't overflow.
+left_in_range : (q : ℚ) (j : ℕ) → abs (q - fl binary64 q) < step binary64 j → IsMultiple j (fl binary64 q)
+    → InRange binary64 (fl binary64 q) → full binary64 * step binary64 53 ≤ abs (fl binary64 q)
+    → InRange binary64 (q - fl binary64 q)
+left_in_range q j small whole (low, high) large =
+    let p = fl binary64 q in
+    let d = q - p in
+    let reached : step binary64 j ≤ abs p =
+      elim (zero_or_step binary64 j p whole) [
+        | inl gone ↦ absurd (not_large _ (step_pos binary64 53) (subst (λ z. full binary64 * step binary64 53 ≤ abs z) gone large))
+        | inr reached ↦ reached
+      ] in
+    let size : abs p ≤ largest binary64 = abs-≤ ℚ_algebra _ _ high (lin low (reify atom) unfold follows in tt) in
+    let above : d ≤ abs d = ≤-abs ℚ_algebra d in
+    let below : Q.neg d ≤ abs d = subst (λ z. Q.neg d ≤ z) (abs-neg ℚ_algebra d) (≤-abs ℚ_algebra (Q.neg d)) in
+    (lin (below & small & reached & size) (reify atom) unfold follows in tt,
+      lin (above & small & reached & size) (reify atom) unfold follows in tt)
+
+-- A finite product has finite factors.
+pub factors : (x y : Float) → IsFinite (mul binary64 x y) → IsFinite x × IsFinite y
+factors (fin _ _ _) (fin _ _ _) _ = (tt, tt)
+factors (fin _ zero _) (inf _) never = absurd never
+factors (fin _ (suc n) _) (inf _) h = absurd (rw (eqb-suc-zero n) at h)
+factors (fin _ _ _) (nan _ _ _) never = absurd never
+factors (inf _) (fin _ zero _) never = absurd never
+factors (inf _) (fin _ (suc n) _) h = absurd (rw (eqb-suc-zero n) at h)
+factors (inf _) (inf _) never = absurd never
+factors (inf _) (nan _ _ _) never = absurd never
+factors (nan _ _ _) _ never = absurd never
+
+mod _ (a b p : Float) (a_fit : T (fits binary64 a)) (b_fit : T (fits binary64 b)) (p_fine : IsFinite p)
+    (gave : Gave p (mul binary64 (rounded binary64 a) (rounded binary64 b))) where
+  is_product : p ≡ mul binary64 (canonicalize a) (canonicalize b)
+  is_product = as_finite p _ (gave ∙ ap₂ (mul binary64) (rounded_same binary64 a a_fit) (rounded_same binary64 b b_fit)) p_fine
+
+  pub both_finite : IsFinite a × IsFinite b
+  both_finite = let (a_fine, b_fine) = factors _ _ (subst IsFinite is_product p_fine) in (fine_if a a_fine, fine_if b b_fine)
+
+  pub product_value : val p ≡ fl binary64 (val a * val b)
+  product_value =
+      let (A, B) = both_finite in
+      let own = is_product ∙ ap₂ (mul binary64) (canonicalize_finite a A) (canonicalize_finite b B) in
+      made_value (subst (λ r. Made binary64 r (val a * val b)) (sym own) (mul_made binary64 a b A B)) p_fine
+
+  -- The product and its error, when no digit of the error is lost
+  pub two_product_holds : (e : Float)
+      → T (fits binary64 p)
+      → full binary64 * step binary64 53 ≤ abs (val p)
+      → (InRange binary64 (val a * val b - val p) → IsFinite e × (val e ≡ fl binary64 (val a * val b - val p)))
+      → Expands (e ∷ (p ∷ [])) (val a * val b)
+  two_product_holds e p_fit large residual =
+      let (A, B) = both_finite in
+      let q = val a * val b in
+      let p_is = product_value in
+      let held : Held binary64 (q - fl binary64 q) =
+        error_held (val a) (val b) (Held-val a (A, a_fit)) (Held-val b (B, b_fit))
+          (subst (λ z. full binary64 * step binary64 53 ≤ abs z) p_is large) in
+      let (j, small, whole) = apart q in
+      let (e_fine, e_is) = residual (subst (λ z. InRange binary64 (q - z)) (sym p_is) (left_in_range q j small whole
+        (subst (InRange binary64) p_is (Good_in_range p (p_fine, p_fit)))
+        (subst (λ z. full binary64 * step binary64 53 ≤ abs z) p_is large))) in
+      let exact : val e ≡ q - val p = e_is ∙ subst (λ z. Held binary64 (q - z)) (sym p_is) held in
+      let (k, under) = bounded (val p) in
+      ((e_fine,
+          (j, subst (λ z. abs z < step binary64 j) (sym (exact ∙ ap (λ z. q - z) p_is)) small,
+            (subst (IsMultiple j) (sym p_is) whole, tt)),
+          (p_fine, (k, under, tt), tt)),
+        lin exact (reify atom) unfold follows in tt)
+
+pub residual_value : (a b p r : Float)
+    → T (fits binary64 p)
+    → IsFinite a
+    → IsFinite b
+    → IsFinite p
+    → Gave r (mul_add binary64 a b (F.neg p))
+    → InRange binary64 (val a * val b - val p)
+    → IsFinite r × (val r ≡ fl binary64 (val a * val b - val p))
+residual_value a b p r p_fit A B P gave range =
+    let ((M, _), m_is) = Good-neg p (P, p_fit) in
+    let same : val a * val b + val (F.neg p) ≡ val a * val b - val p = ap (λ z. val a * val b + z) m_is in
+    let (fine, value) = mul_add_val binary64 a b (F.neg p) A B M (subst (InRange binary64) (sym same) range) in
+    let r_fine = fine_if r (subst IsFinite (sym gave) fine) in
+    (r_fine, ap val (as_finite r _ gave r_fine) ∙ value ∙ ap (fl binary64) same)
+
+-- ---- A factor that is zero
+
+pub finite_if : (x : Float) → is_finite x ≡ true → IsFinite x
+finite_if (fin _ _ _) _ = tt
+finite_if (inf _) never = absurd (cc only never)
+finite_if (nan _ _ _) never = absurd (cc only never)
+
+abbrev pub zero_float : Float
+zero_float = of_bits binary64 0
+
+abbrev pub least_exact : Float
+least_exact = of_bits binary64 247697979505377280
+
+pub zero_is : val zero_float ≡ 𝟘
+unfolding val
+zero_is = //_same _ _ _ _ omega omega omega
+
+least_value : val least_exact ≡ (2 ^ 106) // (2 ^ 1074)
+unfolding val
+least_value = //_same _ _ _ _ omega omega omega
+
+least_is : val least_exact ≡ full binary64 * step binary64 53
+least_is = least_value ∙ step-add binary64 53 53
+
+-- What the kernel's test of the rounded product says
+pub large_enough : (p : Float) → IsFinite p → le least_exact (with_sign false p) ≡ true
+    → full binary64 * step binary64 53 ≤ abs (val p)
+large_enough p fine is =
+    let (size_fine, size_is) = abs_val p fine in
+    subst₂ ◌≤◌ least_is size_is ((le_iff least_exact (with_sign false p) tt size_fine).0 (subst T (sym is) tt))
+
+pub no_value : (x : Float) → IsFinite x → eq x zero_float ≡ true → val x ≡ 𝟘
+no_value x fine is = (eq_iff x zero_float fine tt).0 (subst T (sym is) tt) ∙ zero_is
+
+-- Neither an infinity nor a NaN is equal to zero.
+pub no_value_at_all : (x : Float) → eq x zero_float ≡ true → val x ≡ 𝟘
+no_value_at_all (fin s m e) is = no_value (fin s m e) tt is
+no_value_at_all (inf _) is = absurd (cc only is)
+no_value_at_all (nan _ _ _) is = absurd (cc only is)
+
+pub some_value : (x : Float) → IsFinite x → eq x zero_float ≡ false → val x ≡ 𝟘 → ⊥
+some_value x fine is gone = subst T is ((eq_iff x zero_float fine tt).1 (gone ∙ sym zero_is))
+
+pub zero_pair : (a b : Float) (v : Bool) (r : Option (Float × Float))
+    → r ≡ elim v [ true ↦ some (zero_float, zero_float) | false ↦ none ]
+    → (v ≡ true → IsFinite a × IsFinite b)
+    → (eq a zero_float ≡ true) ⊎ (eq b zero_float ≡ true)
+    → MayBeTwoProduct a b r
+zero_pair a b false r is _ _ = subst (MayBeTwoProduct a b) (sym is) tt
+zero_pair a b true r is fine either =
+    let (A, B) = fine refl in
+    let none : val a * val b ≡ 𝟘 = elim either [
+      | inl a_zero ↦ lin (multiple (val b) (no_value a A a_zero)) (reify atom) unfold follows in tt
+      | inr b_zero ↦ lin (multiple (val a) (no_value b B b_zero)) (reify atom) unfold follows in tt
+    ] in
+    subst (MayBeTwoProduct a b) (sym is)
+      (A, B,
+        (((tt, (0, nothing_small, (whole, tt)), (tt, (0, nothing_small, tt), tt))),
+          lin (zero_is & none) (reify atom) unfold follows in tt))
+  where
+    small : (s : ℚ) → 𝟘 < s → abs 𝟘 < s
+    small s above reached =
+        above (≤_trans _ _ _ reached (abs-≤ ℚ_algebra 𝟘 𝟘 (≤_refl ℚ_algebra _) (lin tt
+            (reify atom) unfold follows in tt)))
+    nothing_small : abs (val zero_float) < step binary64 0
+    nothing_small = subst (λ z. abs z < step binary64 0) (sym zero_is) (small _ (step_pos binary64 0))
+    vanishes : (s : ℚ) → 𝟘 ≡ (nat 0 - nat 0) * s
+    vanishes s = ring (reify atom) unfold alike in tt
+    whole : IsMultiple 0 (val zero_float)
+    whole = (0, 0, zero_is ∙ vanishes _)

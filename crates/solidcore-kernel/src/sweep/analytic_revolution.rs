@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `sweep::analytic_revolution` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::sweep::analytic_revolution::*;
+pub use ::solidcore_brep3::sweep::analytic_revolution::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::{ignored, Result};
@@ -22,6 +22,7 @@ use crate::sweep::rotational_sweep_geometry::create_rot_srf;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::curve::CurveKind;

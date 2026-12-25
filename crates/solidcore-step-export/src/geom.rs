@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Small vector helpers and the curve evaluation the mapper needs to find the
 //! parameters of an edge's vertices on its curve.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use solidcore_record::step::model::{BSplineCurve, Frame, P3};

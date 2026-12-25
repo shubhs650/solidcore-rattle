@@ -1,13 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
-//! The standard fillet solvers (constant radius, surface/surface, constant distance,
-//! curve based and variable radius) and the linear, circular and blend-curve cross
-//! section fillet surface generators.
-//!
-//! Upstream: `source/SMLib/src/SmFilletStandardSolver.cpp`,
-//! `source/SMLib/inc/SmFilletStandardSolver.h`. The files are split over several plan
-//! units (`blend.fillet_standard_solver_p1`, `_p2`); each lives in its own submodule.
+//! What `blend::fillet_standard_solver` has in this crate, besides all that the crates below have under this name.
+
+pub use ::solidcore_blend3::blend::fillet_standard_solver::*;
 
 pub mod p1;
 pub mod p2;
-pub mod surface_surface;
 pub mod touch_circle;

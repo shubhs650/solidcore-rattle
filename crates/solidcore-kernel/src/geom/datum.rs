@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::datum` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::geom::datum::*;
+pub use ::solidcore_geometry10::geom::datum::*;
 
 pub use crate::error::datum::DatumFailure;
 use crate::geom::tol::{context_zone_tol_3d, model_size_estimate, SmallTopoType};

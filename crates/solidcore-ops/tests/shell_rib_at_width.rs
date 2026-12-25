@@ -4,6 +4,9 @@
 //! holds no cavity, and the shell builds with the rib solid, as it does for any wall thicker
 //! than the rib.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_ops::boolean::boolean;
 use solidcore_ops::{make_box, shell, Body, BooleanOp, CheckLevel};

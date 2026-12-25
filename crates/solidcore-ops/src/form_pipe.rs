@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Convert sampled Form paths for arc-length and junction queries.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::form_cage::{record_cage, CageGeometry};
 use solidcore::form_pipe as kernel;

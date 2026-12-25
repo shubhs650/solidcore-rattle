@@ -1,0 +1,1158 @@
+-- SPDX-License-Identifier: Apache-2.0
+from RattleGenerated.Prelude use ThisTarget
+
+mod proofs {𝓁} ⦃this_target : ThisTarget⦄ where
+
+mod Pairs
+mod Residual
+mod Products
+mod Growing
+mod Sums
+mod Signs
+mod Sides
+mod Counted
+mod Windows
+mod Fast
+mod Numbers
+mod Turns
+mod Difference
+mod Enclosures
+
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+use Rattle.solidcore_geom.crate.needs {𝓁} as needs
+use Rattle.solidcore_geom.specs as specs
+use reals.Rational.Rat as Q
+use Prim.Native.Nat as N
+from Prim.Native.Nat use suc, ℕ, ◌<◌, ◌≤◌
+from Rattle.core.specs.Numbers.F64.Plain use greatest
+from Rattle.solidcore_geom.crate.proofs.Counted use
+    counted_difference, counted_minus, counted_window, reach_sum, settled
+from Rattle.solidcore_geom.crate.proofs.Difference use difference_bounded
+from Rattle.solidcore_geom.crate.proofs.Enclosures use
+    at_zero_above, at_zero_below, both_small, not_finite, product_by_first, product_by_second, product_none,
+    product_placed, product_underflows, quotient_by_one, quotient_none, quotient_placed, quotient_underflows, sum_exact,
+    sum_from, sum_placed, sum_to, two_sum_finite
+from Rattle.solidcore_geom.crate.proofs.Fast use
+    along_axis, along_normal, apart_value, cone_value, covers_four, covers_fourteen, covers_six, covers_sixteen,
+    distance_value, height_value, own_square, radius_value, ring_product, ring_sum, torus_value, window_square
+from Rattle.solidcore_geom.crate.proofs.Growing use
+    alone, ends_exactly, ends_with, exactly, is_all, kept, lent, next_index, not_lent, picked, refused, room, settle,
+    skipped, start
+from Rattle.solidcore_geom.crate.proofs.Numbers use
+    AllBelow, begun, carried, first_apart, nothing_of, one_lower, shift_most, too_large, within
+from Rattle.solidcore_geom.crate.proofs.Pairs use fast_sum_holds, in_order, out_of_order, sum_value, two_sum_holds
+from Rattle.solidcore_geom.crate.proofs.Products use
+    both_finite, finite_if, large_enough, least_exact, no_value, no_value_at_all, residual_value, some_value,
+    two_product_holds, zero_float, zero_is, zero_pair
+from Rattle.solidcore_geom.crate.proofs.Sides use
+    alone_total, compared, difference, four_is, grown, moved, same_total, sum, there, three, times
+from Rattle.solidcore_geom.crate.proofs.Signs use
+    SameValue, above_zero, along, decides, drop_first, drop_last, ends_empty, found_same, not_above_zero, stops_at,
+    turned_false, turned_true
+from Rattle.solidcore_geom.crate.proofs.Sums use
+    added, after_all, before_all, either_way, first_of, may_be_nothing, none_left, nothing, one_added, scaled, taken,
+    three_parts
+from Rattle.solidcore_geom.crate.proofs.Turns use
+    above, all_six, begins, below, both_halves, by_order, by_sign, cast_up, differs, few_enough, moved_is,
+    offset_exact, offset_is, product_most, room_left, size_of_product, turned, two_parts
+from Rattle.solidcore_geom.crate.proofs.Windows use
+    cone_from, decided, factor_is, from_zero, in_window_some, in_window_zero, side_from
+from Rattle.solidcore_geom.specs use AreAtZero, IsSideOf, LiesBetween, MakeUp, MayBeSideOf, TellsOrder, number, turn, with_product
+from Rattle.solidcore_numerics.specs use IsMirrored, IsNextUp
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌
+from RattleFloats.Value use IsFinite, fl, val
+from RattleGenerated.Prelude use usize_bits
+from RattleIeee.Arithmetic use sub
+from RattleIeee.Bits use of_bits as float_of_bits
+from RattleIeee.Compare use le, lt
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, is_sign_negative, with_sign
+from RattleLanguage.Syntax use Ty, i32
+from RattleLanguage.Target use address_space, unsigned_word
+from RattleStatements.ThisTarget use usize_bits_cases
+from RattleTyping.Scalars use converted, int_sort, sort_of, truncating
+from native.List use drop, get_elem?, length, set
+from native.Nat use mod-eq_of_lt
+from reals.Rational.Rat use nat, 𝟘, ◌*◌, ◌+◌, ◌-◌, ◌//◌
+from std.Bool use beq, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Option use Option, some
+from std.Path use ap, ap₂, refl, subst, subst⁻¹, subst₂, sym, ◌∙◌, ◌≡◌
+
+pub geom-expansion-two_sum-returns-then-not-is_finite : needs.geom-expansion-two_sum-returns-then-not-is_finite-goal
+geom-expansion-two_sum-returns-then-not-is_finite known a_fine b_fine s_fine e_fine =
+    two_sum_holds known.args.a known.args.b _ _ _ _ _ _ known.ranges.a.0 known.ranges.b.0
+      known.add-s.range.0 known.sub-bb.range.0 known.sub.range.0 known.sub-2.range.0 known.sub-3.range.0
+      a_fine b_fine s_fine e_fine
+      known.add-s.ensures.value known.sub-bb.ensures.value known.sub.ensures.value known.sub-2.ensures.value
+      known.sub-3.ensures.value known.add-e.ensures.value
+
+pub geom-expansion-two_sum-returns-then-not-is_finite-clause-finite : needs.geom-expansion-two_sum-returns-then-not-is_finite-clause-finite-goal
+geom-expansion-two_sum-returns-then-not-is_finite-clause-finite known =
+    two_sum_finite known.args.a known.args.b _ _ _ _ _ _ known.ranges.a.0 known.ranges.b.0
+      known.add-s.range.0 known.sub-bb.range.0 known.sub.range.0 known.sub-2.range.0 known.sub-3.range.0
+      known.add-s.ensures.value known.sub-bb.ensures.value known.sub.ensures.value known.sub-2.ensures.value
+      known.sub-3.ensures.value known.add-e.ensures.value
+
+pub geom-expansion-two_sum-returns-clause-finite : needs.geom-expansion-two_sum-returns-clause-finite-goal
+geom-expansion-two_sum-returns-clause-finite known a_fine b_fine a_size b_size =
+    let (_, fine) =
+      two_sum_finite known.args.a known.args.b _ _ _ _ _ _ known.ranges.a.0 known.ranges.b.0
+        known.add-s.range.0 known.sub-bb.range.0 known.sub.range.0 known.sub-2.range.0 known.sub-3.range.0
+        known.add-s.ensures.value known.sub-bb.ensures.value known.sub.ensures.value known.sub-2.ensures.value
+        known.sub-3.ensures.value known.add-e.ensures.value a_fine b_fine a_size b_size in
+    absurd (not_finite _ (sym known.is_finite.ensures.value ∙ known.if-is_finite.is) fine)
+
+pub geom-expansion-two_sum-returns : needs.geom-expansion-two_sum-returns-goal
+geom-expansion-two_sum-returns known a_fine b_fine s_fine e_fine =
+    let a = known.args.a in
+    let b = known.args.b in
+    let s_is = sum_value a b _ known.ranges.a.0 known.ranges.b.0 s_fine known.add-s.ensures.value a_fine b_fine in
+    let sizes : le known.abs-2.result known.abs.result ≡ le (with_sign false b) (with_sign false a) =
+      ap₂ le known.abs-2.ensures.value known.abs.ensures.value in
+    let x = known.if-abs-abs.value-field-0 in
+    let y = known.if-abs-abs.value-field-1 in
+    let sum = known.add-s.result in
+    (s_is,
+      elim known.if-abs-abs.branch [
+        | inl in_place ↦
+            let first = in_place.value-field-0-is in
+            let second = in_place.value-field-1-is in
+            fast_sum_holds a b sum known.sub-4.result known.sub-5.result known.ranges.a.0 known.ranges.b.0 known.add-s.range.0
+              known.sub-4.range.0 a_fine b_fine s_fine e_fine
+              (in_order a b a_fine b_fine (sym sizes ∙ in_place.if-abs-abs.is)) s_is
+              (known.sub-4.ensures.value ∙ ap (λ x. sub binary64 (rounded binary64 sum) (rounded binary64 x)) first)
+              (known.sub-5.ensures.value
+                ∙ ap (λ y. sub binary64 (rounded binary64 y) (rounded binary64 known.sub-4.result)) second)
+        | inr turned ↦
+            let first = turned.value-field-0-is in
+            let second = turned.value-field-1-is in
+            let other : val b + val a ≡ val a + val b = ring (reify atom) unfold alike in tt in
+            fast_sum_holds b a sum known.sub-4.result known.sub-5.result known.ranges.b.0 known.ranges.a.0 known.add-s.range.0
+              known.sub-4.range.0 b_fine a_fine s_fine e_fine
+              (out_of_order a b a_fine b_fine (sym sizes ∙ turned.if-abs-abs.is)) (s_is ∙ ap (fl binary64) (sym other))
+              (known.sub-4.ensures.value ∙ ap (λ x. sub binary64 (rounded binary64 sum) (rounded binary64 x)) first)
+              (known.sub-5.ensures.value
+                ∙ ap (λ y. sub binary64 (rounded binary64 y) (rounded binary64 known.sub-4.result)) second)
+            ∙ other
+      ])
+
+pub geom-expansion-product_residual-returns : needs.geom-expansion-product_residual-returns-goal
+geom-expansion-product_residual-returns known a_fine b_fine p_fine range =
+    residual_value known.args.a known.args.b known.args.p _ known.ranges.p.0 a_fine b_fine p_fine
+      known.mul_add.ensures.value range
+
+pub geom-expansion-product_pair-returns-then-b-eq0 : needs.geom-expansion-product_pair-returns-then-b-eq0-goal
+geom-expansion-product_pair-returns-then-b-eq0 known =
+    let a = known.args.a in
+    let b = known.args.b in
+    zero_pair a b known.after-if-is_finite.value known.then_some.result known.then_some.ensures.value
+      (λ chosen. elim known.after-if-is_finite.branch [
+        | inl way ↦
+            (finite_if a (sym known.is_finite.ensures.value ∙ way.if-is_finite.is),
+              finite_if b (sym way.is_finite-then-is_finite.ensures.value ∙ way.if-is_finite-then-is_finite.is))
+        | inr way ↦ absurd (cc only (chosen, way.value-is))
+      ])
+      (elim known.after-if-a-eq0-2.branch [
+        | inl way ↦ inl way.if-a-eq0.is
+        | inr way ↦ inr way.if-b-eq0.is
+      ])
+
+pub geom-expansion-product_pair-returns : needs.geom-expansion-product_pair-returns-goal
+geom-expansion-product_pair-returns known =
+    let a = known.args.a in
+    let b = known.args.b in
+    elim known.after-if-is_normal.branch [
+      | inl chosen ↦
+          let gave = rw chosen.in_range-is at known.then.ensures.value in
+          let (pair, is, post) = gave in
+          let c = post.lower in
+          let p = known.mul-p.result in
+          let p_fine = finite_if p (sym chosen.is_finite-then-is_normal.ensures.value ∙ chosen.if-is_finite-then-is_normal.is) in
+          let a_fit = known.ranges.a.0 in
+          let b_fit = known.ranges.b.0 in
+          let gave_p = known.mul-p.ensures.value in
+          let (a_fine, b_fine) = both_finite a b p a_fit b_fit p_fine gave_p in
+          let large =
+            large_enough p p_fine (sym (ap (le least_exact) chosen.abs.ensures.value) ∙ chosen.if-abs-ge.is) in
+          subst (specs.MayBeTwoProduct a b) (sym (is ∙ ap some c.self-returns))
+            (a_fine, b_fine,
+              two_product_holds a b p a_fit b_fit p_fine gave_p _ known.mul-p.range.0 large
+                (c.product_residual.ensures a_fine b_fine p_fine))
+      | inr left ↦
+          let gave = rw left.in_range-is at known.then.ensures.value in
+          subst (specs.MayBeTwoProduct a b) (sym gave.0) tt
+    ]
+
+pub geom-expansion-grow_into_checked-returns-then-not-is_finite : needs.geom-expansion-grow_into_checked-returns-then-not-is_finite-goal
+geom-expansion-grow_into_checked-returns-then-not-is_finite known = tt
+
+pub geom-expansion-grow_into_checked-returns-then-b-eq0 : needs.geom-expansion-grow_into_checked-returns-then-b-eq0-goal
+geom-expansion-grow_into_checked-returns-then-b-eq0 known =
+    let fine = finite_if known.args.b (sym known.is_finite.ensures.value ∙ known.if-not-is_finite.is) in
+    let gone = no_value known.args.b fine known.if-b-eq0.is in
+    (fine, λ q given. subst₂ specs.Expands (sym known.end-acc) (lin gone (reify atom) unfold follows in tt) given)
+
+pub geom-expansion-grow_into_checked-loop-read-init : needs.geom-expansion-grow_into_checked-loop-read-init-goal
+geom-expansion-grow_into_checked-loop-read-init known =
+    start known.args.acc.old known.args.b (finite_if known.args.b (sym known.is_finite.ensures.value ∙ known.if-not-is_finite.is))
+
+pub geom-expansion-grow_into_checked-loop-read-preserved : needs.geom-expansion-grow_into_checked-loop-read-preserved-goal
+geom-expansion-grow_into_checked-loop-read-preserved known =
+    let now = known.loop-read in
+    let c = known.in-Some.field-0.now in
+    let read : get_elem? now.acc now.read ≡ some c =
+      subst (λ list. get_elem? list now.read ≡ some c) known.deref.ensures.value
+        (picked _ _ known.get-c.ensures.value known.in-Some.is) in
+    settle known.args.acc.old now.acc now.acc known.args.b now.q now.write now.write (suc now.read) _
+      (skipped known.args.acc.old now.acc known.args.b now.q now.write now.read now.invariant c read
+          (no_value_at_all c known.if-c-eq0.is))
+      refl refl (next_index now.read _ _ known.loop-read-test.is known.len-n.range)
+
+pub geom-expansion-grow_into_checked-returns-then-not-is_finite-2 : needs.geom-expansion-grow_into_checked-returns-then-not-is_finite-2-goal
+geom-expansion-grow_into_checked-returns-then-not-is_finite-2 known = tt
+
+pub geom-expansion-grow_into_checked-loop-read-preserved-2 : needs.geom-expansion-grow_into_checked-loop-read-preserved-2-goal
+geom-expansion-grow_into_checked-loop-read-preserved-2 known =
+    let before = known.args.acc.old in
+    let b = known.args.b in
+    let now = known.loop-read in
+    let c = known.in-Some.field-0.now in
+    let s = known.two_sum-s.result.0 in
+    let h = known.two_sum-s.result.1 in
+    let read : get_elem? now.acc now.read ≡ some c =
+      subst (λ list. get_elem? list now.read ≡ some c) known.deref.ensures.value
+        (picked _ _ known.get-c.ensures.value known.in-Some.is) in
+    let s_fine = finite_if s (sym known.is_finite-2.ensures.value ∙ known.if-not-is_finite-2.is) in
+    let h_fine = finite_if h
+      (sym known.is_finite-else-not-is_finite.ensures.value ∙ known.if-not-is_finite-else-not-is_finite.is) in
+    let next = next_index now.read _ _ known.loop-read-test.is known.len-n.range in
+    let fits : now.write < length now.acc =
+      room now.write now.read _ _ _ now.invariant.1 now.invariant.2 known.loop-read-test.is known.len-n.ensures.value in
+    elim known.if-err-ne0.branch [
+      | inl way ↦
+          let written : known.if-err-ne0.acc ≡ set now.acc now.write h =
+            elim way.after-match-get_mut.branch [
+              | inl lending ↦
+                  let back = (lent _ _ way.get_mut.ensures.value lending.in-Some-get_mut.is).1 in
+                  way.acc-is ∙ sym way.deref_mut.ensures.after ∙ back
+                    ∙ ap₂ (λ list x. set list now.write x) way.deref_mut.ensures.before lending.end-slot
+              | inr never ↦
+                  absurd (not_lent _ way.get_mut.ensures.value never.in-None-get_mut.is (subst (λ n. now.write < n) (ap length (sym way.deref_mut.ensures.before)) fits))
+            ] in
+          let one_more : way.write.result ≡ suc now.write = way.write.is ∙ omega in
+          settle before known.if-err-ne0.acc _ b s (suc now.write) known.if-err-ne0.write (suc now.read) _
+            (kept before now.acc b now.q now.write now.read now.invariant c read s h known.ranges-loop-read.q.0
+                known.two_sum-s.ensures.value s_fine h_fine known.if-err-ne0.acc fits written)
+            refl (way.write-is ∙ one_more) next
+      | inr way ↦
+          settle before known.if-err-ne0.acc now.acc b s now.write known.if-err-ne0.write (suc now.read) _
+            (exactly before now.acc b now.q now.write now.read now.invariant c read s h known.ranges-loop-read.q.0
+                known.two_sum-s.ensures.value s_fine h_fine (no_value_at_all h way.if-err-ne0.is))
+            way.acc-is way.write-is next
+    ]
+
+pub geom-expansion-grow_into_checked-returns-in_err-ok : needs.geom-expansion-grow_into_checked-returns-in_err-ok-goal
+geom-expansion-grow_into_checked-returns-in_err-ok known = tt
+
+pub geom-expansion-grow_into_checked-returns : needs.geom-expansion-grow_into_checked-returns-goal
+geom-expansion-grow_into_checked-returns known =
+    let before = known.args.acc.old in
+    let b = known.args.b in
+    let b_fine = finite_if b (sym known.is_finite.ensures.value ∙ known.if-not-is_finite.is) in
+    let now = known.loop-read in
+    let read_all : length now.acc ≤ now.read =
+      elim known.after-loop-read.branch [
+        | inl stopped ↦
+            absurd (refused _ stopped.get-c.ensures.value stopped.in-None.is
+                (subst (λ n. now.read < n)
+                  (known.len-n.ensures.value ∙ sym now.invariant.2 ∙ ap length (sym stopped.deref.ensures.value))
+                  stopped.loop-read-test.is))
+        | inr passed ↦
+            is_all now.read _ _ _ now.invariant.2 passed.loop-read-test.is known.len-n.ensures.value
+      ] in
+    elim known.if-q-ne0.branch [
+      | inl way ↦
+          ends_with before now.acc b now.q now.write now.read now.invariant read_all known.args.acc.new b_fine
+            (way.push.ensures.value ∙ ap (λ list. list ++ (now.q ∷ [])) (way.try_reserve.ensures.keeps ∙ known.truncate.ensures.keeps))
+      | inr way ↦
+          ends_exactly before now.acc b now.q now.write now.read now.invariant read_all known.args.acc.new b_fine
+            (way.end-acc ∙ known.truncate.ensures.keeps) (no_value_at_all now.q way.if-q-ne0.is)
+    ]
+
+pub geom-expansion-diff_products-returns : needs.geom-expansion-diff_products-returns-goal
+geom-expansion-diff_products-returns known =
+    let empty : known.borrow-try_reserve.new ≡ [] = known.try_reserve.ensures.keeps ∙ known.new-acc.ensures.value in
+    let one = added _ _ _ known.args.a1 known.args.b1 _ _ _ known.product_pair-e1.ensures.value known.in_ok-e1.is
+      _ _ known.grow_into_checked.ensures.value known.in_ok-grow_into_checked.is
+      known.grow_into_checked-2.ensures.value known.in_ok-grow_into_checked-2.is 𝟘 (nothing _ empty) in
+    let other = taken _ _ _ known.args.a2 known.args.b2 _ _ _ known.product_pair-e2.ensures.value known.in_ok-e2.is
+      _ _ known.grow_into_checked-3.ensures.value known.in_ok-grow_into_checked-3.is
+      known.grow_into_checked-4.ensures.value known.in_ok-grow_into_checked-4.is _ one in
+    subst (specs.Expands _) (ring (reify atom) unfold alike in tt) other
+
+pub geom-expansion-dot-returns : needs.geom-expansion-dot-returns-goal
+geom-expansion-dot-returns known =
+    let empty : known.borrow-try_reserve.new ≡ [] = known.try_reserve.ensures.keeps ∙ known.new-acc.ensures.value in
+    let one = added _ _ _ known.args.u.x known.args.v.x _ _ _ known.product_pair-ex.ensures.value known.in_ok-ex.is
+      _ _ known.grow_into_checked.ensures.value known.in_ok-grow_into_checked.is
+      known.grow_into_checked-2.ensures.value known.in_ok-grow_into_checked-2.is 𝟘 (nothing _ empty) in
+    let two = added _ _ _ known.args.u.y known.args.v.y _ _ _ known.product_pair-ey.ensures.value known.in_ok-ey.is
+      _ _ known.grow_into_checked-3.ensures.value known.in_ok-grow_into_checked-3.is
+      known.grow_into_checked-4.ensures.value known.in_ok-grow_into_checked-4.is _ one in
+    let three = added _ _ _ known.args.u.z known.args.v.z _ _ _ known.product_pair-ez.ensures.value known.in_ok-ez.is
+      _ _ known.grow_into_checked-5.ensures.value known.in_ok-grow_into_checked-5.is
+      known.grow_into_checked-6.ensures.value known.in_ok-grow_into_checked-6.is _ two in
+    subst (specs.Expands _) (ring (reify atom) unfold alike in tt) three
+
+pub geom-expansion-product-returns-then-b-eq0 : needs.geom-expansion-product-returns-then-b-eq0-goal
+geom-expansion-product-returns-then-b-eq0 known =
+    let a = known.args.a in
+    let b = known.args.b in
+    let gone : val a * val b ≡ 𝟘 =
+      elim known.after-if-a-eq0-2.branch [
+        | inl way ↦ lin (multiple (val b) (no_value_at_all a way.if-a-eq0.is)) (reify atom) unfold follows in tt
+        | inr way ↦ lin (multiple (val a) (no_value_at_all b way.if-b-eq0.is)) (reify atom) unfold follows in tt
+      ] in
+    elim known.after-if-is_finite.branch [
+      | inl way ↦
+          let gave = rw way.value-is at known.then.ensures.value in
+          let (list, is, post) = gave in
+          let made = post.lower in
+          subst (specs.MayBeProduct a b) (sym (is ∙ ap some (made.self-returns ∙ made.vec!from_array.ensures)))
+            (alone zero_float tt, lin (zero_is & gone) (reify atom) unfold follows in tt)
+      | inr way ↦
+          let gave = rw way.value-is at known.then.ensures.value in
+          subst (specs.MayBeProduct a b) (sym gave.0) tt
+    ]
+
+pub geom-expansion-product-returns : needs.geom-expansion-product-returns-goal
+geom-expansion-product-returns known =
+    let a = known.args.a in
+    let b = known.args.b in
+    let (_, _, stands) = subst (specs.MayBeTwoProduct a b) known.in_ok-err.is known.product_pair-err.ensures.value in
+    subst (λ list. specs.Expands list (val a * val b)) (sym known.vec!from_array.ensures.value) stands
+
+pub geom-expansion-add_scaled_into-returns-then-b-eq0 : needs.geom-expansion-add_scaled_into-returns-then-b-eq0-goal
+geom-expansion-add_scaled_into-returns-then-b-eq0 known =
+    let gone = no_value_at_all known.args.b known.if-b-eq0.is in
+    may_be_nothing _ _ _ known.end-acc (lin (multiple (specs.total known.args.e.now) gone)
+        (reify atom) unfold follows in tt) _
+
+pub geom-expansion-add_scaled_into-loop-c-init : needs.geom-expansion-add_scaled_into-loop-c-init-goal
+geom-expansion-add_scaled_into-loop-c-init known =
+    before_all _ _ _ (val known.args.b) (sym known.into_iter.ensures.value)
+
+pub geom-expansion-add_scaled_into-loop-c-preserved : needs.geom-expansion-add_scaled_into-loop-c-preserved-goal
+geom-expansion-add_scaled_into-loop-c-preserved known =
+    let now = known.loop-c in
+    let c = known.in-Some.field-0.now in
+    one_added _ now.acc _ _ now.c-iterator _ c (val known.args.b) (first_of _ _ _ known.in-Some.field-0 known.next.ensures.value.lower known.in-Some.is)
+      (added _ _ _ c known.args.b _ _ _ known.product_pair-err.ensures.value known.in_ok-err.is
+        _ _ known.grow_into_checked.ensures.value known.in_ok-grow_into_checked.is
+        known.grow_into_checked-2.ensures.value known.in_ok-grow_into_checked-2.is)
+      now.invariant
+
+pub geom-expansion-add_scaled_into-returns : needs.geom-expansion-add_scaled_into-returns-goal
+geom-expansion-add_scaled_into-returns known =
+    let now = known.loop-c in
+    after_all _ now.acc _ _ now.c-iterator (val known.args.b) (none_left _ _ _ known.next.ensures.value.lower known.in-None.is) known.end-acc now.invariant
+
+pub geom-expansion-add_mul_into-loop-b-init : needs.geom-expansion-add_mul_into-loop-b-init-goal
+geom-expansion-add_mul_into-loop-b-init known =
+    before_all _ _ _ (specs.total known.args.e.now) (sym known.into_iter.ensures.value)
+
+pub geom-expansion-add_mul_into-loop-b-preserved : needs.geom-expansion-add_mul_into-loop-b-preserved-goal
+geom-expansion-add_mul_into-loop-b-preserved known =
+    let now = known.loop-b in
+    let b = known.in-Some.field-0.now in
+    let e = known.args.e.now in
+    one_added _ now.acc _ _ now.b-iterator _ b (specs.total e)
+      (first_of _ _ _ known.in-Some.field-0 known.next.ensures.value.lower known.in-Some.is)
+      (λ q given.
+        subst (specs.Expands _) (ring (reify atom) unfold alike in tt)
+          (scaled _ _ e b _ known.add_scaled_into.ensures.value known.in_ok-add_scaled_into.is q given))
+      now.invariant
+
+pub geom-expansion-add_mul_into-returns : needs.geom-expansion-add_mul_into-returns-goal
+geom-expansion-add_mul_into-returns known q given =
+    let now = known.loop-b in
+    subst (specs.Expands _) (ring (reify atom) unfold alike in tt)
+      (after_all _ now.acc _ _ now.b-iterator (specs.total known.args.e.now)
+          (none_left _ _ _ known.next.ensures.value.lower known.in-None.is) known.end-acc now.invariant q given)
+
+pub geom-expansion-scale-returns-then-b-eq0 : needs.geom-expansion-scale-returns-then-b-eq0-goal
+geom-expansion-scale-returns-then-b-eq0 known =
+    let e = known.args.e.now in
+    let b = known.args.b in
+    let gone = no_value_at_all b known.if-b-eq0.is in
+    elim (either_way known.all.result) [
+      | inl is ↦
+          let (list, is, post) = rw is at known.then.ensures.value in
+          subst (specs.MayBeScaled e b) (sym (is ∙ ap some post.lower))
+            (tt, lin (multiple (specs.total e) gone) (reify atom) unfold follows in tt)
+      | inr is ↦
+          let gave = rw is at known.then.ensures.value in
+          subst (specs.MayBeScaled e b) (sym gave.0) tt
+    ]
+
+pub geom-expansion-scale-returns : needs.geom-expansion-scale-returns-goal
+geom-expansion-scale-returns known =
+    let empty : known.borrow-try_reserve.new ≡ [] = known.try_reserve.ensures.keeps ∙ known.new-acc.ensures.value in
+    subst (specs.Expands _) (ring (reify atom) unfold alike in tt)
+      (scaled _ _ known.args.e.now known.args.b _ known.add_scaled_into.ensures.value known.in_ok-add_scaled_into.is 𝟘
+          (nothing _ empty))
+
+pub geom-expansion-det3-returns : needs.geom-expansion-det3-returns-goal
+geom-expansion-det3-returns known =
+    let empty : known.borrow-try_reserve.new ≡ [] = known.try_reserve.ensures.keeps ∙ known.new-acc.ensures.value in
+    let c = known.args.c in
+    let crossed = subst (specs.MayBeCross known.args.a known.args.b) known.in_ok-cross.is known.cross.ensures.value in
+    let (x, y, z, parts, x_is, y_is, z_is) = crossed in
+    let one = scaled _ _ _ c.x _ known.add_scaled_into.ensures.value known.in_ok-add_scaled_into.is 𝟘 (nothing _ empty) in
+    let two = scaled _ _ _ c.y _ known.add_scaled_into-2.ensures.value known.in_ok-add_scaled_into-2.is _ one in
+    let three = scaled _ _ _ c.z _ known.add_scaled_into-3.ensures.value known.in_ok-add_scaled_into-3.is _ two in
+    let (first, second, third) = three_parts _ x y z _ _ _ _ _ _ (known.open.ensures.value ∙ parts)
+      known.take-x.ensures.value known.take-y.ensures.value known.take-z.ensures.value in
+    let x_total = ap specs.total (known.deref.ensures.value ∙ first) ∙ x_is.1 in
+    let y_total = ap specs.total (known.deref-2.ensures.value ∙ second) ∙ y_is.1 in
+    let z_total = ap specs.total (known.deref-3.ensures.value ∙ third) ∙ z_is.1 in
+    subst (specs.Expands _)
+      (lin (multiple (val c.x) x_total & multiple (val c.y) y_total & multiple (val c.z) z_total) (reify atom)
+        unfold follows in tt)
+      three
+
+pub geom-expansion-is_zero-returns : needs.geom-expansion-is_zero-returns-goal
+geom-expansion-is_zero-returns known q (expansion, sum) =
+    let e = known.args.e.now in
+    let result = known.all.result in
+    let (rest, f, kept, runs, finish) = known.all.ensures.value in
+    let held = along runs (SameValue e)
+      (ap specs.total (sym known.iter.ensures.value), λ given. subst specs.IsExpansion (sym known.iter.ensures.value) given)
+      (λ rest f kept x others g next so_far step turned.
+        drop_first e rest others x.now so_far step.lower (no_value_at_all x.now (sym turned.lower.self-returns))) in
+    elim finish [
+      | inl (none_there, answer) ↦
+          let gone = ends_empty e rest held none_there.lower.0 in
+          (λ _. sym sum ∙ gone, λ _. answer.lower)
+      | inr (x, step, (answer, g, post)) ↦
+          let there = λ (fine : IsFinite x.now). some_value x.now fine (sym post.lower.self-returns ∙ answer) in
+          (λ never. absurd (cc only (never, answer)), λ gone. absurd (stops_at e rest _ x.now held step.lower there expansion (sum ∙ gone)))
+    ]
+
+pub geom-expansion-sign-returns : needs.geom-expansion-sign-returns-goal
+geom-expansion-sign-returns known q (expansion, sum) =
+    let e = known.args.e.now in
+    let (rest, f, kept, runs, finish) = known.find.ensures.value in
+    let same : known.rev.result ≡ e = known.rev.ensures.value ∙ known.iter.ensures.value in
+    let held = along runs (SameValue e)
+      (ap specs.total (sym same), λ given. subst specs.IsExpansion (sym same) given)
+      (λ rest f kept x others g next so_far step turned.
+        drop_last e rest others x.now so_far step.lower (no_value_at_all x.now (turned_true _ turned.lower.self-returns))) in
+    elim finish [
+      | inl (none_there, answer) ↦
+          let gone = ends_empty e rest held none_there.lower.0 in
+          elim known.after-match-find.branch [
+            | inl way ↦ absurd (cc only (answer.lower, way.in-Some.is))
+            | inr (inl way) ↦ absurd (cc only (answer.lower, way.in-Some.is))
+            | inr (inr way) ↦ inr (inl (way.value-is, sym sum ∙ gone))
+          ]
+      | inr (x, step, (answer, g, post)) ↦
+          let there = λ (fine : IsFinite x.now). some_value x.now fine (turned_false _ post.lower.self-returns) in
+          let (fine, positive, negative) = decides e rest _ x.now held step.lower there expansion in
+          elim known.after-match-find.branch [
+            | inl way ↦
+                let is = ap (lt zero_float) (sym (found_same _ x way.in-Some.field-0 answer way.in-Some.is)) ∙ way.if-find-gt0.is in
+                inr (inr (way.value-is, subst (λ z. 𝟘 Q.< z) sum (positive (above_zero x.now fine is))))
+            | inr (inl way) ↦
+                let is = ap (lt zero_float) (sym (found_same _ x way.in-Some.field-0 answer way.in-Some.is)) ∙ way.if-find-gt0.is in
+                inl (way.value-is, subst (λ z. z Q.< 𝟘) sum (negative (not_above_zero x.now fine is)))
+            | inr (inr way) ↦ absurd (cc only (answer, way.in-None.is))
+          ]
+    ]
+
+-- ---- geom::analytic_sign
+
+pub geom-analytic_sign-grow_all-loop-c-init : needs.geom-analytic_sign-grow_all-loop-c-init-goal
+geom-analytic_sign-grow_all-loop-c-init known =
+    before_all _ _ _ (specs.factor known.args.negate) (sym known.into_iter.ensures.value)
+
+pub geom-analytic_sign-grow_all-loop-c-preserved : needs.geom-analytic_sign-grow_all-loop-c-preserved-goal
+geom-analytic_sign-grow_all-loop-c-preserved known =
+    let now = known.loop-c in
+    let c = known.in-Some.field-0.now in
+    one_added _ now.acc _ _ now.c-iterator _ c (specs.factor known.args.negate)
+      (first_of _ _ _ known.in-Some.field-0 known.next.ensures.value.lower known.in-Some.is)
+      (grown _ _ c known.if-negate.value known.args.negate _
+        (elim known.if-negate.branch [ inl way ↦ inl (way.if-negate.is, way.value-is) | inr way ↦ inr (way.if-negate.is, way.value-is) ])
+        known.grow_into_checked.ensures.value known.in_ok-grow_into_checked.is)
+      now.invariant
+
+pub geom-analytic_sign-grow_all-returns : needs.geom-analytic_sign-grow_all-returns-goal
+geom-analytic_sign-grow_all-returns known =
+    let now = known.loop-c in
+    after_all _ now.acc _ _ now.c-iterator (specs.factor known.args.negate)
+      (none_left _ _ _ known.next.ensures.value.lower known.in-None.is) known.end-acc now.invariant
+
+pub geom-analytic_sign-x_sum-returns : needs.geom-analytic_sign-x_sum-returns-goal
+geom-analytic_sign-x_sum-returns known =
+    let one = subst (specs.MayGrowAll _ _ known.args.e.now false) known.in_ok-grow_all.is known.grow_all.ensures.value 𝟘
+      (nothing _ known.new-acc.ensures.value) in
+    let two = subst (specs.MayGrowAll _ _ known.args.f.now false) known.in_ok-grow_all-2.is known.grow_all-2.ensures.value _ one in
+    subst (specs.Expands _) (ring (reify atom) unfold alike in tt) two
+
+pub geom-analytic_sign-x_diff-returns : needs.geom-analytic_sign-x_diff-returns-goal
+geom-analytic_sign-x_diff-returns known =
+    let one = subst (specs.MayGrowAll _ _ known.args.e.now false) known.in_ok-grow_all.is known.grow_all.ensures.value 𝟘
+      (nothing _ known.new-acc.ensures.value) in
+    let two = subst (specs.MayGrowAll _ _ known.args.f.now true) known.in_ok-grow_all-2.is known.grow_all-2.ensures.value _ one in
+    subst (specs.Expands _) (ring (reify atom) unfold alike in tt) two
+
+pub geom-analytic_sign-x_mul-returns : needs.geom-analytic_sign-x_mul-returns-goal
+geom-analytic_sign-x_mul-returns known =
+    subst (specs.Expands _) (ring (reify atom) unfold alike in tt)
+      (subst (specs.MayAddProduct _ _ known.args.e.now known.args.f.now) known.in_ok-add_mul_into.is
+        known.add_mul_into.ensures.value 𝟘 (nothing _ known.new-acc.ensures.value))
+
+pub geom-analytic_sign-x_sign-returns : needs.geom-analytic_sign-x_sign-returns-goal
+geom-analytic_sign-x_sign-returns known q given =
+    compared known.sign.result _ q known.cmp.ensures.value (known.sign.ensures.value q given)
+
+pub geom-analytic_sign-x_diff3-returns : needs.geom-analytic_sign-x_diff3-returns-goal
+geom-analytic_sign-x_diff3-returns known =
+    let x = known.args.x in
+    let o = known.args.o in
+    let along = λ (a b : Float) (result : Option (List Float)) (list : List Float)
+        (may : specs.MayBeDiff (a ∷ []) (b ∷ []) result) (is : result ≡ some list).
+      there result list (val a - val b) (difference (a ∷ []) (b ∷ []) _ _ (alone_total a) (alone_total b) result may) is in
+    (_, _, _, refl
+      , along x.x o.x _ _ known.x_diff.ensures.value known.in_ok-x_diff.is
+      , along x.y o.y _ _ known.x_diff-2.ensures.value known.in_ok-x_diff-2.is
+      , along x.z o.z _ _ known.x_diff-3.ensures.value known.in_ok-x_diff-3.is)
+
+pub geom-analytic_sign-x_dot-returns : needs.geom-analytic_sign-x_dot-returns-goal
+geom-analytic_sign-x_dot-returns known x y z u_is =
+    let v = known.args.v in
+    let (a_is, b_is, c_is) = three known.args.u.now _ _ _ x y z known.element-u.is known.element-u-2.is known.element-u-3.is u_is in
+    let one = there _ _ (x * val v.x) (times _ (v.x ∷ []) _ _ (same_total _ _ _ known.deref.ensures.value a_is) (alone_total v.x)
+      known.x_mul.result known.x_mul.ensures.value) known.in_ok-x_mul.is in
+    let two = there _ _ (y * val v.y) (times _ (v.y ∷ []) _ _ (same_total _ _ _ known.deref-3.ensures.value b_is) (alone_total v.y)
+      known.x_mul-2.result known.x_mul-2.ensures.value) known.in_ok-x_mul-2.is in
+    let both = there _ _ (x * val v.x + y * val v.y) (sum _ _ _ _ (same_total _ _ _ known.deref-2.ensures.value one)
+      (same_total _ _ _ known.deref-4.ensures.value two) known.x_sum-s.result known.x_sum-s.ensures.value) known.in_ok-s.is in
+    let three = there _ _ (z * val v.z) (times _ (v.z ∷ []) _ _ (same_total _ _ _ known.deref-6.ensures.value c_is) (alone_total v.z)
+      known.x_mul-3.result known.x_mul-3.ensures.value) known.in_ok-x_mul-3.is in
+    sum _ _ _ _ (same_total _ _ _ known.deref-5.ensures.value both) (same_total _ _ _ known.deref-7.ensures.value three)
+      known.x_sum.result known.x_sum.ensures.value
+
+pub geom-analytic_sign-sphere_side_exact-returns : needs.geom-analytic_sign-sphere_side_exact-returns-goal
+geom-analytic_sign-sphere_side_exact-returns known =
+    let x = known.args.x in
+    let o = known.args.centre in
+    let r = known.args.radius in
+    let apart = subst (specs.MayBeOffset x o) known.in_ok-d.is known.x_diff3-d.ensures.value in
+    let square = there _ _ (specs.distance2 x o) (known.x_norm2.ensures.value _ _ _ apart) known.in_ok-x_norm2.is in
+    let other = there _ _ (val r * val r) (times (r ∷ []) (r ∷ []) _ _ (alone_total r) (alone_total r)
+      known.x_mul.result known.x_mul.ensures.value) known.in_ok-x_mul.is in
+    let f = there _ _ (specs.outside_sphere x o r) (difference _ _ _ _ (same_total _ _ _ known.deref.ensures.value square)
+      (same_total _ _ _ known.deref-2.ensures.value other) known.x_diff-f.result known.x_diff-f.ensures.value) known.in_ok-f.is in
+    known.x_sign.ensures.value _ (moved _ _ _ known.deref-3.ensures.value f)
+
+pub geom-analytic_sign-cone_radius_x-returns : needs.geom-analytic_sign-cone_radius_x-returns-goal
+geom-analytic_sign-cone_radius_x-returns known =
+    let x = known.args.x in
+    let o = known.args.origin in
+    let axis = known.args.axis in
+    let radius = known.args.radius in
+    let tan = known.args.tan_angle in
+    let apart = subst (specs.MayBeOffset x o) known.in_ok-d.is known.x_diff3-d.ensures.value in
+    let h = there _ _ (specs.height x o axis) (known.x_dot-h.ensures.value _ _ _ apart) known.in_ok-h.is in
+    let dd = there _ _ (specs.distance2 x o) (known.x_norm2-dd.ensures.value _ _ _ apart) known.in_ok-dd.is in
+    let more = there _ _ (val tan * specs.height x o axis) (times (tan ∷ []) _ _ _ (alone_total tan)
+      (same_total _ _ _ known.deref.ensures.value h) known.x_mul.result known.x_mul.ensures.value) known.in_ok-x_mul.is in
+    let rad = there _ _ (specs.cone_radius x o axis radius tan) (sum (radius ∷ []) _ _ _ (alone_total radius)
+      (same_total _ _ _ known.deref-2.ensures.value more) known.x_sum-rad.result known.x_sum-rad.ensures.value) known.in_ok-rad.is in
+    (h, rad, dd)
+
+pub geom-analytic_sign-torus_side_exact-returns : needs.geom-analytic_sign-torus_side_exact-returns-goal
+geom-analytic_sign-torus_side_exact-returns known =
+    let x = known.args.x in
+    let o = known.args.centre in
+    let axis = known.args.axis in
+    let major = known.args.major in
+    let minor = known.args.minor in
+    let height = specs.height x o axis in
+    let apart = subst (specs.MayBeOffset x o) known.in_ok-d.is known.x_diff3-d.ensures.value in
+    let h = there _ _ height (known.x_dot-h.ensures.value _ _ _ apart) known.in_ok-h.is in
+    let dd = there _ _ (specs.distance2 x o) (known.x_norm2-dd.ensures.value _ _ _ apart) known.in_ok-dd.is in
+    let hh = there _ _ (height * height) (times _ _ _ _ (same_total _ _ _ known.deref-2.ensures.value h)
+      (same_total _ _ _ known.deref-3.ensures.value h) known.x_mul.result known.x_mul.ensures.value) known.in_ok-x_mul.is in
+    let rho2 = there _ _ (specs.distance2 x o - height * height) (difference _ _ _ _ (same_total _ _ _ known.deref.ensures.value dd)
+      (same_total _ _ _ known.deref-4.ensures.value hh) known.x_diff-rho2.result known.x_diff-rho2.ensures.value) known.in_ok-rho2.is in
+    let mm = there _ _ (val major * val major) (times (major ∷ []) (major ∷ []) _ _ (alone_total major) (alone_total major)
+      known.x_mul-mm.result known.x_mul-mm.ensures.value) known.in_ok-mm.is in
+    let more = there _ _ (specs.distance2 x o + val major * val major) (sum _ _ _ _ (same_total _ _ _ known.deref-5.ensures.value dd)
+      (same_total _ _ _ known.deref-6.ensures.value mm) known.x_sum.result known.x_sum.ensures.value) known.in_ok-x_sum.is in
+    let less = there _ _ (val minor * val minor) (times (minor ∷ []) (minor ∷ []) _ _ (alone_total minor) (alone_total minor)
+      known.x_mul-2.result known.x_mul-2.ensures.value) known.in_ok-x_mul-2.is in
+    let whole = specs.torus_sum x o major minor in
+    let s = there _ _ whole (difference _ _ _ _ (same_total _ _ _ known.deref-7.ensures.value more)
+      (same_total _ _ _ known.deref-8.ensures.value less) known.x_diff-s.result known.x_diff-s.ensures.value) known.in_ok-s.is in
+    let four_mm = there _ _ (nat 4 * (val major * val major)) (times (float_of_bits binary64 4616189618054758400 ∷ []) _ _ _
+      (alone_total _ ∙ four_is) (same_total _ _ _ known.deref-9.ensures.value mm)
+      known.x_mul-3.result known.x_mul-3.ensures.value) known.in_ok-x_mul-3.is in
+    let q = there _ _ ((nat 4 * (val major * val major)) * (specs.distance2 x o - height * height)) (times _ _ _ _
+      (same_total _ _ _ known.deref-10.ensures.value four_mm) (same_total _ _ _ known.deref-11.ensures.value rho2)
+      known.x_mul-q.result known.x_mul-q.ensures.value) known.in_ok-q.is in
+    let ss = there _ _ (whole * whole) (times _ _ _ _ (same_total _ _ _ known.deref-12.ensures.value s)
+      (same_total _ _ _ known.deref-13.ensures.value s) known.x_mul-4.result known.x_mul-4.ensures.value) known.in_ok-x_mul-4.is in
+    let f = there _ _ (specs.outside_torus x o axis major minor) (difference _ _ _ _ (same_total _ _ _ known.deref-14.ensures.value ss)
+      (same_total _ _ _ known.deref-15.ensures.value q) known.x_diff-f.result known.x_diff-f.ensures.value) known.in_ok-f.is in
+    known.x_sign.ensures.value _ (moved _ _ _ known.deref-16.ensures.value f)
+
+pub geom-analytic_sign-err-returns : needs.geom-analytic_sign-err-returns-goal
+geom-analytic_sign-err-returns known = factor_is known.args.n known.k.result known.mul.result known.k.is known.mul.ensures.value
+
+pub geom-analytic_sign-in_window-returns : needs.geom-analytic_sign-in_window-returns-goal
+geom-analytic_sign-in_window-returns known told =
+    let x = known.args.x in
+    elim known.after-if-x-eq0.branch [
+      | inl way ↦ elim way.after-if-x-eq0-2.branch [
+        | inl at_zero ↦ in_window_zero x at_zero.if-x-eq0.is
+        | inr apart ↦ in_window_some x known.abs-a.result known.abs-a.ensures.value apart.if-a.is apart.if-a-le.is
+        ]
+      | inr way ↦ absurd (cc only (told, way.value-is))
+    ]
+
+pub geom-analytic_sign-decide-returns : needs.geom-analytic_sign-decide-returns-goal
+geom-analytic_sign-decide-returns known =
+    decided known.args.f known.args.bound known.abs.result known.if-f-gt0.side _ known.abs.ensures.value
+      (elim known.if-f-gt0.branch [
+        | inl way ↦ inl (way.if-f-gt0.is, way.side-is)
+        | inr way ↦ inr (way.if-f-gt0.is, way.side-is)
+        ])
+      known.then_some.ensures.value
+
+pub geom-analytic_sign-plane_side-returns-in-Some : needs.geom-analytic_sign-plane_side-returns-in-Some-goal
+geom-analytic_sign-plane_side-returns-in-Some known =
+    let x = known.args.x in
+    let o = known.args.origin in
+    let n = known.args.normal in
+    let (nx, ny, nz) = known.vec_in_window.ensures.value known.if-vec_in_window.is in
+    let (value, size) = height_value _ _ _ known.add.result known.add-f.result
+      known.abs.result known.abs-2.result known.abs-3.result known.add-2.result known.add-a.result _ _ _
+      (along_normal n.x _ known.mul.result _ _ (counted_window n.x known.ranges.normal-x.0 nx)
+      (counted_difference x.x o.x _ known.ranges.x-x.0 known.ranges.origin-x.0 known.sub.range.0 known.sub.ensures.value
+        (known.in_window.ensures.value known.if-in_window.is)) known.mul.ensures.value)
+      (along_normal n.y _ known.mul-2.result _ _ (counted_window n.y known.ranges.normal-y.0 ny)
+      (counted_difference x.y o.y _ known.ranges.x-y.0 known.ranges.origin-y.0 known.sub-2.range.0 known.sub-2.ensures.value
+        (known.in_window-then-in_window.ensures.value known.if-in_window-then-in_window.is)) known.mul-2.ensures.value)
+      (along_normal n.z _ known.mul-3.result _ _ (counted_window n.z known.ranges.normal-z.0 nz)
+      (counted_difference x.z o.z _ known.ranges.x-z.0 known.ranges.origin-z.0 known.sub-3.range.0 known.sub-3.ensures.value
+        (known.in_window-then-in_window-2.ensures.value known.if-in_window-then-in_window-2.is)) known.mul-3.ensures.value)
+      known.add.ensures.value known.add-f.ensures.value
+      known.abs.ensures.value known.abs-2.ensures.value known.abs-3.ensures.value known.add-2.ensures.value known.add-a.ensures.value in
+    subst (specs.IsSideOf known.in-Some.field-0) (ring (reify atom) unfold alike in tt)
+      (settled 4 4 842 1204 4 842 1204 known.add-f.result known.add-a.result known.err.result known.mul-4.result _ _ _
+        covers_four omega omega omega value size known.err.range.0 known.err.ensures.value known.mul-4.ensures.value
+        (subst (specs.Decides known.add-f.result known.mul-4.result) known.in-Some.is known.decide.ensures.value))
+
+pub geom-analytic_sign-sphere_side-returns-in-Some : needs.geom-analytic_sign-sphere_side-returns-in-Some-goal
+geom-analytic_sign-sphere_side-returns-in-Some known =
+    let x = known.args.x in
+    let o = known.args.centre in
+    let r = known.args.radius in
+    let (s, s_size) = distance_value _ _ _ known.mul.result known.mul-2.result known.mul-3.result known.add.result
+      known.add-s.result _ _ _
+      (counted_difference x.x o.x _ known.ranges.x-x.0 known.ranges.centre-x.0 known.sub.range.0 known.sub.ensures.value
+        (known.in_window.ensures.value known.if-in_window.is))
+      (counted_difference x.y o.y _ known.ranges.x-y.0 known.ranges.centre-y.0 known.sub-2.range.0 known.sub-2.ensures.value
+        (known.in_window-then-in_window.ensures.value known.if-in_window-then-in_window.is))
+      (counted_difference x.z o.z _ known.ranges.x-z.0 known.ranges.centre-z.0 known.sub-3.range.0 known.sub-3.ensures.value
+        (known.in_window-then-in_window-2.ensures.value known.if-in_window-then-in_window-2.is))
+      known.mul.ensures.value known.mul-2.ensures.value known.mul-3.ensures.value known.add.ensures.value
+      known.add-s.ensures.value in
+    let (rr, rr_size) = own_square r known.mul-rr.result known.ranges.radius.0
+      (known.in_window-then-in_window-3.ensures.value known.if-in_window-then-in_window-3.is) known.mul-rr.ensures.value in
+    let value = counted_minus 5 842 1204 known.add-s.result known.mul-rr.result known.sub-f.result _ _ _ _ omega s rr
+      known.sub-f.ensures.value in
+    let size = reach_sum 5 842 1204 known.add-s.result known.mul-rr.result known.add-a.result _ _ omega s_size rr_size
+      known.add-a.ensures.value in
+    settled 6 6 842 1205 6 842 1205 known.sub-f.result known.add-a.result known.err.result known.mul-4.result _ _ _
+      covers_six omega omega omega value size known.err.range.0 known.err.ensures.value known.mul-4.ensures.value
+      (subst (specs.Decides known.sub-f.result known.mul-4.result) known.in-Some.is known.decide.ensures.value)
+
+pub geom-analytic_sign-cone_side-returns-then-matches : needs.geom-analytic_sign-cone_side-returns-then-matches-goal
+geom-analytic_sign-cone_side-returns-then-matches known =
+    let x = known.args.x in
+    let o = known.args.origin in
+    let n = known.args.axis in
+    let (nx, ny, nz) = known.vec_in_window.ensures.value known.if-vec_in_window.is in
+    let dx = counted_difference x.x o.x _ known.ranges.x-x.0 known.ranges.origin-x.0 known.sub.range.0 known.sub.ensures.value
+      (known.in_window.ensures.value known.if-in_window.is) in
+    let dy = counted_difference x.y o.y _ known.ranges.x-y.0 known.ranges.origin-y.0 known.sub-2.range.0 known.sub-2.ensures.value
+      (known.in_window-then-in_window.ensures.value known.if-in_window-then-in_window.is) in
+    let dz = counted_difference x.z o.z _ known.ranges.x-z.0 known.ranges.origin-z.0 known.sub-3.range.0 known.sub-3.ensures.value
+      (known.in_window-then-in_window-2.ensures.value known.if-in_window-then-in_window-2.is) in
+    let (h, ha) = height_value _ _ _ known.add.result known.add-h.result
+      known.abs.result known.abs-2.result known.abs-3.result known.add-2.result known.add-ha.result _ _ _
+      (along_axis _ n.x known.mul.result _ _ dx (counted_window n.x known.ranges.axis-x.0 nx) known.mul.ensures.value)
+      (along_axis _ n.y known.mul-2.result _ _ dy (counted_window n.y known.ranges.axis-y.0 ny) known.mul-2.ensures.value)
+      (along_axis _ n.z known.mul-3.result _ _ dz (counted_window n.z known.ranges.axis-z.0 nz) known.mul-3.ensures.value)
+      known.add.ensures.value known.add-h.ensures.value known.abs.ensures.value known.abs-2.ensures.value
+      known.abs-3.ensures.value known.add-2.ensures.value known.add-ha.ensures.value in
+    let (rad, rad_size) = radius_value known.args.radius known.args.tan_angle _ known.mul-7.result known.add-rad.result
+      known.abs-4.result known.abs-5.result _ known.mul-8.result known.add-rad_a.result _ _
+      known.ranges.radius.0 known.ranges.tan_angle.0
+      (known.in_window-then-vec_in_window.ensures.value known.if-in_window-then-vec_in_window.is)
+      (known.in_window-then-in_window-3.ensures.value known.if-in_window-then-in_window-3.is) h ha
+      known.mul-7.ensures.value known.add-rad.ensures.value known.abs-4.ensures.value known.abs-5.ensures.value
+      known.mul-8.ensures.value known.add-rad_a.ensures.value in
+    let radius_is = specs.cone_radius x o n known.args.radius known.args.tan_angle in
+    let rad_side : specs.IsSideOf known.match-decide.rad_side radius_is = elim known.match-decide.branch [
+      | inl way ↦ side_from _ _ _ way.rad_side-is
+          (settled 6 6 726 1269 6 726 1269 known.add-rad.result known.add-rad_a.result known.err.result known.mul-9.result _ _ _
+            covers_six omega omega omega rad rad_size known.err.range.0 known.err.ensures.value known.mul-9.ensures.value
+            (subst (specs.Decides known.add-rad.result known.mul-9.result) way.in-Some.is known.decide.ensures.value))
+      | inr way ↦ side_from _ _ _ way.rad_side-is
+          (subst (λ r. specs.MayBeSideOf r radius_is) way.in_ok-rad_side.is
+            way.cone_radius_exact-rad_side.ensures.value)
+      ] in
+    elim known.matches!match-rad_side.branch [
+      | inl way ↦ inl (subst (λ side. specs.IsSideOf side radius_is) way.matches!in-Less.is rad_side, refl)
+      | inr way ↦ absurd (cc only (way.value-is, known.if-matches.is))
+    ]
+
+pub geom-analytic_sign-cone_side-returns-in-Some : needs.geom-analytic_sign-cone_side-returns-in-Some-goal
+geom-analytic_sign-cone_side-returns-in-Some known =
+    let x = known.args.x in
+    let o = known.args.origin in
+    let n = known.args.axis in
+    let (nx, ny, nz) = known.vec_in_window.ensures.value known.if-vec_in_window.is in
+    let dx = counted_difference x.x o.x _ known.ranges.x-x.0 known.ranges.origin-x.0 known.sub.range.0 known.sub.ensures.value
+      (known.in_window.ensures.value known.if-in_window.is) in
+    let dy = counted_difference x.y o.y _ known.ranges.x-y.0 known.ranges.origin-y.0 known.sub-2.range.0 known.sub-2.ensures.value
+      (known.in_window-then-in_window.ensures.value known.if-in_window-then-in_window.is) in
+    let dz = counted_difference x.z o.z _ known.ranges.x-z.0 known.ranges.origin-z.0 known.sub-3.range.0 known.sub-3.ensures.value
+      (known.in_window-then-in_window-2.ensures.value known.if-in_window-then-in_window-2.is) in
+    let (h, ha) = height_value _ _ _ known.add.result known.add-h.result
+      known.abs.result known.abs-2.result known.abs-3.result known.add-2.result known.add-ha.result _ _ _
+      (along_axis _ n.x known.mul.result _ _ dx (counted_window n.x known.ranges.axis-x.0 nx) known.mul.ensures.value)
+      (along_axis _ n.y known.mul-2.result _ _ dy (counted_window n.y known.ranges.axis-y.0 ny) known.mul-2.ensures.value)
+      (along_axis _ n.z known.mul-3.result _ _ dz (counted_window n.z known.ranges.axis-z.0 nz) known.mul-3.ensures.value)
+      known.add.ensures.value known.add-h.ensures.value known.abs.ensures.value known.abs-2.ensures.value
+      known.abs-3.ensures.value known.add-2.ensures.value known.add-ha.ensures.value in
+    let (rad, rad_size) = radius_value known.args.radius known.args.tan_angle _ known.mul-7.result known.add-rad.result
+      known.abs-4.result known.abs-5.result _ known.mul-8.result known.add-rad_a.result _ _
+      known.ranges.radius.0 known.ranges.tan_angle.0
+      (known.in_window-then-vec_in_window.ensures.value known.if-in_window-then-vec_in_window.is)
+      (known.in_window-then-in_window-3.ensures.value known.if-in_window-then-in_window-3.is) h ha
+      known.mul-7.ensures.value known.add-rad.ensures.value known.abs-4.ensures.value known.abs-5.ensures.value
+      known.mul-8.ensures.value known.add-rad_a.ensures.value in
+    let radius_is = specs.cone_radius x o n known.args.radius known.args.tan_angle in
+    let rad_side : specs.IsSideOf known.match-decide.rad_side radius_is = elim known.match-decide.branch [
+      | inl way ↦ side_from _ _ _ way.rad_side-is
+          (settled 6 6 726 1269 6 726 1269 known.add-rad.result known.add-rad_a.result known.err.result known.mul-9.result _ _ _
+            covers_six omega omega omega rad rad_size known.err.range.0 known.err.ensures.value known.mul-9.ensures.value
+            (subst (specs.Decides known.add-rad.result known.mul-9.result) way.in-Some.is known.decide.ensures.value))
+      | inr way ↦ side_from _ _ _ way.rad_side-is
+          (subst (λ r. specs.MayBeSideOf r radius_is) way.in_ok-rad_side.is
+            way.cone_radius_exact-rad_side.ensures.value)
+      ] in
+    let not_less : 𝟘 Q.≤ radius_is = elim known.matches!match-rad_side.branch [
+      | inl way ↦ absurd (cc only (way.value-is, known.if-matches.is))
+      | inr way ↦ from_zero _ _ (elim way.matches!in_default.is [ inl even ↦ inl even.is | inr more ↦ inr more.is ]) rad_side
+      ] in
+    let (dd, dd_size) = distance_value _ _ _ known.mul-4.result known.mul-5.result known.mul-6.result known.add-3.result
+      known.add-dd.result _ _ _ dx dy dz known.mul-4.ensures.value known.mul-5.ensures.value known.mul-6.ensures.value
+      known.add-3.ensures.value known.add-dd.ensures.value in
+    let (rho, rho_size) = apart_value _ _ known.mul-10.result known.sub-rho2.result _ known.mul-12.result known.add-rho2_a.result
+      _ _ _ _ dd dd_size h ha known.mul-10.ensures.value known.sub-rho2.ensures.value known.mul-12.ensures.value
+      known.add-rho2_a.ensures.value in
+    let (value, size) = cone_value _ _ known.mul-11.result known.sub-f.result _ _ known.mul-13.result known.add-a.result _ _ _ _
+      rho rho_size rad rad_size known.mul-11.ensures.value known.sub-f.ensures.value known.mul-13.ensures.value
+      known.add-a.ensures.value in
+    inr (not_less,
+      settled 14 14 378 1465 14 378 1465 known.sub-f.result known.add-a.result known.err-2.result known.mul-14.result _ _ _
+        covers_fourteen omega omega omega value size known.err-2.range.0 known.err-2.ensures.value known.mul-14.ensures.value
+        (subst (specs.Decides known.sub-f.result known.mul-14.result) known.in-Some-decide.is known.decide-2.ensures.value))
+
+pub geom-analytic_sign-cone_side-returns : needs.geom-analytic_sign-cone_side-returns-goal
+geom-analytic_sign-cone_side-returns known =
+    let x = known.args.x in
+    let o = known.args.origin in
+    let n = known.args.axis in
+    let (nx, ny, nz) = known.vec_in_window.ensures.value known.if-vec_in_window.is in
+    let dx = counted_difference x.x o.x _ known.ranges.x-x.0 known.ranges.origin-x.0 known.sub.range.0 known.sub.ensures.value
+      (known.in_window.ensures.value known.if-in_window.is) in
+    let dy = counted_difference x.y o.y _ known.ranges.x-y.0 known.ranges.origin-y.0 known.sub-2.range.0 known.sub-2.ensures.value
+      (known.in_window-then-in_window.ensures.value known.if-in_window-then-in_window.is) in
+    let dz = counted_difference x.z o.z _ known.ranges.x-z.0 known.ranges.origin-z.0 known.sub-3.range.0 known.sub-3.ensures.value
+      (known.in_window-then-in_window-2.ensures.value known.if-in_window-then-in_window-2.is) in
+    let (h, ha) = height_value _ _ _ known.add.result known.add-h.result
+      known.abs.result known.abs-2.result known.abs-3.result known.add-2.result known.add-ha.result _ _ _
+      (along_axis _ n.x known.mul.result _ _ dx (counted_window n.x known.ranges.axis-x.0 nx) known.mul.ensures.value)
+      (along_axis _ n.y known.mul-2.result _ _ dy (counted_window n.y known.ranges.axis-y.0 ny) known.mul-2.ensures.value)
+      (along_axis _ n.z known.mul-3.result _ _ dz (counted_window n.z known.ranges.axis-z.0 nz) known.mul-3.ensures.value)
+      known.add.ensures.value known.add-h.ensures.value known.abs.ensures.value known.abs-2.ensures.value
+      known.abs-3.ensures.value known.add-2.ensures.value known.add-ha.ensures.value in
+    let (rad, rad_size) = radius_value known.args.radius known.args.tan_angle _ known.mul-7.result known.add-rad.result
+      known.abs-4.result known.abs-5.result _ known.mul-8.result known.add-rad_a.result _ _
+      known.ranges.radius.0 known.ranges.tan_angle.0
+      (known.in_window-then-vec_in_window.ensures.value known.if-in_window-then-vec_in_window.is)
+      (known.in_window-then-in_window-3.ensures.value known.if-in_window-then-in_window-3.is) h ha
+      known.mul-7.ensures.value known.add-rad.ensures.value known.abs-4.ensures.value known.abs-5.ensures.value
+      known.mul-8.ensures.value known.add-rad_a.ensures.value in
+    let radius_is = specs.cone_radius x o n known.args.radius known.args.tan_angle in
+    let rad_side : specs.IsSideOf known.match-decide.rad_side radius_is = elim known.match-decide.branch [
+      | inl way ↦ side_from _ _ _ way.rad_side-is
+          (settled 6 6 726 1269 6 726 1269 known.add-rad.result known.add-rad_a.result known.err.result known.mul-9.result _ _ _
+            covers_six omega omega omega rad rad_size known.err.range.0 known.err.ensures.value known.mul-9.ensures.value
+            (subst (specs.Decides known.add-rad.result known.mul-9.result) way.in-Some.is known.decide.ensures.value))
+      | inr way ↦ side_from _ _ _ way.rad_side-is
+          (subst (λ r. specs.MayBeSideOf r radius_is) way.in_ok-rad_side.is
+            way.cone_radius_exact-rad_side.ensures.value)
+      ] in
+    let not_less : 𝟘 Q.≤ radius_is = elim known.matches!match-rad_side.branch [
+      | inl way ↦ absurd (cc only (way.value-is, known.if-matches.is))
+      | inr way ↦ from_zero _ _ (elim way.matches!in_default.is [ inl even ↦ inl even.is | inr more ↦ inr more.is ]) rad_side
+      ] in
+    cone_from x o n known.args.radius known.args.tan_angle _ not_less known.cone_side_exact.ensures.value
+
+pub geom-analytic_sign-torus_side-returns-in-Some : needs.geom-analytic_sign-torus_side-returns-in-Some-goal
+geom-analytic_sign-torus_side-returns-in-Some known =
+    let x = known.args.x in
+    let o = known.args.centre in
+    let n = known.args.axis in
+    let (nx, ny, nz) = known.vec_in_window.ensures.value known.if-vec_in_window.is in
+    let dx = counted_difference x.x o.x _ known.ranges.x-x.0 known.ranges.centre-x.0 known.sub.range.0 known.sub.ensures.value
+      (known.in_window.ensures.value known.if-in_window.is) in
+    let dy = counted_difference x.y o.y _ known.ranges.x-y.0 known.ranges.centre-y.0 known.sub-2.range.0 known.sub-2.ensures.value
+      (known.in_window-then-in_window.ensures.value known.if-in_window-then-in_window.is) in
+    let dz = counted_difference x.z o.z _ known.ranges.x-z.0 known.ranges.centre-z.0 known.sub-3.range.0 known.sub-3.ensures.value
+      (known.in_window-then-in_window-2.ensures.value known.if-in_window-then-in_window-2.is) in
+    let (h, ha) = height_value _ _ _ known.add.result known.add-h.result
+      known.abs.result known.abs-2.result known.abs-3.result known.add-2.result known.add-ha.result _ _ _
+      (along_axis _ n.x known.mul.result _ _ dx (counted_window n.x known.ranges.axis-x.0 nx) known.mul.ensures.value)
+      (along_axis _ n.y known.mul-2.result _ _ dy (counted_window n.y known.ranges.axis-y.0 ny) known.mul-2.ensures.value)
+      (along_axis _ n.z known.mul-3.result _ _ dz (counted_window n.z known.ranges.axis-z.0 nz) known.mul-3.ensures.value)
+      known.add.ensures.value known.add-h.ensures.value known.abs.ensures.value known.abs-2.ensures.value
+      known.abs-3.ensures.value known.add-2.ensures.value known.add-ha.ensures.value in
+    let (dd, dd_size) = distance_value _ _ _ known.mul-4.result known.mul-5.result known.mul-6.result known.add-3.result
+      known.add-dd.result _ _ _ dx dy dz known.mul-4.ensures.value known.mul-5.ensures.value known.mul-6.ensures.value
+      known.add-3.ensures.value known.add-dd.ensures.value in
+    let (rho, rho_size) = apart_value _ _ known.mul-7.result known.sub-rho2.result _ known.mul-8.result known.add-rho2_a.result
+      _ _ _ _ dd dd_size h ha known.mul-7.ensures.value known.sub-rho2.ensures.value known.mul-8.ensures.value
+      known.add-rho2_a.ensures.value in
+    let (mm, mm_size) = window_square known.args.major known.mul-9.result known.ranges.major.0
+      (known.in_window-then-vec_in_window.ensures.value known.if-in_window-then-vec_in_window.is) known.mul-9.ensures.value in
+    let (nn, nn_size) = window_square known.args.minor known.mul-10.result known.ranges.minor.0
+      (known.in_window-then-in_window-3.ensures.value known.if-in_window-then-in_window-3.is) known.mul-10.ensures.value in
+    let (s, s_size) = ring_sum _ _ _ known.add-4.result known.sub-s.result known.add-5.result known.add-s_a.result _ _ _ _
+      dd dd_size mm mm_size nn nn_size known.add-4.ensures.value known.sub-s.ensures.value known.add-5.ensures.value
+      known.add-s_a.ensures.value in
+    let (q, q_size) = ring_product _ known.mul-11.result _ known.mul-q.result known.mul-12.result _ known.mul-q_a.result _ _ _
+      mm mm_size rho rho_size known.mul-11.ensures.value known.mul-q.ensures.value known.mul-12.ensures.value
+      known.mul-q_a.ensures.value in
+    let (value, size) = torus_value _ known.mul-13.result _ known.sub-f.result _ known.mul-14.result _ known.add-a.result _ _ _ _
+      s s_size q q_size known.mul-13.ensures.value known.sub-f.ensures.value known.mul-14.ensures.value
+      known.add-a.ensures.value in
+    settled 16 16 262 1528 16 262 1528 known.sub-f.result known.add-a.result known.err.result known.mul-15.result _ _ _
+      covers_sixteen omega omega omega value size known.err.range.0 known.err.ensures.value known.mul-15.ensures.value
+      (subst (specs.Decides known.sub-f.result known.mul-15.result) known.in-Some.is known.decide.ensures.value)
+
+-- ---- Which way three points turn
+
+pub geom-expansion-add_shifted-loop-carry-init : needs.geom-expansion-add_shifted-loop-carry-init-goal
+geom-expansion-add_shifted-loop-carry-init known =
+    let args = known.args in
+    let place = 2 N.^ (args.offset N.% 64) in
+    let small : place N.≤ 2 N.^ 63 = shift_most (args.offset N.% 64) omega in
+    let fits : args.part N.* place N.< 2 N.^ 128 = within args.part place known.ranges.part small in
+    let c_is : known.shl-carry.result ≡ args.part N.* place =
+      known.shl-carry.ensures.value.1 ∙ ap (λ (m : ℕ). m N.* place N.% 2 N.^ 128) known.from.ensures.value ∙ mod-eq_of_lt fits in
+    ap (λ (m : ℕ). number args.words.old N.+ m)
+      (ap (λ (n : ℕ). known.shl-carry.result N.* 2 N.^ (64 N.* n)) known.at.is ∙ begun args.part args.offset known.shl-carry.result c_is)
+
+pub geom-expansion-add_shifted-loop-carry-preserved : needs.geom-expansion-add_shifted-loop-carry-preserved-goal
+geom-expansion-add_shifted-loop-carry-preserved known =
+    let sum : known.add-carry.result ≡ known.loop-carry.carry N.+ known.element-words.value =
+      known.add-carry.ensures.value ∙ ap (λ (m : ℕ). known.loop-carry.carry N.+ m) known.from-then-at-lt66.ensures.value in
+    let high = known.shr-carry.ensures.value in
+    let after = carried known.loop-carry.words known.loop-carry.at known.element-words.value known.loop-carry.carry
+        known.add-carry.result _ known.element-words.is sum known.loop-carry.invariant in
+    subst₂ (λ (c n : ℕ). number (set known.loop-carry.words known.loop-carry.at (known.add-carry.result N.% 2 N.^ 64)) N.+ c N.* 2 N.^ (64 N.* n)
+          ≡ number known.args.words.old N.+ known.args.part N.* 2 N.^ known.args.offset)
+      (sym high.1) (sym known.at-2.is) after
+
+pub geom-expansion-add_shifted-returns : needs.geom-expansion-add_shifted-returns-goal
+geom-expansion-add_shifted-returns known room =
+    let loop = known.loop-carry in
+    ap number known.end-words
+    ∙ elim known.not-then-carry-ne0.branch [
+      | inl done ↦
+          let none : loop.carry N.* 2 N.^ (64 N.* loop.at) ≡ 0 = ap (λ (c : ℕ). c N.* 2 N.^ (64 N.* loop.at)) done.if-carry-ne0.is ∙ nothing_of _ in
+          omega only (none, loop.invariant)
+      | inr past ↦
+          let some_left : 0 N.< loop.carry = omega only past.if-carry-ne0.is in
+          let large = too_large loop.at loop.carry (number loop.words) past.if-at-lt66.is some_left in
+          absurd (omega only (large, loop.invariant, room))
+    ]
+
+pub geom-expansion-compare_words-loop-at-preserved : needs.geom-expansion-compare_words-loop-at-preserved-goal
+geom-expansion-compare_words-loop-at-preserved known =
+    let above : known.loop-at.at ≡ suc known.at.result = omega only (known.at.is, known.loop-at-test.is) in
+    let same = subst (λ (n : ℕ). drop n known.args.a.now ≡ drop n known.args.b.now) above known.loop-at.invariant.1 in
+    (omega only (known.at.is, known.loop-at.invariant.0),
+      one_lower known.args.a.now known.args.b.now known.at.result known.element-a.value known.element-b.value known.element-a.is known.element-b.is known.if-a-b.is same)
+
+pub geom-expansion-compare_words-returns-then-a-b : needs.geom-expansion-compare_words-returns-then-a-b-goal
+geom-expansion-compare_words-returns-then-a-b known =
+    let a = known.args.a.now in
+    let b = known.args.b.now in
+    let above : known.loop-at.at ≡ suc known.at.result = omega only (known.at.is, known.loop-at-test.is) in
+    let same = subst (λ (n : ℕ). drop n a ≡ drop n b) above known.loop-at.invariant.1 in
+    let a_small : AllBelow a = λ n w is. known.ranges.a-items n w is in
+    let b_small : AllBelow b = λ n w is. known.ranges.b-items n w is in
+    elim known.if-a-b-then-a-b.branch [
+      | inl less ↦ subst (TellsOrder a b) (sym less.value-is)
+          (first_apart a b known.at.result known.element-a.value known.element-b.value a_small b_small known.element-a.is known.element-b.is same less.if-a-b-then-a-b.is)
+      | inr more ↦ subst (TellsOrder a b) (sym more.value-is)
+          (first_apart b a known.at.result known.element-b.value known.element-a.value b_small a_small known.element-b.is known.element-a.is (sym same)
+            (omega only (known.if-a-b.is, more.if-a-b-then-a-b.is)))
+    ]
+
+pub geom-expansion-add_product-returns : needs.geom-expansion-add_product-returns-goal
+geom-expansion-add_product-returns known x_fine y_fine k q few stands =
+    let args = known.args in
+    let (i, ex_is, mx_few, i_few, x_is) = known.significand_exponent-mx.ensures.value x_fine in
+    let (j, ey_is, my_few, j_few, y_is) = known.significand_exponent-my.ensures.value y_fine in
+    let mx = known.significand_exponent-mx.result.0 in
+    let my = known.significand_exponent-my.result.0 in
+    let small : i N.+ j N.≤ 4090 = omega only (i_few, j_few) in
+    let fits = few_enough _ usize_bits (i N.+ j) known.target-width usize_bits_cases small in
+    let offset : known.offset.result ≡ i N.+ j =
+      known.offset.is
+      ∙ ap (λ e. (converted {𝓁} truncating (int_sort i32) (sort_of known.target Ty.usize) e).result) (offset_is _ _ i j ex_is ey_is)
+      ∙ cast_up {𝓁} (unsigned_word known.target) (address_space known.target) (i N.+ j) fits in
+    let product : known.mul-product.result ≡ mx N.* my =
+      known.mul-product.ensures.value ∙ ap₂ (λ (m n : ℕ). m N.* n) known.from.ensures.value known.from-2.ensures.value in
+    let n = mx N.* my N.* 2 N.^ (i N.+ j) in
+    let n_is : known.mul-product.result N.* 2 N.^ known.offset.result ≡ n = ap₂ (λ (m e : ℕ). m N.* 2 N.^ e) product offset in
+    let most = product_most mx my i j mx_few my_few i_few j_few in
+    let size = size_of_product args.x args.y mx my i j x_fine y_fine x_is y_is in
+    let sign_is : known.below.result ≡ differs (differs (is_sign_negative args.x) (is_sign_negative args.y)) args.subtract =
+      known.below.is ∙ ap₂ (λ s t. differs (differs s t) args.subtract) known.is_sign_negative.ensures.value known.is_sign_negative-2.ensures.value in
+    let goes = ap (with_product args.subtract q) size ∙ moved_is (differs (is_sign_negative args.x) (is_sign_negative args.y)) args.subtract q (n // (2 N.^ 2148)) in
+    let halves = both_halves (number known.if-below.words.old) (number known.borrow-add_shifted.new) (number known.if-below.words.new)
+        known.mul-product.result known.offset.result known.mul-product.range known.add_shifted.ensures.value
+        (subst (λ (h : ℕ). number known.borrow-add_shifted.new N.+ h N.% 2 N.^ 64 N.* 2 N.^ (known.offset.result N.+ 64) N.< 2 N.^ 4224
+              → number known.if-below.words.new ≡ number known.borrow-add_shifted.new N.+ h N.% 2 N.^ 64 N.* 2 N.^ (known.offset.result N.+ 64))
+          known.shr.ensures.value.1 known.add_shifted-2.ensures.value) in
+    elim known.if-below.branch [
+      | inl way ↦
+          let old_is : number known.if-below.words.old ≡ number args.negative.old = ap (λ w. number w.old) way.words-is in
+          let new_is : number known.if-below.words.new ≡ number args.negative.new = ap (λ w. number w.new) way.words-is in
+          let fits = room_left k n (number args.negative.old) few most stands.1 in
+          let sum = halves (omega only (old_is, n_is, fits)) in
+          let grown : number args.negative.new ≡ number args.negative.old N.+ n = omega only (old_is, new_is, n_is, sum) in
+          subst (MakeUp (suc k) args.positive.new args.negative.new)
+            (sym (goes ∙ ap (λ s. elim s [ true ↦ Q.◌-◌ q (n // (2 N.^ 2148)) | false ↦ Q.◌+◌ q (n // (2 N.^ 2148)) ]) (sym sign_is ∙ way.if-below.is)))
+            (below k n args.positive.old args.negative.old args.positive.new args.negative.new q most stands grown (ap number way.end-positive))
+      | inr way ↦
+          let old_is : number known.if-below.words.old ≡ number args.positive.old = ap (λ w. number w.old) way.words-is in
+          let new_is : number known.if-below.words.new ≡ number args.positive.new = ap (λ w. number w.new) way.words-is in
+          let fits = room_left k n (number args.positive.old) few most stands.0 in
+          let sum = halves (omega only (old_is, n_is, fits)) in
+          let grown : number args.positive.new ≡ number args.positive.old N.+ n = omega only (old_is, new_is, n_is, sum) in
+          subst (MakeUp (suc k) args.positive.new args.negative.new)
+            (sym (goes ∙ ap (λ s. elim s [ true ↦ Q.◌-◌ q (n // (2 N.^ 2148)) | false ↦ Q.◌+◌ q (n // (2 N.^ 2148)) ]) (sym sign_is ∙ way.if-below.is)))
+            (above k n args.positive.old args.negative.old args.positive.new args.negative.new q most stands grown (ap number way.end-negative))
+    ]
+
+pub geom-expansion-orient2d_sign-returns : needs.geom-expansion-orient2d_sign-returns-goal
+geom-expansion-orient2d_sign-returns known =
+    let ax = known.element-a.value in
+    let ay = known.element-a-2.value in
+    let bx = known.element-b.value in
+    let by = known.element-b-2.value in
+    let cx = known.element-c.value in
+    let cy = known.element-c-2.value in
+    let (ax_fine, ay_fine, bx_fine, by_fine, cx_fine, cy_fine) : IsFinite ax × IsFinite ay × IsFinite bx × IsFinite by × IsFinite cx × IsFinite cy =
+      elim known.after-if-is_finite.branch [
+        | inl way ↦
+            (finite_if ax (sym known.is_finite.ensures.value ∙ way.if-is_finite.is),
+              finite_if ay (sym way.is_finite-then-is_finite.ensures.value ∙ way.if-is_finite-then-is_finite.is),
+              finite_if bx (sym way.is_finite-then-is_finite-2.ensures.value ∙ way.if-is_finite-then-is_finite-2.is),
+              finite_if by (sym way.is_finite-then-is_finite-3.ensures.value ∙ way.if-is_finite-then-is_finite-3.is),
+              finite_if cx (sym way.is_finite-then-is_finite-4.ensures.value ∙ way.if-is_finite-then-is_finite-4.is),
+              finite_if cy (sym way.is_finite-then-is_finite-5.ensures.value ∙ way.if-is_finite-then-is_finite-5.is))
+        | inr way ↦ absurd (cc only (way.finite-is, known.if-not-finite.is))
+      ] in
+    let a_is = two_parts known.args.a ax ay known.ranges.a-length known.element-a.is known.element-a-2.is in
+    let b_is = two_parts known.args.b bx by known.ranges.b-length known.element-b.is known.element-b-2.is in
+    let c_is = two_parts known.args.c cx cy known.ranges.c-length known.element-c.is known.element-c-2.is in
+    let whole : turn known.args.a known.args.b known.args.c ≡ turned ax ay bx by cx cy =
+      ap₂ (λ a b. turn a b known.args.c) a_is b_is ∙ ap (turn (ax ∷ (ay ∷ [])) (bx ∷ (by ∷ []))) c_is in
+    let one = known.add_product.ensures.value ax_fine by_fine 0 𝟘 omega begins in
+    let two = known.add_product-2.ensures.value ay_fine bx_fine 1 _ omega one in
+    let three = known.add_product-3.ensures.value bx_fine cy_fine 2 _ omega two in
+    let four = known.add_product-4.ensures.value by_fine cx_fine 3 _ omega three in
+    let five = known.add_product-5.ensures.value cx_fine ay_fine 4 _ omega four in
+    let six = known.add_product-6.ensures.value cy_fine ax_fine 5 _ omega five in
+    subst (IsSideOf known.compare_words.result) (all_six ax ay bx by cx cy ∙ sym whole)
+      (by_order _ _ known.compare_words.result 6 _ six known.compare_words.ensures.value)
+
+pub geom-expansion-orient2d_sign-returns-then-e3-eq0 : needs.geom-expansion-orient2d_sign-returns-then-e3-eq0-goal
+geom-expansion-orient2d_sign-returns-then-e3-eq0 known =
+    let ax = known.element-a.value in
+    let ay = known.element-a-2.value in
+    let bx = known.element-b.value in
+    let by = known.element-b-2.value in
+    let cx = known.element-c.value in
+    let cy = known.element-c-2.value in
+    let (ax_fine, ay_fine, bx_fine, by_fine, cx_fine, cy_fine) : IsFinite ax × IsFinite ay × IsFinite bx × IsFinite by × IsFinite cx × IsFinite cy =
+      elim known.after-if-is_finite.branch [
+        | inl way ↦
+            (finite_if ax (sym known.is_finite.ensures.value ∙ way.if-is_finite.is),
+              finite_if ay (sym way.is_finite-then-is_finite.ensures.value ∙ way.if-is_finite-then-is_finite.is),
+              finite_if bx (sym way.is_finite-then-is_finite-2.ensures.value ∙ way.if-is_finite-then-is_finite-2.is),
+              finite_if by (sym way.is_finite-then-is_finite-3.ensures.value ∙ way.if-is_finite-then-is_finite-3.is),
+              finite_if cx (sym way.is_finite-then-is_finite-4.ensures.value ∙ way.if-is_finite-then-is_finite-4.is),
+              finite_if cy (sym way.is_finite-then-is_finite-5.ensures.value ∙ way.if-is_finite-then-is_finite-5.is))
+        | inr way ↦ absurd (cc only (way.finite-is, known.if-not-finite.is))
+      ] in
+    let a_is = two_parts known.args.a ax ay known.ranges.a-length known.element-a.is known.element-a-2.is in
+    let b_is = two_parts known.args.b bx by known.ranges.b-length known.element-b.is known.element-b-2.is in
+    let c_is = two_parts known.args.c cx cy known.ranges.c-length known.element-c.is known.element-c-2.is in
+    let whole : turn known.args.a known.args.b known.args.c ≡ turned ax ay bx by cx cy =
+      ap₂ (λ a b. turn a b known.args.c) a_is b_is ∙ ap (turn (ax ∷ (ay ∷ [])) (bx ∷ (by ∷ []))) c_is in
+    subst (MayBeSideOf known.match-diff_products_sign.value) (sym whole)
+      (by_sign ax ay bx by cx cy known.two_sum-ux.result.0 known.two_sum-uy.result.0 known.two_sum-vx.result.0 known.two_sum-vy.result.0
+        known.diff_products_sign.result known.match-diff_products_sign.value known.diff_products_sign.ensures.value
+        (λ fine. offset_exact bx ax _ _ known.two_sum-ux.ensures.value bx_fine ax_fine fine known.if-e0-eq0.is)
+        (λ fine. offset_exact by ay _ _ known.two_sum-uy.ensures.value by_fine ay_fine fine known.if-e1-eq0.is)
+        (λ fine. offset_exact cx ax _ _ known.two_sum-vx.ensures.value cx_fine ax_fine fine known.if-e2-eq0.is)
+        (λ fine. offset_exact cy ay _ _ known.two_sum-vy.ensures.value cy_fine ay_fine fine known.if-e3-eq0.is)
+        (elim known.match-diff_products_sign.branch [ inl way ↦ inl (_, _, way.in-Some.is, way.value-is, way.cmp.ensures.value) | inr way ↦ inr way.value-is ]))
+
+-- ---- Bounds on the error of rounding
+
+pub geom-certified-difference-returns : needs.geom-certified-difference-returns-goal
+geom-certified-difference-returns known =
+    difference_bounded known.args.a known.args.b known.sub.result known.abs-value.result known.gamma.result
+      known.mul.result known.ranges.a.0 known.ranges.b.0 known.abs-value.range.0 known.gamma.range.0
+      known.sub.ensures.value known.abs-value.ensures.value known.gamma.ensures.value known.mul.ensures.value
+
+pub geom-certified-sum_bounds-returns-then-a-b : needs.geom-certified-sum_bounds-returns-then-a-b-goal
+geom-certified-sum_bounds-returns-then-a-b known a_fine b_fine =
+    sum_exact known.args.a known.args.b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine known.add-s.ensures.value
+      (elim known.after-if-a-eq0-2.branch [
+        | inl way ↦ elim way.after-if-a-eq0-3.branch [
+            | inl none ↦ inl none.if-a-eq0.is
+            | inr none ↦ inr (inl none.if-b-eq0.is)
+          ]
+        | inr way ↦ inr (inr way.if-a-b.is)
+      ])
+
+pub geom-certified-sum_bounds-returns : needs.geom-certified-sum_bounds-returns-goal
+geom-certified-sum_bounds-returns known a_fine b_fine =
+    let a = known.args.a in
+    let b = known.args.b in
+    let q = val a + val b in
+    elim known.if-max-le.branch [
+      | inl way ↦
+          let (a_size, b_size) = both_small a b known.max.result a_fine b_fine
+            (known.max.ensures.value ∙ ap₂ greatest known.abs.ensures.value known.abs-2.ensures.value) way.if-max-le.is in
+          let s = way.two_sum-s.result.0 in
+          let e = way.two_sum-s.result.1 in
+          let (s_fine, e_fine) = way.two_sum-s.ensures.finite a_fine b_fine a_size b_size in
+          let (s_is, whole) = way.two_sum-s.ensures.value a_fine b_fine s_fine e_fine in
+          let fit = way.two_sum-s.range-field-0.0 in
+          subst⁻¹ (λ ends. LiesBetween ends q) way.value-is
+            (sum_from s e way.if-e-lt0.lo q s_fine e_fine fit way.ranges-if-e-lt0.lo.0 s_is whole
+                (elim way.if-e-lt0.branch [
+                  | inl less ↦ inl (less.if-e-lt0.is, subst⁻¹ (IsMirrored s) less.lo-is less.next_down-lo.ensures.mirrored)
+                  | inr other ↦ inr (other.if-e-lt0.is, other.lo-is)
+                ]),
+              sum_to s e way.if-e-gt0.hi q s_fine e_fine fit way.ranges-if-e-gt0.hi.0 s_is whole
+                (elim way.if-e-gt0.branch [
+                  | inl more ↦ inl (more.if-e-gt0.is, subst⁻¹ (IsNextUp s) more.hi-is more.next_up-hi.ensures.value)
+                  | inr other ↦ inr (other.if-e-gt0.is, other.hi-is)
+                ]))
+      | inr way ↦
+          subst⁻¹ (λ ends. LiesBetween ends q) way.value-is
+            (sum_placed a b way.add.result known.ranges.a.0 known.ranges.b.0 a_fine b_fine way.add.ensures.value
+              way.rounded_pair.result way.add.range.0 way.rounded_pair.range-field-0.0 way.rounded_pair.range-field-1.0
+              way.rounded_pair.ensures.value)
+    ]
+
+pub geom-certified-product_bounds-returns-then-abs-eq : needs.geom-certified-product_bounds-returns-then-abs-eq-goal
+geom-certified-product_bounds-returns-then-abs-eq known a_fine b_fine =
+    let a = known.args.a in
+    let b = known.args.b in
+    elim known.after-if-a-eq0-2.branch [
+      | inl way ↦ elim way.after-if-a-eq0-3.branch [
+          | inl none ↦
+              product_none a b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine known.mul-p.ensures.value
+                (elim none.after-if-a-eq0-4.branch [
+                  | inl first ↦ inl first.if-a-eq0.is
+                  | inr second ↦ inr second.if-b-eq0.is
+                ])
+          | inr unit ↦
+              product_by_first a b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine known.mul-p.ensures.value
+                unit.abs.result unit.abs.ensures.value unit.if-abs-eq.is
+        ]
+      | inr way ↦
+          product_by_second a b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine known.mul-p.ensures.value
+            way.abs-else-abs-eq.result way.abs-else-abs-eq.ensures.value way.if-abs-eq-else-abs-eq.is
+    ]
+
+pub geom-certified-product_bounds-returns-then-p-eq0 : needs.geom-certified-product_bounds-returns-then-p-eq0-goal
+geom-certified-product_bounds-returns-then-p-eq0 known a_fine b_fine =
+    product_underflows known.args.a known.args.b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine
+      known.mul-p.ensures.value known.signed_underflow.result known.if-p-eq0.is known.signed_underflow.ensures.value
+
+pub geom-certified-product_bounds-returns : needs.geom-certified-product_bounds-returns-goal
+geom-certified-product_bounds-returns known a_fine b_fine =
+    product_placed known.args.a known.args.b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine known.mul-p.ensures.value
+      known.rounded_pair.result known.mul-p.range.0 known.rounded_pair.range-field-0.0 known.rounded_pair.range-field-1.0
+      known.rounded_pair.ensures.value
+
+pub geom-certified-quotient_bounds-returns-then-abs-eq : needs.geom-certified-quotient_bounds-returns-then-abs-eq-goal
+geom-certified-quotient_bounds-returns-then-abs-eq known a_fine b_fine nonzero q is =
+    elim known.after-if-a-eq0-2.branch [
+      | inl none ↦
+          quotient_none known.args.a known.args.b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine nonzero q is
+            known.div-q.ensures.value none.if-a-eq0.is
+      | inr unit ↦
+          quotient_by_one known.args.a known.args.b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine nonzero q is
+            known.div-q.ensures.value unit.abs.result unit.abs.ensures.value unit.if-abs-eq.is
+    ]
+
+pub geom-certified-quotient_bounds-returns-then-q-eq0 : needs.geom-certified-quotient_bounds-returns-then-q-eq0-goal
+geom-certified-quotient_bounds-returns-then-q-eq0 known a_fine b_fine nonzero q is =
+    quotient_underflows known.args.a known.args.b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine nonzero q is
+      known.div-q.ensures.value known.signed_underflow.result known.if-a-eq0.is known.if-q-eq0.is
+      known.signed_underflow.ensures.value
+
+pub geom-certified-quotient_bounds-returns : needs.geom-certified-quotient_bounds-returns-goal
+geom-certified-quotient_bounds-returns known a_fine b_fine nonzero q is =
+    quotient_placed known.args.a known.args.b _ known.ranges.a.0 known.ranges.b.0 a_fine b_fine nonzero q is
+      known.div-q.ensures.value known.rounded_pair.result known.div-q.range.0 known.rounded_pair.range-field-0.0
+      known.rounded_pair.range-field-1.0 known.rounded_pair.ensures.value
+
+pub geom-certified-signed_underflow-returns : needs.geom-certified-signed_underflow-returns-goal
+geom-certified-signed_underflow-returns known =
+    let least_is = known.from_bits-min_subnormal.ensures.value in
+    elim known.if-is_sign_positive-is_sign_positive.branch [
+      | inl same ↦ subst⁻¹ (AreAtZero known.args.a known.args.b) same.value-is
+          (at_zero_above known.args.a known.args.b _ least_is
+            (subst₂ (λ p q. beq p q ≡ true) known.is_sign_positive.ensures.value known.is_sign_positive-2.ensures.value
+              same.if-is_sign_positive-is_sign_positive.is))
+      | inr other ↦ subst⁻¹ (AreAtZero known.args.a known.args.b) other.value-is
+          (at_zero_below known.args.a known.args.b _ least_is
+            (subst₂ (λ p q. beq p q ≡ false) known.is_sign_positive.ensures.value known.is_sign_positive-2.ensures.value
+              other.if-is_sign_positive-is_sign_positive.is))
+    ]

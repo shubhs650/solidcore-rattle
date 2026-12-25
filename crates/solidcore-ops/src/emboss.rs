@@ -2,6 +2,9 @@
 //! Where an emboss on a freeform face offsets it (#21347): the pieces of the face a box cut
 //! leaves under the profiles, and whether one of them reaches a pole of its surface, where the
 //! kernel never certifies an offset.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::eval::SurfaceEval;
 use solidcore_record::brep::{Brep, Loop};

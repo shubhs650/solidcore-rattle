@@ -1,0 +1,45 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+from Rattle.solidcore_geom.crate.given use
+    geom-analytic_sign-grow_all-given, geom-expansion-add_mul_into-given, geom-expansion-add_scaled_into-given,
+    geom-expansion-add_shifted-given, geom-expansion-compare_words-given,
+    geom-expansion-grow_into_checked-given
+from Rattle.solidcore_geom.specs use IsPartAdded, IsPartGrown, factor, number, total
+from Prim.Native.Nat use ◌+◌, ◌*◌, ◌^◌, ◌≤◌
+from native.List use drop
+from std.Path use ◌≡◌
+from RattleFloats.Value use val
+
+abbrev pub geom-expansion-grow_into_checked {𝓁} : geom-expansion-grow_into_checked-given {𝓁, _}
+geom-expansion-grow_into_checked = record {
+  loop-read = λ now. IsPartGrown now.args.acc.old now.acc.old now.args.b now.q now.write now.read;
+}
+
+abbrev pub geom-expansion-add_scaled_into {𝓁} : geom-expansion-add_scaled_into-given {𝓁, _}
+geom-expansion-add_scaled_into = record {
+  loop-c = λ now. IsPartAdded now.args.acc.old now.acc.old now.args.e.now now.c-iterator (val now.args.b);
+}
+
+abbrev pub geom-expansion-add_mul_into {𝓁} : geom-expansion-add_mul_into-given {𝓁, _}
+geom-expansion-add_mul_into = record {
+  loop-b = λ now. IsPartAdded now.args.acc.old now.acc.old now.args.f.now now.b-iterator (total now.args.e.now);
+}
+
+
+abbrev pub geom-analytic_sign-grow_all {𝓁} : geom-analytic_sign-grow_all-given {𝓁, _}
+geom-analytic_sign-grow_all = record {
+  loop-c = λ now. IsPartAdded now.args.acc.old now.acc.old now.args.e.now now.c-iterator (factor now.args.negate);
+}
+
+abbrev pub geom-expansion-add_shifted {𝓁} : geom-expansion-add_shifted-given {𝓁, _}
+geom-expansion-add_shifted = record {
+  loop-carry = λ now. number now.words.old + now.carry * 2 ^ (64 * now.at)
+    ≡ number now.args.words.old + now.args.part * 2 ^ now.args.offset;
+}
+
+abbrev pub geom-expansion-compare_words {𝓁} : geom-expansion-compare_words-given {𝓁, _}
+geom-expansion-compare_words = record {
+  loop-at = λ now. (now.at ≤ 66) × (drop now.at now.args.a.now ≡ drop now.at now.args.b.now);
+}

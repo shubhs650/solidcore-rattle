@@ -15,6 +15,9 @@
 //! revolved profile stops where it meets the axis (beyond it the surface would fold over). The
 //! surfaces' parameters may differ from STEP's (an extrusion's v, a conic's rational
 //! parameter); pcurves and domains come from the records, never from STEP's parameters.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::vec::Vec3Geom as _;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};

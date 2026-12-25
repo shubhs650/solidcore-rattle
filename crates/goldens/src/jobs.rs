@@ -15,6 +15,9 @@
 //! unit, with the tail of its stderr. Children are killed when the parent returns;
 //! if the parent dies (Ctrl-C, `kill`), each child sees its stdin pipe close and exits
 //! (see [`watch_parent`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::VecDeque;
 use std::fmt::Write as _;

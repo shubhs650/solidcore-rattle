@@ -204,12 +204,11 @@ struct Obj {
 }
 
 impl ::serde::Serialize for Obj {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Obj", 2)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("d", &self.d)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "d", &self.d)?;
+        __sink.close_object()
     }
 }
 
@@ -247,29 +246,32 @@ enum Step {
 }
 
 impl ::serde::Serialize for Step {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Step::Pair(__field0, __field1) => {
-                use ::serde::ser::SerializeTupleVariant as _;
-                let mut __state = __serializer.serialize_tuple_variant("Step", 0, "pair", 2)?;
-                __state.serialize_field(__field0)?;
-                __state.serialize_field(__field1)?;
-                __state.end()
+                __sink.open_variant("pair")?;
+                __sink.open_array()?;
+                ::serde::ser::element(__sink, __field0)?;
+                ::serde::ser::element(__sink, __field1)?;
+                __sink.close_array()?;
+                __sink.close_variant()
             }
             Step::Many(__field0, __field1) => {
-                use ::serde::ser::SerializeTupleVariant as _;
-                let mut __state = __serializer.serialize_tuple_variant("Step", 1, "many", 2)?;
-                __state.serialize_field(__field0)?;
-                __state.serialize_field(__field1)?;
-                __state.end()
+                __sink.open_variant("many")?;
+                __sink.open_array()?;
+                ::serde::ser::element(__sink, __field0)?;
+                ::serde::ser::element(__sink, __field1)?;
+                __sink.close_array()?;
+                __sink.close_variant()
             }
-            Step::RemoveAll => __serializer.serialize_unit_variant("Step", 2, "remove_all"),
+            Step::RemoveAll => __sink.put_variant("remove_all"),
             Step::RemovePair(__field0, __field1) => {
-                use ::serde::ser::SerializeTupleVariant as _;
-                let mut __state = __serializer.serialize_tuple_variant("Step", 3, "remove_pair", 2)?;
-                __state.serialize_field(__field0)?;
-                __state.serialize_field(__field1)?;
-                __state.end()
+                __sink.open_variant("remove_pair")?;
+                __sink.open_array()?;
+                ::serde::ser::element(__sink, __field0)?;
+                ::serde::ser::element(__sink, __field1)?;
+                __sink.close_array()?;
+                __sink.close_variant()
             }
         }
     }
@@ -328,34 +330,33 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 12 + usize::from(!Option::is_none(&self.poles)) + usize::from(!Option::is_none(&self.brep)) + usize::from(!Option::is_none(&self.set_est)) + usize::from(!Option::is_none(&self.set_ratio)))?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("model", &self.model)?;
-        __state.serialize_field("ratio", &self.ratio)?;
-        __state.serialize_field("a", &self.a)?;
-        __state.serialize_field("flag", &self.flag)?;
-        __state.serialize_field("small", &self.small)?;
-        __state.serialize_field("objs", &self.objs)?;
-        __state.serialize_field("card", &self.card)?;
-        __state.serialize_field("n1", &self.n1)?;
-        __state.serialize_field("n2", &self.n2)?;
-        __state.serialize_field("steps", &self.steps)?;
-        __state.serialize_field("curve", &self.curve)?;
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "model", &self.model)?;
+        ::serde::ser::entry(__sink, "ratio", &self.ratio)?;
+        ::serde::ser::entry(__sink, "a", &self.a)?;
+        ::serde::ser::entry(__sink, "flag", &self.flag)?;
+        ::serde::ser::entry(__sink, "small", &self.small)?;
+        ::serde::ser::entry(__sink, "objs", &self.objs)?;
+        ::serde::ser::entry(__sink, "card", &self.card)?;
+        ::serde::ser::entry(__sink, "n1", &self.n1)?;
+        ::serde::ser::entry(__sink, "n2", &self.n2)?;
+        ::serde::ser::entry(__sink, "steps", &self.steps)?;
+        ::serde::ser::entry(__sink, "curve", &self.curve)?;
         if !Option::is_none(&self.poles) {
-            __state.serialize_field("poles", &self.poles)?;
+            ::serde::ser::entry(__sink, "poles", &self.poles)?;
         }
         if !Option::is_none(&self.brep) {
-            __state.serialize_field("brep", &self.brep)?;
+            ::serde::ser::entry(__sink, "brep", &self.brep)?;
         }
         if !Option::is_none(&self.set_est) {
-            __state.serialize_field("set_est", &self.set_est)?;
+            ::serde::ser::entry(__sink, "set_est", &self.set_est)?;
         }
         if !Option::is_none(&self.set_ratio) {
-            __state.serialize_field("set_ratio", &self.set_ratio)?;
+            ::serde::ser::entry(__sink, "set_ratio", &self.set_ratio)?;
         }
-        __state.end()
+        __sink.close_object()
     }
 }
 
@@ -1273,6 +1274,9 @@ impl UnitDiff for Runner {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use crate::case::CaseSource;
 

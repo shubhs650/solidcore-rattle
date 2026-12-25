@@ -12,6 +12,9 @@
 //!
 //! Deviations: none (new code). Only edge and face pairs whose boxes overlap are solved
 //! (`intersect::api_intersectors::intersect_curve_face`).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::geom::extent3d::Extent3d;
 use crate::kernel::Kernel;

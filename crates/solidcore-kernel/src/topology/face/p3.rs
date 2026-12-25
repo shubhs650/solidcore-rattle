@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::face::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::face::p3::*;
+pub use ::solidcore_brep6::topology::face::p3::*;
 
 use crate::blend::fillet_section::certificate::NurbsCurve;
 use crate::curve::composite_curve::CompositeCurve;
@@ -66,9 +66,9 @@ pub use crate::topology::topology_traverser::has_lamina_edge;
 #[cfg(test)]
 #[allow(clippy::unwrap_used)]
 pub mod tests {
-
-pub use ::solidcore_geometry::topology::face::p3::tests::*;
+pub use ::solidcore_geometry1::topology::face::p3::tests::*;
 use crate::methods::*;
+
     use crate::curve::curve::Curve;
     use crate::error::EntityRef;
     use crate::geom::attribute::AttributeStore;

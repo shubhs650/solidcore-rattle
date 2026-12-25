@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::volume::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::volume::p1::*;
+pub use ::solidcore_geometry9::surface::volume::p1::*;
 
 use crate::curve::crv_in_volume::CrvInVolume;
 use crate::curve::curve::p2::Curve;
@@ -35,6 +35,7 @@ pub use crate::geom::assert_array::labels::{
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::extent2d::Extent2d;

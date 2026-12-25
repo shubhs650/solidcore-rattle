@@ -23,6 +23,7 @@ use crate::surface::surface::Surface;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::axis2_placement::Axis2Placement;

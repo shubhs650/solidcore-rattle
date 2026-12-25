@@ -27,6 +27,9 @@
 //! (`SmFace` tests #33 and #34, two coincident edges of one face) and every operation on the
 //! body after it. It has no short edges, so it is no chamfer a few µm wide either (that has
 //! four). The faces either side of it meet along the edge kept.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::vec::Vec3Geom as _;
 use std::collections::{HashMap, HashSet};

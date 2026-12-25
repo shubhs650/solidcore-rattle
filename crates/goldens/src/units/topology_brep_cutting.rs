@@ -9,6 +9,9 @@
 //! and face surface in list order (type code, natural domain, evaluated points; as
 //! `topology.brep_local_operation`'s) and the whole B-rep graph after the call (topology,
 //! vertex points, tolerances, intervals, UV domains).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 use solidcore::kernel::Kernel;
@@ -49,20 +52,22 @@ enum Body {
 }
 
 impl ::serde::Serialize for Body {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Body::File { file } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 0, "file", 1)?;
-                __state.serialize_field("file", file)?;
-                __state.end()
+                __sink.open_variant("file")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "file", file)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
             Body::Box { size, fillet } => {
-                use ::serde::ser::SerializeStructVariant as _;
-                let mut __state = __serializer.serialize_struct_variant("Body", 1, "box", 2)?;
-                __state.serialize_field("size", size)?;
-                __state.serialize_field("fillet", fillet)?;
-                __state.end()
+                __sink.open_variant("box")?;
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "size", size)?;
+                ::serde::ser::entry(__sink, "fillet", fillet)?;
+                __sink.close_object()?;
+                __sink.close_variant()
             }
         }
     }
@@ -124,13 +129,12 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-        __state.serialize_field("body", &self.body)?;
-        __state.serialize_field("point", &self.point)?;
-        __state.serialize_field("normal", &self.normal)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "body", &self.body)?;
+        ::serde::ser::entry(__sink, "point", &self.point)?;
+        ::serde::ser::entry(__sink, "normal", &self.normal)?;
+        __sink.close_object()
     }
 }
 

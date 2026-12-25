@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::merge::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::boolean::merge::p1::*;
+pub use ::solidcore_brep7::boolean::merge::p1::*;
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
@@ -29,6 +29,7 @@ use crate::topology::{edge, vertex, Brep, EdgeId, FaceId, FaceuseId, RegionId, S
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
 
     use super::*;

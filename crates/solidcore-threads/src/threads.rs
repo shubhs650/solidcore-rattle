@@ -165,6 +165,9 @@
 //! Not upstream: SolidCraft's screw threads, kernel primitives because they compute the dimensions of a thread,
 //! lengths any client could use (docs/layers.md §1). No recursion. Inputs are hostile: every number is checked
 //! before it is used.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 // The families, one module each, and the shared modules `num`, `oracle` and `types`, sorted.
 pub mod acme;

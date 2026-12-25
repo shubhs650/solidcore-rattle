@@ -114,6 +114,9 @@ pub fn section_square_to(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     fn refused_here(r: &Result<impl Sized>) -> bool {

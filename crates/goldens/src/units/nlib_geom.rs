@@ -17,6 +17,9 @@
 //! (NaN coordinates or zero weights in collinearity tests); see the module docs of
 //! `solidcore::nurbs::geom`. Every run has at least [`MIN_GENERATED`] generated
 //! cases.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use serde_json::Value;
 
@@ -53,13 +56,12 @@ struct Line {
 }
 
 impl ::serde::Serialize for Line {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Line", 3)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("v", &self.v)?;
-        __state.serialize_field("bounded", &self.bounded)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "v", &self.v)?;
+        ::serde::ser::entry(__sink, "bounded", &self.bounded)?;
+        __sink.close_object()
     }
 }
 
@@ -98,12 +100,11 @@ struct Pl {
 }
 
 impl ::serde::Serialize for Pl {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Pl", 2)?;
-        __state.serialize_field("p", &self.p)?;
-        __state.serialize_field("n", &self.n)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "p", &self.p)?;
+        ::serde::ser::entry(__sink, "n", &self.n)?;
+        __sink.close_object()
     }
 }
 
@@ -196,115 +197,103 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::VectorOps { a, b, alpha, beta, pw, qw } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-                __state.serialize_field("op", &"vector_ops")?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.serialize_field("alpha", alpha)?;
-                __state.serialize_field("beta", beta)?;
-                __state.serialize_field("pw", pw)?;
-                __state.serialize_field("qw", qw)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"vector_ops")?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                ::serde::ser::entry(__sink, "alpha", alpha)?;
+                ::serde::ser::entry(__sink, "beta", beta)?;
+                ::serde::ser::entry(__sink, "pw", pw)?;
+                ::serde::ser::entry(__sink, "qw", qw)?;
+                __sink.close_object()
             }
             Inputs::IsectLineLine { l1, l2 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"isect_line_line")?;
-                __state.serialize_field("l1", l1)?;
-                __state.serialize_field("l2", l2)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"isect_line_line")?;
+                ::serde::ser::entry(__sink, "l1", l1)?;
+                ::serde::ser::entry(__sink, "l2", l2)?;
+                __sink.close_object()
             }
             Inputs::IsectLinePlane { l, plane } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"isect_line_plane")?;
-                __state.serialize_field("l", l)?;
-                __state.serialize_field("plane", plane)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"isect_line_plane")?;
+                ::serde::ser::entry(__sink, "l", l)?;
+                ::serde::ser::entry(__sink, "plane", plane)?;
+                __sink.close_object()
             }
             Inputs::ProjectPtLine { l, pt } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 3)?;
-                __state.serialize_field("op", &"project_pt_line")?;
-                __state.serialize_field("l", l)?;
-                __state.serialize_field("pt", pt)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"project_pt_line")?;
+                ::serde::ser::entry(__sink, "l", l)?;
+                ::serde::ser::entry(__sink, "pt", pt)?;
+                __sink.close_object()
             }
             Inputs::PlaneOps { plane, pt, bounded } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"plane_ops")?;
-                __state.serialize_field("plane", plane)?;
-                __state.serialize_field("pt", pt)?;
-                __state.serialize_field("bounded", bounded)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"plane_ops")?;
+                ::serde::ser::entry(__sink, "plane", plane)?;
+                ::serde::ser::entry(__sink, "pt", pt)?;
+                ::serde::ser::entry(__sink, "bounded", bounded)?;
+                __sink.close_object()
             }
             Inputs::DistSeg { p, a, b } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"dist_seg")?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("a", a)?;
-                __state.serialize_field("b", b)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"dist_seg")?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "a", a)?;
+                ::serde::ser::entry(__sink, "b", b)?;
+                __sink.close_object()
             }
             Inputs::Polygon { pts } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"polygon")?;
-                __state.serialize_field("pts", pts)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"polygon")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                __sink.close_object()
             }
             Inputs::Cpolygon { pts } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"cpolygon")?;
-                __state.serialize_field("pts", pts)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"cpolygon")?;
+                ::serde::ser::entry(__sink, "pts", pts)?;
+                __sink.close_object()
             }
             Inputs::Net { rows } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-                __state.serialize_field("op", &"net")?;
-                __state.serialize_field("rows", rows)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"net")?;
+                ::serde::ser::entry(__sink, "rows", rows)?;
+                __sink.close_object()
             }
             Inputs::Rotation { p, v, al } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 4)?;
-                __state.serialize_field("op", &"rotation")?;
-                __state.serialize_field("p", p)?;
-                __state.serialize_field("v", v)?;
-                __state.serialize_field("al", al)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"rotation")?;
+                ::serde::ser::entry(__sink, "p", p)?;
+                ::serde::ser::entry(__sink, "v", v)?;
+                ::serde::ser::entry(__sink, "al", al)?;
+                __sink.close_object()
             }
             Inputs::Transform { o1, x1, y1, z1, o2, x2, y2, z2 } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 9)?;
-                __state.serialize_field("op", &"transform")?;
-                __state.serialize_field("o1", o1)?;
-                __state.serialize_field("x1", x1)?;
-                __state.serialize_field("y1", y1)?;
-                __state.serialize_field("z1", z1)?;
-                __state.serialize_field("o2", o2)?;
-                __state.serialize_field("x2", x2)?;
-                __state.serialize_field("y2", y2)?;
-                __state.serialize_field("z2", z2)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"transform")?;
+                ::serde::ser::entry(__sink, "o1", o1)?;
+                ::serde::ser::entry(__sink, "x1", x1)?;
+                ::serde::ser::entry(__sink, "y1", y1)?;
+                ::serde::ser::entry(__sink, "z1", z1)?;
+                ::serde::ser::entry(__sink, "o2", o2)?;
+                ::serde::ser::entry(__sink, "x2", x2)?;
+                ::serde::ser::entry(__sink, "y2", y2)?;
+                ::serde::ser::entry(__sink, "z2", z2)?;
+                __sink.close_object()
             }
             Inputs::CptOps { pw, qw, rw, plane } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("op", &"cpt_ops")?;
-                __state.serialize_field("pw", pw)?;
-                __state.serialize_field("qw", qw)?;
-                __state.serialize_field("rw", rw)?;
-                __state.serialize_field("plane", plane)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"cpt_ops")?;
+                ::serde::ser::entry(__sink, "pw", pw)?;
+                ::serde::ser::entry(__sink, "qw", qw)?;
+                ::serde::ser::entry(__sink, "rw", rw)?;
+                ::serde::ser::entry(__sink, "plane", plane)?;
+                __sink.close_object()
             }
         }
     }

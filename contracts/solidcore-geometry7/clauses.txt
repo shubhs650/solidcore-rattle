@@ -1,0 +1,1 @@
+# No contract yet. The proofs are for a thread-local: that dropping what it holds at the thread's end comes to an end.

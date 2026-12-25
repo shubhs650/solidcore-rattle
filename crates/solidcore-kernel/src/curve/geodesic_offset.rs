@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::geodesic_offset` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::geodesic_offset::*;
+pub use ::solidcore_geometry10::curve::geodesic_offset::*;
 
 use crate::curve::curve::Curve;
 use crate::error::SolidError;

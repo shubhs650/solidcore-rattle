@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The tests of `query::tangent_edge` that build blends: they run above the blend layer.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::definition_box::definition_partials_over_box;
 use crate::blend::fillet_section::definition_box::gn_def_face_of;

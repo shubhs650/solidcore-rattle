@@ -15,12 +15,11 @@ pub struct Aabb2 {
 }
 
 impl ::serde::Serialize for Aabb2 {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Aabb2", 2)?;
-        __state.serialize_field("min", &self.min)?;
-        __state.serialize_field("max", &self.max)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "min", &self.min)?;
+        ::serde::ser::entry(__sink, "max", &self.max)?;
+        __sink.close_object()
     }
 }
 

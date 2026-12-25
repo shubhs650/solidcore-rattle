@@ -4,6 +4,9 @@
 //! Deviations: reject unrepresentable counts and checked size overflow, and preflight
 //! the numeric payload before building geometry. All tokens are parsed eagerly,
 //! including ignored numeric tails, preserving float-error precedence.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use solidcore::nurbs::math::{NOW, NOZ};

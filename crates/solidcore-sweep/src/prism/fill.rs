@@ -108,6 +108,9 @@
 //!
 //! Walls of lines and arcs only (conics and Béziers are refused). One planar section: a
 //! channel whose section changes along its length is the caller's to slice.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::math::det;
 use std::f64::consts::{PI, TAU};

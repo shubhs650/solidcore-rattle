@@ -26,6 +26,9 @@
 //! (`goldens --corpus-parity-child <rust|rust-roundtrip> <path> <accuracy>`), so a crash
 //! or a hang (timeout [`TIMEOUT`]) fails only that file, as a harness error: never
 //! blessed.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::fmt::Write as _;
 use std::io::Read as _;
@@ -88,12 +91,11 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 2)?;
-        __state.serialize_field("file", &self.file)?;
-        __state.serialize_field("path", &self.path)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "file", &self.file)?;
+        ::serde::ser::entry(__sink, "path", &self.path)?;
+        __sink.close_object()
     }
 }
 

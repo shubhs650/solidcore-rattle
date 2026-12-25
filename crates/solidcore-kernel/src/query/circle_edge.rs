@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::circle_edge` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::circle_edge::*;
+pub use ::solidcore_brep2::query::circle_edge::*;
 
 use crate::curve::curve::CurveKind;
 use crate::curve::ellipse::Ellipse;

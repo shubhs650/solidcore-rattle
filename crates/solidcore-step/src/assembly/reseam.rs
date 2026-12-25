@@ -9,6 +9,9 @@
 //! that parameter's knot raised to the degree (which leaves the surface as it is), the patch split
 //! there, and its two pieces joined the other way round at the old seam. It is the same surface,
 //! one period further on past the new start, so the face lies on it once.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore_record::brep::Surface as BSurface;
 

@@ -843,6 +843,9 @@ pub(super) fn repair(
 #[cfg(test)]
 mod tests {
     #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
     use super::*;
     use crate::curve::projected_curve::OwnsCurve;

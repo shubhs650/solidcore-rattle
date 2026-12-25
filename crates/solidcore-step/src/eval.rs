@@ -3,6 +3,9 @@
 //! and the topology reader can check that vertices lie on their curves, and so the writer can say
 //! whether a B-spline is closed. `None` for a parameter the geometry is not defined at, or for
 //! geometry too inconsistent to evaluate.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::geom::{BSplineCurve, BSplineSurface, Curve, Logical, P3, Surface, add, cross, dot, norm, scale, sub};
 use solidcore::math::det;

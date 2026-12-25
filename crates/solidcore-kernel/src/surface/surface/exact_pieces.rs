@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::exact_pieces` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface::exact_pieces::*;
+pub use ::solidcore_geometry10::surface::surface::exact_pieces::*;
 
 use crate::blend::fillet_section::certificate::{
     curve_derivs_over, nurbs_partials_over_piece, partials_hull, NurbsCurve,
@@ -36,8 +36,8 @@ use std::borrow::Cow;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
 
     /// Parts worked out ahead ([`LiftAhead`]) are taken as the lift would work each out

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::stitch::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::heal::stitch::p1::*;
+pub use ::solidcore_brep7::heal::stitch::p1::*;
 
 use crate::boolean::merge::p1::MergeState;
 use crate::boolean::merge::p2::MergeOperand;
@@ -72,8 +72,8 @@ pub(crate) fn glue_edges_general(
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::geom::object::NotifyOperation;
     use crate::topology::EdgeuseOwner;

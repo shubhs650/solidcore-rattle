@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! A circular round tangent to a thread's terminal plane keeps a circular rim.
 //! Intersecting the extended surfaces at tangency can produce a different trim.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 use super::{
     curve_of, store_curve, surface_of, Axis2Placement, ClassObject, Curve, CurveKind, Ellipse,
     Extent1d, KeepOld, Kernel, OffsetBrep, OffsetExecutive, OffsetGeometryCreation, Result,
@@ -167,6 +170,9 @@ impl OffsetGeometryCreation {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::curve::ellipse::EllipseOptions;
 

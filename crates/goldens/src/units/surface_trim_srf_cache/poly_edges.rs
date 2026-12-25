@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Polygon-edge implantation followed by edge-use-driven subdivision.
 //! Both kernels receive the original face surface separately from the cache surface.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::{
     bss_of, build_tree, cache_of, class_code, curve_of, dom_of, domain_of_srf, flag,
@@ -22,14 +25,13 @@ struct Edge {
 }
 
 impl ::serde::Serialize for Edge {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Edge", 4)?;
-        __state.serialize_field("start", &self.start)?;
-        __state.serialize_field("end", &self.end)?;
-        __state.serialize_field("tolerance", &self.tolerance)?;
-        __state.serialize_field("node", &self.node)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "start", &self.start)?;
+        ::serde::ser::entry(__sink, "end", &self.end)?;
+        ::serde::ser::entry(__sink, "tolerance", &self.tolerance)?;
+        ::serde::ser::entry(__sink, "node", &self.node)?;
+        __sink.close_object()
     }
 }
 
@@ -76,18 +78,17 @@ struct Input {
 }
 
 impl ::serde::Serialize for Input {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Input", 8)?;
-        __state.serialize_field("srf", &self.srf)?;
-        __state.serialize_field("original_srf", &self.original_srf)?;
-        __state.serialize_field("dom", &self.dom)?;
-        __state.serialize_field("factor", &self.factor)?;
-        __state.serialize_field("tree", &self.tree)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("calls", &self.calls)?;
-        __state.serialize_field("remap", &self.remap)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "srf", &self.srf)?;
+        ::serde::ser::entry(__sink, "original_srf", &self.original_srf)?;
+        ::serde::ser::entry(__sink, "dom", &self.dom)?;
+        ::serde::ser::entry(__sink, "factor", &self.factor)?;
+        ::serde::ser::entry(__sink, "tree", &self.tree)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "calls", &self.calls)?;
+        ::serde::ser::entry(__sink, "remap", &self.remap)?;
+        __sink.close_object()
     }
 }
 

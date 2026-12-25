@@ -49,30 +49,27 @@ pub(crate) enum Level0Op {
 }
 
 impl ::serde::Serialize for Level0Op {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Level0Op::CheckPointers => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Level0Op", 1)?;
-                __state.serialize_field("op", &"check_pointers")?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"check_pointers")?;
+                __sink.close_object()
             }
             Level0Op::LoopuseSide { periodic_u, periodic_v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Level0Op", 3)?;
-                __state.serialize_field("op", &"loopuse_side")?;
-                __state.serialize_field("periodic_u", periodic_u)?;
-                __state.serialize_field("periodic_v", periodic_v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"loopuse_side")?;
+                ::serde::ser::entry(__sink, "periodic_u", periodic_u)?;
+                ::serde::ser::entry(__sink, "periodic_v", periodic_v)?;
+                __sink.close_object()
             }
             Level0Op::EdgeuseSide { smp_count, periodic_u, periodic_v } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Level0Op", 4)?;
-                __state.serialize_field("op", &"edgeuse_side")?;
-                __state.serialize_field("smp_count", smp_count)?;
-                __state.serialize_field("periodic_u", periodic_u)?;
-                __state.serialize_field("periodic_v", periodic_v)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "op", &"edgeuse_side")?;
+                ::serde::ser::entry(__sink, "smp_count", smp_count)?;
+                ::serde::ser::entry(__sink, "periodic_u", periodic_u)?;
+                ::serde::ser::entry(__sink, "periodic_v", periodic_v)?;
+                __sink.close_object()
             }
         }
     }
@@ -135,12 +132,11 @@ pub(crate) struct Level0In {
 }
 
 impl ::serde::Serialize for Level0In {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Level0In", 2)?;
-        __state.serialize_field("level0", &self.level0)?;
-        __state.serialize_field("brep", &self.brep)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "level0", &self.level0)?;
+        ::serde::ser::entry(__sink, "brep", &self.brep)?;
+        __sink.close_object()
     }
 }
 

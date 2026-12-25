@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::poly::copy` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::poly::copy::*;
+pub use ::solidcore_brep1::query::poly::copy::*;
 
 use crate::error::query::QueryFailure;
 use crate::error::{Result, SolidError};

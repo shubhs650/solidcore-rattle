@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `prism::profile::line_family::support` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::prism::profile::line_family::support::*;
+pub use ::solidcore_geometry3::prism::profile::line_family::support::*;
 use crate::math::det;
 use crate::math::Vec2;
 use crate::prism::profile::{Loop2, Seg2};

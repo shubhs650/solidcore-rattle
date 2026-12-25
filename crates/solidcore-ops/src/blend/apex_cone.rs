@@ -5,6 +5,9 @@
 //! flat face's centre. The kernel decides where that applies and lays out the cone's section
 //! ([`solidcore::blend::apex_cone`]); this turns the section about the axis, checks that the
 //! part's material within it is the chamfer's alone, and cuts it.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::blend::apex_cone::{flat_face, plan, ApexCone, DownTheBall};
 use solidcore::blend::chamfer_side::faces_along;

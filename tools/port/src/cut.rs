@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Cuts solidcore-kernel into crates, each of which uses only those below it, as `tools/port/cut.txt` says.
+//! Cuts a crate into several, each of which uses only those below it, as a file in `tools/port/cuts` says.
 //!
 //! Every crate has the same tree of modules, as far as it has code for them. A module starts by re-exporting what the
 //! crate below has under its name. So `crate::curve::line::Line` names the same type in each crate that can see it, and
@@ -7,6 +7,9 @@
 //!
 //! A method has to be in the crate of its type. One that uses a higher crate becomes a method of a trait
 //! there. `methods` in each crate has all of these traits, for its own modules and for its users.
+//!
+//! If a trait that the type implements has a method of the same name, a call could mean either. That method only
+//! passes on to the type's own, so the latter gets another name, and `methods` has the type's trait too.
 
 use crate::Outcome;
 use crate::cut_units::{self, Kind, Unit};
@@ -16,22 +19,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::ops::Range;
 
-/// The crates, from the lowest. The last one keeps the name of the whole: it has the tests, and re-exports the rest.
-pub const CRATES: &[&str] =
-    &["solidcore-base", "solidcore-geom", "solidcore-geometry", "solidcore-intersect", "solidcore-brep", "solidcore-kernel"];
-const LAST: usize = CRATES.len() - 1;
-
 /// Test code that stays below the tests is there with this feature.
 pub const TESTS_FEATURE: &str = "test-support";
-
-/// What each of them is for, as the first line of its documentation.
-pub const ABOUT: &[&str] = &[
-    "The base of the kernel: its errors, its state and options, vectors, matrices and typed identities.",
-    "The kernel's geometric tools below curves and surfaces: extents, trees, placements, tolerances and attributes.",
-    "Curves, surfaces and volumes, their evaluation, projection and intersection.",
-    "Intersections of surfaces that need no topology.",
-    "Bodies: topology, queries, healing, mass properties, primitives, sweeps and booleans.",
-];
 
 #[derive(Default)]
 struct Module {
@@ -43,21 +32,50 @@ struct Module {
     public: BTreeSet<String>,
     fields: BTreeMap<String, BTreeSet<String>>,
     above: BTreeSet<String>,
+    through: BTreeSet<String>,
+    forward: BTreeMap<String, Forward>,
     methods: BTreeSet<usize>,
 }
 
-pub struct Plan(BTreeMap<String, Module>);
+/// An impl of a trait whose methods of these names pass on to methods that are in a trait of their own now.
+#[derive(Default)]
+struct Forward {
+    module: String,
+    name: String,
+    methods: BTreeSet<String>,
+}
+
+/// A crate that the cut makes.
+pub struct Made {
+    pub name: String,
+    /// What it is for, as the first line of its documentation.
+    pub about: String,
+}
+
+pub struct Plan {
+    /// From the lowest. The last one keeps the name of the whole: it has the tests, and re-exports the rest.
+    pub crates: Vec<Made>,
+    modules: BTreeMap<String, Module>,
+}
 
 impl Plan {
     pub fn read(text: &str) -> Outcome<Plan> {
+        let lines = || text.lines().filter(|line| !line.is_empty() && !line.starts_with('#'));
+        let crates: Vec<Made> = lines()
+            .filter_map(|line| line.strip_prefix("crate ")?.split_once(": "))
+            .map(|(name, about)| Made { name: format!("solidcore-{name}"), about: about.to_owned() })
+            .collect();
         let number = |name: &str| {
-            let is_it = |full: &&str| full.strip_prefix("solidcore-") == Some(name);
-            CRATES.iter().position(|full| is_it(&full)).ok_or(format!("cut.txt: there is no crate {name}"))
+            let is_it = |full: &Made| full.name.strip_prefix("solidcore-") == Some(name);
+            crates.iter().position(is_it).ok_or(format!("the cut: there is no crate {name}"))
         };
         let mut modules: BTreeMap<String, Module> = BTreeMap::new();
         let mut here = String::new();
-        for line in text.lines().filter(|line| !line.is_empty() && !line.starts_with('#')) {
-            let (word, rest) = line.split_once(' ').ok_or(format!("cut.txt: {line}"))?;
+        for line in lines() {
+            let (word, rest) = line.split_once(' ').ok_or(format!("the cut: {line}"))?;
+            if word == "crate" {
+                continue;
+            }
             if word == "module" {
                 let mut words = rest.split(' ');
                 here = words.next().unwrap_or_default().to_owned();
@@ -65,14 +83,14 @@ impl Plan {
                     here.clear();
                 }
                 let crates = words.map(number).collect::<Outcome<Vec<_>>>()?;
-                let main = *crates.first().ok_or(format!("cut.txt: {line}"))?;
+                let main = *crates.first().ok_or(format!("the cut: {line}"))?;
                 modules.insert(here.clone(), Module { main, crates: crates.into_iter().collect(), ..Module::default() });
                 continue;
             }
-            let module = modules.get_mut(&here).ok_or("cut.txt starts without a module")?;
+            let module = modules.get_mut(&here).ok_or("the cut starts without a module")?;
             match word {
                 "from" => {
-                    let (name, key) = rest.split_once(' ').ok_or(format!("cut.txt: {line}"))?;
+                    let (name, key) = rest.split_once(' ').ok_or(format!("the cut: {line}"))?;
                     module.from.insert(key.to_owned(), number(name)?);
                 }
                 "pub" => match rest.split_once(" : ") {
@@ -86,20 +104,53 @@ impl Plan {
                 "above" => {
                     module.above.insert(rest.to_owned());
                 }
+                "through" => {
+                    module.through.insert(rest.to_owned());
+                }
+                "forward" => {
+                    let (key, rest) = rest.split_once(" : ").ok_or(format!("the cut: {line}"))?;
+                    let mut words = rest.split(' ');
+                    let path = words.next().unwrap_or_default();
+                    let (of, name) = path.rsplit_once("::").unwrap_or(("", path));
+                    let methods = words.map(str::to_owned).collect();
+                    module.forward.insert(key.to_owned(), Forward { module: of.to_owned(), name: name.to_owned(), methods });
+                }
                 "methods" => module.methods = rest.split(' ').map(number).collect::<Outcome<_>>()?,
                 _ => {
                     module.at.insert(rest.to_owned(), number(word)?);
                 }
             }
         }
-        Ok(Plan(modules))
+        Ok(Plan { crates, modules })
+    }
+
+    /// The methods that are above their type now, each with the type's name.
+    pub fn moved(&self) -> Vec<(String, String)> {
+        let mut found = Vec::new();
+        for key in self.modules.values().flat_map(|it| &it.above).filter_map(|key| key.strip_prefix("impl ")) {
+            let (ty, method) = key.rsplit_once("::").unwrap_or_default();
+            let ty = ty.split('<').next().unwrap_or_default();
+            found.push((ty.to_owned(), method.split('#').next().unwrap_or_default().to_owned()));
+        }
+        found
+    }
+
+    /// The crate that has the tests.
+    fn last(&self) -> usize {
+        self.crates.len() - 1
+    }
+
+    /// The name of a crate, as code writes it.
+    fn code_name(&self, number: usize) -> String {
+        self.crates[number].name.replace('-', "_")
     }
 
     /// The planner sees modules by their parts. One without any only concerns the last crate.
     fn add_empty(&mut self, name: &str, units: &[Unit]) {
         if units.is_empty() {
-            let last = || Module { main: LAST, crates: BTreeSet::from([LAST]), ..Module::default() };
-            self.0.entry(name.to_owned()).or_insert_with(last);
+            let last = self.last();
+            let last = || Module { main: last, crates: BTreeSet::from([last]), ..Module::default() };
+            self.modules.entry(name.to_owned()).or_insert_with(last);
         }
         for unit in units {
             if let Kind::Inline(child, parts, _) = &unit.kind {
@@ -109,7 +160,7 @@ impl Plan {
     }
 
     fn module(&self, name: &str) -> Outcome<&Module> {
-        self.0.get(name).ok_or_else(|| format!("cut.txt has no module {name}: run tools/cut/plan"))
+        self.modules.get(name).ok_or_else(|| format!("the cut has no module {name}: run tools/cut/plan"))
     }
 }
 
@@ -168,7 +219,49 @@ fn without_test(text: &str) -> String {
     out
 }
 
+/// The new name of a method that a method of a trait passes on to.
+fn itself(name: &str) -> String {
+    format!("{name}_itself")
+}
+
+/// A method of an impl under its new name.
+fn renamed(text: &str) -> Outcome<String> {
+    let item: syn::ImplItem = syn::parse_str(text).map_err(|error| error.to_string())?;
+    let syn::ImplItem::Fn(method) = &item else { return Err("only a method can have a new name".to_owned()) };
+    let mut edits = Edits::new();
+    edits.replace(range_of(&method.sig.ident), itself(&method.sig.ident.to_string()));
+    edits.apply(text)
+}
+
+/// The impl of a trait, with these methods calling those that have a new name.
+fn forwarded(text: &str, methods: &BTreeSet<String>) -> Outcome<String> {
+    let block: syn::ItemImpl = syn::parse_str(text).map_err(|error| error.to_string())?;
+    let mut edits = Edits::new();
+    let mut left = methods.clone();
+    let ty = text_of(text, &block.self_ty);
+    for item in &block.items {
+        let syn::ImplItem::Fn(method) = item else { continue };
+        let name = method.sig.ident.to_string();
+        if !left.remove(&name) {
+            continue;
+        }
+        let wrong = || format!("{name} does more than to pass on to Self::{name}: it needs another name in the kernel");
+        let [syn::Stmt::Expr(syn::Expr::Call(call), None)] = &method.block.stmts[..] else { return Err(wrong()) };
+        let syn::Expr::Path(path) = &*call.func else { return Err(wrong()) };
+        let words: Vec<_> = path.path.segments.iter().map(|it| &it.ident).collect();
+        match words[..] {
+            [of, called] if (of == "Self" || of == ty) && *called == name => edits.replace(range_of(called), itself(&name)),
+            _ => return Err(wrong()),
+        }
+    }
+    match left.first() {
+        Some(name) => Err(format!("the impl has no {name}, so the type's own needs another name in the kernel")),
+        None => edits.apply(text),
+    }
+}
+
 /// A trait that a crate gives to a type of a lower one.
+#[derive(PartialEq)]
 struct Given {
     module: String,
     name: String,
@@ -197,10 +290,14 @@ fn below(module: &Module, now: usize) -> Option<usize> {
 }
 
 impl Cut<'_> {
+    fn is_last(&self) -> bool {
+        self.now == self.plan.last()
+    }
+
     fn start(&self, name: &str, module: &Module) -> String {
         let mut text = String::new();
         if let Some(lower) = below(module, self.now) {
-            let _ = writeln!(text, "pub use ::{}{}::*;", CRATES[lower].replace('-', "_"), path_to(name));
+            let _ = writeln!(text, "pub use ::{}{}::*;", self.plan.code_name(lower), path_to(name));
         }
         if module.methods.contains(&self.now) {
             text.push_str("use crate::methods::*;\n");
@@ -269,7 +366,7 @@ impl Cut<'_> {
                 let here = |path: &str| module.from.get(path).copied().unwrap_or(lowest) <= self.now;
                 let kept: Vec<_> = leaves.iter().filter(|leaf| here(&leaf.path)).collect();
                 // Nothing is above the last crate, so its imports stay as they are.
-                let is_private = unit.visibility.is_empty() || self.now == LAST;
+                let is_private = unit.visibility.is_empty() || self.is_last();
                 let written = &whole[unit.visibility.start - unit.range.start..unit.visibility.end - unit.range.start];
                 if kept.is_empty() {
                     None
@@ -289,9 +386,16 @@ impl Cut<'_> {
                 // The plan names a module after its file.
                 let file = unit_attr(whole, "#[path = \"").and_then(|path| path.strip_suffix(".rs"));
                 let beside = name.rsplit_once("::").map_or(String::new(), |(folder, _)| format!("{folder}::"));
-                let path = file.map_or_else(|| inner(child), |file| format!("{beside}{}", file.replace('/', "::")));
+                // In a file that a `path` names, the next ones are beside it.
+                let is_beside = !self.plan.modules.contains_key(&inner(child));
+                let path = match file {
+                    Some(file) => format!("{beside}{}", file.replace('/', "::")),
+                    None if is_beside => format!("{beside}{child}"),
+                    None => inner(child),
+                };
+                let own = inner(child);
                 let child = plan_of(self.plan, &path)?;
-                if file.is_some() && child.crates.len() > 1 {
+                if path != own && child.crates.len() > 1 {
                     return Err(format!("{path} is in several crates, and its file has another name"));
                 }
                 let is_here = child.crates.contains(&self.now);
@@ -300,7 +404,7 @@ impl Cut<'_> {
                 }
                 is_here.then(|| {
                     // Without tests, the last crate only passes on what the others have.
-                    let gate = if self.now == LAST && name.is_empty() { "#[cfg(any(test, feature = \"test-support\"))]\n" } else { "" };
+                    let gate = if self.is_last() && name.is_empty() { "#[cfg(any(test, feature = \"test-support\"))]\n" } else { "" };
                     format!("{gate}{}", public(whole))
                 })
             }
@@ -311,7 +415,7 @@ impl Cut<'_> {
                     return Ok(None);
                 }
                 let head = public(&self.source[unit.range.start..region.start]);
-                let head = if self.now == LAST { head } else { without_test(&head) };
+                let head = if self.is_last() { head } else { without_test(&head) };
                 let start = self.start(&path, child);
                 let inside = self.parts(&path, parts, region.clone())?;
                 let (attrs, inside) = inside.split_at(inner_attributes(&inside));
@@ -320,6 +424,12 @@ impl Cut<'_> {
             Kind::Inherent(parts, region) => self.methods(name, module, unit, parts, region)?,
             Kind::Other if place(&unit.key) != self.now => None,
             Kind::Other => {
+                if let Some(it) = module.forward.get(&unit.key) {
+                    let given = Given { module: it.module.clone(), name: it.name.clone() };
+                    if !self.given.contains(&given) {
+                        self.given.push(given);
+                    }
+                }
                 let mut text = match module.fields.get(&unit.key) {
                     Some(_) if unit.key.starts_with("struct ") => {
                         let whole = if module.public.contains(&unit.key) { public(whole) } else { whole.to_owned() };
@@ -327,9 +437,12 @@ impl Cut<'_> {
                     }
                     _ if module.public.contains(&unit.key) && unit.key.contains('!') => public_statics(whole),
                     _ if module.public.contains(&unit.key) => public(whole),
-                    _ => whole.to_owned(),
+                    _ => match module.forward.get(&unit.key) {
+                        Some(it) => forwarded(whole, &it.methods).map_err(|error| format!("{}: {error}", unit.key))?,
+                        None => whole.to_owned(),
+                    },
                 };
-                if self.now != LAST {
+                if !self.is_last() {
                     // The crates of the cut are one: each may make and match all of a type.
                     text = without_test(&text).replace("#[non_exhaustive]\n", "");
                 }
@@ -337,7 +450,7 @@ impl Cut<'_> {
             }
         };
         Ok(text.map(|text| {
-            let is_done = self.now == LAST || matches!(unit.kind, Kind::Inline(..) | Kind::Inherent(..));
+            let is_done = self.is_last() || matches!(unit.kind, Kind::Inline(..) | Kind::Inherent(..));
             if is_done { text } else { without_test(&text) }
         }))
     }
@@ -369,7 +482,7 @@ impl Cut<'_> {
                 }
             }
         }
-        let fit = |text: String| if self.now == LAST { text } else { without_test(&text) };
+        let fit = |text: String| if self.is_last() { text } else { without_test(&text) };
         let head = &self.source[unit.range.start..region.start];
         let end = &self.source[region.end..unit.range.end];
         let mut out = Vec::new();
@@ -378,24 +491,24 @@ impl Cut<'_> {
             out.push(fit(format!("{head}{own}{rest}{end}")));
         }
         if !given.is_empty() {
-            let text = self.trait_of(name, unit, &given)?;
-            out.push(if self.now == LAST { text } else { without_test(&text) });
+            let text = self.trait_of(name, module, unit, &given)?;
+            out.push(if self.is_last() { text } else { without_test(&text) });
         }
         Ok((!out.is_empty()).then(|| out.join("\n\n")))
     }
 
-    fn trait_of(&mut self, module: &str, unit: &Unit, given: &[&Unit]) -> Outcome<String> {
+    fn trait_of(&mut self, name: &str, module: &Module, unit: &Unit, given: &[&Unit]) -> Outcome<String> {
         let whole = &self.source[unit.range.clone()];
         let block: syn::ItemImpl = syn::parse_str(whole).map_err(|error| format!("{}: {error}", unit.key))?;
         let ty = text_of(whole, &block.self_ty);
         let syn::Type::Path(path) = &*block.self_ty else { return Err(format!("{} has no name for its trait", unit.key)) };
         let ident = &path.path.segments.last().ok_or("a type without a name")?.ident;
-        let start = CRATES[self.now].trim_start_matches("solidcore-");
+        let start = self.plan.crates[self.now].name.trim_start_matches("solidcore-");
         let start = format!("{}{}", start[..1].to_uppercase(), &start[1..]);
         let count = self.names.entry(format!("{ident}In{start}")).or_default();
         *count += 1;
-        let name = if *count == 1 { format!("{ident}In{start}") } else { format!("{ident}In{start}{count}") };
-        self.given.push(Given { module: module.to_owned(), name: name.clone() });
+        let new = if *count == 1 { format!("{ident}In{start}") } else { format!("{ident}In{start}Part{count}") };
+        self.given.push(Given { module: name.to_owned(), name: new.clone() });
 
         let generics = &block.generics;
         let params = if generics.params.is_empty() { String::new() } else { format!("<{}>", text_of(whole, &generics.params)) };
@@ -415,12 +528,14 @@ impl Cut<'_> {
         let mut done = String::new();
         for part in given {
             let text = &self.source[part.range.clone()];
-            let (sign, body) = signature(text).map_err(|error| format!("{}: {error}", part.key))?;
+            let named = |error| format!("{}: {error}", part.key);
+            let text = if module.through.contains(&part.key) { renamed(text).map_err(named)? } else { text.to_owned() };
+            let (sign, body) = signature(&text).map_err(|error| format!("{}: {error}", part.key))?;
             let _ = write!(asked, "    {sign}\n");
             let _ = write!(done, "    {body}\n\n");
         }
         Ok(format!(
-            "/// Methods of [`{ident}`] that need more than its own crate has.\n{attrs}pub trait {name}{params}: Sized{condition} {{\n{asked}}}\n\n{attrs}impl{params} {name}{names} for {ty}{condition} {{\n{}}}",
+            "/// Methods of [`{ident}`] that need more than its own crate has.\n{attrs}pub trait {new}{params}: Sized{condition} {{\n{asked}}}\n\n{attrs}impl{params} {new}{names} for {ty}{condition} {{\n{}}}",
             done.trim_end_matches('\n').to_owned() + "\n",
         ))
     }
@@ -434,16 +549,34 @@ fn names(text: &str, word: &str) -> bool {
 
 /// How much of a module's text its inner attributes and its documentation are.
 fn inner_attributes(text: &str) -> usize {
+    let line_end = |at: usize| text[at..].find('\n').map_or(text.len(), |end| at + end + 1);
     let mut end = 0;
-    for line in text.split_inclusive('\n') {
-        let word = line.trim();
-        let is_whole = word.starts_with("//!") || (word.starts_with("#![") && word.ends_with(']'));
-        if !is_whole && !word.is_empty() {
-            break;
+    loop {
+        let start = text.len() - text[end..].trim_start().len();
+        if text[start..].starts_with("//!") {
+            end = line_end(start);
+        } else if text[start..].starts_with("#![") {
+            // It may take several lines, and a comment may follow it.
+            let (mut depth, mut quoted) = (0, false);
+            let is_last = |(_, byte): &(usize, u8)| {
+                match byte {
+                    b'"' => quoted = !quoted,
+                    b'[' if !quoted => depth += 1,
+                    b']' if !quoted => depth -= 1,
+                    _ => {}
+                }
+                *byte == b']' && depth == 0 && !quoted
+            };
+            let Some((length, _)) = text.bytes().skip(start).enumerate().find(is_last) else { return end };
+            end = start + length + 1;
+            let rest = &text[end..line_end(end)];
+            if rest.trim().is_empty() || rest.trim_start().starts_with("//") {
+                end = line_end(end);
+            }
+        } else {
+            return end;
         }
-        end += line.len();
     }
-    end
 }
 
 /// What the plan calls a module in `name`.
@@ -550,7 +683,8 @@ fn with_public_first_field(text: &str) -> String {
         let name = part.find(|it: char| !it.is_alphanumeric() && it != '_').unwrap_or(part.len());
         out.push_str("struct $");
         out.push_str(&part[..name]);
-        out.push_str(&part[name..].replacen('(', "(pub ", usize::from(part[name..].starts_with('('))));
+        let is_private = part[name..].starts_with('(') && !part[name..].starts_with("(pub ");
+        out.push_str(&part[name..].replacen('(', "(pub ", usize::from(is_private)));
     }
     out
 }
@@ -594,7 +728,7 @@ pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTre
     }
     let plan = &plan;
     let mut crates = Vec::new();
-    for now in 0..CRATES.len() {
+    for now in 0..plan.crates.len() {
         let mut out = BTreeMap::new();
         let mut given = Vec::new();
         let mut names = BTreeMap::new();
@@ -621,25 +755,26 @@ pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTre
         let is_empty = |file: &String| parsed.iter().any(|it| it.0 == file && it.2.is_empty());
         out.retain(|file, _| declared.contains(&cut_units::module_of(file)) || !is_empty(file));
         if let Some(file) = out.keys().find(|file| !declared.contains(&cut_units::module_of(file))) {
-            return Err(format!("{} has {file}, which no module there names: run tools/cut/plan", CRATES[now]));
+            return Err(format!("{} has {file}, which no module there names: run tools/cut/plan", plan.crates[now].name));
         }
-        let root = out.get_mut("src/lib.rs").ok_or("the kernel has no src/lib.rs")?;
+        let root = out.get_mut("src/lib.rs").ok_or("the whole has no src/lib.rs")?;
         let mut top = String::new();
-        if now == LAST {
-            let (_, text, _, head, _) = parsed.iter().find(|it| it.0 == "src/lib.rs").ok_or("the kernel has no src/lib.rs")?;
+        if now == plan.last() {
+            let (_, text, _, head, _) = parsed.iter().find(|it| it.0 == "src/lib.rs").ok_or("the whole has no src/lib.rs")?;
             top.push_str(&text[..*head]);
             top.push_str("#![allow(unused_imports)]\n\n");
         } else {
             let _ = write!(
                 top,
-                "{NOTICE}//! {}\n//!\n//! A part of `solidcore-kernel`, which `tools/port` cut into crates: see docs/PORTING-RULES.md.\n#![forbid(unsafe_code)]\n#![allow(unused_imports)]\n\n",
-                ABOUT[now]
+                "{NOTICE}//! {}\n//!\n//! A part of `{}`, which `tools/port` cut into crates: see docs/PORTING-RULES.md.\n#![forbid(unsafe_code)]\n#![allow(unused_imports)]\n\n",
+                plan.crates[now].about,
+                plan.crates[plan.last()].name
             );
         }
         root.insert_str(0, &top);
         root.push_str("\n/// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.\npub mod methods {\n");
         if now > 0 {
-            let _ = writeln!(root, "    pub use ::{}::methods::*;", CRATES[now - 1].replace('-', "_"));
+            let _ = writeln!(root, "    pub use ::{}::methods::*;", plan.code_name(now - 1));
         }
         for it in &given {
             let _ = writeln!(root, "    pub use crate{}::{};", path_to(&it.module), it.name);
@@ -665,9 +800,17 @@ mod tests {
     }
 
     #[test]
+    fn inner_attributes_stay_first() {
+        let inside = "\n    //! Docs.\n    #![allow(\n        a, // \"why\"\n    )] // so\n\n    #![b = \"]\"]\n";
+        assert_eq!(inner_attributes(&format!("{inside}    #[c]\n    fn f() {{}}\n")), inside.len());
+        assert_eq!(inner_attributes("\n    // No.\n    #![a]\n"), 0);
+        assert_eq!(inner_attributes("#![a] fn f() {}"), 5);
+    }
+
+    #[test]
     fn a_method_above_its_type_becomes_a_traits() {
         let text = "pub mod a {\n    /// A type.\n    pub struct A<T>(T);\n    impl<T: Clone> A<T> {\n        fn low(&self) {}\n        /// Up.\n        pub(crate) const fn up(mut self, (a, b): (u8, u8)) -> u8 { a + b }\n    }\n}\n";
-        const PLAN: &str = "module crate base geom\nmodule a base geom\ngeom impl A<T>::up\nabove impl A<T>::up\npub struct A : 0\n";
+        const PLAN: &str = "crate base: The base.\ncrate geom: Tools.\ncrate kernel: All.\nmodule crate base geom\nmodule a base geom\ngeom impl A<T>::up\nabove impl A<T>::up\npub struct A : 0\n";
         let plan = Plan::read(PLAN).unwrap();
         let files = BTreeMap::from([("src/lib.rs".to_owned(), text.to_owned())]);
         let crates = cut(Plan::read(PLAN).unwrap(), &files);
@@ -684,5 +827,19 @@ mod tests {
         assert!(up.contains("pub trait AInGeom<T: Clone>: Sized {\n    fn up(self, given1: (u8, u8)) -> u8;\n}"), "{up}");
         assert!(up.contains("impl<T: Clone> AInGeom<T> for A<T> {\n    /// Up.\n        fn up(mut self, (a, b): (u8, u8)) -> u8 { a + b }\n}"), "{up}");
         assert!(up.contains("pub use ::solidcore_base::a::*;"), "{up}");
+    }
+
+    #[test]
+    fn a_name_that_the_types_trait_has_too_goes_through_that() {
+        let text = "pub struct A;\npub trait Eval { fn at(&self, t: f64) -> f64; }\nimpl A {\n    pub fn at(&self, t: f64) -> f64 { t }\n}\nimpl Eval for A {\n    fn at(&self, t: f64) -> f64 {\n        // Its own.\n        A::at(self, t)\n    }\n}\n";
+        const PLAN: &str = "crate base: The base.\ncrate geom: Tools.\nmodule crate base geom\ngeom impl A::at\nabove impl A::at\nthrough impl A::at\ngeom impl Eval for A\nforward impl Eval for A : Eval at\n";
+        let files = |text: &str| BTreeMap::from([("src/lib.rs".to_owned(), text.to_owned())]);
+        let crates = cut(Plan::read(PLAN).unwrap(), &files(text)).unwrap();
+        let top = &crates[1]["src/lib.rs"];
+        assert!(top.contains("    fn at_itself(&self, t: f64) -> f64;\n"), "{top}");
+        assert!(top.contains("        A::at_itself(self, t)\n"), "{top}");
+        assert!(top.contains("    pub use crate::Eval;\n"), "{top}");
+        let error = cut(Plan::read(PLAN).unwrap(), &files(&text.replace("A::at(self, t)", "A::at(self, t) + 1.0"))).unwrap_err();
+        assert!(error.contains("at does more than to pass on"), "{error}");
     }
 }

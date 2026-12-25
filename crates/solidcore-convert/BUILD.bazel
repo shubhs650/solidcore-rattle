@@ -3,7 +3,13 @@ load("@rattle//bazel:rules.bzl", "rattle_library")
 
 rattle_library(
     name = "solidcore_convert",
+    const_eval = True,
     crate_edition = "2021",
+    crate_env = {
+        "CARGO_MANIFEST_DIR": "crates/solidcore-convert",
+        "CARGO_PKG_NAME": "solidcore-convert",
+        "CARGO_PKG_VERSION": "0.0.0",
+    },
     root = "src/lib.rs",
     deps = [
         "//crates/solidcore:solidcore",

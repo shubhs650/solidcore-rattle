@@ -13,7 +13,10 @@
     clippy::expect_used,
     clippy::panic,
     clippy::indexing_slicing
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 use solidcore::geom::extent2d::Extent2d;
 use solidcore::geom::global_solver::{SolutionRequested, SolverOperation};
 use solidcore::geom::vector2d::Point2;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::face_pair` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::face_pair::*;
+pub use ::solidcore_geometry6::surface::face_pair::*;
 
 use crate::error::{Result, SolidError};
 use crate::geom::tol::leans_within;

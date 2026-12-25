@@ -1,0 +1,38 @@
+-- SPDX-License-Identifier: Apache-2.0
+-- What the typed ids mean, whose impls a macro writes: an id's number is what it holds.
+from Prim.Native.Nat use ℕ
+from Rattle.solidcore_base.types use topology-ids-BrepId, topology-ids-ShellId, topology-ids-FaceId, topology-ids-LoopId, topology-ids-EdgeId, topology-ids-VertexId, topology-ids-RegionId, topology-ids-FaceuseId, topology-ids-LoopuseId, topology-ids-EdgeuseId, topology-ids-VertexuseId
+mod impls where
+
+abbrev pub topology-ids-impl-ArenaId-for-BrepId-number : topology-ids-BrepId → ℕ
+topology-ids-impl-ArenaId-for-BrepId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-ShellId-number : topology-ids-ShellId → ℕ
+topology-ids-impl-ArenaId-for-ShellId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-FaceId-number : topology-ids-FaceId → ℕ
+topology-ids-impl-ArenaId-for-FaceId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-LoopId-number : topology-ids-LoopId → ℕ
+topology-ids-impl-ArenaId-for-LoopId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-EdgeId-number : topology-ids-EdgeId → ℕ
+topology-ids-impl-ArenaId-for-EdgeId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-VertexId-number : topology-ids-VertexId → ℕ
+topology-ids-impl-ArenaId-for-VertexId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-RegionId-number : topology-ids-RegionId → ℕ
+topology-ids-impl-ArenaId-for-RegionId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-FaceuseId-number : topology-ids-FaceuseId → ℕ
+topology-ids-impl-ArenaId-for-FaceuseId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-LoopuseId-number : topology-ids-LoopuseId → ℕ
+topology-ids-impl-ArenaId-for-LoopuseId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-EdgeuseId-number : topology-ids-EdgeuseId → ℕ
+topology-ids-impl-ArenaId-for-EdgeuseId-number id = id.field-0
+
+abbrev pub topology-ids-impl-ArenaId-for-VertexuseId-number : topology-ids-VertexuseId → ℕ
+topology-ids-impl-ArenaId-for-VertexuseId-number id = id.field-0

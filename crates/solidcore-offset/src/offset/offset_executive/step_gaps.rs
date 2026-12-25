@@ -23,6 +23,9 @@
 //! Not in the fork: `split_corner_vertices` (private, WR-657; the only path since
 //! #2981), run by `close_loop_gaps` before it closes any gap; the splits of
 //! `split_edges_at_step_corners` at the ends of the segments `close_loop_gaps` adds.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -4643,6 +4646,9 @@ fn set_edge_curve(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::topology::{Edgeuse, EdgeuseOwner, Faceuse};
 

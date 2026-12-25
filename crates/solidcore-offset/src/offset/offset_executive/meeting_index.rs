@@ -33,6 +33,9 @@
 //! **The cap.** A face `c` caps `(a, b)` where it shares an edge with each. Only the faces on
 //! an edge of `a` can, so they are found from an index of edge to faces and the same test
 //! decides each; the answer is the same for any order of faces, as the test is an `any`.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 

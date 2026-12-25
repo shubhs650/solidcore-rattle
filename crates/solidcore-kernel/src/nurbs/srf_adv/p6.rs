@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::srf_adv::p6` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::srf_adv::p6::*;
+pub use ::solidcore_geometry2::nurbs::srf_adv::p6::*;
 
 use crate::error::{nurbs::NurbsFailure, Result, SolidError};
 use crate::math::Vec3;

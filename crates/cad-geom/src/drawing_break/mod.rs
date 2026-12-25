@@ -57,13 +57,12 @@ pub struct Band {
 }
 
 impl ::serde::Serialize for Band {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Band", 3)?;
-        __state.serialize_field("start", &self.start)?;
-        __state.serialize_field("end", &self.end)?;
-        __state.serialize_field("gap_mm", &self.gap_mm)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "start", &self.start)?;
+        ::serde::ser::entry(__sink, "end", &self.end)?;
+        ::serde::ser::entry(__sink, "gap_mm", &self.gap_mm)?;
+        __sink.close_object()
     }
 }
 

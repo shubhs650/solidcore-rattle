@@ -104,7 +104,10 @@
     clippy::cast_precision_loss,
     clippy::float_cmp,
     clippy::too_many_lines
-)] // test
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test
 
 use std::collections::BTreeMap;
 

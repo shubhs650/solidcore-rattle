@@ -2,6 +2,9 @@
 //! What exists only to reproduce the database's files: the rows of `all/limits-hose.csv` and the NPSH rows of
 //! `catalogue/threads.csv`, the database's spellings of the designations, its ids, its words for the hose sizes,
 //! and which threads it lists.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::{Class, HoseSize, Series, Service, TableRow, Thread, TABLE_X2};
 use crate::error::threads::ThreadFailure;

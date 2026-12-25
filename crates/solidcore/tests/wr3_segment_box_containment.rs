@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! WR-3: a bounded volume's domain checks contain a segment only when both ends
 //! are in the parameter box (a box is convex, so that is the whole segment).
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::{
     geom::extent3d::Extent3d,

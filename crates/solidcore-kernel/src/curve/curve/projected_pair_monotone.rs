@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::projected_pair_monotone` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::curve::projected_pair_monotone::*;
+pub use ::solidcore_geometry8::curve::curve::projected_pair_monotone::*;
 
 use super::projected_pair::{bounded_domain, project, Definition, Piece, Query};
 use super::{Curve, CurveKind};
@@ -15,6 +15,7 @@ use crate::math::Vec3;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::solution_array::ObjectKind;

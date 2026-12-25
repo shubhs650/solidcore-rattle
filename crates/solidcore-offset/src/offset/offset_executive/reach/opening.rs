@@ -50,6 +50,9 @@
 //! is checked by the shell as any other.
 //!
 //! Bounds: no recursion; the pieces are halved by [`interval_maximum`] under its caps.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeSet;
 

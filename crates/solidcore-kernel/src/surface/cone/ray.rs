@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::cone::ray` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::cone::ray::*;
+pub use ::solidcore_geometry9::surface::cone::ray::*;
 
 use crate::geom::extent2d::Extent2d;
 use crate::geom::vector2d::Point2;
@@ -12,6 +12,7 @@ use crate::surface::cone::Cone;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::geom::axis2_placement::Axis2Placement;

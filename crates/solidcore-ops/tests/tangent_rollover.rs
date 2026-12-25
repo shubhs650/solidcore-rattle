@@ -7760,6 +7760,9 @@ fn tab_on_rounded_rim_blends_to_both_tangent_side_rounds() {
 /// round crosses a face of the body), worked out outside the kernel: closed-form vertices, and
 /// volumes by an exact section integral with an error bound of 5e-8.
 mod strip_step {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
     use solidcore_ops::prism::extrude_planar_regions;
     use solidcore_ops::{PointClass, Turn};

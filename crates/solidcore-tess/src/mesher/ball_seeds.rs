@@ -10,6 +10,9 @@
 //! whole face planned again each time.
 //!
 //! Only the seeds differ: the refinement and the shaping still check every triangle after.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::Vec3;
 use solidcore::eval::plan::EvalSurface;

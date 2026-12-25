@@ -3,6 +3,9 @@
 //! representation contexts): GLOBAL_UNIT_ASSIGNED_CONTEXT's length and plane angle units and
 //! GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT's distance uncertainty. Missing or malformed units read
 //! as millimetres and radians; nothing here fails.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::p21::{Exchange, Param};
 use crate::read::Units;

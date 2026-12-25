@@ -13,6 +13,9 @@
 //! kernel cannot tell (a weight not certified non-zero, a node farther off than the face's
 //! tolerance), nothing is taken for an answer: the face is refused, named with the point and the
 //! reason ([`Face::refusal`]).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::hash::BitsMap;
 use std::sync::Mutex;

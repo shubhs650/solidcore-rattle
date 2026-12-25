@@ -4,6 +4,9 @@
 
 // Test code, as Solidcore's test files: indexing and unwrap fail the test.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::det;
 use solidcore_ssi::patches::piece::{norm, sub, V3};

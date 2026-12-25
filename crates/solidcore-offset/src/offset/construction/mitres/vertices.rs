@@ -24,6 +24,9 @@
 //!   [`crate::offset::curve_on_surfaces::curve_on_surfaces`] before returning.
 //! - No executive state; no global state; no input-driven recursion; cancellation is polled
 //!   in refinement and arrangement loops.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

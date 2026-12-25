@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::offset_curve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::offset_curve::*;
+pub use ::solidcore_geometry9::curve::offset_curve::*;
 
 use crate::curve::curve::p2::{is_kind_of as curve_is_kind_of, Curve, OFFSET_CURVE_TYPE};
 use crate::error::curve::CurveFailure;
@@ -21,6 +21,7 @@ use crate::error::SM_UNSURE as UNSURE;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::hermite_curve::HermiteCurve;

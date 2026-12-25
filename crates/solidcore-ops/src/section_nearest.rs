@@ -4,6 +4,9 @@
 //! [`solidcore::math::nearest_in_plane`] reading each face through its exact nearest point
 //! ([`Body::closest_to_point`]) and outward normal ([`Body::face_normal_at_point`]). Ops picks
 //! the faces and converts the arrays; the kernel decides.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::math::{nearest_in_plane, NearestInPlane};
 use solidcore::Vec3;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::form` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::fillet_section::form::*;
+pub use ::solidcore_geometry1::blend::fillet_section::form::*;
 
 use super::tay::Ring;
 use crate::math::Vec3;

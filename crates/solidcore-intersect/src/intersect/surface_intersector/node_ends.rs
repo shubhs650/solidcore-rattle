@@ -28,6 +28,7 @@
 //! vertices do not move.
 //!
 //! Upstream: none.
+use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::Result;

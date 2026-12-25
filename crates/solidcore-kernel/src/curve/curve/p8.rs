@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::p8` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::curve::p8::*;
+pub use ::solidcore_geometry9::curve::curve::p8::*;
 
 use crate::curve::curve::p1::refine_cc_solutions;
 use crate::curve::curve::p2::{at, CciGlobalSolver, Curve, CurveKind};
@@ -32,6 +32,7 @@ use crate::profile::profile_scope;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::curve::hermite_curve::HermiteCurve;

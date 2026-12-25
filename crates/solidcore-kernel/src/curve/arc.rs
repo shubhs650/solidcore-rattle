@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::arc` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::arc::*;
+pub use ::solidcore_geometry10::curve::arc::*;
 
 use crate::math::det;
 use std::f64::consts::{PI, TAU};
@@ -21,6 +21,7 @@ use crate::nurbs::crv_common::DEFAULT_ANGLE_TOL;
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

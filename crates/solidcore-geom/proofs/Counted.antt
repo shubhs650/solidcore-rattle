@@ -1,0 +1,548 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Values with a bound on what rounding has added to them, by the number of roundings: x is the exact value of an
+-- expression, f the float computed for it, and a the value of the same expression with every term's size in place of
+-- the term.
+use Prim.Native.Nat as N
+from Prim.Native.Nat use suc, zero, ℕ, ◌^◌
+from Rattle.solidcore_geom.crate.proofs.Pairs use Gave, as_finite, difference_parts, difference_value, fine_if
+from Rattle.core.specs.Traits.Cmp use Equal, Greater, Less, Ordering
+from Rattle.solidcore_geom.specs use Decides, InWindow, IsErrorFactor, IsSideOf
+from RattleFloats.Proofs.ErrorFree use Good, Held-val, add_good, canonicalize_finite, mul_good, sub_good
+from RattleFloats.Proofs.Exact use Multiple, Multiple-add, Multiple_finer, fl_error_units, zero_or_step
+from RattleFloats.Proofs.FloatOps use abs_val
+from RattleFloats.Proofs.Fractions use //_mono, //_same
+from RattleFloats.Proofs.Signed use signed-mul-//
+from RattleFloats.Proofs.Rounding use fl_nonneg, nat-mul-//, step-suc, step_mono, step_pos
+from RattleFloats.Proofs.Held use
+    Held-power, Multiple-abs, Multiple-fl_at, Multiple-sub, Multiple-zero_step, Multiple_above, fl_stays, half
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, multiple, ring, ◌&◌, ◌✕◌
+from RattleFloats.Value use IsFinite, fl, step, val
+from RattleIeee.Arithmetic use add, mul, sub
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan, with_sign
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from native.Bits use two-pow-pos
+from native.Nat use mul-pos, pow-add
+from reals.Rational.Rat use abs, nat, neg, ℚ, 𝟘, 𝟙, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌<◌, ◌≤◌
+from reals.Rational.RatLaws use //_nonneg, nat-add, ℚ_algebra, ≤_trans
+from reals.Solver.Order use abs-add, abs-mul, abs-neg, abs-≤, abs_nonneg, abs_of_nonneg, neg-≤-abs, ≤-abs, ≤_refl
+from reals.Solver.Linear use square_nonneg, ≤_of_≡
+from std.Bool use false
+from std.Logic use inl, inr
+from std.Option use some
+from std.Path use ap, ap₂, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+abbrev pub u : ℚ
+u = 1 // (2 ^ 53)
+
+u_nonneg : 𝟘 ≤ u
+u_nonneg = //_nonneg _ _
+
+-- ---- (1 + e) ^ n - 1
+
+unfoldable pub gain : ℚ → ℕ → ℚ
+gain e zero = 𝟘
+gain e (suc n) = gain e n + e * (𝟙 + gain e n)
+
+pub gain_nonneg : (e : ℚ) → 𝟘 ≤ e → (n : ℕ) → 𝟘 ≤ gain e n
+unfolding gain
+gain_nonneg e above zero = ≤_refl ℚ_algebra _
+gain_nonneg e above (suc n) =
+    let so_far = gain_nonneg e above n in
+    lin (so_far & above & above ✕ so_far) (reify atom) unfold follows in tt
+
+pub gain_step : (e : ℚ) → 𝟘 ≤ e → (n : ℕ) → gain e n ≤ gain e (suc n)
+unfolding gain
+gain_step e above n =
+    lin (above & above ✕ gain_nonneg e above n) (reify atom) unfold follows in tt
+
+pub gain_mono : (e : ℚ) → 𝟘 ≤ e → (n k : ℕ) → gain e n ≤ gain e (n N.+ k)
+gain_mono e above n zero =
+    let same_count : n ≡ n N.+ 0 = omega in
+    subst (λ (m : ℕ). gain e n ≤ gain e m) same_count (≤_refl ℚ_algebra _)
+gain_mono e above n (suc k) =
+    let same_count : suc (n N.+ k) ≡ n N.+ suc k = omega in
+    subst (λ (m : ℕ). gain e n ≤ gain e m) same_count
+      (≤_trans _ _ _ (gain_mono e above n k) (gain_step e above (n N.+ k)))
+
+pub gain_times : (e : ℚ) (n m : ℕ) → (𝟙 + gain e n) * (𝟙 + gain e m) ≡ 𝟙 + gain e (n N.+ m)
+unfolding gain
+gain_times e n zero =
+    let same_count : n ≡ n N.+ 0 = omega in
+    subst (λ (k : ℕ). (𝟙 + gain e n) * (𝟙 + 𝟘) ≡ 𝟙 + gain e k) same_count (ring (reify atom) unfold alike in tt)
+gain_times e n (suc m) =
+    let same_count : suc (n N.+ m) ≡ n N.+ suc m = omega in
+    subst (λ (k : ℕ). (𝟙 + gain e n) * (𝟙 + gain e (suc m)) ≡ 𝟙 + gain e k) same_count
+      (lin (multiple (𝟙 + e) (gain_times e n m)) (reify atom) unfold follows in tt)
+
+-- ---- Sizes
+
+pub between : (q e : ℚ) → abs q ≤ e → (q ≤ e) × (neg q ≤ e)
+between q e within = (≤_trans _ _ _ (≤-abs ℚ_algebra q) within, ≤_trans _ _ _ (neg-≤-abs ℚ_algebra q) within)
+
+times_size : (p q a b : ℚ) → abs p ≤ a → abs q ≤ b → abs (p * q) ≤ a * b
+times_size p q a b p_size q_size =
+    subst (λ z. z ≤ a * b) (sym (abs-mul ℚ_algebra p q))
+      (go (abs p) (abs q) p_size q_size (abs_nonneg ℚ_algebra p) (abs_nonneg ℚ_algebra q))
+  where
+    go : (p q : ℚ) → p ≤ a → q ≤ b → 𝟘 ≤ p → 𝟘 ≤ q → p * q ≤ a * b
+    go p q p_most q_most p_above q_above =
+        lin (p_most ✕ q_above & p_most ✕ q_most & p_above ✕ q_most & p_above ✕ q_above) (reify atom) unfold follows in tt
+
+-- ---- Errors, as numbers
+
+sum_error : (f g x y a b r G : ℚ) → 𝟘 ≤ G
+    → abs (f - x) ≤ G * a → abs (g - y) ≤ G * b → abs x ≤ a → abs y ≤ b
+    → (r ≤ (f + g) + u * abs (f + g)) × ((f + g) ≤ r + u * abs (f + g))
+    → abs (r - (x + y)) ≤ (G + u * (𝟙 + G)) * (a + b)
+sum_error f g x y a b r G above f_near g_near x_size y_size (over, under) =
+    let (f1, f2) = between _ _ f_near in
+    let (g1, g2) = between _ _ g_near in
+    let (x1, x2) = between _ _ x_size in
+    let (y1, y2) = between _ _ y_size in
+    let size : abs (f + g) ≤ (𝟙 + G) * (a + b) =
+      abs-≤ ℚ_algebra _ _ (lin (f1 & g1 & x1 & y1) (reify atom) unfold follows in tt)
+        (lin (f2 & g2 & x2 & y2) (reify atom) unfold follows in tt) in
+    abs-≤ ℚ_algebra _ _
+      (lin (over & u_nonneg ✕ size & f1 & g1) (reify atom) unfold follows in tt)
+      (lin (under & u_nonneg ✕ size & f2 & g2) (reify atom) unfold follows in tt)
+
+product_error : (f g x y a b r G H : ℚ) → 𝟘 ≤ G → 𝟘 ≤ H
+    → abs (f - x) ≤ G * a → abs (g - y) ≤ H * b → abs x ≤ a → abs y ≤ b
+    → (r ≤ f * g + u * abs (f * g)) × (f * g ≤ r + u * abs (f * g))
+    → abs (r - x * y) ≤ ((𝟙 + G) * (𝟙 + H) * (𝟙 + u) - 𝟙) * (a * b)
+product_error f g x y a b r G H G_above H_above f_near g_near x_size y_size (over, under) =
+    let (f1, f2) = between _ _ f_near in
+    let (g1, g2) = between _ _ g_near in
+    let (x1, x2) = between _ _ x_size in
+    let (y1, y2) = between _ _ y_size in
+    let f_size : abs f ≤ (𝟙 + G) * a =
+      abs-≤ ℚ_algebra _ _ (lin (f1 & x1) (reify atom) unfold follows in tt) (lin (f2 & x2) (reify atom) unfold follows in tt) in
+    let g_size : abs g ≤ (𝟙 + H) * b =
+      abs-≤ ℚ_algebra _ _ (lin (g1 & y1) (reify atom) unfold follows in tt) (lin (g2 & y2) (reify atom) unfold follows in tt) in
+    let size : abs (f * g) ≤ ((𝟙 + G) * a) * ((𝟙 + H) * b) = times_size _ _ _ _ f_size g_size in
+    let (p1, p2) = between _ _ (times_size _ _ _ _ f_near g_near) in
+    let (q1, q2) = between _ _ (times_size _ _ _ _ f_near y_size) in
+    let (s1, s2) = between _ _ (times_size _ _ _ _ x_size g_near) in
+    abs-≤ ℚ_algebra _ _
+      (lin (over & u_nonneg ✕ size & p1 & q1 & s1) (reify atom) unfold follows in tt)
+      (lin (under & u_nonneg ✕ size & p2 & q2 & s2) (reify atom) unfold follows in tt)
+
+-- ---- Steps
+
+times_step : (i j k : ℕ) → i N.+ j ≡ k N.+ 1074 → step binary64 i * step binary64 j ≡ step binary64 k
+times_step i j k is =
+    let together : step binary64 i * step binary64 j ≡ (2 ^ i N.* 2 ^ j) // (2 ^ 1074 N.* 2 ^ 1074) =
+      signed-mul-// (two-pow-pos 1074) (two-pow-pos 1074) false (2 ^ i) false (2 ^ j) in
+    let powers : 2 ^ i N.* 2 ^ j ≡ 2 ^ k N.* 2 ^ 1074 =
+      sym (pow-add 2 i j) ∙ ap (λ (n : ℕ). 2 ^ n) is ∙ pow-add 2 k 1074 in
+    together ∙ //_same _ _ _ _ (mul-pos (two-pow-pos 1074) (two-pow-pos 1074)) (two-pow-pos 1074) (crossed _ _ _ powers)
+  where
+    crossed : (p q d : ℕ) → p ≡ q N.* d → p N.* d ≡ q N.* (d N.* d)
+    crossed p q d is = ap (λ (n : ℕ). n N.* d) is ∙ native.Nat.mul_assoc q d d
+
+times_whole : (i j k : ℕ) (x y : ℚ) → i N.+ j ≡ k N.+ 1074 → Multiple binary64 i x → Multiple binary64 j y
+    → Multiple binary64 k (x * y)
+times_whole i j k x y is (p, n, x_is) (q, m, y_is) =
+    ( p N.* q N.+ n N.* m, p N.* m N.+ n N.* q
+    , go (nat p) (nat n) (nat q) (nat m) _ _ _ _ _ x_is y_is (times_step i j k is) (both p q n m) (both p m n q) )
+  where
+    both : (p q n m : ℕ) → nat (p N.* q N.+ n N.* m) ≡ nat p * nat q + nat n * nat m
+    both p q n m = reals.Rational.RatLaws.nat-add _ _ ∙ ap₂ ◌+◌ (reals.Rational.RatLaws.nat-mul p q) (reals.Rational.RatLaws.nat-mul n m)
+    go : (p n q m s t w v z : ℚ) → x ≡ (p - n) * s → y ≡ (q - m) * t → s * t ≡ w → v ≡ p * q + n * m → z ≡ p * m + n * q
+        → x * y ≡ (v - z) * w
+    go p n q m s t w v z x_is y_is steps v_is z_is =
+        ap₂ ◌*◌ x_is y_is
+          ∙ lin (multiple ((p - n) * (q - m)) steps & multiple w v_is & multiple w z_is) (reify atom) unfold follows in tt
+
+-- The largest size that is allowed: 2 ^ 1020
+most : step binary64 2094 ≡ nat (2 ^ 1020)
+most = //_same _ _ _ _ omega omega omega
+
+one_step : (k : ℕ) → nat (2 ^ 0) * step binary64 k ≡ step binary64 k
+one_step k = ring (reify atom) unfold alike in tt
+
+stays : (k : ℕ) (q : ℚ) → abs q ≤ step binary64 k → abs (fl binary64 q) ≤ step binary64 k
+stays k q size = fl_stays binary64 _ q (subst (λ z. fl binary64 z ≡ z) (one_step k) (Held-power binary64 0 k)) size
+
+-- ---- Counted values
+
+-- f is x after n roundings: a whole number of steps of lo, at most one step of hi.
+abbrev pub Counted : (n lo hi : ℕ) (f : Float) (x a : ℚ) → Type 0
+Counted n lo hi f x a =
+    Good f × Multiple binary64 lo (val f) × (abs (val f) ≤ step binary64 hi)
+    × (abs x ≤ a) × (abs (val f - x) ≤ gain u n * a)
+
+-- What an operation gave, but for the kind of a NaN
+pub gave : (r y : Float) → canonicalize r ≡ y → Good y → r ≡ y
+gave r y is good = as_finite r y is (fine_if r (subst IsFinite (sym is) good.0))
+
+pub plain : (x : Float) → Good x → rounded binary64 x ≡ x
+plain x good = rounded_same binary64 x good.1 ∙ canonicalize_finite x good.0
+
+size_nonneg : (x a : ℚ) → abs x ≤ a → 𝟘 ≤ a
+size_nonneg x a size = ≤_trans _ _ _ (abs_nonneg ℚ_algebra x) size
+
+pub raised : (n m lo lo' hi hi' : ℕ) (f : Float) (x a : ℚ) → n N.≤ m → lo' N.≤ lo → hi N.≤ hi'
+    → Counted n lo hi f x a → Counted m lo' hi' f x a
+raised n m lo lo' hi hi' f x a more finer larger (good, whole, size, within, near) =
+    let above = size_nonneg x a within in
+    let gains : gain u n ≤ gain u m =
+      let same_count : n N.+ (m N.- n) ≡ m = omega in
+      subst (λ (k : ℕ). gain u n ≤ gain u k) same_count (gain_mono u u_nonneg n (m N.- n)) in
+    ( good, Multiple_finer binary64 lo' lo _ finer whole
+    , ≤_trans _ _ _ size (step_mono binary64 hi hi' larger), within
+    , lin (near & gains ✕ above) (reify atom) unfold follows in tt )
+
+largest_size : (k : ℕ) (q : ℚ) → k N.≤ 2094 → abs q ≤ step binary64 k → abs q ≤ nat (2 ^ 1020)
+largest_size k q few size = subst (λ z. abs q ≤ z) most (≤_trans _ _ _ size (step_mono binary64 k 2094 few))
+
+mod _ (n lo hi : ℕ) (f g r : Float) (x a y b : ℚ) (few : hi N.< 2094)
+    (f_is : Counted n lo hi f x a) (g_is : Counted n lo hi g y b) where
+  together : (p q : ℚ) → abs p ≤ step binary64 hi → abs q ≤ step binary64 hi → abs (p + q) ≤ step binary64 (suc hi)
+  together p q p_size q_size =
+      let (p1, p2) = between _ _ p_size in
+      let (q1, q2) = between _ _ q_size in
+      let twice = step-suc binary64 hi in
+      abs-≤ ℚ_algebra _ _ (lin (p1 & q1 & twice) (reify atom) unfold follows in tt)
+        (lin (p2 & q2 & twice) (reify atom) unfold follows in tt)
+
+  pub counted_sum : canonicalize r ≡ add binary64 (rounded binary64 f) (rounded binary64 g) → Counted (suc n) lo (suc hi) r (x + y) (a + b)
+  unfolding gain
+  counted_sum r_gave =
+      let (f_good, f_whole, f_size, x_within, f_near) = f_is in
+      let (g_good, g_whole, g_size, y_within, g_near) = g_is in
+      let size = together _ _ f_size g_size in
+      let (good, value) = add_good f g f_good g_good (largest_size (suc hi) _ few size) in
+      let same = gave r _ (r_gave ∙ ap₂ (add binary64) (plain f f_good) (plain g g_good)) good in
+      let is : val r ≡ fl binary64 (val f + val g) = ap val same ∙ value in
+      let whole = Multiple-add binary64 lo _ _ f_whole g_whole in
+      ( subst Good (sym same) good
+      , subst (Multiple binary64 lo) (sym is) (Multiple-fl_at binary64 lo _ whole)
+      , subst (λ z. abs z ≤ step binary64 (suc hi)) (sym is) (stays (suc hi) _ size)
+      , ≤_trans _ _ _ (abs-add ℚ_algebra x y) (lin (x_within & y_within) (reify atom) unfold follows in tt)
+      , sum_error _ _ x y a b _ (gain u n) (gain_nonneg u u_nonneg n) f_near g_near x_within y_within
+          (subst (λ z. (z ≤ (val f + val g) + u * abs (val f + val g)) × ((val f + val g) ≤ z + u * abs (val f + val g)))
+            (sym is) (fl_error_units binary64 _ (Multiple_finer binary64 0 lo _ omega whole))) )
+
+mod _ (n lo hi : ℕ) (f g r : Float) (x a y b : ℚ) (few : hi N.< 2094)
+    (f_is : Counted n lo hi f x a) (g_is : Counted n lo hi g y b) where
+  pub counted_minus : canonicalize r ≡ sub binary64 (rounded binary64 f) (rounded binary64 g)
+      → Counted (suc n) lo (suc hi) r (x - y) (a + b)
+  unfolding gain
+  counted_minus r_gave =
+      let (f_good, f_whole, f_size, x_within, f_near) = f_is in
+      let (g_good, g_whole, g_size, y_within, g_near) = g_is in
+      let turned = λ (q e : ℚ) (within : abs q ≤ e). subst (λ z. z ≤ e) (sym (abs-neg ℚ_algebra q)) within in
+      let size : abs (val f - val g) ≤ step binary64 (suc hi) =
+        together n lo hi f g r x a y b few f_is g_is (val f) (neg (val g)) f_size (turned _ _ g_size) in
+      let (good, value) = sub_good f g f_good g_good (largest_size (suc hi) _ few size) in
+      let same = gave r _ (r_gave ∙ ap₂ (sub binary64) (plain f f_good) (plain g g_good)) good in
+      let is : val r ≡ fl binary64 (val f - val g) = ap val same ∙ value in
+      let whole = Multiple-sub binary64 lo _ _ f_whole g_whole in
+      let y_turned = turned _ _ y_within in
+      let near : abs (neg (val g) - neg y) ≤ gain u n * b =
+        subst (λ z. abs z ≤ gain u n * b) (go (val g) y) (turned _ _ g_near) in
+      ( subst Good (sym same) good
+      , subst (Multiple binary64 lo) (sym is) (Multiple-fl_at binary64 lo _ whole)
+      , subst (λ z. abs z ≤ step binary64 (suc hi)) (sym is) (stays (suc hi) _ size)
+      , ≤_trans _ _ _ (abs-add ℚ_algebra x (neg y)) (lin (x_within & y_turned) (reify atom) unfold follows in tt)
+      , sum_error _ _ x (neg y) a b _ (gain u n) (gain_nonneg u u_nonneg n) f_near near x_within y_turned
+          (subst (λ z. (z ≤ (val f - val g) + u * abs (val f - val g)) × ((val f - val g) ≤ z + u * abs (val f - val g)))
+            (sym is) (fl_error_units binary64 _ (Multiple_finer binary64 0 lo _ omega whole))) )
+    where
+      go : (p q : ℚ) → neg (p - q) ≡ neg p - neg q
+      go p q = ring (reify atom) unfold alike in tt
+
+pub counted_product : (n lo hi m lo' hi' k h : ℕ) (f g r : Float) (x a y b : ℚ)
+    → lo N.+ lo' ≡ k N.+ 1074 → hi N.+ hi' ≡ h N.+ 1074 → h N.≤ 2094
+    → Counted n lo hi f x a → Counted m lo' hi' g y b
+    → canonicalize r ≡ mul binary64 (rounded binary64 f) (rounded binary64 g) → Counted (suc (n N.+ m)) k h r (x * y) (a * b)
+unfolding gain
+counted_product n lo hi m lo' hi' k h f g r x a y b steps sizes few f_is g_is r_gave =
+    let (f_good, f_whole, f_size, x_within, f_near) = f_is in
+    let (g_good, g_whole, g_size, y_within, g_near) = g_is in
+    let size : abs (val f * val g) ≤ step binary64 h =
+      subst (λ z. abs (val f * val g) ≤ z) (times_step hi hi' h sizes) (times_size _ _ _ _ f_size g_size) in
+    let (good, value) = mul_good f g f_good g_good (largest_size h _ few size) in
+    let same = gave r _ (r_gave ∙ ap₂ (mul binary64) (plain f f_good) (plain g g_good)) good in
+    let is : val r ≡ fl binary64 (val f * val g) = ap val same ∙ value in
+    let whole = times_whole lo lo' k _ _ steps f_whole g_whole in
+    let near = product_error _ _ x y a b _ (gain u n) (gain u m) (gain_nonneg u u_nonneg n) (gain_nonneg u u_nonneg m)
+        f_near g_near x_within y_within
+        (subst (λ z. (z ≤ (val f * val g) + u * abs (val f * val g)) × ((val f * val g) ≤ z + u * abs (val f * val g)))
+          (sym is) (fl_error_units binary64 _ (Multiple_finer binary64 0 k _ omega whole))) in
+    let gains : (𝟙 + gain u n) * (𝟙 + gain u m) * (𝟙 + u) - 𝟙 ≡ gain u (n N.+ m) + u * (𝟙 + gain u (n N.+ m)) =
+      lin (multiple (𝟙 + u) (gain_times u n m)) (reify atom) unfold follows in tt in
+    ( subst Good (sym same) good
+    , subst (Multiple binary64 k) (sym is) (Multiple-fl_at binary64 k _ whole)
+    , subst (λ z. abs z ≤ step binary64 h) (sym is) (stays h _ size)
+    , times_size _ _ _ _ x_within y_within
+    , subst (λ z. abs (val r - x * y) ≤ z * (a * b)) gains near )
+
+-- A rounded square isn't below zero.
+pub square_above : (n lo hi : ℕ) (f r : Float) (x : ℚ) {a : ℚ} → hi N.≤ 1500 → Counted n lo hi f x a
+    → canonicalize r ≡ mul binary64 (rounded binary64 f) (rounded binary64 f) → 𝟘 ≤ val r
+square_above n lo hi f r x few (good, _, size, _, _) r_gave =
+    let largest : abs (val f) ≤ step binary64 1500 = ≤_trans _ _ _ size (step_mono binary64 hi 1500 few) in
+    let square_size = subst (λ z. abs (val f * val f) ≤ z) (times_step 1500 1500 1926 omega) (times_size _ _ _ _ largest largest) in
+    let (r_good, value) = mul_good f f good good (largest_size 1926 _ omega square_size) in
+    let same = gave r _ (r_gave ∙ ap₂ (mul binary64) (plain f good) (plain f good)) r_good in
+    subst (λ z. 𝟘 ≤ z) (sym (ap val same ∙ value)) (fl_nonneg binary64 _ (square_nonneg ℚ_algebra (val f)))
+
+-- ---- Where they start: a float in the window, and a difference in it
+
+window_whole : (x : Float) → Good x → InWindow x → Multiple binary64 958 (val x)
+window_whole x good (_, inl none, _) = (0, 0, none ∙ ring (reify atom) unfold alike in tt)
+window_whole x good (_, inr large, _) =
+    let same : half binary64 * step binary64 958 ≡ step binary64 1010 =
+      nat-mul-// _ _ _ ∙ //_same _ _ _ _ omega omega omega in
+    Multiple_above binary64 958 _ (Held-val x good) (subst (λ z. z ≤ abs (val x)) (sym same) large)
+
+pub counted_window : (x : Float) → T (fits binary64 x) → InWindow x → Counted 0 958 1138 x (val x) (abs (val x))
+unfolding gain
+counted_window x fit window =
+    let good : Good x = (window.0, fit) in
+    ( good, window_whole x good window, window.2, ≤_refl ℚ_algebra _
+    , abs-≤ ℚ_algebra _ _ (≤_of_≡ ℚ_algebra _ _ (ring (reify atom) unfold alike in tt))
+        (≤_of_≡ ℚ_algebra _ _ (ring (reify atom) unfold alike in tt)) )
+
+pub counted_difference : (x o d : Float) → T (fits binary64 x) → T (fits binary64 o) → T (fits binary64 d)
+    → Gave d (sub binary64 (rounded binary64 x) (rounded binary64 o)) → InWindow d
+    → Counted 1 958 1138 d (val x - val o) (abs (val x - val o))
+unfolding gain
+counted_difference x o d x_fit o_fit d_fit d_gave window =
+    let fine = window.0 in
+    let (x_fine, o_fine) = difference_parts x o d x_fit o_fit fine d_gave in
+    let is = difference_value x o d x_fit o_fit fine d_gave x_fine o_fine in
+    let whole = Multiple-sub binary64 0 _ _ (Multiple-zero_step binary64 _ (Held-val x (x_fine, x_fit)))
+      (Multiple-zero_step binary64 _ (Held-val o (o_fine, o_fit))) in
+    let (over, under) = fl_error_units binary64 _ whole in
+    ( (fine, d_fit), window_whole d (fine, d_fit) window, window.2, ≤_refl ℚ_algebra _
+    , abs-≤ ℚ_algebra _ _ (lin (over & is) (reify atom) unfold follows in tt) (lin (under & is) (reify atom) unfold follows in tt) )
+
+-- ---- Sizes, which are added and multiplied beside them
+
+abbrev pub v : ℚ
+v = 1 // (2 ^ 52)
+
+v_nonneg : 𝟘 ≤ v
+v_nonneg = //_nonneg _ _
+
+-- f isn't below zero, and after n roundings it still reaches a but for (1 + v) ^ n.
+abbrev pub Reaches : (n lo hi : ℕ) (f : Float) (a : ℚ) → Type 0
+Reaches n lo hi f a =
+    Good f × Multiple binary64 lo (val f) × (abs (val f) ≤ step binary64 hi) × (𝟘 ≤ val f) × (𝟘 ≤ a)
+    × (a ≤ (𝟙 + gain v n) * val f)
+
+-- (1 + v) ^ n makes up for (1 - u) ^ n.
+abbrev pub Makes_up : ℕ → Type 0
+Makes_up n = 𝟙 ≤ (𝟙 + gain v n) * (𝟙 - gain u n)
+
+pub makes_up_none : Makes_up 0
+unfolding gain ◌≤◌ reals.Rational.Rat.leb ◌//◌ ◌*◌ ◌+◌ neg
+makes_up_none = tt
+
+pub makes_up_one : Makes_up 1
+unfolding gain ◌≤◌ reals.Rational.Rat.leb ◌//◌ ◌*◌ ◌+◌ neg
+makes_up_one = tt
+
+pub makes_up_two : Makes_up 2
+unfolding gain ◌≤◌ reals.Rational.Rat.leb ◌//◌ ◌*◌ ◌+◌ neg
+makes_up_two = tt
+
+pub makes_up_three : Makes_up 3
+unfolding gain ◌≤◌ reals.Rational.Rat.leb ◌//◌ ◌*◌ ◌+◌ neg
+makes_up_three = tt
+
+size_fits : (f : Float) → T (fits binary64 f) → T (fits binary64 (with_sign false f))
+unfolding fits
+size_fits (fin _ _ _) fit = fit
+size_fits (inf _) fit = fit
+size_fits (nan _ _ _) fit = fit
+
+-- The size of a float that stands for a single term
+pub size_reaches : (n lo hi : ℕ) (f s : Float) (x : ℚ) → Makes_up n → s ≡ with_sign false f
+    → Counted n lo hi f x (abs x) → Reaches n lo hi s (abs x)
+size_reaches n lo hi f s x enough same (good, whole, size, _, near) =
+    let is : val s ≡ abs (val f) = ap val same ∙ (abs_val f good.0).1 in
+    let (f1, f2) = between _ _ near in
+    let x_size : abs x ≤ abs (val f) + gain u n * abs x =
+      abs-≤ ℚ_algebra _ _ (lin (f2 & ≤-abs ℚ_algebra (val f)) (reify atom) unfold follows in tt)
+        (lin (f1 & neg-≤-abs ℚ_algebra (val f)) (reify atom) unfold follows in tt) in
+    let above = abs_nonneg ℚ_algebra x in
+    let gain_above = gain_nonneg v v_nonneg n in
+    ( (subst IsFinite (sym same) (abs_val f good.0).0, subst (λ s. T (fits binary64 s)) (sym same) (size_fits f good.1))
+    , subst (Multiple binary64 lo) (sym is) (Multiple-abs binary64 lo _ whole)
+    , subst (λ z. abs z ≤ step binary64 hi) (sym is) (≤_trans _ _ _ (≤_of_≡ ℚ_algebra _ _ (abs-abs _)) size)
+    , subst (λ z. 𝟘 ≤ z) (sym is) (abs_nonneg ℚ_algebra _)
+    , above
+    , lin (is & multiple (gain v n) is & enough ✕ above & x_size & gain_above ✕ x_size) (reify atom) unfold follows in tt )
+  where
+    abs-abs : (q : ℚ) → abs (abs q) ≡ abs q
+    abs-abs q = abs_of_nonneg ℚ_algebra _ (abs_nonneg ℚ_algebra q)
+
+reached : (c s r G : ℚ) → 𝟘 ≤ G → c ≤ (𝟙 + G) * s → 𝟘 ≤ s → s ≤ r + u * s → c ≤ (𝟙 + (G + v * (𝟙 + G))) * r
+reached c s r G G_above most above near =
+    let up : s ≤ (𝟙 + v) * r = lin (near & above) (reify atom) unfold follows in tt in
+    lin (most & up & G_above ✕ up) (reify atom) unfold follows in tt
+
+mod _ (n lo hi : ℕ) (f g r : Float) (a b : ℚ) (few : hi N.< 2094)
+    (f_is : Reaches n lo hi f a) (g_is : Reaches n lo hi g b) where
+  pub reach_sum : canonicalize r ≡ add binary64 (rounded binary64 f) (rounded binary64 g) → Reaches (suc n) lo (suc hi) r (a + b)
+  unfolding gain
+  reach_sum r_gave =
+      let (f_good, f_whole, f_size, f_above, a_above, f_most) = f_is in
+      let (g_good, g_whole, g_size, g_above, b_above, g_most) = g_is in
+      let (f1, f2) = between _ _ f_size in
+      let (g1, g2) = between _ _ g_size in
+      let twice = step-suc binary64 hi in
+      let size : abs (val f + val g) ≤ step binary64 (suc hi) =
+        abs-≤ ℚ_algebra _ _ (lin (f1 & g1 & twice) (reify atom) unfold follows in tt)
+          (lin (f2 & g2 & twice) (reify atom) unfold follows in tt) in
+      let (good, value) = add_good f g f_good g_good (largest_size (suc hi) _ few size) in
+      let same = gave r _ (r_gave ∙ ap₂ (add binary64) (plain f f_good) (plain g g_good)) good in
+      let is : val r ≡ fl binary64 (val f + val g) = ap val same ∙ value in
+      let whole = Multiple-add binary64 lo _ _ f_whole g_whole in
+      let above : 𝟘 ≤ val f + val g = lin (f_above & g_above) (reify atom) unfold follows in tt in
+      ( subst Good (sym same) good
+      , subst (Multiple binary64 lo) (sym is) (Multiple-fl_at binary64 lo _ whole)
+      , subst (λ z. abs z ≤ step binary64 (suc hi)) (sym is) (stays (suc hi) _ size)
+      , subst (λ z. 𝟘 ≤ z) (sym is) (fl_nonneg binary64 _ above)
+      , lin (a_above & b_above) (reify atom) unfold follows in tt
+      , reached _ _ _ (gain v n) (gain_nonneg v v_nonneg n) (lin (f_most & g_most) (reify atom) unfold follows in tt) above
+          (subst (λ z. val f + val g ≤ z + u * (val f + val g)) (sym is)
+            (subst (λ z. val f + val g ≤ fl binary64 (val f + val g) + u * z) (abs_of_nonneg ℚ_algebra _ above)
+              (fl_error_units binary64 _ (Multiple_finer binary64 0 lo _ omega whole)).1)) )
+
+pub reach_product : (n lo hi m lo' hi' k h : ℕ) (f g r : Float) (a b : ℚ)
+    → lo N.+ lo' ≡ k N.+ 1074 → hi N.+ hi' ≡ h N.+ 1074 → h N.≤ 2094
+    → Reaches n lo hi f a → Reaches m lo' hi' g b
+    → canonicalize r ≡ mul binary64 (rounded binary64 f) (rounded binary64 g) → Reaches (suc (n N.+ m)) k h r (a * b)
+unfolding gain
+reach_product n lo hi m lo' hi' k h f g r a b steps sizes few f_is g_is r_gave =
+    let (f_good, f_whole, f_size, f_above, a_above, f_most) = f_is in
+    let (g_good, g_whole, g_size, g_above, b_above, g_most) = g_is in
+    let size : abs (val f * val g) ≤ step binary64 h =
+      subst (λ z. abs (val f * val g) ≤ z) (times_step hi hi' h sizes) (times_size _ _ _ _ f_size g_size) in
+    let (good, value) = mul_good f g f_good g_good (largest_size h _ few size) in
+    let same = gave r _ (r_gave ∙ ap₂ (mul binary64) (plain f f_good) (plain g g_good)) good in
+    let is : val r ≡ fl binary64 (val f * val g) = ap val same ∙ value in
+    let whole = times_whole lo lo' k _ _ steps f_whole g_whole in
+    let above : 𝟘 ≤ val f * val g = lin (f_above ✕ g_above) (reify atom) unfold follows in tt in
+    let G = gain_nonneg v v_nonneg n in
+    let most : a * b ≤ (𝟙 + gain v (n N.+ m)) * (val f * val g) =
+      lin (f_most ✕ b_above & f_above ✕ g_most & G ✕ f_above ✕ g_most & multiple (val f * val g) (gain_times v n m))
+        (reify atom) unfold follows in tt in
+    ( subst Good (sym same) good
+    , subst (Multiple binary64 k) (sym is) (Multiple-fl_at binary64 k _ whole)
+    , subst (λ z. abs z ≤ step binary64 h) (sym is) (stays h _ size)
+    , subst (λ z. 𝟘 ≤ z) (sym is) (fl_nonneg binary64 _ above)
+    , lin (a_above ✕ b_above) (reify atom) unfold follows in tt
+    , reached _ _ _ (gain v (n N.+ m)) (gain_nonneg v v_nonneg (n N.+ m)) most above
+        (subst (λ z. val f * val g ≤ z + u * (val f * val g)) (sym is)
+          (subst (λ z. val f * val g ≤ fl binary64 (val f * val g) + u * z) (abs_of_nonneg ℚ_algebra _ above)
+            (fl_error_units binary64 _ (Multiple_finer binary64 0 k _ omega whole)).1)) )
+
+pub reach_raised : (n m lo lo' hi hi' : ℕ) (f : Float) (a : ℚ) → n N.≤ m → lo' N.≤ lo → hi N.≤ hi'
+    → Reaches n lo hi f a → Reaches m lo' hi' f a
+reach_raised n m lo lo' hi hi' f a more finer larger (good, whole, size, above, a_above, most) =
+    let same_count : n N.+ (m N.- n) ≡ m = omega in
+    let gains : gain v n ≤ gain v m =
+      subst (λ (k : ℕ). gain v n ≤ gain v k) same_count (gain_mono v v_nonneg n (m N.- n)) in
+    ( good, Multiple_finer binary64 lo' lo _ finer whole
+    , ≤_trans _ _ _ size (step_mono binary64 hi hi' larger), above, a_above
+    , lin (most & gains ✕ above) (reify atom) unfold follows in tt )
+
+-- ---- The answer
+
+-- What n roundings may add, over what the size may lack after m of them, is less than (k + 1) * 2 ^ -53.
+abbrev pub share : ℕ → ℚ
+share k = (k N.+ 1) // (2 ^ 53)
+
+abbrev pub Covers : (k n m : ℕ) → Type 0
+Covers k n m = gain u n * (𝟙 + gain v m) ≤ share k * (𝟙 - u)
+
+pub settled : (k n lo hi m lo' hi' : ℕ) (f size factor bound : Float) (x a : ℚ) (side : Ordering)
+    → Covers k n m → k N.< 1000 → 53 N.≤ lo' → hi' N.≤ 2094
+    → Counted n lo hi f x a → Reaches m lo' hi' size a
+    → T (fits binary64 factor) → IsErrorFactor k factor
+    → canonicalize bound ≡ mul binary64 (rounded binary64 factor) (rounded binary64 size)
+    → Decides f bound (some side) → IsSideOf side x
+settled k n lo hi m lo' hi' f size factor bound x a side covers small coarse few f_is size_is fit factor_is bound_gave decides =
+    let (f_good, _, _, x_within, near) = f_is in
+    let (s_good, s_whole, s_size, s_above, a_above, s_most) = size_is in
+    let (factor_fine, value) = factor_is small in
+    let K = share k in
+    let K_above : 𝟘 ≤ K = //_nonneg _ _ in
+    let K_whole : Multiple binary64 1021 K = factor_whole k in
+    let K_size : abs K ≤ 𝟙 = factor_size k small in
+    let whole : Multiple binary64 (lo' N.- 53) (K * val size) =
+      times_whole 1021 lo' (lo' N.- 53) _ _ omega K_whole s_whole in
+    let product_size : abs (K * val size) ≤ step binary64 hi' =
+      ≤_trans _ _ _ (times_size _ _ _ _ K_size s_size) (≤_of_≡ ℚ_algebra _ _ (ring (reify atom) unfold alike in tt)) in
+    let (good, is) = mul_good factor size (factor_fine, fit) s_good
+      (subst (λ z. abs (z * val size) ≤ nat (2 ^ 1020)) (sym value) (largest_size hi' _ few product_size)) in
+    let same = gave bound _ (bound_gave ∙ ap₂ (mul binary64) (plain factor (factor_fine, fit)) (plain size s_good)) good in
+    let bound_is : val bound ≡ fl binary64 (K * val size) = ap val same ∙ is ∙ ap (λ z. fl binary64 (z * val size)) value in
+    let above : 𝟘 ≤ K * val size = lin (K_above ✕ s_above) (reify atom) unfold follows in tt in
+    let (_, under) = fl_error_units binary64 (K * val size) (Multiple_finer binary64 0 (lo' N.- 53) _ omega whole) in
+    let least : K * val size * (𝟙 - u) ≤ val bound =
+      lin (bound_is & subst (λ z. K * val size ≤ fl binary64 (K * val size) + u * z) (abs_of_nonneg ℚ_algebra _ above) under)
+        (reify atom) unfold follows in tt in
+    let G = gain_nonneg u u_nonneg n in
+    let error : abs (val f - x) ≤ val bound =
+      lin (near & G ✕ s_most & covers ✕ s_above & least) (reify atom) unfold follows in tt in
+    let (clear, side_is) = decides f_good.0 (subst IsFinite (sym same) good.0)
+      (subst (λ z. 𝟘 ≤ z) (sym bound_is) (fl_nonneg binary64 _ above)) in
+    same_side side (val f) x (between _ _ error) clear side_is
+  where
+    factor_whole : (k : ℕ) → Multiple binary64 1021 (share k)
+    factor_whole k = (k N.+ 1, 0, in_steps _ _ (nat-mul-// (k N.+ 1) (2 ^ 1021) (2 ^ 1074) ∙ //_same _ _ _ _ omega omega omega))
+      where
+        in_steps : (n s : ℚ) → {q : ℚ} → n * s ≡ q → q ≡ (n - nat 0) * s
+        in_steps n s is = sym is ∙ ring (reify atom) unfold alike in tt
+    factor_size : (k : ℕ) → k N.< 1000 → abs (share k) ≤ 𝟙
+    factor_size k small =
+        subst (λ z. z ≤ 𝟙) (sym (abs_of_nonneg ℚ_algebra _ (//_nonneg _ _)))
+          (≤_trans _ _ _ (//_mono (k N.+ 1) (2 ^ 53) (2 ^ 53) omega) (≤_of_≡ ℚ_algebra _ _ (//_same _ _ _ _ omega omega omega)))
+    same_side : (side : Ordering) (f x : ℚ) {b : ℚ} → (f - x ≤ b) × (neg (f - x) ≤ b) → b < abs f → IsSideOf side f → IsSideOf side x
+    same_side Less f x (over, under) clear below =
+        let size : abs f ≤ neg f = abs-≤ ℚ_algebra _ _ (lin below (reify atom) unfold follows in tt) (≤_refl ℚ_algebra _) in
+        lin (under & clear & size) (reify atom) unfold follows in tt
+    same_side Equal f x (over, under) clear none =
+        let size : abs f ≤ 𝟘 = abs-≤ ℚ_algebra _ _ (≤_of_≡ ℚ_algebra _ _ none) (lin none (reify atom) unfold follows in tt) in
+        absurd (lin (over & under & clear & size & none) (reify atom) unfold follows in tt)
+    same_side Greater f x (over, under) clear above =
+        let size : abs f ≤ f = abs-≤ ℚ_algebra _ _ (≤_refl ℚ_algebra _) (lin above (reify atom) unfold follows in tt) in
+        lin (over & clear & size) (reify atom) unfold follows in tt
+
+-- ---- (1 + e) ^ n - 1 is hardly more than n * e.
+
+abbrev pub slightly : ℚ
+slightly = 1 // 1000
+
+pub gain_most : (e : ℚ) → 𝟘 ≤ e → (n : ℕ) → nat n * (e * (𝟙 + slightly)) ≤ slightly → gain e n ≤ nat n * (e * (𝟙 + slightly))
+unfolding gain
+gain_most e above zero small = ≤_of_≡ ℚ_algebra _ _ (ring (reify atom) unfold alike in tt)
+gain_most e above (suc n) small =
+    let one_more = nat-add n 1 in
+    let e' = e * (𝟙 + slightly) in
+    let more : nat (suc n) ≡ nat n + 𝟙 = ap nat {x = suc n} {y = n N.+ 1} omega ∙ one_more in
+    let part = multiple e' more in
+    let e'_above : 𝟘 ≤ e' = lin above (reify atom) unfold follows in tt in
+    let before : nat n * e' ≤ slightly = lin (small & part & e'_above) (reify atom) unfold follows in tt in
+    let so_far = gain_most e above n before in
+    lin (so_far & above ✕ so_far & above ✕ before & part) (reify atom) unfold follows in tt
+
+pub covers : (k : ℕ) → nat k * (u * (𝟙 + slightly)) ≤ slightly → nat k * (v * (𝟙 + slightly)) ≤ slightly
+    → (nat k * (u * (𝟙 + slightly))) * (𝟙 + nat k * (v * (𝟙 + slightly))) ≤ share k * (𝟙 - u) → Covers k k k
+covers k u_small v_small enough =
+    let U = gain_most u u_nonneg k u_small in
+    let V = gain_most v v_nonneg k v_small in
+    let above = gain_nonneg u u_nonneg k in
+    let beside = gain_nonneg v v_nonneg k in
+    lin (enough & U & U ✕ beside & above ✕ V & U ✕ V) (reify atom) unfold follows in tt

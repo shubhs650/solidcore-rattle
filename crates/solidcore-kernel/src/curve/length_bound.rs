@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::length_bound` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::curve::length_bound::*;
+pub use ::solidcore_geometry9::curve::length_bound::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::curve::CurveFailure;

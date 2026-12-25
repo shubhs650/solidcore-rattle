@@ -2,6 +2,9 @@
 //! STEP geometry entities to [`crate::geom`]. Written from ISO 10303-42 (geometry) and
 //! ISO 10303-21 (the exchange structure). Input is hostile: every count, number and reference is
 //! checked, nesting is capped, and shared entities are read once.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::HashMap;
 use std::sync::Arc;

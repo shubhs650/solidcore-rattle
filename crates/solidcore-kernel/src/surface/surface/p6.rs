@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p6` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::surface::surface::p6::*;
+pub use ::solidcore_geometry9::surface::surface::p6::*;
 
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -45,6 +45,7 @@ use crate::surface::surface_cache::p1::{BaseTreeMemo, PolarMemo};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::nurbs::b_spline_surface::BSplineSurface;

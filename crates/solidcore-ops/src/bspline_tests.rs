@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The evaluation entry points against closed-form values (NURBS Book §2.2, §3.2 and §4.5).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::basis::{basis_derivatives, binomial, local_basis, local_basis_array, Side};
 use super::partials::{orders, tabulate, trig_derivative, MAX_PARTIAL_ORDER};

@@ -8,6 +8,9 @@
 //! Only the private offset source is edited; the shell difference keeps the outer skin.
 //!
 //! Upstream: none. Bounded walks of the faces, their edges and the profile's knot spans.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeSet;
 

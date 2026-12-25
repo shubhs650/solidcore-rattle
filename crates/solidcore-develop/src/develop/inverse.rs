@@ -33,6 +33,9 @@
 //! that needs uniqueness adds that check inside one cell.
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::blend::fillet_section::series::V3;
@@ -266,6 +269,9 @@ pub fn preimage(
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use crate::develop::chart::Chart;
     use crate::develop::flat::certify_flat;

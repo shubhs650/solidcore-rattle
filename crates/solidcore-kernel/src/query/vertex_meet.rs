@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::vertex_meet` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::query::vertex_meet::*;
+pub use ::solidcore_brep2::query::vertex_meet::*;
 
 use crate::math::Point3;
 

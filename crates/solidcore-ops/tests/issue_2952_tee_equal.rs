@@ -16,7 +16,10 @@
     clippy::panic,
     clippy::indexing_slicing,
     clippy::disallowed_methods
-)] // test: the closed forms use roots and trigonometry
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test: the closed forms use roots and trigonometry
 use solidcore::math::det;
 
 #[path = "included/support/solidcraft_fixes.rs"]

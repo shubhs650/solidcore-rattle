@@ -1,0 +1,275 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The knot span of a parameter
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Numbers.F64.Plain use greatest, is_finite, least
+from Rattle.core.specs.Sequences.Slice use Gets, HasAt, between
+from Rattle.core.specs.Numbers.Int use SomeIf
+from Rattle.core.specs.Sequences.Search use IsPartitioned, SplitsAt
+from Rattle.solidcore_nurbs.specs use IsAscending, IsSpanOf, MayEndAt
+from RattleFloats.Proofs.Compare use le_iff, lt_iff
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Compare use le, lt
+from RattleIeee.Float use Float, fin, inf, is_nan, nan
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_bound, at_take, has_some
+from RattleTriples.Tests use T
+from native.List use drop, get_elem?, length, length-drop, length-take_of_le, take
+from Prim.Native.Nat use suc, zero
+use reals.Rational.Rat as Q
+from reals.Rational.RatLaws use ℚ_algebra, stable, ≤_antisymm
+from reals.Solver.Order use ≤_refl
+from std.Bool use Bool, false, true
+from std.List use List, [], ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Comparisons
+
+pub either_way : (b : Bool) → (b ≡ true) ⊎ (b ≡ false)
+either_way true = inl refl
+either_way false = inr refl
+
+T-true : (b : Bool) → T b → b ≡ true
+T-true true _ = refl
+T-true false never = absurd never
+
+pub less : (x y : Float) → IsFinite x → IsFinite y → lt x y ≡ true → Q.◌<◌ (val x) (val y)
+less x y x_fine y_fine is = (lt_iff x y x_fine y_fine).0 (subst T (sym is) tt)
+
+pub not_less : (x y : Float) → IsFinite x → IsFinite y → lt x y ≡ false → Q.◌≤◌ (val y) (val x)
+not_less x y x_fine y_fine is = stable _ _ λ below. subst T is ((lt_iff x y x_fine y_fine).1 below)
+
+pub at_most : (x y : Float) → IsFinite x → IsFinite y → le x y ≡ true → Q.◌≤◌ (val x) (val y)
+at_most x y x_fine y_fine is = (le_iff x y x_fine y_fine).0 (subst T (sym is) tt)
+
+pub not_at_most : (x y : Float) → IsFinite x → IsFinite y → le x y ≡ false → Q.◌<◌ (val y) (val x)
+not_at_most x y x_fine y_fine is reached = subst T is ((le_iff x y x_fine y_fine).1 reached)
+
+pub is_at_most : (x y : Float) → IsFinite x → IsFinite y → Q.◌≤◌ (val x) (val y) → le x y ≡ true
+is_at_most x y x_fine y_fine reached =
+    T-true (le x y) ((le_iff x y x_fine y_fine).1 reached)
+
+not_nan : (y : Float) → IsFinite y → is_nan y ≡ false
+not_nan (fin _ _ _) _ = refl
+not_nan (inf _) never = absurd never
+not_nan (nan _ _ _) never = absurd never
+
+abbrev IsGreater : (x y z : Float) → Type 0
+IsGreater x y z = IsFinite z × ((val z ≡ val x) ⊎ (val z ≡ val y)) × Q.◌≤◌ (val x) (val z) × Q.◌≤◌ (val y) (val z)
+
+abbrev IsLess : (x y z : Float) → Type 0
+IsLess x y z = IsFinite z × ((val z ≡ val x) ⊎ (val z ≡ val y)) × Q.◌≤◌ (val z) (val x) × Q.◌≤◌ (val z) (val y)
+
+pub is_greater : (x y : Float) → IsFinite x → IsFinite y → IsGreater x y (greatest x y)
+is_greater x y x_fine y_fine =
+    rw (not_nan y y_fine)
+    elim (either_way (lt y x)) [
+      | inl above ↦
+          rw above
+          (x_fine, inl refl, ≤_refl ℚ_algebra _, lin (less y x y_fine x_fine above) (reify atom) unfold follows in tt)
+      | inr not_above ↦
+          rw not_above
+          (y_fine, inr refl, not_less y x y_fine x_fine not_above, ≤_refl ℚ_algebra _)
+    ]
+
+pub is_less : (x y : Float) → IsFinite x → IsFinite y → IsLess x y (least x y)
+is_less x y x_fine y_fine =
+    rw (not_nan y y_fine)
+    elim (either_way (lt x y)) [
+      | inl below ↦
+          rw below
+          (x_fine, inl refl, ≤_refl ℚ_algebra _, lin (less x y x_fine y_fine below) (reify atom) unfold follows in tt)
+      | inr not_below ↦
+          rw not_below
+          (y_fine, inr refl, not_less x y x_fine y_fine not_below, ≤_refl ℚ_algebra _)
+    ]
+
+-- u brought into the domain from lo to hi
+pub record IsClamped (lo hi u inside : Float) : Type 0 where
+  pub fine : IsFinite inside
+  pub above_lo : Q.◌≤◌ (val lo) (val inside)
+  pub below_hi : Q.◌≤◌ (val inside) (val hi)
+  pub from_below : Q.◌≤◌ (val inside) (val u) ⊎ Q.◌≤◌ (val inside) (val lo)
+  pub from_above : Q.◌≤◌ (val u) (val inside) ⊎ Q.◌≤◌ (val hi) (val inside)
+
+pub clamped : (lo hi u : Float) → IsFinite lo → IsFinite hi → IsFinite u → Q.◌≤◌ (val lo) (val hi)
+    → IsClamped lo hi u (least (greatest u lo) hi)
+clamped lo hi u lo_fine hi_fine u_fine ordered =
+    let (up_fine, up_is, over_u, over_lo) = is_greater u lo u_fine lo_fine in
+    let (fine, is, under_up, under_hi) = is_less (greatest u lo) hi up_fine hi_fine in
+    record {
+      fine = fine;
+      above_lo = elim is [
+        | inl same ↦ lin (same & over_lo) (reify atom) unfold follows in tt
+        | inr same ↦ lin (same & ordered) (reify atom) unfold follows in tt
+      ];
+      below_hi = under_hi;
+      from_below = elim up_is [
+        | inl same ↦ inl (lin (same & under_up) (reify atom) unfold follows in tt)
+        | inr same ↦ inr (lin (same & under_up) (reify atom) unfold follows in tt)
+      ];
+      from_above = elim is [
+        | inl same ↦ inl (lin (same & over_u) (reify atom) unfold follows in tt)
+        | inr same ↦ inr (lin same (reify atom) unfold follows in tt)
+      ];
+    }
+
+-- ---- Elements
+
+is_last : (i n : ℕ) → i ≤ n → (i ≡ n) ⊎ (i < n)
+is_last i n h = grind_qf
+
+pub the_same : {A : Type 0} {o : Option A} {a b : A} → o ≡ some a → o ≡ some b → a ≡ b
+the_same {a} a_is b_is = ap (λ o. elim o [ some y ↦ y | none ↦ a ]) (sym a_is ∙ b_is)
+
+pub at_dropped : {A : Type 0} (list : List A) (n i : ℕ) → get_elem? (drop n list) i ≡ get_elem? list (n + i)
+at_dropped list zero i =
+    let same : i ≡ 0 + i = omega in
+    ap (get_elem? list) same
+at_dropped [] (suc n) i = refl
+at_dropped (x ∷ list) (suc n) i =
+    let same : suc (n + i) ≡ suc n + i = omega in
+    at_dropped list n i ∙ ap (get_elem? (x ∷ list)) same
+
+pub at_between : {A : Type 0} (list : List A) (start end i : ℕ) → start + i < end
+    → get_elem? (between list start end) i ≡ get_elem? list (start + i)
+at_between list start end i within = at_dropped (take end list) start i ∙ at_take list end (start + i) within
+
+-- The same, with two texts for the place
+the_same_at : (knots : List Float) {i j : ℕ} {a b : Float} → i ≡ j → HasAt knots i a → HasAt knots j b → a ≡ b
+the_same_at knots {a} places a_is b_is =
+    the_same (subst (λ i. HasAt knots i a) places a_is) b_is
+
+-- ---- `find_span`
+
+-- u is where the domain ends
+pub at_the_end : (knots : List Float) (p n : ℕ) (hi u : Float) → p < n → HasAt knots n hi
+    → (IsAscending knots → Q.◌≤◌ (val hi) (val u))
+    → MayEndAt knots p n (n - 1) u
+at_the_end knots p n hi u some_span hi_is reached =
+    (omega, omega, λ ascending.
+      (λ start start_is.
+          let (_, _, before) = ascending (n - 1) n start hi start_is hi_is omega in
+          lin (before & reached ascending) (reify atom) unfold follows in tt,
+        λ last end last_is end_is.
+          let places : n - 1 + 1 ≡ n = omega in
+          inl (ap val (the_same_at knots places end_is last_is))))
+
+-- `count` knots of the domain are at most u, and the domain has them in front.
+pub at_the_split : (knots : List Float) (p n count : ℕ) (u : Float) → p < n → length knots ≡ n + p + 1
+    → (IsAscending knots → IsFinite u)
+    → count ≤ length (between knots p n)
+    → 1 ≤ count
+    → (IsPartitioned (λ x. le x u) (between knots p n) → SplitsAt (λ x. le x u) (between knots p n) count)
+    → MayEndAt knots p n (p + (count - 1)) u
+at_the_split knots p n count u some_span size u_fine in_bounds found splits =
+    let many : length (between knots p n) ≡ n - p =
+      length-drop p (take n knots) ∙ ap (λ l. l - p) (length-take_of_le n knots omega) in
+    let there = λ (i : ℕ) (x : Float) (within : p + i < n) (is : HasAt (between knots p n) i x).
+      sym (at_between knots p n i within) ∙ is in
+    let back = λ (i : ℕ) (x : Float) (within : p + i < n) (is : HasAt knots (p + i) x).
+      at_between knots p n i within ∙ is in
+    (omega, omega, λ ascending.
+      let partitioned : IsPartitioned (λ x. le x u) (between knots p n) =
+        λ i j x y before x_is y_is y_below.
+          let i_in = at_bound _ i x_is in
+          let j_in = at_bound _ j y_is in
+          let (x_fine, y_fine, ordered) =
+            ascending (p + i) (p + j) x y (there i x omega x_is) (there j y omega y_is) omega in
+          let reached = at_most y u y_fine (u_fine ascending) y_below in
+          is_at_most x u x_fine (u_fine ascending) (lin (ordered & reached) (reify atom) unfold follows in tt) in
+      let (before, after) = splits partitioned in
+      (λ start start_is.
+          let (start_fine, _, _) = ascending _ _ start start start_is start_is omega in
+          at_most start u start_fine (u_fine ascending)
+            (before (count - 1) start omega (back (count - 1) start omega start_is)),
+        λ last end last_is end_is.
+          let (end_fine, _, _) = ascending _ _ end end end_is end_is omega in
+          elim (is_last (p + (count - 1) + 1) n omega) [
+            | inl places ↦ inl (ap val (the_same_at knots places end_is last_is))
+            | inr within ↦
+                let places : p + (count - 1) + 1 ≡ p + count = omega in
+                let end_there = back count end omega (subst (λ i. HasAt knots i end) places end_is) in
+                inr (not_at_most end u end_fine (u_fine ascending) (after count end omega end_there))
+          ]))
+
+-- The k-th span is empty.
+pub step_back : (knots : List Float) (p n k : ℕ) (u a b : Float) → p < k
+    → HasAt knots k a
+    → HasAt knots (k + 1) b
+    → lt a b ≡ false
+    → MayEndAt knots p n k u
+    → MayEndAt knots p n (k - 1) u
+step_back knots p n k u a b above a_is b_is empty (_, below, stands) =
+    (omega, omega, λ ascending.
+      let (starts, ends) = stands ascending in
+      let (a_fine, b_fine, ordered) = ascending k (k + 1) a b a_is b_is omega in
+      let turned = not_less a b a_fine b_fine empty in
+      (λ start start_is.
+          let (_, _, before) = ascending (k - 1) k start a start_is a_is omega in
+          lin (before & starts a a_is) (reify atom) unfold follows in tt,
+        λ last end last_is end_is.
+          let places : k - 1 + 1 ≡ k = omega in
+          let same = ap val (the_same_at knots places end_is a_is) in
+          elim (ends last b last_is b_is) [
+            | inl b_last ↦ inl (≤_antisymm _ _
+                (lin (same & ordered & b_last) (reify atom) unfold follows in tt)
+                (lin (same & turned & b_last) (reify atom) unfold follows in tt))
+            | inr after ↦ inr (lin (same & turned & after) (reify atom) unfold follows in tt)
+          ]))
+
+pub is_span : (knots : List Float) (p n k : ℕ) (lo hi u : Float) → p < n → length knots ≡ n + p + 1
+    → IsFinite u
+    → HasAt knots p lo
+    → HasAt knots n hi
+    → MayEndAt knots p n k (least (greatest u lo) hi)
+    → (k ≤ p) ⊎ ((a b : Float) × HasAt knots k a × HasAt knots (k + 1) b × (lt a b ≡ true))
+    → IsSpanOf knots p n u (some k)
+is_span knots p n k lo hi u some_span size u_fine lo_is hi_is (from, below, stands) ended =
+    (size, from, below, u_fine, λ ascending.
+      let (lo_fine, hi_fine, ordered) = ascending p n lo hi lo_is hi_is omega in
+      let brought = clamped lo hi u lo_fine hi_fine u_fine ordered in
+      let (starts, ends) = stands ascending in
+      let (start, start_is) = has_some knots k omega in
+      let (end, end_is) = has_some knots (k + 1) omega in
+      let (start_fine, end_fine, _) = ascending k (k + 1) start end start_is end_is omega in
+      let (_, _, over_lo) = ascending p k lo start lo_is start_is omega in
+      let (_, _, under_hi) = ascending (k + 1) n end hi end_is hi_is omega in
+      (lo, hi, start, end, lo_is, hi_is, start_is, end_is,
+        elim ended [
+          | inl first ↦ inl omega
+          | inr (a, b, a_is, b_is, is) ↦
+              inr (less start end start_fine end_fine
+                (ap₂ lt (the_same start_is a_is) (the_same end_is b_is) ∙ is))
+        ],
+        elim brought.from_below [
+          | inl under ↦ inr (lin (starts start start_is & under) (reify atom) unfold follows in tt)
+          | inr low ↦ inl (≤_antisymm _ _
+              (lin (starts start start_is & low) (reify atom) unfold follows in tt) over_lo)
+        ],
+        elim (ends hi end hi_is end_is) [
+          | inl last ↦ inl last
+          | inr after ↦ elim brought.from_above [
+              | inl over ↦ inr (lin (after & over) (reify atom) unfold follows in tt)
+              | inr high ↦ absurd (after (lin (under_hi & high) (reify atom) unfold follows in tt))
+            ]
+        ]))
+
+-- ---- What `get` and `checked_sub` give
+
+mod _ {A : Type 0} {Fits : Type 0} {Picks : A → Type 0} where
+  pub picked : (r : Option A) (part : A) → Gets Fits Picks r → r ≡ some part → Picks part
+  picked (some x) part (_, held) is = subst Picks (ap (λ o. elim o [ some y ↦ y | none ↦ x ]) is) held
+  picked none part _ is = absurd (cc only is)
+
+pub was_taken : (r : Option ℕ) (Fits : Type 0) (value result : ℕ) → SomeIf r Fits value → r ≡ some result → Fits × (result ≡ value)
+was_taken (some x) _ _ _ (fits, is_value) is = (fits, the_same is refl ∙ is_value)
+was_taken none _ _ _ _ is = absurd (cc only is)
+
+pub below : {i j : ℕ} → i < j → i ≤ j
+below less = omega
+
+pub finite : {b : Bool} {u : Float} → b ≡ is_finite u → b ≡ true → IsFinite u
+finite same is = subst T (sym (sym same ∙ is)) tt

@@ -8,6 +8,9 @@
 #![allow(
     clippy::disallowed_methods, // closed-form oracles, not ops geometry
 )]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::f64::consts::{FRAC_PI_2, PI};
 

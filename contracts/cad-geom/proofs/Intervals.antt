@@ -1,0 +1,114 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- An interval's ends, through an operation and outward.
+from Prim.Native.Nat use ◌^◌
+from Rattle.cad_geom.crate.proofs.Steps use Gave
+from Rattle.cad_geom.specs use ComesAbove, ComesBelow, Holds, IsAbove, IsBelow, IsWhole
+pub from Rattle.cad_geom.specs.Lemmas use above_value, below_value, enclosed, rounded_in, whole_holds
+from Rattle.cad_geom.types use interval-rounded-Ivl as Ivl
+from RattleFloats.Proofs.ErrorFree use canonicalize_finite
+from RattleFloats.Proofs.FloatOps use Made, add_made, round_gives, sub_made
+from RattleFloats.Proofs.Rounding use fl_error_of_result
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use HasVal, IsFinite, fl, val
+from RattleIeee.Arithmetic use add, sub
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan
+from RattleSep.Proofs.Floats use rounded_same
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, ℚ, ◌*◌, ◌+◌, ◌-◌, ◌//◌, ◌≤◌
+from std.Bool use false, true
+from std.Logic use inr
+from std.Path use ap₂, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- ---- An end that an operation gives
+
+pub made_value : {r : Float} {q : ℚ} → Made binary64 r q → IsFinite r → val r ≡ fl binary64 q
+made_value (s, a, c, positive, result, value) fine =
+    (subst₂ (λ r q. IsFinite r → HasVal r (fl binary64 q)) (sym result) (sym value)
+      (λ it. round_gives binary64 s a c positive (inr it)) fine).1
+
+pub as_finite : (r y : Float) → canonicalize r ≡ y → IsFinite r → r ≡ y
+as_finite (fin _ _ _) _ same _ = same
+as_finite (nan _ _ _) _ _ never = absurd never
+as_finite (inf _) _ _ never = absurd never
+
+sum_operands : (x y : Float) → IsFinite (add binary64 (canonicalize x) (canonicalize y)) → IsFinite x × IsFinite y
+sum_operands (fin _ _ _) (fin _ _ _) _ = (tt, tt)
+sum_operands (fin _ _ _) (nan _ _ _) never = absurd never
+sum_operands (fin _ _ _) (inf _) never = absurd never
+sum_operands (nan _ _ _) _ never = absurd never
+sum_operands (inf _) (nan _ _ _) never = absurd never
+sum_operands (inf true) (inf true) never = absurd never
+sum_operands (inf true) (inf false) never = absurd never
+sum_operands (inf false) (inf true) never = absurd never
+sum_operands (inf false) (inf false) never = absurd never
+sum_operands (inf _) (fin _ _ _) never = absurd never
+
+difference_operands : (x y : Float) → IsFinite (sub binary64 (canonicalize x) (canonicalize y))
+    → IsFinite x × IsFinite y
+difference_operands (fin _ _ _) (fin _ _ _) _ = (tt, tt)
+difference_operands (fin _ _ _) (nan _ _ _) never = absurd never
+difference_operands (fin _ _ _) (inf _) never = absurd never
+difference_operands (nan _ _ _) _ never = absurd never
+difference_operands (inf _) (nan _ _ _) never = absurd never
+difference_operands (inf true) (inf true) never = absurd never
+difference_operands (inf true) (inf false) never = absurd never
+difference_operands (inf false) (inf true) never = absurd never
+difference_operands (inf false) (inf false) never = absurd never
+difference_operands (inf _) (fin _ _ _) never = absurd never
+
+pub near_result : (r q : ℚ) → r ≡ fl binary64 q
+    → (r ≤ q + (1 // (2 ^ 53) * abs r + 1 // (2 ^ 1075)))
+      × (q ≤ r + (1 // (2 ^ 53) * abs r + 1 // (2 ^ 1075)))
+near_result r q is =
+    subst
+      (λ y. (y ≤ q + (1 // (2 ^ 53) * abs y + 1 // (2 ^ 1075)))
+        × (q ≤ y + (1 // (2 ^ 53) * abs y + 1 // (2 ^ 1075))))
+      (sym is) (fl_error_of_result binary64 q)
+
+mod _ (x y r : Float) (x_fit : T (fits binary64 x)) (y_fit : T (fits binary64 y)) where
+  mod _ (gave : Gave r (add binary64 (rounded binary64 x) (rounded binary64 y))) where
+    pub sum_is : IsFinite r → IsFinite x × IsFinite y × (val r ≡ fl binary64 (val x + val y))
+    sum_is fine =
+        let is : r ≡ add binary64 (canonicalize x) (canonicalize y) =
+          as_finite r _ (gave ∙ ap₂ (add binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)) fine in
+        let (p, q) = sum_operands x y (subst IsFinite is fine) in
+        let own : r ≡ add binary64 x y =
+          is ∙ ap₂ (add binary64) (canonicalize_finite x p) (canonicalize_finite y q) in
+        (p, q, made_value (subst (λ z. Made binary64 z _) (sym own) (add_made binary64 x y p q)) fine)
+
+    pub sum_below : (p q : ℚ) → IsBelow x p → IsBelow y q → ComesBelow r (p + q)
+    sum_below p q left right fine =
+        let (x_fine, y_fine, is) = sum_is fine in
+        lin (near_result _ _ is & below_value x p x_fine left & below_value y q y_fine right)
+            (reify atom) unfold follows in tt
+
+    pub sum_above : (p q : ℚ) → IsAbove x p → IsAbove y q → ComesAbove r (p + q)
+    sum_above p q left right fine =
+        let (x_fine, y_fine, is) = sum_is fine in
+        lin (near_result _ _ is & above_value x p x_fine left & above_value y q y_fine right)
+            (reify atom) unfold follows in tt
+
+  mod _ (gave : Gave r (sub binary64 (rounded binary64 x) (rounded binary64 y))) where
+    pub difference_is : IsFinite r → IsFinite x × IsFinite y × (val r ≡ fl binary64 (val x - val y))
+    difference_is fine =
+        let is : r ≡ sub binary64 (canonicalize x) (canonicalize y) =
+          as_finite r _ (gave ∙ ap₂ (sub binary64) (rounded_same binary64 x x_fit) (rounded_same binary64 y y_fit)) fine in
+        let (p, q) = difference_operands x y (subst IsFinite is fine) in
+        let own : r ≡ sub binary64 x y =
+          is ∙ ap₂ (sub binary64) (canonicalize_finite x p) (canonicalize_finite y q) in
+        (p, q, made_value (subst (λ z. Made binary64 z _) (sym own) (sub_made binary64 x y p q)) fine)
+
+    pub difference_below : (p q : ℚ) → IsBelow x p → IsAbove y q → ComesBelow r (p - q)
+    difference_below p q left right fine =
+        let (x_fine, y_fine, is) = difference_is fine in
+        lin (near_result _ _ is & below_value x p x_fine left & above_value y q y_fine right)
+            (reify atom) unfold follows in tt
+
+    pub difference_above : (p q : ℚ) → IsAbove x p → IsBelow y q → ComesAbove r (p - q)
+    difference_above p q left right fine =
+        let (x_fine, y_fine, is) = difference_is fine in
+        lin (near_result _ _ is & above_value x p x_fine left & below_value y q y_fine right)
+            (reify atom) unfold follows in tt

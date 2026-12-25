@@ -12,6 +12,9 @@
 //! Deviations: tagged typed ids distinguish source vertices from result topology;
 //! owned Rust values replace the creator's output pointers. The shared creator
 //! algorithm and concrete curve kinds are unchanged. No new recursion.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::curve::curve::Curve;
 use crate::error::{Result, SolidError};

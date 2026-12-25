@@ -40,6 +40,9 @@
 //! References: [1] L. Piegl, W. Tiller, *The NURBS Book*, 2nd ed., Springer (1997), A5.6;
 //! [2] G. Farin, *Curves and Surfaces for CAGD*, 5th ed. (2002), hodographs and the convex
 //! hull property.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::blend::fillet_section::interval::{sin_cos_certified, Ivl};
 use crate::eval::geometry::Curve;

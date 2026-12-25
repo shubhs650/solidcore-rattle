@@ -28,6 +28,9 @@
 //! of the base's plus `s A` plus a residual within those allowances, so the one-sided
 //! normals agree to within the residual relative to the cross derivative (ARGUED; G1 up
 //! to rounding, and exactly G1 for the exact row the replay rounds).
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::nurbs::math::{gamma, CPoint, NOW, NOZ};
 use solidcore::nurbs::srf_basic::Surface as NlSurface;

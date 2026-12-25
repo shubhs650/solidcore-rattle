@@ -7,6 +7,9 @@
 //! the openings of one slab can be cut as one tool. A circle with analytic source provenance
 //! is that circle again, so a round hole is one
 //! cylinder, not a prism of many sides.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use super::geometry::{Placement, ProfileExtrusion};
 use crate::math::det;
@@ -396,6 +399,9 @@ fn circle_of(points: &[[f64; 2]], circle_samples: usize) -> Option<([f64; 2], f6
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
 
     #[test]

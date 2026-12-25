@@ -645,6 +645,9 @@ const ESTIMATE_LEAST_PIECES: usize = 32;
 /// hold an import to the estimate alone. A count, not state: it changes no result.
 #[cfg(test)]
 mod counts {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     std::thread_local! {
         static SHELL_SIGNS_CERTIFIED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     }

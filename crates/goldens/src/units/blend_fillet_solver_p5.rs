@@ -46,13 +46,12 @@ struct Interval {
 }
 
 impl ::serde::Serialize for Interval {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Interval", 3)?;
-        __state.serialize_field("min", &self.min)?;
-        __state.serialize_field("max", &self.max)?;
-        __state.serialize_field("class", &self.class)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "min", &self.min)?;
+        ::serde::ser::entry(__sink, "max", &self.max)?;
+        ::serde::ser::entry(__sink, "class", &self.class)?;
+        __sink.close_object()
     }
 }
 
@@ -92,15 +91,14 @@ struct Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-        __state.serialize_field("op", &self.op)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("corner", &self.corner)?;
-        __state.serialize_field("adjusted", &self.adjusted)?;
-        __state.serialize_field("rails", &self.rails)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "op", &self.op)?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "corner", &self.corner)?;
+        ::serde::ser::entry(__sink, "adjusted", &self.adjusted)?;
+        ::serde::ser::entry(__sink, "rails", &self.rails)?;
+        __sink.close_object()
     }
 }
 

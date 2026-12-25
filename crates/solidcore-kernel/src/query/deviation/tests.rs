@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Deviation: two parallel lines 5 apart, a 0.0056 offset read back, a curve lying on a plane,
 //! and the station count refused.
+use crate::methods::*;
 
 use super::*;
 use crate::kernel::KernelOptions;

@@ -37,6 +37,9 @@
 //! (RULES.md `series_buttress_metric`, `noformula_din513_sizes`). The basic dimensions are `d2 = d - 0.75 P`,
 //! `D1 = d - 1.5 P` and the root `d3 = d - 2 x 0.86777 P` (`build_all.buttress_3_30`), in millimetres. The metric
 //! thread has no limits here: no free source gives them, and [`Thread::limits`] says so.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use core::fmt;
 

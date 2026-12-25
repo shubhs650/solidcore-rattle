@@ -139,9 +139,11 @@ where
             FixedVertexHandle::new(result.num_vertices() - 1),
         ];
 
-        if let Some(hull) = try_get_hull_center(&result, thee_vertices)
-            .and_then(|center| Hull::from_triangulation(&result, center))
-        {
+        let found = match try_get_hull_center(&result, thee_vertices) {
+            Some(center) => Hull::from_triangulation(&result, center),
+            None => None,
+        };
+        if let Some(hull) = found {
             hull_sanity_check(&result, &hull);
             break hull;
         }

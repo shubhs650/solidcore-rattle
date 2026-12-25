@@ -27,7 +27,10 @@
     clippy::indexing_slicing,
     clippy::panic,
     clippy::expect_used
-)] // test helpers
+)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 mod common;
 

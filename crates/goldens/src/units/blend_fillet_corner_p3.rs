@@ -138,13 +138,12 @@ struct SolverIn {
 }
 
 impl ::serde::Serialize for SolverIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SolverIn", 3)?;
-        __state.serialize_field("approx", &self.approx)?;
-        __state.serialize_field("tang", &self.tang)?;
-        __state.serialize_field("fsg", &self.fsg)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "approx", &self.approx)?;
+        ::serde::ser::entry(__sink, "tang", &self.tang)?;
+        ::serde::ser::entry(__sink, "fsg", &self.fsg)?;
+        __sink.close_object()
     }
 }
 
@@ -194,17 +193,16 @@ pub(super) struct TsectIn {
 }
 
 impl ::serde::Serialize for TsectIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("TsectIn", 7)?;
-        __state.serialize_field("e", &self.e)?;
-        __state.serialize_field("which", &self.which)?;
-        __state.serialize_field("t", &self.t)?;
-        __state.serialize_field("uv0", &self.uv0)?;
-        __state.serialize_field("uv1", &self.uv1)?;
-        __state.serialize_field("s0", &self.s0)?;
-        __state.serialize_field("s1", &self.s1)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "e", &self.e)?;
+        ::serde::ser::entry(__sink, "which", &self.which)?;
+        ::serde::ser::entry(__sink, "t", &self.t)?;
+        ::serde::ser::entry(__sink, "uv0", &self.uv0)?;
+        ::serde::ser::entry(__sink, "uv1", &self.uv1)?;
+        ::serde::ser::entry(__sink, "s0", &self.s0)?;
+        ::serde::ser::entry(__sink, "s1", &self.s1)?;
+        __sink.close_object()
     }
 }
 
@@ -281,30 +279,29 @@ pub(super) struct CornerIn {
 }
 
 impl ::serde::Serialize for CornerIn {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("CornerIn", 20)?;
-        __state.serialize_field("kind", &self.kind)?;
-        __state.serialize_field("v_edge", &self.v_edge)?;
-        __state.serialize_field("v_sub", &self.v_sub)?;
-        __state.serialize_field("solver", &self.solver)?;
-        __state.serialize_field("all", &self.all)?;
-        __state.serialize_field("verts", &self.verts)?;
-        __state.serialize_field("edges", &self.edges)?;
-        __state.serialize_field("bevel", &self.bevel)?;
-        __state.serialize_field("blending", &self.blending)?;
-        __state.serialize_field("chamfer", &self.chamfer)?;
-        __state.serialize_field("degenerate", &self.degenerate)?;
-        __state.serialize_field("ext", &self.ext)?;
-        __state.serialize_field("adjusted", &self.adjusted)?;
-        __state.serialize_field("setback", &self.setback)?;
-        __state.serialize_field("tol", &self.tol)?;
-        __state.serialize_field("tan", &self.tan)?;
-        __state.serialize_field("tsects", &self.tsects)?;
-        __state.serialize_field("orig_faces", &self.orig_faces)?;
-        __state.serialize_field("line_edges", &self.line_edges)?;
-        __state.serialize_field("arc_edges", &self.arc_edges)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "kind", &self.kind)?;
+        ::serde::ser::entry(__sink, "v_edge", &self.v_edge)?;
+        ::serde::ser::entry(__sink, "v_sub", &self.v_sub)?;
+        ::serde::ser::entry(__sink, "solver", &self.solver)?;
+        ::serde::ser::entry(__sink, "all", &self.all)?;
+        ::serde::ser::entry(__sink, "verts", &self.verts)?;
+        ::serde::ser::entry(__sink, "edges", &self.edges)?;
+        ::serde::ser::entry(__sink, "bevel", &self.bevel)?;
+        ::serde::ser::entry(__sink, "blending", &self.blending)?;
+        ::serde::ser::entry(__sink, "chamfer", &self.chamfer)?;
+        ::serde::ser::entry(__sink, "degenerate", &self.degenerate)?;
+        ::serde::ser::entry(__sink, "ext", &self.ext)?;
+        ::serde::ser::entry(__sink, "adjusted", &self.adjusted)?;
+        ::serde::ser::entry(__sink, "setback", &self.setback)?;
+        ::serde::ser::entry(__sink, "tol", &self.tol)?;
+        ::serde::ser::entry(__sink, "tan", &self.tan)?;
+        ::serde::ser::entry(__sink, "tsects", &self.tsects)?;
+        ::serde::ser::entry(__sink, "orig_faces", &self.orig_faces)?;
+        ::serde::ser::entry(__sink, "line_edges", &self.line_edges)?;
+        ::serde::ser::entry(__sink, "arc_edges", &self.arc_edges)?;
+        __sink.close_object()
     }
 }
 
@@ -399,12 +396,12 @@ enum CornerOp {
 }
 
 impl ::serde::Serialize for CornerOp {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
-            CornerOp::CalcGeom => __serializer.serialize_unit_variant("CornerOp", 0, "calc_geom"),
-            CornerOp::Patch => __serializer.serialize_unit_variant("CornerOp", 1, "patch"),
-            CornerOp::AdjustTopology => __serializer.serialize_unit_variant("CornerOp", 2, "adjust_topology"),
-            CornerOp::AdjustTangent => __serializer.serialize_unit_variant("CornerOp", 3, "adjust_tangent"),
+            CornerOp::CalcGeom => __sink.put_variant("calc_geom"),
+            CornerOp::Patch => __sink.put_variant("patch"),
+            CornerOp::AdjustTopology => __sink.put_variant("adjust_topology"),
+            CornerOp::AdjustTangent => __sink.put_variant("adjust_tangent"),
         }
     }
 }
@@ -474,29 +471,27 @@ enum Inputs {
 }
 
 impl ::serde::Serialize for Inputs {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
         match self {
             Inputs::Create { brep, validate_only, init_gaps, eu, more, solvers } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 7)?;
-                __state.serialize_field("case", &"create")?;
-                __state.serialize_field("brep", brep)?;
-                __state.serialize_field("validate_only", validate_only)?;
-                __state.serialize_field("init_gaps", init_gaps)?;
-                __state.serialize_field("eu", eu)?;
-                __state.serialize_field("more", more)?;
-                __state.serialize_field("solvers", solvers)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "case", &"create")?;
+                ::serde::ser::entry(__sink, "brep", brep)?;
+                ::serde::ser::entry(__sink, "validate_only", validate_only)?;
+                ::serde::ser::entry(__sink, "init_gaps", init_gaps)?;
+                ::serde::ser::entry(__sink, "eu", eu)?;
+                ::serde::ser::entry(__sink, "more", more)?;
+                ::serde::ser::entry(__sink, "solvers", solvers)?;
+                __sink.close_object()
             }
             Inputs::Corner { op, model, corner, geom_solvers } => {
-                use ::serde::ser::SerializeStruct as _;
-                let mut __state = __serializer.serialize_struct("Inputs", 5)?;
-                __state.serialize_field("case", &"corner")?;
-                __state.serialize_field("op", op)?;
-                __state.serialize_field("model", model)?;
-                __state.serialize_field("corner", corner)?;
-                __state.serialize_field("geom_solvers", geom_solvers)?;
-                __state.end()
+                __sink.open_object()?;
+                ::serde::ser::entry(__sink, "case", &"corner")?;
+                ::serde::ser::entry(__sink, "op", op)?;
+                ::serde::ser::entry(__sink, "model", model)?;
+                ::serde::ser::entry(__sink, "corner", corner)?;
+                ::serde::ser::entry(__sink, "geom_solvers", geom_solvers)?;
+                __sink.close_object()
             }
         }
     }

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_setback::face_plane` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::blend::blend_setback::face_plane::*;
+pub use ::solidcore_geometry10::blend::blend_setback::face_plane::*;
 
 use super::{bern_elevate, bern_mul, corner_step, el, Face, FaceKind, Hom};
 use crate::error::blend::CornerStep;

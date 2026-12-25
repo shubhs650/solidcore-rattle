@@ -11,6 +11,9 @@
 //!   of the mass integrator on the new body.
 //!
 //! [`enclose_volume`]: solidcore::mass::enclosure::enclose_volume
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::{apply, build, RealSolid};
 use solidcore::kernel::Kernel;

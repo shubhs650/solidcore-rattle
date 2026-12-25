@@ -24,6 +24,9 @@
 //!
 //! Points of the other patch Q come from inverting each point onto Q
 //! (`invert::Side`), and Q's domain clips the curves.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::patches::coincide::{sample_points, Spacing};
 use crate::patches::field::{casteljau, elevate1, roots, split1, Bern, Field};
@@ -2259,6 +2262,9 @@ impl Emit<'_> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     /// g = s^2 + t^2 - 1/2 on the unit square, in Bernstein form of degree (2, 2).

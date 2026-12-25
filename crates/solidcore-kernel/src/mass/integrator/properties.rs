@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `mass::integrator::properties` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::mass::integrator::properties::*;
+pub use ::solidcore_brep7::mass::integrator::properties::*;
 use super::{OdeIntegrator, OdeOptions};
 use crate::curve::curve::Curve;
 use crate::error::mass::MassFailure;
@@ -35,6 +35,7 @@ use crate::{EntityRef, Result, SolidError};
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
 

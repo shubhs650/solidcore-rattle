@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::b_spline_curve::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry::nurbs::b_spline_curve::p1::*;
+pub use ::solidcore_geometry8::nurbs::b_spline_curve::p1::*;
 
 use crate::curve::curve::p2::BSPLINE_CURVE_TYPE;
 use crate::error::nurbs::BSplineFailure;
@@ -29,6 +29,7 @@ use crate::nurbs::nurbs_crv::{
 
 #[cfg(test)]
 pub mod tests {
+use crate::methods::*;
 
     use super::*;
     use crate::error::nurbs::NurbsFailure;

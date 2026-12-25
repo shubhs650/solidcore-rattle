@@ -5,6 +5,9 @@
 //! faces' B-reps).
 //!
 //! Checked against the golden of unit `blend.fillet_executive_p3`.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use super::end_to_end::{section, status, take_section, topology};
 use crate::{HarnessError, Output};
@@ -36,19 +39,18 @@ pub(super) struct SurfaceSurfaceBodies {
 }
 
 impl ::serde::Serialize for SurfaceSurfaceBodies {
-    fn serialize<__S: ::serde::Serializer>(&self, __serializer: __S) -> ::std::result::Result<__S::Ok, __S::Error> {
-        use ::serde::ser::SerializeStruct as _;
-        let mut __state = __serializer.serialize_struct("SurfaceSurfaceBodies", 9)?;
-        __state.serialize_field("first", &self.first)?;
-        __state.serialize_field("second", &self.second)?;
-        __state.serialize_field("owners", &self.owners)?;
-        __state.serialize_field("radius1", &self.radius1)?;
-        __state.serialize_field("radius2", &self.radius2)?;
-        __state.serialize_field("tolerance", &self.tolerance)?;
-        __state.serialize_field("xsect", &self.xsect)?;
-        __state.serialize_field("mirror", &self.mirror)?;
-        __state.serialize_field("complement", &self.complement)?;
-        __state.end()
+    fn to_sink(&self, __sink: &mut dyn ::serde::ser::Sink) -> ::serde::ser::Written {
+        __sink.open_object()?;
+        ::serde::ser::entry(__sink, "first", &self.first)?;
+        ::serde::ser::entry(__sink, "second", &self.second)?;
+        ::serde::ser::entry(__sink, "owners", &self.owners)?;
+        ::serde::ser::entry(__sink, "radius1", &self.radius1)?;
+        ::serde::ser::entry(__sink, "radius2", &self.radius2)?;
+        ::serde::ser::entry(__sink, "tolerance", &self.tolerance)?;
+        ::serde::ser::entry(__sink, "xsect", &self.xsect)?;
+        ::serde::ser::entry(__sink, "mirror", &self.mirror)?;
+        ::serde::ser::entry(__sink, "complement", &self.complement)?;
+        __sink.close_object()
     }
 }
 

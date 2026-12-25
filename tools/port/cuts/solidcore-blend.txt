@@ -1,0 +1,5347 @@
+# SPDX-License-Identifier: Apache-2.0
+# Written by tools/cut/plan: which crate each part of solidcore-blend goes to.
+#
+#   crate NAME: ABOUT        a crate, solidcore-NAME. They are listed from the lowest
+#   module NAME CRATES...    the crates that have a part of this module; the first is where its parts go
+#   CRATE KEY                but for this one
+#   from CRATE KEY           a name that is imported only from this crate on
+#   pub KEY [: FIELD...]     it, or these fields, are used in another crate, so they have to be public
+#   above KEY                a method whose type is in a lower crate, so that it has to be a trait's
+#   through KEY              and which gets a new name, since a trait of its type has a method of the same name
+#   forward KEY : TRAIT METHOD...   the impl of that trait, and which of its methods pass on to such
+#   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate
+
+crate blend1: solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 1 of 6, mostly `blend`.
+crate blend2: solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 2 of 6, mostly `blend`.
+crate blend3: solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 3 of 6, mostly `blend`.
+crate blend4: solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 4 of 6, mostly `blend`.
+crate blend5: solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 5 of 6, mostly `blend`.
+crate blend6: solidcore's blend layer: fillets, chamfers, rounds, their corners and setbacks. Part 6 of 6, mostly `blend`.
+crate blend: The tests of solidcore-blend, and all of the crates below.
+
+module crate blend1 blend2 blend3 blend4 blend5 blend6 blend
+module blend blend1 blend2 blend3 blend4 blend5 blend6 blend
+module blend::apex_cone blend6 blend
+pub fn ray_out
+pub fn section_of
+module blend::apex_cone::tests blend
+module blend::band_islands blend1 blend
+pub fn band_width
+pub fn radius_of_chord
+pub fn probe_step
+pub fn in_material
+module blend::band_islands::tests blend
+module blend::band_room blend1 blend
+pub const OP
+pub struct Room : lower upper
+pub enum EndRoom : 0
+pub struct BandRoom : at_end at_start stations
+pub enum End
+pub fn plane_normal
+pub struct Side
+pub struct Side : others t
+pub struct EdgeBand
+pub struct EdgeBand : sides
+pub impl EdgeBand::of
+pub impl EdgeBand::station
+pub impl EdgeBand::reach
+pub impl EdgeBand::room_at
+pub fn rational_radius_error
+module blend::band_room_tests blend
+module blend::blend_corner blend4 blend1 blend2 blend3 blend5 blend6 blend
+from blend2 crate::blend::fillet_corner::p1::check_face_complimentary_corner_concavity
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend4 crate::blend::fillet_exact::classify_exact_blend
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend2 crate::blend::fillet_geom::p4::set_edge_curve
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+blend1 const OP_CLASSIFY
+pub const OP_CLASSIFY
+blend1 fn located
+pub fn located
+blend1 fn bad_input
+pub fn bad_input
+blend1 fn bad_input_with
+pub fn bad_input_with
+blend1 fn bad_setup
+pub fn bad_setup
+blend1 fn solver_input
+pub fn solver_input
+blend1 fn face_without_surface
+pub fn face_without_surface
+blend1 fn edge_use_without_edge
+pub fn edge_use_without_edge
+blend1 fn edge_without_curve
+pub fn edge_without_curve
+blend1 fn edge_use_without_face
+pub fn edge_use_without_face
+blend1 fn unbuildable
+pub fn unbuildable
+blend1 fn unbuildable_with
+pub fn unbuildable_with
+blend1 enum TurnChoice
+blend1 enum BlendChamferCorner
+blend2 fn classify
+blend1 fn join_within_xsect_tolerance_deg
+blend1 fn join_tolerance_deg
+blend1 fn side_edges_tangent
+pub fn side_edges_tangent
+blend1 fn foot
+pub fn foot
+blend1 struct MitreRound
+pub struct MitreRound
+pub struct MitreRound : axis centre geom radius
+methods blend4
+module blend::blend_corner::ball blend3 blend1 blend2 blend
+from blend2 crate::blend::fillet_corner::p1::face_by_two_edgeuses
+from blend2 crate::blend::fillet_corner::p1::nurbs_curve
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend1 const OP_CLASSIFY
+pub const OP_CLASSIFY
+blend1 const OP_QUADRIC
+blend1 const OP_CENTRE
+pub const OP_CENTRE
+blend1 const OP_PLACE
+pub const OP_PLACE
+blend1 const OP_BUILD
+pub const OP_BUILD
+blend1 const OP_PATCH_NET
+blend1 const OP_PATCH
+pub const OP_PATCH
+blend1 fn defect
+pub fn defect
+blend1 fn missing_defect
+pub fn missing_defect
+blend1 fn bad_input
+pub fn bad_input
+blend1 fn corner_input
+pub fn corner_input
+blend1 fn face_without_surface
+pub fn face_without_surface
+blend1 fn edge_use_without_edge
+pub fn edge_use_without_edge
+blend1 fn solver_input
+pub fn solver_input
+blend1 fn bad_setup
+pub fn bad_setup
+blend1 fn unbuildable
+pub fn unbuildable
+blend1 fn unbuildable_missing
+pub fn unbuildable_missing
+blend1 fn of3
+pub fn of3
+blend1 struct BallCorner
+pub struct BallCorner : curves_3d loops orients surfaces uv_curves
+blend1 impl BallCorner::delete_surface
+pub impl BallCorner::delete_surface
+blend1 fn min
+pub fn min
+pub fn solver_of_edgeuse_or_mate
+blend2 fn ring_faces
+pub fn ring_faces
+blend1 fn planes_meet
+pub fn planes_meet
+blend1 fn max
+blend1 fn ball_face_quadric
+pub fn ball_face_quadric
+blend1 fn at3
+blend1 struct BallImplicit
+pub struct BallImplicit
+pub struct BallImplicit : a b c
+blend1 impl BallImplicit::new
+pub impl BallImplicit::new
+blend1 impl BallImplicit::value
+pub impl BallImplicit::value
+blend1 impl BallImplicit::value_over
+blend1 impl BallImplicit::gradient_over
+blend1 impl BallImplicit::gradient
+blend1 fn ball_inverse
+blend1 fn ball_certified_root
+pub fn ball_certified_root
+blend1 fn ball_root_half
+pub fn ball_root_half
+blend1 fn spherical_offsets_meet
+pub fn spherical_offsets_meet
+blend1 fn ball_root_box
+pub fn ball_root_box
+blend1 fn sphere_offset_contains_root
+pub fn sphere_offset_contains_root
+blend1 struct BallPoly
+pub struct BallPoly
+blend1 impl BallPoly::at
+blend1 impl BallPoly::set
+blend1 fn choose
+pub fn choose
+blend1 fn times
+blend1 fn sum
+blend1 struct FarSide
+pub struct FarSide
+blend1 impl FarSide::is_one_arc
+pub impl FarSide::is_one_arc
+blend1 fn far_side
+pub fn far_side
+blend1 fn fan_centre
+pub fn fan_centre
+blend1 fn ball_triangle_face
+blend1 fn ball_triangle_patch
+pub fn ball_triangle_patch
+methods blend3
+module blend::blend_corner::ball::tests blend
+module blend::blend_corner::chamfer blend2 blend3 blend4 blend
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+pub const OP_CLASSIFY
+pub const OP_PLACE
+pub const OP_EDGES
+pub const OP_PATCH
+pub fn missing_defect
+pub fn bad_input
+pub fn bad_input_status
+pub fn face_without_surface
+pub fn edge_without_curve
+pub fn edge_use_without_edge
+pub fn solver_input
+pub fn bad_setup
+pub fn bad_input_caused
+pub fn unbuildable
+pub const GATE
+pub const MAX_CHAMFERS
+pub enum ChamferWidth : next prev
+blend4 trait ChamferSolvers
+pub enum ChamferSizeKind : 0
+pub struct ChamferCornerDefinition : chamfers crossings facet_normal kind mitre patch vertex
+pub struct ChamferCorner : definition faces
+pub struct CornerFace : curves_3d orients surface uv_curves
+pub struct ChamferRefusal : comment error fit fit_edge
+pub enum ChamferClass : 0
+pub struct ChamferPlane
+pub type RingPlane
+pub fn solve3
+pub const ROW_ULPS
+pub fn solve3_error
+pub fn mitre_rows
+pub fn before
+blend fn chamfer_planes
+pub fn chamfer_planes_at
+pub fn crossings
+pub fn mitre_point
+pub fn points_error
+pub struct MitreForms
+pub impl MitreForms::one_convexity
+blend fn mitre_tests
+pub fn mitre_tests_of
+blend fn too_wide
+pub fn too_wide_of
+pub fn mixed_forms
+pub fn facet_plane
+pub fn facet_fails
+pub fn ring_faces
+pub fn fit_above
+pub fn too_wide_refusal
+pub fn unsupported
+blend4 fn classify_chamfer
+pub fn corner_chamfers
+pub fn spread
+pub fn corner_patch
+blend3 fn place_chamfer_vertices
+pub fn uv_line
+pub fn reaching
+blend3 fn continue_chamfer_surfaces
+blend3 fn chamfer_corner_edge_geom
+pub fn patch_faces
+blend4 fn create_chamfer_patch
+module blend::blend_corner::chamfer::tests blend
+module blend::blend_corner::crossing_ends blend6
+pub struct Later
+pub struct Pick
+module blend::blend_corner::end blend4 blend1 blend2 blend3 blend
+from blend3 super::swept::SweptSolvers
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend2 crate::blend::fillet_corner::topology::new_corner_vertex
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend2 crate::blend::fillet_geom::p2::srf_srf_intersection
+from blend2 crate::blend::fillet_geom::p2::SrfSrfOptions
+from blend2 crate::blend::fillet_geom::p4::set_edge_curve
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend1 const OP
+pub const OP
+blend2 const ROLLS_INTO_SMOOTH_END
+blend2 const RUNS_ON_ACROSS_SEAM
+blend2 const END_RUNS_ON_PAST_END_FACE
+blend2 const SMOOTH_END_CAP_FAILED
+blend2 enum EndEdges
+pub enum EndEdges : 0
+blend2 impl EndEdges::of
+blend2 fn rail_face
+pub fn rail_face
+blend2 struct EndRefusal
+pub struct EndRefusal : comment edge fit reason
+blend1 fn face_of
+pub fn face_of
+blend1 fn radial_of
+pub fn radial_of
+blend1 fn radial_face
+pub fn radial_face
+blend1 fn edge_of
+pub fn edge_of
+blend1 fn curve_of
+pub fn curve_of
+blend3 fn corner_vertex
+pub fn corner_vertex
+blend3 fn filleted_eus_not_given
+pub fn filleted_eus_not_given
+blend2 fn not_on_side_edge_use
+pub fn not_on_side_edge_use
+blend2 fn edge_without_vertex
+pub fn edge_without_vertex
+blend2 fn edge_ends
+pub fn edge_ends
+blend3 fn first_edge
+pub fn first_edge
+blend2 fn rib_solver
+pub fn rib_solver
+blend2 fn original_face
+pub fn original_face
+blend2 fn end_at_smooth_vertex
+blend2 fn blend_face_closes_at
+pub fn blend_face_closes_at
+blend2 enum KnifeOverhang
+blend2 fn end_at_knife_overhang
+blend1 fn continuing_edges
+blend1 fn continuing_edges_inner
+pub fn continuing_edges_inner
+blend1 fn run_on_leaves_the_part
+blend1 fn depth_under_edge_continued
+pub fn depth_under_edge_continued
+pub fn ball_touching_with
+pub fn ball_touching_on
+blend2 const SIDE_EDGE_BALL_SAMPLES
+pub const SIDE_EDGE_BALL_SAMPLES
+blend3 fn end_face_runs_on_past_side_edge
+pub fn end_face_runs_on_past_side_edge
+blend3 fn end_face_runs_on_past_a_side_edge
+blend3 fn rail_rolls_on_past_side_edge
+pub fn rail_rolls_on_past_side_edge
+blend2 fn proven_or_main
+pub fn proven_or_main
+blend3 fn rail_rolls_on_past_side_edge_walk
+pub fn end_section_rolls_over
+blend3 fn blend_runs_out_past_vertex
+pub fn blend_runs_out_past_vertex
+blend3 fn side_edges_end_into_the_part
+pub fn side_edges_end_into_the_part
+blend2 fn leaving_vertex
+pub fn leaving_vertex
+blend2 fn describe_end_past_side_edge
+blend2 const SIDE_EDGE_CHAIN_STEPS
+blend2 fn side_edgeuse_across_seam_vertex
+blend2 fn side_edgeuse_across_rolled_edge
+blend2 fn side_edgeuse_across_end_face_run_on
+blend3 fn side_edgeuse_at_vertex
+pub fn side_edgeuse_at_vertex
+blend3 fn side_edge_chain_to
+blend2 fn describe_end_overflowing_side_edge
+blend2 fn describe_end_passing_over_end_face
+blend2 enum CrossingBall
+pub enum CrossingBall
+pub enum CrossingBall : 0
+blend2 const END_FACE_WALK_STEPS
+pub const END_FACE_WALK_STEPS
+blend2 const END_FACE_SOLVE_STEPS
+pub const END_FACE_SOLVE_STEPS
+blend3 fn mixed_end_rail_in_material
+pub fn mixed_end_rail_in_material
+blend3 fn side_edge_in_cap
+pub fn side_edge_in_cap
+blend2 const RAIL_END_STEPS
+blend2 fn rail_end_on_surfaces
+pub fn rail_end_on_surfaces
+blend2 fn ends_in_tangent_edge
+pub fn ends_in_tangent_edge
+blend3 fn end_past_tangent_edge
+blend3 fn place_rolled_rail_end
+blend3 fn runs_on_across_seam
+pub fn runs_on_across_seam
+blend2 fn on_concave_rim
+pub fn on_concave_rim
+blend2 fn describe_end_past_smooth_side_edge
+blend2 fn other_rail_end
+pub fn other_rail_end
+blend2 fn nul
+pub fn nul
+blend2 fn rail_edge_at
+pub fn rail_edge_at
+blend2 enum MissedEnd
+pub enum MissedEnd
+pub enum MissedEnd : 0
+blend2 fn describe_end_edge_grazing_rail
+pub struct SweptEdgeContext
+blend2 fn rail_gap
+pub fn rail_gap
+blend3 fn side_edge_pieces
+pub fn side_edge_pieces
+blend2 fn nearest_approach
+pub fn nearest_approach
+blend2 const NEAREST_APPROACH_SAMPLES
+blend3 fn blends_meet
+methods blend4
+module blend::blend_corner::end::tests blend
+module blend::blend_corner::end_face_mitre blend2 blend3 blend4 blend
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend4 crate::blend::fillet_geom::p2::rails_cross_beside_vertex
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+pub const OP_CLASSIFY
+pub const OP_PLACE
+pub struct EndFaceRing
+pub struct EndFaceRing : blended common end_face ring_sides sides walls
+pub struct EndFaceMitre
+pub struct EndFaceMitre : ring wall_rails
+pub fn refused
+pub fn refusal_of
+pub fn end_face_ring
+blend4 fn classify
+pub fn classify
+pub fn leaving
+pub fn strictly_inside
+pub struct CommonPoint
+pub struct CommonPoint : domains point uvs
+pub fn common_point
+pub fn inside_face
+pub fn rail_end_on_side_edge
+blend3 fn place_crease_end
+pub fn place_crease_end
+pub fn mitre_geoms
+module blend::blend_corner::end_face_mitre::tests blend
+module blend::blend_corner::join_gap blend1 blend
+pub struct JoinBlend : eu faces
+pub struct EdgeBend : arc curvature
+pub fn up
+pub fn over_square
+module blend::blend_corner::join_gap::tests blend
+module blend::blend_corner::mixed blend4 blend1 blend2 blend
+from blend3 crate::blend::blend_corner::swept::SweptSolvers
+from blend2 crate::blend::fillet_corner::p1::face_by_two_edgeuses
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend2 crate::blend::fillet_geom::p4::set_edge_curve
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend2 crate::blend::fillet_solver::p5::edge_bounds_material_linked
+blend2 const MIXED_ROUNDS_NOT_BUILT
+blend2 const OP_CLASSIFY
+pub const OP_CLASSIFY
+blend2 const OP_VERT
+pub const OP_VERT
+blend2 const OP_EDGE
+pub const OP_EDGE
+blend2 const OP_PATCH
+pub const OP_PATCH
+blend2 fn of2
+pub fn of2
+blend2 fn of2m
+pub fn of2m
+blend2 fn of8
+pub fn of8
+blend2 fn of8m
+pub fn of8m
+blend2 const EMPTY_CURVE
+pub const EMPTY_CURVE
+blend1 fn defect
+pub fn defect
+blend2 fn missing_defect
+pub fn missing_defect
+blend1 fn bad_input
+pub fn bad_input
+blend2 fn bad_input_status
+pub fn bad_input_status
+blend1 fn corner_input
+pub fn corner_input
+blend2 fn face_without_surface
+pub fn face_without_surface
+blend1 fn edge_without_curve
+pub fn edge_without_curve
+blend2 fn edge_use_without_edge
+pub fn edge_use_without_edge
+blend2 fn solver_input
+pub fn solver_input
+blend2 fn bad_setup
+pub fn bad_setup
+blend2 fn corner_unbuildable
+blend2 fn unbuildable
+pub fn unbuildable
+blend2 fn not_bspline
+pub fn not_bspline
+blend2 fn blend_edgeuse
+pub fn blend_edgeuse
+blend2 struct MixedRing
+pub struct MixedRing : beyond concave concave_edge convex convex_edge f1 f2 seam t
+blend2 struct MixedCorner
+pub struct MixedCorner : curves_3d orients ring solvers surfaces uv_curves
+blend2 impl MixedCorner::new
+blend2 impl MixedCorner::delete_surfaces
+pub impl MixedCorner::delete_surfaces
+blend2 fn mixed_ring
+pub fn mixed_ring
+blend2 fn other_face
+blend2 fn ring_of
+blend2 fn min
+pub fn min
+blend2 fn max
+pub fn max
+blend2 fn bspline_curve
+pub fn bspline_curve
+blend2 fn bspline_surface
+pub fn bspline_surface
+blend2 enum MxObject
+pub enum MxObject
+blend2 impl SolutionObject for MxObject
+blend1 fn leaving
+pub fn leaving
+blend2 fn param_of
+pub fn param_of
+blend2 fn curve_surface
+pub fn curve_surface
+blend2 fn rail_wall
+pub fn rail_wall
+blend2 struct Rails
+pub struct Rails
+pub struct Rails : on_t on_wall t_at wall_at
+blend2 struct RailAt
+pub struct RailAt
+pub struct RailAt : fillet_geom side
+blend2 fn rail_not_bspline
+pub fn rail_not_bspline
+blend2 fn plane_normal
+pub fn plane_normal
+blend2 fn start_dir
+pub fn start_dir
+blend2 fn normal_at
+pub fn normal_at
+module blend::blend_corner::mixed::tests blend
+module blend::blend_corner::mixed_saddle blend6 blend
+pub enum MixedSaddlePlan : 0
+pub struct SaddleCorner
+pub struct Join
+pub enum Along
+pub struct SecondEdge
+pub struct SharedFace
+module blend::blend_corner::mixed_saddle::tests blend
+module blend::blend_corner::piece blend1 blend
+pub enum Decision
+pub struct Side
+pub struct Side : plane space
+pub struct CornerPiece
+pub struct CornerPiece : sides
+pub struct OtherEdge
+pub struct OtherEdge : gap pieces points
+pub impl CornerPiece::new
+pub impl CornerPiece::push
+pub impl CornerPiece::decide
+pub fn restrict
+pub fn section_trace
+module blend::blend_corner::piece::tests blend
+module blend::blend_corner::rollover blend4 blend1 blend
+from blend2 crate::blend::blend_corner::mixed::mixed_ring
+module blend::blend_corner::rollover::crease blend1 blend
+pub struct Tay2 : v
+pub struct Radii : r1 r2
+pub enum Piece : a b kappa p1 w1
+pub impl Fit::eval
+module blend::blend_corner::rollover::crease::tests blend
+module blend::blend_corner::rollover::geometry blend1 blend
+pub struct TorusFrame : radii
+pub enum CliffShape : at centre dir radius
+pub struct Profile : round_face seam wall_dir
+pub struct CreasePiece : on_wall piece
+pub fn norm2
+pub fn sub2
+pub fn face_pieces
+module blend::blend_corner::rollover::geometry::tests blend
+module blend::blend_corner::section_mitre blend2 blend3
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+pub const AGREE
+pub const MOST
+pub struct Station
+pub struct Station : point uv
+pub fn meet
+pub struct Leaving
+pub struct Leaving : point uv
+pub fn leaving
+pub fn refused
+pub const NO_ENDS
+pub const NO_STATION
+pub const NOT_PROVED
+pub struct SectionPair : eus from_s geoms order s surfaces x
+blend3 fn section_mitre_curve
+module blend::blend_corner::separate_ends blend1 blend5 blend
+from blend5 selection::plan
+from blend5 selection::SeparateEndPlan
+pub struct SeparateEndPair
+pub struct SeparateEndPair : edges sizes vertex
+pub enum SeparateEndFit
+pub enum SeparateEndFit : edge size vertex
+pub fn independent_separate_ends
+module blend::blend_corner::separate_ends::corridor blend1 blend
+pub struct Corridor
+pub enum Clearance
+pub type Coords
+pub type Segment
+pub struct Polygon
+pub struct Polygon : lifted loops
+pub struct BoundarySegment
+pub struct BoundarySegment : lifted nominal
+pub struct Span
+pub struct Span : hi
+pub impl Span::between
+pub struct Arm
+pub fn coords
+pub fn cardinal
+pub impl Arm::new
+pub impl Arm::has_foreign_contact
+pub impl Arm::contacts
+pub fn resolved_vertex
+pub fn expansion_span
+pub enum TrimUse
+pub fn segment_contacts_rectangle
+pub fn clear_rectangle
+pub fn polygon_bounds
+pub fn reconciles_rail_ends
+pub fn rail_reach
+pub fn placed_rail_limit
+pub fn check_corridor
+module blend::blend_corner::separate_ends::corridor::placed blend1 blend
+pub struct Placed
+pub struct Placed : frame levels zone
+pub struct Axis
+pub struct Frame
+pub struct Frame : axes
+pub fn read_plane
+pub impl Axis::new
+pub impl Axis::coordinate_bounds
+pub impl Axis::level_offset
+pub impl Axis::edge_residual
+pub fn cardinal_point_roundoff
+pub fn reaches_level
+pub fn reaches_cap
+pub impl Frame::level_window
+pub impl Placed::foreign_contact
+module blend::blend_corner::separate_ends::corridor::placed::levels blend1 blend
+pub struct Support
+pub struct Support : allowed axis face level parent
+pub struct Levels
+pub fn representative
+pub fn link
+pub impl Levels::build
+module blend::blend_corner::separate_ends::corridor::placed::levels::tests blend
+module blend::blend_corner::separate_ends::corridor::placed::tests blend
+module blend::blend_corner::separate_ends::corridor::tests blend
+module blend::blend_corner::separate_ends::corridor::trim blend1
+pub type PointBounds
+pub type UvEnds
+pub fn point_bounds
+pub fn subtract
+pub fn cross
+pub fn dot
+pub fn excludes_zero
+pub fn vertex_bounds
+pub fn projected_uv_ends
+module blend::blend_corner::separate_ends::selection blend5
+pub enum SeparateEndPlan : 0 size
+pub struct Trailing
+module blend::blend_corner::setback blend4 blend2 blend3 blend
+from blend3 crate::blend::blend_corner::ball::solver_of_edgeuse_or_mate
+from blend3 crate::blend::blend_corner::ball::BallSolvers
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+blend2 const OP_CLASSIFY
+pub const OP_CLASSIFY
+blend2 const OP_TOPOLOGY
+pub const OP_TOPOLOGY
+blend2 const OP_FILL
+pub const OP_FILL
+blend2 const OP_PATCHES
+pub const OP_PATCHES
+blend2 const WHY_DERIVATIVES
+pub const WHY_DERIVATIVES
+blend2 const WHY_PER_EDGE
+pub const WHY_PER_EDGE
+blend2 const WHY_CHECKED
+pub const WHY_CHECKED
+blend2 const WHY_MADE_VERTICES
+pub const WHY_MADE_VERTICES
+blend2 const WHY_PRIMARY
+pub const WHY_PRIMARY
+blend2 const WHY_VERTICES_CHECKED
+pub const WHY_VERTICES_CHECKED
+blend2 const WHY_FILL_SHAPE
+pub const WHY_FILL_SHAPE
+blend2 fn edge_without_curve
+pub fn edge_without_curve
+blend2 fn ring_without_solver
+pub fn ring_without_solver
+blend2 struct SetbackCorner
+pub struct SetbackCorner : asked_overlap convex definition fill fill_order least model_named open overflows room setbacks springs
+blend2 impl Default for SetbackCorner
+blend2 struct SetbackClass
+pub struct SetbackClass : event order
+blend3 fn setback_corner_of
+blend3 impl FilletCorner::is_setback_open
+blend2 impl SetbackCorner::with_order
+blend2 struct SetBackFill
+pub struct SetBackFill : ease open setback vertex
+blend3 fn builds_setback
+blend3 fn asked_setback_not_built
+blend2 const SETBACK_NOT_BUILT
+blend2 const SETBACK_EASE_NOT_BUILT
+blend3 fn asked_at
+blend2 fn ease_at
+pub fn ease_at
+blend3 fn overlapping_setbacks
+blend3 fn overlap_largest
+pub fn overlap_largest
+blend2 fn overlap_refusal
+pub fn overlap_refusal
+blend2 fn set_back_fill_of
+blend2 struct SetbackRefusal
+pub struct SetbackRefusal : comment error fit_setback refusal
+blend2 impl SetbackRefusal::not_built
+pub impl SetbackRefusal::not_built
+blend2 impl SetbackRefusal::typed
+pub impl SetbackRefusal::typed
+blend2 impl SetbackRefusal::no_room
+pub impl SetbackRefusal::no_room
+blend2 impl SetbackRefusal::none_certified
+pub impl SetbackRefusal::none_certified
+blend2 fn smin
+pub fn smin
+blend2 fn smax
+pub fn smax
+blend2 fn away_from
+pub fn away_from
+blend2 struct CornerPlanes
+pub struct CornerPlanes
+pub struct CornerPlanes : edges faces planes
+blend2 fn material_sense
+pub fn material_sense
+blend2 fn quadric_face
+pub fn quadric_face
+blend2 fn along_edge
+blend2 fn det3
+blend2 fn curved_least
+pub fn curved_least
+blend2 struct SetBacks
+pub struct SetBacks
+pub struct SetBacks : fits largest least room rule setbacks short
+pub struct SetbackTopologyEnv : corner fills k pseudo solvers target
+blend3 fn lookup
+pub fn lookup
+blend2 type Ends
+pub type Ends
+blend2 enum Gathered
+pub enum Gathered
+pub enum Gathered : 0 1 2 reach
+blend2 fn rounds_of
+pub fn rounds_of
+blend2 fn order_round_ends
+pub fn order_round_ends
+pub struct Growth
+pub struct Growth : base k lift_springs model_grown most ordered_planar_g1 planes rail_bound target tol
+blend2 fn trial_certifies
+pub fn trial_certifies
+pub fn grow_curved
+blend2 enum Springs
+pub enum Springs
+pub enum Springs : 0
+blend2 struct FittedSprings
+pub struct FittedSprings
+pub struct FittedSprings : curves lifts
+blend2 fn normal_turn
+blend2 fn rail_direction
+pub fn rail_direction
+blend3 fn rail_toward_vertex
+blend3 fn corner_springs
+blend3 fn springs_on_faces
+pub fn springs_on_faces
+blend3 fn springs_at_setback
+pub fn springs_at_setback
+blend2 type TrimPieces
+pub type TrimPieces
+blend2 fn spring_trims
+pub fn spring_trims
+blend2 fn spring_halves
+pub fn spring_halves
+blend2 fn spring_clear
+pub fn spring_clear
+blend2 fn uses_cylindrical_chord
+pub fn uses_cylindrical_chord
+blend2 type EdgeRun
+pub type EdgeRun
+blend3 fn edge_to_setback
+blend2 fn edge_pieces
+pub fn edge_pieces
+blend3 fn pieces_hold
+blend2 const REFINE
+pub const REFINE
+blend2 const SPRING_LEAVES
+pub const SPRING_LEAVES
+blend2 const PIECE_HOLDS
+pub const PIECE_HOLDS
+blend2 fn setback_too_long
+pub fn setback_too_long
+blend2 fn past_rails
+pub fn past_rails
+blend3 fn overlap_or_past_rails
+pub fn overlap_or_past_rails
+blend2 fn beside_threads
+pub fn beside_threads
+pub struct EarlyGrowth
+blend2 fn fill_refused
+pub fn fill_refused
+blend3 fn finish_setback_fill
+pub fn finish_setback_fill
+blend3 fn open_setback_springs
+pub fn open_setback_springs
+blend2 fn one_weight_polynomial
+pub fn one_weight_polynomial
+blend2 fn keep_definition
+pub fn keep_definition
+methods blend4
+module blend::blend_corner::setback::tests blend
+module blend::blend_corner::step_ends blend6
+module blend::blend_corner::support_ball blend4 blend2 blend3 blend
+from blend3 crate::blend::blend_corner::ball::solver_of_edgeuse_or_mate
+from blend3 crate::blend::blend_corner::ball::BallSolvers
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend2 const OP_CLASSIFY
+pub const OP_CLASSIFY
+blend2 const OP_TOPOLOGY
+pub const OP_TOPOLOGY
+blend2 const OP_PLACE
+pub const OP_PLACE
+blend2 const OP_BUILD
+pub const OP_BUILD
+blend2 const OP_PATCH
+pub const OP_PATCH
+blend2 const NO_EVENT
+pub const NO_EVENT
+blend2 const NOT_ITS_TOPOLOGY
+pub const NOT_ITS_TOPOLOGY
+blend2 struct SupportRing
+pub struct SupportRing : between between_cylinder cylinder floor floor_between floor_wall seam solvers wall
+blend2 struct SupportGeometry
+pub struct SupportGeometry : axis centre cylinder_out cylinder_radius floor_out major on_between on_cylinder on_floor origin radius seam_centre seam_on_floor seam_on_wall
+blend2 struct SupportPatch
+pub struct SupportPatch : curves_3d orients surface uv_curves
+blend2 struct SupportBall
+pub struct SupportBall : geometry patches ring
+blend2 fn smin
+pub fn smin
+blend2 fn across
+pub fn across
+blend2 fn face_quadric
+pub fn face_quadric
+blend2 fn contact_in_face
+pub fn contact_in_face
+blend2 fn common_radius
+pub fn common_radius
+blend2 fn edge_of
+pub fn edge_of
+blend3 fn support_ball_corner_of
+pub struct SupportBallTopologyEnv
+pub struct SupportBallTopologyEnv : corner k pseudo solvers target
+above impl FilletCorner::make_support_ball_topology
+blend2 fn rail_vertexuse
+pub fn rail_vertexuse
+blend2 fn curve_between
+pub fn curve_between
+blend2 fn natural_loop
+pub fn natural_loop
+blend3 fn support_ball_edge_geom
+methods blend4
+module blend::blend_corner::support_ball::tests blend
+module blend::blend_corner::swept blend3 blend2 blend
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend2 const OP_CLASSIFY
+pub const OP_CLASSIFY
+blend2 const OP_BUILD
+pub const OP_BUILD
+blend2 const OP_PATCH
+pub const OP_PATCH
+blend2 struct SweptTurn
+pub struct SweptTurn : curves_3d orients side_eu surface uv_curves
+blend2 impl SweptTurn::new
+blend2 impl SweptTurn::delete_surface
+pub impl SweptTurn::delete_surface
+blend2 struct TurnRefusal
+pub struct TurnRefusal : comment error fit_edge refusal
+blend2 fn min
+pub fn min
+blend2 fn max
+pub fn max
+blend2 fn fmt_g
+pub fn fmt_g
+blend2 fn tangent_at_vertex
+pub fn tangent_at_vertex
+blend2 fn meridian_angle_deg
+pub fn meridian_angle_deg
+blend2 fn edge_of
+pub fn edge_of
+blend2 fn not_two_blended
+pub fn not_two_blended
+methods blend3
+module blend::blend_corner::swept::tests blend
+module blend::blend_corner::tests blend
+module blend::blend_corner::tight_corner blend4 blend1 blend2 blend
+from blend3 crate::blend::blend_corner::ball::BallSolvers
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend2 crate::blend::fillet_geom::p4::set_edge_curve
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p2::store_parts
+blend2 const OP_BRIDGE
+pub const OP_BRIDGE
+blend2 struct TightCornerBridge
+pub struct TightCornerBridge : base_face base_is_rail0 bridge_solver chord cyl_face flank_base_is_rail0 flank_edge_lengths flank_edges flank_solvers spec tol vertices wall_faces
+blend2 struct TightCornerJoin
+pub struct TightCornerJoin : bridge side
+blend2 impl TightCornerBridge::oriented_spec
+blend2 impl TightCornerBridge::oriented_wall_faces
+blend2 fn drop_on_surface
+pub fn drop_on_surface
+blend2 fn classify_base_quadric
+pub fn classify_base_quadric
+blend2 fn find_single_seam_edge
+pub fn find_single_seam_edge
+blend2 fn straight_edge_length
+pub fn straight_edge_length
+blend2 fn contact_in_face
+pub fn contact_in_face
+blend2 fn edge_tangent_leaving
+pub fn edge_tangent_leaving
+blend2 enum EdgeConvexity
+pub enum EdgeConvexity
+blend2 fn edge_convexity_readonly
+pub fn edge_convexity_readonly
+blend2 fn side_edge_param
+pub fn side_edge_param
+module blend::blend_corner::tight_corner::tests blend
+module blend::blend_refusal blend1 blend
+pub struct ChainDsu
+pub impl ChainDsu::new
+pub impl ChainDsu::union_keep_first
+pub impl ChainDsu::finish
+pub fn hull_within_wall_band
+module blend::blend_refusal::tests blend
+module blend::bore_cone blend5 blend
+pub fn chamfer_volume
+pub fn section_of
+module blend::bore_cone::tests blend
+module blend::carried_face blend1 blend
+pub struct CarriedFace : across along depth origin other_side outline reach
+pub fn plane_normal
+pub fn face_normal_at
+module blend::carried_face::tests blend
+module blend::chain_seams blend1 blend
+pub struct TurnedSeam : turned was
+pub fn widest_free_span_middle
+module blend::chain_seams::widest_free_span_middle_tests blend
+module blend::chamfer_section blend1 blend
+pub const STRAIGHT
+pub type V
+pub enum Section
+pub enum Section : 0
+pub fn dot
+pub fn add
+pub fn sub
+pub fn scale
+pub struct Support
+pub fn point_along
+pub impl Support::point
+pub impl Support::inward
+pub impl Support::arc_at
+pub fn supports
+pub fn offsets
+pub fn knife
+pub fn arc_at
+pub fn blocked_by
+pub fn foot_of_offsets
+module blend::chamfer_section::tests blend
+module blend::chamfer_side blend1 blend
+pub fn outward
+pub struct WedgeBound : pieces wedge
+pub struct Piece
+pub fn dot
+pub fn squared
+pub fn length_squared
+module blend::chamfer_side::tests blend
+module blend::consume blend5
+module blend::contact_crossings blend1
+pub struct Contact
+pub fn void_faceuse
+module blend::edge_support blend1 blend
+pub const LINE_SAMPLES
+pub const CURVE_TOL
+pub struct EdgeSupport : fan offset surface
+pub enum Spine
+pub fn clip_at_fold
+module blend::edge_support::tests blend
+module blend::exact_round blend5 blend6 blend
+pub fn sub
+pub fn add
+pub fn scale
+pub fn dot
+pub fn cross
+pub fn norm
+pub fn unit
+pub fn exceeds
+pub fn at_most
+pub type Side2
+pub struct Plane
+pub struct Side : forward outward plane
+pub struct End : centre contacts
+pub fn bezier
+pub enum Piece
+module blend::exact_round::chain blend6 blend
+pub enum Run
+pub struct EdgeShape : curve form interval vertices
+pub struct FaceShape : domain net surface vertices
+pub fn spline_at
+module blend::exact_round::chain::tests blend
+module blend::exact_round::tests blend
+module blend::feature_executive blend2 blend1 blend3 blend4 blend
+pub const OP
+pub fn defect
+pub fn broken_link
+pub fn input_error
+pub const CHAIN_START_PAST_EDGES
+pub const LOOP_INDEX_PAST_LOOPS
+pub const NO_FIRST_LOOP
+pub const FEATURE_BREP_GONE
+pub const JOINED_PATCH_GONE
+pub struct PatchId : 0
+pub struct FeatureLoop : base_edges base_ext_dist base_patch base_rb_type cause feat_edges feat_ext_dist feat_patch feat_rb_type limit tried_ext_surf use_b_patch use_f_patch
+pub struct EndCap : face
+pub struct Feature : base_rebuilt base_was_applied can_restore defeature_ready end_caps faces fbrep feat_rebuilt feat_was_applied is_partitioned joined_patches loops trimmed_crossing_base_patches use_b_patch_for_f
+pub impl Feature::refuse_projection
+blend3 struct FeatureExecutive
+pub struct FeatureExecutive : base features patches
+blend3 impl FeatureExecutive<'a>::new
+blend3 impl FeatureExecutive<'a>::base_brep
+blend3 impl FeatureExecutive<'a>::features
+blend4 impl FeatureExecutive<'a>::annular_supports
+above impl FeatureExecutive<'a>::annular_supports
+blend3 impl FeatureExecutive<'a>::features_mut
+blend3 impl FeatureExecutive<'a>::feature_breps
+blend3 impl FeatureExecutive<'a>::into_feature_breps
+blend3 impl FeatureExecutive<'a>::patch
+blend3 impl FeatureExecutive<'a>::set_base_ext_dist
+blend3 impl FeatureExecutive<'a>::set_end_caps
+blend3 impl FeatureExecutive<'a>::set_feature_ext_dist
+blend3 impl FeatureExecutive<'a>::set_base_rb_type
+blend3 impl FeatureExecutive<'a>::set_feature_rb_type
+blend3 impl FeatureExecutive<'a>::add_feature_internal
+blend3 impl FeatureExecutive<'a>::add_feature_with_loops
+blend3 impl FeatureExecutive<'a>::add_feature_with_edges
+blend3 impl FeatureExecutive<'a>::add_feature
+blend4 impl FeatureExecutive<'a>::do_defeature
+above impl FeatureExecutive<'a>::do_defeature
+blend3 impl FeatureExecutive<'a>::put_back
+pub impl FeatureExecutive<'a>::put_back
+blend4 impl FeatureExecutive<'a>::take_off
+above impl FeatureExecutive<'a>::take_off
+blend3 impl FeatureExecutive<'a>::restore_features
+blend4 fn defeature_and_rebuild_with_edges
+blend4 fn defeature_and_rebuild
+pub fn keep_unported
+pub fn check_patch_status
+pub struct KeptFeature : feature limit open_loop
+pub fn open_loop
+pub fn open_loop_edge
+pub fn kept_feature_refusal
+pub fn limit_of
+pub fn limit_error
+pub fn collect_faces
+pub fn partition_feature
+blend4 fn build_patches
+blend4 fn build_base_patches
+blend4 fn finish_patches
+pub fn finish_patches
+pub enum Side
+pub fn side_brep
+pub fn side_brep_mut
+blend4 fn build_patch
+pub fn extension_within_tolerance
+pub fn apply_patches
+pub fn apply_patch_faces
+pub fn copied_patch_faces
+pub fn restore_feature
+pub fn retained_material_faces
+pub fn closed_patches_cross
+pub fn join_patches
+pub type LoopCurve
+pub fn edge_curves
+pub fn on_loop_curve
+pub fn validate_patch
+blend4 fn rebuild_brep
+pub fn planar_cap_rebuild
+pub fn cap_section
+pub fn cap_square
+pub fn extension_distance
+blend4 fn ext_surface_rebuild
+pub fn trim_patches
+pub fn point_in_face
+pub struct UnusedEdges
+pub fn edge_vertices
+pub fn new_brep
+pub fn add_patch
+pub fn take_patch
+pub fn put_patch
+pub fn copy_patch
+pub fn face_edges
+pub fn edge_box
+pub fn remove_faces
+pub fn stitch_and_orient
+pub fn planar_face
+pub fn piecewise_merge
+pub fn manifold_xor
+pub fn xor_body
+methods blend4
+module blend::feature_executive::annular blend4 blend
+pub struct Ring
+pub struct Support
+pub struct Closure
+pub fn net_within
+module blend::feature_executive::annular::tests blend
+module blend::feature_executive::tests blend blend1
+blend1 thread_local!
+pub thread_local!
+blend1 fn patch_refusal
+pub fn patch_refusal
+methods blend
+module blend::feature_executive::trim_neighbours blend4
+module blend::fill_past_rim blend1 blend
+pub enum Piece : a b center radius start sweep
+pub impl Piece::reversed
+pub impl Piece::twice_area
+pub enum Outside
+pub impl Outside::of
+pub impl Outside::depth
+pub fn any_square_to
+pub enum Ruling
+pub enum Ruling : axis normal origin radius
+pub impl Ruling::holds
+pub fn exact_implicit_of
+pub fn exact_ruling
+pub fn walls_direction
+pub fn frame_square_to
+pub fn seen
+pub fn faces_profile
+module blend::fill_past_rim::tests blend
+module blend::fillet_corner blend1 blend2 blend3 blend4 blend
+module blend::fillet_corner::p1 blend3 blend1 blend2 blend4 blend
+from blend2 crate::blend::fillet_corner::p2::is_b_spline_kind
+from blend2 crate::blend::fillet_corner::p2::no_cross_section_geom
+from blend2 crate::blend::fillet_corner::p2::no_curve
+from blend2 crate::blend::fillet_corner::p2::no_fillet_geom
+from blend2 crate::blend::fillet_corner::p2::no_fillet_surface
+from blend2 crate::blend::fillet_corner::p2::no_rail_curve
+from blend2 crate::blend::fillet_corner::p2::no_surface
+from blend2 crate::blend::fillet_corner::p2::patch_miss
+from blend3 crate::blend::fillet_corner::p3::CornerEnv
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_corner::p3::FilletExecutiveData
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend2 crate::blend::fillet_geom::p4::set_edge_curve
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 crate::blend::fillet_standard_solver::p1::constant_radius_is_kind_of
+from blend3 crate::blend::fillet_standard_solver::p1::ConstantRadiusFs
+from blend3 crate::blend::fillet_standard_solver::p1::VariableRadiusFs
+blend2 const OP_FACE
+blend2 const OP_TANGENTIAL
+blend2 const OP_CONCAVITY
+blend2 const OP_REVOLUTION
+blend2 const OP_PLANAR
+blend2 const CONCAVITY_ANGLE_LIMIT_DEG
+blend2 fn evaluate_binormal
+blend2 fn radial
+blend2 fn edge_of
+blend2 fn face_by_two_edgeuses
+blend2 fn check_tangential_edgeuse
+blend2 fn corner_binormal
+blend2 fn check_face_complimentary_corner_concavity
+blend2 fn bspline_part
+blend2 fn create_srf_of_revolution
+blend2 fn create_planar_surface
+blend2 fn fillet_radius
+blend2 const OP_SOLVERS
+pub const OP_SOLVERS
+blend2 const OP_REINIT
+pub const OP_REINIT
+blend2 const OP_SQUEEZE
+pub const OP_SQUEEZE
+blend2 const OP_RAIL_RAIL
+pub const OP_RAIL_RAIL
+blend2 const OP_NX1
+blend2 const FILLET_CORNER_TYPE
+blend2 const FILLET_CORNER_TYPE_STRING
+blend2 fn check_nx1_degeneracy
+blend2 fn check_nx1_degeneracy_status
+blend2 fn check_nx1_degeneracy_status_tol
+pub fn check_nx1_degeneracy_status_tol
+blend2 const OP_VERT_GEOM
+pub const OP_VERT_GEOM
+blend2 const OP_EDGE_GEOM
+pub const OP_EDGE_GEOM
+blend2 const OP_DEGENERACY
+pub const OP_DEGENERACY
+blend2 const OP_END_PATCH
+pub const OP_END_PATCH
+blend2 fn end_face_not_made
+pub fn end_face_not_made
+blend2 fn analytic_surface_of_face
+pub fn analytic_surface_of_face
+blend2 const END_PATCH_SAMPLES
+blend2 fn end_patch_surface
+pub fn end_patch_surface
+blend2 fn analytic_holding_patch
+blend2 fn settle_end_patch
+pub fn settle_end_patch
+blend2 fn scratch_key_of
+pub fn scratch_key_of
+blend2 fn end_patch_choice
+pub fn end_patch_choice
+blend2 fn keep_end_definition
+pub fn keep_end_definition
+blend2 fn edge_curves
+pub fn edge_curves
+blend2 fn keep_end_definition_of
+pub fn keep_end_definition_of
+blend2 fn nurbs_curve
+pub fn nurbs_curve
+blend2 const OP_MAKE_FACE
+pub const OP_MAKE_FACE
+blend2 const OP_CONST_RAD
+pub const OP_CONST_RAD
+blend2 const OP_INSERT
+pub const OP_INSERT
+blend2 fn vertexuse_of_edge_on_face
+pub fn vertexuse_of_edge_on_face
+blend2 fn move_vertexuse
+pub fn move_vertexuse
+pub impl FilletCorner::end_patch_builds_on
+blend4 impl FilletCorner::make_constant_radius_fillet
+above impl FilletCorner::make_constant_radius_fillet
+blend4 impl FilletCorner::make_constant_radius_fillet_with
+above impl FilletCorner::make_constant_radius_fillet_with
+blend4 impl FilletCorner::insert_intersection_topology_with_context
+above impl FilletCorner::insert_intersection_topology_with_context
+blend4 trait CornerInsertionContext
+pub struct PlainConstantRadiusFs
+pub struct PlainConstantRadiusFs : 0
+blend2 fn loop_orientation
+pub fn loop_orientation
+blend2 fn keeping_cause
+pub fn keeping_cause
+blend2 fn re_solved
+pub fn re_solved
+blend2 enum EndRibDrop
+methods blend3 blend4
+module blend::fillet_corner::p1::tests blend
+methods blend
+module blend::fillet_corner::p2 blend3 blend2 blend4 blend
+from blend3 crate::blend::fillet_corner::p3::CornerEnv
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_corner::p3::FilletExecutiveData
+from blend3 crate::blend::fillet_executive::p3::FilletExecutive
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_standard_solver::p1::VariableRadiusFs
+blend2 const OP_CONCAVE
+blend2 const OP_CONVEX_TOPO
+pub const OP_CONVEX_TOPO
+blend2 const OP_ANALYTIC
+pub const OP_ANALYTIC
+blend2 const OP_VAR_RAD
+pub const OP_VAR_RAD
+blend2 const SM_BIG_DOUBLE
+pub const SM_BIG_DOUBLE
+blend2 const OP_CONCAVE_TOPO
+pub const OP_CONCAVE_TOPO
+blend2 const OP_TANGENT_SOLVER
+pub const OP_TANGENT_SOLVER
+blend2 fn find_concave_edgeuses
+pub impl FilletCorner::update_split_face_with_breps_apart_from
+blend2 fn extend_concave_side_surface
+pub fn extend_concave_side_surface
+blend2 fn widen_revolution_sweep_around_axis
+blend4 impl FilletCorner::make_analytic_corner_surface
+above impl FilletCorner::make_analytic_corner_surface
+blend4 impl FilletCorner::make_analytic_corner_surface_with
+above impl FilletCorner::make_analytic_corner_surface_with
+blend4 impl FilletCorner::analytic_corner_surface
+above impl FilletCorner::analytic_corner_surface
+blend2 fn patch_miss
+pub fn patch_miss
+blend2 fn no_fillet_geom
+pub fn no_fillet_geom
+blend2 fn no_cross_section_geom
+pub fn no_cross_section_geom
+blend2 fn no_rail_curve
+pub fn no_rail_curve
+blend2 fn no_curve
+pub fn no_curve
+blend2 fn no_surface
+pub fn no_surface
+blend2 fn no_rail_end_use
+pub fn no_rail_end_use
+blend2 fn no_fillet_surface
+pub fn no_fillet_surface
+blend2 fn soft
+pub fn soft
+blend2 fn is_b_spline_kind
+pub fn is_b_spline_kind
+pub fn solver_ref
+pub fn solver_of_geom
+blend2 fn invalid
+pub fn invalid
+blend2 fn rail_on_surface
+pub fn rail_on_surface
+blend2 fn vertex_at
+pub fn vertex_at
+blend2 fn point_class_face
+pub fn point_class_face
+blend2 fn face_surface
+pub fn face_surface
+blend2 fn edgeuse_or_mate_geom
+pub fn edgeuse_or_mate_geom
+blend2 fn geom_solver
+pub fn geom_solver
+blend2 fn srf_index
+pub fn srf_index
+blend2 fn tangent_at
+pub fn tangent_at
+blend2 fn copy_uv_pos
+pub fn copy_uv_pos
+blend2 fn null_deref
+pub fn null_deref
+blend2 fn new_rail_x_edgeuse_vertex_in
+pub fn new_rail_x_edgeuse_vertex_in
+blend2 fn corner_fillet_law
+pub fn corner_fillet_law
+methods blend3 blend4
+module blend::fillet_corner::p2::tests blend
+methods blend
+module blend::fillet_corner::p3 blend4 blend1 blend2 blend3 blend
+from blend2 crate::blend::fillet_corner::p2::find_concave_edgeuses
+from blend2 crate::blend::fillet_executive::p3::ErrorInfo
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend2 crate::blend::fillet_solver::p5::edge_bounds_material_linked
+blend1 const OP_CREATE
+pub const OP_CREATE
+blend1 const OP_PATCH
+pub const OP_PATCH
+blend1 const OP_3X2
+pub const OP_3X2
+blend1 const OP_NX2_PATCH
+pub const OP_NX2_PATCH
+blend1 const OP_TOPO
+pub const OP_TOPO
+blend1 const OP_JOIN
+pub const OP_JOIN
+blend1 const SM_BIG_DOUBLE
+pub const SM_BIG_DOUBLE
+blend1 enum ExecutiveErrorObject
+pub enum ExecutiveErrorObject : 0 extended face
+blend3 struct FilletExecutiveData
+pub struct FilletExecutiveData : attribute_e_users corners do_global_merge earlier_pass_faces edgeuse_solver_map error extended_surfaces_map fillet_corners fillet_solvers topo_edges vertex_corner_map
+blend3 impl FilletExecutiveData::fillet_solver_of_edgeuse
+blend3 impl FilletExecutiveData::remove_from_topo_edges
+blend3 struct FilletCorner
+pub struct FilletCorner : all_eus approx_tol_3d ball bevel bevel_gap_patch blend blending chamfer chamfer_corner continued_foot degenerate ease_dist edges end_cap end_extension end_face end_face_mitre extended_surface_patch g1_case join_tol_deg kind met_at mitre mixed pinch roll_over runs_into_end_face seam_cap seam_short_of_rails set_back_dist setback solver_eus split_at_notch support_ball surface_faces surfaces swept tangency_tol_radians tight_corner topology_adjusted turned_back_arcs vertex vertices
+blend1 struct SeamCap
+pub struct SeamCap
+pub struct SeamCap : end_face rail_vertex seam_point split_vertex wall
+blend3 struct CornerEnv
+pub struct CornerEnv : corner exec fillet k pseudo solvers target
+blend3 trait CornerSolverStore
+blend3 struct IndexedSolvers
+pub struct IndexedSolvers : 0
+blend3 impl CornerSolverStore for IndexedSolvers<'_>
+blend3 struct CornerPatchEnv
+pub struct CornerPatchEnv : fillet k note_face_error pseudo solvers target
+blend3 impl std::fmt::Debug for CornerPatchEnv<'_, '_>
+blend3 impl CornerEnv<'_>::with_patch_env
+blend1 struct CornerFilletBrep
+pub struct CornerFilletBrep : brep notify
+blend1 fn invalid
+pub fn invalid
+blend2 fn set_vertex_point
+pub fn set_vertex_point
+blend2 fn move_vertexuse
+pub fn move_vertexuse
+blend1 fn bspline_part
+pub fn bspline_part
+blend2 fn primary_eu
+pub fn primary_eu
+blend1 fn patch_miss
+pub fn patch_miss
+blend1 fn no_mate
+pub fn no_mate
+blend3 fn round_size
+pub fn round_size
+blend3 impl FilletCorner::turned_back_cap
+blend3 impl FilletCorner::wide_cap
+pub impl FilletCorner::wide_cap
+blend3 impl FilletCorner::cap_needs_its_end_patch
+pub impl FilletCorner::cap_needs_its_end_patch
+blend3 impl FilletCorner::new
+blend3 impl FilletCorner::is_mitre
+blend3 impl FilletCorner::filleted_edgeuses
+blend3 impl FilletCorner::is_closed_join
+blend3 impl FilletCorner::is_closed_turn
+blend3 impl FilletCorner::meets_itself
+blend3 impl FilletCorner::is_end_on_end_face
+blend3 impl FilletCorner::corner_type
+above impl FilletCorner::create
+above impl FilletCorner::create_with_solver_lookup
+above impl FilletCorner::create_noting_roll_overs
+above impl FilletCorner::calc_corner_geom
+blend3 impl FilletCorner::calc_corner_geom_with
+above impl FilletCorner::create_corner_patch
+above impl FilletCorner::create_corner_patch_default
+above impl FilletCorner::create_corner_patch_default_with
+above impl FilletCorner::create_corner_patch_3x2
+above impl FilletCorner::create_corner_patch_3x2_with
+above impl FilletCorner::create_corner_patch_nx1
+above impl FilletCorner::create_corner_patch_nx1_with
+above impl FilletCorner::create_corner_patch_nx2
+above impl FilletCorner::create_corner_patch_nx2_with
+above impl FilletCorner::adjust_topology
+blend3 impl FilletCorner::adjust_topology_with
+above impl FilletCorner::adjust_topology_nx2
+above impl FilletCorner::adjust_topology_nx2_with
+blend1 fn join_with
+pub fn join_with
+blend1 fn join_with_gap
+pub fn join_with_gap
+blend1 fn bspline_part_mut
+blend1 const MIXED_CORNER_OF_FOUR_EDGES
+blend1 const MIXED_CORNER_RAILS_CROSS
+blend1 fn faces_off_the_common_one_are_planes
+pub fn faces_off_the_common_one_are_planes
+blend1 fn mixed_corner_rails_cross
+pub fn mixed_corner_rails_cross
+blend1 fn face_closing_tangent
+pub fn face_closing_tangent
+blend2 fn face_closes_to_a_point
+blend2 fn walls_touch_beside_closing_face
+blend1 fn walls_tangent_at_middle
+pub fn walls_tangent_at_middle
+blend1 fn edge_middle_on_face
+pub fn edge_middle_on_face
+blend3 fn rolled_onto_one_pair
+pub fn rolled_onto_one_pair
+blend1 fn test_g1_continuity
+pub fn test_g1_continuity
+blend2 fn pinched_across_smooth_edges
+pub fn pinched_across_smooth_edges
+blend2 fn check_nx1_degeneracy
+pub fn check_nx1_degeneracy
+methods blend4
+module blend::fillet_corner::p3::tests blend
+methods blend
+module blend::fillet_corner::topology blend4 blend1 blend2 blend3 blend
+from blend4 ball::BallTopologyEnv
+from blend2 crate::blend::fillet_corner::p1::check_face_complimentary_corner_concavity
+from blend2 crate::blend::fillet_corner::p1::face_by_two_edgeuses
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend2 crate::blend::fillet_executive::session::FilletObject
+from blend3 crate::blend::fillet_executive::session::SolverObject
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend1 const OP
+blend1 const OP_NX2
+pub const OP_NX2
+blend1 const OP_NXN
+pub const OP_NXN
+blend3 struct NxNTopologyEnv
+pub struct NxNTopologyEnv : corner k pseudo solvers target
+pub struct Nx2TopologyEnv : corner k pseudo solvers target
+pub struct Nx1TopologyEnv : corner do_global_merge extended_surfaces k pseudo solver target topo_edges
+blend1 fn invalid
+pub fn invalid
+blend1 fn need
+pub fn need
+blend1 const NO_PRIMARY_EU
+pub const NO_PRIMARY_EU
+blend1 const NO_SOLVER_OF_BLENDED_EU
+pub const NO_SOLVER_OF_BLENDED_EU
+blend1 const NO_SOLVER_SURFACE
+pub const NO_SOLVER_SURFACE
+blend1 fn defect
+pub fn defect
+blend1 fn missing_defect
+pub fn missing_defect
+blend1 fn shape_not_built
+pub fn shape_not_built
+blend1 fn corner_input
+pub fn corner_input
+blend1 fn set_up
+pub fn set_up
+blend1 fn no_original_face
+pub fn no_original_face
+blend1 fn edge_of
+pub fn edge_of
+blend1 fn radial
+pub fn radial
+blend1 fn vertex_of
+pub fn vertex_of
+blend1 fn find_side_edgeuse
+pub fn find_side_edgeuse
+blend3 fn cusp_side_edge
+pub fn cusp_side_edge
+blend1 fn leaving_tangent
+pub fn leaving_tangent
+blend1 fn same_convexity_edges
+pub fn same_convexity_edges
+blend1 fn or_false
+pub fn or_false
+blend1 fn check_tangential_edgeuse_at_vertex
+pub fn check_tangential_edgeuse_at_vertex
+blend1 fn check_tangential_edgeuse_at_parameter
+pub fn check_tangential_edgeuse_at_parameter
+blend1 fn tangent_sides_same_convexity
+pub fn tangent_sides_same_convexity
+blend1 fn is_tangent_seam_at_vertex
+pub fn is_tangent_seam_at_vertex
+blend1 fn same_convexity_edges_round_vertex
+pub fn same_convexity_edges_round_vertex
+blend1 fn is_fillet_side_face
+pub fn is_fillet_side_face
+blend2 fn wall_in_two_faces
+pub fn wall_in_two_faces
+blend2 fn new_corner_vertex
+pub fn new_corner_vertex
+above impl FilletCorner::make_nx1_corner_topology
+above impl FilletCorner::make_nx2_corner_topology
+blend3 impl FilletCorner::make_convex_nxn_corner_topology
+methods blend3 blend4
+module blend::fillet_corner::topology::ball blend4 blend2
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+pub struct BallTopologyEnv
+pub struct BallTopologyEnv : corner k pseudo solvers target
+blend2 const NO_RING_FACE
+pub const NO_RING_FACE
+above impl FilletCorner::make_ball_topology
+methods blend4
+module blend::fillet_corner::topology::closed_turn blend4 blend2 blend3
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_executive::session::SolverObject
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+blend2 const OP
+pub const OP
+pub struct ClosedTurnTopologyEnv : corner k pseudo solver target
+blend3 fn invalid
+pub fn invalid
+above impl FilletCorner::make_closed_turn_topology
+methods blend4
+module blend::fillet_corner::topology::concave_4x2 blend4 blend2
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend2 fn status_angle
+blend2 fn outward_tangent
+blend2 fn find_angle_between_edgeuses
+pub fn find_angle_between_edgeuses
+pub struct Concave4x2
+above impl FilletCorner::make_4x2_concave_corner_topology
+methods blend4
+module blend::fillet_corner::topology::concave_nxn blend4 blend
+above impl FilletCorner::make_concave_nxn_corner_topology
+methods blend4
+module blend::fillet_corner::topology::concave_nxn::tests blend
+methods blend
+module blend::fillet_corner::topology::end_corners blend4 blend2 blend3
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_executive::session::SolverObject
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend2 const OP
+pub const OP
+blend2 fn invalid
+pub fn invalid
+blend3 fn periodic_corner_drop
+pub fn periodic_corner_drop
+pub struct EndCornerTopologyEnv : all_eu_solvers corner k pseudo solver_eu_solvers solvers target
+blend3 fn lookup
+pub fn lookup
+blend3 fn srf
+pub fn srf
+blend3 impl FilletCorner::filleted_eu
+pub impl FilletCorner::filleted_eu
+above impl FilletCorner::make_4x3_corner_topology
+above impl FilletCorner::make_open_corner_topology
+above impl FilletCorner::make_degenerate_corner_topology
+methods blend4
+module blend::fillet_corner::topology::end_face_mitre blend4
+above impl FilletCorner::make_end_face_mitre_topology
+methods blend4
+module blend::fillet_corner::topology::end_smooth blend3 blend2
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_executive::session::SolverObject
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+blend2 const OP
+pub const OP
+pub struct EndAtSmoothTopologyEnv : corner k pseudo solver_eu_solver solvers target
+blend2 struct EndAt
+pub struct EndAt
+pub struct EndAt : blended crease_rad faces fil_eu onto radius tangent tangent_cos tol_3d vertex
+blend2 fn end_cap
+pub fn end_cap
+blend2 fn is_crease_at
+blend2 const NO_BLEND_FACE
+pub const NO_BLEND_FACE
+pub impl FilletCorner::push_end_cap_loop
+pub impl FilletCorner::split_smooth_end_at_step_face
+blend2 struct StepEdgeHit
+pub struct StepEdgeHit
+blend2 impl SolutionObject for StepEdgeHit
+blend2 struct StepWallCrossing
+pub struct StepWallCrossing
+pub struct StepWallCrossing : cap_edge_index e_wall p_cross side_cap_edge step_face t_rib_cross t_wall_corner t_wall_cross wall_b_spline wall_face
+blend2 fn plane_normal_at
+pub fn plane_normal_at
+blend2 fn find_step_wall_crossing
+pub fn find_step_wall_crossing
+blend2 fn split_rib_uv_curve
+pub fn split_rib_uv_curve
+blend2 fn build_split_rib_edge
+pub fn build_split_rib_edge
+pub fn end_cap_surface
+blend2 fn cap_plane_through
+pub fn cap_plane_through
+methods blend3
+module blend::fillet_corner::topology::join blend4 blend
+pub struct JoinTopologyEnv : corner k pseudo solver_eu_solvers solvers target
+pub enum JoinTopology : blend builds kind
+pub fn unequal_blends
+pub fn seam_point_farthest_from_plane
+above impl FilletCorner::make_join_topology
+above impl FilletCorner::join_rail_misses_side_edge
+methods blend4
+module blend::fillet_corner::topology::join::tests blend
+module blend::fillet_corner::topology::mixed blend4 blend2
+from blend4 super::Nx2TopologyEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend2 const NO_GEOM_SOLVER
+pub const NO_GEOM_SOLVER
+above impl FilletCorner::make_mixed_topology
+methods blend4
+module blend::fillet_corner::topology::mixed_3x2 blend4 blend
+pub struct Mixed3x2TopologyEnv : corner extended_surfaces k pseudo solver_ids solvers target
+pub fn cross_uses_convex_fillet
+above impl FilletCorner::make_3x2_mixed_corner_topology
+methods blend4
+module blend::fillet_corner::topology::mixed_3x2::tests blend
+module blend::fillet_corner::topology::nx1_end blend4 blend2 blend3 blend
+from blend4 crate::blend::blend_corner::rollover::SeamEnd
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_executive::session::SolverObject
+from blend3 crate::blend::fillet_solver::edge_section::edge_section
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 crate::blend::fillet_standard_solver::p1::VariableRadiusFs
+blend2 const OP
+pub const OP
+blend2 fn invalid
+pub fn invalid
+blend2 fn run_into
+pub fn run_into
+blend2 fn without_vertex
+pub fn without_vertex
+blend2 fn edge_of
+pub fn edge_of
+blend2 fn need
+pub fn need
+blend2 fn cylindrical_end_wall
+pub fn cylindrical_end_wall
+blend2 fn optional_cylinder_proof
+pub fn optional_cylinder_proof
+blend2 fn cylindrical_end_wall_proof
+blend2 fn tangent_end_extension_sides
+pub fn tangent_end_extension_sides
+blend2 fn constant_trim_coordinates
+pub fn constant_trim_coordinates
+blend2 fn opposite_end_has_own_plane
+pub fn opposite_end_has_own_plane
+blend2 fn face_holds_edge
+pub fn face_holds_edge
+blend2 fn continued_face_holds_edge
+blend2 fn edge_leaves_in_face
+pub fn edge_leaves_in_face
+blend2 struct TurnedBack
+pub struct TurnedBack : edge face far
+blend2 fn rolled_rail_turns_back
+pub fn rolled_rail_turns_back
+blend2 struct SegmentFrame
+pub struct SegmentFrame
+pub struct SegmentFrame : across along length tol w
+blend2 impl SegmentFrame::coords
+blend2 fn edge_clear_of_segment
+pub fn edge_clear_of_segment
+blend2 const CURVE_TOL
+pub const CURVE_TOL
+blend2 const DIR_TOL
+pub const DIR_TOL
+blend2 fn turns_back
+pub fn turns_back
+blend2 const TURNED_BACK_COS
+blend2 fn leaves_off_e
+pub fn leaves_off_e
+blend2 struct Cylinder
+pub struct Cylinder
+pub struct Cylinder : axis origin radius
+blend2 impl Cylinder::holds_segment
+pub impl Cylinder::holds_segment
+blend2 fn cylinder_of
+pub fn cylinder_of
+blend2 fn tangent_leaving
+pub fn tangent_leaving
+blend2 fn turned_back_vertex
+pub fn turned_back_vertex
+blend2 fn cap_boundary_vertex_exists
+pub fn cap_boundary_vertex_exists
+blend2 fn split_rolled_cap
+pub fn split_rolled_cap
+pub struct Nx1End
+blend2 struct AcrossFace
+pub struct AcrossFace
+pub struct AcrossFace : face side
+blend2 fn tangent_leaving_vertex
+pub fn tangent_leaving_vertex
+blend2 fn squarest_end_face
+pub fn squarest_end_face
+blend2 fn rail_ends_on_end_face
+pub fn rail_ends_on_end_face
+blend2 struct Nx1GapCheck
+pub struct Nx1GapCheck : edge1 edge2 extended_face other_side_edgeuse
+blend2 struct SquareEndPastSeam
+pub struct SquareEndPastSeam
+pub struct SquareEndPastSeam : end_face middle pick wall
+blend2 fn square_end_past_seam
+pub fn square_end_past_seam
+blend2 struct RunsIntoEndFace
+pub struct RunsIntoEndFace : end_face middle on_edge on_end_face on_wall outward wall_end
+blend3 impl FilletCorner::place_run_into_end_face
+pub impl FilletCorner::place_run_into_end_face
+blend2 fn pseudo_edge
+pub fn pseudo_edge
+above impl FilletCorner::roll_over_seam_end
+above impl FilletCorner::finish_nx1_end
+methods blend4
+module blend::fillet_corner::topology::nx1_end::foot blend4
+module blend::fillet_corner::topology::nx1_end::reach blend3 blend2
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+blend2 struct EndExtension
+pub struct EndExtension
+pub struct EndExtension : distance face how sides
+pub fn reach_rail_ends
+pub fn a_rail_passes_over_the_closed_face
+module blend::fillet_corner::topology::nx1_end::tests blend
+module blend::fillet_corner::topology::swept_turn blend4 blend2
+from blend4 super::Nx2TopologyEnv
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+blend2 const CLASSIFIED
+pub const CLASSIFIED
+above impl FilletCorner::make_swept_topology
+methods blend4
+module blend::fillet_corner::topology::tests blend
+methods blend
+module blend::fillet_custom_solver blend3 blend1 blend
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend2 crate::blend::fillet_intersector::FilletSolverOps as IntersectorOps
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+blend1 const OP
+pub const OP
+blend1 const OP_EIFFEL_INIT
+pub const OP_EIFFEL_INIT
+blend1 const OP_EIFFEL_JAC
+pub const OP_EIFFEL_JAC
+blend1 const OP_SECANT_INIT
+pub const OP_SECANT_INIT
+blend1 const OP_SECANT_JAC
+pub const OP_SECANT_JAC
+blend1 const OP_CREATE
+blend1 const ONE_DERIVATIVE
+pub const ONE_DERIVATIVE
+blend1 const ANALYTIC_TOL
+blend1 const ANALYTIC_SAMPLES
+blend1 enum SurfaceId
+pub enum SurfaceId : 0
+blend1 struct OffsetSurface
+pub struct OffsetSurface : base_id surface
+blend1 impl OffsetSurface::new
+blend1 impl OffsetSurface::base_surface
+blend1 impl OffsetSurface::offset_distance
+blend1 impl OffsetSurface::set_offset_distance
+blend1 impl OffsetSurface::set_allow_extension
+blend1 fn offset_evaluate_point
+pub fn offset_evaluate_point
+blend1 fn offset_natural_uv_domain
+pub fn offset_natural_uv_domain
+blend1 fn offset_evaluate_1st
+pub fn offset_evaluate_1st
+blend1 fn offset_evaluate_2nd
+pub fn offset_evaluate_2nd
+blend1 fn offset_compute_inward_vector
+pub fn offset_compute_inward_vector
+blend1 fn offset_local_point_solve
+pub fn offset_local_point_solve
+blend1 fn surface_global_point_solve
+pub fn surface_global_point_solve
+blend1 fn unique_surface_foot
+pub fn unique_surface_foot
+blend1 fn face_owner
+pub fn face_owner
+pub struct ConstantRadiusAssistedFs : fillet_radii plain solver
+blend1 struct JacobianLoad
+pub struct JacobianLoad : rail_index surf1_offset surf2_offset surface1 surface2 x
+blend1 struct InitialValues
+pub struct InitialValues : surface2_index surface2_rail
+blend1 fn x_at
+pub fn x_at
+blend1 fn set_f
+pub fn set_f
+blend1 fn get_f
+pub fn get_f
+blend1 fn set_j
+pub fn set_j
+blend1 fn checked_add
+pub fn checked_add
+blend1 fn surface_offset
+pub fn surface_offset
+blend1 struct InitialSetup
+pub struct InitialSetup
+pub struct InitialSetup : domain1 domain2 normal1 normal2 plane_normal plane_orig surface2_rail uv1 uv2
+blend1 fn store_initial_values
+pub fn store_initial_values
+blend1 fn drop_vector
+pub fn drop_vector
+pub struct EiffelTowerFs : base
+blend1 struct EiffelTowerCrossSectionFsg
+blend1 fn cross_section
+pub fn cross_section
+blend1 impl EiffelTowerCrossSectionFsg::new
+blend1 impl EiffelTowerCrossSectionFsg::create_surface
+module blend::fillet_custom_solver::tests blend
+module blend::fillet_exact blend4 blend1 blend2 blend
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+blend2 fn bending_toward_ball
+pub fn bending_toward_ball
+blend2 struct Bending
+pub struct Bending
+pub struct Bending : k_max k_min
+blend2 fn focal_offset
+pub fn focal_offset
+blend2 fn edge_match
+pub fn edge_match
+blend2 const EDGE_STATIONS
+blend2 fn contact_uv
+pub fn contact_uv
+blend2 fn focal_at
+pub fn focal_at
+blend2 enum EdgeMatch
+pub enum EdgeMatch
+pub enum EdgeMatch : 0
+blend2 fn pair_plane_of_edge
+pub fn pair_plane_of_edge
+blend2 fn circle_spine_station
+blend2 struct CollapsedOffset
+pub struct CollapsedOffset : partial radius
+blend2 enum CollapsedBallZone
+pub enum CollapsedBallZone : 0
+blend2 fn touches_at_one_point
+pub fn touches_at_one_point
+blend2 fn fixed_centre
+pub fn fixed_centre
+blend2 fn side_faces_crossed
+pub fn side_faces_crossed
+blend2 fn faces_hold
+pub fn faces_hold
+blend2 fn round_of_one_radius
+pub fn round_of_one_radius
+blend2 fn offset_collapses_by_definition
+pub fn offset_collapses_by_definition
+blend2 fn narrower_than_the_ball_by_definition
+pub fn narrower_than_the_ball_by_definition
+blend2 struct PastAnEnd
+pub struct PastAnEnd : at radius
+blend2 struct TangentLine
+pub struct TangentLine
+pub struct TangentLine : dir length vertex
+blend2 fn ball_on_line
+pub fn ball_on_line
+blend2 struct RailBelowResolution
+pub struct RailBelowResolution : chord fit past_axis point_size resolution
+blend2 fn meridian_line
+pub fn meridian_line
+blend2 const PLACEMENT_ROUNDING_ULPS
+pub const PLACEMENT_ROUNDING_ULPS
+blend2 fn foot_on
+pub fn foot_on
+blend2 fn end_runs_on
+pub fn end_runs_on
+blend2 const OP_CIRCLE_CHORD
+pub const OP_CIRCLE_CHORD
+module blend::fillet_exact::past_end blend1 blend
+pub type Box3
+pub type Piece
+pub type IVec
+pub fn ivec
+pub fn idot
+pub enum FaceChart
+pub enum FaceChart : u v
+pub impl FaceChart::plane
+pub impl FaceChart::cylinder
+pub impl FaceChart::coordinates
+pub fn cos_sin
+pub fn offset_value
+pub fn meets
+pub fn every_ball_on_face_past_plane
+pub fn every_ball_over_pieces
+module blend::fillet_exact::past_end::tests blend
+module blend::fillet_exact::spine_geom blend4
+module blend::fillet_exact::tests blend
+module blend::fillet_executive blend1 blend2 blend3 blend4 blend5 blend6 blend
+module blend::fillet_executive::api blend6 blend4 blend
+from blend5 super::session::FilletSession
+pub const OP
+pub fn failing_as_a_whole
+pub fn keeping_a_solid_closed
+pub fn no_edges
+pub enum AllEdgeSolver
+blend4 fn create_face_from_surface
+pub enum FilletSurfaceArg : body face
+pub enum BaseBrep
+module blend::fillet_executive::api::tests blend
+module blend::fillet_executive::p1 blend5 blend1 blend2 blend3 blend
+from blend2 crate::blend::fillet_executive::p3::ErrorInfo
+from blend2 crate::blend::fillet_executive::p3::ExecutionOptions
+from blend5 crate::blend::fillet_executive::p3::ExecutiveAccess
+from blend3 crate::blend::fillet_executive::p3::FilletExecutive
+blend2 const OP_NOTE
+pub const OP_NOTE
+blend2 const NO_CORNER_ENTRY
+pub const NO_CORNER_ENTRY
+blend2 fn edge_curve
+pub fn edge_curve
+blend2 fn edge_curve_mut
+pub fn edge_curve_mut
+blend2 const TBLOCK_SIZE
+blend2 fn tblock_text
+pub fn tblock_text
+blend2 fn add_unique
+blend2 impl ErrorInfo<O>::new
+blend2 impl ErrorInfo<O>::note_error
+blend2 impl ErrorInfo<O>::note_edge_error
+blend2 impl ErrorInfo<O>::note_vertex_error
+blend2 impl ErrorInfo<O>::note_merge_error
+blend2 impl ErrorInfo<O>::note_corner_error
+blend2 impl ErrorInfo<O>::note_fillet_edge_error
+blend2 impl ErrorInfo<O>::note_intersection_error
+blend2 struct ExecutiveObjects
+pub struct ExecutiveObjects : edge_attribute executive pseudo_brep
+blend3 impl FilletExecutive<O>::new
+above impl FilletExecutive<O>::load_fillet_solver
+blend3 impl FilletExecutive<O>::add_fillet_surface_generator
+blend3 impl FilletExecutive<O>::remove_from_topo_edges
+blend3 impl FilletExecutive<O>::set_do_global_merge
+blend3 impl FilletExecutive<O>::set_do_trimming
+blend3 impl FilletExecutive<O>::set_mark_corner_patches
+blend3 impl FilletExecutive<O>::set_overflow_first
+blend3 impl FilletExecutive<O>::add_earlier_pass_face
+blend3 impl FilletExecutive<O>::is_earlier_pass_face
+blend3 impl FilletExecutive<O>::set_classify_only
+blend3 impl FilletExecutive<O>::set_roll_over_pass
+blend3 impl FilletExecutive<O>::overflow_edges
+blend3 impl FilletExecutive<O>::mitred_edges
+blend3 impl FilletExecutive<O>::set_self_intersection_handler
+blend3 impl FilletExecutive<O>::fillet_corner_of_vertex
+blend3 impl FilletExecutive<O>::fillet_solver_of_edgeuse
+above impl FilletExecutive<O>::fillet_solver_of_edge
+blend3 impl FilletExecutive<O>::fillet_solver_of_edge_with
+above impl FilletExecutive<O>::note_fillet_error
+blend3 impl FilletExecutive<O>::note_fillet_edge
+blend3 impl FilletExecutive<O>::note_fillet_merge_error
+blend3 impl FilletExecutive<O>::note_fillet_corner_error
+blend3 impl FilletExecutive<O>::note_fillet_intersection_error
+blend2 enum CornerCreation
+pub enum CornerCreation : 0 cause comment error fit fit_edge location refusal
+blend3 impl FilletExecutive<O>::create_fillet_corners
+blend3 impl FilletExecutive<O>::create_fillet_corners_recording_vertex_errors
+blend3 impl FilletExecutive<O>::set_bevel_corner
+above impl FilletExecutive<O>::create_smooth_edge_sequence
+blend2 fn eval_first_deriv
+pub fn eval_first_deriv
+blend2 fn curve_as_bspline
+pub fn curve_as_bspline
+blend2 fn remove_topo_edges
+blend2 fn remove_topo_edges_with_notifications
+pub fn remove_topo_edges_with_notifications
+module blend::fillet_executive::p1::tests blend
+module blend::fillet_executive::p2 blend5 blend2 blend3 blend
+from blend5 crate::blend::fillet_executive::p1::SmoothSequenceAccess
+from blend5 crate::blend::fillet_executive::p1::SolverLoadingAccess
+from blend5 crate::blend::fillet_executive::p3::ExecutiveAccess
+from blend3 crate::blend::fillet_executive::p3::FilletExecutive
+blend2 const GN_INVALID
+pub const GN_INVALID
+blend2 const OP
+pub const OP
+blend2 fn null_defect
+pub fn null_defect
+blend2 const CORNERS_BUILT
+pub const CORNERS_BUILT
+blend2 const RAIL_EDGES
+pub const RAIL_EDGES
+blend2 const FILLET_EDGES_BUILT
+pub const FILLET_EDGES_BUILT
+blend2 fn invalid
+pub fn invalid
+blend2 fn deg_to_rad
+pub fn deg_to_rad
+blend2 fn law_evaluate
+pub fn law_evaluate
+blend2 enum SolverSpec
+pub enum SolverSpec : ang_tol ang_tol_rad approx_tol edgeuse guesses law orientations radii radius reverse reverse_trim second_radius surfaces tan_tol tan_tol_rad tolerance trim_type
+blend2 struct RunOn
+pub struct RunOn : edge flipped source
+blend2 struct FilletParameters
+pub struct FilletParameters : ang_tol_deg approx_tol brep continuity edges radius_types radius_values second_radii tan_tol_deg thumbweight var_rad_laws xsect_tol xsect_types
+blend2 const TOL_FACTOR
+pub const TOL_FACTOR
+blend2 fn single
+pub fn single
+above impl FilletExecutive<O>::check_edges_are_in_brep
+blend3 impl FilletExecutive<O>::reset_parameter_state
+pub impl FilletExecutive<O>::reset_parameter_state
+above impl FilletExecutive<O>::set_fillet_parameters
+above impl FilletExecutive<O>::do_surface_filleting
+above impl FilletExecutive<O>::do_surface_filleting_body
+above impl FilletExecutive<O>::surface_fillet_body
+above impl FilletExecutive<O>::trim_surface_fillets
+above impl FilletExecutive<O>::set_fillet_brep_edge_map
+above impl FilletExecutive<O>::process_smooth_edge_sequences
+above impl FilletExecutive<O>::process_smooth_edge_sequences_narrow
+above impl FilletExecutive<O>::collect_tangent_edge_sequence
+above impl FilletExecutive<O>::collect_tangent_edge_sequence_narrow
+above impl FilletExecutive<O>::collect_tangent_edge_sequence_indexed
+pub struct SmoothSolverIndex
+pub struct SmoothSolverIndex : live_count
+pub impl SmoothSolverIndex<O>::new
+blend2 struct SurfaceFilletOptions
+pub struct SurfaceFilletOptions : base_trim_type complement mirror trim_type xsect_accuracy xsect_type
+blend2 impl Default for SurfaceFilletOptions
+blend2 fn uv
+pub fn uv
+blend3 struct DirectTemporaryRadiusChange
+blend3 impl Default for DirectTemporaryRadiusChange
+blend3 impl DirectTemporaryRadiusChange::new
+blend3 impl DirectTemporaryRadiusChange::set_up
+blend3 impl DirectTemporaryRadiusChange::revert
+methods blend5
+module blend::fillet_executive::p2::tests blend
+methods blend
+module blend::fillet_executive::p3 blend5 blend1 blend2 blend3 blend
+from blend2 crate::blend::fillet_corner::p1::keeping_cause
+from blend2 crate::blend::fillet_executive::p1::ExecutiveObjects
+from blend2 crate::blend::fillet_executive::session::ball_regular::BallCheck
+from blend2 crate::blend::fillet_executive::session::ball_regular::BallStation
+from blend2 crate::blend::fillet_solver::p5::RailsFit
+blend2 const OP
+pub const OP
+blend2 fn smos_max
+pub fn smos_max
+blend2 fn failure
+pub fn failure
+blend2 fn no_target
+pub fn no_target
+blend2 fn invalid
+pub fn invalid
+blend2 fn gathered_both_sides
+pub fn gathered_both_sides
+blend2 fn ignore
+pub fn ignore
+blend2 fn caught
+pub fn caught
+blend2 fn caught_but_refusal
+pub fn caught_but_refusal
+blend2 fn rail_ends_crossed
+pub fn rail_ends_crossed
+blend2 fn failure_after
+pub fn failure_after
+blend2 struct ErrorInfo
+pub struct ErrorInfo : code comment corner_cause corner_type curves edge edge_type edges end_face entity_name executive fillet_vertices location no_room no_room_without_site side_face status surfaces vertex
+blend2 impl Default for ErrorInfo<O>
+blend2 impl ErrorInfo<O>::assign
+pub impl ErrorInfo<O>::assign
+blend2 impl ErrorInfo<O>::no_room_reason
+blend2 impl ErrorInfo<O>::unsupported_corner_cause
+blend2 struct ExecutionOptions
+pub struct ExecutionOptions : classification global_merge keep_in_fills piecewise_merge topology_insertion trimming
+blend2 impl Default for ExecutionOptions
+blend2 enum VertexEntry
+pub enum VertexEntry : 0
+blend3 trait OriginalSurfaceTrimAccess
+pub struct IndexedOriginalTrim
+blend3 struct FilletExecutive
+pub struct FilletExecutive : classify_only cliff_overflow concave_overflow_trim continued_cliffs corners earlier_pass_faces edge_attribute edgeuse_solver_map end_runs error fan_split_points fillet filleted_vertices fit_edge fit_kind fit_open_limit fit_radius fit_setback initialized intersection_edges intersection_vertices intersector keep_edges law_sequence_edges mark_corner_patches mitred_edges open_ends options overflow_edges overflow_end_pairs overflow_first polygons_at_their_limit polygons_near_their_limit pseudo_brep rail_retry roll_over_pass rollover_adjusting seam_split self_intersection_handler solvers split_ends_at_notches surface_generators target tolerance_factor took_concave_overflow_trim topo_edges vertex_corner_map
+blend2 struct RailRetry
+pub struct RailRetry : edge error fit_setback rail
+blend3 impl FilletExecutive<O>::note_fit_radius
+blend3 impl FilletExecutive<O>::fit_open_limit
+blend3 impl FilletExecutive<O>::fit_size
+blend2 struct OpenEnd
+pub struct OpenEnd : end_face section solver vertex
+blend2 struct CornerView
+pub struct CornerView : corner_type name vertex
+blend2 struct TopoEdgeView
+pub struct TopoEdgeView : brep_edge has_curve on_edge
+blend2 struct StitchAttempt
+pub struct StitchAttempt : lamina max_edge_gap max_vertex_gap status stitched
+blend2 impl StitchAttempt::from_stitch
+blend2 struct ContextMark
+blend2 struct BandFit
+pub struct BandFit : at edge face kind size
+blend2 struct EndRun
+pub struct EndRun : clear fit into_material
+blend2 struct FaceFit
+pub struct FaceFit : at face kind size smooth_bound
+blend2 struct SolverCut
+pub struct SolverCut : chamfer edge radius setback
+blend2 struct SolverFit
+pub struct SolverFit : edge fit_margin offsets tolerance
+blend2 struct StitchSettings
+pub struct StitchSettings : do_region_nesting fast_edge_compare ignore_problems making_manifold_solid remove_laminar_slivers split_edges_with_vertices squeeze_small_edges validate_result
+blend2 impl Default for StitchSettings
+above impl FilletExecutive<O>::do_fillet
+blend3 impl FilletExecutive<O>::record_corner_failure
+pub impl FilletExecutive<O>::record_corner_failure
+blend3 impl FilletExecutive<O>::note_corner_failure
+pub impl FilletExecutive<O>::note_corner_failure
+blend3 impl FilletExecutive<O>::record_solver_failure
+pub impl FilletExecutive<O>::record_solver_failure
+above impl FilletExecutive<O>::create_corner_vertices
+above impl FilletExecutive<O>::corner_vertex_failure
+above impl FilletExecutive<O>::adjust_corner_topology
+above impl FilletExecutive<O>::calculate_solver_geometry
+above impl FilletExecutive<O>::refuse_unseeded_round_past_its_faces
+above impl FilletExecutive<O>::refuse_blends_larger_than_faces
+above impl FilletExecutive<O>::choose_cliff_overflow
+above impl FilletExecutive<O>::overflows_meet_at_a_corner
+above impl FilletExecutive<O>::refuse_face_consuming_blends
+above impl FilletExecutive<O>::refuse_polygons_taken_whole
+above impl FilletExecutive<O>::note_fit_on_its_faces
+above impl FilletExecutive<O>::refuse_corner_past_its_face
+above impl FilletExecutive<O>::refuse_run_on_into_the_part
+above impl FilletExecutive<O>::refuse_end_short_of_its_face
+above impl FilletExecutive<O>::refuse_rollover_past_its_fit
+above impl FilletExecutive<O>::refuse_end_run_not_built
+above impl FilletExecutive<O>::failure_is_at
+above impl FilletExecutive<O>::refuse_corner_past_its_fit
+above impl FilletExecutive<O>::refuse_overlapping_bands
+above impl FilletExecutive<O>::ease_set_back_sections
+blend3 impl FilletExecutive<O>::record_no_room
+pub impl FilletExecutive<O>::record_no_room
+above impl FilletExecutive<O>::calculate_corner_edges
+above impl FilletExecutive<O>::trim_solver_rails
+above impl FilletExecutive<O>::preview_fillet_geometry
+above impl FilletExecutive<O>::classify_solver_rails
+above impl FilletExecutive<O>::classify_solver_rails_with_adjusted
+above impl FilletExecutive<O>::build_fillet_faces
+above impl FilletExecutive<O>::stitch_fillet_faces
+above impl FilletExecutive<O>::note_open_fit
+above impl FilletExecutive<O>::open_fit
+above impl FilletExecutive<O>::refuse_blends_breaking_through
+above impl FilletExecutive<O>::note_fit_on_face
+above impl FilletExecutive<O>::refuse_irregular_balls
+above impl FilletExecutive<O>::refuse_rails_below_resolution
+above impl FilletExecutive<O>::least_rail_below_resolution
+blend3 impl FilletExecutive<O>::refuse_held_rail
+pub impl FilletExecutive<O>::refuse_held_rail
+blend3 impl FilletExecutive<O>::refuse_rail_below_resolution
+pub impl FilletExecutive<O>::refuse_rail_below_resolution
+above impl FilletExecutive<O>::refuse_collapsed_offsets
+above impl FilletExecutive<O>::note_past_end_fit
+above impl FilletExecutive<O>::refuse_balls_past_an_end
+above impl FilletExecutive<O>::refuse_rolled_ends_unbuilt
+above impl FilletExecutive<O>::refuse_blends_cutting_the_part
+above impl FilletExecutive<O>::create_fillet_brep
+above impl FilletExecutive<O>::shrink_fillet_faces
+above impl FilletExecutive<O>::do_filleting
+above impl FilletExecutive<O>::insert_intersection_topology
+above impl FilletExecutive<O>::merge_fillet
+blend3 impl FilletExecutive<O>::select_original_surfaces
+above impl FilletExecutive<O>::delete_original_surface_faces
+above impl FilletExecutive<O>::tag_and_merge_fillet_faces
+above impl FilletExecutive<O>::finish_merged_fillet
+above impl FilletExecutive<O>::trim_and_merge
+methods blend5
+module blend::fillet_executive::p3_tests blend
+methods blend
+module blend::fillet_executive::session blend5 blend1 blend2 blend3 blend4 blend
+from blend2 super::p1::CornerCreation
+from blend2 super::p1::ExecutiveObjects
+from blend5 super::p1::SolverLoadingAccess
+from blend5 super::p2::EdgeMapAccess
+from blend2 super::p2::FilletParameters
+from blend5 super::p2::FilletParametersAccess
+from blend2 super::p2::RunOn
+from blend2 super::p2::SolverSpec
+from blend2 super::p3::BandFit
+from blend5 super::p3::BrepCreationAccess
+from blend5 super::p3::CornerAdjustmentAccess
+from blend5 super::p3::CornerEdgeAccess
+from blend5 super::p3::CornerVertexAccess
+from blend2 super::p3::CornerView
+from blend2 super::p3::ErrorInfo
+from blend5 super::p3::FaceConstructionAccess
+from blend5 super::p3::FaceShrinkAccess
+from blend5 super::p3::FaceStitchAccess
+from blend3 super::p3::FilletExecutive
+from blend2 super::p3::OpenEnd
+from blend5 super::p3::RailClassificationAccess
+from blend5 super::p3::RailTrimAccess
+from blend5 super::p3::SolverGeometryAccess
+from blend2 super::p3::StitchAttempt
+from blend2 super::p3::VertexEntry
+from blend2 crate::blend::fillet_corner::p1::EndRibDrop
+from blend3 crate::blend::fillet_corner::p1::LawIntervalSolvers
+from blend3 crate::blend::fillet_corner::p3::CornerPatchEnv
+from blend3 crate::blend::fillet_corner::p3::CornerSolverStore
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend4 crate::blend::fillet_corner::p3::Nx2AdjustContext
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_geom::p3::SplitCorners
+from blend2 crate::blend::fillet_geom::p4::rail_crossing_nearest
+from blend3 crate::blend::fillet_geom::p5::FilletEdgeContext
+from blend3 crate::blend::fillet_solver::curve_blend_sih::MakeCurveBlendSih
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 crate::blend::fillet_solver::p4::FilletGeometryContext
+from blend3 crate::blend::fillet_standard_solver::p1::constant_radius_from_edgeuse
+from blend3 crate::blend::fillet_standard_solver::p1::ConstantDistanceFs
+from blend3 crate::blend::fillet_standard_solver::p1::ConstantRadiusFs
+from blend3 crate::blend::fillet_standard_solver::p1::SurfaceSurfaceFs
+from blend3 crate::blend::fillet_standard_solver::p1::VariableRadiusFs
+from blend2 trim_at_creases::straight_seam
+blend2 thread_local!
+blend2 fn open_chains_held_stationwise
+blend2 fn with_open_chains_one_offset
+blend2 fn open_chains_one_offset
+pub fn open_chains_one_offset
+blend2 fn note_open_chain_stationwise
+pub fn note_open_chain_stationwise
+from blend2 original_trim::OriginalSurfaceDeletion
+from blend2 original_trim::OriginalSurfaceSelection
+blend2 const OP
+pub const OP
+blend2 const BAND_CHAIN_TANGENCY
+blend2 fn invalid
+pub fn invalid
+blend2 const SOLVER_OF_BLENDED_EDGEUSE
+pub const SOLVER_OF_BLENDED_EDGEUSE
+blend2 const GAP_EXTENSION_SET_TOGETHER
+pub const GAP_EXTENSION_SET_TOGETHER
+blend2 const JOIN_EDGEUSES
+pub const JOIN_EDGEUSES
+blend2 const SOLVER_ON_ITS_EDGEUSE
+pub const SOLVER_ON_ITS_EDGEUSE
+blend2 const CORNER_OF_ITS_ID
+pub const CORNER_OF_ITS_ID
+blend2 fn null_defect
+pub fn null_defect
+blend2 fn defect
+pub fn defect
+blend2 fn edgeuse_without_edge
+pub fn edgeuse_without_edge
+blend2 fn edge_without_curve
+pub fn edge_without_curve
+blend2 enum FilletObject
+pub enum FilletObject : 0 1
+blend2 impl ClassObject for FilletObject
+blend2 impl SolutionObject for FilletObject
+blend2 trait OfFilletObject
+blend2 fn target_entity
+blend2 impl OfFilletObject for TargetEdge
+blend2 impl OfFilletObject for TargetFace
+blend2 impl OfFilletObject for TargetVertex
+blend3 enum SolverObject
+pub enum SolverObject : 0
+blend3 impl SolverObject::base
+blend3 impl SolverObject::solver_type
+blend3 impl SolverObject::constant_offsets
+blend3 impl SolverObject::base_mut
+blend2 struct SecondBase
+pub struct SecondBase
+pub struct SecondBase : body intersector serial
+blend2 type CleanupKeptEdges
+pub type CleanupKeptEdges
+blend2 enum ChamferMeasure
+pub enum ChamferMeasure
+pub struct SessionObjects
+pub struct SessionObjects : attributes corners intermediate merge_attributes notification_records pseudo solvers target target_serial
+pub impl SessionObjects<'_>::intermediate_identity
+pub fn live_solver_ops
+blend3 impl LawIntervalSolvers for Option<SolverObject>
+pub struct SweptSessionSolvers
+pub struct SetbackSessionSolvers
+blend3 fn note_setback_refusal
+pub fn note_setback_refusal
+blend3 fn note_end_face_mitre_refusal
+pub fn note_end_face_mitre_refusal
+blend2 fn setback_refused
+pub fn setback_refused
+pub struct SessionSolvers
+blend3 fn end_running_on_past_end_face
+pub fn end_running_on_past_end_face
+blend3 struct SessionSplitCorners
+pub struct SessionSplitCorners
+blend3 fn session_corner_of_vertex
+pub fn session_corner_of_vertex
+blend3 impl SplitCorners for SessionSplitCorners<'_>
+pub struct SessionNx2Adjust
+blend3 struct SessionGeometryContext
+pub struct SessionGeometryContext
+pub struct SessionGeometryContext : after before corners current executive
+blend3 impl crate::blend::fillet_solver::p1::ExtensionCorners for SessionGeometryContext<'_>
+blend3 impl SplitCorners for SessionGeometryContext<'_>
+blend3 impl SessionGeometryContext<'_>::corner
+blend3 impl FilletGeometryContext for SessionGeometryContext<'_>
+blend3 type CornerNote
+pub type CornerNote
+pub struct SessionEdgeLookup
+pub struct SessionCornerEdgeContext
+blend2 fn executive_error_object
+blend2 fn executive_solver_error_object
+blend2 fn replay_solver_error
+pub fn replay_solver_error
+blend2 fn replay_corner_error
+pub fn replay_corner_error
+pub struct FilletSession : executive objects riser_trace_times
+blend2 fn seed_body_attributes
+pub fn seed_body_attributes
+blend2 fn body_attributes
+pub fn body_attributes
+pub impl FilletSession<'target>::test_riser_event
+pub impl FilletSession<'target>::test_ordinary_corners_entered
+pub impl FilletSession<'target>::step_end_pairs
+blend2 const OP_NOTE_OPEN_END
+pub const OP_NOTE_OPEN_END
+blend2 type SolverRails
+pub type SolverRails
+blend2 struct FilletPatchStitchCallback
+pub struct FilletPatchStitchCallback
+pub struct FilletPatchStitchCallback : patch_faces
+blend2 enum PatchSide
+pub enum PatchSide
+blend2 impl FilletPatchStitchCallback::side_of
+blend2 impl StitchCallback for FilletPatchStitchCallback
+blend3 struct SessionRollOver
+pub struct SessionRollOver
+pub struct SessionRollOver : corners executive extended
+blend3 impl SessionRollOver<'_>::classification
+blend3 impl crate::blend::fillet_solver::p5::RailClassificationContext for SessionRollOver<'_>
+blend2 struct PastRunEnd
+pub struct PastRunEnd
+pub struct PastRunEnd : end kept on_rail other_end sample
+blend2 fn inside_band_past_run_end
+pub fn inside_band_past_run_end
+blend2 fn past_free_end
+pub fn past_free_end
+blend2 fn near_free_end
+pub fn near_free_end
+blend2 struct CornerWedge
+pub struct CornerWedge
+pub struct CornerWedge : edge_curves face others rails
+blend2 fn inside_corner_wedge
+pub fn inside_corner_wedge
+blend2 fn band_defect
+pub fn band_defect
+blend2 const RUN_EDGE_GATHERED
+pub const RUN_EDGE_GATHERED
+blend2 enum FootOnRun
+pub enum FootOnRun
+pub enum FootOnRun : edge parameter point
+blend2 fn foot_on_run
+pub fn foot_on_run
+blend2 fn drop_onto_edge
+pub fn drop_onto_edge
+blend2 fn sample_off_face
+pub fn sample_off_face
+blend2 fn control_hull_box
+pub fn control_hull_box
+blend2 fn band_hull_box
+pub fn band_hull_box
+blend2 fn distance_upper
+pub fn distance_upper
+blend2 fn piece_hull_box
+pub fn piece_hull_box
+blend2 fn aabb_distance_lower
+pub fn aabb_distance_lower
+blend2 fn aabb_point_distance_lower
+pub fn aabb_point_distance_lower
+blend2 fn is_exact_line_segment
+blend2 fn band_reach_bound
+pub fn band_reach_bound
+blend2 fn hull_of
+blend2 fn edge_hull_box
+pub fn edge_hull_box
+blend2 fn runs_on_across_seams
+blend2 const NX1_CUSP_SIDE_EDGE
+pub const NX1_CUSP_SIDE_EDGE
+blend2 fn unclassified_corner
+pub fn unclassified_corner
+blend2 fn resolve_turn_choice
+pub fn resolve_turn_choice
+methods blend5
+module blend::fillet_executive::session::attribute_seed_tests blend
+module blend::fillet_executive::session::ball_regular blend4 blend2 blend3 blend
+from blend4 crate::blend::fillet_exact::ball_zone_state
+from blend3 crate::blend::fillet_executive::session::SolverObject
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+blend2 const OP
+pub const OP
+blend2 fn offset_surface_missing
+pub fn offset_surface_missing
+blend2 fn surfaces_checked
+pub fn surfaces_checked
+blend2 const STEPS
+pub const STEPS
+blend2 const BISECTIONS
+pub const BISECTIONS
+blend2 const LIMIT_SLACK
+pub const LIMIT_SLACK
+blend2 const RESOLUTION
+pub const RESOLUTION
+blend2 const MARGIN_SETTLED
+pub const MARGIN_SETTLED
+blend2 const REFINE_PROBES
+pub const REFINE_PROBES
+blend2 fn smos_max
+pub fn smos_max
+blend2 fn smos_min
+pub fn smos_min
+blend2 enum BallCheck
+blend2 struct BallStation
+pub struct BallStation : ball check enclosed fits law progress radius works
+blend2 impl Default for BallStation
+blend2 struct BallLaw
+pub struct BallLaw : ball c on_edge r
+pub fn ops_of
+blend2 struct FaceJet
+pub struct FaceJet
+pub struct FaceJet : edge n nu nuu nuv nv nvv s su suu suv sv svv
+blend2 fn d_at
+blend2 fn face_jet_at
+blend2 fn support_jet
+pub fn support_jet
+blend2 fn edge_curvature_toward_ball
+pub fn edge_curvature_toward_ball
+blend2 fn largest_curvature_toward_ball
+pub fn largest_curvature_toward_ball
+blend2 fn solve4
+pub fn solve4
+pub fn ball_section_at
+pub fn ball_zone
+pub fn ball_section_from
+blend2 struct Seeds
+pub struct Seeds
+blend2 type SeedKey
+pub type SeedKey
+blend2 impl Seeds::key
+pub impl Seeds::key
+blend2 impl Seeds::get
+pub impl Seeds::get
+blend2 impl Seeds::keep
+pub impl Seeds::keep
+blend2 struct Near
+pub struct Near
+pub struct Near : 0
+blend2 enum SectionSymmetry
+pub enum SectionSymmetry
+pub enum SectionSymmetry : axis center
+blend2 impl SectionSymmetry::transform_section
+pub impl SectionSymmetry::transform_section
+blend2 fn is_rotationally_invariant
+pub fn is_rotationally_invariant
+blend2 fn bspline_segment_on
+pub fn bspline_segment_on
+blend2 fn straight_nurb_direction
+pub fn straight_nurb_direction
+blend2 fn nurb_is_coaxial_circle
+pub fn nurb_is_coaxial_circle
+pub fn section_symmetry
+blend3 struct SymmetryDomains
+pub struct SymmetryDomains
+pub struct SymmetryDomains : checks
+blend2 enum FaceDomainCheck
+pub enum FaceDomainCheck
+pub enum FaceDomainCheck : domain du dv e f g inv_det natural_domain p_mid uv_mid
+above impl SymmetryDomains::try_new
+blend3 impl SymmetryDomains::contains
+pub impl SymmetryDomains::contains
+blend3 impl SymmetryDomains::contains_curve_enclosure
+pub impl SymmetryDomains::contains_curve_enclosure
+blend2 const DIP_DEPTH
+blend2 const DIP_STEPS
+blend2 const QUICK
+pub const QUICK
+blend2 const CLIMB
+pub const CLIMB
+blend2 const CLIMB_STEPS
+pub const CLIMB_STEPS
+blend2 const HALVINGS
+pub const HALVINGS
+blend2 const DIP_BISECTIONS
+pub const DIP_BISECTIONS
+blend2 struct DipTrial
+pub struct DipTrial
+pub struct DipTrial : centre good judged_not
+blend2 fn golden_least
+pub fn golden_least
+blend2 fn dips
+pub fn dips
+methods blend4
+module blend::fillet_executive::session::ball_regular::tests blend
+module blend::fillet_executive::session::band_cuts blend5 blend
+pub struct CachedEdge
+pub struct CachedFace
+pub struct BandCutCache
+pub type SectionInputs
+pub enum Operand
+pub enum SectionShape
+pub struct ConcaveFill
+pub struct ConcaveFill : centre dir edge faces radius rails span
+pub fn least_on_arc
+pub fn segment_enters_triangle
+pub impl ConcaveFill::covers
+pub struct Band
+pub struct Band : at dir phi rails shape span
+pub fn leave_foreign_sections_unjudged
+methods blend5
+module blend::fillet_executive::session::band_cuts::tests blend
+module blend::fillet_executive::session::blend_face_log blend5
+module blend::fillet_executive::session::classification blend1 blend3 blend
+pub struct Objects
+pub struct Objects : classified free pseudo second target
+pub impl Objects<'a>::new
+pub struct ObjectsMut
+pub struct ObjectsMut : free
+pub impl ObjectsMut<'a>::new
+blend3 struct Context
+pub struct Context
+pub struct Context : corners
+blend3 impl crate::blend::fillet_solver::p5::RailClassificationContext for Context<'_>
+module blend::fillet_executive::session::classification::tests blend
+module blend::fillet_executive::session::cliff_overflow blend5 blend2 blend3
+from blend3 super::FilletExecutive
+from blend5 super::FilletSession
+from blend5 super::SessionObjects
+from blend3 super::SolverObject
+from blend5 crate::blend::fillet_executive::p3::SolverGeometryAccess
+blend2 const OP
+pub const OP
+blend2 fn null_defect
+pub fn null_defect
+blend2 const SOLVER_EDGE
+pub const SOLVER_EDGE
+blend2 fn smos_max
+pub fn smos_max
+blend2 fn smos_min
+pub fn smos_min
+blend3 impl FilletExecutive<FilletObject>::note_trim_refusal
+pub impl FilletExecutive<FilletObject>::note_trim_refusal
+methods blend5
+module blend::fillet_executive::session::concave_nxn blend5
+methods blend5
+module blend::fillet_executive::session::corner_marks blend5
+module blend::fillet_executive::session::ease blend5 blend2 blend
+from blend5 super::live_solver_ops
+from blend5 super::SessionObjects
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+blend2 const OP
+blend2 fn stop
+pub fn stop
+blend2 fn missing
+pub fn missing
+blend2 fn missing_at
+pub fn missing_at
+blend2 fn not_bspline
+pub fn not_bspline
+blend2 fn defect
+pub fn defect
+blend2 fn null_defect
+pub fn null_defect
+blend2 const SOLVER_EDGES
+pub const SOLVER_EDGES
+blend2 const EVALUATED
+pub const EVALUATED
+blend2 fn bspline_curve
+pub fn bspline_curve
+blend2 fn arc_length_param
+pub fn arc_length_param
+module blend::fillet_executive::session::ease::tests blend
+module blend::fillet_executive::session::edge_refusals blend5
+module blend::fillet_executive::session::end_rib_knees blend5
+module blend::fillet_executive::session::finish blend5 blend
+pub const OP
+pub fn refusable
+pub fn is_missing_corner
+pub fn rooted_in
+pub fn step_failed
+pub fn step_failed_in
+pub struct OpenInput
+pub struct OpenInput : boundary faces
+pub type InputEdge
+pub type BoundaryPiece
+pub fn boundary_of
+pub fn on_one_of
+pub fn runs_along_one_of
+pub impl OpenInput::capture
+pub impl OpenInput::keeps_open_result
+pub struct FinishAccess
+pub struct FinishAccess : 0
+methods blend5
+module blend::fillet_executive::session::finish::ball_fit_tests blend
+module blend::fillet_executive::session::finish::open_input_tests blend
+module blend::fillet_executive::session::finish::pre_edit_tests blend
+module blend::fillet_executive::session::finish::separate_ends blend5 blend
+pub const OP
+pub fn without_group_fit
+module blend::fillet_executive::session::finish::separate_ends::tests blend
+module blend::fillet_executive::session::finish::stitch_identity_tests blend
+module blend::fillet_executive::session::fit_size blend5 blend
+pub const STEPS
+pub enum EdgeSpine
+pub impl EdgeSpine::from_surface
+pub impl EdgeSpine::distance_and_signed
+pub impl EdgeSpine::foot
+pub struct BallSearch
+pub fn root_between
+pub fn root_of_halvings
+pub struct Sizing
+pub type SectionThrough
+pub enum Support
+pub enum Support : 0 1 2
+pub fn circle_of
+pub fn support_of
+module blend::fillet_executive::session::fit_size::tests blend
+module blend::fillet_executive::session::insertion blend4 blend1 blend2 blend5 blend
+from blend2 super::invalid
+from blend2 super::ErrorInfo
+from blend2 super::FilletBrep
+from blend3 super::FilletCorner
+from blend2 super::FilletObject
+from blend5 super::FilletSession
+from blend3 super::SolverObject
+from blend4 crate::blend::fillet_executive::topology_changes::TopologyChangesAccess
+pub struct InsertionState : attributes corner_order corners curves edge_attribute error intermediate intersector notification_records pseudo solver_order solvers target target_serial
+blend5 impl FilletSession<'_>::with_insertion_geometry
+blend5 impl FilletSession<'_>::insertion_state
+blend2 fn edge_attribute_users
+blend2 fn has_edge_attribute
+blend2 struct FaceMarker
+blend2 impl FaceMarker::attribute
+blend2 impl FaceMarker::original_face
+blend2 impl FaceMarker::finish
+blend2 fn with_face_marker
+blend2 fn begin_face_marker
+pub fn begin_face_marker
+blend2 fn end_face_marker
+pub fn end_face_marker
+blend2 fn kept_domains
+pub fn kept_domains
+methods blend4
+module blend::fillet_executive::session::insertion::corner blend4 blend2
+from blend4 super::live::LiveGeometryInsertion
+from blend4 crate::blend::fillet_corner::p1::CornerInsertionContext
+from blend4 crate::blend::fillet_geom::p4::IntersectionTopologyContext
+blend2 const OP
+pub const OP
+pub impl LiveGeometryInsertion<'_>::insert_corner
+methods blend4
+module blend::fillet_executive::session::insertion::curves blend1 blend
+pub struct CurveBinding : identity instance slot
+pub struct OwnedCurve
+module blend::fillet_executive::session::insertion::curves::tests blend
+module blend::fillet_executive::session::insertion::geometry blend2 blend1 blend
+from blend2 super::super::FilletObject
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+pub fn invalid
+blend1 enum InsertionBody
+pub impl SurfaceBinding::face_surface
+pub impl SurfaceBinding::capture_in_body
+pub impl SurfaceBinding::resolve_in_body
+pub struct InsertionGeometry : curves intermediate pseudo target
+pub type TopologyKey
+pub struct BodyKeys
+blend1 struct InsertionNotifications
+pub struct InsertionNotifications : attributes context records
+pub fn insertion_role
+module blend::fillet_executive::session::insertion::geometry::edits blend2
+module blend::fillet_executive::session::insertion::geometry::intersector blend2
+module blend::fillet_executive::session::insertion::geometry::proto blend2
+module blend::fillet_executive::session::insertion::geometry::query blend2
+pub struct FaceObjects
+pub struct FaceObjectsMut
+module blend::fillet_executive::session::insertion::geometry::tests blend
+module blend::fillet_executive::session::insertion::geometry::topology_objects blend2 blend
+module blend::fillet_executive::session::insertion::geometry::topology_objects::tests blend
+module blend::fillet_executive::session::insertion::live blend4 blend2 blend5 blend
+from blend3 super::super::FilletCorner
+from blend5 super::super::FilletSession
+from blend5 super::super::SessionObjects
+from blend3 super::super::SolverObject
+from blend4 super::TargetTopologyChanges
+from blend3 crate::blend::fillet_executive::p3::FilletExecutive
+from blend5 crate::blend::fillet_executive::p3::TopologyInsertionAccess
+from blend4 crate::blend::fillet_geom::p4::IntersectionTopologyContext
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend2 enum InsertionSurface
+pub enum InsertionSurface
+pub enum InsertionSurface : 0
+blend2 impl InsertionSurface::handle
+pub impl InsertionSurface::handle
+blend2 struct LiveCurveBinding
+pub struct LiveCurveBinding
+pub struct LiveCurveBinding : identity object
+pub struct LiveGeometryInsertion
+pub struct LiveGeometryInsertion : attributes base_label context corner_order corners curves edge_attribute error intermediate k records second_base solver_order solvers target_serial ti
+blend5 struct LiveInsertionAccess
+pub struct LiveInsertionAccess
+blend5 impl LiveInsertionAccess<'_, '_>::with_context
+blend5 impl TopologyInsertionAccess<FilletObject> for LiveInsertionAccess<'_, '_>
+blend5 impl FilletSession<'_>::with_filleting_context
+blend5 impl FilletSession<'_>::insert_corner_topology
+blend5 impl FilletSession<'_>::insert_geometry_topology
+blend5 impl FilletSession<'_>::insert_fillet_intersection_topology
+blend2 const PSEUDO_EDGE_USES
+pub const PSEUDO_EDGE_USES
+blend2 fn built_defect
+pub fn built_defect
+blend2 fn uv_on_face
+pub fn uv_on_face
+methods blend5
+module blend::fillet_executive::session::insertion::live::tests blend
+module blend::fillet_executive::session::insertion::tests blend
+module blend::fillet_executive::session::keep_features blend5 blend
+pub fn lean
+module blend::fillet_executive::session::keep_features::lean_tests blend
+module blend::fillet_executive::session::law_corners blend5
+pub struct RadiusCornerSurface
+pub enum NotedFor
+module blend::fillet_executive::session::original_merge blend5 blend
+pub struct MergeAccess
+methods blend5
+module blend::fillet_executive::session::original_merge::tests blend
+module blend::fillet_executive::session::original_trim blend5 blend2 blend
+from blend5 super::FilletSession
+from blend5 super::SessionObjects
+from blend3 crate::blend::fillet_executive::p3::FilletExecutive
+from blend5 crate::blend::fillet_executive::p3::OriginalSurfaceDeletionAccess
+from blend3 crate::blend::fillet_executive::p3::OriginalSurfaceTrimAccess
+blend2 const OP_TRIM_LEAK
+pub const OP_TRIM_LEAK
+blend2 struct OriginalSurfaceSelection
+pub struct OriginalSurfaceSelection : deleted kept
+blend2 struct OriginalSurfaceDeletion
+pub struct OriginalSurfaceDeletion : deleted kept
+pub struct DeleteAccess
+blend2 struct TrimMarks
+pub struct TrimMarks
+pub struct TrimMarks : fillet_serial records target_serial
+blend2 impl TrimMarks<'_>::key
+pub impl TrimMarks<'_>::key
+blend2 impl TrimOriginalSurfacesMarks for TrimMarks<'_>
+pub struct TrimAccess
+pub impl FilletSession<'_>::with_original_trim_marks
+methods blend5
+module blend::fillet_executive::session::original_trim::tests blend
+methods blend
+module blend::fillet_executive::session::outline_rims blend5
+module blend::fillet_executive::session::overflow_first blend5
+module blend::fillet_executive::session::piecewise blend5 blend
+pub struct PiecewiseIdentities
+pub fn issue_actual_curve_identities
+module blend::fillet_executive::session::piecewise::tests blend
+module blend::fillet_executive::session::planar_bands blend5 blend1 blend
+from blend3 super::SolverObject
+pub const OP
+pub struct BandContact
+pub struct CornerBand
+pub struct Band
+pub struct PreparedBand
+pub struct PreparedBand : face line_point line_vector opposing width
+pub fn overlap_candidate
+pub fn inward
+pub fn gap_proved_under
+module blend::fillet_executive::session::planar_bands::family blend5
+module blend::fillet_executive::session::planar_bands::interval blend1 blend
+pub type Scalar
+pub fn add
+pub fn sub
+pub fn mul
+pub fn scale
+pub struct Ratio
+pub struct Ratio : denominator numerator
+pub fn compare_ratios
+pub struct Strip
+pub struct Strip : a b c
+pub impl Strip<'_>::sign_at
+pub enum Which
+pub enum Place
+pub struct Root
+pub struct Root : place
+pub impl Root::of
+pub impl Root::compare
+pub struct Interval
+pub fn retained_parameter
+module blend::fillet_executive::session::planar_bands::interval::tests blend
+module blend::fillet_executive::session::planar_bands::opposing blend5 blend
+pub struct Interval
+pub struct Interval : hi hi_closed lo lo_closed
+pub impl Interval::all
+pub impl Interval::clip_linear
+pub impl Interval::subtract_closed
+pub struct EndBoundary
+pub struct EndBoundary : closed convex_cap edge_tol inward offset origin
+pub struct PreparedOpposing
+pub struct PreparedOpposing : boundaries face inward p0 p1 plane_normal width
+pub struct OpposingBisector
+pub struct OpposingBisector : domain
+pub impl OpposingBisector::from_prepared
+pub fn overlap_candidate_prepared
+module blend::fillet_executive::session::planar_bands::opposing::tests blend
+module blend::fillet_executive::session::planar_bands::tests blend
+module blend::fillet_executive::session::planned_end blend5
+methods blend5
+module blend::fillet_executive::session::rails_fit_seam_tests blend
+methods blend
+module blend::fillet_executive::session::support_plan blend4 blend2 blend3 blend5 blend
+from blend3 super::session_corner_of_vertex
+from blend5 super::FilletSession
+blend3 const CURVE_TOL
+pub const CURVE_TOL
+blend2 const DIR_TOL
+pub const DIR_TOL
+blend3 const TRIG_INTERVALS
+pub const TRIG_INTERVALS
+blend3 const TRIG_WIDTH
+pub const TRIG_WIDTH
+blend3 const OP_ROOTS
+pub const OP_ROOTS
+blend3 enum TransferKind
+pub enum TransferKind
+blend2 struct Section
+pub struct Section
+pub struct Section : centre feet normal station
+blend3 struct Transfer
+pub struct Transfer
+pub struct Transfer : edge edge_param from kind onto opposite section side
+blend3 struct EndEvent
+pub struct EndEvent
+pub struct EndEvent : edge edge_param section side
+blend3 enum RunOut
+pub enum RunOut
+pub enum RunOut : k_plane k_side ks
+blend3 struct EndPlan
+pub struct EndPlan
+pub struct EndPlan : at bound cutting_face end_events event_radius run_out transfers
+blend3 enum NoPlan
+pub enum NoPlan
+pub struct Support
+pub struct Support : face offset quadric
+pub impl Support::offset_quadric
+blend2 enum Locus
+pub enum Locus
+pub enum Locus : a b dir origin
+blend2 fn across
+pub fn across
+blend3 fn frame_of
+pub fn frame_of
+blend3 type Roots
+pub type Roots
+blend3 fn trig_eval
+pub fn trig_eval
+pub fn trig_roots
+blend3 fn face_quadric
+pub fn face_quadric
+pub fn proven_line
+pub fn spine_locus
+pub struct Spine
+pub fn spine_through
+blend3 struct Candidate
+pub struct Candidate
+pub struct Candidate : advance centre clean edge edge_param walker
+pub struct Reader
+pub struct Reader : k lazy tangency tol
+pub impl Reader<'_, '_>::candidates
+pub struct Walk
+pub struct SeamCut
+pub struct SeamCut : crossings fixed_foot highest side_foot
+pub impl SeamCut::clear
+pub fn seam_cut
+pub fn run_out_of
+blend5 impl FilletSession<'_>::plan_end_supports
+blend5 impl FilletSession<'_>::plan_end
+blend5 impl FilletSession<'_>::is_lone_end
+pub fn walk_sides
+pub fn finish_plan
+module blend::fillet_executive::session::support_plan::tests blend
+module blend::fillet_executive::session::surface blend5
+pub struct SurfaceSurfaceSession
+module blend::fillet_executive::session::tangent_rollover blend2 blend4 blend5 blend
+from blend4 super::ball_regular::ball_section_at
+from blend4 super::ball_regular::ball_section_from
+from blend4 super::ball_regular::set_ball_radius
+from blend5 super::FilletSession
+from blend5 super::SessionObjects
+from blend3 super::SolverObject
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+pub const OP
+pub fn defect
+pub const SOLVER_OFFSETS
+pub fn edge_is_curved
+pub fn face_vertices
+pub type Decision
+pub enum Apart
+pub const SAMPLES
+pub struct Inputs
+pub struct Inputs : chamfer edge faces offsets seam_split tangency
+blend5 impl FilletSession<'_>::roll_over_tangent_edges
+blend5 impl FilletSession<'_>::round_apart
+blend5 impl FilletSession<'_>::rounds_ends
+blend5 impl FilletSession<'_>::rollover_inputs
+blend5 impl FilletSession<'_>::roll_rail_over
+blend4 fn roll_solver_surface
+pub fn roll_solver_surface
+blend4 fn sections
+pub const WALK_HALVINGS
+blend4 fn section_walked
+blend4 fn is_ball_at
+pub fn is_ball_at
+pub fn contact_at
+blend4 fn end_contact_beside
+pub fn face_within
+pub fn extends_as_itself
+blend4 fn read_past
+pub fn classify
+pub fn side_of
+pub fn off
+pub fn probe
+pub struct Tangency
+pub fn listed
+pub fn smooth_edges
+pub fn tangency_of
+blend4 fn rolled_end_unbuilt
+pub fn rolled_end_unbuilt
+pub const LIMIT_BISECTIONS
+blend4 fn rails_wholly_past
+pub fn rails_wholly_past
+pub struct Sides
+pub struct Sides : candidates curve onto onto_edge_only ts wholly_off
+pub fn convex_far_edge
+pub fn copy_of
+pub fn own_edge_concave
+pub fn sharp_far_edge
+blend4 fn sides_wholly_off
+blend4 fn clear_rails_entering_face_past_ends
+blend4 fn end_on_far_edge
+blend4 fn carried
+pub fn onto_edge_roll
+pub fn outward_normal_near
+pub fn in_fan
+blend4 fn carried_rolled
+pub type RolledFan
+pub fn offset_proved_regular
+pub fn nurb_offset_unfolded_once
+pub fn nurb_offset_unfolded
+pub fn nurb_offset_unfolded_counted
+pub const FOLD_BATCH
+pub type OpenBox
+pub enum Unfolded
+pub struct Open
+blend5 impl SessionObjects<'_>::rolled_rails_on_their_faces
+pub fn rail_on_edge
+pub fn rail_within_face
+pub struct RailEndCheck
+pub fn stub_on_inward_side
+pub struct RailPiece
+pub struct RailPiece : depth err h
+blend fn rail_pieces
+pub fn rail_pieces_with_kernel
+pub impl RailPiece::ball
+pub struct EllipseFrame
+pub fn coaxial_ellipse_distance_lower_bound
+pub fn crossed_contacts
+module blend::fillet_executive::session::tangent_rollover::tests blend
+module blend::fillet_executive::session::tests blend
+module blend::fillet_executive::session::touching_rails blend5 blend2 blend
+from blend5 super::SessionObjects
+blend2 fn pieces_between
+pub fn pieces_between
+blend2 fn foot
+pub fn foot
+blend2 struct TouchRail
+pub struct TouchRail
+pub struct TouchRail : curve ends face geom hull rail
+module blend::fillet_executive::session::touching_rails::tests blend
+module blend::fillet_executive::session::trace_reach blend2 blend4 blend
+from blend3 crate::blend::fillet_executive::session::SolverObject
+pub const OP
+pub fn smos_max
+pub fn smos_min
+pub fn straight_side
+pub fn oblique_end_reach
+pub fn curved_concave_end_reach
+blend4 fn extend_trace_to_its_rails
+pub fn extend_trace_to_its_rails
+module blend::fillet_executive::session::trace_reach::tests blend
+module blend::fillet_executive::session::trim_at_creases blend5 blend2 blend
+from blend3 super::FilletExecutive
+from blend5 super::FilletSession
+from blend5 super::SessionObjects
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+blend2 const OP
+pub const OP
+blend2 fn input_missing
+pub fn input_missing
+blend2 fn takes_off_past_the_sheet
+pub fn takes_off_past_the_sheet
+blend2 fn defect
+pub fn defect
+blend2 fn null_defect
+pub fn null_defect
+blend2 fn no_room
+pub fn no_room
+blend2 const SECTION_END_SOLVER
+pub const SECTION_END_SOLVER
+blend2 const INTERMEDIATE
+pub const INTERMEDIATE
+blend2 const SOLVER_OFFSET
+pub const SOLVER_OFFSET
+blend2 fn smos_max
+pub fn smos_max
+blend2 fn smos_min
+pub fn smos_min
+blend2 fn is_tangent_edge
+blend2 fn notify_key
+pub fn notify_key
+blend2 fn merge_curves
+pub fn merge_curves
+blend2 fn delete
+pub fn delete
+blend2 fn drop_on
+pub fn drop_on
+blend2 fn crease_meets
+blend2 fn piece_between
+blend2 fn replace_edge_curve
+blend2 fn hull_points
+blend2 fn coordinate_scale
+blend2 fn meets_across_at_rail
+pub fn meets_across_at_rail
+blend2 fn stays_out_of_sheet_face
+pub fn stays_out_of_sheet_face
+blend2 fn distance_to_line_bound
+pub fn distance_to_line_bound
+blend2 fn distance_to_plane_bound
+blend2 fn straight_seam
+pub fn straight_seam
+blend2 fn straight_ends
+pub fn straight_ends
+blend2 struct MovedEdges
+pub struct MovedEdges
+pub struct MovedEdges : moved pieces vertices
+blend2 fn move_edge_onto_crease
+pub fn move_edge_onto_crease
+blend2 fn move_leftovers_kept
+pub fn move_leftovers_kept
+blend2 const SECTION_FIT
+pub const SECTION_FIT
+blend2 fn crosses_surface
+blend2 fn piece_end_unbuildable
+blend2 fn crease_as_clamped
+pub fn crease_as_clamped
+blend2 fn piece_end_unsupported
+blend2 fn spline_clamped
+pub fn spline_clamped
+blend2 fn clamped_spline
+pub fn clamped_spline
+blend2 fn move_spline_end
+blend2 fn pieces_in_face_to_ends
+pub fn pieces_in_face_to_ends
+blend2 fn prune_detached_extension_pieces
+pub fn prune_detached_extension_pieces
+blend2 fn classify_clear_of_piece_edges
+pub fn classify_clear_of_piece_edges
+blend2 fn short_of_shallow_crossing
+blend2 fn pieces_ending_at_meets
+pub fn pieces_ending_at_meets
+blend2 fn split_sheet_edges_at_meets
+pub fn split_sheet_edges_at_meets
+blend2 fn piece_ending_at
+pub fn piece_ending_at
+blend2 fn crease_piece
+pub fn crease_piece
+blend2 fn crease_across_tangent_edge
+pub fn crease_across_tangent_edge
+blend2 fn refusal
+pub fn refusal
+blend2 enum CapSectionOperand
+pub enum CapSectionOperand
+blend2 impl SolutionObject for CapSectionOperand
+blend2 fn edge_unit_dir_leaving
+blend2 fn curve_plane_crossing
+blend2 fn sheet_rail_reach_on_face
+blend2 fn edge_is_straight
+blend2 fn narrow_end_cap_section
+pub fn narrow_end_cap_section
+blend2 fn cap_section_closes
+pub fn cap_section_closes
+blend2 fn curved_obstacle_walls_for_sheet_face
+pub fn curved_obstacle_walls_for_sheet_face
+blend2 fn creases_with_shallow_bore
+pub fn creases_with_shallow_bore
+blend2 fn piece_in_a_bore
+pub fn piece_in_a_bore
+blend2 fn edge_midpoint
+blend2 fn outward_face_side
+pub fn outward_face_side
+blend2 fn failing_blended_edge
+pub fn failing_blended_edge
+methods blend5
+module blend::fillet_executive::session::trim_at_creases::tests blend
+module blend::fillet_executive::session::two_offsets blend5 blend
+pub const OP_ALONG
+pub enum Symmetry
+pub enum Symmetry : axis centre cylinder normal origin
+pub fn exact_section
+pub fn chain_takes_curved
+pub fn chain_wedge
+pub fn planar_anchor_within_tolerance
+pub fn unanchored_chain_offsets_vary
+pub fn unfolded_wedge
+module blend::fillet_executive::session::two_offsets::tests blend
+module blend::fillet_executive::topology_changes blend4 blend
+above impl FilletExecutive<O>::update_topology_changes_with
+module blend::fillet_executive::topology_changes::tests blend
+module blend::fillet_geom blend1 blend2 blend3 blend4 blend
+module blend::fillet_geom::p1 blend1 blend2 blend3 blend
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_corner::p3::FilletExecutiveData
+from blend3 crate::blend::fillet_custom_solver::ConstantRadiusAssistedFs
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+pub const OP_STEPOFF
+pub const OP_EXAMINE
+pub const OP_VERTEX
+pub const OP_EDGE
+pub const OP_EDGEUSE
+pub const OP_VERTEXUSE
+pub const OP_GEOM
+pub const OP_VERT_ON_VERT
+pub const OP_CLIFF
+pub const OP_FIND_EDGE
+pub const OP_RAIL_VU
+pub const OP_TRIM
+pub const OP_OFFSET
+pub struct FilletSolverId : 0
+pub struct FilletCornerId : 0
+pub const OP_CORNER
+blend3 struct CornerLookup
+pub struct CornerLookup : exec table this
+blend3 impl CornerLookup<'c>::table
+blend3 impl CornerLookup<'c>::of_corner
+blend3 impl CornerLookup<'c>::of_executive
+blend3 impl CornerLookup<'c>::end_at
+blend3 impl CornerLookup<'c>::corner
+blend3 impl CornerLookup<'c>::extended_surface
+pub struct FilletVertex : facing_end mates point_class status vertex_type
+pub struct FilletEdgeuse : fillet_geom
+pub struct FilletEdge : curve_class edge_type fillet_brep_edge1 fillet_brep_edge2 orig_face status
+pub enum FilletSurfaceStorage : 0 body face
+pub struct FilletSurfaceOwner : body identity
+pub const OP_FILLET_SURFACE
+pub struct FilletGeom : capped center_line_curve deviations edges exact_class fillet_surface geom_type need_split off_surfs orientations other_rails1 other_rails2 rails ref_eus side_eus solver status vertices
+blend3 impl FilletGeom::new
+above impl FilletGeom::new
+blend3 impl FilletGeom::offset_surface
+above impl FilletGeom::offset_surface
+blend2 struct FilletBrep
+pub struct EndRibKnee : at tangent_end
+blend2 impl Default for FilletBrep
+blend2 impl FilletBrep::new
+blend2 impl FilletBrep::note_end_rib_knee
+blend2 impl FilletBrep::take_end_rib_knees
+blend2 impl FilletBrep::editing_enabled
+blend2 impl FilletBrep::brep
+blend2 impl FilletBrep::brep_mut
+blend2 impl FilletBrep::edge_list
+blend2 impl FilletBrep::fillet_vertices
+blend2 impl FilletBrep::geoms
+blend2 impl FilletBrep::insert_fillet_vertex
+blend2 impl FilletBrep::insert_fillet_edge
+blend2 impl FilletBrep::insert_fillet_edgeuse
+blend2 impl FilletBrep::insert_fillet_vertexuse
+blend2 impl FilletBrep::add_geom
+blend2 impl FilletBrep::new_fillet_edge
+blend2 impl FilletBrep::new_fillet_edgeuse
+blend2 impl FilletBrep::add_edge
+blend2 impl FilletBrep::remove_edge
+blend2 impl FilletBrep::fillet_vertex
+blend2 impl FilletBrep::fillet_vertex_mut
+blend2 impl FilletBrep::fillet_edge
+blend2 impl FilletBrep::fillet_edge_mut
+blend2 impl FilletBrep::with_rail_classification
+blend2 impl FilletBrep::fillet_edgeuse
+blend2 impl FilletBrep::fillet_vertexuse
+blend2 impl FilletBrep::fillet_vertexuse_mut
+blend2 impl FilletBrep::geom
+blend2 impl FilletBrep::geom_mut
+blend2 impl FilletBrep::set_vertexuse_property
+blend2 impl FilletBrep::vertex_point
+blend2 impl FilletBrep::delete_fillet_vertex
+blend2 impl FilletBrep::calc_vert_on_vert
+blend2 impl FilletBrep::set_vertex_point
+pub impl FilletBrep::set_vertex_point
+blend2 impl FilletBrep::calc_cliff_rail_int_edge
+blend2 impl FilletBrep::update_split_face
+blend2 impl FilletBrep::update_split_face_apart_from
+pub impl FilletBrep::update_split_face_apart_from
+blend2 impl FilletBrep::vertex_fillet_geoms
+blend2 impl FilletBrep::vu_at_rail_end
+blend2 impl FilletBrep::set_edgeuse_fillet_geom
+blend2 impl FilletBrep::set_edgeuse_fillet_vertexuse
+blend2 impl FilletBrep::set_edgeuse_uv_curve
+blend2 impl FilletBrep::drop_fillet_edgeuse
+blend2 impl FilletBrep::delete_fillet_edge
+blend2 impl FilletBrep::delete_wire_fillet_edge
+blend2 impl FilletBrep::original_uv_curve
+blend2 impl FilletBrep::find_fillet_brep_edge
+blend2 impl FilletBrep::fillet_brep_pieces_along
+blend2 impl FilletBrep::rail_vertexuse
+blend2 impl FilletBrep::trim_geom
+pub enum CliffHandle
+pub struct SurfaceHandle : 0
+pub struct CurveObjectHandle : id ivl
+pub fn solution_uv
+blend3 fn find_stepoff_uv
+pub struct SplitHints
+pub struct SplitHints : domains new_face_box
+pub struct FaceDomains
+pub fn classify_face_point_in
+blend3 fn create_cubic_rail_rail_interpolant
+pub fn cubic_rail_rail_curve
+blend3 fn examine_n_fix_fillet_geoms
+blend3 fn examine_n_fix_fillet_geoms_with_solvers
+pub fn holds_both
+pub fn write_end_row
+pub fn b_spline_net_mut
+pub fn set_rail_curve
+blend3 fn drop_rail_onto_offset_surface
+pub fn infinite_region
+pub fn region_shells
+pub fn make_shell_vertex_topology
+pub fn offset_surface_copy
+pub fn offset_natural_uv_domain
+pub fn offset_surface_drop_curve
+pub fn defect
+pub fn broken_link
+pub fn no_solver_passed
+pub const CORNER_NOT_RECORDED
+pub const NO_INFINITE_REGION
+pub const NO_SHELL_AFTER_MAKE
+pub const RAIL_NOT_CLASSIFIED
+pub const VERTEX_NOT_CLASSIFIED
+pub const EU_NO_EDGE
+pub const CLASS_EDGE_NO_CURVE
+pub const SOLUTION_NO_PARAMETER
+pub const VU_NO_EU
+pub const EU_NO_VU
+pub const VU_NO_VERTEX
+pub const FE_NO_PRIMARY_EU
+pub const EU_NO_MATE
+pub const FE_NO_CURVE
+pub const BREP_EDGE_NO_CURVE
+pub const GEOM_NO_RAIL
+pub const SOLVER_NO_EU
+pub const SOLVER_EU_NO_FACE
+pub const SOLVER_FACE_NO_SURFACE
+pub const STEPOFF_NO_FOOT
+pub const RAIL_INDEX_NO_EU
+pub const RAIL_INDEX_PAST
+pub const GEOM_NO_SURFACE
+pub const BOTH_NEED_ADJUSTING
+pub const SOLVER_NO_OFFSET_SURFACE
+pub const REBUILT_RAIL_NO_CURVE
+module blend::fillet_geom::p1::tests blend
+methods blend
+module blend::fillet_geom::p2 blend3 blend2 blend4 blend
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_custom_solver::ConstantRadiusAssistedFs
+from blend3 crate::blend::fillet_solver::edge_section::edge_section
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 super::p1::create_cubic_rail_rail_interpolant
+from blend3 super::p1::CornerLookup
+blend2 const OP_SRF_SRF
+blend2 const OP_RAIL_RAIL
+pub const OP_RAIL_RAIL
+blend2 const OP_RAIL_EU
+pub const OP_RAIL_EU
+blend2 const OP_CROSS
+pub const OP_CROSS
+blend2 const OP_SETBACK
+pub const OP_SETBACK
+blend2 const OP_JOIN
+pub const OP_JOIN
+blend2 const OP_INTERP
+pub const OP_INTERP
+blend2 const OP_SPLIT
+pub const OP_SPLIT
+blend2 const OP_DESTROY
+blend2 const NO_CURVE
+blend2 fn ignore_status
+pub fn ignore_status
+blend2 fn srf
+pub fn srf
+blend2 fn other_srf
+pub fn other_srf
+blend2 fn rad2deg
+pub fn rad2deg
+pub enum RailRailSolvers
+pub enum InterpolationSolvers
+pub enum RailSolvers
+pub impl RailSolvers<'_>::solver
+pub impl RailSolvers<'_>::solver_mut
+pub impl RailSolvers<'_>::solver_ops_mut
+pub impl RailSolvers<'_>::offset_surface
+pub fn solver_edgeuse
+blend2 fn defect
+pub fn defect
+blend2 fn edge_without_curve
+pub fn edge_without_curve
+blend2 fn edge_without_curve_status
+pub fn edge_without_curve_status
+blend2 fn face_without_surface
+pub fn face_without_surface
+blend2 fn broken_link
+pub fn broken_link
+blend2 fn missing_set_up
+pub fn missing_set_up
+blend2 fn edge_use_without_edge
+pub fn edge_use_without_edge
+blend2 fn invalid_set_up
+pub fn invalid_set_up
+blend2 fn no_corner
+pub fn no_corner
+blend2 fn foot_within
+pub fn foot_within
+blend2 fn joined_end_tolerance
+pub fn joined_end_tolerance
+blend2 fn arc_length_param
+pub fn arc_length_param
+blend2 fn g2_rail_rail_curve
+pub fn g2_rail_rail_curve
+blend2 fn set_back_frame
+pub fn set_back_frame
+blend2 fn set_back_params
+pub fn set_back_params
+blend2 fn is_b_spline_kind
+pub fn is_b_spline_kind
+blend2 fn surface_drop_curve
+blend2 fn surface_drop_curve_with_context
+pub fn surface_drop_curve_with_context
+blend2 fn with_lazy_nurb
+blend2 fn b_spline_base
+pub fn b_spline_base
+blend2 fn b_spline_base_mut
+pub fn b_spline_base_mut
+pub fn point_on_plane_solve
+pub fn cliff_section_feet
+blend2 fn check_cliff_section
+pub fn check_cliff_section
+blend2 fn rail_end_guesses
+pub fn rail_end_guesses
+pub fn corner_section_contact
+blend2 struct SrfSrfCurves
+pub struct SrfSrfCurves : curve_3d uv_curve1 uv_curve2
+blend2 struct SrfSrfOptions
+pub struct SrfSrfOptions : closed_by_start_direction heading_side_only ref_point skip_two_pnts_intersection
+blend2 struct Candidate
+pub struct Candidate
+pub struct Candidate : curve_3d through uv_curve1 uv_curve2
+blend2 fn srf_srf_intersection
+blend2 enum ClosureEnds
+pub enum ClosureEnds
+blend2 struct Heading
+pub struct Heading
+blend2 impl Heading::along
+blend2 fn closure_ends
+blend2 fn leaves_along
+blend2 fn through_closure
+blend2 fn on_closed_seam
+pub fn on_closed_seam
+blend2 fn on_across_closed_seam
+blend2 fn crossed_seam
+blend2 fn seams_through
+pub fn seams_through
+blend2 fn stops_short_at_seam
+pub fn stops_short_at_seam
+blend2 fn at_closed_pole
+pub fn at_closed_pole
+blend2 fn continues_across
+pub fn continues_across
+blend2 fn joined_across_seam
+blend2 fn candidates_across_seam
+pub fn candidates_across_seam
+blend2 type SrfSrfContext
+blend2 fn srf_srf_intersection_with_context
+blend2 fn as_face
+pub fn as_face
+blend2 fn as_edgeuse
+pub fn as_edgeuse
+blend2 struct RailAtVertex
+pub struct RailAtVertex
+pub struct RailAtVertex : binormal curvature leaving offset point tolerance
+blend2 impl RailAtVertex::at_vertex
+blend2 struct PlaneRail
+blend2 impl PlaneRail::value
+blend2 fn rails_crossing
+pub fn rails_crossing
+blend2 fn rails_crossing_behind
+pub fn rails_crossing_behind
+blend2 fn crossings_ahead
+pub fn crossings_ahead
+blend2 type RailCrossing
+blend2 fn rail_crossings
+blend2 fn plane_rail_crossings
+blend2 fn closing_rail
+pub fn closing_rail
+blend2 fn leaving_direction
+pub fn leaving_direction
+blend2 fn foot_uv
+pub fn foot_uv
+pub fn rails_at_vertex
+blend4 fn rails_cross_beside_vertex
+pub fn rails_cross_beside_vertex
+blend2 fn rail_end_at_vertex
+pub fn rail_end_at_vertex
+blend2 fn face_surface
+pub fn face_surface
+blend2 impl FilletBrep::geom_solver_id
+pub impl FilletBrep::geom_solver_id
+blend2 impl FilletBrep::rail_end_tsect
+pub impl FilletBrep::rail_end_tsect
+blend2 impl FilletBrep::set_processed
+pub impl FilletBrep::set_processed
+above impl FilletBrep::calc_rail_int_rail
+above impl FilletBrep::calc_rail_int_rail_with_solver_ops
+above impl FilletBrep::calc_rail_int_rail_with_solvers
+above impl FilletBrep::calc_rail_int_edgeuse
+above impl FilletBrep::calc_rail_int_edgeuse_with_solver_ops
+above impl FilletBrep::calc_rail_int_edgeuse_with_live_solvers
+above impl FilletBrep::end_face_run_on_rail_face
+above impl FilletBrep::calc_rail_int_edgeuse_with_solvers
+above impl FilletBrep::calc_vert_on_cross_section
+above impl FilletBrep::calc_vert_on_cross_section_with_live_solvers
+above impl FilletBrep::calc_vert_on_cross_section_with_solvers
+above impl FilletBrep::calc_join_section
+above impl FilletBrep::calc_join_section_with_live_solvers
+above impl FilletBrep::calc_join_section_with_solvers
+above impl FilletBrep::calc_set_back_vert
+above impl FilletBrep::calc_set_back_vert_with_live_solvers
+above impl FilletBrep::calc_set_back_vert_with_solvers
+blend2 impl FilletBrep::first_rail_at
+pub impl FilletBrep::first_rail_at
+above impl FilletBrep::calc_rail_rail_interpolation
+above impl FilletBrep::calc_rail_rail_interpolation_with_context
+above impl FilletBrep::calc_rail_rail_interpolation_with_solvers
+above impl FilletBrep::update_edge_split_face
+above impl FilletBrep::update_edge_split_face_apart_from
+blend2 impl FilletBrep::destroy_geom
+blend2 const SHORT_DERIVATIVES
+blend2 const SHORT_EVALUATION
+pub const SHORT_EVALUATION
+blend2 const SECOND_GEOM
+pub const SECOND_GEOM
+blend2 const FOOT_NO_DROP
+pub const FOOT_NO_DROP
+blend2 const NO_CLOSEST_POINT
+pub const NO_CLOSEST_POINT
+blend2 const NO_RAIL_END
+pub const NO_RAIL_END
+blend2 const INDEX_IN_LIST
+pub const INDEX_IN_LIST
+blend2 const LIFT_NOT_BSPLINE
+pub const LIFT_NOT_BSPLINE
+blend2 const NO_UV_CURVE
+pub const NO_UV_CURVE
+blend2 const NO_CURVE_3D
+pub const NO_CURVE_3D
+blend2 const CANDIDATE_INDEX
+methods blend3
+module blend::fillet_geom::p2::tests blend
+methods blend
+module blend::fillet_geom::p3 blend3 blend2 blend4 blend
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 super::p1::CornerLookup
+blend2 const OP
+pub const OP
+blend2 const OP_MATE
+pub const OP_MATE
+blend2 const OP_CORNER_EDGE
+pub const OP_CORNER_EDGE
+blend2 const OP_FIF
+pub const OP_FIF
+blend2 const OP_RECALC
+pub const OP_RECALC
+blend2 const OP_SPLIT
+pub const OP_SPLIT
+blend2 const MAX_MATE_DEPTH
+blend2 fn invalid
+pub fn invalid
+blend2 fn srf
+pub fn srf
+blend2 fn smos_min
+pub fn smos_min
+blend2 fn offset_as_surface
+pub fn offset_as_surface
+blend2 type FilletIntersector
+pub type FilletIntersector
+blend4 fn do_point_intersection
+blend2 fn is_b_spline_kind
+pub fn is_b_spline_kind
+blend2 impl FilletBrep::tsect_of
+pub impl FilletBrep::tsect_of
+above impl FilletBrep::calc_corner_vert_geom
+above impl FilletBrep::corner_vert_geom
+above impl FilletBrep::calc_mate_geom
+above impl FilletBrep::mate_geom
+blend2 impl FilletBrep::calc_mate_geom_with
+above impl FilletBrep::calc_corner_edge_geom
+above impl FilletBrep::calc_corner_edge_geom_with_error_info
+above impl FilletBrep::calc_corner_edge_geom_with_context
+above impl FilletBrep::calc_corner_edge_geom_with_context_and_error_info
+blend2 impl FilletBrep::line_on_both_fillets
+pub impl FilletBrep::line_on_both_fillets
+blend2 impl FilletBrep::line_on_one_fillet
+above impl FilletBrep::calc_edge_fillet_int_fillet
+above impl FilletBrep::calc_edge_fillet_int_fillet_with_error_info
+above impl FilletBrep::calc_edge_fillet_int_fillet_with_context_and_error_info
+blend4 impl FilletBrep::re_calc_fillet_geom
+above impl FilletBrep::re_calc_fillet_geom
+blend4 impl FilletBrep::re_calc_fillet_geom_through
+above impl FilletBrep::re_calc_fillet_geom_through
+above impl FilletBrep::calc_cross_sections
+above impl FilletBrep::topology_split
+blend2 fn sorted_insert_index
+pub fn sorted_insert_index
+blend2 fn seam_wrap_start
+pub fn seam_wrap_start
+pub fn record_fillet_error
+blend fn is_depth_error
+blend2 fn defect
+pub fn defect
+blend2 fn broken_link
+pub fn broken_link
+blend2 fn end_drop_failed
+pub fn end_drop_failed
+blend2 const MATE_NO_RAIL
+blend2 const GEOM_NO_SOLVER
+pub const GEOM_NO_SOLVER
+blend2 const VERTEX_NOT_CLASSIFIED
+blend2 const FE_NO_CORNER
+pub const FE_NO_CORNER
+blend2 const FE_NO_PRIMARY_EU
+pub const FE_NO_PRIMARY_EU
+blend2 const EU_NO_MATE
+pub const EU_NO_MATE
+blend2 const EU_NO_GEOM
+pub const EU_NO_GEOM
+blend2 const FE_NO_VERTEX
+pub const FE_NO_VERTEX
+blend2 const GEOM_NO_SURFACE
+pub const GEOM_NO_SURFACE
+blend2 const CORNER_NOT_PASSED
+pub const CORNER_NOT_PASSED
+blend2 const FILLETS_INTERSECTION_FAILED
+pub const FILLETS_INTERSECTION_FAILED
+blend2 const END_DROP_FAILED
+pub const END_DROP_FAILED
+blend2 const FE_CURVE_GONE
+pub const FE_CURVE_GONE
+blend2 const EU_NO_UV_CURVE
+pub const EU_NO_UV_CURVE
+blend2 const NO_REF_CURVE
+pub const NO_REF_CURVE
+blend2 const SOLVER_EDGE_NO_CURVE
+pub const SOLVER_EDGE_NO_CURVE
+blend2 const SOLVER_NO_EU
+pub const SOLVER_NO_EU
+blend2 const SOLVER_EU_NO_UV_CURVE
+pub const SOLVER_EU_NO_UV_CURVE
+blend2 const GEOM_NO_RAIL
+pub const GEOM_NO_RAIL
+blend2 const RAIL_NOT_TWO_USES
+pub const RAIL_NOT_TWO_USES
+blend2 const RECALC_NO_FOOT
+pub const RECALC_NO_FOOT
+blend2 const RECALC_CHECKED_SOLUTION
+pub const RECALC_CHECKED_SOLUTION
+blend2 const NO_FIRST_DERIVATIVE
+pub const NO_FIRST_DERIVATIVE
+blend2 const RAIL_END_NO_VU
+pub const RAIL_END_NO_VU
+blend2 const RAIL_END_NO_OTHER_VU
+pub const RAIL_END_NO_OTHER_VU
+blend2 const SOLVER_EDGE_NO_VERTEX
+pub const SOLVER_EDGE_NO_VERTEX
+blend2 const VERTEX_NO_CORNER
+pub const VERTEX_NO_CORNER
+blend2 const REF_EU_NO_GEOM
+pub const REF_EU_NO_GEOM
+blend2 const NO_CORNER_TABLE
+pub const NO_CORNER_TABLE
+methods blend3 blend4
+module blend::fillet_geom::p3::tests blend
+methods blend
+module blend::fillet_geom::p4 blend3 blend1 blend2 blend4 blend
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 super::p1::CornerLookup
+from blend2 super::p1::FilletBrep
+from blend3 super::p6::join_two_fillet_verts_by_curves_resolved
+blend2 enum FaceSurfaceBackend
+pub enum FaceSurfaceBackend
+blend2 const OP_UV
+pub const OP_UV
+blend2 const OP_NX2
+pub const OP_NX2
+blend2 const OP_INT2
+pub const OP_INT2
+blend2 const OP_EXT
+pub const OP_EXT
+blend2 const OP_RAIL_END
+pub const OP_RAIL_END
+blend2 const OP_FACE
+pub const OP_FACE
+blend2 const OP_RAIL_IDX
+pub const OP_RAIL_IDX
+blend2 const OP_INSERT
+pub const OP_INSERT
+blend2 const OP_BLEND
+pub const OP_BLEND
+pub fn solver_of
+blend2 fn smin
+pub fn smin
+blend2 fn set_vertex_point
+pub fn set_vertex_point
+blend2 fn set_edge_curve
+pub fn set_edge_curve
+blend2 fn rail_crossing_nearest
+pub fn rail_crossing_nearest
+blend2 fn rail_crossings
+blend2 fn rail_crossings_in
+blend2 fn p3
+blend2 struct UvSurfaceHandle
+pub struct UvSurfaceHandle
+blend2 impl SolutionObject for UvSurfaceHandle
+blend2 fn solution_uv
+blend2 fn defect
+blend2 fn broken_link
+pub fn broken_link
+blend2 fn set_up
+pub fn set_up
+blend2 fn set_up_failure
+pub fn set_up_failure
+blend2 fn without_corner
+pub fn without_corner
+blend2 fn no_rail
+pub fn no_rail
+blend2 fn no_solver
+pub fn no_solver
+blend2 fn no_surface
+pub fn no_surface
+blend2 fn edge_without_curve
+pub fn edge_without_curve
+blend2 fn not_processed
+pub fn not_processed
+blend2 fn eu_without_face
+pub fn eu_without_face
+blend2 fn face_without_surface
+pub fn face_without_surface
+blend2 fn curve_without_net
+pub fn curve_without_net
+blend2 fn ends_unresolved
+blend2 fn corner_intersection_failed
+pub fn corner_intersection_failed
+blend2 fn as_b_spline
+pub fn as_b_spline
+blend2 fn b_spline_net
+pub fn b_spline_net
+blend1 struct SrfSrfCurves
+pub struct SrfSrfCurves
+pub struct SrfSrfCurves : curve_3d uv_curve1 uv_curve2
+blend2 fn srf_srf_intersection
+pub fn srf_srf_intersection
+blend2 fn srf_srf_intersection_with_context
+pub fn srf_srf_intersection_with_context
+blend2 struct CurveLists
+pub struct CurveLists
+pub struct CurveLists : curves_3d orients uv_curves
+blend2 enum IntersectionFaceRole
+blend4 trait IntersectionTopologyContext
+blend2 struct UvCurves
+pub struct UvCurves : curve_3d uv_curve1 uv_curve2
+blend2 fn create_uv_curve
+blend2 fn create_uv_curve_on_face
+blend2 struct DegenerateSide
+blend2 impl DegenerateSide::through
+blend2 fn degenerate_side_at
+blend2 fn curve_ends
+pub fn curve_ends
+above impl FilletBrep::eu_geom_solver_with
+blend2 impl FilletBrep::prim_and_mate
+pub impl FilletBrep::prim_and_mate
+blend2 impl FilletBrep::prim_and_opt_mate
+pub impl FilletBrep::prim_and_opt_mate
+blend2 impl FilletBrep::primary_of
+pub impl FilletBrep::primary_of
+blend2 impl FilletBrep::set_edge_curves
+pub impl FilletBrep::set_edge_curves
+above impl FilletBrep::calc_nx2_vert_fillet_x_fillet
+above impl FilletBrep::calc_nx2_vert_fillet_x_fillet_with_context
+above impl FilletBrep::calc_fillet_int_2_fillets
+above impl FilletBrep::calc_fillet_int_2_fillets_with_context
+above impl FilletBrep::calc_rail_int_extended_edgeuse
+above impl FilletBrep::calc_rail_int_extended_edgeuse_with_context
+above impl FilletBrep::calc_rail_int_end_surface
+blend2 impl FilletBrep::rail_to_end_rib
+pub impl FilletBrep::rail_to_end_rib
+blend2 impl FilletBrep::rail_index_of_vertex
+above impl FilletBrep::make_face_brep
+above impl FilletBrep::make_face_brep_with_solver
+blend2 impl FilletBrep::trim_crossed_surface
+pub impl FilletBrep::trim_crossed_surface
+above impl FilletBrep::make_face_brep_resolved
+blend2 impl FilletBrep::cap_gap
+pub impl FilletBrep::cap_gap
+blend4 impl FilletBrep::insert_intersection_topology_with_context
+above impl FilletBrep::insert_intersection_topology_with_context
+blend2 impl FilletBrep::resample_blending_rail
+pub impl FilletBrep::resample_blending_rail
+above impl FilletBrep::calc_blending_geom
+above impl FilletBrep::calc_blending_geom_of_solver
+blend2 const UV_NO_BOX
+blend2 const SSI_NO_UV_CURVE
+pub const SSI_NO_UV_CURVE
+blend2 const CORNER_SSI_NO_CURVE
+blend2 const INT2_CURVE_UNSET
+pub const INT2_CURVE_UNSET
+blend2 const GEOM_SURFACE_GONE
+pub const GEOM_SURFACE_GONE
+blend2 const BLEND_RAIL_NO_CURVE
+pub const BLEND_RAIL_NO_CURVE
+blend2 const BLEND_RAIL_NO_UV
+blend2 const CORNER_BLEND_EMPTY
+pub const CORNER_BLEND_EMPTY
+methods blend3
+module blend::fillet_geom::p4::tests blend
+methods blend
+module blend::fillet_geom::p5 blend3 blend2 blend
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 super::p1::CornerLookup
+blend2 const OP_INT_FILLET
+pub const OP_INT_FILLET
+blend2 const OP_CROSS
+pub const OP_CROSS
+blend2 const OP_SIDE
+pub const OP_SIDE
+blend2 const SLIP_SAMPLES
+blend2 fn defect
+pub fn defect
+blend2 fn tangent_rail_crossings
+blend2 fn or_mains_route
+pub fn or_mains_route
+blend2 struct RailLimitedPair
+pub struct RailLimitedPair
+pub struct RailLimitedPair : angle_tol ends from geoms surfaces tol
+blend2 impl RailLimitedPair<'_>::seam_ends
+pub impl RailLimitedPair<'_>::seam_ends
+blend2 fn nearest_crossing_on_face
+pub fn nearest_crossing_on_face
+blend2 fn rail_end_not_dropped
+pub fn rail_end_not_dropped
+blend2 fn broken_link
+pub fn broken_link
+blend2 fn definition_section_in_plane
+pub fn definition_section_in_plane
+blend2 fn b_spline_part
+pub fn b_spline_part
+blend2 const OP_EXT_EDGE
+pub const OP_EXT_EDGE
+blend2 fn may_meet_tangentially
+pub fn may_meet_tangentially
+blend2 const OP_MAKE_EDGE
+blend2 const OP_COPY
+pub const OP_COPY
+blend2 const OP_RAIL_EDGE
+blend2 const OP_RAIL_EU
+pub const OP_RAIL_EU
+blend2 const OP_END
+pub const OP_END
+blend2 const OP_TRIM
+pub const OP_TRIM
+blend2 const OP_CLIFF
+pub const OP_CLIFF
+blend2 const OP_SPLIT
+pub const OP_SPLIT
+blend2 fn rail_solve_options
+pub fn rail_solve_options
+blend2 fn ignore_non_unported
+pub fn ignore_non_unported
+blend2 fn smin
+pub fn smin
+blend2 fn smax
+pub fn smax
+blend2 fn p3
+pub fn p3
+blend2 fn iso_v_line
+pub fn iso_v_line
+blend2 fn trim_iso_v_line
+pub fn trim_iso_v_line
+blend2 fn is_b_spline
+pub fn is_b_spline
+blend2 fn is_b_spline_surface
+pub fn is_b_spline_surface
+blend2 fn set_vertex_point
+pub fn set_vertex_point
+blend2 fn set_edge_curve
+pub fn set_edge_curve
+blend2 fn turned_back_arc
+pub fn turned_back_arc
+blend2 fn vertex_post_insert
+pub fn vertex_post_insert
+blend2 fn edge_insert
+pub fn edge_insert
+blend2 fn new_fillet_vertexuse
+pub fn new_fillet_vertexuse
+blend2 fn new_fillet_vertex
+blend2 fn set_eu_orientation
+pub fn set_eu_orientation
+blend2 fn eu_vertex
+pub fn eu_vertex
+pub struct IndexedEdgeContext
+blend2 impl FilletBrep::eu_geom
+pub impl FilletBrep::eu_geom
+above impl FilletBrep::geom_solver
+blend2 impl FilletBrep::p5_prim_mate
+pub impl FilletBrep::p5_prim_mate
+blend2 impl FilletBrep::edge_ends
+pub impl FilletBrep::edge_ends
+blend2 impl FilletBrep::extended_edge_awaits_rail
+pub impl FilletBrep::extended_edge_awaits_rail
+blend2 impl FilletBrep::set_uv
+pub impl FilletBrep::set_uv
+blend2 impl FilletBrep::split_end_rail
+pub impl FilletBrep::split_end_rail
+blend2 impl FilletBrep::tangent_seam_span
+blend2 impl FilletBrep::curved_split_end_support
+pub impl FilletBrep::curved_split_end_support
+above impl FilletBrep::calc_rail_limited_fillet_pair
+blend2 impl FilletBrep::rail_limited_section
+pub impl FilletBrep::rail_limited_section
+above impl FilletBrep::calc_fillet_int_fillet
+above impl FilletBrep::calc_fillet_int_fillet_with_context
+above impl FilletBrep::calc_cross_section
+above impl FilletBrep::calc_cross_section_with_lookup
+above impl FilletBrep::calc_cross_section_with_lookup_live
+above impl FilletBrep::calc_cross_section_in
+blend2 impl FilletBrep::section_trim_on_other_round
+pub impl FilletBrep::section_trim_on_other_round
+above impl FilletBrep::rolled_piece_side_curve
+above impl FilletBrep::calc_fillet_int_side_face
+above impl FilletBrep::calc_fillet_int_side_face_with_error_info
+above impl FilletBrep::calc_fillet_int_side_face_with_context_and_error_info
+blend2 impl FilletBrep::side_face_intersection
+pub impl FilletBrep::side_face_intersection
+above impl FilletBrep::calc_edge_on_extended_edge
+above impl FilletBrep::calc_edge_on_extended_edge_with_context
+above impl FilletBrep::calc_edge_on_extended_edge_with_surfaces
+above impl FilletBrep::calc_edge_on_tangent_seam
+blend2 impl FilletBrep::trim_tangent_cap
+pub impl FilletBrep::trim_tangent_cap
+blend2 impl FilletBrep::make_fillet_edge
+above impl FilletBrep::copy_fillet_geom
+blend2 impl FilletBrep::make_rail_edge
+above impl FilletBrep::make_rail_edgeuse
+above impl FilletBrep::make_rail_edgeuse_on
+above impl FilletBrep::create_end_curve
+above impl FilletBrep::create_end_curve_with_solver
+above impl FilletBrep::create_end_curve_resolved
+above impl FilletBrep::trim_rail_curves
+above impl FilletBrep::trim_rail_curves_with_solver
+above impl FilletBrep::trim_rail_curves_resolved
+blend2 impl FilletBrep::end_curves_follow_rail_end
+pub impl FilletBrep::end_curves_follow_rail_end
+blend2 impl FilletBrep::trim_rail_and_uv_curves
+pub impl FilletBrep::trim_rail_and_uv_curves
+above impl FilletBrep::trim_cliff_rails
+above impl FilletBrep::trim_cliff_rails_resolved
+above impl FilletBrep::update_geom_split_face
+above impl FilletBrep::update_geom_split_face_apart_from
+blend2 enum CrossSectionTarget
+pub enum CrossSectionTarget
+pub enum CrossSectionTarget : 0
+blend2 impl CrossSectionTarget<'_>::brep
+pub impl CrossSectionTarget<'_>::brep
+blend2 fn holds
+pub fn holds
+blend2 fn exact_surface
+pub fn exact_surface
+blend2 fn drop_vector
+pub fn drop_vector
+blend2 fn user_surface
+pub fn user_surface
+blend2 fn snap_rail_end_to_knot
+pub fn snap_rail_end_to_knot
+blend2 fn held_curve_zone_tol_3d
+pub fn held_curve_zone_tol_3d
+blend2 const NO_DEFINITION_POINT
+blend2 const EU_NO_VERTEXUSE
+pub const EU_NO_VERTEXUSE
+blend2 const VU_NO_VERTEX
+pub const VU_NO_VERTEX
+blend2 const GEOM_NO_SOLVER
+pub const GEOM_NO_SOLVER
+blend2 const FE_NO_PRIMARY_EU
+pub const FE_NO_PRIMARY_EU
+blend2 const EU_NO_MATE
+pub const EU_NO_MATE
+blend2 const FE_NO_VERTEX
+pub const FE_NO_VERTEX
+blend2 const SPLIT_END_OFF_FACE
+blend2 const SUPPORT_NO_SURFACE
+pub const SUPPORT_NO_SURFACE
+blend2 const SPLIT_END_RAILS
+blend2 const SPLIT_END_NO_RAIL
+pub const SPLIT_END_NO_RAIL
+blend2 const EU_NO_GEOM
+pub const EU_NO_GEOM
+blend2 const SPLIT_END_OTHER_GEOM
+blend2 const RAIL_NO_CURVE
+pub const RAIL_NO_CURVE
+blend2 const SSI_NO_CURVE
+pub const SSI_NO_CURVE
+blend2 const VERTEX_NO_CORNER
+pub const VERTEX_NO_CORNER
+blend2 const NO_FXF_EDGE
+pub const NO_FXF_EDGE
+blend2 const OTHER_END_NOT_PROCESSED
+pub const OTHER_END_NOT_PROCESSED
+blend2 const CORNER_NO_VERTEX
+pub const CORNER_NO_VERTEX
+blend2 const FXF_NO_CURVE
+pub const FXF_NO_CURVE
+blend2 const FXF_NO_UV
+pub const FXF_NO_UV
+blend2 const GEOM_NO_SURFACE
+pub const GEOM_NO_SURFACE
+blend2 const FE_NO_ORIGINAL_FACE
+pub const FE_NO_ORIGINAL_FACE
+blend2 const SECTION_NO_CURVE
+pub const SECTION_NO_CURVE
+blend2 const CLOSED_NO_SECOND_UV
+pub const CLOSED_NO_SECOND_UV
+blend2 const CLOSED_NO_GEOM
+pub const CLOSED_NO_GEOM
+blend2 const ENDS_NOT_PROCESSED
+pub const ENDS_NOT_PROCESSED
+blend2 const NO_CORNER
+pub const NO_CORNER
+blend2 const TWO_TANGENT_ENDS
+pub const TWO_TANGENT_ENDS
+blend2 const NO_CENTRE_LINE
+pub const NO_CENTRE_LINE
+blend2 const SOLVER_NO_SURFACE
+pub const SOLVER_NO_SURFACE
+blend2 const GEOM_NO_RAIL
+pub const GEOM_NO_RAIL
+blend2 const RAIL_NO_UV
+pub const RAIL_NO_UV
+blend2 const END_FACE_NO_SURFACE
+pub const END_FACE_NO_SURFACE
+blend2 const FE_NO_ORIGINAL_EDGE
+pub const FE_NO_ORIGINAL_EDGE
+blend2 const NO_EXTENDED_END_FACE
+pub const NO_EXTENDED_END_FACE
+blend2 const EXTENDED_FACE_NO_SURFACE
+pub const EXTENDED_FACE_NO_SURFACE
+blend2 const TURNED_BACK_OFF_N
+pub const TURNED_BACK_OFF_N
+blend2 const OP_SEAM
+pub const OP_SEAM
+blend2 const SEAM_NO_CURVE
+pub const SEAM_NO_CURVE
+blend2 const EXTENDED_NOT_B_SPLINE
+pub const EXTENDED_NOT_B_SPLINE
+blend2 const NO_EXTENSION
+pub const NO_EXTENSION
+blend2 const SEAM_END_OFF
+blend2 const NO_EDGE_VERTEX
+pub const NO_EDGE_VERTEX
+blend2 const SOLVER_NO_EXECUTIVE
+pub const SOLVER_NO_EXECUTIVE
+blend2 const NO_RAIL_VERTEX
+pub const NO_RAIL_VERTEX
+blend2 const SOLVER_NO_EU
+pub const SOLVER_NO_EU
+blend2 const RAIL_EU_NO_FACE
+pub const RAIL_EU_NO_FACE
+blend2 const SOLVER_EU_NO_MATE
+pub const SOLVER_EU_NO_MATE
+blend2 const RAIL_NOT_B_SPLINE
+pub const RAIL_NOT_B_SPLINE
+blend2 const RAIL_NOT_ISO
+pub const RAIL_NOT_ISO
+blend2 const RAIL_END_NO_DROP
+blend2 const START_USE_AGAINST_RAIL
+pub const START_USE_AGAINST_RAIL
+blend2 const RAIL_END_NO_SOLUTION
+pub const RAIL_END_NO_SOLUTION
+blend2 const SELF_INTERSECTION_GONE
+pub const SELF_INTERSECTION_GONE
+blend2 const PRIM_NO_UV
+blend2 const NOT_A_CLIFF_ROLLOVER
+pub const NOT_A_CLIFF_ROLLOVER
+blend2 const CLIFF_SIDE_NO_SURFACE
+pub const CLIFF_SIDE_NO_SURFACE
+blend2 const NO_DROPPED_VECTOR
+methods blend3
+module blend::fillet_geom::p5::tests blend
+methods blend
+module blend::fillet_geom::p6 blend2 blend3 blend4 blend
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 super::p4::solver_of
+pub const OP_END
+pub const OP_SETBACK
+pub const OP_SWAP
+pub const OP_JOIN
+pub const OP_COPY
+pub const OP_SIDE_EU
+pub const OP_RAIL_EU
+pub const OP_TRIM
+pub const OP_ERROR
+pub fn invalid
+blend3 fn corner_of
+pub fn copy_as_b_spline
+pub fn drop_vector
+pub fn first_uv
+pub fn drop_param
+pub fn copy_as_b_spline_surface
+pub struct TrimOriginalSurfacesEnv : brep_mate fillet_edge_key target_context
+pub struct TrimTraversalMarks
+pub struct TrimTraversalMarks : body marks
+blend4 fn join_two_fillet_verts_by_curves
+pub fn uv_tol_towards
+pub fn same_degenerate_boundary
+blend3 fn join_two_fillet_verts_by_curves_resolved
+pub fn join_two_fillet_verts_by_curves_resolved
+pub impl FilletBrep::edge_end_vertices
+blend3 impl FilletBrep::calc_fillet_end
+above impl FilletBrep::calc_fillet_end
+blend3 impl FilletBrep::calc_fillet_end_with_lookup
+above impl FilletBrep::calc_fillet_end_with_lookup
+pub impl FilletBrep::side_edge_tangent
+blend3 impl FilletBrep::calc_set_back_rail
+above impl FilletBrep::calc_set_back_rail
+blend3 impl FilletBrep::calc_set_back_rail_with_lookup
+above impl FilletBrep::calc_set_back_rail_with_lookup
+pub impl FilletBrep::rail_is_apart_from
+blend3 impl FilletBrep::should_swap_faces
+above impl FilletBrep::should_swap_faces
+blend3 impl FilletBrep::should_swap_faces_apart_from
+above impl FilletBrep::should_swap_faces_apart_from
+blend3 impl FilletBrep::copy_geom
+above impl FilletBrep::copy_geom
+blend3 impl FilletBrep::copy_geom_with_solver
+above impl FilletBrep::copy_geom_with_solver
+blend3 impl FilletBrep::rail_index_of_side_eu
+above impl FilletBrep::rail_index_of_side_eu
+blend3 impl FilletBrep::rail_index_of_side_eu_resolved
+above impl FilletBrep::rail_index_of_side_eu_resolved
+blend3 impl FilletBrep::rail_edgeuse_intersect
+above impl FilletBrep::rail_edgeuse_intersect
+blend3 impl FilletBrep::rail_edgeuse_intersect_with_solver_ops
+above impl FilletBrep::rail_edgeuse_intersect_with_solver_ops
+blend3 impl FilletBrep::rail_edgeuse_intersect_with_geometry
+above impl FilletBrep::rail_edgeuse_intersect_with_geometry
+blend3 impl FilletBrep::trim_original_surfaces_with_solver
+above impl FilletBrep::trim_original_surfaces_with_solver
+pub impl FilletBrep::same_station_other_rail_point
+pub impl FilletBrep::other_rail_point
+blend3 impl FilletBrep::trim_original_surfaces_resolved
+above impl FilletBrep::trim_original_surfaces_resolved
+blend3 impl FilletBrep::record_fillet_error
+above impl FilletBrep::record_fillet_error
+blend3 impl FilletBrep::record_fillet_error_in
+above impl FilletBrep::record_fillet_error_in
+pub fn own_fillet_face
+pub fn same_surface
+pub fn fillet_side_at_rail
+pub fn inside_piece
+pub fn chosen_piece
+pub fn copy_other_solver
+pub fn copy_source_lacks
+pub fn defect
+pub fn defect_after
+pub fn broken_link
+pub const MOVE_PAST_LIST
+pub const END_NOT_PROCESSED
+pub const END_NO_FOOT_ON_FILLET
+pub const RAIL_NOT_ISO
+pub const SET_BACK_END_NO_DROP
+pub const SIDE_EU_OFF_RAILS
+pub const VU_OFF_RAILS
+pub const RAIL_EDGE_NOT_OWN
+pub const MID_POINT_NO_DROP
+pub const LAST_CURVE_NONE
+pub const SIDE_EU_PAST_LIST
+pub const EU_NO_EDGE
+pub const GEOM_NO_SURFACE
+pub const FE_NO_ORIGINAL_FACE
+pub const FE_NO_PRIMARY_EU
+pub const EU_NO_MATE
+pub const MATED_EDGE_NO_CURVE
+pub const END_NO_CORNER
+pub const FEU_NO_GEOM
+pub const RAIL_NO_B_SPLINE
+pub const COPY_NOT_A_B_SPLINE
+pub const SET_CURVE_GONE
+pub const FE_NO_CURVE
+pub const CORNER_NO_VERTEX
+pub const EU_NO_RADIAL
+pub const GEOM_NO_SOLVER
+methods blend3
+module blend::fillet_geom::p6::tests blend
+methods blend
+module blend::fillet_geom::surface_plane_curve blend1 blend
+pub const OP
+pub struct SurfacePlaneCurves : curve_3d uv_plane uv_surface
+pub struct Tracer
+pub struct Tracer : det_g g11 g12 g22 k normal origin plane_u plane_v scale surf
+pub impl Tracer<'_>::onto_plane
+pub impl Tracer<'_>::tangent
+pub struct Station
+pub struct Station : rate t uv x
+pub impl Tracer<'_>::between
+module blend::fillet_geom::surface_plane_curve::tests blend
+module blend::fillet_geom::tangent_end_rib blend1 blend3 blend
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+pub const OP_ORDER
+pub const OP_RIB
+blend3 fn section_contact_order
+pub struct TransverseStart
+pub fn tangent_end_rib_point
+pub fn settled_point
+pub fn split_mitre
+pub struct TangentEndRib : bound curve_3d end_uv fillet_uv knee standoff
+pub struct Standoff
+pub fn section_other_rail_end
+pub fn tangent_end_rib_at_seam
+pub fn prove_rib_trims
+pub type RibSolve
+pub type RibSolveWith
+pub fn tangent_end_rib_with
+pub fn defect
+pub fn broken_link
+pub const NO_SURFACE_GENERATOR
+pub const GENERATOR_WITHOUT_ORDER
+module blend::fillet_geom::tangent_end_rib::certificate blend1 blend
+pub enum Bound
+pub enum Face
+pub impl Face<'f>::of
+pub fn partials_over
+pub fn arr
+pub fn solve_over
+pub struct Rib
+pub struct Path
+pub struct Path : coef hull region tm
+pub impl Path::holds
+module blend::fillet_geom::tangent_end_rib::certificate::tests blend
+module blend::fillet_geom::tangent_end_rib::tests blend
+module blend::fillet_intersector blend2 blend1 blend3 blend
+from blend3 crate::blend::fillet_custom_solver::ConstantRadiusAssistedFs
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+blend1 const OP_VALUES
+pub const OP_VALUES
+blend1 const OP_DELTA
+pub const OP_DELTA
+blend1 const OP_SPAN
+pub const OP_SPAN
+blend1 const OP_NEXT
+pub const OP_NEXT
+blend1 const OP_FLUSH
+pub const OP_FLUSH
+blend1 const SOLV_BASE_TYPE
+blend1 const TYPE
+blend1 const NUM_TEST_POINTS
+blend1 const PARAMS_TO_TEST
+pub const PARAMS_TO_TEST
+blend1 const SRFS
+pub const SRFS
+blend1 const SKIN_ROUNDS
+pub const SKIN_ROUNDS
+blend1 const SKIN_STATION_FACTOR
+pub const SKIN_STATION_FACTOR
+blend1 type SkinSplit
+pub type SkinSplit
+blend1 type MidSections
+pub type MidSections
+blend1 fn mid_key
+pub fn mid_key
+blend1 struct SkinCheck
+pub struct SkinCheck
+pub struct SkinCheck : not_finite_at splits worst
+blend1 const SKIN_SHARES
+pub const SKIN_SHARES
+blend1 struct FlushGeometry
+pub struct FlushGeometry
+pub struct FlushGeometry : center_line curve1 curve2 fillet_geom fillet_surface kept uv1 uv2
+blend1 struct EnvelopeCone
+pub struct EnvelopeCone
+pub struct EnvelopeCone : axis c r
+blend1 impl EnvelopeCone::at_section
+pub impl EnvelopeCone::at_section
+blend1 impl EnvelopeCone::touch_circle_point_near
+pub impl EnvelopeCone::touch_circle_point_near
+blend1 impl EnvelopeCone::distance
+pub impl EnvelopeCone::distance
+blend1 fn section_ball
+pub fn section_ball
+blend1 enum HandlingAlgorithmType
+blend1 struct StepSolve
+pub struct StepSolve : boundary_hit clipped found_answer
+blend3 impl FilletSolverOps for ConstantRadiusAssistedFs
+blend3 impl crate::blend::fillet_solver::curve_blend_sih::SmoothingSolver for ConstantRadiusAssistedFs
+blend3 fn own_offset_surface
+pub fn geom_rail
+blend1 fn keep_unported
+pub fn keep_unported
+blend1 fn crv_on_surf
+pub fn crv_on_surf
+blend1 fn eval1
+pub fn eval1
+blend1 fn uv_span_curves
+pub fn uv_span_curves
+blend1 fn demote_singularity
+pub fn demote_singularity
+blend1 fn flush_crv
+blend1 fn inward_rail_tangent
+pub fn inward_rail_tangent
+blend1 fn find_guess_mid_tsect_pnt
+pub struct FilletIntersector : base
+blend1 struct FlushOutcome
+pub struct FlushOutcome : made unmade
+pub impl FilletIntersector<'s, 't, O, G>::set_flush_outcome
+pub impl FilletIntersector<'s, 't, O, G>::add_skin_stations
+pub impl FilletIntersector<'s, 't, O, G>::skin_splits
+blend1 fn rail_hermite
+pub fn rail_hermite
+blend1 fn take_tangents
+pub fn take_tangents
+module blend::fillet_intersector::skin_bound blend1 blend
+pub struct Ball
+pub struct Ball : at c r
+pub type Mono
+pub struct BallFamily
+pub struct Poly
+pub struct Poly : e p
+pub fn quotient_range
+pub fn round_within_radius
+pub impl BallFamily::through
+pub fn combine
+pub fn span_bound
+pub type SpanProofs
+module blend::fillet_intersector::skin_bound::tests blend
+module blend::fillet_intersector::tests blend
+module blend::fillet_outline blend1
+pub struct P2
+pub struct Line2
+pub enum Section
+module blend::fillet_removal blend1 blend6 blend
+from blend6 chain::delete_fillet_faces
+pub const OP
+pub fn refused
+pub fn stopped
+pub fn stopped_after
+pub fn own
+pub fn defect
+pub fn have
+pub fn edge_curve
+pub fn face_surface
+pub fn no_surface
+pub fn edge_vertex
+pub fn curve_without_net
+pub fn editing_disabled
+pub fn null
+pub fn run_on_drop
+pub fn curved_side_edge
+pub fn bspline_part_with_nurb
+pub fn bspline_part
+pub enum SectionCurve
+pub enum SectionCurve : at centre dir radius
+pub fn section_crossings
+pub fn set_vertex_point
+pub fn expand_boundary_span
+pub fn own_edge_curve
+blend6 fn delete_fillet_face
+pub const TANGENCY_TOL_DEG
+pub struct Across
+pub struct Across : at len plane_normal reach straight tangent
+pub enum Meet
+pub fn pair_meets
+pub enum Sides
+pub fn decide_sides
+module blend::fillet_removal::chain blend6 blend
+pub fn validate_chain
+pub fn sharp_corner
+module blend::fillet_removal::chain::tests blend
+module blend::fillet_removal::chain_edit blend6
+pub struct Section
+pub struct Junction
+pub fn remove_chain
+module blend::fillet_removal::ring blend6 blend
+pub struct RingFilletRemoval : apex face_to_delete opened_chamfer_supports
+pub struct SplitRail
+pub struct Consumed
+pub struct PlannedChamferRing : 0
+pub const NUM_SAMPLES
+pub struct Axis : dir origin
+pub fn cylinder_section_bounds
+pub fn profile_point
+pub struct ProfileRail
+pub fn profile_rails
+pub fn edge_toward_apex
+blend fn shorter_than_neighbours
+pub fn shorter_than_neighbours_but
+pub impl RingFilletRemoval::plan
+pub impl RingFilletRemoval::ring_chamfer
+pub impl RingFilletRemoval::tan_face
+pub impl RingFilletRemoval::collect_ring_topology
+pub fn curved_seam_without_crossing
+pub fn no_sharp_curve
+module blend::fillet_removal::ring::tests blend
+module blend::fillet_removal::tests blend
+module blend::fillet_solver blend1 blend2 blend3 blend4 blend
+module blend::fillet_solver::curve_blend_sih blend3 blend1 blend2 blend
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend2 crate::blend::fillet_intersector::FilletSolverOps as IntersectorOps
+blend1 const OP
+pub const OP
+blend1 const OP_RADIUS
+pub const OP_RADIUS
+pub struct MakeCurveBlendSih : step_back_dist_factor
+blend1 struct SolveCurve
+pub struct SolveCurve
+blend1 impl SolutionObject for SolveCurve
+blend1 fn undefined
+pub fn undefined
+blend1 fn as_bspline
+pub fn as_bspline
+blend2 fn rail
+pub fn rail
+blend2 fn rail_mate
+pub fn rail_mate
+blend2 fn mate_uv_curve
+pub fn mate_uv_curve
+blend2 fn rail_curve
+pub fn rail_curve
+blend1 fn pv
+pub fn pv
+blend1 fn step_back
+pub fn step_back
+blend1 fn half_interval
+pub fn half_interval
+blend1 fn blend_curve
+pub fn blend_curve
+blend1 fn set_from_nurb_of
+pub fn set_from_nurb_of
+blend2 fn store_new_curves
+pub fn store_new_curves
+blend1 enum Slot
+pub enum Slot
+pub enum Slot : 0 1
+blend2 fn store_mate_uv
+pub fn store_mate_uv
+blend2 fn store_rail_curve
+pub fn store_rail_curve
+blend1 fn store_in_place
+pub fn store_in_place
+pub fn inherit_executive_handler
+module blend::fillet_solver::curve_blend_sih::tests blend
+module blend::fillet_solver::edge_section blend3
+pub fn edge_section
+module blend::fillet_solver::p1 blend3 blend1 blend2 blend
+from blend3 crate::blend::fillet_corner::p3::FilletCorner
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_geom::p3::SplitCorners
+from blend3 crate::blend::fillet_standard_solver::p1::VariableRadiusFs
+blend1 const OP
+pub const OP
+blend1 const FILLET_SOLVER_TYPE
+pub const FILLET_SOLVER_TYPE
+blend1 const CBI_LINEAR
+pub const CBI_LINEAR
+blend1 fn invalid
+pub fn invalid
+blend1 fn as_sm_err
+pub fn as_sm_err
+blend1 enum FilletSurfaceGeneratorType
+blend1 enum FilletSurfaceGenerator
+pub enum FilletSurfaceGenerator : 0
+blend1 impl FilletSurfaceGenerator::circular
+blend1 impl FilletSurfaceGenerator::circular_default
+blend1 impl FilletSurfaceGenerator::meets_its_faces_tangentially
+blend1 impl FilletSurfaceGenerator::fillet_surface_generator_type
+blend1 impl FilletSurfaceGenerator::thumbweight
+blend1 impl FilletSurfaceGenerator::continuity
+blend1 impl FilletSurfaceGenerator::create_surface
+blend1 impl FilletSurfaceGenerator::create_surface_replacing_uv
+blend1 struct MakeSurfaceBlendSih
+blend1 impl MakeSurfaceBlendSih::new
+blend1 impl MakeSurfaceBlendSih::algorithm_type
+blend1 struct FilletExecutiveRef
+blend1 struct OffsetSurfaceSlot
+pub struct OffsetSurfaceSlot : key surface
+blend1 struct RolloverGuesses
+pub struct RolloverGuesses : rails tangent_rollover
+blend1 struct FilletSolverOffsetsData
+pub struct FilletSolverOffsetsData : orientations surfaces
+blend1 impl Default for FilletSolverOffsetsData
+blend1 struct RolledEdge
+pub struct RolledEdge : edge fan
+pub struct FilletSolver : ang_tol_rad approx_tol_3d chamfer chamfer_keeps_own_offset chamfer_on_curves crossed_seams detached edgeuses end_plans executive executive_curve_blend_sih executive_self_intersection_handler extend_after extend_before fg_for_surfaces fillet_geoms foot_trims fsg g1_knots law_corner_pieces lent_geometry orientations rolled_edges rolled_faces rollover_proof saved_offsets seam_domain seam_split station_ratio status surface_extension_factor surfaces tangency_tolerance trace_along trace_reach trace_reach_along
+blend1 enum RailEndNames
+pub enum RailEndNames : rail
+pub impl FilletSolver::station_setbacks
+pub impl FilletSolver::constant_offset_rollover_tolerance
+pub impl FilletSolver::surface_mut
+blend1 enum RolloverProof
+blend1 enum SeamDomain
+blend1 fn seam_periods
+pub fn seam_periods
+blend1 fn period_name_nearest
+pub fn period_name_nearest
+blend1 fn wrap_closed_directions
+pub fn wrap_closed_directions
+blend1 fn bool_status
+pub fn bool_status
+blend1 fn singularity_status
+pub fn singularity_status
+blend1 fn vertex_of_edgeuse
+pub fn vertex_of_edgeuse
+blend1 fn copy_offset_surface
+pub fn copy_offset_surface
+blend1 fn offset_evaluate_1st
+pub fn offset_evaluate_1st
+blend1 fn offset_evaluate_normal
+pub fn offset_evaluate_normal
+blend1 fn x_at
+pub fn x_at
+blend1 fn set_f
+pub fn set_f
+blend1 fn f_at
+pub fn f_at
+blend1 fn set_j
+pub fn set_j
+blend1 fn zero_outputs
+pub fn zero_outputs
+pub struct FilletSphereSolveEnfo : plane_abc plane_adjusts plane_d
+pub struct FindClippedRadiusEfo : guess_t last_f_of_t last_f_prime last_found
+blend1 fn evaluate_point_out_of_bounds
+pub fn evaluate_point_out_of_bounds
+blend1 fn compute_uv_vectors
+blend1 fn along_the_only_partial
+blend1 fn check_edge_curve_domains
+blend1 enum AnalyticTestSurface
+blend1 fn test_analytic_surface
+blend1 fn binormal_status_ignored
+blend1 fn test_manifold_tangent_rollover
+blend1 fn test_manifold_tangent_rollover_at
+pub fn test_manifold_tangent_rollover_at
+blend1 fn test_side_edge_convexity
+blend1 fn find_next_good_interval
+blend1 fn trim_rail
+from blend2 rails::compute_support_edge
+from blend2 rails::split_rail
+from blend2 rails::split_rail_along
+from blend2 rails::RailOwnership
+from blend2 rails::RetainedRailOwnership
+methods blend3
+module blend::fillet_solver::p1::rails blend2 blend
+pub struct RetainedRailOwnership : context
+pub struct SupportIntersection
+pub struct SupportIntersection : end end_direction reference_point skip_two_points_intersection start_direction
+pub trait RailOps
+pub struct Missing
+pub fn split_rail_with_ops
+pub fn compute_support_edge_with_ops
+pub struct Rails
+module blend::fillet_solver::p1::rails::rollover_notification_tests blend
+methods blend
+module blend::fillet_solver::p1::tests blend
+methods blend
+module blend::fillet_solver::p2 blend3 blend1 blend2 blend
+from blend2 crate::blend::fillet_exact::circle_spine_station
+from blend2 crate::blend::fillet_executive::p3::ErrorInfo
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend2 crate::blend::fillet_geom::p2::srf_srf_intersection
+from blend2 crate::blend::fillet_geom::p2::SrfSrfOptions
+from blend3 crate::blend::fillet_geom::p3::SplitCorners
+from blend2 crate::blend::fillet_geom::p4::set_edge_curve
+from blend2 crate::blend::fillet_geom::p4::set_vertex_point
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 crate::blend::fillet_solver::p1::FilletSphereSolveEnfo
+from blend3 crate::blend::fillet_solver::p1::RailRailIntersectEnfo
+from blend3 crate::blend::fillet_solver::p1::RailUvCurveIntersectEnfo
+blend1 const OP
+pub const OP
+blend1 const ANALYTIC_TOL
+pub const ANALYTIC_TOL
+blend2 fn geom_rail
+pub fn geom_rail
+blend1 enum SolverErrorObject
+pub enum SolverErrorObject : 0
+blend1 fn fillet_error_type
+pub fn fillet_error_type
+blend1 enum CliffHandle
+pub enum CliffHandle
+blend1 impl SolutionObject for CliffHandle
+blend1 fn invalid
+pub fn invalid
+blend1 fn fail
+pub fn fail
+blend1 struct RolloverSideEdge
+pub struct RolloverSideEdge : curr_index is_tangential_side_edge opposite_normals rollover_corner_eu rollover_corner_v side_edge trim_side_faces
+pub struct SphereEval
+pub struct RailUvEval
+pub struct RailRailEval
+blend1 fn set_interval
+pub fn set_interval
+blend1 fn srf_of_rail
+pub fn srf_of_rail
+blend1 fn sol_at
+pub fn sol_at
+pub fn eval_offset
+blend1 fn curve_pv
+pub fn curve_pv
+blend1 fn edge_without_curve
+pub fn edge_without_curve
+blend1 fn turn_into_half_plane
+pub fn turn_into_half_plane
+blend1 fn centre_a_radius_from
+pub fn centre_a_radius_from
+blend2 fn class_section
+pub fn class_section
+blend1 fn first_last
+pub fn first_last
+pub fn store_parts
+blend1 fn bspline_part
+pub fn bspline_part
+blend1 fn trim_moved_onto_edge
+pub fn trim_moved_onto_edge
+blend1 fn trim_runs_on_in
+pub fn trim_runs_on_in
+blend1 fn line_in_domain
+pub fn line_in_domain
+blend1 fn continue_bspline_trim_past_its_ends
+pub fn continue_bspline_trim_past_its_ends
+blend1 fn check_uv_bspline_kind
+pub fn check_uv_bspline_kind
+blend1 fn line_segment
+pub fn line_segment
+blend1 fn class_cylinder
+pub fn class_cylinder
+blend1 fn edge_zone_kernel
+pub fn edge_zone_kernel
+blend2 fn support_edge_at
+pub fn support_edge_at
+blend1 fn interval_at
+pub fn interval_at
+blend1 fn edge_object
+pub fn edge_object
+blend1 fn eu_vertex
+pub fn eu_vertex
+blend1 fn rolls_over_tangent_edge
+pub fn rolls_over_tangent_edge
+blend2 fn find_rollover_side_edge
+blend1 fn axes_meet
+pub fn axes_meet
+methods blend3
+module blend::fillet_solver::p2::tests blend
+methods blend
+module blend::fillet_solver::p3 blend3 blend1 blend
+from blend2 super::p1::compute_support_edge
+from blend2 super::p1::split_rail
+from blend3 super::p1::FilletSolver
+from blend3 super::p1::FilletSolverOps
+from blend3 super::p1::FilletSphereSolveEnfo
+from blend3 super::p1::FindClippedRadiusEfo
+from blend2 super::p1::RailOwnership
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+blend1 const OP
+pub const OP
+blend1 fn invalid
+pub fn invalid
+blend1 fn srf
+pub fn srf
+blend1 struct StepSolveOutcome
+pub struct StepSolveOutcome : boundary_hit clipped found_good_point
+blend1 fn get2
+pub fn get2
+blend1 fn get2_mut
+pub fn get2_mut
+blend1 fn step_was_clipped
+pub fn step_was_clipped
+pub struct ClippedRadiusFn
+pub struct SphereSolveFn
+blend1 fn trim_pair
+pub fn trim_pair
+blend1 fn class_curve
+pub fn class_curve
+blend1 fn edge_object
+pub fn edge_object
+blend1 fn drop_param
+pub fn drop_param
+blend1 fn face_surface
+pub fn face_surface
+blend1 fn law_station
+pub fn law_station
+methods blend3
+module blend::fillet_solver::p3::tests blend
+methods blend
+module blend::fillet_solver::p4 blend3 blend1 blend2 blend4 blend
+from blend3 super::p1::FilletSolver
+from blend3 super::p1::FilletSolverOps
+from blend2 crate::blend::fillet_executive::p3::ErrorInfo
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_geom::p3::NoCorners
+from blend3 crate::blend::fillet_geom::p3::SplitCorners
+from blend2 crate::blend::fillet_intersector::FilletIntersector
+from blend3 crate::blend::fillet_solver::p1::NoExtensionCorners
+blend1 const OP
+pub const OP
+blend1 fn invalid
+pub fn invalid
+blend1 fn fail
+pub fn fail
+blend1 fn rail_without_curve
+pub fn rail_without_curve
+blend1 fn edge_use_without_edge
+pub fn edge_use_without_edge
+blend1 enum TsRef
+pub enum TsRef
+pub enum TsRef : 0
+blend2 struct TsectStore
+pub struct TsectStore
+pub struct TsectStore : local
+blend2 impl TsectStore::alloc
+pub impl TsectStore::alloc
+blend2 impl TsectStore::get
+pub impl TsectStore::get
+blend2 impl TsectStore::get_mut
+pub impl TsectStore::get_mut
+blend2 impl TsectStore::snapshot
+pub impl TsectStore::snapshot
+blend2 impl TsectStore::write_back
+pub impl TsectStore::write_back
+pub enum GeometrySolvers
+pub enum GeometrySolvers : 0
+pub struct Cx
+pub struct Cx : error_info fillets k solvers target
+blend2 struct CalcState
+pub struct CalcState
+pub struct CalcState : base_surfaces do_sorting edge_curve geom0 ivl pv_end pv_start split_original_fillet split_tsect_pnt store trace tsect_pnts
+blend1 struct TraceLocals
+pub struct TraceLocals
+pub struct TraceLocals : angle_tol approx_tol_3d dir domains extend_after extend_before reverse_tracing
+blend2 impl CalcState::new
+pub impl CalcState::new
+blend2 impl CalcState::point
+pub impl CalcState::point
+blend1 struct SurfPass
+pub struct SurfPass
+pub struct SurfPass : all uv_curve
+blend2 type TraceIntersector
+pub type TraceIntersector
+blend4 impl FilletSolver::calc_fillet_geom
+above impl FilletSolver::calc_fillet_geom
+blend4 impl FilletSolver::calc_fillet_geom_with_context
+above impl FilletSolver::calc_fillet_geom_with_context
+blend4 impl FilletSolver::calc_fillet_geom_resolved
+above impl FilletSolver::calc_fillet_geom_resolved
+pub fn offset_evaluate_point
+blend1 fn bspline_curve_cast
+pub fn bspline_curve_cast
+blend1 fn is_bspline_surface
+pub fn add_fillet_geom
+pub fn c1_setup
+blend1 fn c1_pos_and_tangent
+pub fn c1_pos_and_tangent
+pub fn c1_collect_points
+blend1 fn rail_end_named_by_trim_end
+pub fn rail_end_named_by_trim_end
+pub fn c2_sort_points
+blend1 fn c2_srf_index
+pub fn c2_srf_index
+blend1 fn c2_insert_index
+pub fn c2_insert_index
+pub fn c2_trace_to_edge_ends
+pub fn c2_clean_ends
+pub fn c3_try_analytic
+blend4 fn c3_exact_by_class
+blend1 fn c3_bspline_base
+pub fn c3_bspline_base
+pub fn c3_trace_setup
+blend1 fn uv_periods_of
+pub fn uv_periods_of
+pub fn c3_make_intersector
+blend2 fn rail_far_ends
+blend2 fn another_on_vertex_tip_shares_a_rail_end
+pub fn another_on_vertex_tip_shares_a_rail_end
+pub fn c3_trace_start
+pub fn c4_trace
+blend1 struct UnmadeGeometry
+pub struct UnmadeGeometry
+blend1 impl UnmadeGeometry::after_pass
+pub impl UnmadeGeometry::after_pass
+blend1 impl UnmadeGeometry::before_cusp_recovery
+pub impl UnmadeGeometry::before_cusp_recovery
+blend1 impl UnmadeGeometry::finish
+pub impl UnmadeGeometry::finish
+blend1 const C4_RADIUS_TOO_LARGE
+pub const C4_RADIUS_TOO_LARGE
+blend2 fn c4_first_missed_point
+pub fn c4_first_missed_point
+blend1 fn c4_next_t
+pub fn c4_next_t
+blend4 fn c5_post_process
+pub fn c5_post_process
+blend4 fn c5_split_original_fillet
+blend1 fn c5_bspline_surface_cast
+pub fn c5_bspline_surface_cast
+pub fn c5_split_rail
+blend1 fn c5_drop_split_param
+pub fn c5_drop_split_param
+pub fn c5_self_intersection_patches
+pub fn c5_undo_reversal
+blend1 fn c6_unitize
+pub fn c6_unitize
+blend4 fn topology_split
+blend1 fn get_or_create_uv_trim_curve
+pub fn get_or_create_uv_trim_curve
+blend1 fn evaluate_binormal
+pub fn evaluate_binormal
+blend1 struct PointIntersectionArgs
+pub struct PointIntersectionArgs
+pub struct PointIntersectionArgs : ang_tol_rad approx_tol_3d extend_after extend_before start_dir
+pub fn do_point_intersection
+pub struct IntersectorSolver
+pub struct IntersectorSolver : brep ops trace
+pub impl IntersectorSolver<'b>::new
+blend2 fn geom_rail
+pub fn geom_rail
+methods blend3 blend4
+module blend::fillet_solver::p4::c7_tests blend
+module blend::fillet_solver::p4::tests blend
+module blend::fillet_solver::p4::tests_c1 blend
+methods blend
+module blend::fillet_solver::p4::tests_c2 blend
+module blend::fillet_solver::p4::tests_c3 blend
+module blend::fillet_solver::p4::tests_c4 blend
+methods blend
+module blend::fillet_solver::p4::tests_c5 blend
+methods blend
+module blend::fillet_solver::p4::tests_c6 blend
+module blend::fillet_solver::p5 blend4 blend1 blend2 blend3 blend
+from blend3 super::p1::FilletSolver
+from blend3 super::p1::FilletSolverOps
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_geom::p3::SplitCorners
+from blend4 end_sections_fit::MixedEndRun
+from blend2 rails_fit::PassedCrossing
+from blend2 rails_fit::edge_bounds_material
+from blend2 rails_fit::edge_bounds_material_linked
+from blend2 rails_fit::inside_material
+from blend2 rails_fit::is_knife_edge
+from blend2 rails_fit::RailsFit
+blend1 const OP
+pub const OP
+blend2 trait RolloverObjects
+blend3 trait RailClassificationContext
+blend3 struct ContextCorners
+pub struct ContextCorners
+blend3 impl SplitCorners for ContextCorners<'_, C>
+blend3 struct LegacyRolloverContext
+pub struct LegacyRolloverContext
+pub struct LegacyRolloverContext : 0
+blend3 impl RailClassificationContext for LegacyRolloverContext<'_, T>
+from blend2 super::p1::RailOwnership as RolloverOwnership
+above impl FilletSolver::test_roll_over
+above impl FilletSolver::test_roll_over_with_context
+above impl FilletSolver::test_roll_over_with_ops
+above impl FilletSolver::apply_end_plans_with_ops
+above impl FilletSolver::process_roll_over
+above impl FilletSolver::process_roll_over_with_ops
+blend2 fn join_intervals_on_face
+pub fn join_intervals_on_face
+blend2 const LENT_CLASSIFICATION
+pub const LENT_CLASSIFICATION
+blend2 const JOIN_CLASSIFIED
+blend2 const CONNECT_CLASSIFIED
+pub const CONNECT_CLASSIFIED
+blend2 const REFINE_CLASSIFIED
+pub const REFINE_CLASSIFIED
+blend2 const SQUEEZE_CLASSIFIED
+pub const SQUEEZE_CLASSIFIED
+pub trait ClassificationOps
+pub struct MissingClassification
+pub fn finish_classification
+pub fn squeeze_rail
+methods blend4
+module blend::fillet_solver::p5::end_sections_fit blend4
+pub enum SectionOperand
+pub struct MixedEndRun : clear face into_material past
+above impl FilletSolver::mixed_end_runs_with_ops
+above impl FilletSolver::end_sections_fit_their_faces_with_ops
+module blend::fillet_solver::p5::planned blend4
+pub struct LastPieceEnd
+methods blend4
+module blend::fillet_solver::p5::rails_fit blend3 blend1 blend2
+from blend3 super::RailClassificationContext
+from blend2 super::LENT_CLASSIFICATION
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+blend2 struct RailsFit
+pub struct RailsFit : across_cliff_join boundaries_into_material concave_overflow_trim continued_cliffs fit into_material left_across return_across rolls_over wraps_past_both_ends
+blend2 fn is_knife_edge
+blend1 fn is_concave_edge
+blend2 fn is_concave_edge_at
+pub fn is_concave_edge_at
+blend2 fn concave_from_dots
+pub fn concave_from_dots
+blend2 fn edge_bounds_material
+blend2 fn edge_bounds_material_linked
+blend1 fn material_use
+pub fn material_use
+blend2 fn inside_material
+blend2 fn filleted_curve
+pub fn filleted_curve
+blend2 fn end_jets
+pub fn end_jets
+blend2 fn rail_jet
+pub fn rail_jet
+blend2 const JET_SHORT
+blend2 struct RunOnEdge
+pub struct RunOnEdge
+pub struct RunOnEdge : edge end
+blend2 fn side_edge_ends
+pub fn side_edge_ends
+blend2 fn past_end_through_side_edge
+pub fn past_end_through_side_edge
+blend2 fn crossing_end
+pub fn crossing_end
+blend2 struct InSpan
+pub struct InSpan
+pub struct InSpan : from to
+blend2 struct PassedCrossing
+pub struct PassedCrossing
+pub struct PassedCrossing : end point rail rail_param
+pub impl FilletSolver::rails_fit_their_faces_with_crossings_with_ops
+module blend::fillet_solver::p5::recovery blend4 blend2 blend
+from blend3 crate::blend::fillet_geom::p1::CornerLookup
+from blend3 crate::blend::fillet_geom::p3::SplitCorners
+from blend3 crate::blend::fillet_geom::p5::FilletEdgeContext
+pub struct Recovery
+pub struct Recovery : corners fillets k ownership solver target
+pub struct SideHit
+pub struct SideHit : edge opposite_normals tangent trim
+pub struct SideSearch
+pub struct SideSearch : classification corner_edgeuse corner_vertex index tangency_tolerance
+pub trait RecoveryOps
+pub struct Missing
+pub struct OwnSolver
+pub impl Recovery<'_>::split_rail
+pub impl Recovery<'_>::support_edge
+pub impl Recovery<'_>::start
+pub impl Recovery<'_>::end
+pub impl Recovery<'_>::process
+pub struct RailAdapter
+methods blend4
+module blend::fillet_solver::p5::tests blend
+methods blend
+module blend::fillet_solver::surfaces blend3 blend1 blend
+from blend3 crate::blend::fillet_custom_solver::ConstantRadiusAssistedFs
+from blend3 crate::blend::fillet_standard_solver::p1::constant_radius_load_jacobian
+from blend3 crate::blend::fillet_standard_solver::p2::constant_radius_load_initial_values
+from blend3 crate::blend::fillet_standard_solver::p2::ConstantRadiusOps
+from blend3 super::p1::FilletSolver
+from blend3 super::p1::FilletSolverOps
+pub struct GeometrySolver
+pub struct GeometrySolver : actual geometry
+blend1 const SELECTED_KEYS
+pub const SELECTED_KEYS
+blend1 struct LentSurfaces
+pub struct LentSurfaces
+pub struct LentSurfaces : enclosing saved_fg saved_rollover
+methods blend3
+module blend::fillet_solver::surfaces::tests blend
+methods blend
+module blend::fillet_solver::trace_reach blend3 blend1 blend
+from blend3 super::p1::FilletSolver
+blend1 fn smos_max
+pub fn smos_max
+blend1 fn smos_min
+pub fn smos_min
+blend1 fn domain_ends
+pub fn domain_ends
+blend1 fn closing_extension
+pub fn closing_extension
+blend1 fn closing_extensions
+pub fn closing_extensions
+blend1 fn is_same_surface
+pub fn is_same_surface
+pub impl FilletSolver::reaching_extension
+module blend::fillet_solver::trace_reach::tests blend
+module blend::fillet_standard_solver blend1 blend3 blend
+module blend::fillet_standard_solver::p1 blend1 blend3 blend
+from blend3 crate::blend::fillet_custom_solver::ConstantRadiusAssistedFs
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_solver::p1::ExtensionCorners
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 crate::blend::fillet_solver::p1::FilletSphereSolveEnfo
+pub const OP
+pub const OP_CR_CTOR
+pub const OP_CR_JAC
+pub const OP_CD_JAC
+pub const OP_CD_INIT
+pub const OP_BASE
+pub const OP_CIRC
+pub const OP_VR
+pub const FIRST_PARTIALS
+pub const ANALYTIC_TOL
+blend3 const FILLET_SOLVER_TYPE
+blend3 fn constant_radius_is_kind_of
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+pub fn boolean_status
+pub fn singularity_status
+blend3 trait SolverRails
+pub trait SolverRails
+blend3 impl SolverRails for FilletSolver
+pub fn x_at
+pub fn set_f
+pub fn set_j
+pub fn add
+pub fn sub
+pub fn uv_at
+pub fn interval_mut
+blend3 type ConstantRadiusFs
+pub fn edgeuse_orientations
+pub fn sector_sides
+pub fn sector_fades
+pub enum SectorAt
+pub fn face_surface
+blend3 fn constant_radius_from_edgeuse
+blend3 impl ConstantRadiusAssistedFs::from_surfaces
+blend3 impl ConstantRadiusAssistedFs::fillet_radius
+blend3 impl ConstantRadiusAssistedFs::offset_radii_can_change
+blend3 impl ConstantRadiusAssistedFs::jacobian_size
+blend3 impl ConstantRadiusAssistedFs::constant_radius_solver_type
+blend3 impl ConstantRadiusAssistedFs::setup_offset_values
+blend3 impl ConstantRadiusAssistedFs::oriented_offsets
+blend3 impl ConstantRadiusAssistedFs::set_offset_by_radius
+blend3 impl ConstantRadiusAssistedFs::load_jacobian
+blend3 fn constant_radius_load_jacobian
+pub fn constant_radius_load_jacobian
+blend3 struct SurfaceSurfaceFs
+pub struct SurfaceSurfaceFs : base trim_type uv_guesses
+blend3 impl SurfaceSurfaceFs::TYPE
+blend3 impl SurfaceSurfaceFs::set_fillet_trim_type
+blend3 impl SurfaceSurfaceFs::solver_type
+blend3 impl SurfaceSurfaceFs::type_code
+blend3 impl SurfaceSurfaceFs::type_string
+blend3 impl SurfaceSurfaceFs::setup_offset_extension
+blend3 struct ConstantDistanceFs
+pub struct ConstantDistanceFs : distance solver
+pub fn equal_setback_radius
+pub struct DistanceInitialValues : surface2_index surface2_rail
+pub enum InitialSurface : 0
+blend3 fn initial_surface
+blend3 impl ConstantDistanceFs::TYPE
+blend3 impl ConstantDistanceFs::can_make_analytic
+blend3 impl ConstantDistanceFs::distance
+blend3 impl ConstantDistanceFs::jacobian_size
+blend3 impl ConstantDistanceFs::solver_type
+blend3 impl ConstantDistanceFs::type_code
+blend3 impl ConstantDistanceFs::type_string
+blend3 impl ConstantDistanceFs::is_kind_of
+blend3 impl ConstantDistanceFs::setup_offset_values
+blend3 impl ConstantDistanceFs::load_jacobian
+blend3 impl ConstantDistanceFs::load_initial_values
+blend3 impl ConstantDistanceFs::surface2_guess
+blend3 impl ConstantDistanceFs::surface2_guess_body
+pub fn enable_out_of_bounds
+blend3 struct CurveBasedFs
+pub struct CurveBasedFs : extended solver
+pub fn bspline_part
+blend3 impl CurveBasedFs::TYPE
+blend3 impl CurveBasedFs::new
+blend3 impl CurveBasedFs::new_in
+blend3 impl CurveBasedFs::original_curve
+blend3 impl CurveBasedFs::base_b_spline_curve
+blend3 impl CurveBasedFs::set_original_curve
+blend3 impl CurveBasedFs::solver_type
+blend3 impl CurveBasedFs::type_code
+blend3 impl CurveBasedFs::type_string
+blend3 impl CurveBasedFs::is_kind_of
+blend3 impl CurveBasedFs::evaluate_base_curve
+blend3 struct VariableRadiusFs
+pub struct VariableRadiusFs : curve_based law law_interval law_orientation
+blend3 impl VariableRadiusFs::TYPE
+blend3 impl VariableRadiusFs::fillet_law
+blend3 impl VariableRadiusFs::fillet_law_orientation
+blend3 impl VariableRadiusFs::fillet_law_interval
+blend3 impl VariableRadiusFs::set_fillet_law_interval
+blend3 impl VariableRadiusFs::radius_corner_parameters
+blend3 impl VariableRadiusFs::is_at_radius_corner
+blend3 impl VariableRadiusFs::radius_parameter
+blend3 impl VariableRadiusFs::jacobian_size
+blend3 impl VariableRadiusFs::solver_type
+blend3 impl VariableRadiusFs::type_code
+blend3 impl VariableRadiusFs::type_string
+blend3 impl VariableRadiusFs::offset_radii_can_change
+blend3 impl VariableRadiusFs::set_extension_flags
+blend3 impl VariableRadiusFs::extend_edge_curve
+blend3 impl VariableRadiusFs::setup_offset_values
+blend3 struct GuessSphereSolve
+pub struct GuessSphereSolve : base
+blend3 impl GuessSphereSolve<'a>::new
+pub struct CircularCrossSectionFsg : approximate_arcs complement mirror tol_percent_radius
+pub fn nurb_part_mut
+pub type CenterArc
+pub fn circle_swept_or_revolved
+pub fn rails_match_surface_iso_v
+pub fn rails_match_linear_param
+pub struct ArcCounts
+pub fn smooth_two_arc_sections
+pub fn insert_end_span_knots
+pub fn equalise_closed_seam_rows
+pub fn seam_edit_moves
+module blend::fillet_standard_solver::p1::tests blend
+methods blend
+module blend::fillet_standard_solver::p2 blend3 blend1 blend
+from blend3 crate::blend::fillet_custom_solver::ConstantRadiusAssistedFs
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend2 crate::blend::fillet_intersector::FilletIntersector
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 crate::blend::fillet_solver::p1::FilletSphereSolveEnfo
+from blend3 crate::blend::fillet_solver::p4::IntersectorSolver
+from blend3 crate::blend::fillet_standard_solver::p1::SolverRails
+from blend3 crate::blend::fillet_standard_solver::p1::constant_radius_is_kind_of
+from blend3 crate::blend::fillet_standard_solver::p1::ConstantDistanceFs
+from blend3 crate::blend::fillet_standard_solver::p1::ConstantRadiusFs
+from blend3 crate::blend::fillet_standard_solver::p1::CurveBasedFs
+from blend3 crate::blend::fillet_standard_solver::p1::SurfaceSurfaceFs
+from blend3 crate::blend::fillet_standard_solver::p1::VariableRadiusFs
+blend1 const OP
+blend1 const OP_CR_INIT
+pub const OP_CR_INIT
+blend1 const OP_GUESS
+pub const OP_GUESS
+blend1 const OP_PLANE
+pub const OP_PLANE
+blend1 const OP_CD_CTOR
+pub const OP_CD_CTOR
+blend1 const OP_VR_CTOR
+pub const OP_VR_CTOR
+blend1 const OP_VR_JAC
+pub const OP_VR_JAC
+blend1 const OP_VR_INIT
+pub const OP_VR_INIT
+blend1 const OP_VR_RECALC
+pub const OP_VR_RECALC
+blend1 const OP_SS_CALC
+pub const OP_SS_CALC
+blend1 fn at
+pub fn at
+blend1 fn put
+pub fn put
+blend1 fn put_j
+pub fn put_j
+blend1 fn plus
+pub fn plus
+blend1 fn minus
+pub fn minus
+blend1 fn interval_at
+pub fn interval_at
+blend1 fn closed_loop_ts
+blend1 fn as_sm_err
+pub fn as_sm_err
+blend1 fn offset_evaluate_normal
+pub fn offset_evaluate_normal
+blend1 fn enable_base_out_of_bounds
+pub fn enable_base_out_of_bounds
+blend1 fn restore_base_out_of_bounds
+pub fn restore_base_out_of_bounds
+blend1 fn binormal
+blend1 fn faceuse_opposite
+blend1 fn face_base
+pub fn face_base
+blend1 struct EdgeuseFrame
+pub struct EdgeuseFrame
+pub struct EdgeuseFrame : bin_vec bin_vec2 faceuse_normal faceuse_normal2 radial
+blend1 fn edgeuse_frame
+pub fn edgeuse_frame
+blend1 fn extending_offset
+pub fn extending_offset
+blend1 fn rail_slots
+pub fn rail_slots
+blend1 fn within_closed_turn
+pub fn within_closed_turn
+blend1 fn edge_support_guess
+pub fn edge_support_guess
+blend1 fn plane_local_solver
+pub fn plane_local_solver
+blend1 fn plane_intervals
+pub fn plane_intervals
+blend1 fn store_plane_solution
+pub fn store_plane_solution
+pub struct SphereEquations
+blend1 fn set_law_arc_length
+pub fn set_law_arc_length
+blend1 const LAW_RUN_ON
+blend1 const TURN_SPANS
+pub const TURN_SPANS
+blend1 const TURN_TOL
+pub const TURN_TOL
+blend1 const LAW_RUN_ON_SHARE
+pub const LAW_RUN_ON_SHARE
+blend1 fn at3
+pub fn at3
+blend1 impl CircularCrossSectionFsg::create_surface
+blend1 impl CircularCrossSectionFsg::create_surface_of_sections
+blend1 impl CircularCrossSectionFsg::create_radius_checked_skin
+pub impl CircularCrossSectionFsg::create_radius_checked_skin
+blend1 struct PieceDefinitionInputs
+blend1 struct PieceDefinitions
+pub struct PieceDefinitions
+blend1 fn scale_to_joint
+pub fn scale_to_joint
+blend1 fn joined_curve
+blend1 impl CircularCrossSectionFsg::piecewise_surface
+blend1 impl CircularCrossSectionFsg::piece_definitions
+blend1 const OP_PIECEWISE
+blend1 const PIECE_IS_PROCEDURAL_BLEND
+pub const PIECE_IS_PROCEDURAL_BLEND
+blend1 const PIECES_JOINED
+pub const PIECES_JOINED
+blend1 const KNOT_MULTIPLICITIES
+pub const KNOT_MULTIPLICITIES
+blend1 const CROSSING_STEPS
+blend1 struct CircleBall
+pub struct CircleBall : ang_tol_rad chamfer chord keeps_own_offset law radii
+blend1 impl CircleBall::square_to_edge
+blend1 struct LawBall
+pub struct LawBall : edge has_edgeuse interval law reverse span
+blend1 fn law_in_parameter
+blend1 const OP_LAW
+blend1 impl CircularCrossSectionFsg::definition_surface
+blend1 impl super::p1::LinearCrossSectionFsg::definition_surface
+blend1 struct FlatChord
+blend1 fn chord_on_flat_faces
+blend1 const FLAT_SAMPLES
+blend1 const FLAT_RAIL_SHARE
+blend1 fn flat_under
+pub fn flat_under
+blend1 fn set_line
+blend1 fn chord_between_planes
+blend1 const OP_LINEAR_DEF
+blend1 struct SurfaceSurfaceStart
+pub struct SurfaceSurfaceStart : domains tsect_pnts
+module blend::fillet_standard_solver::p2::tests blend
+module blend::fillet_standard_solver::surface_surface blend3 blend1
+from blend3 super::p1::SurfaceSurfaceFs
+from blend3 super::p2::ConstantRadiusOps
+from blend2 crate::blend::fillet_geom::p1::FilletBrep
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+from blend3 crate::blend::fillet_solver::p1::FilletSolverOps
+from blend3 crate::blend::fillet_solver::p5::RailClassificationContext
+blend1 const OP
+pub const OP
+blend1 fn invalid
+pub fn invalid
+blend1 struct BaseBodies
+pub struct BaseBodies : second target
+module blend::fillet_standard_solver::touch_circle blend1 blend
+module blend::fillet_standard_solver::touch_circle::tests blend
+module blend::fillet_tangent_rollover blend1 blend3 blend
+from blend3 crate::blend::fillet_solver::p1::FilletSolver
+pub struct Rollover : edge face onto_edge opposite_normals prismatic_beyond
+pub struct PlanarSection
+pub struct PlanarSection : d ends m
+pub impl PlanarSection::contact
+pub fn planar_section
+pub enum Profile
+pub enum Profile : c h n radius side
+pub impl Profile::travel
+pub impl Profile::leads_into
+pub fn prismatic_support_contains_point
+pub fn prismatic_profile
+pub struct SectionSeed
+pub struct SectionSeed : point rolled seam_side
+pub fn seam_side_hint
+blend3 fn section_seeds
+pub fn section_seeds
+module blend::fillet_tangent_rollover::tests blend
+module blend::fit_search blend1 blend
+module blend::fit_search_tests blend
+module blend::identify_fillet blend1 blend
+pub const OP
+pub fn iso_boundaries
+pub fn radii_solver
+module blend::identify_fillet::tests blend
+module blend::law_corners blend1 blend
+pub const OP_ZONE
+pub struct LawCorner : centre kind radius
+pub struct LawCornerPieces : corners joined_ends pieces tol_3d
+module blend::law_corners::tests blend
+module blend::paired_riser blend1 blend
+pub fn arc
+pub struct Pair
+pub struct Pair : rounds treads
+pub fn place_with_fixed_concave_round
+pub fn trace
+pub struct ConsumedRiser
+pub struct ConsumedRiser : section
+pub impl ConsumedRiser::install
+module blend::paired_riser::tests blend
+module blend::past_opening blend6
+module blend::pinched_wall blend5
+module blend::rim_cone blend6 blend
+pub struct RimCone : axis bore centre depth distance radial radius section tolerance zone
+pub fn faces_of
+module blend::rim_cone::tests blend
+module blend::round_chain blend1
+module blend::round_into_wall blend6
+pub enum Wall
+pub type Foot
+module blend::rounds_run_into blend6
+module blend::run_out blend6 blend
+pub struct BackingSlab : levels origin rect shift x y
+pub struct Stop
+pub struct LineStops
+pub struct ProtectedLine
+pub struct Obstacle
+pub enum Span
+pub fn line_span
+pub fn holds_contact_line
+pub fn narrow_end_into_curve
+module blend::run_out::tests blend
+module blend::seam_pieces blend6 blend
+pub struct EdgeMark
+pub struct Pieces
+pub fn on_cones_or_spheres
+pub fn corner_reach_factor
+pub fn leaving
+module blend::seam_pieces::tests blend
+module blend::straight_wedge blend1
+pub fn straight_along
+pub struct StraightWedge : along concave edge end faces into normals start vertices
+module blend::tangent_seam blend1
+pub fn continuation
+module blend::touching_faces blend5
+module blend::wall_carried_down blend6 blend
+pub enum Stroke : angle axis centre radius reference
+pub struct Contact
+pub fn same_way
+pub enum Trace
+pub enum Trace : along centre radius through
+pub impl Trace::of
+pub impl Trace::across
+pub impl Trace::walk
+pub impl Trace::stroke
+module blend::wall_carried_down::tests blend
+module blend::weld_bead blend6 blend1 blend
+pub fn sagitta_refusal
+pub fn sagitta_fit_of
+pub struct Corner
+pub fn least_corner_point
+pub fn no_leg_below_resolution
+pub fn overlap_in_part
+pub struct Profile
+pub struct Profile : points root weights
+pub impl Profile::turned
+pub fn turned_gap
+pub fn kept_with_gaps
+module blend::weld_bead::tests blend
+module kernel_tests blend
+module kernel_tests::blend_fillet_classification blend
+module kernel_tests::blend_fillet_section_definition_box blend
+module kernel_tests::error_blend blend
+module kernel_tests::mass_enclosure blend
+module kernel_tests::query_tangent_edge blend
+module kernel_tests::surface_extend blend
+module kernel_tests::surface_extend_local_iso blend
+module kernel_tests::topology_brep_mirror blend

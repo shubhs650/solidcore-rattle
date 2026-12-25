@@ -21,6 +21,9 @@
 //!   node is named in [`crate::PlanStats::averaged_poles`] with the kernel's reason.
 //!
 //! Either is a display normal and decides nothing a model depends on.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use std::collections::{BTreeMap, BTreeSet};
 

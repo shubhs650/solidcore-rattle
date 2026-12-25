@@ -5,7 +5,10 @@
 //! each double in the shortest form that reads back as the same double, so an ASCII save
 //! and reload keeps every value. A `DatabaseWriter` still writes upstream's `%.16f` unless
 //! made `with_round_trip_doubles`.
-#![allow(clippy::unwrap_used, clippy::expect_used, clippy::float_cmp)] // test helpers
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::float_cmp)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // test helpers
 
 use solidcore::geom::attribute::{AttributeStore, ObjectKey};
 use solidcore::primitive::api_primitives::create_box;

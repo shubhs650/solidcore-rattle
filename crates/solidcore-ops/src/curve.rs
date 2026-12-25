@@ -1568,6 +1568,9 @@ pub fn stretch_cvs(
 // The tests measure the circles' radii; ops itself computes none.
 #[allow(clippy::disallowed_methods)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use super::*;
 
     #[test]

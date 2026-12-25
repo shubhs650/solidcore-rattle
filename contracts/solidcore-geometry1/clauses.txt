@@ -1,0 +1,20 @@
+# The contracts of solidcore-geometry1. `port generate` adds them to a copy of each file: docs/PORTING-RULES.md, rule 21.
+src/blend/fillet_section/taylor_model.rs
+is_zero: ensures { specs.TellsZero x result }
+power_range: ensures { specs.IsPowerRange j result }
+add0: ensures { specs.Sums a b result }
+neg: ensures { specs.Negates b result }
+sub0: ensures { specs.Differences a b result }
+mul0: ensures { specs.Products a b result }
+times_power_range: ensures { specs.TimesPowerRange x j result }
+TmN<N>::constant: ensures { specs.ModelsConstant x result.c result.rem }
+TmN<N>::whole: ensures { specs.ModelsAll result.c result.rem }
+TmN<N>::with_rem: ensures { specs.AddsRemainder self.c self.rem r result.c result.rem }
+TmN<N>::scale: ensures { specs.ScalesModel self.c self.rem x result.c result.rem }
+TmN<N>::add_ivl: ensures { specs.AddsNumber self.c self.rem x result.c result.rem }
+TmN<N>::poly_range: ensures { specs.HoldsPolynomials self.now.c result }
+TmN<N>::range: ensures { specs.HoldsModel self.now.c self.now.rem result }
+TmN<N>::at: ensures { specs.HoldsModelAt self.now.c self.now.rem t result }
+Add for TmN<N>: ghost gives = { λ a b result. specs.SumsModels a.c a.rem b.c b.rem result.c result.rem };
+Sub for TmN<N>: ghost gives = { λ a b result. specs.SubtractsModels a.c a.rem b.c b.rem result.c result.rem };
+Mul for TmN<N>: ghost gives = { λ a b result. specs.MultipliesModels a.c a.rem b.c b.rem result.c result.rem };

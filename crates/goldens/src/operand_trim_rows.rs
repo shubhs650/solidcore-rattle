@@ -979,6 +979,9 @@ pub(crate) fn certify_body(
 }
 
 mod local_operation {
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
     use solidcore::kernel::Kernel;
 
     use crate::units::topology_brep_local_operation::{input_brep, result_breps, Runner};

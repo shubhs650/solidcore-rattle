@@ -3,6 +3,9 @@
 //! against their closed forms, the parts left as they were, one body per part, the joints'
 //! faces, beads meeting at a vertex joined, and the refusals.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use solidcore::surface::procedural_blend::bead::half_circle_bound;
 use solidcore_ops::bead::{

@@ -13,7 +13,10 @@
 //! round at a flush tab's foot built beside a rounded boss with chamfered feet (solidcore#3741);
 //! a blend that leaves a flat ring a hair wide beside a hole's rim or another blend, whichever
 //! way round the seams stand (SolidCraft #32350, #32351).
-#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)] // test helpers
+#![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+ // test helpers
 
 mod common;
 #[path = "included/support/solidcraft_fixes.rs"]

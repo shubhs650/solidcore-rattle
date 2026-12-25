@@ -6,7 +6,7 @@
 
 As tools/bench/compile, whose parts it uses, but on all that the program links: the kernel and the crates above it,
 1.5 million lines. Cargo builds the pinned crates as solidcore is laid out, with its kernel in one crate, and Rattle
-the ported ones, where it is cut into five. Each builds the same source of the program, in a debug build. It takes
+the ported ones, where it is cut into 21. Each builds the same source of the program, in a debug build. It takes
 about half an hour, 10 GB of disk and a quiet machine.
 """
 
@@ -30,18 +30,18 @@ BENCH = ROOT / ".rk/bench-whole"
 APP = ROOT / "apps/step-mesh"
 FILE = ROOT / "fixtures/vessels/cone.step"
 
-# A name, the crate of the ported file and its path there, the text as it is and after the edit, and whether the program
-# then prints something else. In the pinned source the first two are in solidcore-kernel. They were chosen before
-# anything was timed: two in the kernel, one in the crate above it that is used the most here, one in the program.
+# A name, the crate of the pinned file and its path there, the text as it is and after the edit, and whether the program
+# then prints something else. They were chosen before anything was timed: two in the kernel, one in the crate above it
+# that is used the most here, one in the program.
 EDITS = {
     "body, kernel": (
-        "solidcore-brep", "src/mass/integrator/properties.rs",
+        "solidcore-kernel", "src/mass/integrator/properties.rs",
         "        &mut QueryTopology::Prepared(b),\n        estimate_accuracy(accuracy)?,\n        about,\n    )\n}",
         "        &mut QueryTopology::Prepared(b),\n        estimate_accuracy(accuracy)?,\n        about,\n    )\n    .map(|area| area + 8.0)\n}",
         True,
     ),
     "signature, kernel": (
-        "solidcore-geometry", "src/eval/curve.rs",
+        "solidcore-kernel", "src/eval/curve.rs",
         "    pub fn point(&self, t: f64) -> Option<Vec3> {",
         "    pub fn point<'a>(&'a self, t: f64) -> Option<Vec3> {",
         False,
@@ -59,7 +59,6 @@ EDITS = {
         True,
     ),
 }
-KERNEL = {"solidcore-base", "solidcore-geom", "solidcore-geometry", "solidcore-intersect", "solidcore-brep"}
 
 
 class Cargo(base.Cargo):
@@ -85,8 +84,8 @@ class Cargo(base.Cargo):
             f'[package]\nname = "step-mesh"\nversion = "0.0.0"\nedition = "2024"\n\n[dependencies]\n{deps}'
         )
 
-    def file(self, crate, path):
-        return self.folder / "crates" / ("solidcore-kernel" if crate in KERNEL else crate) / path
+    def files(self, crate, path):
+        return [self.folder / "crates" / crate / path]
 
     def build(self, memory=False, optimize=False):
         return base.run(["cargo", "build", "-j", "3", "-p", "step-mesh"], self.folder, memory)
@@ -106,8 +105,11 @@ class Rattle(base.Rattle):
         shutil.copytree(ROOT / "tools", self.folder / "tools", ignore=shutil.ignore_patterns("target"))
         shutil.copy(ROOT / "graph.json", self.folder / "graph.json")
 
-    def file(self, crate, path):
-        return self.folder / ("apps" if crate == "step-mesh" else "crates") / crate / path
+    def files(self, crate, path):
+        if crate == "solidcore-kernel":
+            # A file of the kernel can have parts in several of the crates that it is cut into.
+            return sorted(self.folder.glob(f"crates/solidcore-*/{path}"))
+        return [self.folder / ("apps" if crate == "step-mesh" else "crates") / crate / path]
 
     def build(self, memory=False, optimize=False):
         return base.run([self.folder / "tools/rk", "build", "step_mesh:step_mesh"], self.folder, memory)
@@ -138,12 +140,11 @@ def output_of(system):
 
 def edited(system, name, to_new):
     crate, path, old, new, _ = EDITS[name]
-    file = system.file(crate, path)
-    text = file.read_text()
     before, after = (old, new) if to_new else (new, old)
-    if text.count(before) != 1:
-        sys.exit(f"{file}: the text to edit is there {text.count(before)} times")
-    file.write_text(text.replace(before, after))
+    found = [file for file in system.files(crate, path) for _ in range(file.read_text().count(before))]
+    if len(found) != 1:
+        sys.exit(f"{path}: the text to edit is there {len(found)} times")
+    found[0].write_text(found[0].read_text().replace(before, after))
 
 
 def main():

@@ -1,0 +1,63 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- `widening`, by the kinds of floats.
+from Rattle.cad_geom.crate.proofs.Steps use Gave
+from Rattle.cad_geom.crate.proofs.Widening use absolute, product_near, relative, sum_near
+from Rattle.cad_geom.specs use IsWidth, least_width
+from RattleFloats.Proofs.ErrorFree use Good
+from RattleFloats.Proofs.FloatOps use abs_val
+from RattleFloats.Solve.Rat use atom, follows, lin, ◌&◌
+from RattleFloats.Value use IsFinite, val
+from RattleIeee.Arithmetic use add, mul
+from RattleIeee.Convert use rounded
+from RattleIeee.Float use Float, binary64, canonicalize, fin, inf, nan, with_sign
+from RattleSep.Proofs.Ieee.Class use fits
+from RattleTriples.Tests use T
+from reals.Rational.Rat use abs, ◌≤◌, 𝟘
+from reals.Rational.RatLaws use ℚ_algebra
+from reals.Solver.Order use abs_nonneg, abs_of_nonneg
+from std.Bool use false
+from std.Path use ap, refl, subst, ◌∙◌, ◌≡◌
+
+mod _ (x a w : Float) (size : a ≡ with_sign false x) where
+  same_size : IsFinite x → (𝟘 ≤ val a) × (abs (val a) ≡ abs (val x))
+  same_size fine =
+      let is : val a ≡ abs (val x) = ap val size ∙ (abs_val x fine).1 in
+      let nonneg = abs_nonneg ℚ_algebra (val x) in
+      (lin (is & nonneg) (reify atom) unfold follows in tt,
+        ap abs is ∙ abs_of_nonneg ℚ_algebra _ nonneg)
+
+pub from_size : (x a w : Float) → a ≡ with_sign false x → IsWidth a w → IsWidth x w
+from_size (nan _ _ _) _ _ _ _ = tt
+from_size (inf s) a w size wide = subst (λ y. IsWidth y w) size wide
+from_size (fin s m e) a w size wide =
+    let (fine, most) = subst (λ y. IsWidth y w) size wide in
+    let same = same_size (fin s m e) (fin false m e) w refl tt in
+    (fine, lin (most & same.1) (reify atom) unfold follows in tt)
+
+only_top : (w : Float) → canonicalize w ≡ inf false → w ≡ inf false
+only_top (nan _ _ _) never = absurd (cc only never)
+only_top (inf _) it = it
+only_top (fin _ _ _) it = it
+
+pub by_formula : (x a m w : Float)
+    → a ≡ with_sign false x
+    → T (fits binary64 a) × T (fits binary64 m)
+    → Gave m (mul binary64 (rounded binary64 a) (rounded binary64 relative))
+    → Gave w (add binary64 (rounded binary64 m) (rounded binary64 absolute))
+    → IsWidth x w
+by_formula (nan _ _ _) _ _ _ _ _ _ _ = tt
+by_formula (inf s) a m w size _ product sum =
+    let top : m ≡ inf false = 
+      only_top m (product ∙ ap (λ y. mul binary64 (rounded binary64 y) (rounded binary64 relative)) size) in
+    only_top w (sum ∙ ap (λ y. add binary64 (rounded binary64 y) (rounded binary64 absolute)) top)
+by_formula (fin s k e) a m w size (a_fit, m_fit) product sum =
+    let (nonneg, same) = same_size (fin s k e) a w size tt in
+    let good : Good a = (rw size tt, a_fit) in
+    let (fine, most) = sum_near a m w good nonneg m_fit (product_near a m w good nonneg m_fit product) sum in
+    (fine, lin (most & same) (reify atom) unfold follows in tt)
+
+pub of_finite : (x w : Float) → IsFinite x → IsFinite w × (least_width (val x) ≤ val w) → IsWidth x w
+of_finite (fin _ _ _) _ _ it = it
+of_finite (nan _ _ _) _ never _ = absurd never
+of_finite (inf _) _ never _ = absurd never

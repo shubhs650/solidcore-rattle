@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 #![allow(clippy::cast_lossless)] // small integer sample counts
-#![allow(clippy::manual_assert_eq)] // whole drawings compared: their Debug text is no diff to read
+#![allow(clippy::manual_assert_eq)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+ // whole drawings compared: their Debug text is no diff to read
 
 use super::*;
 use crate::eval::form;

@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! How closely a display or export mesh follows the exact surfaces: the chord tolerance and the
 //! facet angle, and how the planner reads them for a body of a given size.
+#[allow(unused_imports)]
+use ::solidcore::methods::*;
+
 
 use crate::mesher::size::Turn;
 

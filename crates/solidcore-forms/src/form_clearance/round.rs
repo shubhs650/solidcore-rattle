@@ -10,6 +10,9 @@
 //! **The nearest point of a piece** ([`nearest`]), or of a trim curve on it ([`nearest_on`]), guides
 //! a search: a Newton iteration on the piece's own rational polynomial, and a search along the
 //! curve. They prove nothing.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore_kernel::eval::plan::{EvalSurface, SurfaceJet};
 use solidcore_kernel::eval::vec::VecExt;
@@ -358,6 +361,9 @@ pub(super) fn nearest(patch: &EvalSurface, x: Vec3) -> Option<Foot> {
 
 #[cfg(test)]
 mod tests {
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
     use super::*;
     use solidcore_kernel::primitive::api_primitives::{
         create_cone_surface, create_cylinder_surface, create_torus_surface,

@@ -1,0 +1,217 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- The two sums of products that decide which way three points turn.
+from Prim.Native.Nat use ℕ, suc, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌%◌, ◌<◌, ◌^◌, ◌≤◌
+from Rattle.solidcore_geom.specs use
+    IsSideOf, IsSignOfDifference, MayBeSideOf, IsTwoSum, MakeUp, TellsOrder, with_product, number, turn
+from RattleFloats.Proofs.Fractions use //_pos, add-//, sub-//, zero-//
+from RattleFloats.Proofs.Signed use signed-mul-//
+from RattleFloats.Solve.Rat use alike, atom, follows, lin, ring, ◌&◌
+from RattleFloats.Value use IsFinite, signed, val
+from RattleIeee.Float use Float, fin, inf, is_sign_negative, nan, neg, with_sign
+from RattleIntegers.Integer use pos, ℤ, ◌+ℤ◌, ◌-ℤ◌
+from RattleLanguage.Syntax use IntTy, i32
+from RattleTyping.Scalars use converted, int_sort, naturals, truncating
+from std.List use List, [], ◌∷◌
+from Rattle.core.specs.Traits.Cmp use Equal, Greater, Less, Ordering, int_cmp
+from Rattle.solidcore_geom.crate.proofs.Products use no_value, zero_float
+from Rattle.solidcore_geom.crate.proofs.Sides use compared
+from RattleFloats.Proofs.FloatOps use neg_val
+from RattleIeee.Compare use eq
+from native.List use get_elem?, length, replicate
+from std.Option use Option, none, some
+from native.Bits use two-pow-pos
+from native.Nat use mod-eq_of_lt, mul-le-mul, mul-le-mul_left, pow-add
+from reals.Rational.Rat use ℚ, 𝟘, ◌//◌
+use reals.Rational.Rat as Q
+from std.Bool use Bool, beq, false, not, true
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, subst₂, sym, ◌∙◌, ◌≡◌
+
+-- ---- A product of 128 bits, added as two words
+
+apart : (a b P : ℕ) → (a + b) * P ≡ a * P + b * P
+apart a b P = grind_qf
+
+pub both_halves : (old mid new p o : ℕ) → p < 2 ^ 128
+    → (old + p % 2 ^ 64 * 2 ^ o < 2 ^ 4224 → mid ≡ old + p % 2 ^ 64 * 2 ^ o)
+    → (mid + p / 2 ^ 64 % 2 ^ 64 * 2 ^ (o + 64) < 2 ^ 4224 → new ≡ mid + p / 2 ^ 64 % 2 ^ 64 * 2 ^ (o + 64))
+    → old + p * 2 ^ o < 2 ^ 4224
+    → new ≡ old + p * 2 ^ o
+both_halves old mid new p o few first second room =
+    let high_few : p / 2 ^ 64 < 2 ^ 64 = omega only few in
+    let high_is : p / 2 ^ 64 % 2 ^ 64 ≡ p / 2 ^ 64 = mod-eq_of_lt high_few in
+    let low = p % 2 ^ 64 * 2 ^ o in
+    let high = p / 2 ^ 64 % 2 ^ 64 * 2 ^ (o + 64) in
+    let halves : p ≡ p % 2 ^ 64 + p / 2 ^ 64 * 2 ^ 64 = omega in
+    let whole : p * 2 ^ o ≡ low + high =
+      ap (λ (m : ℕ). m * 2 ^ o) halves ∙ apart _ _ (2 ^ o)
+      ∙ ap (λ (m : ℕ). low + m) (turned (p / 2 ^ 64) (2 ^ o) ∙ ap₂ (λ (m n : ℕ). m * n) (sym high_is) (sym (pow-add 2 o 64))) in
+    let mid_is = first (omega only (whole, room)) in
+    let new_is = second (omega only (whole, mid_is, room)) in
+    omega only (whole, mid_is, new_is)
+  where
+    turned : (h P : ℕ) → h * 2 ^ 64 * P ≡ h * (P * 2 ^ 64)
+    turned h P = grind_qf
+
+-- ---- A product's size and sign
+
+abbrev pub differs : Bool → Bool → Bool
+differs s t = not (beq s t)
+
+split : (x : Float) → IsFinite x → val x ≡ signed (is_sign_negative x) (val (with_sign false x))
+unfolding val
+split (fin s m e) _ = refl
+split (nan _ _ _) never = absurd never
+split (inf _) never = absurd never
+
+signed_product : (s t : Bool) (a b : ℚ) → Q.◌*◌ (signed s a) (signed t b) ≡ signed (differs s t) (Q.◌*◌ a b)
+signed_product false false a b = refl
+signed_product false true a b = ring (reify atom) unfold alike in tt
+signed_product true false a b = ring (reify atom) unfold alike in tt
+signed_product true true a b = ring (reify atom) unfold alike in tt
+
+four : (m n p q : ℕ) → m * p * (n * q) ≡ m * n * (p * q)
+four m n p q = grind_qf
+
+pub size_of_product : (a b : Float) (m n k l : ℕ)
+    → IsFinite a
+    → IsFinite b
+    → val (with_sign false a) ≡ (m * 2 ^ k) // (2 ^ 1074)
+    → val (with_sign false b) ≡ (n * 2 ^ l) // (2 ^ 1074)
+    → Q.◌*◌ (val a) (val b)
+      ≡ signed (differs (is_sign_negative a) (is_sign_negative b)) ((m * n * 2 ^ (k + l)) // (2 ^ 2148))
+size_of_product a b m n k l a_fine b_fine a_is b_is =
+    let whole : m * 2 ^ k * (n * 2 ^ l) ≡ m * n * 2 ^ (k + l) = four m n (2 ^ k) (2 ^ l) ∙ ap (λ (p : ℕ). m * n * p) (sym (pow-add 2 k l)) in
+    ap₂ Q.◌*◌ (split a a_fine) (split b b_fine)
+    ∙ signed_product (is_sign_negative a) (is_sign_negative b) _ _
+    ∙ ap (signed (differs (is_sign_negative a) (is_sign_negative b)))
+        (ap₂ Q.◌*◌ a_is b_is ∙ signed-mul-// omega omega false (m * 2 ^ k) false (n * 2 ^ l)
+        ∙ ap₂ (λ x y. x // y) whole refl)
+
+-- 53 bits by 53 bits, moved up by at most 4090
+pub product_most : (m n k l : ℕ) → m < 2 ^ 53 → n < 2 ^ 53 → k ≤ 2045 → l ≤ 2045 → m * n * 2 ^ (k + l) ≤ 2 ^ 4196
+product_most m n k l m_few n_few k_few l_few =
+    let m_most : m ≤ 2 ^ 53 = omega only m_few in
+    let n_most : n ≤ 2 ^ 53 = omega only n_few in
+    let digits : m * n ≤ 2 ^ 106 = mul-le-mul m_most n_most in
+    let parts : 4090 ≡ k + l + (4090 - (k + l)) = omega only (k_few, l_few) in
+    let more : 1 ≤ 2 ^ (4090 - (k + l)) = two-pow-pos (4090 - (k + l)) in
+    let same : 2 ^ 4090 ≡ 2 ^ (k + l) * 2 ^ (4090 - (k + l)) = ap (λ (e : ℕ). 2 ^ e) parts ∙ pow-add 2 (k + l) (4090 - (k + l)) in
+    let up : 2 ^ (k + l) * 1 ≤ 2 ^ (k + l) * 2 ^ (4090 - (k + l)) = mul-le-mul_left (2 ^ (k + l)) more in
+    let place : 2 ^ (k + l) ≤ 2 ^ 4090 = omega only (up, same) in
+    let all : m * n * 2 ^ (k + l) ≤ 2 ^ 106 * 2 ^ 4090 = mul-le-mul digits place in
+    omega only all
+
+-- One more product: its size goes to the sum on its side.
+pub moved_is : (s subtract : Bool) (q r : ℚ)
+    → with_product subtract q (signed s r) ≡ elim (differs s subtract) [ true ↦ Q.◌-◌ q r | false ↦ Q.◌+◌ q r ]
+moved_is false false q r = refl
+moved_is false true q r = refl
+moved_is true false q r = ring (reify atom) unfold alike in tt
+moved_is true true q r = ring (reify atom) unfold alike in tt
+
+mod _ (k n : ℕ) (positive negative positive' negative' : List ℕ) (q : ℚ) (most : n ≤ 2 ^ 4196)
+    (stands : MakeUp k positive negative q) where
+  pub above : number positive' ≡ number positive + n → number negative' ≡ number negative
+      → MakeUp (suc k) positive' negative' (Q.◌+◌ q (n // (2 ^ 2148)))
+  above grown same =
+      (omega only (grown, most, stands.0), omega only (same, stands.1),
+        subst₂ (λ (x y : ℕ). Q.◌+◌ q (n // (2 ^ 2148)) ≡ Q.◌-◌ (x // (2 ^ 2148)) (y // (2 ^ 2148))) (sym grown) (sym same)
+          (lin (stands.2 & add-// (number positive) n (2 ^ 2148)) (reify atom) unfold follows in tt))
+
+  pub below : number negative' ≡ number negative + n → number positive' ≡ number positive
+      → MakeUp (suc k) positive' negative' (Q.◌-◌ q (n // (2 ^ 2148)))
+  below grown same =
+      (omega only (same, stands.0), omega only (grown, most, stands.1),
+        subst₂ (λ (x y : ℕ). Q.◌-◌ q (n // (2 ^ 2148)) ≡ Q.◌-◌ (x // (2 ^ 2148)) (y // (2 ^ 2148))) (sym same) (sym grown)
+          (lin (stands.2 & add-// (number negative) n (2 ^ 2148)) (reify atom) unfold follows in tt))
+
+pub room_left : (k n old : ℕ) → k ≤ 5 → n ≤ 2 ^ 4196 → old ≤ k * 2 ^ 4196 → old + n < 2 ^ 4224
+room_left k n old few most so_far = omega only (few, most, so_far)
+
+pub cast_up {𝓁} : (t : IntTy) (most n : ℕ) → n < most
+    → (converted {𝓁} truncating (int_sort i32) (naturals t most) (pos n)).result ≡ n
+cast_up t most n few = mod-eq_of_lt few
+
+pub offset_is : (e f : ℤ) (i j : ℕ) → e ≡ pos i -ℤ pos 1074 → f ≡ pos j -ℤ pos 1074
+    → e +ℤ f +ℤ pos 2148 ≡ pos (i + j)
+offset_is e f i j e_is f_is = rw (e_is, f_is) grind_qf
+
+-- The least target has 32 bits.
+pub few_enough : (most bits n : ℕ) → most ≡ 2 ^ bits → (bits ≡ 32) ⊎ (bits ≡ 64) → n ≤ 4090 → n < most
+few_enough most bits n is width few = elim width [
+  | inl narrow ↦ let most_is : most ≡ 2 ^ 32 = is ∙ ap (λ (b : ℕ). 2 ^ b) narrow in omega only (most_is, few)
+  | inr wide ↦ let most_is : most ≡ 2 ^ 64 = is ∙ ap (λ (b : ℕ). 2 ^ b) wide in omega only (most_is, few)
+]
+
+-- ---- The whole test
+
+pub two_parts : (xs : List Float) (x y : Float) → length xs ≡ 2 → get_elem? xs 0 ≡ some x → get_elem? xs 1 ≡ some y
+    → xs ≡ x ∷ (y ∷ [])
+two_parts [] x y two _ _ = absurd omega
+two_parts (u ∷ []) x y two _ _ = absurd omega
+two_parts (u ∷ (v ∷ [])) x y _ first second = grind
+two_parts (u ∷ (v ∷ (w ∷ rest))) x y two _ _ = absurd omega
+
+mod _ (ax ay bx by cx cy : Float) where
+  abbrev pub turned : ℚ
+  turned = turn (ax ∷ (ay ∷ [])) (bx ∷ (by ∷ [])) (cx ∷ (cy ∷ []))
+
+  pub all_six : Q.◌-◌ (Q.◌+◌ (Q.◌-◌ (Q.◌+◌ (Q.◌-◌ (Q.◌+◌ 𝟘 (Q.◌*◌ (val ax) (val by))) (Q.◌*◌ (val ay) (val bx)))
+          (Q.◌*◌ (val bx) (val cy))) (Q.◌*◌ (val by) (val cx))) (Q.◌*◌ (val cx) (val ay))) (Q.◌*◌ (val cy) (val ax))
+      ≡ turned
+  all_six = ring (reify atom) unfold alike in tt
+
+abbrev pub MapsTo : Option ℤ → Option Ordering → Type 0
+MapsTo sign result =
+    ((s : ℤ) × (side : Ordering) × (sign ≡ some s) × (result ≡ some side) × (side ≡ int_cmp s (pos 0))) ⊎ (result ≡ none)
+
+zero_fine : (x : Float) → eq x zero_float ≡ true → IsFinite x
+zero_fine (fin _ _ _) _ = tt
+zero_fine (inf false) never = absurd (cc only never)
+zero_fine (inf true) never = absurd (cc only never)
+zero_fine (nan _ _ _) never = absurd (cc only never)
+
+-- What two_sum gives if there is no rounding error
+pub offset_exact : (b a sum error : Float) → IsTwoSum b (neg a) (sum, error) → IsFinite b → IsFinite a → IsFinite sum
+    → eq error zero_float ≡ true → val sum ≡ Q.◌-◌ (val b) (val a)
+offset_exact b a sum error gives b_fine a_fine sum_fine no_error =
+    let error_fine = zero_fine error no_error in
+    let (minus_fine, minus) = neg_val a a_fine in
+    let (_, whole) = gives b_fine minus_fine sum_fine error_fine in
+    lin (whole & minus & no_value error error_fine no_error) (reify atom) unfold follows in tt
+
+pub begins : MakeUp 0 (replicate 66 0) (replicate 66 0) 𝟘
+unfolding replicate
+begins = (omega, omega, sym (lin (zero-// (2 ^ 2148)) (reify atom) unfold follows in tt))
+
+-- The part of a number that is more than another is above zero too.
+farther : (a b : ℕ) → a < b → Q.◌<◌ (a // (2 ^ 2148)) (b // (2 ^ 2148))
+farther a b less =
+    let some_part : 0 < b - a = omega only less in
+    let positive = //_pos (b - a) (2 ^ 2148) some_part omega in
+    lin (positive & sub-// b a (2 ^ 2148) omega) (reify atom) unfold follows in tt
+
+pub by_order : (a b : List ℕ) (side : Ordering) (k : ℕ) (q : ℚ) → MakeUp k a b q → TellsOrder a b side → IsSideOf side q
+by_order a b Less k q (_, _, is) less = lin (is & farther (number a) (number b) less) (reify atom) unfold follows in tt
+by_order a b Equal k q (_, _, is) same =
+    is ∙ ap (λ (n : ℕ). Q.◌-◌ (n // (2 ^ 2148)) (number b // (2 ^ 2148))) same ∙ ring (reify atom) unfold alike in tt
+by_order a b Greater k q (_, _, is) more = lin (is & farther (number b) (number a) more) (reify atom) unfold follows in tt
+
+-- Where the four differences are exact, the sign of the difference of their products is the answer.
+pub by_sign : (ax ay bx by cx cy ux uy vx vy : Float) (sign : Option ℤ) (result : Option Ordering)
+    → IsSignOfDifference ux vy uy vx sign
+    → (IsFinite ux → val ux ≡ Q.◌-◌ (val bx) (val ax))
+    → (IsFinite uy → val uy ≡ Q.◌-◌ (val by) (val ay))
+    → (IsFinite vx → val vx ≡ Q.◌-◌ (val cx) (val ax))
+    → (IsFinite vy → val vy ≡ Q.◌-◌ (val cy) (val ay))
+    → MapsTo sign result
+    → MayBeSideOf result (turned ax ay bx by cx cy)
+by_sign ax ay bx by cx cy ux uy vx vy sign result _ _ _ _ _ (inr is) =
+    subst (λ r. MayBeSideOf r (turned ax ay bx by cx cy)) (sym is) tt
+by_sign ax ay bx by cx cy ux uy vx vy sign result tells ux_is uy_is vx_is vy_is (inl (s, side, sign_is, is, side_is)) =
+    let (ux_fine, vy_fine, uy_fine, vx_fine, sign_of) = subst (IsSignOfDifference ux vy uy vx) sign_is tells in
+    subst (λ r. MayBeSideOf r (turned ax ay bx by cx cy)) (sym is)
+      (subst₂ (λ (p r : ℚ). IsSideOf side (Q.◌-◌ p r)) (ap₂ Q.◌*◌ (ux_is ux_fine) (vy_is vy_fine)) (ap₂ Q.◌*◌ (uy_is uy_fine) (vx_is vx_fine))
+        (compared s side _ side_is sign_of))

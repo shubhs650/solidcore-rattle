@@ -1,5 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Precision-aware connectivity and boundary checks for source facets.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use crate::geom::geom_utility::p1::segment_point_distance;
 use crate::Vec3;

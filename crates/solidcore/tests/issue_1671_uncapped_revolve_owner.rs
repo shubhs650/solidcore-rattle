@@ -6,6 +6,9 @@
 //! another identity and `check_brep` failed `SmBrep` test #61 on it. Upstream's owner is
 //! the edge itself (`SmApiCreateRotationalSweep` checks valid).
 #![allow(clippy::unwrap_used)]
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use solidcore::curve::curve::Curve;
 use solidcore::curve::ellipse::Ellipse;

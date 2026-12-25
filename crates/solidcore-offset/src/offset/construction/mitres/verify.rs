@@ -22,6 +22,9 @@
 //! spheres and tori (which `solidcore` evaluates through their exact rational NURB),
 //! incidence is proved against their rational NURB via `curve_on_surfaces`. No input-driven
 //! recursion; cancellation is polled per sheet and per edge.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::BTreeMap;
 

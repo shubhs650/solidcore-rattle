@@ -3,6 +3,9 @@
 //! `catalogue/threads.csv`, every cell of the three ISO 965-1 tables of `all/tables-all.csv` and every exception
 //! of `all/rule-exceptions.csv`, the places where the database was corrected to its sources, the standards' own
 //! worked examples, and hostile input to every public function.
+#[allow(unused_imports)]
+use ::solidcore_kernel::methods::*;
+
 
 use std::collections::HashMap;
 

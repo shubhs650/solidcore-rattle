@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep::topology::*;
+pub use ::solidcore_brep8::topology::*;
 
 pub mod api_files;
 pub mod api_projection;
@@ -55,8 +55,8 @@ use crate::surface::surface::Surface;
 
 #[cfg(test)]
 pub mod tests {
-
 use crate::methods::*;
+
     use super::*;
     use crate::math::Vec3;
 

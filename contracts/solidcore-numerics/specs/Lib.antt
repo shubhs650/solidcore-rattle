@@ -1,0 +1,18 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- What the functions promise.
+
+use Rattle.core.specs.Numbers.F64.Methods as methods
+from RattleIeee.Float use Float, binary64, neg
+
+-- The next double in the standard's total order, where both zeros count as the one on that side. A NaN and that side's
+-- infinity stay as they are. The standard library's own `next_up` and `next_down` promise the same.
+abbrev pub IsNextUp : (x next : Float) → Type 0
+IsNextUp = methods.IsNextUp binary64
+
+abbrev pub IsNextDown : (x next : Float) → Type 0
+IsNextDown = methods.IsNextDown binary64
+
+-- `next_down` is `next_up` of the mirror image. That follows from the promise before it, and the crates above use it.
+abbrev pub IsMirrored : (x next : Float) → Type 0
+IsMirrored x next = IsNextUp (neg x) (neg next)
