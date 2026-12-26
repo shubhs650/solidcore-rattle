@@ -25,7 +25,7 @@ pub(crate) struct Division<'a> {
 impl<'a> Division<'a> {
     /// The division of the box `bbox` of `s`, at side `h`.
     pub(crate) fn new(s: &'a poles::Face, bbox: [(f64, f64); 2], rules: &'a size::Rules, h: f64) -> Division<'a> {
-        Division { s, bbox, rules, h, lines: [const { OnceCell::new() }; 2] }
+        Division { s, bbox, rules, h, lines: std::array::from_fn(|_| OnceCell::new()) }
     }
 
     /// The lines along direction `d`, ends included.

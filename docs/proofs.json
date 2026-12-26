@@ -71,6 +71,12 @@
   "own": "6eabc9d7684f63b8ff5380e096936e48",
   "with_tests": true
  },
+ "solidcore": {
+  "below": "8a6599957c2dccb675c594583046cc6f",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "101f59fa3f39ff852cc8796c43c221a3",
+  "with_tests": false
+ },
  "solidcore_base": {
   "below": "33d4cee3029f8d899d14799434a587aa",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
@@ -177,6 +183,12 @@
   "below": "dcb4f90c89b64e628c7001fb5faefd5c",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
   "own": "e6ba966a1cfa26eeda39963a2d6aab84",
+  "with_tests": false
+ },
+ "solidcore_convert": {
+  "below": "5071d0ec2deab4429e4ea8b768faef49",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "b8ff1732014b42090ad27552f22c41d8",
   "with_tests": false
  },
  "solidcore_deform": {
@@ -317,6 +329,12 @@
   "own": "10c13b91a5536febd619e598ec15d940",
   "with_tests": false
  },
+ "solidcore_offset": {
+  "below": "b08d28605586e0e581f723bfdd4c211d",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "aa9d528244c170275895366d07db2696",
+  "with_tests": false
+ },
  "solidcore_offset1": {
   "below": "b7073b957353d030814fc6463ec3131a",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
@@ -327,6 +345,12 @@
   "below": "b0568a241111e00dc2ea6b3aed22056a",
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
   "own": "b38ce2133b50c65ab5f849db09cb5a8a",
+  "with_tests": false
+ },
+ "solidcore_offset3": {
+  "below": "35d0296a8d03efb306ea9a55d23216f0",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "1b113e0773d7dd0c0d5d6e2f74d21de0",
   "with_tests": false
  },
  "solidcore_par": {
@@ -340,6 +364,18 @@
   "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
   "own": "96a0a6315014d26f3e0b5ae7d244db1c",
   "with_tests": true
+ },
+ "solidcore_ssi": {
+  "below": "2a7c30c5e90fd6ebbe92348a60b68838",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "0a84ed1332d96af08e600bcf3f1b1e82",
+  "with_tests": false
+ },
+ "solidcore_step_export": {
+  "below": "5071d0ec2deab4429e4ea8b768faef49",
+  "compiler": "9161030ac8e30c9195c7ce2d2e51d83d",
+  "own": "8cc495094f074c289ae4083c078b8eb6",
+  "with_tests": false
  },
  "solidcore_sweep": {
   "below": "f61ccd7d75bbb368e379532c420aefa4",

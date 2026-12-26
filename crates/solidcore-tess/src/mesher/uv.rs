@@ -114,7 +114,7 @@ struct Line {
 
 impl Line {
     fn at(x: f64) -> Line {
-        Line { x, at: [const { OnceCell::new() }; ACROSS] }
+        Line { x, at: std::array::from_fn(|_| OnceCell::new()) }
     }
 }
 

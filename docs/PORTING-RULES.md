@@ -375,6 +375,7 @@ What the patches do, by the refusal that they answer:
 | A type that inference leaves open, though rustc finds it | the type, written out |
 | Only in proofs: "a call that needs a bound between lifetimes which the function's trait doesn't have". rustc infers bounds such as `'c: 'b` from a signature's types, but a trait's method, an impl or a closure has only those that are written, and the cut makes many methods a trait's | the bound: `&'c mut (dyn X<O> + 'c)` with `O: 'c`, `&'g (impl X + 'g)`, or `'s: 'a` and `T: 'a` on the impl. In a closure, `match &mut it { Some(it) => .. }` in place of `it.as_deref_mut()` |
 | Only in proofs: a pointer to a function that is generic over a type which may borrow | a call by name in each branch |
+| Only in proofs: `[const { OnceCell::new() }; N]`, a repeated constant whose type may own something | `std::array::from_fn(\|_\| OnceCell::new())` |
 | `Box::leak`, `BinaryHeap::try_reserve_exact`, `Cell::as_slice_of_cells`, `{:p}` of a `dyn`, `env::set_var` | what gives the same result |
 
 ## Adding a rule
