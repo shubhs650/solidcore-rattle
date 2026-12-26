@@ -51,11 +51,12 @@ machine that was busy with other builds.
 
 ```sh
 tools/rk --also ../mesher prove --trial mesher     # what in your library has no proof yet
-tools/rk --also ../mesher prove mesher             # its proof, and bazel-bin/.rk/prove/mesher/mesher_program
+tools/rk --also ../mesher prove --alone mesher     # its proof, which assumes the contracts of the kernel's crates
+tools/rk --also ../mesher prove --joined mesher    # all proofs joined: bazel-bin/.rk/prove/mesher/alone/mesher_program.verdict
 ```
 
-The second proves everything below your program first, if that isn't in Bazel's cache, which takes most of a day for the whole kernel.
-After that an edit of yours costs only your own crates' proofs. The program is linked from proved code only, and checked once more as a
+The last proves everything below your program first, if that isn't in Bazel's cache, which takes most of a day for the whole kernel.
+After that an edit of yours costs only your own crates' proofs. The program that it writes is linked from proved code only, and checked once more as a
 whole. An older one stays there when a build fails, so go by the command's exit status. Bazel works on a copy of your folder's `src`, so your
 sources have to be there. A `.rt` file that starts with `#![dialect(Rust)]` can have contracts too, as `rattle/docs/GUIDE.md` in the toolchain says.
 
