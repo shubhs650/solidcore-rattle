@@ -161,17 +161,22 @@ kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the uni
 - `tools/rk proved step_mesh` passes, or the same for another program: each of its crates is proved as it stands. It does. A program's
   `main.rs` is a crate too, which its rule proves only in the verdict. `prove --alone` takes it as a library of its own, `step_mesh_main` in
   `apps/step-mesh/BUILD.bazel`. That showed two faults of the program's rule, which the verdict would have met at its end.
-- A verdict on the program as a whole. It joins the theorems of all its crates, and Rattle's threat model names cases that only it rules out,
-  such as a library whose own bounds can't be met. No program over the kernel has one yet. Three smaller ones have, measured beside other work:
+- A verdict on the program as a whole: `tools/rk prove --joined step-mesh`. It joins the theorems of all its crates, and Rattle's threat model names cases
+  that only it rules out, such as a library whose own bounds can't be met. `docs/proofs.json` notes it, and `tools/rk proved` fails without it.
+  @VERDICT@
 
-  | Program over | Crates | Theorems of ours that it reads | Time | Memory |
+  Two things keep a verdict small. Every crate is proved in slices (`sliced = True`), so a verdict reads only the items that the program reaches. And the
+  parts of a cut crate show only what is their own (rule 18), so a theorem no longer holds the contracts of all that is below it. Measured beside other work:
+
+  | Program over | Crates | Time | Memory | The same without slices |
   |---|--:|--:|--:|--:|
-  | `cad-mesh` | 3 | 0.3 GB | 18 s | 2.4 GB |
-  | `solidcore-nurbs` | 9 | 0.8 GB | 40 s | 4.0 GB |
-  | `solidcore-geom` | 15 | 1.7 GB | 76 s | 5.7 GB |
+  | `cad-mesh` | 3 | | | 18 s, 2.4 GB |
+  | `solidcore-nurbs` | 9 | | | 40 s, 4.0 GB |
+  | `solidcore-geom` | 15 | 12 s | 1.6 GB | 76 s, 5.7 GB |
+  | `solidcore-geometry8`: the nearest point on a surface, which reaches most of the geometry | 23 | 4.6 min | 12.2 GB | |
 
-  `step-mesh` stands on 76 crates, counting its library. A theorem holds its crate's contracts, and those of the large crates are 1 to 2.7 GB
-  each. So this way it would need far more memory than this machine has.
+  The last takes about 10 min and 11.2 GB with one thread, and most of that for the join of `-geometry8` alone, the largest crate. `prove --joined` uses one
+  thread, and starts the step again from the parts that it has checked when it holds too much. With all parts checked, the last run takes 34 s and 4.1 GB.
 
 `goldens` isn't among what ships. It is the harness that runs solidcore's golden cases, 557,000 lines, so it stays unproved (decision 48).
 
