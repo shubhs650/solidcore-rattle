@@ -27,7 +27,7 @@
 //! coincident topology on purpose (a pinch where a hole is tangent to a face, solids
 //! touching along an edge, a sweep's glued lamina edges). A face's own coincident vertices
 //! and edges are its tests 32, 33 and 34.
-pub use ::solidcore_brep3::topology::brep::validation::assert_valid::brep::*;
+pub(crate) use ::solidcore_brep3::topology::brep::validation::assert_valid::brep::*;
 use crate::methods::*;
 
 use std::collections::{BTreeMap, BTreeSet};

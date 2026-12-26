@@ -273,7 +273,7 @@ pub fn section_ball(c: Point3, [(p1, _), (p2, _)]: [(Point3, Vec3); 2], at: f64)
 
 /// The filleting status `SmFilStatus` is unit `blend.fillet_geom_p1`'s
 /// [`FilStatus`] (one type per class).
-pub use crate::blend::fillet_geom::p1::FilStatus;
+pub(crate) use crate::blend::fillet_geom::p1::FilStatus;
 
 /// What a self-intersection handler does with self-intersecting fillets
 /// (`SmHandlingAlgorithmType`, CO-PORTED from unit `blend.fillet_solver_p1`);

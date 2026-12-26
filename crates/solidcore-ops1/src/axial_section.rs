@@ -5,7 +5,7 @@
 // No `use ::solidcore::methods::*`: nothing here needs it, and it has a trait `Revolved` too.
 
 
-pub use solidcore::geom::axial_section::AxisSpread;
+pub(crate) use solidcore::geom::axial_section::AxisSpread;
 use solidcore::geom::axial_section::{
     self as k, AxialPiece as KPiece, CommonAxis as KCommonAxis, Revolved as KRevolved,
 };

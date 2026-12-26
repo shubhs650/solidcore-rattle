@@ -1,6 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::assert_valid` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry2::surface::surface::assert_valid::*;
+pub use ::solidcore_geometry5::surface::surface::assert_valid::*;
+pub use ::solidcore_geometry7::surface::surface::assert_valid::*;
+pub use ::solidcore_geometry10::surface::surface::assert_valid::*;
+pub use ::solidcore_intersect::surface::surface::assert_valid::*;
 pub use ::solidcore_brep2::surface::surface::assert_valid::*;
 
 use crate::math::det;
@@ -59,6 +64,12 @@ use crate::topology::brep_cache::CacheObject;
 use super::p1::SurfaceSolveContext;
 use super::p2::{CURVE_BOUNDED_SURFACE_TYPE, MAX_GEOMETRY_NESTING};
 use super::{Surface, SurfaceKind};
+
+pub mod wrapped {
+    pub use ::solidcore_geometry2::surface::surface::assert_valid::wrapped::*;
+    pub use ::solidcore_intersect::surface::surface::assert_valid::wrapped::*;
+    pub use ::solidcore_brep2::surface::surface::assert_valid::wrapped::*;
+}
 
 #[cfg(test)]
 pub mod tests {

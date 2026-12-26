@@ -84,7 +84,7 @@
 //! Deviations: not a port. Other kinds (offset, composite, iso, projected and
 //! curve-on-surface curves, a Hermite curve) are refused `Unsupported`: no estimate stands
 //! in for a bound. No recursion; the pieces are a queue bounded by [`MAX_PIECES`].
-pub use ::solidcore_geometry2::curve::length_bound::*;
+pub(crate) use ::solidcore_geometry2::curve::length_bound::*;
 
 use crate::error::curve::CurveFailure;
 use crate::error::query::QueryFailure;

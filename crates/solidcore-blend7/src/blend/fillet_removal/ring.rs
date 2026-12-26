@@ -42,7 +42,7 @@
 //!   them. The sharp edge is proved to lie on both surfaces before the edit, and after its
 //!   trims it is no wider than the tolerance or the rail it took over.
 //! - No recursion.
-pub use ::solidcore_blend5::blend::fillet_removal::ring::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_removal::ring::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

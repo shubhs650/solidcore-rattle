@@ -33,7 +33,7 @@
 //!   or a B-rep); upstream's check that it is one of the two cannot fail.
 //! - **Statuses.** `SM_ERR_INVALID_INPUT` is [`SolidError::InvalidInput`]; the called
 //!   kernel functions' errors pass through unchanged.
-pub use ::solidcore_brep5::primitive::api_trim_ops::*;
+pub(crate) use ::solidcore_brep5::primitive::api_trim_ops::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

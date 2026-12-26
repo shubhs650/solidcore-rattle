@@ -27,7 +27,7 @@
 //! isolated slit loops (UB-170).
 //!
 //! Cancellation: the sweep polls the cancel token (#2136, #2372) of the source's kernel per repetition, vertex, edge and face.
-pub use ::solidcore_brep5::sweep::topology_sweep::engine::*;
+pub(crate) use ::solidcore_brep5::sweep::topology_sweep::engine::*;
 use crate::methods::*;
 
 use super::access::{

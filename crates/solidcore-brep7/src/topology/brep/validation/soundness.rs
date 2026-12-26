@@ -6,7 +6,7 @@
 //! ([`crate::topology::brep::local_operation::local_operation`]); the goldens soundness
 //! probe (`goldens::soundness`) measures result bodies with [`soundness`] (the geometry's
 //! recorded owners).
-pub use ::solidcore_brep5::topology::brep::validation::soundness::*;
+pub(crate) use ::solidcore_brep5::topology::brep::validation::soundness::*;
 
 use std::collections::BTreeMap;
 

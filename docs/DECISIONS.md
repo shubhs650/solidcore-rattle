@@ -116,3 +116,9 @@ Technical choices, newest last, each with its reason. A later entry may replace 
     a type. The type isn't public, `Provenance` is unchanged, and the box costs one allocation for each tagged face or edge.
 50. **A thread's memos are in a static.** Upstream keeps them in a thread-local. There a proof would have to show that dropping them ends without a
     panic. Now a call drops the memos of threads that have ended. No result depends on them, only the time that a call takes.
+51. **The parts of a cut crate show only what is their own.** Each part re-exported all parts below it, which was the shortest way to keep the paths.
+    The prover writes everything that a crate's interface shows into its contracts, so the last parts had 2.5 GB of them, and all crates together 69 GB.
+    Now only the last part re-exports the others (rule 18). Nobody outside names a part, so nothing changes for a user.
+52. **Every crate is proved in slices** (`sliced = True` in the generated build files). A program's verdict then reads only the parts of each
+    proof that the program reaches. For a program over 15 crates that took 1.9 GB and 12 s, not 5.7 GB and 76 s. The price is a proof
+    file about half as large again. A sliced crate can only stand on sliced ones, so all of them are, those in `support/` too.

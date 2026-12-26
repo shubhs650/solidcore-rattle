@@ -17,7 +17,7 @@
 //! distance. It does so only where the offset is not proved short of that distance
 //! (`offset_near_focal`, #19306); elsewhere, and in the floating-point jets, it keeps the
 //! fork's sum.
-pub use ::solidcore_geom::blend::fillet_section::station::*;
+pub(crate) use ::solidcore_geom::blend::fillet_section::station::*;
 
 use std::borrow::Cow;
 use std::sync::Arc;
@@ -29,8 +29,11 @@ use crate::error::blend::{BlendFailure, SectionDegeneracy, SectionLimit, Section
 use crate::error::{Failure, Result, SolidError};
 use crate::math::{Point2, Vec3};
 use crate::nurbs::b_spline_surface::p1::SurfParamType;
-pub use crate::nurbs::curve_enclosure::{ders_basis_flat, knot, span, Mat};
-pub use crate::nurbs::curve_enclosure::{ders_basis_into, MAX_STACK_DEG};
+pub use crate::nurbs::curve_enclosure::ders_basis_flat;
+pub(crate) use crate::nurbs::curve_enclosure::knot;
+pub(crate) use crate::nurbs::curve_enclosure::span;
+pub use crate::nurbs::curve_enclosure::Mat;
+pub(crate) use crate::nurbs::curve_enclosure::{ders_basis_into, MAX_STACK_DEG};
 use crate::nurbs::knots::Side;
 use crate::nurbs::math::NOW;
 use crate::nurbs::nurbs_crv::MAX_DERIV;

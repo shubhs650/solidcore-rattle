@@ -27,7 +27,8 @@
 //! (the scene's id), so merges, copies and queries reach it like any other B-rep, and
 //! the session itself keeps its silhouette tables, which are all the sweep reads from
 //! it afterwards (`silhouette_edges`). No recursion.
-pub use ::solidcore_brep5::primitive::primitive_creation::model::*;
+pub(crate) use ::solidcore_brep4::primitive::primitive_creation::model::*;
+pub(crate) use ::solidcore_brep5::primitive::primitive_creation::model::*;
 use crate::methods::*;
 
 use std::collections::BTreeMap;

@@ -39,7 +39,8 @@
 //! [`geodesic_end`] gives one station's geodesic end and the curve's tangent carried to it (the
 //! offset's own point and direction there), as the construction shoots them; [`geodesic_from`]
 //! one geodesic from a point along a direction, as a curve, built the same way.
-pub use ::solidcore_geometry7::curve::geodesic_offset::*;
+pub(crate) use ::solidcore_geometry5::curve::geodesic_offset::*;
+pub(crate) use ::solidcore_geometry7::curve::geodesic_offset::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

@@ -1,10 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_intersector` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend2::blend::fillet_intersector::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_intersector::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_intersector::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
-pub use skin_bound::round_within_radius;
+pub(crate) use skin_bound::round_within_radius;
 
 use crate::blend::fillet_custom_solver::{offset_evaluate_1st, ConstantRadiusAssistedFs};
 use crate::blend::fillet_geom::p1::{set_rail_curve, FilletBrep, FilletGeomId};
@@ -54,7 +55,7 @@ use skin_bound::{Ball, BallFamily, SpanProofs};
 
 /// The filleting status `SmFilStatus` is unit `blend.fillet_geom_p1`'s
 /// [`FilStatus`] (one type per class).
-pub use crate::blend::fillet_geom::p1::FilStatus;
+pub(crate) use crate::blend::fillet_geom::p1::FilStatus;
 
 /// The `SmFilletSolver` members `SmFilletIntersector` reaches through the
 /// co-ported constant-radius solver, delegated to the base ([`FilletSolver`], unit

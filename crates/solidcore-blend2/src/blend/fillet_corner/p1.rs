@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_corner::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend1::blend::fillet_corner::p1::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_corner::p1::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -75,9 +75,9 @@ use crate::topology::{
 };
 
 use crate::blend::fillet_corner::g1::ignored;
-pub use crate::blend::fillet_corner::g1::test_g1_continuity;
-pub use crate::blend::fillet_corner::g1::NULL_DEREF;
-pub use crate::blend::fillet_geom::p1::{check_seam_out, set_surface_closure};
+pub(crate) use crate::blend::fillet_corner::g1::test_g1_continuity;
+pub(crate) use crate::blend::fillet_corner::g1::NULL_DEREF;
+pub(crate) use crate::blend::fillet_geom::p1::{check_seam_out, set_surface_closure};
 
 const OP_FACE: &str = "blend::fillet_corner::p1::face_by_two_edgeuses";
 const OP_TANGENTIAL: &str = "blend::fillet_corner::p1::check_tangential_edgeuse";

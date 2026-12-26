@@ -145,7 +145,7 @@
 //!   missing face is `SM_ERR_NULL_POINTER`.
 //! - **Arguments.** Out-params become return values; `iDebugLevel` and debug drawing
 //!   are dropped. No recursion.
-pub use ::solidcore_blend2::blend::fillet_geom::p5::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_geom::p5::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

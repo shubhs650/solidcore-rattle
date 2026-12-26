@@ -530,7 +530,7 @@
 //! bounds read, and as many in the Bézier patches they decompose it into, past which (or
 //! past [`crate::nurbs::knots::MAX_DEGREE`]) the net has no side bound.
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)]pub use ::solidcore_base::surface::surface::certified_line::*;
+#![allow(clippy::neg_cmp_op_on_partial_ord)]pub(crate) use ::solidcore_base::surface::surface::certified_line::*;
  // NaN-refusing tests
 
 use crate::math::det;

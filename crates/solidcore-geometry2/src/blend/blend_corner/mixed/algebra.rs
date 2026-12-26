@@ -31,7 +31,7 @@
 //! caller's sides instead of a pointer. [`coons_chamfer`] is not the fork's, which takes
 //! the bilinear patch for every chamfer face. `sm_MxRoots` recurses at most 61 deep (its own
 //! `depth > 60` stop, as the fork; the Mixed corner, WR-697).
-pub use ::solidcore_geometry1::blend::blend_corner::mixed::algebra::*;
+pub(crate) use ::solidcore_geometry1::blend::blend_corner::mixed::algebra::*;
 
 use crate::error::blend::{BlendFailure, MixedStep};
 use crate::error::{Result, SolidError};

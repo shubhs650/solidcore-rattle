@@ -123,7 +123,12 @@
 //!   other faces, the tip of another hole touching the wall along the seam (#9216), does
 //!   not withhold it.
 //! - **Recursion.** None.
-pub use ::solidcore_geometry9::intersect::curve_class::p7::*;
+pub(crate) use ::solidcore_geometry4::intersect::curve_class::p7::*;
+pub(crate) use ::solidcore_geometry5::intersect::curve_class::p7::*;
+pub(crate) use ::solidcore_geometry6::intersect::curve_class::p7::*;
+pub(crate) use ::solidcore_geometry7::intersect::curve_class::p7::*;
+pub(crate) use ::solidcore_geometry8::intersect::curve_class::p7::*;
+pub(crate) use ::solidcore_geometry9::intersect::curve_class::p7::*;
 use crate::methods::*;
 
 use std::borrow::Cow;

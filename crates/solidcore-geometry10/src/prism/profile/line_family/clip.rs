@@ -10,7 +10,9 @@
 //! Preparation proves simple, exactly closed loops and disjoint interior holes.
 //! Consequently even-odd crossings equal outer minus the union of holes. Boundary
 //! intervals are removed separately; isolated contacts split, never join, spans.
-pub use ::solidcore_geometry9::prism::profile::line_family::clip::*;
+pub(crate) use ::solidcore_geometry5::prism::profile::line_family::clip::*;
+pub(crate) use ::solidcore_geometry7::prism::profile::line_family::clip::*;
+pub(crate) use ::solidcore_geometry9::prism::profile::line_family::clip::*;
 
 use super::support::{HatchSeg, HatchVec};
 use crate::math::Vec2;

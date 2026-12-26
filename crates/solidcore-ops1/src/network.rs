@@ -2,8 +2,8 @@
 //! What `network` has in this crate, besides all that the crates below have under this name.
 
 
-pub use solidcore::nurbs::network::sources::SourceRefusal;
-pub use solidcore::nurbs::network::{
+pub(crate) use solidcore::nurbs::network::sources::SourceRefusal;
+pub(crate) use solidcore::nurbs::network::{
     Continuity, CurveId, Family, Fitted, NetworkSides, NetworkSurfaceRefusal, MAX_STRENGTH,
     MIN_STRENGTH,
 };

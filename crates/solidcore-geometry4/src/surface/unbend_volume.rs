@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::unbend_volume` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::surface::unbend_volume::*;
+pub(crate) use ::solidcore_geom::surface::unbend_volume::*;
 
 use crate::curve::line::Line;
 use crate::error::surface::SurfaceFailure;
@@ -41,7 +41,7 @@ pub const SMP_SIZE: u32 = 5;
 /// `CRV_SMP_SIZE + 1` points.
 pub const CRV_SMP_SIZE: u32 = 11;
 
-pub use crate::surface::volume::p1::UNBEND_VOLUME_TYPE;
+pub(crate) use crate::surface::volume::p1::UNBEND_VOLUME_TYPE;
 
 pub const OP_EVAL: &str = "surface::unbend_volume::UnbendVolume::evaluate";
 pub const OP_EVAL_SIMPLE: &str = "surface::unbend_volume::UnbendVolume::evaluate_simple";

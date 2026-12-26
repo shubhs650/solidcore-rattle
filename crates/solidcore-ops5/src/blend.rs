@@ -40,7 +40,9 @@
 //! itself ([`Error::RoundsCross`]); closed, it tests the result as topology only. Under either,
 //! a result must pass the validity check at level 2 where the body it was given is a solid that
 //! does (`Expect::with_valid`); a corner opened into holes is a sheet and is not held to it.
-pub use ::solidcore_ops3::blend::*;
+pub(crate) use ::solidcore_ops1::blend::*;
+pub(crate) use ::solidcore_ops2::blend::*;
+pub(crate) use ::solidcore_ops3::blend::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -80,7 +82,7 @@ use solidcore::blend::fillet_executive::session::{
 };
 use solidcore::blend::fillet_executive::FilletLaw;
 use solidcore::blend::fillet_geom::p1::{FilletCornerType, FilletErrorType};
-pub use solidcore::blend::fillet_law::RoundSection;
+pub(crate) use solidcore::blend::fillet_law::RoundSection;
 use solidcore::blend::fillet_section::section::GN_THUMBWEIGHT_EQUAL_AREA;
 use solidcore::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 use solidcore::blend::fillet_solver::p5::is_concave_edge;
@@ -133,11 +135,11 @@ pub mod rim_cone;
 pub mod round_into_wall;
 pub mod taken_whole;
 pub mod wall_carried_down;
-pub use band_features::BandFeatureKind;
+pub(crate) use band_features::BandFeatureKind;
 pub use past_voids::with_voids_kept;
 pub use rim_cone::chamfer_end_by_cone;
-pub use room::{band_room, BandRoom, EndRoom, Room};
-pub use solidcore::blend::fit_search::{
+pub(crate) use room::{band_room, BandRoom, EndRoom, Room};
+pub(crate) use solidcore::blend::fit_search::{
     fit_step, largest_that_fits, FitRefusal, FitSearch, FIT_CANDIDATES,
 };
 

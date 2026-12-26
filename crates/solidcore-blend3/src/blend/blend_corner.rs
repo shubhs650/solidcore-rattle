@@ -1,14 +1,15 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend2::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend2::blend::blend_corner::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
 
-pub use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
+pub(crate) use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
 use crate::blend::blend_corner::patch::OP_EXACT;
-pub use crate::blend::blend_corner::patch::{
+pub(crate) use crate::blend::blend_corner::patch::{
     bernstein_product_21, foot_on_surface, foot_step, missing_defect, rational_span,
 };
 use crate::blend::fillet_corner::p1::{
@@ -43,12 +44,21 @@ pub mod ball;
 pub mod chamfer;
 pub mod end;
 pub mod end_face_mitre;
-pub use solidcore_kernel::blend::blend_corner::event;
-pub use solidcore_kernel::blend::blend_corner::on_face;
-pub use solidcore_kernel::blend::blend_corner::patch;
-pub use solidcore_kernel::blend::blend_corner::proved_trim;
+pub(crate) use solidcore_kernel::blend::blend_corner::event;
+pub(crate) mod mixed {
+    pub(crate) use ::solidcore_blend1::blend::blend_corner::mixed::*;
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::mixed::*;
+}
+pub(crate) use solidcore_kernel::blend::blend_corner::on_face;
+pub(crate) use solidcore_kernel::blend::blend_corner::patch;
+pub(crate) use solidcore_kernel::blend::blend_corner::proved_trim;
 pub mod section_mitre;
 pub mod setback;
 pub mod support_ball;
 pub mod swept;
-pub use solidcore_kernel::blend::blend_corner::tight_spec;
+pub(crate) mod tight_corner {
+    pub(crate) use ::solidcore_blend1::blend::blend_corner::tight_corner::*;
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::tight_corner::*;
+    pub(crate) use crate::blend::blend_corner::tight_spec::TightCornerSpec;
+}
+pub(crate) use solidcore_kernel::blend::blend_corner::tight_spec;

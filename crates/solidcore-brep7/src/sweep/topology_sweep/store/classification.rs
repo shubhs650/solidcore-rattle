@@ -14,7 +14,7 @@
 //! adapter answers through `ClassGeometry::vertex_face_gap` (a `&self` query) are
 //! computed on a private copy of it, so those lazy gap updates are not kept. No classification algorithm or recursion is introduced; decisions
 //! use the existing curve/face classifier and its interval midpoint classes.
-pub use ::solidcore_brep5::sweep::topology_sweep::store::classification::*;
+pub(crate) use ::solidcore_brep5::sweep::topology_sweep::store::classification::*;
 
 use crate::curve::curve::Curve;
 use crate::error::{EntityRef, Result};

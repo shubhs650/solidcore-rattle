@@ -152,7 +152,13 @@
 //!   `SmSurface::IsSingularity` of a non-plane
 //!   (`surface.surface_p5`) return [`SolidError::Unported`]. A thick face's temporary
 //!   `SmOffsetSurface` is built over a copy of the face surface (upstream shares it).
-pub use ::solidcore_brep2::topology::face::p2::*;
+pub(crate) use ::solidcore_base::topology::face::p2::*;
+pub(crate) use ::solidcore_geometry3::topology::face::p2::*;
+pub(crate) use ::solidcore_geometry4::topology::face::p2::*;
+pub(crate) use ::solidcore_geometry6::topology::face::p2::*;
+pub(crate) use ::solidcore_geometry8::topology::face::p2::*;
+pub(crate) use ::solidcore_brep1::topology::face::p2::*;
+pub(crate) use ::solidcore_brep2::topology::face::p2::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
@@ -201,7 +207,7 @@ pub const CLASS_STRING: &str = "SmFace";
 
 /// `UNSURE`: the "not yet known" value of an `SmBoolean` such as
 /// [`crate::topology::Face::rectangular_trim`].
-pub use crate::error::SM_UNSURE as UNSURE;
+pub(crate) use crate::error::SM_UNSURE as UNSURE;
 
 /// `RAND_MAX` of the reference build's C library (glibc).
 const RAND_MAX: f64 = 2_147_483_647.0;

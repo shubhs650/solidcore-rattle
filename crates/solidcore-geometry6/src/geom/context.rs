@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::context` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::geom::context::*;
+pub(crate) use ::solidcore_base::geom::context::*;
+pub(crate) use ::solidcore_geom::geom::context::*;
 
 use std::sync::{
     atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},

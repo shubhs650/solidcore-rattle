@@ -23,7 +23,7 @@
 //! A body's own attributes ([`Brep::add_attribute`]) move into the shared store
 //! when it is inserted or adopted, and a taken body gets a copy of its live objects'
 //! lists back.
-pub use ::solidcore_brep5::sweep::topology_sweep::store::*;
+pub(crate) use ::solidcore_brep5::sweep::topology_sweep::store::*;
 use crate::methods::*;
 
 pub mod classification;

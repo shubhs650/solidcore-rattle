@@ -32,12 +32,12 @@
 //!
 //! The volume of a dome is `(2/3) A h` for any star-shaped outline, because the section at
 //! height `h sin s` is the outline scaled by `cos s` about `C`.
-pub use ::solidcore_base::topology::brep::dome::*;
+pub(crate) use ::solidcore_base::topology::brep::dome::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::evaluate_continuity;
 use crate::curve::curve::{Curve, CurveKind};
-pub use crate::error::dome::{DomeRefusal, DomeShape};
+pub(crate) use crate::error::dome::{DomeRefusal, DomeShape};
 use crate::error::EntityRef;
 use crate::geom::extent1d::Extent1d;
 use crate::geom::geom_utility::p2::ContinuityType;

@@ -1,12 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner::mixed` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend1::blend::blend_corner::mixed::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::mixed::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
 
-pub use solidcore_kernel::blend::blend_corner::mixed::algebra;
+pub(crate) use solidcore_kernel::blend::blend_corner::mixed::algebra;
 
 use crate::math::det;
 use algebra::{Crv, Side, TwistTerm, V4};

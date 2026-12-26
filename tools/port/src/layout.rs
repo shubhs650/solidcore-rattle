@@ -846,7 +846,7 @@ fn bazel_file(it: &Ported) -> String {
     if let Some(library) = &it.root {
         let _ = write!(
             text,
-            "\nrattle_library(\n    name = {:?},\n    const_eval = True,\n    crate_edition = {:?},\n    crate_env = {{\n        \"CARGO_MANIFEST_DIR\": \"crates/{}\",\n        \"CARGO_PKG_NAME\": {:?},\n        \"CARGO_PKG_VERSION\": \"0.0.0\",\n    }},\n    root = {:?},\n",
+            "\nrattle_library(\n    name = {:?},\n    const_eval = True,\n    sliced = True,\n    crate_edition = {:?},\n    crate_env = {{\n        \"CARGO_MANIFEST_DIR\": \"crates/{}\",\n        \"CARGO_PKG_NAME\": {:?},\n        \"CARGO_PKG_VERSION\": \"0.0.0\",\n    }},\n    root = {:?},\n",
             crate_name(&package.name),
             package.edition,
             package.name,

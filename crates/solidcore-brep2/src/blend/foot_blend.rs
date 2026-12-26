@@ -1,10 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::foot_blend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::blend::foot_blend::*;
+pub(crate) use ::solidcore_geometry1::blend::foot_blend::*;
+pub(crate) use ::solidcore_geometry4::blend::foot_blend::*;
+pub(crate) use ::solidcore_geometry6::blend::foot_blend::*;
 
 pub mod foot_end;
-pub use bead_end::BeadEnd;
+pub(crate) use bead_end::BeadEnd;
 
 use crate::blend::fillet_executive::supported::is_radius_supported;
 use crate::blend::fillet_section::interval::Ivl;

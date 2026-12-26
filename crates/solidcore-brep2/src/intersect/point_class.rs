@@ -1,7 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::point_class` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry8::intersect::point_class::*;
+pub(crate) use ::solidcore_base::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry3::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry4::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry5::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry6::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry8::intersect::point_class::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::Curve;

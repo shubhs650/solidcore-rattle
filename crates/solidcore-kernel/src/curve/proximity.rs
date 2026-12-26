@@ -1,6 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::proximity` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::curve::proximity::*;
+pub use ::solidcore_geometry5::curve::proximity::*;
+pub use ::solidcore_geometry6::curve::proximity::*;
+pub use ::solidcore_geometry7::curve::proximity::*;
+pub use ::solidcore_geometry8::curve::proximity::*;
 pub use ::solidcore_geometry9::curve::proximity::*;
 
 use crate::curve::curve::{Curve, CurveKind};

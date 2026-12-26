@@ -43,15 +43,17 @@
 //! (`NByOne`, `Open`, `Degenerate`) with `blend` set; every blend corner's type is
 //! `SM_FCR_BLEND`, which is `FilletCornerType::NByTwo` here (WR-697). Out-params are return
 //! values.
-pub use ::solidcore_blend3::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend2::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend3::blend::blend_corner::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
 
-pub use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
+pub(crate) use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
 use crate::blend::blend_corner::patch::OP_EXACT;
-pub use crate::blend::blend_corner::patch::{
+pub(crate) use crate::blend::blend_corner::patch::{
     bernstein_product_21, foot_on_surface, foot_step, missing_defect, rational_span,
 };
 use crate::blend::fillet_corner::p1::{
@@ -79,19 +81,33 @@ use crate::surface::surface::p4::NoObject;
 use crate::topology::edgeuse::p1 as eu1;
 use crate::topology::face::p2 as face2;
 use crate::topology::{edge, Brep, EdgeId, EdgeuseId, FaceId, VertexId};
+
+pub(crate) mod ball {
+    pub(crate) use ::solidcore_blend1::blend::blend_corner::ball::*;
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::ball::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::ball::*;
+}
 pub mod chamfer;
 pub mod end;
 pub mod end_face_mitre;
-pub use solidcore_kernel::blend::blend_corner::event;
+pub(crate) use solidcore_kernel::blend::blend_corner::event;
 pub mod mixed;
-pub use solidcore_kernel::blend::blend_corner::on_face;
-pub use solidcore_kernel::blend::blend_corner::patch;
-pub use solidcore_kernel::blend::blend_corner::proved_trim;
+pub(crate) use solidcore_kernel::blend::blend_corner::on_face;
+pub(crate) use solidcore_kernel::blend::blend_corner::patch;
+pub(crate) use solidcore_kernel::blend::blend_corner::proved_trim;
 pub mod rollover;
+pub(crate) mod section_mitre {
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::section_mitre::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::section_mitre::*;
+}
 pub mod setback;
 pub mod support_ball;
+pub(crate) mod swept {
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::swept::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::swept::*;
+}
 pub mod tight_corner;
-pub use solidcore_kernel::blend::blend_corner::tight_spec;
+pub(crate) use solidcore_kernel::blend::blend_corner::tight_spec;
 
 /// The fillet solvers [`exact_mitre_curve`] classifies the rounds with
 /// (`SmFilletGeom::GetFilletSolver()` of each round's geometry).

@@ -7,7 +7,7 @@ use ::solidcore::methods::*;
 
 use solidcore::query::face_normal_angle::NormalPast as KernelPast;
 use solidcore::query::pull_side::{self as ps, Face};
-pub use solidcore::query::pull_side::{Catch, FaceFacts, InPlane, Lie, Shape, Tangent};
+pub(crate) use solidcore::query::pull_side::{Catch, FaceFacts, InPlane, Lie, Shape, Tangent};
 use solidcore::Vec3;
 use crate::order::{self, Order};
 use crate::Result;

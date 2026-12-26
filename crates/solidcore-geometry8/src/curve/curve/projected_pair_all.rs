@@ -9,7 +9,10 @@
 //! continuous maxima and curved/multi-piece queries refuse. Missing handles
 //! adapt through exactly one recursive call with concrete operand stand-ins
 //! (recursion depth 1: the stand-in call has every handle and does not recurse).
-pub use ::solidcore_geometry7::curve::curve::projected_pair_all::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::projected_pair_all::*;
+pub(crate) use ::solidcore_geometry5::curve::curve::projected_pair_all::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::projected_pair_all::*;
+pub(crate) use ::solidcore_geometry7::curve::curve::projected_pair_all::*;
 use crate::methods::*;
 
 use super::projected_pair::{

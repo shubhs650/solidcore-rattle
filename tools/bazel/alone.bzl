@@ -15,8 +15,10 @@ _THRIFT = {"GLIBC_TUNABLES": "glibc.malloc.top_pad=1048576:glibc.malloc.trim_thr
 _MANY = 43
 
 AloneInfo = provider(fields = {
+    "all_checked": "A depset of what shows that it and each of the crates below it is proved.",
     "below": "A depset of the labels of all our crates below it.",
     "contracts": "What is written thriftily of it and of the crates below it: each File by the path of the usual one.",
+    "theorems": "The same for the theorems of it and of the crates below it.",
 })
 
 def _again(ctx, action, script, renamed, threads = _THREADS):
@@ -41,23 +43,33 @@ def _again(ctx, action, script, renamed, threads = _THREADS):
     return outputs
 
 def _alone_impl(target, ctx):
-    if ProofInfo not in target or ctx.label.repo_name:
-        return [AloneInfo(below = depset(), contracts = {})]
     steps = {action.mnemonic: action for action in target.actions}
+    if "RattleTheorem" not in steps or ctx.label.repo_name:
+        return [AloneInfo(all_checked = depset(), below = depset(), contracts = {}, theorems = {})]
     others = [dep[AloneInfo] for dep in ctx.rule.attr.deps if AloneInfo in dep]
     ours = [dep.label for dep in ctx.rule.attr.deps if not dep.label.repo_name]
     below = depset(ours, transitive = [it.below for it in others])
     contracts = {path: file for it in others for path, file in it.contracts.items()}
+    theorems = {path: file for it in others for path, file in it.theorems.items()}
     if len(below.to_list()) >= _MANY and "RattleContracts" in steps:
         contracts = contracts | _again(ctx, steps["RattleContracts"], None, contracts, threads = "1")
 
     theorem = _again(ctx, steps["RattleTheorem"], ctx.file._in_parts, contracts)
     last = _again(ctx, steps["RattleTyping"], None, contracts | theorem) if "RattleTyping" in steps else theorem
     tests = getattr(ctx.rule.attr, "with_tests", None)
+
+    checked = depset([file for file in last.values() if not file.is_directory])
+
+    # A verdict reads the theorems of all crates below the program, and its own.
+    theorems = theorems | theorem | last
+    verdict = _again(ctx, steps["RattleVerdict"], None, contracts | theorems) if "RattleVerdict" in steps else {}
+    all_checked = depset(transitive = [checked] + [it.all_checked for it in others])
     return [
-        AloneInfo(below = below, contracts = contracts),
+        AloneInfo(all_checked = all_checked, below = below, contracts = contracts, theorems = theorems),
         OutputGroupInfo(
-            alone = depset([file for file in last.values() if not file.is_directory]),
+            alone = checked,
+            # Of a crate in slices, a verdict takes and checks only what the program reaches. So the crates' own checks come with it.
+            verdict = depset([file for file in verdict.values() if not file.is_directory], transitive = [all_checked]),
             alone_tests = depset([tests[ProofInfo].theorem] if tests else []),
         ),
     ]

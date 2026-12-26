@@ -131,7 +131,11 @@
 //!   `surface.surface_p5` (and its `CoverCoincidentSurface` to `surface.surface_p3`); the
 //!   two face surfaces are moved out of their faces for the call and back, so the
 //!   covering surface keeps any expansion, as upstream.
-pub use ::solidcore_brep1::topology::edge::*;
+pub(crate) use ::solidcore_base::topology::edge::*;
+pub(crate) use ::solidcore_geometry3::topology::edge::*;
+pub(crate) use ::solidcore_geometry4::topology::edge::*;
+pub(crate) use ::solidcore_geometry6::topology::edge::*;
+pub(crate) use ::solidcore_brep1::topology::edge::*;
 use crate::methods::*;
 
 
@@ -174,10 +178,10 @@ use crate::topology::{
     VertexuseId,
 };
 
-pub use crate::topology::edgeuse::p1::{
+pub(crate) use crate::topology::edgeuse::p1::{
     edge_brep as brep, edge_is_lamina as is_lamina, primary_edgeuse,
 };
-pub use crate::topology::vertexuse::edge_is_wire as is_wire;
+pub(crate) use crate::topology::vertexuse::edge_is_wire as is_wire;
 /// `SmEdge::GetTypeString`.
 pub const TYPE_STRING: &str = "SmEdge_TYPE";
 /// `SmEdge::GetClassString`.

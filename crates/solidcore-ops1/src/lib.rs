@@ -72,13 +72,13 @@ pub mod pull_side;
 pub mod query;
 pub mod rational_rim;
 /// The log of the construction paths each blend tries (feature `attempts`; off, nothing).
-pub use solidcore::attempts;
+pub(crate) use solidcore::attempts;
 #[doc(hidden)]
-pub use solidcore::eval::ray_spline;
+pub(crate) use solidcore::eval::ray_spline;
 #[doc(hidden)]
-pub use solidcore::eval::ray_tensor;
+pub(crate) use solidcore::eval::ray_tensor;
 /// The controls of a cage made symmetric, on the record's points.
-pub use solidcore::form_symmetry;
+pub(crate) use solidcore::form_symmetry;
 pub mod record_check;
 pub mod revolve_plane;
 pub mod ruled_strip;
@@ -96,27 +96,27 @@ pub mod tangent;
 pub mod threads;
 pub mod vertex_chamfer;
 pub mod vertex_meet;
-pub use blend::fit_step;
-pub use blend::largest_that_fits;
-pub use blend::FitRefusal;
-pub use blend::FitSearch;
-pub use blend::RoundSection;
-pub use blend::FIT_CANDIDATES;
-pub use body::backward_sheet_faces;
+pub(crate) use blend::fit_step;
+pub(crate) use blend::largest_that_fits;
+pub(crate) use blend::FitRefusal;
+pub(crate) use blend::FitSearch;
+pub(crate) use blend::RoundSection;
+pub(crate) use blend::FIT_CANDIDATES;
+pub(crate) use body::backward_sheet_faces;
 pub use error::Error;
-pub use error::ErrorClass;
-pub use error::FailureCode;
+pub(crate) use error::ErrorClass;
+pub(crate) use error::FailureCode;
 pub use error::FitKind;
 pub use error::OffsetRefusal;
 pub use error::OpenLoop;
 pub use error::RecordEntity;
 pub use error::Result;
 pub use error::RoomReason;
-pub use error::SolidTest;
+pub(crate) use error::SolidTest;
 pub use error::Unblendable;
 pub use error::Unsoundness;
-pub use order::Order;
-pub use solidcore::mesh_reduce::ReducedMesh;
+pub(crate) use order::Order;
+pub(crate) use solidcore::mesh_reduce::ReducedMesh;
 pub use step_assembly::placed_bodies;
 pub use step_assembly::PlacedBody;
 

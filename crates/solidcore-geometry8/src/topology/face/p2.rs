@@ -1,7 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::face::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::topology::face::p2::*;
+pub(crate) use ::solidcore_base::topology::face::p2::*;
+pub(crate) use ::solidcore_geometry3::topology::face::p2::*;
+pub(crate) use ::solidcore_geometry4::topology::face::p2::*;
+pub(crate) use ::solidcore_geometry6::topology::face::p2::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
@@ -45,7 +48,7 @@ use crate::topology::{
 
 /// `UNSURE`: the "not yet known" value of an `SmBoolean` such as
 /// [`crate::topology::Face::rectangular_trim`].
-pub use crate::error::SM_UNSURE as UNSURE;
+pub(crate) use crate::error::SM_UNSURE as UNSURE;
 
 /// `pSurf->IsSingularity(uv, eDir, dTol3d, TRUE)` (virtual: the plane override, the
 /// base body otherwise).

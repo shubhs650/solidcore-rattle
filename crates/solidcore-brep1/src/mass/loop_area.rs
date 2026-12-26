@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `mass::loop_area` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::mass::loop_area::*;
+pub(crate) use ::solidcore_geometry2::mass::loop_area::*;
+pub(crate) use ::solidcore_geometry6::mass::loop_area::*;
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;

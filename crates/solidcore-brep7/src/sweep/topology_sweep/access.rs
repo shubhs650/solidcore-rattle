@@ -10,7 +10,7 @@
 //! Deviations: a statically dispatched access interface keeps B-rep and context
 //! identities explicit. Defaults below defer only the named unavailable callee;
 //! the sweep's remaining control flow is implemented by the caller of each service.
-pub use ::solidcore_brep4::sweep::topology_sweep::access::*;
+pub(crate) use ::solidcore_brep4::sweep::topology_sweep::access::*;
 use crate::methods::*;
 
 use super::{SweepEntity, TopologySweep};

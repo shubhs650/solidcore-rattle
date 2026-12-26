@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::path` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry9::curve::path::*;
+pub(crate) use ::solidcore_geometry5::curve::path::*;
+pub(crate) use ::solidcore_geometry7::curve::path::*;
+pub(crate) use ::solidcore_geometry9::curve::path::*;
 use crate::methods::*;
 
 use std::f64::consts::TAU;

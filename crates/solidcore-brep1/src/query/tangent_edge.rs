@@ -239,7 +239,7 @@
 //! is cut at most `MAX_CELL_DEPTH` (48) times to find its cells (halved, or a sixteenth cut
 //! off an end a knot line runs through) and `MAX_SPLITS` (12) times to bound it, on an explicit stack; each piece
 //! between the pcurves' knots evaluates at most `MAX_POINTS` (one million) points of a cross product of degree at most `MAX_DEGREE` (4096).
-pub use ::solidcore_geometry1::query::tangent_edge::*;
+pub(crate) use ::solidcore_geometry1::query::tangent_edge::*;
 use crate::methods::*;
 
 use crate::blend::fillet_section::certificate::{curve_derivs_over, NurbsCurve};

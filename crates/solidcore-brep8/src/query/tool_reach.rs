@@ -21,7 +21,7 @@
 //!   so that it is refused there.
 //!
 //! Not upstream: no counterpart in SMLib. Deviations: none. No recursion.
-pub use ::solidcore_brep5::query::tool_reach::*;
+pub(crate) use ::solidcore_brep5::query::tool_reach::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

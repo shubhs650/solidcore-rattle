@@ -1,6 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::crv_in_volume` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::curve::crv_in_volume::*;
+pub use ::solidcore_geometry5::curve::crv_in_volume::*;
+pub use ::solidcore_geometry6::curve::crv_in_volume::*;
+pub use ::solidcore_geometry8::curve::crv_in_volume::*;
 pub use ::solidcore_geometry9::curve::crv_in_volume::*;
 
 use crate::curve::curve::p2::{

@@ -1,13 +1,16 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Certified lower bounds on the distance from a point to a face or its supporting surface.
-pub use ::solidcore_geometry9::query::distance_bound::*;
+pub(crate) use ::solidcore_geometry4::query::distance_bound::*;
+pub(crate) use ::solidcore_geometry5::query::distance_bound::*;
+pub(crate) use ::solidcore_geometry8::query::distance_bound::*;
+pub(crate) use ::solidcore_geometry9::query::distance_bound::*;
 
 use crate::kernel::Kernel;
 use crate::math::Point3;
 use crate::topology::{Brep, FaceId};
 use crate::{Result, SolidError};
 
-pub use crate::surface::distance_bound::{
+pub(crate) use crate::surface::distance_bound::{
     bspline_curve_distance_lower_bound, measurable, pieces_about, plane_distance_lower_bound,
     plane_side_distance_lower_bound, quotient_error, sphere_distance_lower_bound,
     surface_distance_lower_bound, surface_solve_distance_lower_bound, BezierPatches, Piece,

@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `offset::construction::sheets` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::offset::construction::sheets::*;
+pub(crate) use ::solidcore_geometry2::offset::construction::sheets::*;
+pub(crate) use ::solidcore_geometry3::offset::construction::sheets::*;
+pub(crate) use ::solidcore_geometry5::offset::construction::sheets::*;
 
 use crate::blend::fillet_section::certificate::nurbs_partials_over_box;
 use crate::blend::fillet_section::interval::Ivl;
@@ -24,6 +26,11 @@ use super::bernstein::{
     mul3_bounded, restrict3, rounded_up, scale3, scale3_bounded, sub3, sub3_bounded, transpose_uv3,
     unbounded3, Bernstein2, Bernstein3, Binomials, Bounded, Bounded3, MAX_DEGREE,
 };
+
+pub(crate) mod revolution {
+    pub(crate) use ::solidcore_geometry2::offset::construction::sheets::revolution::*;
+    pub(crate) use ::solidcore_geometry5::offset::construction::sheets::revolution::*;
+}
 
 /// The one point the domain boundary `side` of the net `ps` collapses to: every patch on it
 /// collapses on that side alone ([`detect_pole`]), all at one point to rounding (`gamma(32)`

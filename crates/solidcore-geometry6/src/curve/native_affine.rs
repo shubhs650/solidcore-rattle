@@ -5,7 +5,7 @@
 //! Deviations: no query solver, tolerance, or cache continuity is used. Exact
 //! product sums are error-free expansions ([`crate::geom::expansion`]): a product out of
 //! their range is not shown zero. No input-driven recursion.
-pub use ::solidcore_geometry4::curve::native_affine::*;
+pub(crate) use ::solidcore_geometry4::curve::native_affine::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::curve::curve::{Curve, CurveKind};

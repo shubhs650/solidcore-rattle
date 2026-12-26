@@ -18,7 +18,7 @@
 //! its history (RFC 0003). It reads the record through a plain view of it ([`Edge`], [`Vertex`],
 //! [`Face`]) in the kernel's evaluation types, which `solidcore-ops`' `record_check::agreement`
 //! builds from a record.
-pub use ::solidcore_geometry5::eval::agreement::*;
+pub(crate) use ::solidcore_geometry5::eval::agreement::*;
 use super::pcurve::loop_is_clockwise;
 use super::vec::{v3, VecExt};
 use super::{Curve, Curve2, CurveEval, Surface, SurfaceEval};

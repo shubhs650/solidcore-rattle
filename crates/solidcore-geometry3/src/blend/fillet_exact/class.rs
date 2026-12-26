@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The exact class of a round from its supports: the quadric of each face, the spine of the
 //! ball's centre, and the implicit surface of the round. The surface layer names it.
-pub use ::solidcore_base::blend::fillet_exact::class::*;
+pub(crate) use ::solidcore_base::blend::fillet_exact::class::*;
 
 use crate::error::blend::BlendFailure;
 use crate::error::{Result, SolidError};

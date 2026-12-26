@@ -84,7 +84,8 @@
 //! the faces it holds no trim on across the orientation, which rewrites their surfaces
 //! (`StitchRaises`). Not upstream (#20373): after the orientation each edge the stitch
 //! joined covers its UV trims as the B-rep ends with them.
-pub use ::solidcore_brep2::topology::brep::p5::*;
+pub(crate) use ::solidcore_geometry4::topology::brep::p5::*;
+pub(crate) use ::solidcore_brep2::topology::brep::p5::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;
@@ -357,7 +358,7 @@ pub fn coincident_vertex_target(
 
 /// The existing topology notification environment: real records, attributes,
 /// context and entity-to-object mapping, shared with edge editing.
-pub use crate::topology::edge::NotifyEnv as EditNotifyEnv;
+pub(crate) use crate::topology::edge::NotifyEnv as EditNotifyEnv;
 
 /// A check of the imprinted squeeze that fails answers "do not squeeze": the edge is
 /// kept, as the ordinary combine keeps it, so the squeeze adds no failure. A

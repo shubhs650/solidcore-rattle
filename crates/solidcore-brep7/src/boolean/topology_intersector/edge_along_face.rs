@@ -94,7 +94,7 @@
 //!
 //! Not covered: the same bead at other sizes can still fail where a steep piece at the
 //! bead's end meets the raised edge (radius 30 with height 8, radius 28 with height 8).
-pub use ::solidcore_brep5::boolean::topology_intersector::edge_along_face::*;
+pub(crate) use ::solidcore_brep5::boolean::topology_intersector::edge_along_face::*;
 use crate::methods::*;
 
 use std::collections::BTreeMap;

@@ -12,4 +12,4 @@ use solidcore_record::{Plane, Vec3};
 
 use crate::{Error, Result};
 
-pub use crate::prism::{PlanarPiece, PlanarSpline};
+pub(crate) use crate::prism::{PlanarPiece, PlanarSpline};

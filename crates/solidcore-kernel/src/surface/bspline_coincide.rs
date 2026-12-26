@@ -1,10 +1,17 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::bspline_coincide` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry1::surface::bspline_coincide::*;
+pub use ::solidcore_geometry2::surface::bspline_coincide::*;
+pub use ::solidcore_geometry4::surface::bspline_coincide::*;
 pub use ::solidcore_geometry6::surface::bspline_coincide::*;
 
 pub mod exact_rat;
 pub mod exact_verify;
+pub mod extrusion {
+    pub use ::solidcore_geometry4::surface::bspline_coincide::extrusion::*;
+    pub use ::solidcore_geometry6::surface::bspline_coincide::extrusion::*;
+}
 
 use cad_geom::interval::{next_down, next_up, norm3_upper, Ivl};
 

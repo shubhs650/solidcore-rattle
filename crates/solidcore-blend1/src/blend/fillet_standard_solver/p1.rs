@@ -242,7 +242,7 @@ pub const CONSTANT_RADIUS_ASSISTED_FS_TYPE_STRING: &str = "SmConstantRadiusAssis
 /// The fillet solver base (`SmFilletSolver`), the solver kind (`SmFilletSolverType`)
 /// and the surface generator kind (`SmFilletSurfaceGeneratorType`) of unit
 /// `blend.fillet_solver_p1`, re-exported here.
-pub use crate::blend::fillet_solver::p1::FilletSolverType;
+pub(crate) use crate::blend::fillet_solver::p1::FilletSolverType;
 /// The fillet solver base (`SmFilletSolver`), the solver kind (`SmFilletSolverType`)
 /// and the surface generator kind (`SmFilletSurfaceGeneratorType`) of unit
 /// `blend.fillet_solver_p1`, re-exported here.
@@ -277,7 +277,7 @@ pub fn singularity_status(
 /// `blend.fillet_geom_p1` (PR #147), re-exported here.
 pub use crate::blend::fillet_geom::p1::BoundaryTrimmingType;
 use crate::blend::fillet_law::ONE_DERIVATIVE;
-pub use crate::blend::fillet_law::{FilletLaw, FilletLawKind};
+pub(crate) use crate::blend::fillet_law::{FilletLaw, FilletLawKind};
 
 // ---- shared index helpers -----------------------------------------------------------------
 

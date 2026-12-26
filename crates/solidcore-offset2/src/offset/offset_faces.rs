@@ -123,7 +123,7 @@
 //!   them that closes to nothing on the way move to where it closes first, then on
 //!   ([`OffsetFacesExecutive::move_faces`]); at most the body's face count of passes.
 //! - No recursion.
-pub use ::solidcore_offset1::offset::offset_faces::*;
+pub(crate) use ::solidcore_offset1::offset::offset_faces::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -189,7 +189,7 @@ use crate::topology::{edge, vertex, Brep, EdgeId, EdgeuseId, FaceId, FaceuseId, 
 
 pub mod holes;
 
-pub use crate::error::offset::OffsetFacesRefusal;
+pub(crate) use crate::error::offset::OffsetFacesRefusal;
 
 pub const OP: &str = "offset::offset_faces";
 

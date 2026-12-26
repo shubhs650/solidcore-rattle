@@ -4,6 +4,7 @@ load("@rattle//bazel:rules.bzl", "rattle_library")
 rattle_library(
     name = "spade",
     const_eval = True,
+    sliced = True,
     crate_edition = "2021",
     root = "src/lib.rs",
     deps = [

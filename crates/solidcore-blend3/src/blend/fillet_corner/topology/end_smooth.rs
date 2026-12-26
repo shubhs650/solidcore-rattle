@@ -16,7 +16,7 @@
 //! `m_pEndCap`). Not the fork's: the cap is square to the edge only where no face beside the round ends at
 //! the vertex across the square plane; where one does, it holds that face's end ([`end_cap`]).
 //! No recursion (WR-697).
-pub use ::solidcore_blend2::blend::fillet_corner::topology::end_smooth::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::end_smooth::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

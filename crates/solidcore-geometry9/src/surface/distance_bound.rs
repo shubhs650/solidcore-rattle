@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::distance_bound` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry8::surface::distance_bound::*;
+pub(crate) use ::solidcore_geometry4::surface::distance_bound::*;
+pub(crate) use ::solidcore_geometry5::surface::distance_bound::*;
+pub(crate) use ::solidcore_geometry8::surface::distance_bound::*;
 use crate::methods::*;
 
 use std::cmp::Ordering;

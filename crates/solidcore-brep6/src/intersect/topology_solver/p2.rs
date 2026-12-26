@@ -50,7 +50,9 @@
 //!   rewrite only start parameters, preserving upstream's `i < 1` behavior.
 //! - A near-zero vertex/edge answer never ends a maximum query: the remaining
 //!   edges and faces can contain a larger answer, regardless of retention tolerance.
-pub use ::solidcore_brep3::intersect::topology_solver::p2::*;
+pub(crate) use ::solidcore_brep1::intersect::topology_solver::p2::*;
+pub(crate) use ::solidcore_brep2::intersect::topology_solver::p2::*;
+pub(crate) use ::solidcore_brep3::intersect::topology_solver::p2::*;
 use crate::methods::*;
 
 use super::p1::TopologyObjects;

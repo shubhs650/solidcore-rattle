@@ -9,7 +9,7 @@ use crate::blend::fillet_exact::class::{
     across, circle_offset_meridian, classify_faces, coaxial, curve_crosses_quadric, curves_cross,
     inscribed_radius, lines_meet, meet, meridians_cross, pair_plane_form, point_and_normal, OP,
 };
-pub use crate::blend::fillet_exact::class::{
+pub(crate) use crate::blend::fillet_exact::class::{
     arc_section_implicit, chord_implicit, circle_chord_feet, circle_chord_implicit, class_surface,
     classify_ball_on_collapsed_offset, classify_blend_spine, classify_supports, BlendQuadric,
     BlendSpine, ClassInputs, ExactBlend, QuadricKind,

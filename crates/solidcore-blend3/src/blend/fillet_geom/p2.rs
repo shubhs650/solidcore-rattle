@@ -203,7 +203,7 @@
 //!   unreachable, with the fork's changes to it. A rail running backwards negates only
 //!   its odd derivatives (upstream negates all); only the first is read without an ease,
 //!   so the pinned results are unchanged.
-pub use ::solidcore_blend2::blend::fillet_geom::p2::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_geom::p2::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

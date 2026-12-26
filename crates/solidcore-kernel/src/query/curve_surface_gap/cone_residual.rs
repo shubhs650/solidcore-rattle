@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::curve_surface_gap::cone_residual` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry5::query::curve_surface_gap::cone_residual::*;
 pub use ::solidcore_geometry7::query::curve_surface_gap::cone_residual::*;
 
 use super::polynomial_pieces::{

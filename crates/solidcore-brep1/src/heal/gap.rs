@@ -1,7 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::gap` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry8::heal::gap::*;
+pub(crate) use ::solidcore_geometry1::heal::gap::*;
+pub(crate) use ::solidcore_geometry4::heal::gap::*;
+pub(crate) use ::solidcore_geometry6::heal::gap::*;
+pub(crate) use ::solidcore_geometry7::heal::gap::*;
+pub(crate) use ::solidcore_geometry8::heal::gap::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

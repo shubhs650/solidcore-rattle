@@ -7,16 +7,16 @@ use ::solidcore::methods::*;
 
 use solidcore::blend::foot_blend::{foot_end, FootBlend};
 /// How two beads round an outside corner meet ([`beads_with`]): the kernel's.
-pub use solidcore::blend::weld_bead::OutsideCorner;
+pub(crate) use solidcore::blend::weld_bead::OutsideCorner;
 /// How each outside corner meets, single corners picked ([`weld_body_within`]): the kernel's.
-pub use solidcore::blend::weld_bead::OutsideCorners;
+pub(crate) use solidcore::blend::weld_bead::OutsideCorners;
 use solidcore::blend::weld_bead::{
     angle_at_share, bead_body_with, bead_body_within, bead_stretches, beads_among_within,
     built_middle_angle, joint_stretches, joints_found_between, longest_middle,
     span_lengths as span_lengths_on, BeadEnd, BeadJoint, BeadNotice,
 };
 /// Where a bead builds along its edge and how it stops ([`run_stretches`]): the kernel's.
-pub use solidcore::blend::weld_bead::{BeadStop, BeadStretch, StopCause};
+pub(crate) use solidcore::blend::weld_bead::{BeadStop, BeadStretch, StopCause};
 use solidcore::curve::curve::Curve;
 use solidcore::curve::line::Line;
 use solidcore::error::{FitMeasure, TargetEdge};

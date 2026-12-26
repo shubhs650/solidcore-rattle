@@ -20,7 +20,7 @@
 //! Only rounds of one size along each edge (constant radius, chord length, and
 //! curvature-continuous, solidcraft#36692) without setbacks or edge turns are watched, and only
 //! when an island reaches into a band. Every round that keeps its islands, and every refusal, is as before.
-pub use ::solidcore_ops1::blend::band_features::*;
+pub(crate) use ::solidcore_ops1::blend::band_features::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

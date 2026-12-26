@@ -156,7 +156,10 @@
 //!   (the owner object of a surface tree upstream) is passed in by the caller.
 //! - **`SmDropCurveFail` copy constructor.** [`DropCurveFail::copy_of`]; the derived
 //!   `Clone` also copies the UV curves of a record without context.
-pub use ::solidcore_geometry7::surface::surface::p1::*;
+pub(crate) use ::solidcore_geom::surface::surface::p1::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p1::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p1::*;
+pub(crate) use ::solidcore_geometry7::surface::surface::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::CurvePropertyType;

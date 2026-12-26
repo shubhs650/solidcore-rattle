@@ -44,7 +44,7 @@
 //! pinched the face where the footprint touches the face's outer edge (a boss whose side is
 //! tangent to that edge, or within the contact tolerance of it, solidcraft#22785), and the
 //! offset, which moves that touching vertex along both loops, refused the edge as vanishing.
-pub use ::solidcore_offset1::offset::thin_features::*;
+pub(crate) use ::solidcore_offset1::offset::thin_features::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -70,7 +70,7 @@ use crate::topology::edgeuse::{p1 as eu1, p2 as eu2};
 use crate::topology::topology_traverser::face_edges;
 use crate::topology::{edge, loopuse, vertex, Brep, EdgeId, FaceId};
 
-pub use crate::offset::wall_room::ThickWall;
+pub(crate) use crate::offset::wall_room::ThickWall;
 
 /// The most features one shell takes off.
 const MAX_FEATURES: usize = 16;

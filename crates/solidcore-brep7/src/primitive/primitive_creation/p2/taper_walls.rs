@@ -74,7 +74,7 @@
 //! loops there (the straight skeleton's split event), each going on and closing on its own;
 //! the fork ran the walls through each other (solidcraft#33619).
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)]pub use ::solidcore_brep5::primitive::primitive_creation::p2::taper_walls::*;
+#![allow(clippy::neg_cmp_op_on_partial_ord)]pub(crate) use ::solidcore_brep5::primitive::primitive_creation::p2::taper_walls::*;
 use crate::methods::*;
  // the fork's NaN-safe tests
 

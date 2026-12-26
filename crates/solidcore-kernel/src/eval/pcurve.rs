@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::pcurve` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::eval::pcurve::*;
+pub use ::solidcore_geom::eval::pcurve::*;
+pub use ::solidcore_geometry3::eval::pcurve::*;
 pub use ::solidcore_geometry7::eval::pcurve::*;
 use super::boundary_reparam::reparametrised;
 use super::spline::{EvalSurface, Nurbs};

@@ -82,7 +82,8 @@
 //!   seeds over each leaf whose guesses ran, except a leaf the leaf solve closed with its normal
 //!   map, keeping the transversal crossings a solution does not already stand for. It types
 //!   nothing and marks no limit roots; with the setting on the pass is as above.
-pub use ::solidcore_geometry6::surface::surface::p10::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p10::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p10::*;
 use crate::methods::*;
 
 use core::cell::RefCell;

@@ -68,7 +68,7 @@
 //! be proved negative with `|N|^2` proved positive; otherwise the patch is subdivided as
 //! any other (#13685: a cylinder inset by exactly its radius, `Q = 0` everywhere, has
 //! middles where `Q` rounds to `-1e-13`).
-pub use ::solidcore_geometry2::offset::construction::sheets::*;
+pub(crate) use ::solidcore_geometry2::offset::construction::sheets::*;
 
 use crate::blend::fillet_section::certificate::nurbs_partials_over_box;
 use crate::blend::fillet_section::interval::Ivl;

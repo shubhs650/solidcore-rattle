@@ -57,7 +57,7 @@
 //!   `Fix_BadSheets` calls `brep_p6` when it finds a sheet face between two closed
 //!   shells; `HealBrep` and `SmApiHealBrep` run the heal sequence of [`super::p3`].
 //! - No recursion; no allocation from caller counts beyond the target lists given.
-pub use ::solidcore_brep5::heal::heal_data::p1::*;
+pub(crate) use ::solidcore_brep5::heal::heal_data::p1::*;
 use crate::methods::*;
 
 use crate::error::heal::HealFailure;

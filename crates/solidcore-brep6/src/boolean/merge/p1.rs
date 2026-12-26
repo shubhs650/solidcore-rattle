@@ -72,7 +72,8 @@
 //! Not upstream (#15718): once `boolean_post_process` has deleted its topological
 //! vertices, each surviving edge on a line covers the certified gaps the join left
 //! (`topology::brep::p5::cover_joined_line_gaps`).
-pub use ::solidcore_brep5::boolean::merge::p1::*;
+pub(crate) use ::solidcore_brep4::boolean::merge::p1::*;
+pub(crate) use ::solidcore_brep5::boolean::merge::p1::*;
 use crate::methods::*;
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};

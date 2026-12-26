@@ -62,7 +62,10 @@
 //!   edge/face gaps, [`GapFunction::evaluate`]) is searched on the blend's net, then solved
 //!   locally on the definition from the net's foot ([`blend_drop`]): the drop's answer is
 //!   the definition's closest point, and the net only finds where to start it.
-pub use ::solidcore_geometry7::heal::gap::*;
+pub(crate) use ::solidcore_geometry1::heal::gap::*;
+pub(crate) use ::solidcore_geometry4::heal::gap::*;
+pub(crate) use ::solidcore_geometry6::heal::gap::*;
+pub(crate) use ::solidcore_geometry7::heal::gap::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

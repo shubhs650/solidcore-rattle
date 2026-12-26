@@ -45,7 +45,8 @@
 //! | [`closed_form_distance`]   | none     |
 //!
 //! Deviations: none (no upstream counterpart).
-pub use ::solidcore_geometry7::blend::fillet_section::wall_plane::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_section::wall_plane::*;
+pub(crate) use ::solidcore_geometry7::blend::fillet_section::wall_plane::*;
 use crate::methods::*;
 
 use crate::error::Result;

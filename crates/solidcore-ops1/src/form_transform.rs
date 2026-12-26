@@ -6,7 +6,7 @@ use solidcore_convert::{record_vec3, vec3};
 use solidcore_record::Vec3;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub use kernel::{WeightError, MAX_WEIGHT_POINTS};
+pub(crate) use kernel::{WeightError, MAX_WEIGHT_POINTS};
 
 /// Translate a Form point by a weighted displacement.
 pub fn translate(point: Vec3, delta: Vec3, weight: f64) -> Vec3 {

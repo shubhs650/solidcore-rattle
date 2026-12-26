@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_exact` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend1::blend::fillet_exact::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_exact::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -10,7 +10,7 @@ use crate::blend::fillet_exact::class::{
     across, circle_offset_meridian, classify_faces, coaxial, curve_crosses_quadric, curves_cross,
     inscribed_radius, lines_meet, meet, meridians_cross, pair_plane_form, point_and_normal, OP,
 };
-pub use crate::blend::fillet_exact::class::{
+pub(crate) use crate::blend::fillet_exact::class::{
     arc_section_implicit, chord_implicit, circle_chord_feet, circle_chord_implicit, class_surface,
     classify_ball_on_collapsed_offset, classify_blend_spine, classify_supports, BlendQuadric,
     BlendSpine, ClassInputs, ExactBlend, QuadricKind,
@@ -30,8 +30,8 @@ use crate::surface::surface::{Surface, SurfaceKind};
 use crate::topology::edgeuse::p1 as eu;
 use crate::topology::{Brep, EdgeId, FaceId};
 
-pub use solidcore_kernel::blend::fillet_exact::class;
-pub use solidcore_kernel::blend::fillet_exact::rational;
+pub(crate) use solidcore_kernel::blend::fillet_exact::class;
+pub(crate) use solidcore_kernel::blend::fillet_exact::rational;
 
 /// Not the fork (solidcore #2652): a face's bending toward the ball at `uv`, read from its
 /// geometry: the point, the unit normal toward the ball (the side `off`, the ball centre's

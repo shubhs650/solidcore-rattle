@@ -17,7 +17,9 @@
 //! (`intersect.curve_class_p2`), preserving its defaults and source tolerance.
 //! Internal short intervals are retained in descending order for refinement.
 //! See `p5/recovery.rs` for the bounded segment-walk deviation. No recursion.
-pub use ::solidcore_blend3::blend::fillet_solver::p5::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::p5::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_solver::p5::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_solver::p5::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -48,14 +50,20 @@ pub mod recovery;
 #[path = "p5/end_sections_fit.rs"]
 pub mod end_sections_fit;
 pub use end_sections_fit::MixedEndRun;
+
+pub(crate) mod rails_fit {
+    pub(crate) use ::solidcore_blend1::blend::fillet_solver::p5::rails_fit::*;
+    pub(crate) use ::solidcore_blend2::blend::fillet_solver::p5::rails_fit::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_solver::p5::rails_fit::*;
+}
 #[cfg(feature = "test-support")]
-pub use rails_fit::PassedCrossing;
-pub use rails_fit::{
+pub(crate) use rails_fit::PassedCrossing;
+pub(crate) use rails_fit::{
     edge_bounds_material, edge_bounds_material_linked, inside_material, is_concave_edge,
     is_knife_edge, RailsFit,
 };
 
-pub use super::p1::RailOwnership as RolloverOwnership;
+pub(crate) use super::p1::RailOwnership as RolloverOwnership;
 
 /// Methods of [`FilletSolver`] that need more than its own crate has.
 pub trait FilletSolverInBlend4Part2: Sized {

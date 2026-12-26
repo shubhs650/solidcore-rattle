@@ -62,7 +62,7 @@
 //!   [`SolidError::InvalidInput`] (see `refine_rail_curve_classification`).
 //! - **Iteration.** No recursion. The loops run over caller arrays (classification
 //!   intervals, loop edge uses) or a fixed count (`sm_CalcRailXEdge`'s nine guesses).
-pub use ::solidcore_blend1::blend::fillet_solver::p3::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::p3::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

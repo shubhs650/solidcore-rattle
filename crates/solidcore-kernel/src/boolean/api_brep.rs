@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::api_brep` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_brep5::boolean::api_brep::*;
+pub use ::solidcore_brep6::boolean::api_brep::*;
+pub use ::solidcore_brep7::boolean::api_brep::*;
 pub use ::solidcore_brep8::boolean::api_brep::*;
 
 use crate::boolean::merge::MergeOptions;

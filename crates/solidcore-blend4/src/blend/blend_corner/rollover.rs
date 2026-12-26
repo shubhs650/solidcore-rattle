@@ -42,7 +42,7 @@
 //!
 //! Deviations: none (not a port). No recursion; [`concave_chain`] walks at most the body's
 //! edge count of steps.
-pub use ::solidcore_blend1::blend::blend_corner::rollover::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::rollover::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

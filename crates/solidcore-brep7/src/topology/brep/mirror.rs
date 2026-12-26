@@ -56,7 +56,7 @@
 //! with the largest code is returned; one without an exact status counts as `SM_ERR`).
 //! After the decomposition, a failed `SetCanonical` or `AngleBetween` is returned, as
 //! the fork does (WR-658), where upstream reads the angle as `0`.
-pub use ::solidcore_brep5::topology::brep::mirror::*;
+pub(crate) use ::solidcore_brep5::topology::brep::mirror::*;
 use crate::methods::*;
 
 use crate::error::topology::TopologyFailure;

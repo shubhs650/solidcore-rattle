@@ -36,7 +36,8 @@
 //!   rail faces pass their `NER` checks (`UB-260`).
 //! - Status-ignored calls upstream (`InsertKnots`, `DampenKnotSpacing`,
 //!   `SetFromGwNurb`, `SetMinMax`) ignore their result here too.
-pub use ::solidcore_blend2::blend::fillet_solver::curve_blend_sih::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::curve_blend_sih::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_solver::curve_blend_sih::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

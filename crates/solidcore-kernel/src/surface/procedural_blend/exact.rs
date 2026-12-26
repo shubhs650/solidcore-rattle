@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::procedural_blend::exact` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::surface::procedural_blend::exact::*;
+pub use ::solidcore_geometry6::surface::procedural_blend::exact::*;
+pub use ::solidcore_geometry8::surface::procedural_blend::exact::*;
 pub use ::solidcore_geometry9::surface::procedural_blend::exact::*;
 
 use crate::blend::fillet_exact::class::{

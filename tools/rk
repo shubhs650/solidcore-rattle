@@ -12,6 +12,7 @@
     tools/rk prove [CRATE]...                prove memory safety, with Bazel (slow); a program's binaries are built from
                                              proved code, to bazel-bin/FOLDER/NAME_program
     tools/rk prove --alone CRATE...          the same without the proofs of the crates below, whose contracts it assumes
+    tools/rk prove --joined CRATE            join the crates' own proofs into one of each of the crate's programs, its verdict
     tools/rk prove --trial CRATE [--only P]  report what has no proof, but prove nothing; quick with --only
     tools/rk proved [CRATE]...               say which crates are proved as they stand, by docs/proofs.json; fails if one isn't
     tools/rk list                            name the crates, each after the ones that it uses
@@ -798,6 +799,7 @@ PROOFS = ROOT / "docs/proofs.json"
 PROGRAM = "_program"
 # Its main file as a library, to be proved without the proofs of all that is below it.
 MAIN = "_main"
+JOINED = "joined proof"
 
 
 class Proofs:
@@ -832,8 +834,26 @@ class Proofs:
             }
             known = self.known.get(name, {})
             had_tests = known.get("with_tests", False) and all(known[key] == value for key, value in files.items())
-            self.known[name] = {**files, "with_tests": with_tests or had_tests}
+            verdict = {"verdict": known["verdict"]} if "verdict" in known else {}
+            self.known[name] = {**files, **verdict, "with_tests": with_tests or had_tests}
+        self.write()
+
+    def write(self):
         PROOFS.write_text(json.dumps(self.known, indent=1, sort_keys=True) + "\n")
+
+    def whole(self, name):
+        """What the verdict on a crate's programs rests on: the compiler, the crate and all that is below it."""
+        return self.digest([digest_of(RATTLE), *[self.own(dep) for dep in self.graph.closure([name])]])
+
+    def record_verdict(self, name):
+        self.known[name]["verdict"] = self.whole(name)
+        self.write()
+
+    def verdict(self, name):
+        noted = self.known.get(name, {}).get("verdict")
+        if not noted:
+            return "no joined proof"
+        return JOINED if noted == self.whole(name) else "changed since its joined proof"
 
     def state(self, name):
         known = self.known.get(name)
@@ -857,7 +877,10 @@ def proved(graph, options):
         print(f"{name:26} {states[name]}")
     count = sum(state in ("proved", "proved, without its tests") for state in states.values())
     print(f"{count} of {len(names)} proved as they stand")
-    return int(count < len(names))
+    verdicts = {name: proofs.verdict(name) for name in names if graph.crates[name]["binaries"]}
+    for name, verdict in verdicts.items():
+        print(f"{name:26} the whole program: {verdict}")
+    return int(count < len(names) or any(it != JOINED for it in verdicts.values()))
 
 
 def is_outside(info):
@@ -899,7 +922,7 @@ def bazel(graph, options):
     targets = []
     for name in names:
         info, folder = graph.crates[name], package(graph, name)
-        targets += [f"//{folder}:{name}"] if info["root"] else []
+        targets += [f"//{folder}:{name}"] if info["root"] and not options.joined else []
         # A program is linked from the proofs of all that it uses. Alone, its main file is proved as a library.
         rules, kind = (ROOT / folder / "BUILD.bazel").read_text(), MAIN if options.alone else PROGRAM
         targets += [f"//{folder}:{binary}{kind}" for binary in info["binaries"] if binary + kind in rules]
@@ -908,15 +931,21 @@ def bazel(graph, options):
     words = ["bazel", "build", f"--override_module=rattle={HOME}", f"--jobs={options.jobs}"]
     words += [f"--disk_cache={STORE / 'bazel'}", "--experimental_disk_cache_gc_max_size=12G"]
     if not options.trial:
-        if options.alone:
-            groups = "alone,alone_tests" if options.tests else "alone"
+        if options.alone or options.joined:
+            groups = "verdict" if options.joined else "alone,alone_tests" if options.tests else "alone"
             words += ["--aspects=//tools/bazel:alone.bzl%alone", f"--output_groups={groups}"]
+        # A program's rule has its crates proved the usual way as well, beside the verdict. The aspect asks for their own proofs.
+        words += ["--norun_validations"] if options.joined else []
         if code := subprocess.run([*words, *targets], cwd=ROOT).returncode:
             return code
         # What is proved of a program from elsewhere isn't this repository's to remember.
         proved = names if options.alone else graph.closure(names)
         proved = [name for name in proved if not is_outside(graph.crates[name])]
-        Proofs(graph).record(proved, with_tests=options.tests or not options.alone)
+        proofs = Proofs(graph)
+        proofs.record(proved, with_tests=options.tests or not (options.alone or options.joined))
+        for name in proved:
+            if options.joined and name in names:
+                proofs.record_verdict(name)
         return 0
     words[1] = "run"
     chosen = ["--threads", str(options.jobs)]
@@ -945,6 +974,7 @@ def main():
         if name == "prove":
             command.add_argument("--trial", action="store_true", help="only report what has no proof")
             command.add_argument("--alone", action="store_true", help="prove only these crates, and not those below them")
+            command.add_argument("--joined", action="store_true", help="join the crates' own proofs into one of each program, its verdict")
             command.add_argument("--only", action="append", default=[], metavar="PREFIX", help="with --trial, only the functions so named")
         if name in ("check", "prove"):
             command.add_argument("--tests", action="store_true", help="take the unit tests too (`prove` without --alone and --trial always does)")

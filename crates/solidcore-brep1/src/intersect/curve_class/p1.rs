@@ -136,7 +136,10 @@
 //!   [`PointClassification::compute_point_parameters_mut`]): a face surface's point
 //!   solve makes the face's trimmed surface cache there, as upstream.
 //! - **Recursion.** None.
-pub use ::solidcore_geometry8::intersect::curve_class::p1::*;
+pub(crate) use ::solidcore_geometry4::intersect::curve_class::p1::*;
+pub(crate) use ::solidcore_geometry6::intersect::curve_class::p1::*;
+pub(crate) use ::solidcore_geometry7::intersect::curve_class::p1::*;
+pub(crate) use ::solidcore_geometry8::intersect::curve_class::p1::*;
 use crate::methods::*;
 
 use std::borrow::Cow;

@@ -162,13 +162,22 @@ and `-step` are smaller still: they stand on 60 other crates and more, whose con
 
 No logic changes.
 
-Every crate has the same tree of modules. A module starts with what the crate below has under its name, so paths stay as they are:
+Every crate has the same tree of modules. A module starts with what the crates below have under its name, so paths stay as they are:
 
 ```rust
 // solidcore-geometry3/src/curve/line.rs
-pub use ::solidcore_geom::curve::line::*;
+pub(crate) use ::solidcore_geom::curve::line::*;
+pub(crate) use ::solidcore_geometry1::curve::line::*;
 use crate::curve::curve::Curve;          // the same line as upstream
 ```
+
+Only the last crate, `solidcore-kernel` for example, says `pub use`, so its users find everything there. The others show what is their own and no
+more. That matters to the prover: a crate's contracts hold everything that its interface shows, and a `pub use` of all that is below
+made those of the last parts 2.5 GB each. Three things follow from it, and the port tool sees to them:
+
+- a module names each lower crate that has something of it, not only the one just below;
+- a `use` of a name that a lower module had only through a `use` of its own names the place that it comes from;
+- a module of the last crate that is only for tests upstream has a second form for builds without them, which re-exports what is below.
 
 | In the whole kernel | In a crate of the cut |
 |---|---|

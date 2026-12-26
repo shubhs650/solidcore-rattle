@@ -1,6 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::merge::p4` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_brep3::boolean::merge::p4::*;
+pub use ::solidcore_brep4::boolean::merge::p4::*;
+pub use ::solidcore_brep5::boolean::merge::p4::*;
+pub use ::solidcore_brep6::boolean::merge::p4::*;
 pub use ::solidcore_brep7::boolean::merge::p4::*;
 
 use crate::math::det;

@@ -1,9 +1,24 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::curve::*;
+pub use ::solidcore_geom::curve::*;
+pub use ::solidcore_geometry1::curve::*;
+pub use ::solidcore_geometry2::curve::*;
+pub use ::solidcore_geometry3::curve::*;
+pub use ::solidcore_geometry4::curve::*;
+pub use ::solidcore_geometry5::curve::*;
+pub use ::solidcore_geometry6::curve::*;
+pub use ::solidcore_geometry7::curve::*;
+pub use ::solidcore_geometry8::curve::*;
+pub use ::solidcore_geometry9::curve::*;
 pub use ::solidcore_geometry10::curve::*;
 
 pub mod arc;
+pub mod arc_length_enclosure {
+    pub use ::solidcore_geometry5::curve::arc_length_enclosure::*;
+    pub use ::solidcore_geometry9::curve::arc_length_enclosure::*;
+}
 pub mod arc_of;
 pub mod blend;
 pub mod composite_curve;

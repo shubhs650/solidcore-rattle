@@ -21,7 +21,7 @@
 //! bucket (the check then passes because the tolerances shrank, and fails on any real gap the
 //! old tolerances covered), and its degenerate-edge step finds short edges against the
 //! context's tolerance, not the edge's own.
-pub use ::solidcore_ops5::heal::*;
+pub(crate) use ::solidcore_ops5::heal::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

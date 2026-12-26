@@ -110,7 +110,8 @@
 //!   and `rDuww` / `rDvww` use `Fuv`/`Fv` and `Fvv`/`Fv` instead of `Fuw`/`Fw` and
 //!   `Fvw`/`Fw`. [`lift_third_derivative_srf`], [`lift_third_derivative_vol`] and
 //!   [`concat_evals`] use the exact multivariable chain-rule terms.
-pub use ::solidcore_geometry4::surface::volume::p1::*;
+pub(crate) use ::solidcore_geom::surface::volume::p1::*;
+pub(crate) use ::solidcore_geometry4::surface::volume::p1::*;
 
 use crate::curve::line::Line;
 use crate::error::surface::SurfaceFailure;
@@ -134,7 +135,7 @@ use crate::surface::surface::p2::MAX_GEOMETRY_NESTING;
 use crate::surface::twist_volume::TwistVolume;
 use crate::surface::unbend_volume::UnbendVolume;
 
-pub use crate::geom::assert_array::labels::{
+pub(crate) use crate::geom::assert_array::labels::{
     BEND_VOLUME_TYPE, B_SPLINE_VOLUME_TYPE, TRANSFORM_TYPE, TWIST_VOLUME_TYPE, UNBEND_VOLUME_TYPE,
     VOLUME_TYPE,
 };

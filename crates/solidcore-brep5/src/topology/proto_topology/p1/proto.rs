@@ -6,7 +6,8 @@
 //!
 //! Deviation: deleting a proto edge removes every incident entry at its endpoints
 //! (#374), including the two entries of a closed edge. Upstream removes only one.
-pub use ::solidcore_brep4::topology::proto_topology::p1::proto::*;
+pub(crate) use ::solidcore_brep3::topology::proto_topology::p1::proto::*;
+pub(crate) use ::solidcore_brep4::topology::proto_topology::p1::proto::*;
 use crate::methods::*;
 
 use std::collections::{BTreeMap, BTreeSet};

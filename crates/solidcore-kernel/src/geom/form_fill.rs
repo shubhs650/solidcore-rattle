@@ -1,6 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::form_fill` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::geom::form_fill::*;
+pub use ::solidcore_geom::geom::form_fill::*;
+pub use ::solidcore_geometry3::geom::form_fill::*;
+pub use ::solidcore_geometry5::geom::form_fill::*;
 pub use ::solidcore_geometry10::geom::form_fill::*;
 use crate::error::nurbs::NurbsFailure;
 use crate::{Result, SolidError, Vec3};

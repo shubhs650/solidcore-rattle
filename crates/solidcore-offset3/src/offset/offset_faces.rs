@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `offset::offset_faces` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_offset2::offset::offset_faces::*;
+pub(crate) use ::solidcore_offset1::offset::offset_faces::*;
+pub(crate) use ::solidcore_offset2::offset::offset_faces::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -70,7 +71,7 @@ use crate::topology::{edge, vertex, Brep, EdgeId, EdgeuseId, FaceId, FaceuseId, 
 pub mod holes;
 pub mod pockets;
 
-pub use crate::error::offset::OffsetFacesRefusal;
+pub(crate) use crate::error::offset::OffsetFacesRefusal;
 
 /// Methods of [`OffsetFacesExecutive`] that need more than its own crate has.
 pub trait OffsetFacesExecutiveInOffset3: Sized {

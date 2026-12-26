@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::step_edge` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::curve::step_edge::*;
+pub(crate) use ::solidcore_geometry5::curve::step_edge::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::{Result, SolidError};

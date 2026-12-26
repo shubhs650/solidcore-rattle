@@ -1,6 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::definition_box` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::blend::fillet_section::definition_box::*;
+pub use ::solidcore_geometry5::blend::fillet_section::definition_box::*;
+pub use ::solidcore_geometry6::blend::fillet_section::definition_box::*;
+pub use ::solidcore_geometry7::blend::fillet_section::definition_box::*;
+pub use ::solidcore_geometry8::blend::fillet_section::definition_box::*;
+pub use ::solidcore_geometry9::blend::fillet_section::definition_box::*;
 pub use ::solidcore_geometry10::blend::fillet_section::definition_box::*;
 
 use super::certificate::{
@@ -27,6 +33,12 @@ use crate::nurbs::math::NOW;
 use crate::surface::procedural_blend::{ProceduralBlend, PROCEDURAL_BLEND_TYPE};
 use crate::surface::surface::{Surface, SurfaceKind};
 use std::sync::Arc;
+
+pub mod rows {
+    pub use ::solidcore_geometry5::blend::fillet_section::definition_box::rows::*;
+    pub use ::solidcore_geometry7::blend::fillet_section::definition_box::rows::*;
+    pub use ::solidcore_geometry10::blend::fillet_section::definition_box::rows::*;
+}
 
 #[cfg(test)]
 pub mod tests {

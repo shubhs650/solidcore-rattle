@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_drop_lib::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::intersect::surface_drop_lib::p1::*;
+pub(crate) use ::solidcore_base::intersect::surface_drop_lib::p1::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_drop_lib::p1::*;
+pub(crate) use ::solidcore_geometry5::intersect::surface_drop_lib::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};
@@ -31,11 +33,11 @@ use crate::surface::surface::{Surface, SurfaceKind};
 use crate::surface::surface_cache::p1::SurfaceCache;
 
 /// `SM_SUCCESS` (`SmMessages.h`).
-pub use crate::error::SM_SUCCESS;
+pub(crate) use crate::error::SM_SUCCESS;
 
 /// `SM_ERR_OUTSIDE_OF_DOMAIN` (`SmMessages.h`): `CheckSeamJump` cannot snap a seam
 /// jump within tolerance.
-pub use crate::error::SM_ERR_OUTSIDE_OF_DOMAIN;
+pub(crate) use crate::error::SM_ERR_OUTSIDE_OF_DOMAIN;
 
 /// Keeps the piecewise cubic Bezier UV curve of `ctrl_poly` (knot points at every
 /// third point) inside `uv_domain` (`sm_FixBoundaryCurves`): knot points outside are

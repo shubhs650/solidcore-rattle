@@ -161,7 +161,7 @@
 //! - `IsDegenerate` can resolve an original face through a caller-supplied B-rep
 //!   adapter; the key-only API still defers. Surface evaluation errors propagate;
 //!   upstream ignores their statuses.
-pub use ::solidcore_geometry1::query::poly::*;
+pub(crate) use ::solidcore_geometry1::query::poly::*;
 use crate::methods::*;
 
 use crate::error::query::QueryFailure;

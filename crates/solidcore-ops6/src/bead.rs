@@ -12,16 +12,16 @@
 //! of its edge with square, tapered or rounded ends, the faces and edges named by their record
 //! indices; [`inside_corners`] and [`pair_angle`] read the corners an edge has and the angle of
 //! one.
-pub use ::solidcore_ops1::bead::*;
+pub(crate) use ::solidcore_ops1::bead::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
 
 use solidcore::blend::foot_blend::{foot_end, FootBlend};
 /// How two beads round an outside corner meet ([`beads_with`]): the kernel's.
-pub use solidcore::blend::weld_bead::OutsideCorner;
+pub(crate) use solidcore::blend::weld_bead::OutsideCorner;
 /// How each outside corner meets, single corners picked ([`weld_body_within`]): the kernel's.
-pub use solidcore::blend::weld_bead::OutsideCorners;
+pub(crate) use solidcore::blend::weld_bead::OutsideCorners;
 use solidcore::blend::weld_bead::{
     angle_at_share, bead_body_with, bead_body_within, bead_stretches, beads_among_within,
     built_middle_angle, joint_stretches, joints_found_between, longest_middle,
@@ -58,7 +58,7 @@ fn corner_reads(notices: &[BeadNotice]) -> Vec<CornerRead> {
         .collect()
 }
 /// Where a bead builds along its edge and how it stops ([`run_stretches`]): the kernel's.
-pub use solidcore::blend::weld_bead::{BeadStop, BeadStretch, StopCause};
+pub(crate) use solidcore::blend::weld_bead::{BeadStop, BeadStretch, StopCause};
 use solidcore::curve::curve::Curve;
 use solidcore::curve::line::Line;
 use solidcore::error::{FitMeasure, TargetEdge};
@@ -72,9 +72,9 @@ use solidcore::topology::FaceId;
 use solidcore::{Brep, Kernel, Point3, SolidError};
 /// A bead's face: one arc at a sagitta, or two halves meeting at the chord's middle, each at
 /// its own sagitta ([`weld_body`], [`weld_among`], [`legs_and_throat`]): the kernel's.
-pub use solidcore_weld_values::BeadFace;
+pub(crate) use solidcore_weld_values::BeadFace;
 /// A bead's plain values (`solidcore-weld-values`), named here as before.
-pub use solidcore_weld_values::{
+pub(crate) use solidcore_weld_values::{
     AngleRange, Between, CutShort, End, HoleUnder, JointRead, Meet, MeetRead, Placed, PlacedStop,
     Run, Size,
 };
@@ -693,7 +693,7 @@ fn overlap(a: &[[f64; 2]], b: &[[f64; 2]]) -> Vec<[f64; 2]> {
 
 /// Joints meeting end to end as one path and the points along it (#24180 W10): cad-geom's
 /// maths, as plain numbers.
-pub use cad_geom::chain::{chain, chain_place, chain_point, chain_stretches, Chain};
+pub(crate) use cad_geom::chain::{chain, chain_place, chain_point, chain_stretches, Chain};
 
 /// The kernel's beads for `joints` among `copies` (`refs`, their B-reps), as [`weld_among`] builds
 /// them: each joint's beads (a meet's every joint found), each bead's legs (a throat's from the

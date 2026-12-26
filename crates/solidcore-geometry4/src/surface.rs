@@ -1,7 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry3::surface::*;
+pub(crate) use ::solidcore_base::surface::*;
+pub(crate) use ::solidcore_geom::surface::*;
+pub(crate) use ::solidcore_geometry1::surface::*;
+pub(crate) use ::solidcore_geometry2::surface::*;
+pub(crate) use ::solidcore_geometry3::surface::*;
 
 pub mod b_spline_volume;
 pub mod b_spline_volume_n_lib;
@@ -13,6 +17,10 @@ pub mod curve_bounded_surface;
 pub mod distance_bound;
 pub mod extend;
 pub mod face_pair;
+pub(crate) mod implicit {
+    pub(crate) use ::solidcore_geometry2::surface::implicit::*;
+    pub(crate) use ::solidcore_geometry3::surface::implicit::*;
+}
 pub mod offset_definition;
 pub mod offset_surface;
 pub mod plane;

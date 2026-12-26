@@ -108,7 +108,13 @@
 //! - **Bounds.** `ComputeLoopOrientation`'s refinement recurses at most 20 levels deep
 //!   (upstream's own bound) within a budget of 65536 samples; every other loop is over
 //!   B-rep arrays or a fixed sample count.
-pub use ::solidcore_brep3::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry1::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry4::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry6::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry7::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry8::topology::face::p3::*;
+pub(crate) use ::solidcore_brep1::topology::face::p3::*;
+pub(crate) use ::solidcore_brep3::topology::face::p3::*;
 use crate::methods::*;
 
 use crate::blend::fillet_section::certificate::NurbsCurve;
@@ -169,7 +175,7 @@ use crate::topology::{
 };
 use std::collections::BTreeMap;
 
-pub use crate::topology::topology_traverser::has_lamina_edge;
+pub(crate) use crate::topology::topology_traverser::has_lamina_edge;
 
 // ---- face/face intersection ---------------------------------------------------------------
 

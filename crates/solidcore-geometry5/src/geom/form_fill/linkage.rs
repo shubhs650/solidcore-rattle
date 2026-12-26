@@ -1,14 +1,15 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::form_fill::linkage` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::geom::form_fill::linkage::*;
+pub(crate) use ::solidcore_base::geom::form_fill::linkage::*;
+pub(crate) use ::solidcore_geom::geom::form_fill::linkage::*;
 
 use crate::eval::SurfaceEval;
 use solidcore_nurbs::plan::partials::MAX_PARTIAL_ORDER;
 
 use crate::Vec3;
 
-pub use solidcore_nurbs::form_fill::linkage::{Jet, Target, MAX_CONTINUITY};
+pub(crate) use solidcore_nurbs::form_fill::linkage::{Jet, Target, MAX_CONTINUITY};
 
 /// The surface `s` near `uv` as a height along its unit normal `n` (either sign) over its tangent
 /// plane, to order `order` (2 ..= [`MAX_CONTINUITY`]), on the frame `t = n × w`, `w` (`w` a unit

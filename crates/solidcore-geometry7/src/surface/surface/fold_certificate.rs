@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::fold_certificate` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::surface::surface::fold_certificate::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::fold_certificate::*;
+pub(crate) use ::solidcore_geometry5::surface::surface::fold_certificate::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::fold_certificate::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::Result;
@@ -553,7 +555,7 @@ pub fn witness_in_box(
 /// (a pole or apex the face itself has). Its rounding is bounded by `gamma_16` of the
 /// terms' sizes, a generous count of the operations in each closed form.
 pub mod analytic {
-pub use ::solidcore_geometry5::surface::surface::fold_certificate::analytic::*;
+pub(crate) use ::solidcore_geometry5::surface::surface::fold_certificate::analytic::*;
 
     use super::{FoldCertificate, NotProvedReason};
     use crate::error::Result;

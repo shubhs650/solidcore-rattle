@@ -58,7 +58,7 @@
 //! The bead never trims or changes the body (#15132).
 //!
 //! Not upstream (solidcore's). No recursion.
-pub use ::solidcore_blend1::blend::weld_bead::*;
+pub(crate) use ::solidcore_blend1::blend::weld_bead::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -67,7 +67,7 @@ use crate::blend::blend_refusal::setback_below_resolution;
 use crate::blend::fillet_exact::ClassInputs;
 use crate::blend::fillet_executive::p1::is_radius_supported;
 use crate::blend::fillet_executive::NoRoomReason;
-pub use crate::blend::foot_blend::bead_end::BeadEnd;
+pub(crate) use crate::blend::foot_blend::bead_end::BeadEnd;
 use crate::blend::foot_blend::bead_end::{bead_pair, dropped, face_holds, read_edge_use, OP};
 use crate::blend::foot_blend::bead_end::{continuing_faces, held_on_any, reach_box, with_holes};
 use crate::boolean::api_brep::boolean_difference;
@@ -92,7 +92,7 @@ use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
 use crate::nurbs::knots::Side;
 use crate::primitive::api_curves::create_line_segment;
 use crate::surface::plane::Plane;
-pub use crate::surface::procedural_blend::bead::BeadSpan;
+pub(crate) use crate::surface::procedural_blend::bead::BeadSpan;
 use crate::surface::procedural_blend::bead::{BeadArc, BeadDefinition, BeadFace, BeadFaceExt};
 use crate::surface::procedural_blend::chamfer::{ChamferDefinition, ChamferSize};
 use crate::surface::procedural_blend::exact::ExactRound;
@@ -2880,7 +2880,7 @@ const ANGLE_HALVINGS: u32 = 26;
 
 /// Why a bead stops short, where, and a stretch it runs on (#24180 W20): `solidcore-weld-values`'
 /// plain values, so an application's kernel interface names them without naming solidcore.
-pub use solidcore_weld_values::{BeadStop, BeadStretch, StopCause};
+pub(crate) use solidcore_weld_values::{BeadStop, BeadStretch, StopCause};
 
 /// The stretches of `edge_id` of `target` a fillet weld's bead may run on, in order: where the
 /// angle between the two faces a bead on it lies between (`pair` when given, else the edge's

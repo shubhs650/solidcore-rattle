@@ -55,8 +55,16 @@
 //! - **Nesting.** A support may itself be a procedural blend, at most
 //!   [`BLEND_MAX_DEPTH`] deep (the fork's cap, checked at [`ProceduralBlend::create`]),
 //!   so every walk over the supports is bounded by 3.
-pub use ::solidcore_geometry5::surface::procedural_blend::*;
+pub(crate) use ::solidcore_base::surface::procedural_blend::*;
+pub(crate) use ::solidcore_geometry1::surface::procedural_blend::*;
+pub(crate) use ::solidcore_geometry2::surface::procedural_blend::*;
+pub(crate) use ::solidcore_geometry4::surface::procedural_blend::*;
+pub(crate) use ::solidcore_geometry5::surface::procedural_blend::*;
 
+pub(crate) mod bead {
+    pub(crate) use ::solidcore_base::surface::procedural_blend::bead::*;
+    pub(crate) use ::solidcore_geometry2::surface::procedural_blend::bead::*;
+}
 pub mod corner;
 pub mod exact;
 

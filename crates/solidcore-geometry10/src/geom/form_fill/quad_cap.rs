@@ -2,7 +2,7 @@
 //! Exact directed side normalization and compatible tensor preparation for quad caps.
 //! Joins retain the preceding endpoint within the existing 1e-9 source tolerance;
 //! bottom/top own tolerated tensor corner joins. No side is sampled or refitted.
-pub use ::solidcore_geom::geom::form_fill::quad_cap::*;
+pub(crate) use ::solidcore_geom::geom::form_fill::quad_cap::*;
 use super::rechart::Tensor;
 use crate::error::nurbs::NurbsFailure;
 use crate::geom::spline_space::{embed, Space};

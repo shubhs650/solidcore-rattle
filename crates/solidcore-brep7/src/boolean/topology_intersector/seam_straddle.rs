@@ -30,7 +30,7 @@
 //! | [`define_proto_vertices_on_seams`] (super) | none (own design) |
 //!
 //! Deviations: not upstream at all; always on. No recursion.
-pub use ::solidcore_brep5::boolean::topology_intersector::seam_straddle::*;
+pub(crate) use ::solidcore_brep5::boolean::topology_intersector::seam_straddle::*;
 use crate::methods::*;
 
 use crate::error::{Result, SolidError};

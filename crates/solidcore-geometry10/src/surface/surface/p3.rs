@@ -91,7 +91,11 @@
 //!   `bAcrossWrappedSeams` (default `TRUE`, tangency-labs/smlib@b518bbe) is the
 //!   `across_wrapped_seams` argument of the context variant: `false` keeps the cover
 //!   within one period.
-pub use ::solidcore_geometry9::surface::surface::p3::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p3::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p3::*;
+pub(crate) use ::solidcore_geometry7::surface::surface::p3::*;
+pub(crate) use ::solidcore_geometry8::surface::surface::p3::*;
+pub(crate) use ::solidcore_geometry9::surface::surface::p3::*;
 use crate::methods::*;
 
 use crate::curve::curve::p5::CurveMemoKey;

@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::hash_table` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::geom::hash_table::*;
 pub use ::solidcore_geometry7::geom::hash_table::*;
 
 use crate::error::{Result, SolidError};

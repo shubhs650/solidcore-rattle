@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `pcurve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::pcurve::*;
+pub(crate) use ::solidcore_ops1::pcurve::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -11,7 +11,7 @@ use solidcore_record::brep::{
     check_curve, check_curve2, check_interval, check_surface, Budget, Curve, Curve2, Surface,
 };
 
-pub use solidcore::eval::pcurve::{drop_unsupported_knots, Error, SURFACE_GAP_MARGIN};
+pub(crate) use solidcore::eval::pcurve::{drop_unsupported_knots, Error, SURFACE_GAP_MARGIN};
 
 /// Pcurves made by the kernel's existing bare-use trim construction.
 #[derive(Clone, Copy, Debug, Default)]

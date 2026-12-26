@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::vertexuse` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::topology::vertexuse::*;
+pub(crate) use ::solidcore_geometry4::topology::vertexuse::*;
 
 use crate::error::topology::TopologyFailure;
 use crate::error::{EntityRef, Failure, Result, SolidError, SM_ERR_NULL_POINTER};

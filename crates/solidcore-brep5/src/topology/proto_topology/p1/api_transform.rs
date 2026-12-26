@@ -3,7 +3,7 @@
 //! `SmApiScaleByPt`, `SmApiTranslate`, `SmApiRotate`) and their common worker
 //! `sm_TransformIndependentObject`, which moves a stand-alone B-rep, poly B-rep, curve
 //! or surface in place.
-pub use ::solidcore_brep4::topology::proto_topology::p1::api_transform::*;
+pub(crate) use ::solidcore_brep4::topology::proto_topology::p1::api_transform::*;
 use crate::methods::*;
 
 use crate::curve::composite_curve::p1::TYPE as COMPOSITE_CURVE_TYPE;

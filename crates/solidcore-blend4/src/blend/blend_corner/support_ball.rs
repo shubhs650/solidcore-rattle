@@ -39,7 +39,8 @@
 //! | [`create_support_ball_patches`]       | the two faces                                     |
 //!
 //! Deviations: none (not a port). No recursion.
-pub use ::solidcore_blend3::blend::blend_corner::support_ball::*;
+pub(crate) use ::solidcore_blend2::blend::blend_corner::support_ball::*;
+pub(crate) use ::solidcore_blend3::blend::blend_corner::support_ball::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

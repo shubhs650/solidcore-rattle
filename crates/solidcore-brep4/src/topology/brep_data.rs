@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep_data` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep2::topology::brep_data::*;
+pub(crate) use ::solidcore_base::topology::brep_data::*;
+pub(crate) use ::solidcore_brep2::topology::brep_data::*;
 use crate::methods::*;
 
 use crate::curve::composite_curve::CompositeCurve;
@@ -23,7 +24,7 @@ use crate::surface::surface::Surface;
 use crate::topology::database_io::{DatabaseReader, FileType, InputStream};
 
 /// `UNSURE`: the "not set" value of an `SmBoolean`.
-pub use crate::error::SM_UNSURE as UNSURE;
+pub(crate) use crate::error::SM_UNSURE as UNSURE;
 
 /// Methods of [`BrepData`] that need more than its own crate has.
 pub trait BrepDataInBrep4: Sized {

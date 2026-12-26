@@ -5,9 +5,9 @@
 use ::solidcore_kernel::methods::*;
 
 
-pub use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
+pub(crate) use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
 use crate::blend::blend_corner::patch::OP_EXACT;
-pub use crate::blend::blend_corner::patch::{
+pub(crate) use crate::blend::blend_corner::patch::{
     bernstein_product_21, foot_on_surface, foot_step, missing_defect, rational_span,
 };
 use crate::blend::fillet_corner::p1::test_g1_continuity;

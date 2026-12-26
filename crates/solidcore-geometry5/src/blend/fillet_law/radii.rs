@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_law::radii` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry3::blend::fillet_law::radii::*;
+pub(crate) use ::solidcore_geometry3::blend::fillet_law::radii::*;
 
 use super::{FilletLaw, FilletLawKind};
 use crate::geom::extent1d::Extent1d;

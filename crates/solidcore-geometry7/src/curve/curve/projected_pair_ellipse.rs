@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::projected_pair_ellipse` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::curve::curve::projected_pair_ellipse::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::projected_pair_ellipse::*;
+pub(crate) use ::solidcore_geometry5::curve::curve::projected_pair_ellipse::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::projected_pair_ellipse::*;
 
 use super::projected_pair::{
     bounded_domain, dot, norm_squared, project, square, sub, Candidate, Cell, Definition, Piece,

@@ -27,7 +27,7 @@
 //! round a period stops at [`MAX_SPLIT_DEPTH`] levels; the root isolation is a loop
 //! over an explicit stack, at most [`MAX_ISOLATION_DEPTH`] halvings deep and
 //! [`MAX_ISOLATION_BRACKETS`] brackets long.
-pub use ::solidcore_geometry5::surface::step_window::*;
+pub(crate) use ::solidcore_geometry5::surface::step_window::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::surface::SurfaceFailure;

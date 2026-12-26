@@ -114,7 +114,8 @@
 //!   the `SmBSplineCurve*` is a [`Curve`] whose kind must derive from `SmBSplineCurve`
 //!   (B-spline, ellipse, circle, line, parabola, hyperbola), others are
 //!   [`SolidError::InvalidInput`]. The ignored `EvaluatePoint` status propagates.
-pub use ::solidcore_geometry6::curve::ellipse::p1::*;
+pub(crate) use ::solidcore_geometry4::curve::ellipse::p1::*;
+pub(crate) use ::solidcore_geometry6::curve::ellipse::p1::*;
 use crate::methods::*;
 
 use crate::math::det;

@@ -40,4 +40,4 @@ use crate::error::status;
 use crate::{Error, Result};
 
 /// Why a face tool's side can't be continued ([`Reached::Refused`]).
-pub use solidcore::surface::reach::NotContinued;
+pub(crate) use solidcore::surface::reach::NotContinued;

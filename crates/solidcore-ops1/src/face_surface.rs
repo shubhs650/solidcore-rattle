@@ -14,8 +14,8 @@ use solidcore_record::brep::{Brep, Loop, Surface};
 use crate::error::{Error, Result};
 
 /// A sphere, cone, torus, cylinder or plane given by its numbers, as a reader's label names it.
-pub use solidcore::surface::implicit::AnalyticSupport;
+pub(crate) use solidcore::surface::implicit::AnalyticSupport;
 
 use solidcore::query::walls_square::Wall;
 
-pub use solidcore::query::walls_square::Draft;
+pub(crate) use solidcore::query::walls_square::Draft;

@@ -53,7 +53,7 @@
 //!   upstream swaps `m_pNurb` (the analytic data stays). The tolerance is
 //!   `SmTol::GetApproxTol3d(pCurve)`: half the recorded edge tolerance
 //!   ([`Curve::owner_zone_tol_3d`]), else half of [`zone_tol_3d_of_curve`].
-pub use ::solidcore_base::primitive::api_curves::*;
+pub(crate) use ::solidcore_base::primitive::api_curves::*;
 
 use crate::math::det;
 use core::f64::consts::TAU;
@@ -72,7 +72,7 @@ use crate::nurbs::crv_fit::p1::ParamMethod;
 
 /// Upstream `SmStatus` value `SM_ERR_NOT_WITHIN_TOLERANCE`, the comparison status of
 /// [`PrimitiveFailure::HelixDeviates`].
-pub use crate::error::SM_ERR_NOT_WITHIN_TOLERANCE;
+pub(crate) use crate::error::SM_ERR_NOT_WITHIN_TOLERANCE;
 
 const OP_LINE: &str = "primitive::api_curves::create_line";
 const OP_CIRCLE: &str = "primitive::api_curves::create_circle";

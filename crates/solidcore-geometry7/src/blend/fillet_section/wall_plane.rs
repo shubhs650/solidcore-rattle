@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::wall_plane` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::blend::fillet_section::wall_plane::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_section::wall_plane::*;
 
 use crate::error::Result;
 use crate::kernel::Kernel;

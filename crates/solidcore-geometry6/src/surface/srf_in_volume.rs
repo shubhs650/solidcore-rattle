@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::srf_in_volume` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::srf_in_volume::*;
+pub(crate) use ::solidcore_geometry4::surface::srf_in_volume::*;
+pub(crate) use ::solidcore_geometry5::surface::srf_in_volume::*;
 use crate::methods::*;
 
 use crate::error::surface::SurfaceFailure;

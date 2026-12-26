@@ -115,7 +115,9 @@
 //!   `keep_trimless_faces_covered` (crate-private) keep that cover across `StitchAndOrient`'s
 //!   orientation; `settle_face_bounds` (private) re-bounds the faces at the raised
 //!   tolerance for at most `SETTLE_ROUNDS` rounds.
-pub use ::solidcore_geometry7::topology::edgeuse::p3::*;
+pub(crate) use ::solidcore_geometry4::topology::edgeuse::p3::*;
+pub(crate) use ::solidcore_geometry6::topology::edgeuse::p3::*;
+pub(crate) use ::solidcore_geometry7::topology::edgeuse::p3::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

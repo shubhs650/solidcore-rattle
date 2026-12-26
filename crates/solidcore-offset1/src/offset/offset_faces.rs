@@ -65,7 +65,7 @@ use crate::topology::edgeuse::p3::normalized_evaluate;
 use crate::topology::{edge, vertex, Brep, EdgeId, EdgeuseId, FaceId, FaceuseId, VertexId};
 pub mod lumps;
 
-pub use crate::error::offset::OffsetFacesRefusal;
+pub(crate) use crate::error::offset::OffsetFacesRefusal;
 
 /// `s_dTangencyTolDeg`: the tangency tolerance the removals judge rails by
 /// (`SmFilletRemoval::CollectFilletTopology`).

@@ -17,7 +17,8 @@
 //! (`curve_on_classify_mut`), keeping its lazy edits there; the `&self`
 //! `face_curve_on_classify` still classifies on a private copy for its remaining callers.
 //! No input-dependent recursion is introduced.
-pub use ::solidcore_brep5::boolean::merge::p4::arena_pair::*;
+pub(crate) use ::solidcore_brep3::boolean::merge::p4::arena_pair::*;
+pub(crate) use ::solidcore_brep5::boolean::merge::p4::arena_pair::*;
 use crate::methods::*;
 
 use super::notification_keys::NotificationKeys;

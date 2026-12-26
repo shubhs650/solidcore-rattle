@@ -14,7 +14,7 @@
 //! candidate out, as the C API's `== TRUE`, and a region where no candidate is shown to enclose
 //! the others keeps its order. An error with no upstream counterpart (an unported call) refuses,
 //! as does a body needing more than [`MAX_CONTAINMENT_TESTS`] containment tests.
-pub use ::solidcore_brep5::topology::brep::enclosing::*;
+pub(crate) use ::solidcore_brep5::topology::brep::enclosing::*;
 
 use crate::error::{Result, SolidError};
 use crate::kernel::Kernel;

@@ -37,7 +37,7 @@
 //! | [`Recognised`]       | (none)   |
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry5::surface::recognise::*;
+pub(crate) use ::solidcore_geometry5::surface::recognise::*;
 
 use crate::error::{Result, SolidError};
 use crate::geom::matrix::Matrix;

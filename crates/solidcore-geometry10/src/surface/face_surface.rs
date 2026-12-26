@@ -22,7 +22,8 @@
 //! refuses).
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry7::surface::face_surface::*;
+pub(crate) use ::solidcore_geometry5::surface::face_surface::*;
+pub(crate) use ::solidcore_geometry7::surface::face_surface::*;
 use crate::methods::*;
 
 use crate::error::{Result, SolidError};

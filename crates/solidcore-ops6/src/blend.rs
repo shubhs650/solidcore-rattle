@@ -1,7 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops5::blend::*;
+pub(crate) use ::solidcore_ops1::blend::*;
+pub(crate) use ::solidcore_ops2::blend::*;
+pub(crate) use ::solidcore_ops3::blend::*;
+pub(crate) use ::solidcore_ops5::blend::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -41,7 +44,7 @@ use solidcore::blend::fillet_executive::session::{
 };
 use solidcore::blend::fillet_executive::FilletLaw;
 use solidcore::blend::fillet_geom::p1::{FilletCornerType, FilletErrorType};
-pub use solidcore::blend::fillet_law::RoundSection;
+pub(crate) use solidcore::blend::fillet_law::RoundSection;
 use solidcore::blend::fillet_section::section::GN_THUMBWEIGHT_EQUAL_AREA;
 use solidcore::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 use solidcore::blend::fillet_solver::p5::is_concave_edge;
@@ -81,19 +84,27 @@ use crate::error::{reads_alike, status};
 use crate::session::{answer, measure_body, read_body, with_body};
 use crate::tangent::Chain;
 use crate::{Error, FitKind, Result, RoomReason, Unblendable};
+pub(crate) mod band_features {
+    pub(crate) use ::solidcore_ops1::blend::band_features::*;
+    pub(crate) use ::solidcore_ops5::blend::band_features::*;
+}
 pub mod carry_on;
+pub(crate) mod exact_round {
+    pub(crate) use ::solidcore_ops1::blend::exact_round::*;
+    pub(crate) use ::solidcore_ops5::blend::exact_round::*;
+}
 pub mod resize;
-pub use band_features::BandFeatureKind;
+pub(crate) use band_features::BandFeatureKind;
 pub use carry_on::{
     carry_on, carry_on_loop, fill_past_rim, Carried, CarryOnBool, CarryOnOps, StepCause,
     StepFailure,
 };
-pub use past_voids::with_voids_kept;
+pub(crate) use past_voids::with_voids_kept;
 pub use resize::{
     remove_blends, resize_blend, NotABlendWhy, RemovedBlends, ResizeRefusal, Resized,
 };
-pub use rim_cone::chamfer_end_by_cone;
-pub use room::{band_room, BandRoom, EndRoom, Room};
-pub use solidcore::blend::fit_search::{
+pub(crate) use rim_cone::chamfer_end_by_cone;
+pub(crate) use room::{band_room, BandRoom, EndRoom, Room};
+pub(crate) use solidcore::blend::fit_search::{
     fit_step, largest_that_fits, FitRefusal, FitSearch, FIT_CANDIDATES,
 };

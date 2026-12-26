@@ -8,7 +8,7 @@
 //! Not upstream; the fork's `SmBallPatch::IsOnSphere` makes the sphere's check this way.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry2::surface::implicit::*;
+pub(crate) use ::solidcore_geometry2::surface::implicit::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::error::surface::SurfaceFailure;

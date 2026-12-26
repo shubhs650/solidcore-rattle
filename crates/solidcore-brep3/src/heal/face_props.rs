@@ -76,7 +76,8 @@
 //! - **Query caches.** The mutable healer explicitly applies the vertex/face and
 //!   edge/face gap caches produced by seam queries, even on errors. Read-only props
 //!   queries still leave the B-rep unchanged; no geometry or topology is copied back.
-pub use ::solidcore_brep1::heal::face_props::*;
+pub(crate) use ::solidcore_base::heal::face_props::*;
+pub(crate) use ::solidcore_brep1::heal::face_props::*;
 use crate::methods::*;
 
 use crate::error::heal::HealFailure;
@@ -114,7 +115,7 @@ pub const UNDEF_ULONG: u64 = 123_456_789;
 
 /// `SM_ERR_NOTYET_HEAL_FACE` (`SmMessages.h`): a face with a problem the healer does
 /// not support yet.
-pub use crate::error::SM_ERR_NOTYET_HEAL_FACE;
+pub(crate) use crate::error::SM_ERR_NOTYET_HEAL_FACE;
 
 /// The deepest child nesting [`Looptree::find_item`] follows.
 pub const MAX_LOOPTREE_DEPTH: usize = 1_000;

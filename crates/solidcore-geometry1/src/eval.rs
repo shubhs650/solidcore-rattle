@@ -15,16 +15,21 @@
 //! References: Piegl & Tiller, *The NURBS Book* (2nd ed.), A2.1–A2.3, §4.5, A7.1 (the
 //! rational quadratic arcs of [`form`]); do Carmo, *Differential Geometry of Curves and
 //! Surfaces*, §3.2 (normal sections, Meusnier).
-pub use ::solidcore_geom::eval::*;
+pub(crate) use ::solidcore_base::eval::*;
+pub(crate) use ::solidcore_geom::eval::*;
 
 #[cfg_attr(target_feature = "sse2", path = "eval/collapse.rustc.rs")]
 pub mod collapse;
 pub mod form_guide_curves;
 pub mod forms_view_queries;
 pub mod geometry;
+pub(crate) mod pcurve {
+    pub(crate) use ::solidcore_base::eval::pcurve::*;
+    pub(crate) use ::solidcore_geom::eval::pcurve::*;
+}
 /// The plan evaluator, `solidcore-nurbs`' (it takes and gives the plain value vector,
 /// `cad_values::Vec3`; the kernel's [`crate::Vec3`] converts with `From`).
-pub use solidcore_nurbs::plan;
+pub(crate) use solidcore_nurbs::plan;
 pub mod pole;
 pub mod radial;
 pub mod ray_spline;
@@ -35,11 +40,18 @@ pub mod uv;
 pub mod vec;
 
 pub use collapse::{Collapse, OntoKnots};
-pub use geometry::{Curve, Curve2, Curve2Eval, Frame, Surface};
-pub use spline::{
-    EvalCurve, EvalSurface, Partials, MAX_EVAL_KNOTS, MAX_EVAL_POINTS, MAX_PARTIAL_ORDER,
-    MAX_SPLINE_DEGREE,
-};
+pub use geometry::Curve;
+pub use geometry::Curve2;
+pub use geometry::Curve2Eval;
+pub(crate) use geometry::Frame;
+pub use geometry::Surface;
+pub use spline::EvalCurve;
+pub use spline::EvalSurface;
+pub use spline::Partials;
+pub(crate) use spline::MAX_EVAL_KNOTS;
+pub(crate) use spline::MAX_EVAL_POINTS;
+pub use spline::MAX_PARTIAL_ORDER;
+pub(crate) use spline::MAX_SPLINE_DEGREE;
 pub use uv::{Domain, Starts};
 
 /// Why a curve or surface cannot be evaluated.

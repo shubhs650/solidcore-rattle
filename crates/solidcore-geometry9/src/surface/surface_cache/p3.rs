@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface_cache::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry8::surface::surface_cache::p3::*;
+pub(crate) use ::solidcore_geometry4::surface::surface_cache::p3::*;
+pub(crate) use ::solidcore_geometry6::surface::surface_cache::p3::*;
+pub(crate) use ::solidcore_geometry8::surface::surface_cache::p3::*;
 use crate::methods::*;
 
 use crate::error::surface::SurfaceFailure;

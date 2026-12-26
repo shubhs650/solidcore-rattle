@@ -14,7 +14,7 @@
 //! kernel's by [`from_parameters`]; faces are record indices ([`Order`]). Ops chooses the
 //! intersection, sequences the kernel's calls and compares the numbers they return; it computes
 //! nothing. Every operation works on copies: its operands are unchanged.
-pub use ::solidcore_ops1::split::*;
+pub(crate) use ::solidcore_ops1::split::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -556,7 +556,7 @@ pub fn split_body_by_sheet(
 }
 
 /// Why a face tool's side can't be continued ([`Reached::Refused`]).
-pub use solidcore::surface::reach::NotContinued;
+pub(crate) use solidcore::surface::reach::NotContinued;
 
 /// The most times [`face_tool`] adds the sides a continuation runs along: a box has four.
 const MAX_SIDE_ROUNDS: usize = 4;

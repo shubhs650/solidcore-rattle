@@ -1,6 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p4` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry5::intersect::curve_class::p4::*;
+pub use ::solidcore_geometry6::intersect::curve_class::p4::*;
+pub use ::solidcore_geometry7::intersect::curve_class::p4::*;
+pub use ::solidcore_geometry8::intersect::curve_class::p4::*;
+pub use ::solidcore_brep2::intersect::curve_class::p4::*;
+pub use ::solidcore_brep3::intersect::curve_class::p4::*;
 pub use ::solidcore_brep6::intersect::curve_class::p4::*;
 
 use super::p1::{missing_defect, EVAL_1ST};

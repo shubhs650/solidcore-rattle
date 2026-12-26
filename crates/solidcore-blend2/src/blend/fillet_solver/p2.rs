@@ -1,14 +1,14 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_solver::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend1::blend::fillet_solver::p2::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::p2::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
 
 use crate::blend::fillet_custom_solver::OffsetSurface;
 use crate::blend::fillet_exact::class::curves_cross;
-pub use crate::blend::fillet_exact::rational::FilletGeomParts;
+pub(crate) use crate::blend::fillet_exact::rational::FilletGeomParts;
 use crate::blend::fillet_exact::{circle_spine_station, BlendQuadric, ExactBlend, QuadricKind};
 use crate::blend::fillet_executive::p3::ErrorInfo;
 use crate::blend::fillet_geom::p1::{

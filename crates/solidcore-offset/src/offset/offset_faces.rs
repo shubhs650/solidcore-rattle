@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `offset::offset_faces` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_offset1::offset::offset_faces::*;
+pub use ::solidcore_offset2::offset::offset_faces::*;
 pub use ::solidcore_offset3::offset::offset_faces::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -65,6 +67,11 @@ use crate::topology::brep::validation::assert_valid;
 use crate::topology::edgeuse::p1::primary_edgeuse;
 use crate::topology::edgeuse::p3::normalized_evaluate;
 use crate::topology::{edge, vertex, Brep, EdgeId, EdgeuseId, FaceId, FaceuseId, VertexId};
+
+pub mod holes {
+    pub use ::solidcore_offset2::offset::offset_faces::holes::*;
+    pub use ::solidcore_offset3::offset::offset_faces::holes::*;
+}
 
 pub use crate::error::offset::OffsetFacesRefusal;
 

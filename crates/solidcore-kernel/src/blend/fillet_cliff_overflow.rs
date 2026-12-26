@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_cliff_overflow` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_brep4::blend::fillet_cliff_overflow::*;
+pub use ::solidcore_brep5::blend::fillet_cliff_overflow::*;
+pub use ::solidcore_brep6::blend::fillet_cliff_overflow::*;
 pub use ::solidcore_brep7::blend::fillet_cliff_overflow::*;
 
 use std::collections::BTreeSet;

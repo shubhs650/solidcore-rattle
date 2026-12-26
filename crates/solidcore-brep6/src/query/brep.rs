@@ -94,17 +94,23 @@
 //!   constructor leaves `m_lSortIndex` uninitialised: it is `None` until set
 //!   ([`QuadricEdgeData::sort_index`]). `SmPolyVertexClass` (`SmPoly.h`) is defined
 //!   here, the only place that uses it so far.
-pub use ::solidcore_brep5::query::brep::*;
+pub(crate) use ::solidcore_geom::query::brep::*;
+pub(crate) use ::solidcore_geometry4::query::brep::*;
+pub(crate) use ::solidcore_geometry6::query::brep::*;
+pub(crate) use ::solidcore_brep1::query::brep::*;
+pub(crate) use ::solidcore_brep2::query::brep::*;
+pub(crate) use ::solidcore_brep3::query::brep::*;
+pub(crate) use ::solidcore_brep5::query::brep::*;
 use crate::methods::*;
 
 pub mod ray;
 
 pub use ray::solve_mutable_brep_point;
 pub use ray::solve_mutable_brep_point_kept;
-pub use ray::PreparationRequest;
-pub use ray::RayPreparation;
-pub use ray::RaySurfaceContext;
-pub use ray::{
+pub(crate) use ray::PreparationRequest;
+pub(crate) use ray::RayPreparation;
+pub(crate) use ray::RaySurfaceContext;
+pub(crate) use ray::{
     BrepFaceServices, CurveFaceObject, CurveFaceServices, FaceCaches, KeptFaceCaches,
     LiveBrepObjects, SideObject, SidedFaceServices,
 };

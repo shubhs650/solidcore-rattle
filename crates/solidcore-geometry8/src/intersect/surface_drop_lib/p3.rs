@@ -166,7 +166,11 @@
 //!   interval.
 //! - **Not ported here.** The `SM_DEBUG_CODE` blocks, the `SM_ASSERT`s and the
 //!   messages.
-pub use ::solidcore_geometry7::intersect::surface_drop_lib::p3::*;
+pub(crate) use ::solidcore_base::intersect::surface_drop_lib::p3::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_drop_lib::p3::*;
+pub(crate) use ::solidcore_geometry5::intersect::surface_drop_lib::p3::*;
+pub(crate) use ::solidcore_geometry6::intersect::surface_drop_lib::p3::*;
+pub(crate) use ::solidcore_geometry7::intersect::surface_drop_lib::p3::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
@@ -214,14 +218,14 @@ use super::p2::{
 };
 
 /// `SM_ERR_NOT_CONVERGING` (`SmMessages.h`).
-pub use crate::error::SM_ERR_NOT_CONVERGING;
+pub(crate) use crate::error::SM_ERR_NOT_CONVERGING;
 
 /// `SM_ERR_DEGENERATE_SURFACE` (`SmMessages.h`): the drop domain is degenerate.
-pub use crate::error::SM_ERR_DEGENERATE_SURFACE;
+pub(crate) use crate::error::SM_ERR_DEGENERATE_SURFACE;
 
 /// `SM_ERR_BAD_FIND_DEGEN_PARAM` (`SmMessages.h`): `FindDegenParamForDirection` failed
 /// for a start point on a pole (recorded only).
-pub use crate::error::SM_ERR_BAD_FIND_DEGEN_PARAM;
+pub(crate) use crate::error::SM_ERR_BAD_FIND_DEGEN_PARAM;
 
 /// Methods of [`SeamWrap`] that need more than its own crate has.
 pub trait SeamWrapInGeometry8: Sized {

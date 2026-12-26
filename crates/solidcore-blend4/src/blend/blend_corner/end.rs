@@ -43,7 +43,9 @@
 //! 100 steps and the golden section 200, as the fork's; the side edge's chain at most
 //! [`SIDE_EDGE_CHAIN_STEPS`] (the fork's 64) and `CalcRailIntEdgeuse`'s continuation along
 //! it the same (the fork's recursion there has no bound). No recursion (WR-697).
-pub use ::solidcore_blend3::blend::blend_corner::end::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::end::*;
+pub(crate) use ::solidcore_blend2::blend::blend_corner::end::*;
+pub(crate) use ::solidcore_blend3::blend::blend_corner::end::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

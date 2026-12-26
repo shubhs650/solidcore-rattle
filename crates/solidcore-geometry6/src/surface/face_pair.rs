@@ -34,7 +34,8 @@
 //!
 //! [`Tolerances::zone_tol_3d`]: crate::kernel::Tolerances::zone_tol_3d
 //! [`leans_within`]: crate::geom::tol::leans_within
-pub use ::solidcore_geometry4::surface::face_pair::*;
+pub(crate) use ::solidcore_geometry3::surface::face_pair::*;
+pub(crate) use ::solidcore_geometry4::surface::face_pair::*;
 
 use crate::error::{Result, SolidError};
 use crate::geom::tol::leans_within;

@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::topology_intersector::duplicate_edge_run` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_brep5::boolean::topology_intersector::duplicate_edge_run::*;
 pub use ::solidcore_brep7::boolean::topology_intersector::duplicate_edge_run::*;
 
 use crate::curve::curve::Curve;

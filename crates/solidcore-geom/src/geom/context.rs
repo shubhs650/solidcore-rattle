@@ -84,7 +84,7 @@
 //!   identity domains. The counter is owned, bounded and has no process-global state.
 //! - The attribute-callback list, global user data (`void*`), `operator new/delete`,
 //!   `Dump`, `GetTypeString` and `IsLockedMark` are unused upstream and not ported.
-pub use ::solidcore_base::geom::context::*;
+pub(crate) use ::solidcore_base::geom::context::*;
 
 use std::sync::{
     atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},

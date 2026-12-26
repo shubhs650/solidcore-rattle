@@ -6,7 +6,7 @@
 //! Not upstream (WR-24294): the intermediate body's infinite region is merged onto the
 //! region the trim's opening lies in ([`opening_region`]), not always the target's
 //! infinite region, so a fillet on the edges of a cavity is stitched in the cavity.
-pub use ::solidcore_blend5::blend::fillet_executive::session::original_merge::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::original_merge::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

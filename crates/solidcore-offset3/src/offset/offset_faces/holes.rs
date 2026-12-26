@@ -15,7 +15,7 @@
 //! along that normal below the plane, the floor bounded only by the wall and the wall only
 //! by the floor and the faces the hole opens on (the moved plane and the rounds on it). Any
 //! failure on the way leaves the move's first refusal standing.
-pub use ::solidcore_offset2::offset::offset_faces::holes::*;
+pub(crate) use ::solidcore_offset2::offset::offset_faces::holes::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

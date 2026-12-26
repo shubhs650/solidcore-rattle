@@ -24,8 +24,8 @@ use solidcore::mass::integrator::properties::{
     face_centroid, face_centroid_prepared, face_centroids_prepared, region_material, AreaAbout,
     EstimatedMassProperties, MassPropertyRequest, PropertyAttributes,
 };
-pub use solidcore::prism::measure::FaceRun;
-pub use solidcore::prism::measure::StraightBy;
+pub(crate) use solidcore::prism::measure::FaceRun;
+pub(crate) use solidcore::prism::measure::StraightBy;
 use solidcore::query::api_queries::{
     self as q, brep_bounding_box, brep_is_manifold_solid, brep_material_census,
     edge_face_gap_samples, edge_trim_gap_bound, face_internal_point, face_normal_at_edge,

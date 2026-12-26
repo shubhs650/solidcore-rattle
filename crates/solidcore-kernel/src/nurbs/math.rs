@@ -2,6 +2,7 @@
 //! What `nurbs::math` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::if_not_else)]
 
+pub use ::solidcore_base::nurbs::math::*;
 pub use ::solidcore_geometry1::nurbs::math::*;
 
 use crate::error::{nurbs::NurbsFailure, Result, SolidError};

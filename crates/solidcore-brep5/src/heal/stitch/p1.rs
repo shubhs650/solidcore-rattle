@@ -85,7 +85,9 @@
 //!   `StitchIntoSolid` and `StitchIntoShell` in [`super::p2`]. `SmBrep::Notify(SM_NO_PRE_EDIT)`
 //!   is `topology::brep::p2::notify` on an empty notify state (no B-rep cache, no
 //!   attribute state on the heal path).
-pub use ::solidcore_brep4::heal::stitch::p1::*;
+pub(crate) use ::solidcore_brep2::heal::stitch::p1::*;
+pub(crate) use ::solidcore_brep3::heal::stitch::p1::*;
+pub(crate) use ::solidcore_brep4::heal::stitch::p1::*;
 use crate::methods::*;
 
 use crate::boolean::merge::p2::MergeOperand;

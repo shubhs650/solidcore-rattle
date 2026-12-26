@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::face::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::query::face::p3::*;
+pub(crate) use ::solidcore_geometry4::query::face::p3::*;
 
 use crate::math::det;
 use std::collections::{BTreeMap, BTreeSet};
@@ -102,7 +102,7 @@ pub fn owning_face_tolerance(b: &Brep, f: FaceId, s: &Surface) -> Result<Option<
 
 // ---- SmFace::SectorClassifyCurveOn ----------------------------------------------------------
 
-pub use crate::query::face::p1::ClassifyProblem;
+pub(crate) use crate::query::face::p1::ClassifyProblem;
 
 /// The arguments of [`sector_classify_curve_on`].
 #[derive(Debug, Clone, Copy)]

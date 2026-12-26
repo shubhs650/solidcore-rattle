@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The fixed meridian of a shared station between two offset screw-wall pieces.
-pub use ::solidcore_geometry5::surface::procedural_sweep::meridian_separator::*;
+pub(crate) use ::solidcore_geometry5::surface::procedural_sweep::meridian_separator::*;
 
 use super::section_order::{Affine, Flank};
 use super::{NormalOffsetSource, ProceduralSweep};

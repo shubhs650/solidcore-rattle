@@ -116,7 +116,7 @@
 //!   [`scaled_zero_of_brep`] returns the error of `SmBrep::CalculateBoundingBox`
 //!   (`query::brep::calculate_bounding_box`) where upstream ignores the status and
 //!   takes the scaled zero of whatever box the call left.
-pub use ::solidcore_base::geom::tol::*;
+pub(crate) use ::solidcore_base::geom::tol::*;
 
 use crate::math::det;
 use std::collections::{BTreeMap, BTreeSet};

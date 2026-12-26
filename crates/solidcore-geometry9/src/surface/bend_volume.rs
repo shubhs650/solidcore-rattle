@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::bend_volume` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::bend_volume::*;
+pub(crate) use ::solidcore_geom::surface::bend_volume::*;
+pub(crate) use ::solidcore_geometry4::surface::bend_volume::*;
+pub(crate) use ::solidcore_geometry5::surface::bend_volume::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::Curve;
@@ -34,7 +36,7 @@ use crate::surface::volume::p1::{
 use crate::surface::volume::p2::ignore_read;
 use crate::topology::database_io::{DatabaseReader, DatabaseWriter, FileType};
 
-pub use crate::surface::volume::p1::BEND_VOLUME_TYPE;
+pub(crate) use crate::surface::volume::p1::BEND_VOLUME_TYPE;
 
 /// Methods of [`BendVolume`] that need more than its own crate has.
 pub trait BendVolumeInGeometry9: Sized {

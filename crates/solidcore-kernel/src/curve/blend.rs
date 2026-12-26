@@ -2,6 +2,8 @@
 //! What `curve::blend` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub use ::solidcore_geometry5::curve::blend::*;
+pub use ::solidcore_geometry7::curve::blend::*;
 pub use ::solidcore_geometry10::curve::blend::*;
  // NaN-refusing tests
 

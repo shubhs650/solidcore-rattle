@@ -6,7 +6,8 @@
 //! `blend_variable.rs` `taper`), made the kernel's so that every application gets them.
 //! The room a variable round's band has along a straight edge between planes is
 //! [`crate::blend::band_room`]'s.
-pub use ::solidcore_geometry1::blend::round_room::*;
+pub(crate) use ::solidcore_base::blend::round_room::*;
+pub(crate) use ::solidcore_geometry1::blend::round_room::*;
 use crate::methods::*;
 
 use std::collections::BTreeSet;

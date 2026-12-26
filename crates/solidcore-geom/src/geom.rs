@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_base::geom::*;
+pub(crate) use ::solidcore_base::geom::*;
 
 pub mod a_object;
 pub mod affine_fit;
@@ -21,7 +21,7 @@ pub mod context;
 pub mod curve_sweep;
 pub mod datum;
 /// Planar endpoint incidence through a tolerance grid: cad-geom's, on its plain points.
-pub use cad_geom::endpoint_incidence;
+pub(crate) use cad_geom::endpoint_incidence;
 #[cfg_attr(target_feature = "sse2", path = "geom/expansion.rustc.rs")]
 pub mod expansion;
 pub mod extended_levels;
@@ -56,7 +56,7 @@ pub mod pseudo_box;
 pub mod regularized_fit;
 pub mod revolve_plane;
 /// Outward-rounded gap bounds between rational rims: `solidcore-nurbs`, shared with the applications.
-pub use solidcore_nurbs::rim_coincidence;
+pub(crate) use solidcore_nurbs::rim_coincidence;
 pub mod segment_band;
 pub mod solution_array;
 pub mod spline_interpolation;

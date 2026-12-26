@@ -51,7 +51,10 @@
 //! that tree's order, which only the counts read), while the public
 //! [`face_internal_point`] works on its B-rep in place. No new recursion or allocation from
 //! serialized counts.
-pub use ::solidcore_brep3::query::api_queries::*;
+pub(crate) use ::solidcore_geometry3::query::api_queries::*;
+pub(crate) use ::solidcore_geometry8::query::api_queries::*;
+pub(crate) use ::solidcore_brep1::query::api_queries::*;
+pub(crate) use ::solidcore_brep3::query::api_queries::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;

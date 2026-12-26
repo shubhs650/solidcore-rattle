@@ -82,7 +82,11 @@
 //!   for those units); `SmBrep::IsLiveTopologyMember` (`topology.brep_p1`, not ported)
 //!   and the topology zone tolerances of point classifications (through
 //!   `intersect.point_class`).
-pub use ::solidcore_brep3::intersect::curve_class::p2::*;
+pub(crate) use ::solidcore_geometry4::intersect::curve_class::p2::*;
+pub(crate) use ::solidcore_geometry6::intersect::curve_class::p2::*;
+pub(crate) use ::solidcore_geometry8::intersect::curve_class::p2::*;
+pub(crate) use ::solidcore_geometry9::intersect::curve_class::p2::*;
+pub(crate) use ::solidcore_brep3::intersect::curve_class::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{Curve, CurveKind};

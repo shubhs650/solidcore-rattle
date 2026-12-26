@@ -9,7 +9,7 @@
 //!
 //! Deviations: extends the existing statically dispatched sweep access interface.
 //! Defaults defer only unavailable callees; partial lists remain caller-owned.
-pub use ::solidcore_brep5::primitive::primitive_creation::p3::access::*;
+pub(crate) use ::solidcore_brep5::primitive::primitive_creation::p3::access::*;
 use crate::methods::*;
 
 use crate::curve::composite_curve::CompositeCurve;

@@ -86,7 +86,11 @@
 //!   scaled zero cannot be computed, upstream's type stands (no new error; unported,
 //!   cancelled and uncertified still propagate).
 //! - **Recursion.** None.
-pub use ::solidcore_brep2::intersect::curve_class::p4::*;
+pub(crate) use ::solidcore_geometry5::intersect::curve_class::p4::*;
+pub(crate) use ::solidcore_geometry6::intersect::curve_class::p4::*;
+pub(crate) use ::solidcore_geometry7::intersect::curve_class::p4::*;
+pub(crate) use ::solidcore_geometry8::intersect::curve_class::p4::*;
+pub(crate) use ::solidcore_brep2::intersect::curve_class::p4::*;
 use crate::methods::*;
 
 use super::p1::{missing_defect, EVAL_1ST};

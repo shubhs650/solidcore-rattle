@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surf_of_extrusion::plane_patch` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry5::surface::surf_of_extrusion::plane_patch::*;
+pub use ::solidcore_geometry7::surface::surf_of_extrusion::plane_patch::*;
 pub use ::solidcore_geometry10::surface::surf_of_extrusion::plane_patch::*;
 
 use crate::curve::curve::{Curve, CurveKind};

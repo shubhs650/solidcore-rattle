@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Convert sampled Form paths for arc-length and junction queries.
-pub use ::solidcore_ops1::form_pipe::*;
+pub(crate) use ::solidcore_ops1::form_pipe::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -10,7 +10,7 @@ use solidcore::form_pipe as kernel;
 use solidcore_convert::{record_vec3, vec3};
 use solidcore_record::Vec3;
 
-pub use kernel::{JOIN_TOLERANCE, MAX_PATHS, MAX_PATH_SAMPLES};
+pub(crate) use kernel::{JOIN_TOLERANCE, MAX_PATHS, MAX_PATH_SAMPLES};
 
 /// Portable network geometry, independent of application source identities.
 pub struct NetworkGeometry {

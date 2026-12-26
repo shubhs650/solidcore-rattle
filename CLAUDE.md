@@ -22,6 +22,7 @@ tools/rk build [CRATE:BINARY] [-O]        # build; -O crate by crate, or with --
 tools/rk watch CRATE:BINARY               # build at each change, in about 0.1 s
 tools/rk --also FOLDER build ...           # with a program in another folder that uses the kernel: docs/USING.md
 tools/rk prove --alone CRATE              # memory safety, with Bazel; slow. Without --alone, of all below it too
+tools/rk prove --joined CRATE             # its program's verdict, from the crates' own proofs, which it makes if they are missing
 tools/rk prove --trial CRATE              # its open goals in seconds or minutes; proves nothing
 tools/rk proved [CRATE]                   # which crates are proved as they stand
 tools/port/target/release/port generate     # write crates/ from the pinned source

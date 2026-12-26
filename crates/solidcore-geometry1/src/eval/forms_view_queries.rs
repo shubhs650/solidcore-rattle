@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Geometry queries for picking a Form in a projected viewport.
-pub use ::solidcore_base::eval::forms_view_queries::*;
+pub(crate) use ::solidcore_base::eval::forms_view_queries::*;
 
 
 use super::vec::VecExt;
@@ -32,7 +32,7 @@ pub fn ring_angle(delta: Vec3, x: Vec3, y: Vec3) -> f64 {
 }
 
 /// The watertight ray-triangle frame moved to `cad_geom::ray_frame`; this path keeps it.
-pub use cad_geom::ray_frame::RayFrame;
+pub(crate) use cad_geom::ray_frame::RayFrame;
 
 /// Column-major homogeneous projection and its screen rectangle.
 #[derive(Clone, Copy)]

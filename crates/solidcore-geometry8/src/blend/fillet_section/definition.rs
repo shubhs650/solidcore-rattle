@@ -39,7 +39,7 @@
 //! - **Out-params.** `sm_T2Pow` and `EvaluateDefinition` return theirs; the partials are
 //!   `d[i][j]`, not one flat array.
 //! - **Bounds.** `T2` reads 0 past its orders (the fork's operands always share them).
-pub use ::solidcore_geometry4::blend::fillet_section::definition::*;
+pub(crate) use ::solidcore_geometry4::blend::fillet_section::definition::*;
 
 use crate::math::det;
 use core::cmp::Ordering;

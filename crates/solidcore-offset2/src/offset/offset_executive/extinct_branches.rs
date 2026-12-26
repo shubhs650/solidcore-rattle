@@ -26,7 +26,7 @@
 //! General infeasible cells without an opposite-plane certificate remain open work.
 //!
 //! Deviations: no recursion; component walks visit each source face at most once.
-pub use ::solidcore_offset1::offset::offset_executive::extinct_branches::*;
+pub(crate) use ::solidcore_offset1::offset::offset_executive::extinct_branches::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

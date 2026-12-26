@@ -1,13 +1,13 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Fixed tensor weights and one-sided rational derivative rows for guided fitting, moved to
 //! [`solidcore_nurbs::form_fill::basis`]; the kernel's [`TensorBasis`] wraps it in its vectors.
-pub use ::solidcore_base::geom::form_fill::basis::*;
+pub(crate) use ::solidcore_base::geom::form_fill::basis::*;
 use super::error;
 use crate::{Result, Vec3};
 use solidcore_nurbs::form_fill::basis as moved;
 
 /// The U index, V index and scalar coefficient of a tensor derivative row.
-pub use solidcore_nurbs::form_fill::basis::Term;
+pub(crate) use solidcore_nurbs::form_fill::basis::Term;
 
 /// Validated immutable basis shared by a guided patch's repeated coordinate solves.
 #[derive(Clone)]

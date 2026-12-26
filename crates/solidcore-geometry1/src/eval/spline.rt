@@ -11,7 +11,7 @@
 //! ([`super::uv::closed`]), where the parameter is taken a whole number of periods back
 //! inside ([`EvalSurface::wrap`]).
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)]pub use ::solidcore_base::eval::spline::*;
+#![allow(clippy::neg_cmp_op_on_partial_ord)]pub(crate) use ::solidcore_base::eval::spline::*;
  // NaN-refusing tests
 
 use super::uv;
@@ -26,10 +26,10 @@ use crate::nurbs::srf_basic::Surface as NlSurface;
 use crate::nurbs::srf_nurb::EuclidNet;
 
 /// The highest spline degree the evaluator takes (`solidcore-nurbs`, shared with the applications).
-pub use solidcore_nurbs::MAX_SPLINE_DEGREE;
+pub(crate) use solidcore_nurbs::MAX_SPLINE_DEGREE;
 /// Most knots in one evaluable knot vector, and most control points in one evaluable surface
 /// (`solidcore-nurbs`, shared with the applications).
-pub use solidcore_nurbs::{MAX_EVAL_KNOTS, MAX_EVAL_POINTS};
+pub(crate) use solidcore_nurbs::{MAX_EVAL_KNOTS, MAX_EVAL_POINTS};
 
 /// The highest total order of [`Partials`].
 pub const MAX_PARTIAL_ORDER: usize = 4;

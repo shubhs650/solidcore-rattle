@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::edge` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_base::topology::edge::*;
+pub(crate) use ::solidcore_base::topology::edge::*;
 
 use crate::error::topology::TopologyFailure;
 use crate::error::{ignore_status, EntityRef, Failure, Result, SolidError};

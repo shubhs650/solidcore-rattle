@@ -26,7 +26,9 @@
 //! fork does (WR-663, tangency-labs/smlib 21dcf69), and a leaf outside the domain or
 //! interval of interest has no answers; unported errors are propagated even where
 //! upstream ignores a status.
-pub use ::solidcore_geometry7::surface::surface::p9::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p9::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p9::*;
+pub(crate) use ::solidcore_geometry7::surface::surface::p9::*;
 use crate::methods::*;
 
 use std::borrow::Cow;

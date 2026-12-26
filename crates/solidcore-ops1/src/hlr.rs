@@ -10,7 +10,7 @@ use solidcore_convert::{record_seg2, record_vec3, vec3};
 use solidcore_record::brep::{Brep, Curve, Loop, Surface};
 use solidcore_record::{Seg2, Vec3};
 
-pub use k::{
+pub(crate) use k::{
     EdgeKind, HlrError, Options, PrepareReport, Prepared, Serial, Source, Stats, Unsupported,
     Visibility, Workers, MAX_COORDINATE, MAX_ITEMS, MAX_THREADS, MAX_TRIM_SAMPLES,
 };

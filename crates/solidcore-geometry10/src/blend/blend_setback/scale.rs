@@ -21,7 +21,7 @@
 //! Deviations: the fork's status, `rdScale`, `*plSolves` and `*ppReason` are one return
 //! value ([`CertifiedScale`]) or a [`Refusal`]; the solves of a refused search are not
 //! returned.
-pub use ::solidcore_geometry4::blend::blend_setback::scale::*;
+pub(crate) use ::solidcore_geometry4::blend::blend_setback::scale::*;
 
 use super::graph::faces_common_point;
 use super::{

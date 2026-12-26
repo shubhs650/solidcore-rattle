@@ -1,13 +1,17 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::brep::ray` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep2::query::brep::ray::*;
+pub(crate) use ::solidcore_geometry4::query::brep::ray::*;
+pub(crate) use ::solidcore_geometry6::query::brep::ray::*;
+pub(crate) use ::solidcore_brep1::query::brep::ray::*;
+pub(crate) use ::solidcore_brep2::query::brep::ray::*;
 
 pub mod live;
-pub use live::{
-    solve_mutable_brep_point, solve_mutable_brep_point_kept, solve_mutable_ray, KeptFaceCaches,
-};
-pub use live::{
+pub use live::solve_mutable_brep_point;
+pub use live::solve_mutable_brep_point_kept;
+pub use live::solve_mutable_ray;
+pub(crate) use live::KeptFaceCaches;
+pub(crate) use live::{
     BrepFaceServices, CurveFaceObject, CurveFaceServices, FaceCaches, LiveBrepObjects, SideObject,
     SidedFaceServices,
 };

@@ -1,7 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::edge` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::topology::edge::*;
+pub(crate) use ::solidcore_base::topology::edge::*;
+pub(crate) use ::solidcore_geometry3::topology::edge::*;
+pub(crate) use ::solidcore_geometry4::topology::edge::*;
+pub(crate) use ::solidcore_geometry6::topology::edge::*;
 use crate::methods::*;
 
 pub mod edge_form;
@@ -41,10 +44,10 @@ use crate::topology::{
     VertexuseId,
 };
 
-pub use crate::topology::edgeuse::p1::{
-    edge_brep as brep, edge_is_lamina as is_lamina, primary_edgeuse,
-};
-pub use crate::topology::vertexuse::edge_is_wire as is_wire;
+pub(crate) use crate::topology::edgeuse::p1::edge_brep as brep;
+pub use crate::topology::edgeuse::p1::edge_is_lamina as is_lamina;
+pub(crate) use crate::topology::edgeuse::p1::primary_edgeuse;
+pub(crate) use crate::topology::vertexuse::edge_is_wire as is_wire;
 
 /// A B-spline copy of the edge's curve (the B-spline base of a line, conic or B-spline
 /// curve, with its NURB built if it was still lazy) trimmed to the edge interval; `None`

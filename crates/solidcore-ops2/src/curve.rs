@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::curve::*;
+pub(crate) use ::solidcore_ops1::curve::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -32,7 +32,7 @@ use crate::session::run;
 use crate::sweep::coord_ok;
 use crate::{Error, Result};
 
-pub use solidcore_record::curve_query::{
+pub(crate) use solidcore_record::curve_query::{
     Crossing, CubicPiece, CubicStanding, CurvePoint, CurveRayPoint, EllipseClosest, EllipseTarget,
     PlanePart, PlaneSection,
 };
@@ -42,6 +42,6 @@ impl crate::session::Answer for solidcore::curve::hermite_curve::CubicStanding {
 impl crate::session::Answer for Vec<CubicPiece> {}
 
 /// Which end of a curve a blend meets, and how ([`blend_curve`]).
-pub use solidcore::curve::blend::{Contact, End};
+pub(crate) use solidcore::curve::blend::{Contact, End};
 
-pub use solidcore::curve::stretch::Stretch;
+pub(crate) use solidcore::curve::stretch::Stretch;

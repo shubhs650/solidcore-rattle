@@ -128,7 +128,8 @@
 //!   both directions, using the merge's source/output pairs. A refused transfer rolls
 //!   back the body through [`Brep::with_rollback`].
 //! - **Bounds.** No recursion; every loop is over input arrays or B-rep lists.
-pub use ::solidcore_brep5::topology::brep::p7::*;
+pub(crate) use ::solidcore_brep3::topology::brep::p7::*;
+pub(crate) use ::solidcore_brep5::topology::brep::p7::*;
 use crate::methods::*;
 
 use crate::boolean::merge::p1::VertexCopy;

@@ -95,7 +95,8 @@
 //! - The `SM_DEBUG_CODE` drawing blocks, `SmTracePnt::Draw`, `SmTracePnt::Dump` and
 //!   `SmSurfaceTracer::Dump` are not ported. No recursion depends on input here
 //!   (the global solve bounds its own).
-pub use ::solidcore_geometry6::intersect::surface_tracer::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_tracer::*;
+pub(crate) use ::solidcore_geometry6::intersect::surface_tracer::*;
 use crate::methods::*;
 
 use crate::curve::curve::p3::PointSolveOptions;

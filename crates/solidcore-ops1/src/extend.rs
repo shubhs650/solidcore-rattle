@@ -9,9 +9,9 @@ use solidcore::geom::extent2d::Extent2d;
 use solidcore::kernel::Kernel;
 use solidcore::query::api_queries::edge_closest_point;
 use solidcore::query::edge_turn::past_corner;
-pub use solidcore::query::edge_turn::PastCorner;
+pub(crate) use solidcore::query::edge_turn::PastCorner;
 /// Why the kernel refuses an extension as too far ([`Error::TooFar`]).
-pub use solidcore::surface::extend::ExtendRefusal;
+pub(crate) use solidcore::surface::extend::ExtendRefusal;
 use solidcore::surface::extend::{Continuity, Extended};
 use solidcore::surface::side::BoxSide;
 use solidcore::surface::surface::Surface;

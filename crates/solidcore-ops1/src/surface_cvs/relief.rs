@@ -8,7 +8,7 @@ use ::solidcore::methods::*;
 use solidcore::nurbs::b_spline_surface::BSplineSurface;
 use solidcore::query::moved_face::moved_face_meets;
 use solidcore::surface::cylinder_circle::Cylinder;
-pub use solidcore::surface::relief_field::MIN_SPANS;
+pub(crate) use solidcore::surface::relief_field::MIN_SPANS;
 use solidcore::surface::relief_field::{
     outline, relief, Ground, Outline, OutlineSide, Relief, ReliefBase, ReliefFit,
 };

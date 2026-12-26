@@ -4,14 +4,14 @@
 //! body's faces numbered as its record numbers them, surfaces as [`Analytic`] and points and
 //! directions as arrays. Nothing is measured here: the values are handed to the kernel and its
 //! answer handed back.
-pub use ::solidcore_ops1::pull_side::*;
+pub(crate) use ::solidcore_ops1::pull_side::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
 
 use solidcore::query::face_normal_angle::NormalPast as KernelPast;
 use solidcore::query::pull_side::{self as ps, Face};
-pub use solidcore::query::pull_side::{Catch, FaceFacts, InPlane, Lie, Shape, Tangent};
+pub(crate) use solidcore::query::pull_side::{Catch, FaceFacts, InPlane, Lie, Shape, Tangent};
 use solidcore::Vec3;
 
 use crate::body::Body;

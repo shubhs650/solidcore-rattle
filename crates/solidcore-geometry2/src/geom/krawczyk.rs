@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::krawczyk` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry1::geom::krawczyk::*;
+pub(crate) use ::solidcore_geom::geom::krawczyk::*;
+pub(crate) use ::solidcore_geometry1::geom::krawczyk::*;
 
 use crate::blend::fillet_section::certificate::inverse4;
 use crate::blend::fillet_section::interval::{cmax, round_up, Ivl};

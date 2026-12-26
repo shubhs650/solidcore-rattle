@@ -5,12 +5,12 @@
 use ::solidcore::methods::*;
 
 use super::pcurve_pieces;
-pub use solidcore::eval::forms_view_queries::native_face::{
+pub(crate) use solidcore::eval::forms_view_queries::native_face::{
     contains, project_hull, segment_touches_box, visibility_outside, PreparedFace, QueryError,
     Region, RegionBoundary, CANCELLED,
 };
 use solidcore::eval::{forms_view_queries::native_face::FaceBuilder, SurfaceEval};
 /// Homogeneous coefficients of a surface visibility hull.
-pub use solidcore::nurbs::math::CPoint as Control;
+pub(crate) use solidcore::nurbs::math::CPoint as Control;
 use solidcore_convert::vec3;
 use solidcore_record::brep::{Brep, Loop, Surface};

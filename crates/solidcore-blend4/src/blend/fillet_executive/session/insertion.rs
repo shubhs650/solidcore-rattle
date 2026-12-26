@@ -1,13 +1,18 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Actual executive stores lent to intersection insertion. No second intersector,
 //! solver table or attribute store is constructed here.
-pub use ::solidcore_blend2::blend::fillet_executive::session::insertion::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::insertion::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
 
 pub mod corner;
+pub(crate) mod geometry {
+    pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::insertion::geometry::*;
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::geometry::*;
+}
 pub mod live;
 
 use super::invalid;

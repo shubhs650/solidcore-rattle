@@ -1,7 +1,16 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep4::topology::brep::*;
+pub(crate) use ::solidcore_base::topology::brep::*;
+pub(crate) use ::solidcore_geom::topology::brep::*;
+pub(crate) use ::solidcore_geometry1::topology::brep::*;
+pub(crate) use ::solidcore_geometry4::topology::brep::*;
+pub(crate) use ::solidcore_geometry6::topology::brep::*;
+pub(crate) use ::solidcore_geometry10::topology::brep::*;
+pub(crate) use ::solidcore_brep1::topology::brep::*;
+pub(crate) use ::solidcore_brep2::topology::brep::*;
+pub(crate) use ::solidcore_brep3::topology::brep::*;
+pub(crate) use ::solidcore_brep4::topology::brep::*;
 
 pub mod cavity_shells;
 pub mod cutting;
@@ -9,9 +18,38 @@ pub mod dome;
 pub mod enclosing;
 pub mod mirror;
 pub mod p1;
+pub(crate) mod p10 {
+    pub(crate) use ::solidcore_brep2::topology::brep::p10::*;
+    pub(crate) use ::solidcore_brep3::topology::brep::p10::*;
+    pub(crate) use ::solidcore_brep4::topology::brep::p10::*;
+}
+pub(crate) mod p2 {
+    pub(crate) use ::solidcore_brep1::topology::brep::p2::*;
+    pub(crate) use ::solidcore_brep2::topology::brep::p2::*;
+    pub(crate) use ::solidcore_brep3::topology::brep::p2::*;
+}
+pub(crate) mod p3 {
+    pub(crate) use ::solidcore_geometry6::topology::brep::p3::*;
+    pub(crate) use ::solidcore_geometry10::topology::brep::p3::*;
+    pub(crate) use ::solidcore_brep1::topology::brep::p3::*;
+    pub(crate) use ::solidcore_brep2::topology::brep::p3::*;
+    pub(crate) use ::solidcore_brep3::topology::brep::p3::*;
+    pub(crate) use ::solidcore_brep4::topology::brep::p3::*;
+}
+pub(crate) mod p5 {
+    pub(crate) use ::solidcore_geometry4::topology::brep::p5::*;
+    pub(crate) use ::solidcore_brep2::topology::brep::p5::*;
+    pub(crate) use ::solidcore_brep3::topology::brep::p5::*;
+    pub(crate) use ::solidcore_brep4::topology::brep::p5::*;
+}
 pub mod p6;
 pub mod p7;
 pub mod p8;
+pub(crate) mod p9 {
+    pub(crate) use ::solidcore_brep2::topology::brep::p9::*;
+    pub(crate) use ::solidcore_brep3::topology::brep::p9::*;
+    pub(crate) use ::solidcore_brep4::topology::brep::p9::*;
+}
 pub mod seam_turn;
 pub mod sheet;
 pub mod side_extend;
@@ -19,26 +57,26 @@ pub mod trim_extend;
 pub mod validation;
 
 // Supported public paths; numbered modules are implementation partitions.
-pub use p1::edges;
-pub use p1::faces;
-pub use p1::regions;
-pub use p1::ParallelProjectionOptions;
-pub use p10::MakeTopologyOptions;
-pub use p10::TopologyEnv;
-pub use p10::HEALER_VERSION;
-pub use p2::{
+pub(crate) use p1::edges;
+pub(crate) use p1::faces;
+pub(crate) use p1::regions;
+pub(crate) use p1::ParallelProjectionOptions;
+pub(crate) use p10::MakeTopologyOptions;
+pub(crate) use p10::TopologyEnv;
+pub(crate) use p10::HEALER_VERSION;
+pub(crate) use p2::{
     create_missing_uv_trim_curves, is_manifold_solid, is_sheet, shell_vertices, ArenaNotifyState,
 };
-pub use p3::api_brep_copy;
-pub use p3::delete_face;
-pub use p3::new_brep;
-pub use p3::topology_ref;
-pub use p3::with_kernel_callbacks;
-pub use p3::DeleteFaceOptions;
-pub use p5::EdgeInFace;
-pub use p5::StitchAndOrientOptions;
-pub use p8::FaceBuildEnv;
-pub use p9::{make_vertex_loop, orient_sheet_surfaces, OrientSheetNote};
+pub(crate) use p3::api_brep_copy;
+pub(crate) use p3::delete_face;
+pub(crate) use p3::new_brep;
+pub(crate) use p3::topology_ref;
+pub(crate) use p3::with_kernel_callbacks;
+pub(crate) use p3::DeleteFaceOptions;
+pub(crate) use p5::EdgeInFace;
+pub(crate) use p5::StitchAndOrientOptions;
+pub(crate) use p8::FaceBuildEnv;
+pub(crate) use p9::{make_vertex_loop, orient_sheet_surfaces, OrientSheetNote};
 
 /// Which test a body fails to be a closed solid facing out ([`outward_solid_failure`] and its
 /// siblings), in the order the tests run: the first one that fails is the one named. More tests

@@ -59,7 +59,7 @@
 //! `b + C P` are the crate's one Krawczyk operator's pieces ([`crate::geom::krawczyk`]'s
 //! `contraction`, `start_minus_y` and `plus_c_times`, over [`Ft`]), in the order this
 //! module's own copies had (tangency-labs/solidcraft#15140).
-pub use ::solidcore_geometry4::blend::fillet_section::feet_tm::*;
+pub(crate) use ::solidcore_geometry4::blend::fillet_section::feet_tm::*;
 
 use super::certificate::{inverse4, Enclosure, GnLaw, NurbsCurve, SpanAt};
 use super::form::binom;

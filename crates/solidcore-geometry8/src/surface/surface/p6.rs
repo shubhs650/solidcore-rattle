@@ -86,7 +86,10 @@
 //!   a function of the surface alone, so here every cache answers them the same, built
 //!   or not, whatever ran before: [`Surface::continuities`] computes them on first use
 //!   and keeps them in the surface's [`ContinuityMemo`].
-pub use ::solidcore_geometry7::surface::surface::p6::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p6::*;
+pub(crate) use ::solidcore_geometry5::surface::surface::p6::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p6::*;
+pub(crate) use ::solidcore_geometry7::surface::surface::p6::*;
 use crate::methods::*;
 
 use std::sync::{Arc, Mutex, OnceLock};

@@ -98,7 +98,8 @@
 //!   rail/rail system on their exact continuations. It is solved without patch-domain
 //!   bounds: a corner's rails can meet farther past a short edge than half its span.
 //!   The later rail classification and trimming still use the faces' boundaries.
-pub use ::solidcore_blend2::blend::fillet_solver::p2::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::p2::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_solver::p2::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -106,7 +107,7 @@ use ::solidcore_kernel::methods::*;
 
 use crate::blend::fillet_custom_solver::OffsetSurface;
 use crate::blend::fillet_exact::class::curves_cross;
-pub use crate::blend::fillet_exact::rational::FilletGeomParts;
+pub(crate) use crate::blend::fillet_exact::rational::FilletGeomParts;
 use crate::blend::fillet_exact::{circle_spine_station, BlendQuadric, ExactBlend, QuadricKind};
 use crate::blend::fillet_executive::p3::ErrorInfo;
 use crate::blend::fillet_geom::p1::{

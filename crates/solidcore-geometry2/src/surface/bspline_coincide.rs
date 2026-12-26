@@ -25,7 +25,7 @@
 //! peel knot). Unproved non-coincident spans remain `CellVerdict::Unresolved`.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry1::surface::bspline_coincide::*;
+pub(crate) use ::solidcore_geometry1::surface::bspline_coincide::*;
 
 pub mod exact_verify;
 
@@ -34,7 +34,7 @@ use cad_geom::interval::{next_down, next_up, norm3_upper, Ivl};
 use crate::nurbs::math::NOW;
 use crate::nurbs::srf_basic::Surface as NurbSurface;
 
-pub use exact_rat::cubic_at_least;
+pub(crate) use exact_rat::cubic_at_least;
 use exact_rat::ExactRat;
 use exact_verify::{
     clamped_corner_intervals, dihedral_corner_mismatch, exact_bezier_identical_exact,

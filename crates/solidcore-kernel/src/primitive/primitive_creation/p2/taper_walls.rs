@@ -2,6 +2,7 @@
 //! What `primitive::primitive_creation::p2::taper_walls` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub use ::solidcore_brep5::primitive::primitive_creation::p2::taper_walls::*;
 pub use ::solidcore_brep7::primitive::primitive_creation::p2::taper_walls::*;
  // the fork's NaN-safe tests
 

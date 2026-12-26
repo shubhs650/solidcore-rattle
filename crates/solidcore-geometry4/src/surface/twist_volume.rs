@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::twist_volume` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::surface::twist_volume::*;
+pub(crate) use ::solidcore_geom::surface::twist_volume::*;
 
 use crate::error::{ignored, Result, SolidError};
 use crate::geom::axis2_placement::Axis2Placement;
@@ -30,7 +30,7 @@ pub const SMP_SIZE: u32 = 5;
 /// `CRV_SMP_SIZE + 1` points.
 pub const CRV_SMP_SIZE: u32 = 11;
 
-pub use crate::surface::volume::p1::TWIST_VOLUME_TYPE;
+pub(crate) use crate::surface::volume::p1::TWIST_VOLUME_TYPE;
 
 pub const OP_EVAL: &str = "surface::twist_volume::TwistVolume::evaluate";
 pub const OP_EVAL_SIMPLE: &str = "surface::twist_volume::TwistVolume::evaluate_simple";

@@ -4,7 +4,7 @@
 //! area, a point dropped onto a plane, a point's coordinates in a plane frame and back, and what
 //! is left of planar regions with their narrow parts worn away. Ops converts the arrays and
 //! sequences the region booleans; the kernel computes.
-pub use ::solidcore_ops2::mid_sheet::*;
+pub(crate) use ::solidcore_ops2::mid_sheet::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

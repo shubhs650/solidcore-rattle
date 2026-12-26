@@ -2,12 +2,12 @@
 //! Clamped global interpolation using averaged knots and a pivoted linear solve: the neutral
 //! `solidcore-nurbs`' (moved there unchanged), with its refusal as this kernel's `SolidError`.
 //! The NURBS Book, algorithm A9.1.
-pub use ::solidcore_base::geom::spline_interpolation::*;
+pub(crate) use ::solidcore_base::geom::spline_interpolation::*;
 
 use super::spline_space::{contract, tensor_fit, Interpolant, Space};
 use crate::{Result, SolidError, Vec3};
 
-pub use solidcore_nurbs::interpolation::Interpolated;
+pub(crate) use solidcore_nurbs::interpolation::Interpolated;
 
 fn invalid(error: solidcore_nurbs::interpolation::Invalid) -> SolidError {
     SolidError::InvalidInput {

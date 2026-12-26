@@ -14,7 +14,7 @@
 //! `1e-9` of its size.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry5::surface::cone::ray::*;
+pub(crate) use ::solidcore_geometry5::surface::cone::ray::*;
 use crate::methods::*;
 
 use crate::geom::extent2d::Extent2d;

@@ -7,7 +7,7 @@ use ::solidcore_kernel::methods::*;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
-pub use crate::blend::blend_corner::tight_spec::TightCornerSpec;
+pub(crate) use crate::blend::blend_corner::tight_spec::TightCornerSpec;
 use crate::blend::blend_corner::tight_spec::ORTHO_TOL;
 use crate::blend::blend_corner::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
 use crate::blend::fillet_exact::{BlendQuadric, QuadricKind};

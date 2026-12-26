@@ -38,7 +38,9 @@
 //! leaving its face ([`NoRoomReason::RailLeavesFace`]), where a rail rolled over a smooth far
 //! edge of its face before the trace is not proved on the face beyond as trimmed
 //! ([`RailTrimAccess::rails_rolled_on_their_faces`]).
-pub use ::solidcore_blend3::blend::fillet_executive::p3::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::p3::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::p3::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::p3::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -54,7 +56,7 @@ use crate::blend::fillet_solver::p1::FilletSurfaceGenerator;
 use crate::blend::fillet_solver::p5::RailsFit;
 use crate::boolean::topology_intersector::p1::TopologyIntersector;
 use crate::error::blend::{BlendFailure, SolverFailure};
-pub use crate::error::blend::{FitKind, FitSize, NoRoomReason};
+pub(crate) use crate::error::blend::{FitKind, FitSize, NoRoomReason};
 use crate::error::{Failure, Result, SolidError, SM_ERR, SM_ERR_NULL_POINTER};
 use crate::geom::assert_array::c_general;
 use crate::geom::object::NotifyOperation;

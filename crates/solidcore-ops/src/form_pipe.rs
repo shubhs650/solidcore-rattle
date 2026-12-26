@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `form_pipe` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_ops1::form_pipe::*;
 pub use ::solidcore_ops6::form_pipe::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;

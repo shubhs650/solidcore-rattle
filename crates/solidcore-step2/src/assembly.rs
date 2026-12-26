@@ -24,7 +24,7 @@
 //! radians; each edge's interval on its curve from min to max, its vertices at the interval's
 //! start and end; each bound relative to the surface's natural normal (seen from that normal an
 //! outer loop runs counter-clockwise), and whether the face's side is that normal.
-pub use ::solidcore_step1::assembly::*;
+pub(crate) use ::solidcore_step1::assembly::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

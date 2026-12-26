@@ -7,7 +7,10 @@
 //! point's own arithmetic enclosure. Caller slack affects retention only.
 //! Deviations: iterative subdivision; at most 32,768 boxes, depth 128 and degree
 //! 18. Unsupported definitions and unresolved bounds return a typed refusal.
-pub use ::solidcore_geometry7::curve::curve::projected_pair::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::projected_pair::*;
+pub(crate) use ::solidcore_geometry5::curve::curve::projected_pair::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::projected_pair::*;
+pub(crate) use ::solidcore_geometry7::curve::curve::projected_pair::*;
 use crate::methods::*;
 
 use super::{Curve, CurveKind};

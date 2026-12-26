@@ -84,7 +84,8 @@
 //!   try-chain (`c3_try_analytic`) is replaced by the SolidCraft fork's classification
 //!   (tangency-labs/smlib@b5f2867, 7ac037e): `ClassifyExactBlend` and
 //!   `CalcExactFilletGeom` (`blend::fillet_exact`), whose failures are errors.
-pub use ::solidcore_blend2::blend::fillet_solver::p4::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::p4::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_solver::p4::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

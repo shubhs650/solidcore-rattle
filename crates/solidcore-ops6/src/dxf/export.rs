@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `dxf::export` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::dxf::export::*;
+pub(crate) use ::solidcore_ops1::dxf::export::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -16,8 +16,8 @@ pub use bounds::{
     axis_nonzero, bulged_bounds, ellipse_bounds, point_bounds, scaled_axis, supporting_circle,
     transform_anchor, transformed_point, union_bounds, Bounds,
 };
-pub use kernel::{
+pub(crate) use kernel::{
     arc_fields_finite, distinct_degrees, finite_degrees, finite_span, PathRefusal, PathShape,
     PathStyle, ScalarEncoding, Vertex, MAX_PATH_ITEMS,
 };
-pub use solidcore::prism::transform::scaled_positive;
+pub(crate) use solidcore::prism::transform::scaled_positive;

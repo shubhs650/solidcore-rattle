@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::face::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry3::topology::face::p2::*;
+pub(crate) use ::solidcore_base::topology::face::p2::*;
+pub(crate) use ::solidcore_geometry3::topology::face::p2::*;
 
 use crate::error::topology::TopologyFailure;
 use crate::error::{
@@ -45,7 +46,7 @@ pub const OP: &str = "topology::face::p2";
 
 /// `UNSURE`: the "not yet known" value of an `SmBoolean` such as
 /// [`crate::topology::Face::rectangular_trim`].
-pub use crate::error::SM_UNSURE as UNSURE;
+pub(crate) use crate::error::SM_UNSURE as UNSURE;
 
 pub fn null(reason: &'static str) -> SolidError {
     SolidError::invalid_input(OP, reason)

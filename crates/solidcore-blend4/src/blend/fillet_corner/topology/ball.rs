@@ -14,7 +14,7 @@
 //! Deviations: the solvers of the rounds are resolved by the caller
 //! (`GetFilletSolverOfEdgeuse` of each ring edge use, else of its mate), and passed in
 //! [`BallTopologyEnv`] (WR-697). There is no recursion.
-pub use ::solidcore_blend2::blend::fillet_corner::topology::ball::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::ball::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

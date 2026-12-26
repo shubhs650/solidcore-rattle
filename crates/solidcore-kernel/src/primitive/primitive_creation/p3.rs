@@ -1,8 +1,17 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `primitive::primitive_creation::p3` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_brep2::primitive::primitive_creation::p3::*;
+pub use ::solidcore_brep3::primitive::primitive_creation::p3::*;
+pub use ::solidcore_brep4::primitive::primitive_creation::p3::*;
+pub use ::solidcore_brep5::primitive::primitive_creation::p3::*;
+pub use ::solidcore_brep7::primitive::primitive_creation::p3::*;
 pub use ::solidcore_brep8::primitive::primitive_creation::p3::*;
 
+pub mod access {
+    pub use ::solidcore_brep5::primitive::primitive_creation::p3::access::*;
+    pub use ::solidcore_brep7::primitive::primitive_creation::p3::access::*;
+}
 pub mod construct;
 pub mod geometry;
 pub mod ruled;

@@ -42,7 +42,7 @@
 //! on the engine members `SmMerge::SmMerge` (`boolean.merge_p2`) builds
 //! ([`MergeEngine::from_merge`]); called before `construct` it refuses rather than
 //! default the engine's state.
-pub use ::solidcore_brep5::boolean::merge::p3::*;
+pub(crate) use ::solidcore_brep5::boolean::merge::p3::*;
 use crate::methods::*;
 
 use super::p1::{MergeOptions, MergeState};

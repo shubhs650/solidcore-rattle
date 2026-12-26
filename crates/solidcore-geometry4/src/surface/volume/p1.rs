@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::volume::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::surface::volume::p1::*;
+pub(crate) use ::solidcore_geom::surface::volume::p1::*;
 
 use crate::curve::line::Line;
 use crate::error::surface::SurfaceFailure;
@@ -31,7 +31,7 @@ pub const OP_WITH_MAPS: &str = "surface::volume::p1::Volume::with_maps";
 pub const OP_ADD_NEXT_MAP: &str = "surface::volume::p1::Volume::add_next_map";
 pub const OP_PV: &str = "surface::volume::p1::FindPvIntersect::evaluate";
 
-pub use crate::geom::assert_array::labels::{
+pub(crate) use crate::geom::assert_array::labels::{
     BEND_VOLUME_TYPE, B_SPLINE_VOLUME_TYPE, TRANSFORM_TYPE, TWIST_VOLUME_TYPE, UNBEND_VOLUME_TYPE,
     VOLUME_TYPE,
 };

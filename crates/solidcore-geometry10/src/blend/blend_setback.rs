@@ -2,7 +2,9 @@
 //! What `blend::blend_setback` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_geometry6::blend::blend_setback::*;
+pub(crate) use ::solidcore_geometry4::blend::blend_setback::*;
+pub(crate) use ::solidcore_geometry5::blend::blend_setback::*;
+pub(crate) use ::solidcore_geometry6::blend::blend_setback::*;
 use crate::methods::*;
  // the fork's NaN-safe tests
 
@@ -24,6 +26,10 @@ pub mod convexity;
 pub mod curved;
 pub mod face_plane;
 pub mod graph;
+pub(crate) mod qp {
+    pub(crate) use ::solidcore_geometry4::blend::blend_setback::qp::*;
+    pub(crate) use ::solidcore_geometry5::blend::blend_setback::qp::*;
+}
 pub mod saddle;
 pub mod scale;
 pub mod spring;

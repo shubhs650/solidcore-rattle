@@ -29,7 +29,10 @@
 //! parameters are not the surface's, a box past the net's end where the surface does not
 //! continue, and a piece the bisection cannot close all give `None`: the gap is then not
 //! enclosed.
-pub use ::solidcore_geometry7::query::curve_surface_gap::*;
+pub(crate) use ::solidcore_geometry4::query::curve_surface_gap::*;
+pub(crate) use ::solidcore_geometry5::query::curve_surface_gap::*;
+pub(crate) use ::solidcore_geometry6::query::curve_surface_gap::*;
+pub(crate) use ::solidcore_geometry7::query::curve_surface_gap::*;
 use crate::methods::*;
 
 use crate::math::det;
@@ -65,6 +68,11 @@ use crate::surface::surface::trim_row_gap::{
 };
 use crate::surface::surface::Surface;
 use crate::{Result, SolidError};
+
+pub(crate) mod cone_residual {
+    pub(crate) use ::solidcore_geometry5::query::curve_surface_gap::cone_residual::*;
+    pub(crate) use ::solidcore_geometry7::query::curve_surface_gap::cone_residual::*;
+}
 pub mod polynomial_pieces;
 
 /// Methods of [`NetSurface`] that need more than its own crate has.

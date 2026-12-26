@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::band_features` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_ops1::blend::band_features::*;
 pub use ::solidcore_ops5::blend::band_features::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;

@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::ball_patch` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::ball_patch::*;
+pub(crate) use ::solidcore_geometry4::surface::ball_patch::*;
+pub(crate) use ::solidcore_geometry5::surface::ball_patch::*;
 use crate::methods::*;
 
 use crate::error::surface::SurfaceFailure;

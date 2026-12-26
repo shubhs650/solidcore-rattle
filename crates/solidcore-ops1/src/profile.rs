@@ -8,7 +8,7 @@ use solidcore_convert as convert;
 use solidcore_record::profile::line_family::{Invalid, LineFamily};
 use solidcore_record::{Region2, Seg2, Vec2};
 
-pub use kernel::MAX_FAMILIES;
+pub(crate) use kernel::MAX_FAMILIES;
 
 pub use solidcore_record::profile::line_family::Mark;
 

@@ -175,7 +175,9 @@
 //! - **Not upstream (WR-729):** [`swap_uv`] swaps its UV trims' control point
 //!   coordinates exactly ([`BSplineCurve::create_transposed_curve`]) instead of
 //!   mirroring them through upstream's rounded `u = v` mirror matrix.
-pub use ::solidcore_brep2::topology::face::p1::*;
+pub(crate) use ::solidcore_geometry1::topology::face::p1::*;
+pub(crate) use ::solidcore_brep1::topology::face::p1::*;
+pub(crate) use ::solidcore_brep2::topology::face::p1::*;
 use crate::methods::*;
 
 use core::cmp::Ordering;

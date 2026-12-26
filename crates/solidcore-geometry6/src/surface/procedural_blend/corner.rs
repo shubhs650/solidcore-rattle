@@ -50,7 +50,7 @@
 //!
 //! Not upstream. Deviations: none (no upstream counterpart). No recursion: the supports are
 //! kept as surfaces without definitions of their own, walked one level.
-pub use ::solidcore_geometry4::surface::procedural_blend::corner::*;
+pub(crate) use ::solidcore_geometry4::surface::procedural_blend::corner::*;
 
 use std::sync::Arc;
 

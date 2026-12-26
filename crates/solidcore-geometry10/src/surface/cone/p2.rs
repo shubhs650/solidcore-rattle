@@ -102,7 +102,11 @@
 //!   exact-class proof (`implicit::lies_on`). The cone recogniser and the rebuild keep `IsArc`.
 //! - **Recursion.** None of these functions recurses.
 //! - **Debug code.** The `SM_DEBUG_CODE` checks and drawing are omitted.
-pub use ::solidcore_geometry9::surface::cone::p2::*;
+pub(crate) use ::solidcore_geometry5::surface::cone::p2::*;
+pub(crate) use ::solidcore_geometry6::surface::cone::p2::*;
+pub(crate) use ::solidcore_geometry7::surface::cone::p2::*;
+pub(crate) use ::solidcore_geometry8::surface::cone::p2::*;
+pub(crate) use ::solidcore_geometry9::surface::cone::p2::*;
 use crate::methods::*;
 
 use super::Cone;

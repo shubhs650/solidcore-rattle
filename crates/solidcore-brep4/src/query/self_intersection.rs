@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::self_intersection` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep3::query::self_intersection::*;
+pub(crate) use ::solidcore_brep3::query::self_intersection::*;
 
 use crate::curve::curve::Curve;
 use crate::geom::extent2d::Extent2d;

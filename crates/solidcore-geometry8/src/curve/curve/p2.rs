@@ -183,7 +183,11 @@
 //!   [`Curve::evaluate_into`], and `<Conic as CurveEvaluate>::evaluate` use the computed
 //!   second derivative in `SmConic::Evaluate`'s `bNonZeroTangents` fallback when
 //!   `num_derivs == 2`.
-pub use ::solidcore_geometry6::curve::curve::p2::*;
+pub(crate) use ::solidcore_geometry1::curve::curve::p2::*;
+pub(crate) use ::solidcore_geometry2::curve::curve::p2::*;
+pub(crate) use ::solidcore_geometry3::curve::curve::p2::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p2::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::p2::*;
 use crate::methods::*;
 
 use crate::curve::composite_curve::CompositeCurve;

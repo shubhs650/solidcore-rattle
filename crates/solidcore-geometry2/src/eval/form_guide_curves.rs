@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Bounded exact rational restrictions of native Form guide curves.
-pub use ::solidcore_geometry1::eval::form_guide_curves::*;
+pub(crate) use ::solidcore_geometry1::eval::form_guide_curves::*;
 
 use super::{form, geometry::Curve, pcurve::insert_guide_knot};
 pub type Result<T> = std::result::Result<T, String>;

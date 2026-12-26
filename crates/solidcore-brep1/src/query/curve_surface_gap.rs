@@ -1,7 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::curve_surface_gap` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry8::query::curve_surface_gap::*;
+pub(crate) use ::solidcore_geometry4::query::curve_surface_gap::*;
+pub(crate) use ::solidcore_geometry5::query::curve_surface_gap::*;
+pub(crate) use ::solidcore_geometry6::query::curve_surface_gap::*;
+pub(crate) use ::solidcore_geometry7::query::curve_surface_gap::*;
+pub(crate) use ::solidcore_geometry8::query::curve_surface_gap::*;
 use crate::methods::*;
 
 use crate::math::det;
@@ -37,6 +41,15 @@ use crate::surface::surface::trim_row_gap::{
 };
 use crate::surface::surface::Surface;
 use crate::{Result, SolidError};
+
+pub(crate) mod cone_residual {
+    pub(crate) use ::solidcore_geometry5::query::curve_surface_gap::cone_residual::*;
+    pub(crate) use ::solidcore_geometry7::query::curve_surface_gap::cone_residual::*;
+}
+pub(crate) mod polynomial_pieces {
+    pub(crate) use ::solidcore_geometry4::query::curve_surface_gap::polynomial_pieces::*;
+    pub(crate) use ::solidcore_geometry8::query::curve_surface_gap::polynomial_pieces::*;
+}
 
 /// Methods of [`NetSurface`] that need more than its own crate has.
 pub trait NetSurfaceInBrep1<'d>: Sized {

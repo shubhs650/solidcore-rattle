@@ -113,7 +113,8 @@
 //!   projection without its vectors is `InvalidInput` there, which cannot be reached: the
 //!   solve before it already fails in its box test without the vector
 //!   (`GlobalSolver::opt_vector`), as before WR-647.
-pub use ::solidcore_geometry6::curve::curve::p9::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p9::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::p9::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{

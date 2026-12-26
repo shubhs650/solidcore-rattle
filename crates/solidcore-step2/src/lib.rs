@@ -5,13 +5,24 @@
 #![forbid(unsafe_code)]
 #![allow(unused_imports)]
 
-pub use ::solidcore_step1::*;
+pub(crate) use ::solidcore_step1::*;
 
 pub mod assembly;
-pub use solidcore_record::step::p21;
+pub(crate) mod kernel {
+    pub(crate) use ::solidcore_step1::kernel::*;
+    pub(crate) use solidcore::eval::uv::Starts;
+    pub(crate) use solidcore::eval::uv::unwrap;
+    pub(crate) mod form {
+        pub(crate) use ::solidcore_step1::kernel::form::*;
+        pub(crate) use solidcore::eval::form::MAX_WOUND_QUARTERS;
+        pub(crate) use solidcore::eval::form::angle;
+        pub(crate) use solidcore::eval::form::param;
+    }
+}
+pub(crate) use solidcore_record::step::p21;
 pub mod topology;
 
 /// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
 pub mod methods {
-    pub use ::solidcore_step1::methods::*;
+    pub(crate) use ::solidcore_step1::methods::*;
 }

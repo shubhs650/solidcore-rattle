@@ -67,6 +67,6 @@ use crate::topology::{
 };
 
 use crate::blend::fillet_corner::g1::ignored;
-pub use crate::blend::fillet_corner::g1::test_g1_continuity;
-pub use crate::blend::fillet_corner::g1::NULL_DEREF;
+pub(crate) use crate::blend::fillet_corner::g1::test_g1_continuity;
+pub(crate) use crate::blend::fillet_corner::g1::NULL_DEREF;
 pub use crate::blend::fillet_geom::p1::{check_seam_out, set_surface_closure};

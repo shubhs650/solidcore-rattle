@@ -10,7 +10,7 @@
 //! ([`AnalyticSupport::check`]). A continuation is refused unless both hold.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry5::surface::continued::*;
+pub(crate) use ::solidcore_geometry5::surface::continued::*;
 use crate::methods::*;
 
 use crate::error::{Result, SolidError};

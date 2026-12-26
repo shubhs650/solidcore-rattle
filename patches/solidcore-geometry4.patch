@@ -149,25 +149,20 @@ diff -ruN a/crates/solidcore-geometry4/src/topology/arena.rs b/crates/solidcore-
 diff -ruN a/crates/solidcore-geometry4/src/topology.rs b/crates/solidcore-geometry4/src/topology.rs
 --- a/crates/solidcore-geometry4/src/topology.rs
 +++ b/crates/solidcore-geometry4/src/topology.rs
-@@ -3,6 +3,7 @@
- 
- pub use ::solidcore_geometry3::topology::*;
- 
-+pub mod arena;
+@@ -6,6 +6,7 @@
  pub mod brep;
  pub mod edge;
  pub mod edgeuse;
-@@ -13,12 +14,12 @@
- pub mod vertex;
- pub mod vertexuse;
- 
-+pub use arena::{Arena, ArenaIter};
- pub use ids::{
-     ArenaId, BrepId, EdgeId, EdgeuseId, FaceId, FaceuseId, LoopId, LoopuseId, RegionId, ShellId,
++pub mod arena;
+ pub mod face;
+ pub mod geometry_write;
+ pub mod loopuse;
+@@ -18,7 +19,7 @@
      VertexId, VertexuseId,
  };
  
 -use core::marker::PhantomData;
++pub use arena::{Arena, ArenaIter};
  use stamped::{Origin, Stamp, Stamped, WriteLog};
  use std::sync::Arc;
  use crate::error::{EntityRef, Result, SolidError};

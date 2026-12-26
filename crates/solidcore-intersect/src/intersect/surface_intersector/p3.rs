@@ -103,7 +103,7 @@
 //! - **Not ported here.** The `SM_DEBUG_CODE` blocks (graphics, dumps), the
 //!   `SM_ASSERT`s (no-ops in release builds) and the user pointers
 //!   (`m_apUserPointer`, not modelled by [`TsectPnt`]).
-pub use ::solidcore_geometry9::intersect::surface_intersector::p3::*;
+pub(crate) use ::solidcore_geometry9::intersect::surface_intersector::p3::*;
 use crate::methods::*;
 
 use crate::blend::blend_corner::on_face::{bezier_pieces, pieces_rounding, Hom};

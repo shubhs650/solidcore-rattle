@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep_constructor` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry5::topology::brep_constructor::*;
+pub use ::solidcore_geometry10::topology::brep_constructor::*;
+pub use ::solidcore_brep4::topology::brep_constructor::*;
 pub use ::solidcore_brep6::topology::brep_constructor::*;
 
 use crate::curve::curve::p2::BSPLINE_CURVE_TYPE;

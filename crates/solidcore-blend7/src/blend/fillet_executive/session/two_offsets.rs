@@ -17,7 +17,7 @@
 //! ([`crate::blend::chamfer_section::knife`]); or, for designs saved before, the linear
 //! section on the ball of radius the distance (#2793,
 //! `FilletSession::set_chamfers_as_before`). No recursion.
-pub use ::solidcore_blend5::blend::fillet_executive::session::two_offsets::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::two_offsets::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

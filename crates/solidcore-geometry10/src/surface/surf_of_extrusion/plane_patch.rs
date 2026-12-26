@@ -96,7 +96,8 @@
 //! region stays sound: the ring is the convex cut polygon up to merges within its
 //! vertices' bounds, and the cover check on its vertices certifies what is emitted.
 //! A bound that is too small only keeps an edge.
-pub use ::solidcore_geometry7::surface::surf_of_extrusion::plane_patch::*;
+pub(crate) use ::solidcore_geometry5::surface::surf_of_extrusion::plane_patch::*;
+pub(crate) use ::solidcore_geometry7::surface::surf_of_extrusion::plane_patch::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

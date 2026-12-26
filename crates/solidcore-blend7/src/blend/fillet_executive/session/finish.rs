@@ -40,7 +40,7 @@
 //! `IntersectInsertRelate` (global merge): `SetFilletParameters` resets both flags;
 //! [`FilletSession::set_do_piecewise_merge`] selects the piecewise merge after it.
 //! No recursion.
-pub use ::solidcore_blend5::blend::fillet_executive::session::finish::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::finish::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -66,7 +66,7 @@ use crate::topology::{Brep, BrepId, EdgeId};
 use std::collections::BTreeSet;
 
 pub mod separate_ends;
-pub use separate_ends::OP as SEPARATE_ENDS_OP;
+pub(crate) use separate_ends::OP as SEPARATE_ENDS_OP;
 
 pub struct FinishAccess<'a, 'target>(pub &'a mut SessionObjects<'target>);
 

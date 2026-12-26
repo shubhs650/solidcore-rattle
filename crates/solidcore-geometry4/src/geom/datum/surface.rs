@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::datum::surface` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::geom::datum::surface::*;
+pub(crate) use ::solidcore_geom::geom::datum::surface::*;
 
 use super::{extent, tilt_within, unit_or_no_direction, Analytic, DatumFailure, Line, Tolerances};
 use crate::eval::{Frame, Surface};

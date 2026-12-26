@@ -131,7 +131,11 @@
 //!   the source is copied, so both agree on every reachable path.
 //! - **No recursion.** Every loop is bounded by its input lists; `DeleteFace`'s shell
 //!   split loop removes at least one vertex per pass.
-pub use ::solidcore_brep3::topology::brep::p3::*;
+pub(crate) use ::solidcore_geometry6::topology::brep::p3::*;
+pub(crate) use ::solidcore_geometry10::topology::brep::p3::*;
+pub(crate) use ::solidcore_brep1::topology::brep::p3::*;
+pub(crate) use ::solidcore_brep2::topology::brep::p3::*;
+pub(crate) use ::solidcore_brep3::topology::brep::p3::*;
 use crate::methods::*;
 
 use std::borrow::Cow;

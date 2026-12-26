@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::validation::spatial` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry1::topology::brep::validation::spatial::*;
 pub use ::solidcore_brep1::topology::brep::validation::spatial::*;
 use crate::geom::extent3d::Extent3d;
 use crate::math::Point3;

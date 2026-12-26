@@ -106,7 +106,7 @@ pub fn surface(s: &Surface) -> Result<()> {
     k::surface(&solidcore_convert::surface(s)?).map_err(Invalid)
 }
 
-pub use solidcore::eval::agreement::{Mismatch, Problem, Record, AREA_SAMPLES};
+pub(crate) use solidcore::eval::agreement::{Mismatch, Problem, Record, AREA_SAMPLES};
 
 /// Two faces of a sheet that face different ways: the first edge (in record order) between two
 /// faces of open shells that both run along it the same way in their sides' walks, ascending.
@@ -175,7 +175,7 @@ pub fn largest_gap(b: &Brep) -> std::result::Result<Option<Gap>, Mismatch> {
     with_view(b, solidcore::eval::agreement::largest_gap)
 }
 
-pub use solidcore::eval::agreement::Gap;
+pub(crate) use solidcore::eval::agreement::Gap;
 
 /// `f` on the record as the agreement check reads it (its curves, surfaces and pcurves in the
 /// kernel's evaluation types); a record too deep to convert is refused as unevaluable.

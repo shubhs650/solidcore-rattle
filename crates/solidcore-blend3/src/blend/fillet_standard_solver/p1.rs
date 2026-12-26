@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_standard_solver::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend1::blend::fillet_standard_solver::p1::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_standard_solver::p1::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -64,15 +64,21 @@ pub const fn constant_radius_is_kind_of(t: i64) -> bool {
 /// The fillet solver base (`SmFilletSolver`), the solver kind (`SmFilletSolverType`)
 /// and the surface generator kind (`SmFilletSurfaceGeneratorType`) of unit
 /// `blend.fillet_solver_p1`, re-exported here.
-pub use crate::blend::fillet_solver::p1::{
-    FilletSolver, FilletSolverType, FilletSurfaceGeneratorType,
-};
+pub use crate::blend::fillet_solver::p1::FilletSolver;
+/// The fillet solver base (`SmFilletSolver`), the solver kind (`SmFilletSolverType`)
+/// and the surface generator kind (`SmFilletSurfaceGeneratorType`) of unit
+/// `blend.fillet_solver_p1`, re-exported here.
+pub(crate) use crate::blend::fillet_solver::p1::FilletSolverType;
+/// The fillet solver base (`SmFilletSolver`), the solver kind (`SmFilletSolverType`)
+/// and the surface generator kind (`SmFilletSurfaceGeneratorType`) of unit
+/// `blend.fillet_solver_p1`, re-exported here.
+pub(crate) use crate::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 
 /// How a fillet surface is trimmed (`SmBoundaryTrimmingType`): the enum co-ported by
 /// `blend.fillet_geom_p1` (PR #147), re-exported here.
-pub use crate::blend::fillet_geom::p1::BoundaryTrimmingType;
+pub(crate) use crate::blend::fillet_geom::p1::BoundaryTrimmingType;
 use crate::blend::fillet_law::ONE_DERIVATIVE;
-pub use crate::blend::fillet_law::{FilletLaw, FilletLawKind};
+pub(crate) use crate::blend::fillet_law::{FilletLaw, FilletLawKind};
 
 // ---- the SmFilletSolver base --------------------------------------------------------------
 

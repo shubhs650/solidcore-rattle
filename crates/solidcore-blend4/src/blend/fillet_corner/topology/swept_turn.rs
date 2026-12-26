@@ -16,7 +16,7 @@
 //! solvers of the two rounds are resolved by the caller (`GetFilletSolverOfEdgeuse`).
 //! With the session's swept turns (`FilletSession::set_swept_turns`; WR-697). There is no
 //! recursion.
-pub use ::solidcore_blend2::blend::fillet_corner::topology::swept_turn::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::swept_turn::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

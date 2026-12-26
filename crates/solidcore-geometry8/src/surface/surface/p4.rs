@@ -81,7 +81,8 @@
 //!   (`surface.surface_point_solve_p3`), the trim containment of a face's surface
 //!   (`SmFace::PointClassify`, `query.face_p2`) and the edge and face tolerances of owned
 //!   curves and surfaces (`topology.edge`, `topology.face_p2`).
-pub use ::solidcore_geometry6::surface::surface::p4::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p4::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p4::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

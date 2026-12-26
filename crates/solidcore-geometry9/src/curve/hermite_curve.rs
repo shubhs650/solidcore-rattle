@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::hermite_curve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry1::curve::hermite_curve::*;
+pub(crate) use ::solidcore_geometry1::curve::hermite_curve::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::HERMITE_CURVE_TYPE;

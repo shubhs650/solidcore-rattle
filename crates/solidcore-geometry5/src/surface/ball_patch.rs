@@ -42,7 +42,7 @@
 //! same sphere (`Surface::extended_sides`). No
 //! recursion: the reader reads its net as a plain B-spline record, inside the surface
 //! dispatcher's nesting count.
-pub use ::solidcore_geometry4::surface::ball_patch::*;
+pub(crate) use ::solidcore_geometry4::surface::ball_patch::*;
 
 use crate::error::surface::SurfaceFailure;
 use crate::error::{Result, SolidError};

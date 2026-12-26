@@ -35,7 +35,9 @@
 //! are kept as surfaces without definitions of their own (a support that is an exact
 //! round, as a corner ball's rounds are, keeps its definition on its own face), so they
 //! are walked one level.
-pub use ::solidcore_geometry8::surface::procedural_blend::exact::*;
+pub(crate) use ::solidcore_geometry4::surface::procedural_blend::exact::*;
+pub(crate) use ::solidcore_geometry6::surface::procedural_blend::exact::*;
+pub(crate) use ::solidcore_geometry8::surface::procedural_blend::exact::*;
 use crate::methods::*;
 
 use crate::blend::fillet_exact::class::{

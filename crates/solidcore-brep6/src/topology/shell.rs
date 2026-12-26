@@ -76,7 +76,13 @@
 //! going into a shell whose head is a wire or vertex use.
 //! (Not upstream) `IsInnerShellOf` takes no answer from a ray with a crossing past its start
 //! that is a limit root (`Solution::limit_root`), and tries the next sample.
-pub use ::solidcore_brep5::topology::shell::*;
+pub(crate) use ::solidcore_base::topology::shell::*;
+pub(crate) use ::solidcore_geometry4::topology::shell::*;
+pub(crate) use ::solidcore_geometry6::topology::shell::*;
+pub(crate) use ::solidcore_brep1::topology::shell::*;
+pub(crate) use ::solidcore_brep2::topology::shell::*;
+pub(crate) use ::solidcore_brep3::topology::shell::*;
+pub(crate) use ::solidcore_brep5::topology::shell::*;
 use crate::methods::*;
 
 use crate::error::topology::TopologyFailure;
@@ -594,11 +600,11 @@ where
 // ---- SmShell::IsInnerShellOf ------------------------------------------------------------
 
 /// `FALSE` of an `SmBoolean`.
-pub use crate::error::SM_FALSE;
+pub(crate) use crate::error::SM_FALSE;
 /// `TRUE` of an `SmBoolean`.
-pub use crate::error::SM_TRUE;
+pub(crate) use crate::error::SM_TRUE;
 /// `UNSURE` (`2`) of an `SmBoolean`.
-pub use crate::error::SM_UNSURE;
+pub(crate) use crate::error::SM_UNSURE;
 
 /// `SmTopologySolver::BrepCurveSolve(pBrep, line, line.GetNaturalInterval(),
 /// SM_SO_INTERSECT, SM_SR_ALL, tol, 0.0, NULL, solutions)` on the B-rep's own cache.

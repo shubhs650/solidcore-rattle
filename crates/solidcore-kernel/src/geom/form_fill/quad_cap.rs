@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::form_fill::quad_cap` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::geom::form_fill::quad_cap::*;
 pub use ::solidcore_geometry10::geom::form_fill::quad_cap::*;
 use super::rechart::Tensor;
 use crate::error::nurbs::NurbsFailure;

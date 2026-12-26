@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::unbend_volume` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::surface::unbend_volume::*;
+pub use ::solidcore_geometry4::surface::unbend_volume::*;
+pub use ::solidcore_geometry5::surface::unbend_volume::*;
 pub use ::solidcore_geometry9::surface::unbend_volume::*;
 
 use crate::curve::crv_in_volume::CrvInVolume;

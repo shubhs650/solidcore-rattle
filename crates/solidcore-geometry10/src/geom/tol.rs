@@ -1,7 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::tol` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry9::geom::tol::*;
+pub(crate) use ::solidcore_base::geom::tol::*;
+pub(crate) use ::solidcore_geom::geom::tol::*;
+pub(crate) use ::solidcore_geometry6::geom::tol::*;
+pub(crate) use ::solidcore_geometry8::geom::tol::*;
+pub(crate) use ::solidcore_geometry9::geom::tol::*;
 use crate::methods::*;
 
 use crate::math::det;

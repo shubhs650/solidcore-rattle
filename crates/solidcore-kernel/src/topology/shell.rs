@@ -1,6 +1,13 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::shell` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::topology::shell::*;
+pub use ::solidcore_geometry4::topology::shell::*;
+pub use ::solidcore_geometry6::topology::shell::*;
+pub use ::solidcore_brep1::topology::shell::*;
+pub use ::solidcore_brep2::topology::shell::*;
+pub use ::solidcore_brep3::topology::shell::*;
+pub use ::solidcore_brep5::topology::shell::*;
 pub use ::solidcore_brep6::topology::shell::*;
 
 use crate::error::topology::TopologyFailure;

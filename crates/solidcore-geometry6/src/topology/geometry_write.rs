@@ -40,7 +40,8 @@
 //!   is counted and bounded by [`MAX_GEOMETRY_NESTING`] (the bound every geometry
 //!   constructor and the reader keep), past which the write is
 //!   [`SolidError::InvalidInput`].
-pub use ::solidcore_geometry5::topology::geometry_write::*;
+pub(crate) use ::solidcore_geometry4::topology::geometry_write::*;
+pub(crate) use ::solidcore_geometry5::topology::geometry_write::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
 use crate::curve::curve::{Curve, CurveKind};

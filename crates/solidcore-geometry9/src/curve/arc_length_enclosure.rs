@@ -41,7 +41,7 @@
 //!
 //! Deviations: no upstream counterpart. No recursion: two bisections, each ending when the
 //! parameter's interval has no midpoint left, at most one halving per bit of the parameter.
-pub use ::solidcore_geometry5::curve::arc_length_enclosure::*;
+pub(crate) use ::solidcore_geometry5::curve::arc_length_enclosure::*;
 use crate::methods::*;
 
 use crate::curve::curve::{ArcLengthParameter, Curve};

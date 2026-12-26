@@ -8,16 +8,18 @@
 //! The file is split over several plan units (`curve.ellipse_p1`, `_p2`); each lives
 //! in its own submodule (`p1` also ports `SmCircle`: `source/SMLib/src/SmCircle.cpp`,
 //! `source/SMLib/inc/SmCircle.h`) and adds methods to [`Ellipse`] and [`PolarConversion`].
-pub use ::solidcore_geometry4::curve::ellipse::*;
+pub(crate) use ::solidcore_geometry4::curve::ellipse::*;
 
 pub mod p1;
 pub mod p2;
 
-pub use p1::CIRCLE_CLASS_TYPE;
-pub use p2::{
-    Ellipse, EllipseCanonical, EllipseIntersection, EllipseOptions, EllipseStartPlanePoint,
-    PolarConversion,
-};
+pub(crate) use p1::CIRCLE_CLASS_TYPE;
+pub use p2::Ellipse;
+pub(crate) use p2::EllipseCanonical;
+pub(crate) use p2::EllipseIntersection;
+pub(crate) use p2::EllipseOptions;
+pub(crate) use p2::EllipseStartPlanePoint;
+pub use p2::PolarConversion;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::geom::tol::coincidence_reach_3d;

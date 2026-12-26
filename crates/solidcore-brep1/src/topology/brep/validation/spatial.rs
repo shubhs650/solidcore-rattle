@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Call-local spatial candidates. Iterative balanced construction and traversal;
 //! no recursion. Native predicates still decide acceptance, in original order.
-pub use ::solidcore_geometry1::topology::brep::validation::spatial::*;
+pub(crate) use ::solidcore_geometry1::topology::brep::validation::spatial::*;
 use crate::geom::extent3d::Extent3d;
 use crate::math::Point3;
 /// Methods of [`SpatialIndex`] that need more than its own crate has.

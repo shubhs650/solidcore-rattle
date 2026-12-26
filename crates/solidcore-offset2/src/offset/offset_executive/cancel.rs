@@ -8,7 +8,7 @@
 //! Upstream: none (regularized inner offsets).
 //! Deviations: no recursion or retries; each planar boolean runs the existing
 //! kernel pipeline.
-pub use ::solidcore_offset1::offset::offset_executive::cancel::*;
+pub(crate) use ::solidcore_offset1::offset::offset_executive::cancel::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

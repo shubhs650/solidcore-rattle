@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Actual target/intermediate topology and pseudo-curve bindings for insertion.
-pub use ::solidcore_blend1::blend::fillet_executive::session::insertion::geometry::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::insertion::geometry::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

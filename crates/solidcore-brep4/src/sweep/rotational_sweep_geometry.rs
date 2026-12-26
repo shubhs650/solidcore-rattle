@@ -79,7 +79,7 @@
 //!   edge tolerance too. An end only within a closed path's corner band is not moved:
 //!   the band's corner keeps [`cover_axis_chords`]. Not upstream.
 //! - **Recursion.** None.
-pub use ::solidcore_brep3::sweep::rotational_sweep_geometry::*;
+pub(crate) use ::solidcore_brep3::sweep::rotational_sweep_geometry::*;
 use crate::methods::*;
 
 use crate::curve::curve::p8::CurveIntersectOptions;

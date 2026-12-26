@@ -1,7 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::plane::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry8::surface::plane::p1::*;
+pub(crate) use ::solidcore_geometry4::surface::plane::p1::*;
+pub(crate) use ::solidcore_geometry5::surface::plane::p1::*;
+pub(crate) use ::solidcore_geometry6::surface::plane::p1::*;
+pub(crate) use ::solidcore_geometry8::surface::plane::p1::*;
 use crate::methods::*;
 
 use std::borrow::Cow;

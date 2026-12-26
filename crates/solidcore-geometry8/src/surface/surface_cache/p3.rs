@@ -104,7 +104,8 @@
 //!   (`GetDomainWithContinuity`, `LiftCurve`, `FindBoundaryStartPoints`) read that memo
 //!   instead of a cache's arrays, which stay empty until the tree is built, as
 //!   upstream's.
-pub use ::solidcore_geometry6::surface::surface_cache::p3::*;
+pub(crate) use ::solidcore_geometry4::surface::surface_cache::p3::*;
+pub(crate) use ::solidcore_geometry6::surface::surface_cache::p3::*;
 use crate::methods::*;
 
 use crate::error::surface::SurfaceFailure;

@@ -74,7 +74,8 @@
 //! neither condition fails.
 //!
 //! [`FilletCorner::setback`]: crate::blend::fillet_corner::p3::FilletCorner::setback
-pub use ::solidcore_blend3::blend::blend_corner::setback::*;
+pub(crate) use ::solidcore_blend2::blend::blend_corner::setback::*;
+pub(crate) use ::solidcore_blend3::blend::blend_corner::setback::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

@@ -32,6 +32,6 @@ pub use solidcore_record::curve_query::{
 };
 
 /// Which end of a curve a blend meets, and how ([`blend_curve`]).
-pub use solidcore::curve::blend::{Contact, End};
+pub(crate) use solidcore::curve::blend::{Contact, End};
 
-pub use solidcore::curve::stretch::Stretch;
+pub(crate) use solidcore::curve::stretch::Stretch;

@@ -30,7 +30,7 @@
 //! and surfaces into them and builds the faces' forms on the same arcs.
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // NaN-refusing tests
-#![allow(clippy::type_complexity)]pub use ::solidcore_base::eval::form::*;
+#![allow(clippy::type_complexity)]pub(crate) use ::solidcore_base::eval::form::*;
  // knots with weighted arc points
 
 use super::geometry::{Curve, Frame, Surface};
@@ -42,7 +42,7 @@ use crate::math::Vec3;
 use cad_geom::forms::{self, arcs, arcs_between, on_quarter_line, params, quarter_of, quarters};
 use std::f64::consts::{FRAC_PI_2, TAU};
 
-pub use cad_geom::forms::{angle, param};
+pub(crate) use cad_geom::forms::{angle, param};
 
 /// Rounding room on an angle at a quarter's end.
 const SLACK: f64 = 1e-12;

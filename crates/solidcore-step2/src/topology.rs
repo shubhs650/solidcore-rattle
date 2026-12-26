@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_step1::topology::*;
+pub(crate) use ::solidcore_step1::topology::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -11,7 +11,7 @@ use std::cell::OnceCell;
 use std::collections::{HashMap, HashSet};
 use std::f64::consts::TAU;
 
-pub use crate::assembly::Solid;
+pub(crate) use crate::assembly::Solid;
 use crate::assembly::{
     Assembly, Bound, EdgeB, Kind, MAX_SPLINE_DEGREE, MAX_SPLINE_POINTS, MAX_TOLERANCE, VERTEX_GAP_MARGIN, index, reverse, spline_curve,
     spline_surface, transposed, unsupported, v3,

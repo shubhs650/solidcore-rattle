@@ -93,7 +93,8 @@
 //!   ([`crate::topology::Edge::vertices`], `Face::shell`, ..., which topology edits
 //!   inside the merge do not maintain) rewritten from its use links by
 //!   [`Brep::refresh_cached_topology`]; nothing else changes.
-pub use ::solidcore_brep6::boolean::api_brep::*;
+pub(crate) use ::solidcore_brep5::boolean::api_brep::*;
+pub(crate) use ::solidcore_brep6::boolean::api_brep::*;
 use crate::methods::*;
 
 use crate::boolean::merge::MergeOptions;
@@ -107,7 +108,7 @@ use crate::topology::brep::p2::CopyNotifyState;
 use crate::topology::{Brep, EdgeId};
 
 /// The planar 2D boolean operations of [`boolean_2d`] (`Sm2DBooleanOperationType`).
-pub use crate::primitive::primitive_creation::p1::Boolean2d;
+pub(crate) use crate::primitive::primitive_creation::p1::Boolean2d;
 
 /// The outcome of [`boolean_with_curves`].
 #[derive(Debug)]
@@ -120,7 +121,7 @@ pub struct BooleanWithCurves {
 }
 
 /// The outputs of [`boolean_lists`].
-pub use crate::boolean::merge::p3::BooleanListsResult;
+pub(crate) use crate::boolean::merge::p3::BooleanListsResult;
 
 /// The edges to glue, `(surviving, to_delete, orientation)`: in each bucket of edges that
 /// share their vertices (indices into `touches`), each edge not yet glued away keeps every

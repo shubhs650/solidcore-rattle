@@ -38,7 +38,7 @@
 //!   new size below `SM_BIG_ULONG`; so does the port.
 //! - `SM_ASSERT_VALID` is not ported.
 //! - **Recursion.** None.
-pub use ::solidcore_brep5::topology::api_files::*;
+pub(crate) use ::solidcore_brep5::topology::api_files::*;
 use crate::methods::*;
 
 use crate::error::topology::TopologyFailure;

@@ -39,7 +39,12 @@
 //! `Vec` (cyclically). The low-level `add_*_record` and `*_mut` accessors are the
 //! friend writes of `SmBrepConstructor`: they link records without validation (a
 //! B-rep graph is cyclic, so a record may name ids added later).
-pub use ::solidcore_geometry5::topology::*;
+pub(crate) use ::solidcore_base::topology::*;
+pub(crate) use ::solidcore_geom::topology::*;
+pub(crate) use ::solidcore_geometry1::topology::*;
+pub(crate) use ::solidcore_geometry3::topology::*;
+pub(crate) use ::solidcore_geometry4::topology::*;
+pub(crate) use ::solidcore_geometry5::topology::*;
 
 pub mod brep;
 pub mod edge;
@@ -52,7 +57,7 @@ pub mod shell;
 pub mod vertex;
 pub mod vertexuse;
 
-pub use ids::{
+pub(crate) use ids::{
     ArenaId, BrepId, EdgeId, EdgeuseId, FaceId, FaceuseId, LoopId, LoopuseId, RegionId, ShellId,
     VertexId, VertexuseId,
 };

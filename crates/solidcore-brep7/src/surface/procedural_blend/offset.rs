@@ -40,7 +40,9 @@
 //! Not upstream. Deviations: none (no upstream counterpart). No recursion: a support that
 //! is itself a blend is offset by its own kind's offset, which comes back here once, at
 //! most [`super::BLEND_MAX_DEPTH`] deep.
-pub use ::solidcore_geometry10::surface::procedural_blend::offset::*;
+pub(crate) use ::solidcore_geometry5::surface::procedural_blend::offset::*;
+pub(crate) use ::solidcore_geometry7::surface::procedural_blend::offset::*;
+pub(crate) use ::solidcore_geometry10::surface::procedural_blend::offset::*;
 use crate::methods::*;
 
 use super::exact::ExactRound;

@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_drop_lib::cylinder_section` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::intersect::surface_drop_lib::cylinder_section::*;
+pub(crate) use ::solidcore_geometry3::intersect::surface_drop_lib::cylinder_section::*;
+pub(crate) use ::solidcore_geometry6::intersect::surface_drop_lib::cylinder_section::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

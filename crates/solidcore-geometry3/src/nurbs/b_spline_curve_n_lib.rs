@@ -129,7 +129,7 @@
 //!   `ScaleKnotVector`'s `N_CrvReparam`, `CreateHelixSegment`'s `Transform`, the
 //!   evaluations of `SetIntersectionCurveThroughPoint` (a failed one leaves upstream's
 //!   default-constructed vectors, [`Vec3::UNDEF`]).
-pub use ::solidcore_geom::nurbs::b_spline_curve_n_lib::*;
+pub(crate) use ::solidcore_geom::nurbs::b_spline_curve_n_lib::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::error::nurbs::BSplineFailure;

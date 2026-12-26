@@ -119,10 +119,10 @@
 //!   round after the first that leaves some span unmeasured, the round is refused. No
 //!   recursion.
 //! - **Not ported.** `Dump` and the `SM_DEBUG_CODE` drawing blocks; `SM_ASSERT`s.
-pub use ::solidcore_blend1::blend::fillet_intersector::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_intersector::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
-pub use skin_bound::round_within_radius;
+pub(crate) use skin_bound::round_within_radius;
 
 use crate::blend::fillet_custom_solver::offset_evaluate_1st;
 use crate::blend::fillet_geom::p1::{set_rail_curve, FilletBrep, FilletGeomId};
@@ -192,7 +192,7 @@ fn section_rails<S: FilletSolverOps>(
 
 /// The filleting status `SmFilStatus` is unit `blend.fillet_geom_p1`'s
 /// [`FilStatus`] (one type per class).
-pub use crate::blend::fillet_geom::p1::FilStatus;
+pub(crate) use crate::blend::fillet_geom::p1::FilStatus;
 
 /// The fillet solver as `SmFilletIntersector` uses it (`SmFilletSolver& m_rFilletSolver`
 /// and the objects reached through it): an interface CO-PORTED for units

@@ -15,7 +15,7 @@
 //! function reads them). The bounding box upstream computes of the profile B-rep and
 //! never reads is not computed. Faces are built over an arena-only notification store.
 //! No recursion.
-pub use ::solidcore_brep5::primitive::primitive_creation::p1::offset_profile::*;
+pub(crate) use ::solidcore_brep5::primitive::primitive_creation::p1::offset_profile::*;
 use crate::methods::*;
 
 use super::primitives::{new_brep, planar_faces};

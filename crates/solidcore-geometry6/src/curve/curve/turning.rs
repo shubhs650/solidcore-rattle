@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::turning` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::curve::curve::turning::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::turning::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::curve::curve::p2::{Curve, CurveKind};

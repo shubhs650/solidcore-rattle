@@ -32,7 +32,7 @@
 //! - **Recursion.** Before a surface in a volume checks its base surface, its whole
 //!   owned geometry is checked to nest at most `MAX_GEOMETRY_NESTING` deep
 //!   ([`check_geometry_nesting`]), which bounds the surface recursion.
-pub use ::solidcore_geometry2::surface::surface::assert_valid::wrapped::*;
+pub(crate) use ::solidcore_geometry2::surface::surface::assert_valid::wrapped::*;
 use crate::methods::*;
 
 use super::{Reporter, UNDEF};

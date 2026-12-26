@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::curve_bounded_surface` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::surface::curve_bounded_surface::*;
+pub use ::solidcore_geometry6::surface::curve_bounded_surface::*;
+pub use ::solidcore_geometry8::surface::curve_bounded_surface::*;
 pub use ::solidcore_geometry9::surface::curve_bounded_surface::*;
 
 use crate::curve::curve::Curve;

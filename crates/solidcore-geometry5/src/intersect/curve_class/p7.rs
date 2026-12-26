@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p7` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::intersect::curve_class::p7::*;
+pub(crate) use ::solidcore_geometry4::intersect::curve_class::p7::*;
 
 use std::borrow::Cow;
 

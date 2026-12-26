@@ -30,7 +30,9 @@
 //! certified span. Its longitude test takes the sphere's frame axes as exact
 //! (point intervals); the net is built from that frame, and a span the test decides by a
 //! margin below the frame's rounding is one passing within rounding of the axis (ARGUED).
-pub use ::solidcore_geometry7::intersect::surface_intersector::sphere_span::*;
+pub(crate) use ::solidcore_base::intersect::surface_intersector::sphere_span::*;
+pub(crate) use ::solidcore_geometry5::intersect::surface_intersector::sphere_span::*;
+pub(crate) use ::solidcore_geometry7::intersect::surface_intersector::sphere_span::*;
 use crate::methods::*;
 
 use std::collections::VecDeque;

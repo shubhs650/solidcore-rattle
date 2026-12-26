@@ -1,8 +1,15 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::procedural_blend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::surface::procedural_blend::*;
+pub(crate) use ::solidcore_base::surface::procedural_blend::*;
+pub(crate) use ::solidcore_geometry1::surface::procedural_blend::*;
+pub(crate) use ::solidcore_geometry2::surface::procedural_blend::*;
+pub(crate) use ::solidcore_geometry4::surface::procedural_blend::*;
 
+pub(crate) mod bead {
+    pub(crate) use ::solidcore_base::surface::procedural_blend::bead::*;
+    pub(crate) use ::solidcore_geometry2::surface::procedural_blend::bead::*;
+}
 pub mod convert;
 pub mod offset;
 

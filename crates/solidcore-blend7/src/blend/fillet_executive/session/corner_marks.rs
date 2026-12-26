@@ -18,7 +18,7 @@
 //! store (keyed by the intermediate faces, then by the target copies the merge makes,
 //! as the fork's attributes travel with the copy); [`FilletSession::corner_patch_faces`]
 //! reads them from the target faces, and they go with the session. No recursion.
-pub use ::solidcore_blend5::blend::fillet_executive::session::corner_marks::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::corner_marks::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

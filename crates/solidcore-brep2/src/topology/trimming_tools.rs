@@ -113,7 +113,7 @@
 //!   `RecreateUVTrimCurves`, `RedropUVTrimCurves`, the `SmBrep` overloads,
 //!   `TrimSurfaceWithParameterSpaceCurves`, `IsIsoCurve(curve, surface, ...)`) are not
 //!   reached by in-scope code (the port's call graph) and are not ported.
-pub use ::solidcore_brep1::topology::trimming_tools::*;
+pub(crate) use ::solidcore_brep1::topology::trimming_tools::*;
 use crate::methods::*;
 
 pub mod curve_loops;

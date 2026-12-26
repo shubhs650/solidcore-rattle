@@ -13,7 +13,8 @@
 //! | `SessionObjects::holds_its_law` (private)   | `sm_HoldsItsLaw`                          |
 //!
 //! Deviations: none.
-pub use ::solidcore_blend3::blend::fillet_executive::session::cliff_overflow::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::cliff_overflow::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::cliff_overflow::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

@@ -16,5 +16,5 @@ use solidcore_record::brep::{
 };
 use crate::{Error, Result};
 
-pub use solidcore::sweep::swept_volume::moves::Moves;
-pub use solidcore::sweep::swept_volume::Motion;
+pub(crate) use solidcore::sweep::swept_volume::moves::Moves;
+pub(crate) use solidcore::sweep::swept_volume::Motion;

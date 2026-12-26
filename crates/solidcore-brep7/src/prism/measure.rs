@@ -29,7 +29,7 @@
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)]pub use ::solidcore_brep5::prism::measure::*;
+#![allow(clippy::neg_cmp_op_on_partial_ord)]pub(crate) use ::solidcore_brep5::prism::measure::*;
 use crate::methods::*;
  // NaN-refusing tests, kept as written
 

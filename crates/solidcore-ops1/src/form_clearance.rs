@@ -10,4 +10,4 @@ use solidcore_convert::{record_vec3, vec3};
 use solidcore_record::Vec3;
 use crate::Result;
 
-pub use kernel::{raise::Raises, Answer, Want, Why, MAX_LOOKS};
+pub(crate) use kernel::{raise::Raises, Answer, Want, Why, MAX_LOOKS};

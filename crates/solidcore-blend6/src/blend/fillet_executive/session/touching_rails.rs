@@ -24,7 +24,7 @@
 //!
 //! Deviations: none (not ported). The loops are over the session's rails, pairwise; there
 //! is no recursion.
-pub use ::solidcore_blend2::blend::fillet_executive::session::touching_rails::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::touching_rails::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

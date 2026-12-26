@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Corner insertion on the same retained intersector and bodies as geometry insertion.
-pub use ::solidcore_blend2::blend::fillet_executive::session::insertion::corner::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::corner::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

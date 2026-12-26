@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_drop_lib::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_base::intersect::surface_drop_lib::p1::*;
+pub(crate) use ::solidcore_base::intersect::surface_drop_lib::p1::*;
 
 use crate::curve::hermite_curve::HermiteCurve;
 use crate::error::intersect::IntersectFailure;
@@ -29,11 +29,11 @@ use crate::surface::surface::p2::{
 pub const BIG_ULONG: i32 = 99_999_999;
 
 /// `SM_SUCCESS` (`SmMessages.h`).
-pub use crate::error::SM_SUCCESS;
+pub(crate) use crate::error::SM_SUCCESS;
 
 /// `SM_ERR_OUTSIDE_OF_DOMAIN` (`SmMessages.h`): `CheckSeamJump` cannot snap a seam
 /// jump within tolerance.
-pub use crate::error::SM_ERR_OUTSIDE_OF_DOMAIN;
+pub(crate) use crate::error::SM_ERR_OUTSIDE_OF_DOMAIN;
 
 pub const OP_SEAM: &str = "intersect::surface_drop_lib::DropPt::check_seam_jump";
 pub const OP_FIX_CURVES: &str = "intersect::surface_drop_lib::fix_boundary_curves";

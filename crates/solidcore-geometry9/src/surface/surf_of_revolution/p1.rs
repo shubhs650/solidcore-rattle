@@ -120,7 +120,9 @@
 //!   upstream leaves unwritten (no non-degenerate iso curve, no second plane) are
 //!   `None`. With parallel iso planes `smgu_IntersectTwoPlanes` writes no line, so the
 //!   common-axis test keeps comparing the last line found, as upstream.
-pub use ::solidcore_geometry8::surface::surf_of_revolution::p1::*;
+pub(crate) use ::solidcore_geometry4::surface::surf_of_revolution::p1::*;
+pub(crate) use ::solidcore_geometry6::surface::surf_of_revolution::p1::*;
+pub(crate) use ::solidcore_geometry8::surface::surf_of_revolution::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::p7::PropertyAnalysisOptions;

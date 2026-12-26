@@ -160,7 +160,13 @@
 //!   and tests first the vertices a box search finds near the point (all of them
 //!   when none of those is at it).
 //! - No recursion.
-pub use ::solidcore_brep5::query::face::p2::*;
+pub(crate) use ::solidcore_geometry3::query::face::p2::*;
+pub(crate) use ::solidcore_geometry4::query::face::p2::*;
+pub(crate) use ::solidcore_geometry6::query::face::p2::*;
+pub(crate) use ::solidcore_geometry8::query::face::p2::*;
+pub(crate) use ::solidcore_brep1::query::face::p2::*;
+pub(crate) use ::solidcore_brep3::query::face::p2::*;
+pub(crate) use ::solidcore_brep5::query::face::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

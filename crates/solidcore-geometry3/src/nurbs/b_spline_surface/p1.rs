@@ -126,7 +126,7 @@
 //!   `IsSingularity`. Errors and unported prerequisites of these calls propagate.
 //!   `IsDegenerateCurve` runs the `SmSurface` base body on a copy of the B-spline
 //!   wrapped as a `Surface` (without owner).
-pub use ::solidcore_base::nurbs::b_spline_surface::p1::*;
+pub(crate) use ::solidcore_base::nurbs::b_spline_surface::p1::*;
 
 use crate::error::nurbs::BSplineFailure;
 use crate::surface::surface_point_solve::cell_index::CellIndex;

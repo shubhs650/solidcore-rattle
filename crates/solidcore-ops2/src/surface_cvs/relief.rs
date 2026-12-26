@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface_cvs::relief` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::surface_cvs::relief::*;
+pub(crate) use ::solidcore_ops1::surface_cvs::relief::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -9,7 +9,7 @@ use ::solidcore::methods::*;
 use solidcore::nurbs::b_spline_surface::BSplineSurface;
 use solidcore::query::moved_face::moved_face_meets;
 use solidcore::surface::cylinder_circle::Cylinder;
-pub use solidcore::surface::relief_field::MIN_SPANS;
+pub(crate) use solidcore::surface::relief_field::MIN_SPANS;
 use solidcore::surface::relief_field::{
     outline, relief, Ground, Outline, OutlineSide, Relief, ReliefBase, ReliefFit,
 };

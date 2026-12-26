@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::taylor_model` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry1::blend::fillet_section::taylor_model::*;
 pub use ::solidcore_geometry2::blend::fillet_section::taylor_model::*;
 
 use core::ops::{Add, Div, Mul, Sub};

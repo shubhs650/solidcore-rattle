@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::edgeuse::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::topology::edgeuse::p1::*;
+pub(crate) use ::solidcore_geometry4::topology::edgeuse::p1::*;
+pub(crate) use ::solidcore_geometry6::topology::edgeuse::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

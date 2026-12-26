@@ -12,9 +12,9 @@
 //! Wallner et al., Self-Intersections of Offset Curves and Surfaces (2001).
 //! Deviations: new construction. Interval inverses use at most 48 contractions;
 //! family subdivision uses at most 4096 cells and depth 32, without recursion.
-pub use ::solidcore_geometry1::surface::procedural_sweep::section_order::*;
+pub(crate) use ::solidcore_geometry1::surface::procedural_sweep::section_order::*;
 
-pub use cylinder_slab::{slab_cylinder_band, CylinderSlab};
+pub(crate) use cylinder_slab::{slab_cylinder_band, CylinderSlab};
 
 use super::screw_offset::ScrewOffsetSection;
 use crate::blend::fillet_section::interval::box3::{

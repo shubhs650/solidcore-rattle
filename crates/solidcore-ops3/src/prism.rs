@@ -17,7 +17,8 @@
 
 // The range tests refuse NaN by negation (`!(x > y)`), kept as written.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
-pub use ::solidcore_ops2::prism::*;
+pub(crate) use ::solidcore_ops1::prism::*;
+pub(crate) use ::solidcore_ops2::prism::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -40,11 +41,11 @@ use solidcore_record::{
     BoundaryLoop, InputBoundary, Loop2, Plane, Region2, RegionWithHistory, Seg2, Vec2, Vec3,
 };
 
-pub use solidcore::error::fill::{FillFailure, FillSide};
-pub use solidcore::prism::fill::{Contour, FillNote, FillOptions};
-pub use solidcore::prism::measure::Interval;
-pub use solidcore::prism::placement::LoopPlacement;
-pub use solidcore::prism::profile::ProfileRefusal;
+pub(crate) use solidcore::error::fill::{FillFailure, FillSide};
+pub(crate) use solidcore::prism::fill::{Contour, FillNote, FillOptions};
+pub(crate) use solidcore::prism::measure::Interval;
+pub(crate) use solidcore::prism::placement::LoopPlacement;
+pub(crate) use solidcore::prism::profile::ProfileRefusal;
 
 use crate::body::Contract;
 use crate::body::{finish, Body, Expect};
@@ -967,7 +968,7 @@ pub fn prism_equivalent(a: &Body, b: &Body) -> Result<Option<bool>> {
     })
 }
 
-pub use solidcore_record::projection::{PlanarPiece, PlanarSpline};
+pub(crate) use solidcore_record::projection::{PlanarPiece, PlanarSpline};
 
 /// Record edges `edges` of `body` in `plane`'s coordinates, exactly ([`read::planar_edges`]):
 /// lines, circular arcs, single free-form segments, and a free-form curve of several spans as the

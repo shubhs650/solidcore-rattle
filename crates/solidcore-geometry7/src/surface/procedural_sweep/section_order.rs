@@ -1,9 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::procedural_sweep::section_order` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::procedural_sweep::section_order::*;
+pub(crate) use ::solidcore_geometry1::surface::procedural_sweep::section_order::*;
+pub(crate) use ::solidcore_geometry5::surface::procedural_sweep::section_order::*;
 
-pub use cylinder_slab::{slab_cylinder_band, CylinderSlab};
+pub(crate) use cylinder_slab::{slab_cylinder_band, CylinderSlab};
 
 use super::screw_offset::ScrewOffsetSection;
 use crate::blend::fillet_section::interval::box3::{

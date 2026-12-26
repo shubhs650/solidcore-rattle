@@ -76,7 +76,7 @@
 //!   (`dSurfaceExtensionFactor < 0`) is [`SolidError::InvalidInput`] before
 //!   `CreateExtendedSurface`, where upstream never returns
 //!   (HANG-18).
-pub use ::solidcore_brep1::topology::brep::p2::*;
+pub(crate) use ::solidcore_brep1::topology::brep::p2::*;
 use crate::methods::*;
 
 use std::collections::BTreeMap;

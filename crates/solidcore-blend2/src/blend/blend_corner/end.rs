@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner::end` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend1::blend::blend_corner::end::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::end::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 use super::{

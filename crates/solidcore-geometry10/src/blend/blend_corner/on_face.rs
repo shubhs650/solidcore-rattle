@@ -26,7 +26,8 @@
 //!
 //! Deviations: no recursion: the pairs are kept on an explicit stack, each piece halved at
 //! most [`DEPTH`] times, at most [`PAIRS`] pairs per curve and piece list.
-pub use ::solidcore_geometry7::blend::blend_corner::on_face::*;
+pub(crate) use ::solidcore_geometry5::blend::blend_corner::on_face::*;
+pub(crate) use ::solidcore_geometry7::blend::blend_corner::on_face::*;
 use crate::methods::*;
 
 use std::borrow::Cow;

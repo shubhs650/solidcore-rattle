@@ -28,7 +28,7 @@
 //! ([`offsets_of_blends`]).
 //!
 //! Deviations: none (not upstream). No recursion.
-pub use ::solidcore_geometry1::blend::definition_check::*;
+pub(crate) use ::solidcore_geometry1::blend::definition_check::*;
 
 use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendTurn};
 use crate::error::{EntityRef, Result, SolidError};

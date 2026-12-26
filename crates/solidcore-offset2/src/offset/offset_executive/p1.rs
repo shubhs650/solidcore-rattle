@@ -98,7 +98,7 @@
 //! net, but beside its seam).
 //!
 //! Cancellation: `replace_implicit_offsets` polls the kernel's cancel token (#2136, #2372) per face and inside each surface offset.
-pub use ::solidcore_offset1::offset::offset_executive::p1::*;
+pub(crate) use ::solidcore_offset1::offset::offset_executive::p1::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

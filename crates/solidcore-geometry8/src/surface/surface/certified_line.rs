@@ -2,7 +2,9 @@
 //! What `surface::surface::certified_line` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_geometry6::surface::surface::certified_line::*;
+pub(crate) use ::solidcore_base::surface::surface::certified_line::*;
+pub(crate) use ::solidcore_geometry2::surface::surface::certified_line::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::certified_line::*;
 use crate::methods::*;
  // NaN-refusing tests
 

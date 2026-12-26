@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface_cvs` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_ops1::surface_cvs::*;
+pub use ::solidcore_ops2::surface_cvs::*;
+pub use ::solidcore_ops4::surface_cvs::*;
 pub use ::solidcore_ops6::surface_cvs::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
@@ -51,6 +54,12 @@ use crate::surface::{record, sheet_starting};
 use crate::sweep::coord_ok;
 use crate::{Error, Result};
 use solidcore::surface::side::BoxSide;
+pub mod relief {
+    pub use ::solidcore_ops1::surface_cvs::relief::*;
+    pub use ::solidcore_ops2::surface_cvs::relief::*;
+    pub use ::solidcore_ops4::surface_cvs::relief::*;
+    pub use solidcore::surface::relief_field::MIN_SPANS;
+}
 pub use edit::{
     edit_faces, EdgeEdited, EdgeKind, EditLimits, EditRefusal, EditReport, FaceEdited, FaceRebuild,
     NetShape, EDIT_MAX_SAMPLES,

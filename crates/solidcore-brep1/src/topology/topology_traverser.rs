@@ -41,7 +41,7 @@
 //! (tangency-labs/smlib@69c5198), used by `SmBrep::TestClosureSplitRegion` in place of
 //! `ClosureTraversal` (WR-584). Its `std::unordered_map` side table becomes a vector indexed by face-use
 //! arena slot (lookups only, as the fork; no iteration).
-pub use ::solidcore_geometry7::topology::topology_traverser::*;
+pub(crate) use ::solidcore_geometry7::topology::topology_traverser::*;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet, VecDeque};
 

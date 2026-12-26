@@ -63,7 +63,7 @@
 //!   ([`DatabaseReader::ensure_available`]); [`CurveBoundedSurface::write_to_db`] bounds
 //!   nested basis and boundary writes by
 //!   [`MAX_GEOMETRY_NESTING`](crate::surface::surface::p2::MAX_GEOMETRY_NESTING).
-pub use ::solidcore_geometry4::surface::curve_bounded_surface::*;
+pub(crate) use ::solidcore_geometry4::surface::curve_bounded_surface::*;
 
 use crate::curve::curve::Curve;
 use crate::error::{Result, SolidError};

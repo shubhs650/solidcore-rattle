@@ -5,7 +5,7 @@
 //! The list links themselves (`m_pListOwner`, `m_pNext`, `m_pLast`) live in each
 //! member's [`Topology`] record; this module edits them through a [`TopologyRecords`]
 //! store, exactly as the friend class edits them upstream.
-pub use ::solidcore_geometry1::topology::proto_topology::p1::owning_topology::*;
+pub(crate) use ::solidcore_geometry1::topology::proto_topology::p1::owning_topology::*;
 
 use std::collections::BTreeSet;
 

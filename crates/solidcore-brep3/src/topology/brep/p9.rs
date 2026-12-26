@@ -56,7 +56,7 @@
 //! Each inner loop it goes on to classify adds one to
 //! [`WorkCounters::loops_classified`](crate::kernel::WorkCounters::loops_classified)
 //! (the fork's work count, tangency-labs/smlib@edf7414); it changes no result.
-pub use ::solidcore_brep2::topology::brep::p9::*;
+pub(crate) use ::solidcore_brep2::topology::brep::p9::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

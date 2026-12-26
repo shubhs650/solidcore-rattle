@@ -2,6 +2,14 @@
 //! What `prism::profile` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub use ::solidcore_base::prism::profile::*;
+pub use ::solidcore_geometry2::prism::profile::*;
+pub use ::solidcore_geometry3::prism::profile::*;
+pub use ::solidcore_geometry4::prism::profile::*;
+pub use ::solidcore_geometry5::prism::profile::*;
+pub use ::solidcore_geometry6::prism::profile::*;
+pub use ::solidcore_geometry7::prism::profile::*;
+pub use ::solidcore_geometry9::prism::profile::*;
 pub use ::solidcore_geometry10::prism::profile::*;
  // NaN-refusing tests, kept as written
 

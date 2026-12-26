@@ -64,7 +64,9 @@
 //!   An orient map is read back as its transform alone, so it is written as a
 //!   transform without maps of its own.
 //! - **Contexts** and `bCalcGeometric` (unused by the ported simple maps) are dropped.
-pub use ::solidcore_geometry8::surface::volume::p2::*;
+pub(crate) use ::solidcore_geometry4::surface::volume::p2::*;
+pub(crate) use ::solidcore_geometry5::surface::volume::p2::*;
+pub(crate) use ::solidcore_geometry8::surface::volume::p2::*;
 use crate::methods::*;
 
 use crate::error::surface::SurfaceFailure;

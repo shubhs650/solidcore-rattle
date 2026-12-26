@@ -71,7 +71,8 @@
 //! curve exists the two give the same result, bit for bit. The surface continuation of
 //! `Unclamped` is still toggled on the surface's own flags for the integration, through a
 //! shared reference, and restored.
-pub use ::solidcore_brep3::mass::integrator::properties::*;
+pub(crate) use ::solidcore_brep1::mass::integrator::properties::*;
+pub(crate) use ::solidcore_brep3::mass::integrator::properties::*;
 use crate::methods::*;
 use super::{OdeIntegrator, OdeOptions};
 use crate::curve::curve::Curve;

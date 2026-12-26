@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::datum::curve` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::geom::datum::curve::*;
+pub use ::solidcore_geometry5::geom::datum::curve::*;
 pub use ::solidcore_geometry10::geom::datum::curve::*;
 
 use super::{unit_or_no_direction, Circle, DatumFailure, Line, Tolerances};

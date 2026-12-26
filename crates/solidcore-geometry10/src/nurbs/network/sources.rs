@@ -20,7 +20,8 @@
 //! ([`curve_from_parameters`]), except a traced intersection curve, which the kernel cannot make
 //! from its numbers: that one is evaluated by its definition ([`CurveEval`]), as the SolidCraft
 //! copy evaluated every edge. No recursion.
-pub use ::solidcore_geometry7::nurbs::network::sources::*;
+pub(crate) use ::solidcore_geometry5::nurbs::network::sources::*;
+pub(crate) use ::solidcore_geometry7::nurbs::network::sources::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve as KCurve, CurveKind};

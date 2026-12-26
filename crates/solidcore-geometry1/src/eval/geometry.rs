@@ -5,7 +5,7 @@
 //!
 //! The record's kinds (`solidcore-record`) become these, and these the record's, in
 //! `solidcore-convert`.
-pub use ::solidcore_geom::eval::geometry::*;
+pub(crate) use ::solidcore_geom::eval::geometry::*;
 
 use super::spline::{basis_check, nl_curve2};
 use crate::nurbs::knots::Side;

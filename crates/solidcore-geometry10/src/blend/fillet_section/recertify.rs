@@ -42,7 +42,9 @@
 //! ([`super::wall_plane::closed_form_distance`]), tried first.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry7::blend::fillet_section::recertify::*;
+pub(crate) use ::solidcore_geometry3::blend::fillet_section::recertify::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_section::recertify::*;
+pub(crate) use ::solidcore_geometry7::blend::fillet_section::recertify::*;
 use crate::methods::*;
 
 use crate::math::det;

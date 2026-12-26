@@ -61,7 +61,7 @@
 
 // The range tests are NaN-safe negations (`!(x > y)`), as `sweep::screw`'s.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
-pub use ::solidcore_geometry1::surface::procedural_sweep::*;
+pub(crate) use ::solidcore_geometry1::surface::procedural_sweep::*;
 
 use crate::math::det;
 use std::f64::consts::TAU;

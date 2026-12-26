@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::sphere` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::surface::sphere::*;
+pub(crate) use ::solidcore_geometry4::surface::sphere::*;
 
 use crate::curve::curve::{Curve, CurveKind};
 use crate::curve::ellipse::{Ellipse, EllipseOptions};

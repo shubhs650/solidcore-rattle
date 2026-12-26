@@ -4,6 +4,7 @@ load("@rattle//bazel:rules.bzl", "rattle_library")
 rattle_library(
     name = "solidcore_blend1",
     const_eval = True,
+    sliced = True,
     crate_edition = "2021",
     crate_env = {
         "CARGO_MANIFEST_DIR": "crates/solidcore-blend1",

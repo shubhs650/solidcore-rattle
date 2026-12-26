@@ -112,7 +112,8 @@
 //! - `GetShells` dedups with a shell mark record local to the call (upstream marks the
 //!   `SmShell` objects); `SetRegionIsVoidFlagsForNestedSolids` bounds its shell queue at
 //!   `4 * shells + 16` passes.
-pub use ::solidcore_geometry6::topology::brep::p1::*;
+pub(crate) use ::solidcore_geometry4::topology::brep::p1::*;
+pub(crate) use ::solidcore_geometry6::topology::brep::p1::*;
 use crate::methods::*;
 
 use std::collections::BTreeMap;

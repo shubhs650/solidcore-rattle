@@ -82,7 +82,8 @@
 //! piece that a plane, cylinder, sphere or extrusion holds within the band, and two
 //! surfaces with a normal cone (`Surface::normal_cone_in_ball`); every other pair is
 //! intersected as upstream does.
-pub use ::solidcore_brep5::boolean::topology_intersector::coincident_strip::*;
+pub(crate) use ::solidcore_brep4::boolean::topology_intersector::coincident_strip::*;
+pub(crate) use ::solidcore_brep5::boolean::topology_intersector::coincident_strip::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

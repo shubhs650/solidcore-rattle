@@ -13,7 +13,7 @@
 //! very same one.
 //!
 //! Not upstream. No recursion.
-pub use ::solidcore_blend2::blend::fillet_corner::topology::nx1_end::reach::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::nx1_end::reach::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

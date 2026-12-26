@@ -1,24 +1,273 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend4::blend::*;
+pub(crate) use ::solidcore_blend1::blend::*;
+pub(crate) use ::solidcore_blend2::blend::*;
+pub(crate) use ::solidcore_blend3::blend::*;
+pub(crate) use ::solidcore_blend4::blend::*;
 
 pub mod blend_corner;
+pub(crate) mod blend_refusal {
+    pub(crate) use ::solidcore_blend1::blend::blend_refusal::*;
+    pub(crate) use crate::error::blend::BlendRefusal;
+    pub(crate) use crate::error::blend::SetbackTooLongWhy;
+    pub(crate) use crate::error::blend::SetbackTooShortWhy;
+    pub(crate) use crate::error::blend::SetbackUncertifiedWhy;
+    pub(crate) use crate::topology::edge::NotBlendable;
+}
 pub mod bore_cone;
-pub use solidcore_kernel::blend::blend_setback;
+pub(crate) use solidcore_kernel::blend::blend_setback;
 pub mod consume;
-pub use solidcore_kernel::blend::definition_check;
+pub(crate) use solidcore_kernel::blend::definition_check;
 pub mod exact_round;
-pub use solidcore_kernel::blend::fillet_classification;
-pub use solidcore_kernel::blend::fillet_cliff_overflow;
+pub(crate) mod feature_executive {
+    pub(crate) use ::solidcore_blend1::blend::feature_executive::*;
+    pub(crate) use ::solidcore_blend2::blend::feature_executive::*;
+    pub(crate) use ::solidcore_blend3::blend::feature_executive::*;
+    pub(crate) use ::solidcore_blend4::blend::feature_executive::*;
+}
+pub(crate) use solidcore_kernel::blend::fillet_classification;
+pub(crate) use solidcore_kernel::blend::fillet_cliff_overflow;
+pub(crate) mod fillet_corner {
+    pub(crate) use ::solidcore_blend1::blend::fillet_corner::*;
+    pub(crate) use ::solidcore_blend2::blend::fillet_corner::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_corner::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_corner::*;
+    pub(crate) mod p1 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_corner::p1::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_corner::p1::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_corner::p1::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_corner::p1::*;
+        pub(crate) use crate::blend::fillet_corner::g1::test_g1_continuity;
+        pub(crate) use crate::blend::fillet_corner::g1::NULL_DEREF;
+    }
+    pub(crate) mod p2 {
+        pub(crate) use ::solidcore_blend2::blend::fillet_corner::p2::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_corner::p2::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_corner::p2::*;
+    }
+    pub(crate) mod p3 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_corner::p3::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_corner::p3::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_corner::p3::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_corner::p3::*;
+        pub(crate) use crate::blend::ids::FilletCornerKind;
+    }
+    pub(crate) mod topology {
+        pub(crate) use ::solidcore_blend1::blend::fillet_corner::topology::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_corner::topology::*;
+        pub(crate) mod ball {
+            pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::ball::*;
+            pub(crate) use ::solidcore_blend4::blend::fillet_corner::topology::ball::*;
+        }
+        pub(crate) mod closed_turn {
+            pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::closed_turn::*;
+            pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::closed_turn::*;
+            pub(crate) use ::solidcore_blend4::blend::fillet_corner::topology::closed_turn::*;
+        }
+        pub(crate) mod concave_4x2 {
+            pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::concave_4x2::*;
+            pub(crate) use ::solidcore_blend4::blend::fillet_corner::topology::concave_4x2::*;
+        }
+        pub(crate) mod end_corners {
+            pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::end_corners::*;
+            pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::end_corners::*;
+            pub(crate) use ::solidcore_blend4::blend::fillet_corner::topology::end_corners::*;
+        }
+        pub(crate) mod end_smooth {
+            pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::end_smooth::*;
+            pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::end_smooth::*;
+        }
+        pub(crate) mod mixed {
+            pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::mixed::*;
+            pub(crate) use ::solidcore_blend4::blend::fillet_corner::topology::mixed::*;
+        }
+        pub(crate) mod swept_turn {
+            pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::swept_turn::*;
+            pub(crate) use ::solidcore_blend4::blend::fillet_corner::topology::swept_turn::*;
+        }
+        pub(crate) mod nx1_end {
+            pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::nx1_end::*;
+            pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::nx1_end::*;
+            pub(crate) use ::solidcore_blend4::blend::fillet_corner::topology::nx1_end::*;
+            pub(crate) mod reach {
+                pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::nx1_end::reach::*;
+                pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::nx1_end::reach::*;
+            }
+        }
+    }
+}
+pub(crate) mod fillet_custom_solver {
+    pub(crate) use ::solidcore_blend1::blend::fillet_custom_solver::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_custom_solver::*;
+}
+pub(crate) mod fillet_exact {
+    pub(crate) use ::solidcore_blend1::blend::fillet_exact::*;
+    pub(crate) use ::solidcore_blend2::blend::fillet_exact::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_exact::*;
+    pub(crate) use crate::blend::fillet_exact::class::arc_section_implicit;
+    pub(crate) use crate::blend::fillet_exact::class::chord_implicit;
+    pub(crate) use crate::blend::fillet_exact::class::circle_chord_feet;
+    pub(crate) use crate::blend::fillet_exact::class::circle_chord_implicit;
+    pub(crate) use crate::blend::fillet_exact::class::class_surface;
+    pub(crate) use crate::blend::fillet_exact::class::classify_ball_on_collapsed_offset;
+    pub(crate) use crate::blend::fillet_exact::class::classify_blend_spine;
+    pub(crate) use crate::blend::fillet_exact::class::classify_supports;
+    pub(crate) use crate::blend::fillet_exact::class::BlendQuadric;
+    pub(crate) use crate::blend::fillet_exact::class::BlendSpine;
+    pub(crate) use crate::blend::fillet_exact::class::ClassInputs;
+    pub(crate) use crate::blend::fillet_exact::class::ExactBlend;
+    pub(crate) use crate::blend::fillet_exact::class::QuadricKind;
+}
 pub mod fillet_executive;
-pub use solidcore_kernel::blend::fillet_law;
-pub use solidcore_kernel::blend::fillet_overflow;
+pub(crate) mod fillet_geom {
+    pub(crate) use ::solidcore_blend1::blend::fillet_geom::*;
+    pub(crate) use ::solidcore_blend2::blend::fillet_geom::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_geom::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_geom::*;
+    pub(crate) mod p1 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_geom::p1::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_geom::p1::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_geom::p1::*;
+        pub(crate) use crate::blend::ids::FilStatus;
+        pub(crate) use crate::blend::ids::FilletCornerType;
+        pub(crate) use crate::blend::ids::FilletErrorType;
+        pub(crate) use crate::blend::ids::FilletGeomId;
+        pub(crate) use crate::blend::ids::FilletVertexType;
+        pub(crate) use crate::error::SM_ERR_BAD_INTERSECTIONS;
+    }
+    pub(crate) mod p2 {
+        pub(crate) use ::solidcore_blend2::blend::fillet_geom::p2::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_geom::p2::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_geom::p2::*;
+    }
+    pub(crate) mod p3 {
+        pub(crate) use ::solidcore_blend2::blend::fillet_geom::p3::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_geom::p3::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_geom::p3::*;
+    }
+    pub(crate) mod p4 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_geom::p4::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_geom::p4::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_geom::p4::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_geom::p4::*;
+    }
+    pub(crate) mod p5 {
+        pub(crate) use ::solidcore_blend2::blend::fillet_geom::p5::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_geom::p5::*;
+    }
+    pub(crate) mod p6 {
+        pub(crate) use ::solidcore_blend2::blend::fillet_geom::p6::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_geom::p6::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_geom::p6::*;
+    }
+    pub(crate) mod tangent_end_rib {
+        pub(crate) use ::solidcore_blend1::blend::fillet_geom::tangent_end_rib::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_geom::tangent_end_rib::*;
+    }
+    pub(crate) use p1::FilletCornerType;
+    pub(crate) use p1::FilletErrorType;
+}
+pub(crate) mod fillet_intersector {
+    pub(crate) use ::solidcore_blend1::blend::fillet_intersector::*;
+    pub(crate) use ::solidcore_blend2::blend::fillet_intersector::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_intersector::*;
+    pub(crate) use crate::blend::fillet_geom::p1::FilStatus;
+}
+pub(crate) use solidcore_kernel::blend::fillet_law;
+pub(crate) use solidcore_kernel::blend::fillet_overflow;
 pub mod fillet_removal;
-pub use solidcore_kernel::blend::fillet_section;
-pub use solidcore_kernel::blend::foot_blend;
-pub use solidcore_kernel::blend::hcr;
-pub use solidcore_kernel::blend::ids;
+pub(crate) use solidcore_kernel::blend::fillet_section;
+pub(crate) mod fillet_solver {
+    pub(crate) use ::solidcore_blend1::blend::fillet_solver::*;
+    pub(crate) use ::solidcore_blend2::blend::fillet_solver::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_solver::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_solver::*;
+    pub(crate) mod curve_blend_sih {
+        pub(crate) use ::solidcore_blend1::blend::fillet_solver::curve_blend_sih::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_solver::curve_blend_sih::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_solver::curve_blend_sih::*;
+    }
+    pub(crate) mod p1 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_solver::p1::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_solver::p1::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_solver::p1::*;
+        pub(crate) use crate::blend::fillet_geom::p1::FilStatus;
+        pub(crate) use crate::blend::ids::FilletSolverType;
+    }
+    pub(crate) mod p2 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_solver::p2::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_solver::p2::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_solver::p2::*;
+        pub(crate) use crate::blend::fillet_exact::rational::FilletGeomParts;
+    }
+    pub(crate) mod p3 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_solver::p3::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_solver::p3::*;
+    }
+    pub(crate) mod p4 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_solver::p4::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_solver::p4::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_solver::p4::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_solver::p4::*;
+    }
+    pub(crate) mod p5 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_solver::p5::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_solver::p5::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_solver::p5::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_solver::p5::*;
+        pub(crate) mod recovery {
+            pub(crate) use ::solidcore_blend2::blend::fillet_solver::p5::recovery::*;
+            pub(crate) use ::solidcore_blend4::blend::fillet_solver::p5::recovery::*;
+        }
+        pub(crate) mod rails_fit {
+            pub(crate) use ::solidcore_blend1::blend::fillet_solver::p5::rails_fit::*;
+            pub(crate) use ::solidcore_blend2::blend::fillet_solver::p5::rails_fit::*;
+            pub(crate) use ::solidcore_blend3::blend::fillet_solver::p5::rails_fit::*;
+        }
+    }
+    pub(crate) mod surfaces {
+        pub(crate) use ::solidcore_blend1::blend::fillet_solver::surfaces::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_solver::surfaces::*;
+    }
+    pub(crate) mod trace_reach {
+        pub(crate) use ::solidcore_blend1::blend::fillet_solver::trace_reach::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_solver::trace_reach::*;
+    }
+}
+pub(crate) mod fillet_standard_solver {
+    pub(crate) use ::solidcore_blend1::blend::fillet_standard_solver::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_standard_solver::*;
+    pub(crate) mod p1 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_standard_solver::p1::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_standard_solver::p1::*;
+        pub(crate) use crate::blend::fillet_solver::p1::FilletSolverType;
+        pub(crate) use crate::blend::fillet_law::FilletLaw;
+        pub(crate) use crate::blend::fillet_law::FilletLawKind;
+    }
+    pub(crate) mod p2 {
+        pub(crate) use ::solidcore_blend1::blend::fillet_standard_solver::p2::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_standard_solver::p2::*;
+    }
+    pub(crate) mod surface_surface {
+        pub(crate) use ::solidcore_blend1::blend::fillet_standard_solver::surface_surface::*;
+        pub(crate) use ::solidcore_blend3::blend::fillet_standard_solver::surface_surface::*;
+    }
+}
+pub(crate) mod fillet_tangent_rollover {
+    pub(crate) use ::solidcore_blend1::blend::fillet_tangent_rollover::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_tangent_rollover::*;
+}
+pub(crate) use solidcore_kernel::blend::foot_blend;
+pub(crate) use solidcore_kernel::blend::hcr;
+pub(crate) use solidcore_kernel::blend::ids;
 pub mod pinched_wall;
-pub use solidcore_kernel::blend::round_room;
+pub(crate) use solidcore_kernel::blend::round_room;
 pub mod touching_faces;
+pub(crate) mod weld_bead {
+    pub(crate) use ::solidcore_blend1::blend::weld_bead::*;
+    pub(crate) use crate::blend::foot_blend::bead_end::BeadEnd;
+    pub(crate) use crate::surface::procedural_blend::bead::BeadSpan;
+}

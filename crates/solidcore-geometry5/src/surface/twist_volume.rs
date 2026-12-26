@@ -92,7 +92,8 @@
 //!   `Transform` status is ignored; a failed `Copy` (upstream then dereferences
 //!   `NULL`) is returned; [`SolidError::Unported`] propagates. The copy is the input's
 //!   own kind (upstream casts it to `SmBSplineSurface*` whatever it is).
-pub use ::solidcore_geometry4::surface::twist_volume::*;
+pub(crate) use ::solidcore_geom::surface::twist_volume::*;
+pub(crate) use ::solidcore_geometry4::surface::twist_volume::*;
 
 use crate::error::{ignored, Result, SolidError};
 use crate::geom::axis2_placement::Axis2Placement;
@@ -113,7 +114,7 @@ use crate::surface::volume::p1::{
 use crate::surface::volume::p2::ignore_read;
 use crate::topology::database_io::{DatabaseReader, DatabaseWriter, FileType};
 
-pub use crate::surface::volume::p1::TWIST_VOLUME_TYPE;
+pub(crate) use crate::surface::volume::p1::TWIST_VOLUME_TYPE;
 
 /// The members of `SmTwistVolume`; its orient map (the twist frame) and any next
 /// maps live in the [`Volume`] holding it.

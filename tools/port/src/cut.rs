@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Cuts a crate into several, each of which uses only those below it, as a file in `tools/port/cuts` says.
 //!
-//! Every crate has the same tree of modules, as far as it has code for them. A module starts by re-exporting what the
-//! crate below has under its name. So `crate::curve::line::Line` names the same type in each crate that can see it, and
-//! no path in the code changes.
+//! Every crate has the same tree of modules, as far as it has code for them. A module starts by importing what the crates
+//! below have under its name. So `crate::curve::line::Line` names the same type in each crate that can see it, and no path
+//! in the code changes. Only the last crate shows these names to others. A crate's proof reads the contracts of all that
+//! the crates below it show, so each of them shows only what is its own.
 //!
 //! A method has to be in the crate of its type. One that uses a higher crate becomes a method of a trait
 //! there. `methods` in each crate has all of these traits, for its own modules and for its users.
@@ -12,7 +13,7 @@
 //! passes on to the type's own, so the latter gets another name, and `methods` has the type's trait too.
 
 use crate::{Outcome, in_parallel};
-use crate::cut_units::{self, Kind, Unit};
+use crate::cut_units::{self, Kind, Leaf, Unit};
 use crate::edit::{Edits, range_of, text_of};
 use crate::rewrite::NOTICE;
 use std::collections::{BTreeMap, BTreeSet};
@@ -276,6 +277,8 @@ struct Cut<'c> {
     /// The modules with a file of their own that this crate has so far.
     declared: &'c mut BTreeSet<String>,
     names: &'c mut BTreeMap<String, usize>,
+    /// The text and the parts of each module with a file of its own.
+    files: &'c BTreeMap<String, (&'c str, &'c [Unit])>,
 }
 
 /// One piece of a module's new text.
@@ -285,8 +288,23 @@ enum Piece {
     Rules(String, String),
 }
 
-fn below(module: &Module, now: usize) -> Option<usize> {
-    module.crates.range(..now).next_back().copied()
+/// Whether a path in module `name` leads to another crate of solidcore's. The first crate that imports it then shows it. In
+/// the root it doesn't count: each crate has a root of its own, and what is imported there are whole modules.
+fn is_outside(name: &str, path: &str) -> bool {
+    let path = path.trim_start_matches("::");
+    !name.is_empty() && ["solidcore_", "cad_"].iter().any(|start| path.starts_with(start))
+}
+
+/// The lines of an item's attributes that say when it is there.
+fn conditions(attrs: &str) -> String {
+    attrs.lines().map(str::trim).filter(|line| line.starts_with("#[cfg(")).map(|line| format!("{line}\n")).collect()
+}
+
+/// An item's text with this visibility. `unit` says where its own is.
+fn with_visibility(text: &str, unit: &Unit, visibility: &str) -> String {
+    let (start, end) = (unit.visibility.start - unit.range.start, unit.visibility.end - unit.range.start);
+    let space = if start == end { " " } else { "" };
+    format!("{}{visibility}{space}{}", &text[..start], &text[end..])
 }
 
 impl Cut<'_> {
@@ -294,10 +312,15 @@ impl Cut<'_> {
         self.now == self.plan.last()
     }
 
+    /// The visibility of what this crate has from the crates below.
+    fn passing(&self) -> &'static str {
+        if self.is_last() { "pub" } else { "pub(crate)" }
+    }
+
     fn start(&self, name: &str, module: &Module) -> String {
         let mut text = String::new();
-        if let Some(lower) = below(module, self.now) {
-            let _ = writeln!(text, "pub use ::{}{}::*;", self.plan.code_name(lower), path_to(name));
+        for lower in module.crates.range(..self.now) {
+            let _ = writeln!(text, "{} use ::{}{}::*;", self.passing(), self.plan.code_name(*lower), path_to(name));
         }
         if module.methods.contains(&self.now) {
             text.push_str("use crate::methods::*;\n");
@@ -350,69 +373,189 @@ impl Cut<'_> {
         Ok(text)
     }
 
+    /// A path without a name that another `use` of its module brings in, such as `p1::Kind` after `use super::p1`.
+    fn spelled(&self, name: &str, path: &str) -> String {
+        let (first, rest) = path.split_once("::").unwrap_or((path, ""));
+        let is_known = ["", "crate", "self", "super"].contains(&first) || self.plan.modules.contains_key(&inside(name, first));
+        let units = self.files.get(name).filter(|_| !is_known && !rest.is_empty()).map_or(&[][..], |it| it.1);
+        let leaves = units.iter().filter_map(|unit| if let Kind::Use(leaves) = &unit.kind { Some(leaves) } else { None }).flatten();
+        let mut targets = leaves.filter_map(|leaf| {
+            let (target, given) = leaf.path.split_once(" as ").unwrap_or((&leaf.path, ""));
+            let target = target.strip_suffix("::self").unwrap_or(target);
+            let given = if given.is_empty() { target.rsplit("::").next()? } else { given };
+            (given == first && target != first).then_some(target)
+        });
+        targets.next().map_or_else(|| path.to_owned(), |target| format!("{target}::{rest}"))
+    }
+
+    /// The module that a path in module `name` leads to, and the item there that comes next.
+    fn place<'p>(&self, name: &str, path: &'p str) -> (String, Option<&'p str>) {
+        let path = path.split(" as ").next().unwrap_or_default();
+        let mut words = path.split("::").filter(|word| *word != "self").peekable();
+        let mut place = name.to_owned();
+        if words.next_if_eq(&"crate").is_some() {
+            place.clear();
+        }
+        while words.next_if_eq(&"super").is_some() {
+            place = place.rsplit_once("::").map_or(String::new(), |(above, _)| above.to_owned());
+        }
+        while let Some(word) = words.next_if(|word| self.plan.modules.contains_key(&inside(&place, word))) {
+            place = inside(&place, word);
+        }
+        (place, words.next())
+    }
+
+    /// The crate that has what a path in module `name` leads to, if that is easy to tell.
+    fn home(&self, name: &str, path: &str) -> Option<usize> {
+        let (place, item) = self.place(name, path);
+        let module = self.plan.modules.get(&place).filter(|_| place != name)?;
+        let mut crates = module.crates.iter().filter(|it| **it != self.plan.last());
+        let only = crates.next().copied().filter(|_| crates.next().is_none());
+        let Some(item) = item else { return only };
+        let units = self.files.get(&place).map_or(&[][..], |it| it.1);
+        let is_it = |unit: &&Unit| matches!(unit.kind, Kind::Other) && unit.key.split_once(' ').is_some_and(|(_, it)| it == item);
+        if let Some(unit) = units.iter().find(is_it) {
+            return Some(module.at.get(&unit.key).copied().unwrap_or(module.main));
+        }
+        // It may be only imported there, and then it is another module's.
+        let brings_it = |leaf: &&Leaf| leaf.path.rsplit([' ', ':']).next() == Some(item);
+        for unit in units {
+            if let Kind::Use(leaves) = &unit.kind
+                && let Some(leaf) = leaves.iter().find(brings_it)
+            {
+                return self.home(&place, &leaf.path).filter(|_| !unit.visibility.is_empty() && item != "*");
+            }
+        }
+        only
+    }
+
+    /// Whether this crate or a lower one has what a path in module `name` leads to.
+    fn is_there(&self, name: &str, path: &str) -> bool {
+        let module = self.plan.modules.get(&self.place(name, path).0);
+        let first = module.and_then(|it| it.crates.first().copied()).unwrap_or(0);
+        self.home(name, path).unwrap_or(first) <= self.now
+    }
+
+    /// Those names of a `use` that this crate has, or a lower one. With `is_view`, only those that aren't brought in from below.
+    fn imports(&self, name: &str, unit: &Unit, leaves: &[Leaf], whole: &str, is_view: bool) -> Outcome<Option<String>> {
+        let module = self.plan.module(name)?;
+        let lowest = module.crates.first().copied().unwrap_or(0);
+        let from = |leaf: &Leaf| module.from.get(&leaf.path).copied().unwrap_or(lowest);
+        let written = &whole[unit.visibility.start - unit.range.start..unit.visibility.end - unit.range.start];
+        // Nothing is above the last crate, so its imports stay as they are. Of the others, only the crate that has an item
+        // shows its further names.
+        let home = |leaf: &Leaf| {
+            let path = self.spelled(name, &leaf.path);
+            if is_outside(name, &path) { Some(from(leaf)) } else { self.home(name, &path) }
+        };
+        let shown = |leaf: &Leaf| home(leaf).filter(|home| module.crates.contains(home) && from(leaf) <= *home);
+        let visibility = |leaf: &Leaf| match written {
+            "" => "",
+            _ if self.is_last() => written,
+            _ if shown(leaf) == Some(self.now) => "pub",
+            _ => "pub(crate)",
+        };
+        let is_new = |leaf: &Leaf| shown(leaf).is_none_or(|home| home >= self.now) && self.is_there(name, &self.spelled(name, &leaf.path));
+        let is_kept = |leaf: &&Leaf| from(leaf) <= self.now && (!is_view || is_new(leaf));
+        let kept: Vec<_> = leaves.iter().filter(is_kept).map(|leaf| (leaf, visibility(leaf))).collect();
+        let Some((_, first)) = kept.first() else { return Ok(None) };
+        if !is_view && kept.len() == leaves.len() && kept.iter().all(|(_, it)| it == first) {
+            return Ok(Some(if *first == written { whole.to_owned() } else { with_visibility(whole, unit, first) }));
+        }
+        let attrs = &whole[..unit.visibility.start - unit.range.start];
+        let attrs = if is_view { conditions(attrs) } else { attrs.to_owned() };
+        let line = |(leaf, visibility): &(&Leaf, &str)| {
+            let path = if is_view { self.spelled(name, &leaf.path) } else { leaf.path.clone() };
+            let path = path.strip_suffix("::self").map_or_else(|| path.replace("::self as ", " as "), str::to_owned);
+            format!("{attrs}{visibility}{}use {path};", if visibility.is_empty() { "" } else { " " })
+        };
+        Ok(Some(kept.iter().map(line).collect::<Vec<_>>().join("\n")))
+    }
+
+    /// What the plan calls the file that `mod child;` in `name` stands for: it names a module after its file.
+    fn file_of(&self, name: &str, child: &str, whole: &str) -> String {
+        let file = unit_attr(whole, "#[path = \"").and_then(|path| path.strip_suffix(".rs"));
+        let beside = name.rsplit_once("::").map_or(String::new(), |(folder, _)| format!("{folder}::"));
+        let inner = inside(name, child);
+        match file {
+            Some(file) => format!("{beside}{}", file.replace('/', "::")),
+            // In a file that a `path` names, the next ones are beside it.
+            None if !self.plan.modules.contains_key(&inner) => format!("{beside}{child}"),
+            None => inner,
+        }
+    }
+
+    /// A module, declared by `unit` in `name`, that has nothing of its own in this crate. Its parent's import from below
+    /// brings it in, unless several lower crates have a module of that name or it has imports that others may use.
+    fn view(&self, name: &str, unit: &Unit, source: &str) -> Outcome<Option<String>> {
+        let whole = &source[unit.range.clone()];
+        let (child, path) = match &unit.kind {
+            Kind::File(child) => (child, self.file_of(name, child, whole)),
+            Kind::Inline(child, ..) => (child, inside(name, child)),
+            _ => return Ok(None),
+        };
+        let module = plan_of(self.plan, &path)?;
+        let count = module.crates.range(..self.now).count();
+        // A module whose file has another name is in one crate.
+        if count == 0 || path != inside(name, child) {
+            return Ok(None);
+        }
+        let (source, units) = match &unit.kind {
+            Kind::Inline(_, units, _) => (source, units.as_slice()),
+            _ => *self.files.get(&path).ok_or_else(|| format!("{path} has no file"))?,
+        };
+        let mut lines = Vec::new();
+        for unit in units {
+            let line = match &unit.kind {
+                Kind::Use(leaves) if !unit.visibility.is_empty() => self.imports(&path, unit, leaves, &source[unit.range.clone()], true)?,
+                _ => self.view(&path, unit, source)?,
+            };
+            lines.extend(line.map(|line| if self.is_last() { line } else { without_test(&line) }));
+        }
+        if count == 1 && lines.is_empty() {
+            return Ok(None);
+        }
+        let gate = conditions(&whole[..unit.visibility.start - unit.range.start]);
+        let gate = if self.is_last() { gate } else { without_test(&gate) };
+        let inside = format!("{}{}", self.start(&path, module), lines.join("\n"));
+        let inside: String = inside.lines().filter(|line| !line.is_empty()).map(|line| format!("    {line}\n")).collect();
+        Ok(Some(format!("{gate}{} mod {child} {{\n{inside}}}", self.passing())))
+    }
+
     fn unit(&mut self, name: &str, module: &Module, unit: &Unit) -> Outcome<Option<String>> {
         let whole = &self.source[unit.range.clone()];
         let inner = |child: &str| inside(name, child);
-        let public = |text: &str| {
-            let (start, end) = (unit.visibility.start - unit.range.start, unit.visibility.end - unit.range.start);
-            let space = if start == end { " " } else { "" };
-            format!("{}pub{space}{}", &text[..start], &text[end..])
-        };
+        let public = |text: &str| with_visibility(text, unit, "pub");
         let place = |key: &str| module.at.get(key).copied().unwrap_or(module.main);
         let text = match &unit.kind {
             Kind::Rules(_) => None,
-            Kind::Use(leaves) => {
-                let lowest = module.crates.first().copied().unwrap_or(0);
-                let here = |path: &str| module.from.get(path).copied().unwrap_or(lowest) <= self.now;
-                let kept: Vec<_> = leaves.iter().filter(|leaf| here(&leaf.path)).collect();
-                // Nothing is above the last crate, so its imports stay as they are.
-                let is_private = unit.visibility.is_empty() || self.is_last();
-                let written = &whole[unit.visibility.start - unit.range.start..unit.visibility.end - unit.range.start];
-                if kept.is_empty() {
-                    None
-                } else if kept.len() == leaves.len() {
-                    Some(if is_private { whole.to_owned() } else { public(whole) })
-                } else {
-                    let attrs = &whole[..unit.visibility.start - unit.range.start];
-                    let vis = if !is_private { "pub " } else if written.is_empty() { "" } else { &format!("{written} ") };
-                    let line = |path: &str| {
-                        let path = path.strip_suffix("::self").map_or_else(|| path.replace("::self as ", " as "), str::to_owned);
-                        format!("{attrs}{vis}use {path};")
-                    };
-                    Some(kept.iter().map(|leaf| line(&leaf.path)).collect::<Vec<_>>().join("\n"))
-                }
-            }
+            Kind::Use(leaves) => self.imports(name, unit, leaves, whole, false)?,
             Kind::File(child) => {
-                // The plan names a module after its file.
-                let file = unit_attr(whole, "#[path = \"").and_then(|path| path.strip_suffix(".rs"));
-                let beside = name.rsplit_once("::").map_or(String::new(), |(folder, _)| format!("{folder}::"));
-                // In a file that a `path` names, the next ones are beside it.
-                let is_beside = !self.plan.modules.contains_key(&inner(child));
-                let path = match file {
-                    Some(file) => format!("{beside}{}", file.replace('/', "::")),
-                    None if is_beside => format!("{beside}{child}"),
-                    None => inner(child),
-                };
+                let path = self.file_of(name, child, whole);
                 let own = inner(child);
                 let child = plan_of(self.plan, &path)?;
                 if path != own && child.crates.len() > 1 {
                     return Err(format!("{path} is in several crates, and its file has another name"));
                 }
-                let is_here = child.crates.contains(&self.now);
-                if is_here {
+                if child.crates.contains(&self.now) {
                     self.declared.insert(path);
-                }
-                is_here.then(|| {
                     // Without tests, the last crate only passes on what the others have.
-                    let gate = if self.is_last() && name.is_empty() { "#[cfg(any(test, feature = \"test-support\"))]\n" } else { "" };
-                    format!("{gate}{}", public(whole))
-                })
+                    if self.is_last() && name.is_empty() {
+                        let with = "any(test, feature = \"test-support\")";
+                        let without = self.view(name, unit, self.source)?.map_or(String::new(), |view| format!("\n#[cfg(not({with}))]\n{view}"));
+                        Some(format!("#[cfg({with})]\n{}{without}", public(whole)))
+                    } else {
+                        Some(public(whole))
+                    }
+                } else {
+                    self.view(name, unit, self.source)?
+                }
             }
             Kind::Inline(child, parts, region) => {
                 let path = inner(child);
                 let child = plan_of(self.plan, &path)?;
                 if !child.crates.contains(&self.now) {
-                    return Ok(None);
+                    return self.view(name, unit, self.source);
                 }
                 let head = public(&self.source[unit.range.start..region.start]);
                 let head = if self.is_last() { head } else { without_test(&head) };
@@ -730,6 +873,7 @@ pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTre
         plan.add_empty(&cut_units::module_of(file), units);
     }
     let plan = &plan;
+    let by_name = parsed.iter().map(|(file, text, units, ..)| (cut_units::module_of(file), (text.as_str(), units.as_slice()))).collect();
     let crates = in_parallel(&(0..plan.crates.len()).collect::<Vec<_>>(), |&now| {
         let mut out = BTreeMap::new();
         let mut given = Vec::new();
@@ -741,7 +885,7 @@ pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTre
             if !module.crates.contains(&now) {
                 continue;
             }
-            let mut cut = Cut { plan, now, source: text, given: &mut given, declared: &mut declared, names: &mut names };
+            let mut cut = Cut { plan, now, source: text, given: &mut given, declared: &mut declared, names: &mut names, files: &by_name };
             let start = cut.start(&name, module);
             let body = cut.parts(&name, units, *head..text.len())?;
             let top = if name.is_empty() {
@@ -775,8 +919,9 @@ pub fn cut(mut plan: Plan, files: &BTreeMap<String, String>) -> Outcome<Vec<BTre
         }
         root.insert_str(0, &top);
         root.push_str("\n/// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.\npub mod methods {\n");
-        if now > 0 {
-            let _ = writeln!(root, "    pub use ::{}::methods::*;", plan.code_name(now - 1));
+        let passing = if now == plan.last() { "pub" } else { "pub(crate)" };
+        for lower in 0..now {
+            let _ = writeln!(root, "    {passing} use ::{}::methods::*;", plan.code_name(lower));
         }
         for it in &given {
             let _ = writeln!(root, "    pub use crate{}::{};", path_to(&it.module), it.name);
@@ -822,13 +967,36 @@ mod tests {
         let tree = syn::parse_file(text).unwrap();
         let units = cut_units::units(text, &tree.items).unwrap();
         let mut one = |now| {
-            Cut { plan: &plan, now, source: text, given: &mut given, declared: &mut BTreeSet::new(), names: &mut BTreeMap::new() }.parts("", &units, 0..text.len()).unwrap()
+            Cut { plan: &plan, now, source: text, given: &mut given, declared: &mut BTreeSet::new(), names: &mut BTreeMap::new(), files: &BTreeMap::new() }.parts("", &units, 0..text.len()).unwrap()
         };
         assert!(one(0).contains("pub struct A<T>(pub T);\n    impl<T: Clone> A<T> {\n        fn low(&self) {}\n}"), "{}", one(0));
         let up = one(1);
         assert!(up.contains("pub trait AInGeom<T: Clone>: Sized {\n    fn up(self, given1: (u8, u8)) -> u8;\n}"), "{up}");
         assert!(up.contains("impl<T: Clone> AInGeom<T> for A<T> {\n    /// Up.\n        fn up(mut self, (a, b): (u8, u8)) -> u8 { a + b }\n}"), "{up}");
-        assert!(up.contains("pub use ::solidcore_base::a::*;"), "{up}");
+        assert!(up.contains("pub(crate) use ::solidcore_base::a::*;"), "{up}");
+    }
+
+    #[test]
+    fn only_the_last_crate_shows_what_the_lower_ones_have() {
+        const PLAN: &str = "crate a: One.\ncrate b: Two.\ncrate c: Three.\ncrate d: All.\nmodule crate a b c d\nmodule m a b\nmodule n a\nb fn two\nmodule m::p a b\nb fn q\n";
+        let of = |file: &str, text: &str| (file.to_owned(), text.to_owned());
+        let files = BTreeMap::from([
+            of("src/lib.rs", "//! It.\nmod m;\nmod n;\n"),
+            of("src/m.rs", "mod p;\npub(crate) use p::q;\npub fn one() {}\npub fn two() {}\n"),
+            of("src/m/p.rs", "pub fn o() {}\npub fn q() {}\n"),
+            of("src/n.rs", "pub fn alone() {}\n"),
+        ]);
+        let crates = cut(Plan::read(PLAN).unwrap(), &files).unwrap();
+        let second = &crates[1]["src/m.rs"];
+        assert!(second.contains("pub(crate) use ::solidcore_a::m::*;\n"), "{second}");
+        assert!(second.contains("pub mod p;\npub use p::q;\n"), "{second}");
+        // The third has nothing in `m`, but the name is in two crates below it.
+        let third = &crates[2]["src/lib.rs"];
+        let view = "pub(crate) mod m {\n    pub(crate) use ::solidcore_a::m::*;\n    pub(crate) use ::solidcore_b::m::*;\n    pub(crate) mod p {\n";
+        assert!(third.contains(view), "{third}");
+        assert!(!third.contains("mod n"), "{third}");
+        let last = &crates[3]["src/lib.rs"];
+        assert!(last.contains("pub use ::solidcore_c::*;\n") && last.contains("pub mod m {\n    pub use ::solidcore_a::m::*;\n"), "{last}");
     }
 
     #[test]

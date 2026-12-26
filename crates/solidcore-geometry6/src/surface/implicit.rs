@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::implicit` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry3::surface::implicit::*;
+pub(crate) use ::solidcore_geometry2::surface::implicit::*;
+pub(crate) use ::solidcore_geometry3::surface::implicit::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::error::surface::SurfaceFailure;

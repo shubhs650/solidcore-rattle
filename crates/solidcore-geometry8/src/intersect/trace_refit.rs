@@ -122,7 +122,9 @@
 //! within `e` (the trace's own deviation) meet within `e` plus their two bounds.
 //!
 //! Deviations: none (no upstream counterpart).
-pub use ::solidcore_geometry6::intersect::trace_refit::*;
+pub(crate) use ::solidcore_geometry4::intersect::trace_refit::*;
+pub(crate) use ::solidcore_geometry5::intersect::trace_refit::*;
+pub(crate) use ::solidcore_geometry6::intersect::trace_refit::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

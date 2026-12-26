@@ -96,7 +96,7 @@
 //!   `SmFilletExecutive` (it calls `GetFilletCornerOfVertex`). The executive part 3
 //!   teardrop checkpoints exercise the split through that real executive; this
 //!   file's unit tests also check its early error paths and vertex allocation.
-pub use ::solidcore_blend2::blend::fillet_geom::p3::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_geom::p3::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

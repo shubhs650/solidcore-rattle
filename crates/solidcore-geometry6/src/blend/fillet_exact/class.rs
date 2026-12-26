@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_exact::class` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry3::blend::fillet_exact::class::*;
+pub(crate) use ::solidcore_base::blend::fillet_exact::class::*;
+pub(crate) use ::solidcore_geometry3::blend::fillet_exact::class::*;
 
 use crate::error::blend::BlendFailure;
 use crate::error::{Result, SolidError};

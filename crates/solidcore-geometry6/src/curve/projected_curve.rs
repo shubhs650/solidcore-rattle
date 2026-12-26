@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::projected_curve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::curve::projected_curve::*;
+pub(crate) use ::solidcore_geometry4::curve::projected_curve::*;
 
 use crate::curve::curve::p2::{self as curve_base, Curve, PROJECTED_CURVE_TYPE};
 use crate::error::curve::{CurveEdit, CurveFailure};

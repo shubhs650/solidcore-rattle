@@ -8,7 +8,7 @@
 use solidcore::surface::ruled_strip as kernel;
 use solidcore::Vec3;
 
-pub use solidcore::surface::ruled_strip::{ANGLE_LIMIT, MAX_HALVINGS};
+pub(crate) use solidcore::surface::ruled_strip::{ANGLE_LIMIT, MAX_HALVINGS};
 
 fn vec(a: [f64; 3]) -> Vec3 {
     Vec3::new(a[0], a[1], a[2])

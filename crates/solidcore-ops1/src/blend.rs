@@ -40,7 +40,7 @@ use solidcore::blend::fillet_executive::session::{
 };
 use solidcore::blend::fillet_executive::FilletLaw;
 use solidcore::blend::fillet_geom::p1::{FilletCornerType, FilletErrorType};
-pub use solidcore::blend::fillet_law::RoundSection;
+pub(crate) use solidcore::blend::fillet_law::RoundSection;
 use solidcore::blend::fillet_section::section::GN_THUMBWEIGHT_EQUAL_AREA;
 use solidcore::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 use solidcore::blend::fillet_solver::p5::is_concave_edge;
@@ -77,6 +77,6 @@ use crate::{Error, FitKind, Result, RoomReason, Unblendable};
 pub mod band_features;
 pub mod exact_round;
 pub use band_features::BandFeatureKind;
-pub use solidcore::blend::fit_search::{
+pub(crate) use solidcore::blend::fit_search::{
     fit_step, largest_that_fits, FitRefusal, FitSearch, FIT_CANDIDATES,
 };

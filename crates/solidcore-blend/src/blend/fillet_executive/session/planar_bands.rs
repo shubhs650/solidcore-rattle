@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_executive::session::planar_bands` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_blend1::blend::fillet_executive::session::planar_bands::*;
 pub use ::solidcore_blend5::blend::fillet_executive::session::planar_bands::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

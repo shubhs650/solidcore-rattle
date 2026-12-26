@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::face_pair_cylinder` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry3::surface::face_pair_cylinder::*;
 pub use ::solidcore_geometry7::surface::face_pair_cylinder::*;
 
 use crate::error::{Result, SolidError};

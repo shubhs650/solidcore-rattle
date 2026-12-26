@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Borrowed offset context for the actual constant-radius rail solver.
-pub use ::solidcore_blend1::blend::fillet_solver::surfaces::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::surfaces::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

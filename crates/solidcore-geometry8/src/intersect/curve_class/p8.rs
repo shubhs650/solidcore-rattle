@@ -39,7 +39,9 @@
 //! the boundary (and its analytic replacement); collapsed ranges are copied back.
 //! Curve-on-surface construction preserves concrete surface dispatch.
 //! No input-driven recursion: dimension forwarding dispatches once through shared helpers.
-pub use ::solidcore_geometry6::intersect::curve_class::p8::*;
+pub(crate) use ::solidcore_geometry3::intersect::curve_class::p8::*;
+pub(crate) use ::solidcore_geometry4::intersect::curve_class::p8::*;
+pub(crate) use ::solidcore_geometry6::intersect::curve_class::p8::*;
 use crate::methods::*;
 
 use super::p1::EVAL_1ST;

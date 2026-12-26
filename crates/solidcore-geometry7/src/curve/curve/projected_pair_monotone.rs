@@ -7,7 +7,9 @@
 //! The proof uses whole-interval derivative enclosures, never sampled signs.
 //! Deviations: one continuous union knot span; at most 4,096 interval visits and
 //! depth 20 for sign certification. Uncertain signs or nonisolated sets refuse.
-pub use ::solidcore_geometry6::curve::curve::projected_pair_monotone::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::projected_pair_monotone::*;
+pub(crate) use ::solidcore_geometry5::curve::curve::projected_pair_monotone::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::projected_pair_monotone::*;
 
 use super::projected_pair::{bounded_domain, project, Definition, Piece, Query};
 use super::{Curve, CurveKind};

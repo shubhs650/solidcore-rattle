@@ -5,44 +5,333 @@
 #![forbid(unsafe_code)]
 #![allow(unused_imports)]
 
-pub use ::solidcore_geometry8::*;
+pub(crate) use ::solidcore_base::*;
+pub(crate) use ::solidcore_geom::*;
+pub(crate) use ::solidcore_geometry1::*;
+pub(crate) use ::solidcore_geometry2::*;
+pub(crate) use ::solidcore_geometry3::*;
+pub(crate) use ::solidcore_geometry4::*;
+pub(crate) use ::solidcore_geometry5::*;
+pub(crate) use ::solidcore_geometry6::*;
+pub(crate) use ::solidcore_geometry7::*;
+pub(crate) use ::solidcore_geometry8::*;
 
+pub(crate) mod error {
+    pub(crate) use ::solidcore_base::error::*;
+    pub(crate) mod blend {
+        pub(crate) use ::solidcore_base::error::blend::*;
+        pub(crate) use no_room::FitKind;
+    }
+}
+pub(crate) mod kernel {
+    pub(crate) use ::solidcore_base::kernel::*;
+    pub(crate) use ::solidcore_geometry4::kernel::*;
+    pub(crate) use ::solidcore_geometry6::kernel::*;
+}
+pub(crate) mod math {
+    pub(crate) use ::solidcore_base::math::*;
+    pub(crate) use ::solidcore_geom::math::*;
+}
+pub(crate) mod topology {
+    pub(crate) use ::solidcore_base::topology::*;
+    pub(crate) use ::solidcore_geom::topology::*;
+    pub(crate) use ::solidcore_geometry1::topology::*;
+    pub(crate) use ::solidcore_geometry3::topology::*;
+    pub(crate) use ::solidcore_geometry4::topology::*;
+    pub(crate) use ::solidcore_geometry5::topology::*;
+    pub(crate) use ::solidcore_geometry6::topology::*;
+    pub(crate) use ::solidcore_geometry7::topology::*;
+    pub(crate) use ::solidcore_geometry8::topology::*;
+    pub(crate) mod brep {
+        pub(crate) use ::solidcore_base::topology::brep::*;
+        pub(crate) use ::solidcore_geom::topology::brep::*;
+        pub(crate) use ::solidcore_geometry1::topology::brep::*;
+        pub(crate) use ::solidcore_geometry4::topology::brep::*;
+        pub(crate) use ::solidcore_geometry6::topology::brep::*;
+        pub(crate) mod dome {
+            pub(crate) use ::solidcore_base::topology::brep::dome::*;
+            pub(crate) use crate::error::dome::DomeRefusal;
+            pub(crate) use crate::error::dome::DomeShape;
+        }
+        pub(crate) mod p1 {
+            pub(crate) use ::solidcore_geometry4::topology::brep::p1::*;
+            pub(crate) use ::solidcore_geometry6::topology::brep::p1::*;
+        }
+        pub(crate) mod validation {
+            pub(crate) use ::solidcore_geom::topology::brep::validation::*;
+            pub(crate) use ::solidcore_geometry1::topology::brep::validation::*;
+        }
+    }
+    pub(crate) mod edge {
+        pub(crate) use ::solidcore_base::topology::edge::*;
+        pub(crate) use ::solidcore_geometry3::topology::edge::*;
+        pub(crate) use ::solidcore_geometry4::topology::edge::*;
+        pub(crate) use ::solidcore_geometry6::topology::edge::*;
+    }
+    pub(crate) mod edgeuse {
+        pub(crate) use ::solidcore_geometry4::topology::edgeuse::*;
+        pub(crate) use ::solidcore_geometry6::topology::edgeuse::*;
+        pub(crate) use ::solidcore_geometry7::topology::edgeuse::*;
+        pub(crate) use ::solidcore_geometry8::topology::edgeuse::*;
+        pub(crate) mod p1 {
+            pub(crate) use ::solidcore_geometry4::topology::edgeuse::p1::*;
+            pub(crate) use ::solidcore_geometry6::topology::edgeuse::p1::*;
+            pub(crate) use ::solidcore_geometry8::topology::edgeuse::p1::*;
+        }
+        pub(crate) mod p2 {
+            pub(crate) use ::solidcore_geometry4::topology::edgeuse::p2::*;
+            pub(crate) use ::solidcore_geometry6::topology::edgeuse::p2::*;
+            pub(crate) use ::solidcore_geometry8::topology::edgeuse::p2::*;
+        }
+        pub(crate) mod p3 {
+            pub(crate) use ::solidcore_geometry4::topology::edgeuse::p3::*;
+            pub(crate) use ::solidcore_geometry6::topology::edgeuse::p3::*;
+            pub(crate) use ::solidcore_geometry7::topology::edgeuse::p3::*;
+            pub(crate) use ::solidcore_geometry8::topology::edgeuse::p3::*;
+        }
+    }
+    pub(crate) mod face {
+        pub(crate) use ::solidcore_base::topology::face::*;
+        pub(crate) use ::solidcore_geometry1::topology::face::*;
+        pub(crate) use ::solidcore_geometry3::topology::face::*;
+        pub(crate) use ::solidcore_geometry4::topology::face::*;
+        pub(crate) use ::solidcore_geometry6::topology::face::*;
+        pub(crate) use ::solidcore_geometry7::topology::face::*;
+        pub(crate) use ::solidcore_geometry8::topology::face::*;
+        pub(crate) mod p2 {
+            pub(crate) use ::solidcore_base::topology::face::p2::*;
+            pub(crate) use ::solidcore_geometry3::topology::face::p2::*;
+            pub(crate) use ::solidcore_geometry4::topology::face::p2::*;
+            pub(crate) use ::solidcore_geometry6::topology::face::p2::*;
+            pub(crate) use ::solidcore_geometry8::topology::face::p2::*;
+        }
+        pub(crate) mod p3 {
+            pub(crate) use ::solidcore_geometry1::topology::face::p3::*;
+            pub(crate) use ::solidcore_geometry4::topology::face::p3::*;
+            pub(crate) use ::solidcore_geometry6::topology::face::p3::*;
+            pub(crate) use ::solidcore_geometry7::topology::face::p3::*;
+            pub(crate) use ::solidcore_geometry8::topology::face::p3::*;
+        }
+        pub(crate) mod p4 {
+            pub(crate) use ::solidcore_geometry4::topology::face::p4::*;
+            pub(crate) use ::solidcore_geometry6::topology::face::p4::*;
+        }
+    }
+    pub(crate) mod geometry_write {
+        pub(crate) use ::solidcore_geometry4::topology::geometry_write::*;
+        pub(crate) use ::solidcore_geometry5::topology::geometry_write::*;
+        pub(crate) use ::solidcore_geometry6::topology::geometry_write::*;
+    }
+    pub(crate) mod loopuse {
+        pub(crate) use ::solidcore_geometry4::topology::loopuse::*;
+        pub(crate) use ::solidcore_geometry6::topology::loopuse::*;
+        pub(crate) use ::solidcore_geometry7::topology::loopuse::*;
+        pub(crate) use ::solidcore_geometry8::topology::loopuse::*;
+    }
+    pub(crate) mod shell {
+        pub(crate) use ::solidcore_base::topology::shell::*;
+        pub(crate) use ::solidcore_geometry4::topology::shell::*;
+        pub(crate) use ::solidcore_geometry6::topology::shell::*;
+    }
+    pub(crate) mod vertex {
+        pub(crate) use ::solidcore_geometry3::topology::vertex::*;
+        pub(crate) use ::solidcore_geometry4::topology::vertex::*;
+        pub(crate) use ::solidcore_geometry6::topology::vertex::*;
+        pub(crate) use ::solidcore_geometry8::topology::vertex::*;
+    }
+    pub(crate) mod vertexuse {
+        pub(crate) use ::solidcore_geometry4::topology::vertexuse::*;
+        pub(crate) use ::solidcore_geometry6::topology::vertexuse::*;
+        pub(crate) use ::solidcore_geometry8::topology::vertexuse::*;
+    }
+}
+pub(crate) mod beside {
+    pub(crate) use ::solidcore_base::beside::*;
+    pub(crate) use ::solidcore_geometry6::beside::*;
+}
 pub mod blend;
 pub mod curve;
+pub(crate) mod eval {
+    pub(crate) use ::solidcore_base::eval::*;
+    pub(crate) use ::solidcore_geom::eval::*;
+    pub(crate) use ::solidcore_geometry1::eval::*;
+    pub(crate) use ::solidcore_geometry2::eval::*;
+    pub(crate) use ::solidcore_geometry3::eval::*;
+    pub(crate) use ::solidcore_geometry4::eval::*;
+    pub(crate) use ::solidcore_geometry5::eval::*;
+    pub(crate) use ::solidcore_geometry7::eval::*;
+    pub(crate) mod agreement {
+        pub(crate) use ::solidcore_geometry5::eval::agreement::*;
+        pub(crate) use ::solidcore_geometry7::eval::agreement::*;
+    }
+    pub(crate) mod constraint {
+        pub(crate) use ::solidcore_base::eval::constraint::*;
+        pub(crate) use ::solidcore_geometry2::eval::constraint::*;
+    }
+    pub(crate) mod form {
+        pub(crate) use ::solidcore_base::eval::form::*;
+        pub(crate) use ::solidcore_geometry3::eval::form::*;
+    }
+    pub(crate) mod form_guide_curves {
+        pub(crate) use ::solidcore_geometry1::eval::form_guide_curves::*;
+        pub(crate) use ::solidcore_geometry2::eval::form_guide_curves::*;
+        pub(crate) use ::solidcore_geometry3::eval::form_guide_curves::*;
+    }
+    pub(crate) mod forms_view_queries {
+        pub(crate) use ::solidcore_base::eval::forms_view_queries::*;
+        pub(crate) use ::solidcore_geometry1::eval::forms_view_queries::*;
+        pub(crate) use ::solidcore_geometry2::eval::forms_view_queries::*;
+        pub(crate) use ::solidcore_geometry3::eval::forms_view_queries::*;
+        pub(crate) use ::solidcore_geometry5::eval::forms_view_queries::*;
+        pub(crate) mod native_face {
+            pub(crate) use ::solidcore_geometry2::eval::forms_view_queries::native_face::*;
+            pub(crate) use ::solidcore_geometry3::eval::forms_view_queries::native_face::*;
+            pub(crate) use ::solidcore_geometry5::eval::forms_view_queries::native_face::*;
+        }
+    }
+    pub(crate) mod geometry {
+        pub(crate) use ::solidcore_geom::eval::geometry::*;
+        pub(crate) use ::solidcore_geometry1::eval::geometry::*;
+    }
+    pub(crate) mod label {
+        pub(crate) use ::solidcore_geometry3::eval::label::*;
+        pub(crate) use ::solidcore_geometry4::eval::label::*;
+    }
+    pub(crate) mod normal_section {
+        pub(crate) use ::solidcore_geometry2::eval::normal_section::*;
+        pub(crate) use ::solidcore_geometry4::eval::normal_section::*;
+    }
+    pub(crate) mod pcurve {
+        pub(crate) use ::solidcore_base::eval::pcurve::*;
+        pub(crate) use ::solidcore_geom::eval::pcurve::*;
+        pub(crate) use ::solidcore_geometry3::eval::pcurve::*;
+        pub(crate) use ::solidcore_geometry7::eval::pcurve::*;
+    }
+    pub(crate) mod query {
+        pub(crate) use ::solidcore_geometry3::eval::query::*;
+        pub(crate) use ::solidcore_geometry4::eval::query::*;
+    }
+    pub(crate) mod ray_spline {
+        pub(crate) use ::solidcore_base::eval::ray_spline::*;
+        pub(crate) use ::solidcore_geometry1::eval::ray_spline::*;
+    }
+    pub(crate) mod ray_tensor {
+        pub(crate) use ::solidcore_base::eval::ray_tensor::*;
+        pub(crate) use ::solidcore_geom::eval::ray_tensor::*;
+        pub(crate) use ::solidcore_geometry1::eval::ray_tensor::*;
+    }
+    pub(crate) mod spline {
+        pub(crate) use ::solidcore_base::eval::spline::*;
+        pub(crate) use ::solidcore_geometry1::eval::spline::*;
+    }
+    pub(crate) mod vec {
+        pub(crate) use ::solidcore_geom::eval::vec::*;
+        pub(crate) use ::solidcore_geometry1::eval::vec::*;
+    }
+    pub(crate) use spline::MAX_EVAL_KNOTS;
+    pub(crate) use spline::MAX_EVAL_POINTS;
+    pub(crate) use spline::MAX_SPLINE_DEGREE;
+}
 pub mod geom;
+pub(crate) mod heal {
+    pub(crate) use ::solidcore_base::heal::*;
+    pub(crate) use ::solidcore_geometry1::heal::*;
+    pub(crate) use ::solidcore_geometry4::heal::*;
+    pub(crate) use ::solidcore_geometry6::heal::*;
+    pub(crate) use ::solidcore_geometry7::heal::*;
+    pub(crate) use ::solidcore_geometry8::heal::*;
+    pub(crate) mod gap {
+        pub(crate) use ::solidcore_geometry1::heal::gap::*;
+        pub(crate) use ::solidcore_geometry4::heal::gap::*;
+        pub(crate) use ::solidcore_geometry6::heal::gap::*;
+        pub(crate) use ::solidcore_geometry7::heal::gap::*;
+        pub(crate) use ::solidcore_geometry8::heal::gap::*;
+    }
+}
 pub mod intersect;
+pub(crate) mod mass {
+    pub(crate) use ::solidcore_geometry2::mass::*;
+    pub(crate) use ::solidcore_geometry3::mass::*;
+    pub(crate) use ::solidcore_geometry6::mass::*;
+    pub(crate) mod integrator {
+        pub(crate) use ::solidcore_geometry2::mass::integrator::*;
+        pub(crate) use ::solidcore_geometry6::mass::integrator::*;
+    }
+    pub(crate) mod loop_area {
+        pub(crate) use ::solidcore_geometry2::mass::loop_area::*;
+        pub(crate) use ::solidcore_geometry6::mass::loop_area::*;
+    }
+    pub(crate) mod loop_moments {
+        pub(crate) use ::solidcore_geometry3::mass::loop_moments::*;
+        pub(crate) use ::solidcore_geometry6::mass::loop_moments::*;
+    }
+}
 pub mod nurbs;
 pub mod offset;
+pub(crate) mod primitive {
+    pub(crate) use ::solidcore_base::primitive::*;
+    pub(crate) use ::solidcore_geometry5::primitive::*;
+    pub(crate) mod api_curves {
+        pub(crate) use ::solidcore_base::primitive::api_curves::*;
+        pub(crate) use ::solidcore_geometry5::primitive::api_curves::*;
+    }
+}
 pub mod prism;
+pub(crate) mod profile {
+    pub(crate) use ::solidcore_base::profile::*;
+    pub(crate) use crate::profile_count;
+    pub(crate) use crate::profile_scope;
+}
 pub mod query;
 pub mod surface;
+pub(crate) mod sweep {
+    pub(crate) use ::solidcore_geometry4::sweep::*;
+    pub(crate) use ::solidcore_geometry5::sweep::*;
+    pub(crate) use ::solidcore_geometry6::sweep::*;
+    pub(crate) use ::solidcore_geometry7::sweep::*;
+    pub(crate) mod section_blend {
+        pub(crate) use ::solidcore_geometry4::sweep::section_blend::*;
+        pub(crate) use ::solidcore_geometry5::sweep::section_blend::*;
+        pub(crate) use ::solidcore_geometry6::sweep::section_blend::*;
+        pub(crate) use ::solidcore_geometry7::sweep::section_blend::*;
+    }
+}
 
-pub use beside::{count_apart, work_out_beside, works_alone, Beside};
-pub use error::EntityRef;
-pub use error::Result;
-pub use error::SolidError;
-pub use kernel::Caches;
-pub use kernel::CancelToken;
-pub use kernel::Kernel;
-pub use kernel::KernelOptions;
-pub use kernel::Rng;
-pub use kernel::Tolerances;
-pub use math::Point2;
-pub use math::Point3;
-pub use math::Transform;
-pub use math::Vec2;
-pub use math::Vec3;
-pub use topology::Brep;
-pub use topology::BrepId;
-pub use topology::EdgeId;
-pub use topology::FaceId;
-pub use topology::LoopId;
-pub use topology::ShellId;
-pub use topology::VertexId;
+pub(crate) use beside::{count_apart, work_out_beside, works_alone, Beside};
+pub(crate) use error::EntityRef;
+pub(crate) use error::Result;
+pub(crate) use error::SolidError;
+pub(crate) use kernel::Caches;
+pub(crate) use kernel::CancelToken;
+pub(crate) use kernel::Kernel;
+pub(crate) use kernel::KernelOptions;
+pub(crate) use kernel::Rng;
+pub(crate) use kernel::Tolerances;
+pub(crate) use math::Point2;
+pub(crate) use math::Point3;
+pub(crate) use math::Transform;
+pub(crate) use math::Vec2;
+pub(crate) use math::Vec3;
+pub(crate) use topology::Brep;
+pub(crate) use topology::BrepId;
+pub(crate) use topology::EdgeId;
+pub(crate) use topology::FaceId;
+pub(crate) use topology::LoopId;
+pub(crate) use topology::ShellId;
+pub(crate) use topology::VertexId;
 
 /// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
 pub mod methods {
-    pub use ::solidcore_geometry8::methods::*;
+    pub(crate) use ::solidcore_base::methods::*;
+    pub(crate) use ::solidcore_geom::methods::*;
+    pub(crate) use ::solidcore_geometry1::methods::*;
+    pub(crate) use ::solidcore_geometry2::methods::*;
+    pub(crate) use ::solidcore_geometry3::methods::*;
+    pub(crate) use ::solidcore_geometry4::methods::*;
+    pub(crate) use ::solidcore_geometry5::methods::*;
+    pub(crate) use ::solidcore_geometry6::methods::*;
+    pub(crate) use ::solidcore_geometry7::methods::*;
+    pub(crate) use ::solidcore_geometry8::methods::*;
     pub use crate::blend::fillet_exact::class::BlendQuadricInGeometry9;
     pub use crate::blend::fillet_law::radii::FilletLawInGeometry9;
     pub use crate::blend::fillet_section::certificate::FeetAheadInGeometry9;

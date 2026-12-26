@@ -82,7 +82,11 @@
 //! curve-on-surface curves, a Hermite curve, a conic without its B-spline) have no hull
 //! here, and nothing is proved for them. No recursion: the pieces wait on a stack bounded
 //! by [`MAX_PIECES`].
-pub use ::solidcore_geometry8::curve::proximity::*;
+pub(crate) use ::solidcore_geometry4::curve::proximity::*;
+pub(crate) use ::solidcore_geometry5::curve::proximity::*;
+pub(crate) use ::solidcore_geometry6::curve::proximity::*;
+pub(crate) use ::solidcore_geometry7::curve::proximity::*;
+pub(crate) use ::solidcore_geometry8::curve::proximity::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

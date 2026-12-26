@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::api_brep` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep7::boolean::api_brep::*;
+pub(crate) use ::solidcore_brep5::boolean::api_brep::*;
+pub(crate) use ::solidcore_brep6::boolean::api_brep::*;
+pub(crate) use ::solidcore_brep7::boolean::api_brep::*;
 use crate::methods::*;
 
 use crate::boolean::merge::MergeOptions;
@@ -17,10 +19,10 @@ use crate::topology::brep::p2::CopyNotifyState;
 use crate::topology::{Brep, EdgeId};
 
 /// The planar 2D boolean operations of [`boolean_2d`] (`Sm2DBooleanOperationType`).
-pub use crate::primitive::primitive_creation::p1::Boolean2d;
+pub(crate) use crate::primitive::primitive_creation::p1::Boolean2d;
 
 /// The outputs of [`boolean_lists`].
-pub use crate::boolean::merge::p3::BooleanListsResult;
+pub(crate) use crate::boolean::merge::p3::BooleanListsResult;
 
 /// Merges each face of `brep2` into `brep1` in turn (`SmApiPiecewiseMerge`,
 /// `SmMerge::PiecewiseMerge(NULL, FALSE, bCreateNewBrepsForFaces, rpResult)`), each

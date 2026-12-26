@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::stitch::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep3::heal::stitch::p1::*;
+pub(crate) use ::solidcore_brep2::heal::stitch::p1::*;
+pub(crate) use ::solidcore_brep3::heal::stitch::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

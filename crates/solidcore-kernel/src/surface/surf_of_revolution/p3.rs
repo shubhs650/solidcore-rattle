@@ -1,6 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surf_of_revolution::p3` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::surface::surf_of_revolution::p3::*;
+pub use ::solidcore_geometry6::surface::surf_of_revolution::p3::*;
+pub use ::solidcore_geometry7::surface::surf_of_revolution::p3::*;
+pub use ::solidcore_geometry8::surface::surf_of_revolution::p3::*;
 pub use ::solidcore_geometry9::surface::surf_of_revolution::p3::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;

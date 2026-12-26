@@ -12,7 +12,7 @@ use solidcore_convert as c;
 use solidcore_record::Vec3;
 use solidcore_record::brep::{Curve, Curve2, Frame, Surface};
 
-pub use solidcore::eval::uv::{Starts, unwrap};
+pub(crate) use solidcore::eval::uv::{Starts, unwrap};
 
 /// Why a record cannot be evaluated: it does not convert (too deep), or the kernel refuses it.
 pub type Error = String;
@@ -906,7 +906,7 @@ pub mod form {
         let (form, d) = k::form::wound_surface(&surface_in(s)?, domain, tolerance)?;
         Some((surface_out(form)?, d))
     }
-    pub use solidcore::eval::form::{MAX_WOUND_QUARTERS, angle, param};
+    pub(crate) use solidcore::eval::form::{MAX_WOUND_QUARTERS, angle, param};
 
     pub fn frame_of(s: &Surface) -> Option<Frame> {
         k::form::frame_of(&surface_in(s)?).map(|f| c::record_frame(&f))

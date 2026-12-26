@@ -13,4 +13,4 @@ pub mod surface_plane_curve;
 pub mod tangent_end_rib;
 
 // Supported public paths; numbered modules are implementation partitions.
-pub use p1::{FilletCornerType, FilletErrorType};
+pub(crate) use p1::{FilletCornerType, FilletErrorType};

@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_removal` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend7::blend::fillet_removal::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_removal::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_removal::*;
+pub(crate) use ::solidcore_blend7::blend::fillet_removal::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -40,5 +42,9 @@ use crate::topology::topology_traverser::Marks;
 use crate::topology::{vertex, vertexuse, Brep, EdgeId, EdgeuseId, FaceId, LoopuseStart, VertexId};
 
 pub mod chain;
+pub(crate) mod ring {
+    pub(crate) use ::solidcore_blend5::blend::fillet_removal::ring::*;
+    pub(crate) use ::solidcore_blend7::blend::fillet_removal::ring::*;
+}
 
 pub use chain::delete_fillet_faces;

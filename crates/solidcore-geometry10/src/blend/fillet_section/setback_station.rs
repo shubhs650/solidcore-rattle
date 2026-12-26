@@ -65,7 +65,7 @@
 //!
 //! Deviations: not the fork's (no counterpart). Every loop has a fixed count
 //! ([`NEWTON_STEPS`] Newton steps for a foot, as many for the chord's setback), no recursion.
-pub use ::solidcore_geometry5::blend::fillet_section::setback_station::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_section::setback_station::*;
 
 use super::station::{surface_partials, vec3, STATION_STEP};
 use crate::error::Result;

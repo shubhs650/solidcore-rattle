@@ -5,7 +5,9 @@
 //!
 //! Not upstream: the fork's C API builds the same curve for its variable fillet
 //! (`law_along`). No recursion.
-pub use ::solidcore_geometry7::blend::fillet_law::radii::*;
+pub(crate) use ::solidcore_geometry3::blend::fillet_law::radii::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_law::radii::*;
+pub(crate) use ::solidcore_geometry7::blend::fillet_law::radii::*;
 use crate::methods::*;
 
 use super::{FilletLaw, FilletLawKind};

@@ -240,7 +240,9 @@
 //!   the made object and reaches no other surface. `Clone` itself cannot make a missing
 //!   NURB first (that needs the [`Kernel`]). As upstream's NURB on the
 //!   object, neither is keyed on the [`Kernel`] the make used.
-pub use ::solidcore_geometry4::surface::surface::p2::*;
+pub(crate) use ::solidcore_base::surface::surface::p2::*;
+pub(crate) use ::solidcore_geometry3::surface::surface::p2::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p2::*;
 
 use std::borrow::Cow;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -3012,10 +3014,10 @@ impl DerivSurfDefinition<'_> {
 // ---- SmDropCurveFail ----------------------------------------------------------------------
 
 /// `UNSURE` (`SmTypes.h`): the third value of an `SmBoolean`.
-pub use crate::error::SM_UNSURE as UNSURE;
+pub(crate) use crate::error::SM_UNSURE as UNSURE;
 
 /// `SM_ERR_UNKNOWN` (`SmMessages.h`): the status of an unused failure record.
-pub use crate::error::SM_ERR_UNKNOWN;
+pub(crate) use crate::error::SM_ERR_UNKNOWN;
 
 impl Surface {
     /// Not upstream (#20158): the content digest of how this surface evaluates and drops

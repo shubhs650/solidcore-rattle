@@ -72,7 +72,9 @@
 //! read). They notify through the destination kernel's context, the only one given.
 //! An attempt exposes native status separately for callers that ignore it;
 //! missing dependencies and Rust representation failures remain outer errors.
-pub use ::solidcore_brep5::topology::brep::p6::*;
+pub(crate) use ::solidcore_brep2::topology::brep::p6::*;
+pub(crate) use ::solidcore_brep3::topology::brep::p6::*;
+pub(crate) use ::solidcore_brep5::topology::brep::p6::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

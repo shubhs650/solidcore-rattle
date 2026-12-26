@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_setback::scale` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::blend::blend_setback::scale::*;
 pub use ::solidcore_geometry10::blend::blend_setback::scale::*;
 
 use super::graph::faces_common_point;

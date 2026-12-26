@@ -42,7 +42,9 @@
 //! bound is returned with the surface. Past the tolerance the network is refused.
 //!
 //! Deviations: none (no upstream counterpart). Non-rational 3D curves only. No recursion.
-pub use ::solidcore_geometry6::nurbs::gordon::*;
+pub(crate) use ::solidcore_geometry3::nurbs::gordon::*;
+pub(crate) use ::solidcore_geometry4::nurbs::gordon::*;
+pub(crate) use ::solidcore_geometry6::nurbs::gordon::*;
 
 use core::cmp::Ordering;
 

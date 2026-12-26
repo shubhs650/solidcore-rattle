@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::p9` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::curve::curve::p9::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p9::*;
 
 use crate::curve::curve::p2::proj_signed_angle;
 use crate::curve::curve::p2::Curve;

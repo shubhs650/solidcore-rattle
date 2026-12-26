@@ -76,7 +76,10 @@
 //!   and closure tests.
 //! - Debug-only drawing and `SM_ASSERT`s are compiled out of the release build and
 //!   omitted. `Dump` has no counterpart.
-pub use ::solidcore_geometry7::surface::surface_point_solve::p1::*;
+pub(crate) use ::solidcore_geometry2::surface::surface_point_solve::p1::*;
+pub(crate) use ::solidcore_geometry4::surface::surface_point_solve::p1::*;
+pub(crate) use ::solidcore_geometry6::surface::surface_point_solve::p1::*;
+pub(crate) use ::solidcore_geometry7::surface::surface_point_solve::p1::*;
 use crate::methods::*;
 
 use super::cell_index::{self, CellHit, CellIndex, Net};

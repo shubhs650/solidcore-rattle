@@ -99,7 +99,7 @@
 //!   with the caller's owner. The general `SmSurface::GlobalLineIntersect` is
 //!   [`Surface::base_global_line_intersect`]. Statuses upstream ignores are propagated
 //!   where upstream would go on with uninitialised values.
-pub use ::solidcore_geometry4::surface::plane::p1::*;
+pub(crate) use ::solidcore_geometry4::surface::plane::p1::*;
 
 use std::borrow::Cow;
 

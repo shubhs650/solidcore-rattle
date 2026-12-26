@@ -2,7 +2,7 @@
 //! Compatible rational boundary rows blended into a bounded Coons tensor net, moved to
 //! [`solidcore_nurbs::form_fill`] with the guided fit's tensor basis ([`basis`]). The kernel keeps
 //! thin wrappers in its vectors, and [`error`] gives back the error each refusal gave before.
-pub use ::solidcore_base::geom::form_fill::*;
+pub(crate) use ::solidcore_base::geom::form_fill::*;
 use crate::error::nurbs::NurbsFailure;
 use crate::{Result, SolidError, Vec3};
 
@@ -12,7 +12,7 @@ pub mod quad_cap;
 pub mod rechart;
 pub mod regularity;
 
-pub use solidcore_nurbs::form_fill::Refusal;
+pub(crate) use solidcore_nurbs::form_fill::Refusal;
 // the Coons corner join, which quad_cap qualifies its corners with
 use solidcore_nurbs::form_fill::{compatible_corner, CORNER_JOIN_MM};
 

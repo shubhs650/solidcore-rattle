@@ -23,7 +23,18 @@
 //! | [`is_outward_solid`] | (not upstream) a valid closed solid facing out             |
 //!
 //! Deviations: the B-rep records are the arenas of [`crate::topology::Brep`].
-pub use ::solidcore_brep6::topology::brep::*;
+pub(crate) use ::solidcore_base::topology::brep::*;
+pub(crate) use ::solidcore_geom::topology::brep::*;
+pub(crate) use ::solidcore_geometry1::topology::brep::*;
+pub(crate) use ::solidcore_geometry4::topology::brep::*;
+pub(crate) use ::solidcore_geometry6::topology::brep::*;
+pub(crate) use ::solidcore_geometry10::topology::brep::*;
+pub(crate) use ::solidcore_brep1::topology::brep::*;
+pub(crate) use ::solidcore_brep2::topology::brep::*;
+pub(crate) use ::solidcore_brep3::topology::brep::*;
+pub(crate) use ::solidcore_brep4::topology::brep::*;
+pub(crate) use ::solidcore_brep5::topology::brep::*;
+pub(crate) use ::solidcore_brep6::topology::brep::*;
 
 pub mod cutting;
 pub mod dome;
@@ -31,9 +42,42 @@ pub mod enclosing;
 pub mod mirror;
 pub mod p1;
 pub mod p10;
+pub(crate) mod p2 {
+    pub(crate) use ::solidcore_brep1::topology::brep::p2::*;
+    pub(crate) use ::solidcore_brep2::topology::brep::p2::*;
+    pub(crate) use ::solidcore_brep3::topology::brep::p2::*;
+    pub(crate) use ::solidcore_brep6::topology::brep::p2::*;
+}
 pub mod p3;
+pub(crate) mod p4 {
+    pub(crate) use ::solidcore_brep3::topology::brep::p4::*;
+    pub(crate) use ::solidcore_brep6::topology::brep::p4::*;
+}
+pub(crate) mod p5 {
+    pub(crate) use ::solidcore_geometry4::topology::brep::p5::*;
+    pub(crate) use ::solidcore_brep2::topology::brep::p5::*;
+    pub(crate) use ::solidcore_brep3::topology::brep::p5::*;
+    pub(crate) use ::solidcore_brep4::topology::brep::p5::*;
+    pub(crate) use ::solidcore_brep6::topology::brep::p5::*;
+}
+pub(crate) mod p6 {
+    pub(crate) use ::solidcore_brep2::topology::brep::p6::*;
+    pub(crate) use ::solidcore_brep3::topology::brep::p6::*;
+    pub(crate) use ::solidcore_brep5::topology::brep::p6::*;
+    pub(crate) use ::solidcore_brep6::topology::brep::p6::*;
+}
 pub mod p7;
 pub mod p8;
+pub(crate) mod p9 {
+    pub(crate) use ::solidcore_brep2::topology::brep::p9::*;
+    pub(crate) use ::solidcore_brep3::topology::brep::p9::*;
+    pub(crate) use ::solidcore_brep4::topology::brep::p9::*;
+    pub(crate) use ::solidcore_brep6::topology::brep::p9::*;
+}
+pub(crate) mod planar_section {
+    pub(crate) use ::solidcore_brep3::topology::brep::planar_section::*;
+    pub(crate) use ::solidcore_brep6::topology::brep::planar_section::*;
+}
 pub mod primitive_outward;
 pub mod seam_turn;
 pub mod sheet;
@@ -42,29 +86,31 @@ pub mod trim_extend;
 pub mod validation;
 
 // Supported public paths; numbered modules are implementation partitions.
-pub use p1::{create_parallel_projection_curves, edges, faces, regions, ParallelProjectionOptions};
-pub use p10::{
-    make_topology_from_data, merge_curves_on_surface_through_surface, MakeTopologyOptions,
-    TopologyEnv, HEALER_VERSION,
-};
-pub use p2::{
+pub(crate) use p1::{create_parallel_projection_curves, edges, faces, regions, ParallelProjectionOptions};
+pub use p10::make_topology_from_data;
+pub(crate) use p10::merge_curves_on_surface_through_surface;
+pub(crate) use p10::MakeTopologyOptions;
+pub(crate) use p10::TopologyEnv;
+pub(crate) use p10::HEALER_VERSION;
+pub(crate) use p2::{
     create_missing_uv_trim_curves, is_manifold_solid, is_sheet, shell_vertices, ArenaNotifyState,
 };
-pub use p3::{
+pub(crate) use p3::{
     api_brep_copy, delete_face, new_brep, orient_trimmed_surfaces, topology_ref,
     with_kernel_callbacks, DeleteFaceOptions,
 };
-pub use p4::stitch_faces;
-pub use p5::{
+pub(crate) use p4::stitch_faces;
+pub(crate) use p5::{
     make_edge_in_face, remove_topological_edges_and_vertices, stitch_and_orient, EdgeInFace,
     StitchAndOrientOptions,
 };
 pub use p7::copy_faces;
-pub use p8::{
-    create_face_from_surface, create_faces_with_curves, create_planar_face_with_3d_curves,
-    create_planar_faces_with_3d_curves, FaceBuildEnv,
-};
-pub use p9::{make_vertex_loop, orient_sheet_surfaces, OrientSheetNote};
+pub use p8::create_face_from_surface;
+pub use p8::create_faces_with_curves;
+pub use p8::create_planar_face_with_3d_curves;
+pub use p8::create_planar_faces_with_3d_curves;
+pub(crate) use p8::FaceBuildEnv;
+pub(crate) use p9::{make_vertex_loop, orient_sheet_surfaces, OrientSheetNote};
 
 /// Whether `b` is a valid closed solid facing out (not upstream): one closed manifold solid
 /// ([`is_manifold_solid`]), passed by the kernel's validity check (its pointer check and

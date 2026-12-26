@@ -12,10 +12,10 @@ use solidcore::nurbs::geom::Rectangle;
 use solidcore::nurbs::knots::is_periodic;
 use solidcore::nurbs::math::{CPoint, NOW};
 use solidcore::nurbs::net_check::check_net;
-pub use solidcore::nurbs::net_check::{
+pub(crate) use solidcore::nurbs::net_check::{
     CreaseRun, GapLaw, GapOutlier, GapTrend, NearPair, NetFindings, RunGap,
 };
-pub use solidcore::nurbs::srf_basic::Direction;
+pub(crate) use solidcore::nurbs::srf_basic::Direction;
 use solidcore::nurbs::srf_basic::{
     falloff_weight as kernel_falloff, FalloffShape, Surface as NurbSurface,
 };
@@ -23,9 +23,9 @@ use solidcore::nurbs::srf_deviation::{
     certified_distance, certified_distance_in, certified_rational_distance_in,
 };
 use solidcore::nurbs::srf_match::{match_boundary, match_plane as kernel_match_plane};
-pub use solidcore::nurbs::srf_match::{MatchOrder, MatchRows, SeamBounds};
+pub(crate) use solidcore::nurbs::srf_match::{MatchOrder, MatchRows, SeamBounds};
 use solidcore::nurbs::srf_rebuild::{refit, refit_budget, refit_certificate};
-pub use solidcore::nurbs::srf_seam::SeamMismatch;
+pub(crate) use solidcore::nurbs::srf_seam::SeamMismatch;
 use solidcore::nurbs::srf_seam::{seam_twins, Seam};
 use solidcore::nurbs::srf_tool::p3::remove_all_knots;
 use solidcore::SolidError;
@@ -45,4 +45,4 @@ use crate::error::status;
 use crate::{Error, Result};
 use solidcore::surface::side::BoxSide;
 pub mod relief;
-pub use solidcore::nurbs::offset_field::{Lock as FieldLock, Locks as FieldLocks, OffsetField};
+pub(crate) use solidcore::nurbs::offset_field::{Lock as FieldLock, Locks as FieldLocks, OffsetField};

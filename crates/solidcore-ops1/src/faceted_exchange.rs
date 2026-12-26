@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Source-facet and swept-profile operations for file interchange.
 
-pub use solidcore::faceted_exchange::*;
+pub(crate) use solidcore::faceted_exchange::*;
 
 use solidcore::faceted_exchange::faces::{flat_faces, FaceRefusal, Faces};
 pub use solidcore_record::facets::{components, Closure, Component};

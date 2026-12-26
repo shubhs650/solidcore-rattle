@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! A weld bead's end on the foot blend: the faces it holds, the edge use it reads, the pair
 //! of faces it is built between.
-pub use ::solidcore_geometry1::blend::foot_blend::bead_end::*;
+pub(crate) use ::solidcore_geometry1::blend::foot_blend::bead_end::*;
 use crate::methods::*;
 
 use crate::error::blend::BlendFailure;

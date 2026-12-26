@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner::chamfer` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend2::blend::blend_corner::chamfer::*;
+pub(crate) use ::solidcore_blend2::blend::blend_corner::chamfer::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

@@ -26,7 +26,8 @@
 //! Repetitions above 4096 and back-face traversals that make no marking progress
 //! return an error; temporary wire B-reps are released even on error.
 //! See `engine` for algorithm bodies and `access` for unavailable dependency calls.
-pub use ::solidcore_brep5::sweep::topology_sweep::*;
+pub(crate) use ::solidcore_brep4::sweep::topology_sweep::*;
+pub(crate) use ::solidcore_brep5::sweep::topology_sweep::*;
 
 pub mod access;
 pub mod engine;

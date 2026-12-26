@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::cone::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::surface::cone::p3::*;
+pub(crate) use ::solidcore_geometry4::surface::cone::p3::*;
 
 use super::ConeStepInversion;
 use crate::curve::ellipse::EllipseOptions;

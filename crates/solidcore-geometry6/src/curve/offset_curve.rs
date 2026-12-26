@@ -77,7 +77,7 @@
 //!   `num_derivs` exceeds [`crate::curve::MAX_EVAL_DERIVS`] (upstream fills a
 //!   caller-supplied array of any length; the port's output `Vec` must not be sized by
 //!   an unbounded caller value).
-pub use ::solidcore_geometry4::curve::offset_curve::*;
+pub(crate) use ::solidcore_geometry4::curve::offset_curve::*;
 
 use crate::curve::curve::p2::{is_kind_of as curve_is_kind_of, Curve, OFFSET_CURVE_TYPE};
 use crate::error::curve::CurveFailure;

@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_tangent_rollover` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_blend1::blend::fillet_tangent_rollover::*;
 pub use ::solidcore_blend3::blend::fillet_tangent_rollover::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

@@ -1,7 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::face::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep1::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry1::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry4::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry6::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry7::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry8::topology::face::p3::*;
+pub(crate) use ::solidcore_brep1::topology::face::p3::*;
 use crate::methods::*;
 
 use crate::blend::fillet_section::certificate::NurbsCurve;
@@ -62,7 +67,7 @@ use crate::topology::{
 };
 use std::collections::BTreeMap;
 
-pub use crate::topology::topology_traverser::has_lamina_edge;
+pub(crate) use crate::topology::topology_traverser::has_lamina_edge;
 
 /// `GetEdges(sEdges, NULL, TRUE)`: the edges of the outer loop only.
 fn outer_loop_edges(b: &Brep, f: FaceId) -> Result<Vec<EdgeId>> {

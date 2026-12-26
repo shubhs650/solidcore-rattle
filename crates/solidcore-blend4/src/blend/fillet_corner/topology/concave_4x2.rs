@@ -19,7 +19,7 @@
 //! (an `Unported` callee still propagates); a zero tangent makes it `0`, as
 //! `AngleBetween` reports. Edge uses, vertex uses and edges that upstream dereferences
 //! are input errors when missing. There is no recursion.
-pub use ::solidcore_blend2::blend::fillet_corner::topology::concave_4x2::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::concave_4x2::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

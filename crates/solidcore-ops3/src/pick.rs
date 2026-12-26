@@ -26,7 +26,7 @@
 //! found) is passed over, as one the point cannot be near.
 //! Indices are the body's native lists', as [`crate::blend`] takes them; a copy keeps the order
 //! ([`Body::copy`]).
-pub use ::solidcore_ops2::pick::*;
+pub(crate) use ::solidcore_ops2::pick::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

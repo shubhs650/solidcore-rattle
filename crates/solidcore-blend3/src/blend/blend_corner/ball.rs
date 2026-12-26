@@ -47,7 +47,8 @@
 //! `SmFilletExecutive::IsSetBackVertex` is the caller's `set_back` argument (WR-697). No
 //! recursion; the certified root's Newton
 //! loop is bounded at 50 steps, as the fork's.
-pub use ::solidcore_blend2::blend::blend_corner::ball::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::ball::*;
+pub(crate) use ::solidcore_blend2::blend::blend_corner::ball::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

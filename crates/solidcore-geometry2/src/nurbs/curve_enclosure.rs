@@ -11,7 +11,7 @@
 //!
 //! Fork: `sm_NurbsCurve`, `sm_NurbsCurveOf`, `sm_CurveDerivsOver`, `sm_Span` and `sm_DersBasis`
 //! in `source/SMLib/src/SmFilletSection.cpp` (tangency-labs/smlib).
-pub use ::solidcore_geom::nurbs::curve_enclosure::*;
+pub(crate) use ::solidcore_geom::nurbs::curve_enclosure::*;
 
 use crate::blend::fillet_section::interval::{cmax, cmin, Ivl};
 use crate::blend::fillet_section::series::{v_hull, GnScalar, V3, VZ};

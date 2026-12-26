@@ -80,7 +80,9 @@
 //!   and are left unchanged.
 //! - `CreateOffsetsOfCurve`, `AddCurve`, `Dump`, `Draw` and the region
 //!   constructor belong to other units or are unused.
-pub use ::solidcore_geometry8::curve::composite_curve::p2::*;
+pub(crate) use ::solidcore_geometry4::curve::composite_curve::p2::*;
+pub(crate) use ::solidcore_geometry6::curve::composite_curve::p2::*;
+pub(crate) use ::solidcore_geometry8::curve::composite_curve::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;

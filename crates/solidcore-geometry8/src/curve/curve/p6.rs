@@ -97,7 +97,8 @@
 //!   `num_samples == 1` (when not overridden to two samples by the single-span
 //!   line/line check) samples the interval midpoints (`per = 0.5`) instead of dividing
 //!   `0 / 0 = NaN` as upstream does.
-pub use ::solidcore_geometry6::curve::curve::p6::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p6::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::p6::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::{ApproximateCurveOptions, GlobalPointSolveOptions};

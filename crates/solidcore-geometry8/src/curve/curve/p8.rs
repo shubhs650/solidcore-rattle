@@ -134,7 +134,9 @@
 //!   curves are within the solver's zero of each other, and upstream returns those points.
 //!   A touch at the ellipse's seam, whose flank points lie at the two ends of the
 //!   parameter range, is left as upstream.
-pub use ::solidcore_geometry6::curve::curve::p8::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p8::*;
+pub(crate) use ::solidcore_geometry5::curve::curve::p8::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::p8::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::refine_cc_solutions;

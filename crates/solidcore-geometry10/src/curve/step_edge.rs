@@ -20,7 +20,8 @@
 //! | [`StepEdgeInterval`]       | `Mapped` (`interval`, `with_step`, `sense_mismatch`)      |
 //!
 //! Deviations: not a port. See [`edge_interval`] for the units and the rules.
-pub use ::solidcore_geometry7::curve::step_edge::*;
+pub(crate) use ::solidcore_geometry5::curve::step_edge::*;
+pub(crate) use ::solidcore_geometry7::curve::step_edge::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

@@ -9,7 +9,7 @@
 //! `source/SMLib/src/SmFilletSection.cpp` (tangency-labs/smlib@7102bc5; the cells' sums
 //! off the grid and at points kept once each, f9b133a, smlib#109); see [`super`] for the
 //! table.
-pub use ::solidcore_geom::blend::fillet_section::tay::*;
+pub(crate) use ::solidcore_geom::blend::fillet_section::tay::*;
 
 use crate::math::det;
 use core::ops::{Add, Div, Mul, Sub};

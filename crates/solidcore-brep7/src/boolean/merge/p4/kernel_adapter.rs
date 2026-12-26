@@ -18,7 +18,9 @@
 //! Surface identity follows the canonical B-rep cache convention: its owner,
 //! or its containing face when the owned surface has no explicit owner.
 //! No geometry, relationship algorithm or input-dependent recursion is added.
-pub use ::solidcore_brep5::boolean::merge::p4::kernel_adapter::*;
+pub(crate) use ::solidcore_brep3::boolean::merge::p4::kernel_adapter::*;
+pub(crate) use ::solidcore_brep4::boolean::merge::p4::kernel_adapter::*;
+pub(crate) use ::solidcore_brep5::boolean::merge::p4::kernel_adapter::*;
 use crate::methods::*;
 
 use super::arena_pair::{self, ArenaPair, H};

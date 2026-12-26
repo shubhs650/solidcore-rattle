@@ -3,8 +3,8 @@
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
-pub use super::Tensor;
-pub use kernel::{atlas_domains, quarters, rectangle, restricted, singular_corner, trim, Trim};
+pub(crate) use super::Tensor;
+pub(crate) use kernel::{atlas_domains, quarters, rectangle, restricted, singular_corner, trim, Trim};
 use solidcore::geom::form_fill::rechart::chart as kernel;
 use solidcore::Result;
 use solidcore_convert::{record_vec3, vec3};

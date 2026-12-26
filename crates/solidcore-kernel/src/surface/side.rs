@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::side` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry3::surface::side::*;
+pub use ::solidcore_geometry4::surface::side::*;
+pub use ::solidcore_geometry6::surface::side::*;
 pub use ::solidcore_geometry9::surface::side::*;
 
 use std::borrow::Cow;

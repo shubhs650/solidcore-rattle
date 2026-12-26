@@ -49,7 +49,7 @@
 //! goes past its end, against the face beside it ([`past_corner_ordered`]: the kernel's
 //! [`past_corner`]): out of that face, where the face may grow alone with the side running on
 //! free past the corner, or into it, where it may not.
-pub use ::solidcore_ops1::extend::*;
+pub(crate) use ::solidcore_ops1::extend::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -58,9 +58,9 @@ use solidcore::geom::extent2d::Extent2d;
 use solidcore::kernel::Kernel;
 use solidcore::query::api_queries::edge_closest_point;
 use solidcore::query::edge_turn::past_corner;
-pub use solidcore::query::edge_turn::PastCorner;
+pub(crate) use solidcore::query::edge_turn::PastCorner;
 /// Why the kernel refuses an extension as too far ([`Error::TooFar`]).
-pub use solidcore::surface::extend::ExtendRefusal;
+pub(crate) use solidcore::surface::extend::ExtendRefusal;
 use solidcore::surface::extend::{Continuity, Extended};
 use solidcore::surface::side::BoxSide;
 use solidcore::surface::surface::Surface;

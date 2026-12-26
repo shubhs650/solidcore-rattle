@@ -1,12 +1,47 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_corner::topology` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_blend1::blend::fillet_corner::topology::*;
+pub use ::solidcore_blend2::blend::fillet_corner::topology::*;
+pub use ::solidcore_blend3::blend::fillet_corner::topology::*;
 pub use ::solidcore_blend4::blend::fillet_corner::topology::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+
+pub mod ball {
+    pub use ::solidcore_blend2::blend::fillet_corner::topology::ball::*;
+    pub use ::solidcore_blend4::blend::fillet_corner::topology::ball::*;
+}
+pub mod closed_turn {
+    pub use ::solidcore_blend2::blend::fillet_corner::topology::closed_turn::*;
+    pub use ::solidcore_blend3::blend::fillet_corner::topology::closed_turn::*;
+    pub use ::solidcore_blend4::blend::fillet_corner::topology::closed_turn::*;
+}
+pub mod concave_4x2 {
+    pub use ::solidcore_blend2::blend::fillet_corner::topology::concave_4x2::*;
+    pub use ::solidcore_blend4::blend::fillet_corner::topology::concave_4x2::*;
+}
 pub mod concave_nxn;
+pub mod end_corners {
+    pub use ::solidcore_blend2::blend::fillet_corner::topology::end_corners::*;
+    pub use ::solidcore_blend3::blend::fillet_corner::topology::end_corners::*;
+    pub use ::solidcore_blend4::blend::fillet_corner::topology::end_corners::*;
+}
+pub mod end_smooth {
+    pub use ::solidcore_blend2::blend::fillet_corner::topology::end_smooth::*;
+    pub use ::solidcore_blend3::blend::fillet_corner::topology::end_smooth::*;
+}
 pub mod join;
+pub mod mixed {
+    pub use ::solidcore_blend2::blend::fillet_corner::topology::mixed::*;
+    pub use ::solidcore_blend4::blend::fillet_corner::topology::mixed::*;
+}
 pub mod mixed_3x2;
+pub mod swept_turn {
+    pub use ::solidcore_blend2::blend::fillet_corner::topology::swept_turn::*;
+    pub use ::solidcore_blend4::blend::fillet_corner::topology::swept_turn::*;
+}
 
 use crate::math::det;
 pub(crate) use ball::BallTopologyEnv;

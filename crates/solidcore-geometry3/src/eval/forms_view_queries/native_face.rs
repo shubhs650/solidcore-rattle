@@ -1,15 +1,15 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Exact region and visibility proofs on retained native tensor patches.
-pub use ::solidcore_geometry2::eval::forms_view_queries::native_face::*;
+pub(crate) use ::solidcore_geometry2::eval::forms_view_queries::native_face::*;
 use super::Projection as Proj;
 use crate::eval::ray_tensor::{zip, Interval};
 use crate::math::Vec3;
 use crate::nurbs::math::CPoint as HPoint;
 use screen::region_contains_box;
-pub use screen::{
+pub(crate) use screen::{
     contains, project_hull, segment_touches_box, visibility_outside, Region, RegionBoundary,
 };
-pub use trim::{restrict_trim, TrimEndpoint, TrimPiece};
+pub(crate) use trim::{restrict_trim, TrimEndpoint, TrimPiece};
 
 pub fn enclosed_control(point: &HPoint) -> [Interval; 4] {
     point.to_array().map(Interval::point)

@@ -1,6 +1,23 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::topology::*;
+pub use ::solidcore_geom::topology::*;
+pub use ::solidcore_geometry1::topology::*;
+pub use ::solidcore_geometry3::topology::*;
+pub use ::solidcore_geometry4::topology::*;
+pub use ::solidcore_geometry5::topology::*;
+pub use ::solidcore_geometry6::topology::*;
+pub use ::solidcore_geometry7::topology::*;
+pub use ::solidcore_geometry8::topology::*;
+pub use ::solidcore_geometry10::topology::*;
+pub use ::solidcore_brep1::topology::*;
+pub use ::solidcore_brep2::topology::*;
+pub use ::solidcore_brep3::topology::*;
+pub use ::solidcore_brep4::topology::*;
+pub use ::solidcore_brep5::topology::*;
+pub use ::solidcore_brep6::topology::*;
+pub use ::solidcore_brep7::topology::*;
 pub use ::solidcore_brep8::topology::*;
 
 pub mod api_files;
@@ -14,6 +31,12 @@ pub mod database_io;
 pub mod edge;
 pub mod edgeuse;
 pub mod face;
+pub mod geometry_write {
+    pub use ::solidcore_geometry4::topology::geometry_write::*;
+    pub use ::solidcore_geometry5::topology::geometry_write::*;
+    pub use ::solidcore_geometry6::topology::geometry_write::*;
+    pub use ::solidcore_brep1::topology::geometry_write::*;
+}
 pub mod integrity;
 pub mod loopuse;
 pub mod part_file;

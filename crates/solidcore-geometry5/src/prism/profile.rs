@@ -2,7 +2,10 @@
 //! What `prism::profile` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_geometry4::prism::profile::*;
+pub(crate) use ::solidcore_base::prism::profile::*;
+pub(crate) use ::solidcore_geometry2::prism::profile::*;
+pub(crate) use ::solidcore_geometry3::prism::profile::*;
+pub(crate) use ::solidcore_geometry4::prism::profile::*;
  // NaN-refusing tests, kept as written
 
 pub mod line_family;
@@ -29,4 +32,4 @@ pub use crossing::{loop_crosses, loops_meet, near_miss};
 pub use crossing::{on_arc, on_seg};
 
 /// `gamma_k = k u / (1 - k u)` (Higham §3.1): the kernel's one copy.
-pub use crate::nurbs::math::gamma;
+pub(crate) use crate::nurbs::math::gamma;

@@ -97,7 +97,9 @@
 //!   ([`DatabaseReader::enter_nested`]). A parameter-space flag whose extraction was
 //!   skipped (the stream had already failed) leaves upstream's member uninitialised;
 //!   the port returns [`SolidError::InvalidInput`].
-pub use ::solidcore_geometry6::surface::srf_in_volume::*;
+pub(crate) use ::solidcore_geometry4::surface::srf_in_volume::*;
+pub(crate) use ::solidcore_geometry5::surface::srf_in_volume::*;
+pub(crate) use ::solidcore_geometry6::surface::srf_in_volume::*;
 use crate::methods::*;
 
 use crate::error::surface::SurfaceFailure;

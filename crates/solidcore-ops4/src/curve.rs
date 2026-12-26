@@ -20,7 +20,8 @@
 //! [`solidcore::curve::curve::Curve::drop_point`],
 //! [`solidcore::intersect::api_intersectors::curve_crossings`]). Ops checks the inputs and
 //! converts.
-pub use ::solidcore_ops2::curve::*;
+pub(crate) use ::solidcore_ops1::curve::*;
+pub(crate) use ::solidcore_ops2::curve::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -52,7 +53,7 @@ use crate::session::run;
 use crate::sweep::{coord_ok, CURVE_MAX_POINTS};
 use crate::{Error, Result};
 
-pub use solidcore_record::curve_query::{
+pub(crate) use solidcore_record::curve_query::{
     Crossing, CubicPiece, CubicStanding, CurvePoint, CurveRayPoint, EllipseClosest, EllipseTarget,
     PlanePart, PlaneSection,
 };
@@ -102,7 +103,7 @@ pub fn cubic_pieces(points: [[f64; 3]; 4]) -> Result<Vec<CubicPiece>> {
 }
 
 /// Which end of a curve a blend meets, and how ([`blend_curve`]).
-pub use solidcore::curve::blend::{Contact, End};
+pub(crate) use solidcore::curve::blend::{Contact, End};
 
 /// The clamped B-spline with `points` as its control points, of `degree` (at most one less than
 /// the number of points: two points make a line, three a quadratic), on `[0, 1]` with the
@@ -1477,7 +1478,7 @@ pub fn piece_plane_crossings(
     Ok(points)
 }
 
-pub use solidcore::curve::stretch::Stretch;
+pub(crate) use solidcore::curve::stretch::Stretch;
 
 /// `curve` with the control points `picked` stretched by a drag `delta` of point `handle` from
 /// point `pivot` (the kernel's [`solidcore::curve::stretch::stretch_points`]): with

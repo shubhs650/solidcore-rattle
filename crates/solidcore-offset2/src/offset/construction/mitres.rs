@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `offset::construction::mitres` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_offset1::offset::construction::mitres::*;
+pub(crate) use ::solidcore_offset1::offset::construction::mitres::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -41,7 +41,7 @@ use self::edges::{
 use self::sheets::{build_offset_sheets, PreparedSheet, SheetPlan};
 use self::vertices::solve_vertex_mitre;
 
-pub use self::verify::{ClosednessDefect, ClosednessReport};
+pub(crate) use self::verify::{ClosednessDefect, ClosednessReport};
 
 /// The operation S2's own failures name (the joined sheet offset names a lamina corner's cause
 /// by it too).

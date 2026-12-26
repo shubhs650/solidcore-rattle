@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Run the kernel's separate Ends from a complete live-session fillet.
-pub use ::solidcore_blend5::blend::fillet_executive::session::finish::separate_ends::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::finish::separate_ends::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

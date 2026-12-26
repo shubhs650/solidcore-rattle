@@ -126,7 +126,11 @@
 //!   on a surface periodic in one direction the classification leaves them empty. The
 //!   lists change no classification and no seam verdict there. With
 //!   `Kernel::memoize_curve_caches` off they are collected anyway.
-pub use ::solidcore_brep5::topology::face::p4::*;
+pub(crate) use ::solidcore_geometry4::topology::face::p4::*;
+pub(crate) use ::solidcore_geometry6::topology::face::p4::*;
+pub(crate) use ::solidcore_brep1::topology::face::p4::*;
+pub(crate) use ::solidcore_brep3::topology::face::p4::*;
+pub(crate) use ::solidcore_brep5::topology::face::p4::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
@@ -509,7 +513,7 @@ fn global_line_intersect_with<O: SolutionObject>(
 // ---- vertex sector ---------------------------------------------------------------------
 
 /// `SmClassifyProblem` (`SmCurveClass.h`), co-ported by `query.face_p1`.
-pub use crate::query::face::p1::ClassifyProblem;
+pub(crate) use crate::query::face::p1::ClassifyProblem;
 
 /// The caller's classification objects with the seam curve `HasSeamProblem` builds
 /// (and its UV curve) as temporary curves.

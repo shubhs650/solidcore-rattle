@@ -3,7 +3,7 @@
 //! linkage-curve formulation (moved to [`solidcore_nurbs::form_fill::linkage`], which documents it).
 //! The kernel keeps [`surface_jet`], which reads a surface through its evaluator, and
 //! [`from_partials`] in its vectors.
-pub use ::solidcore_base::geom::form_fill::linkage::*;
+pub(crate) use ::solidcore_base::geom::form_fill::linkage::*;
 
 use solidcore_nurbs::plan::partials::MAX_PARTIAL_ORDER;
 
@@ -12,7 +12,7 @@ use crate::Vec3;
 /// A surface's partial derivatives on the kernel's vector, as [`SurfaceEval::partials`] gives them.
 pub type Partials = [[Vec3; MAX_PARTIAL_ORDER + 1]; MAX_PARTIAL_ORDER + 1];
 
-pub use solidcore_nurbs::form_fill::linkage::{Jet, Target, MAX_CONTINUITY};
+pub(crate) use solidcore_nurbs::form_fill::linkage::{Jet, Target, MAX_CONTINUITY};
 
 const _: () = assert!(MAX_CONTINUITY == MAX_PARTIAL_ORDER);
 

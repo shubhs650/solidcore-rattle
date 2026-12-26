@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::procedural_blend::convert` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::procedural_blend::convert::*;
+pub(crate) use ::solidcore_geometry5::surface::procedural_blend::convert::*;
 use crate::methods::*;
 
 use super::bead::BeadFace;

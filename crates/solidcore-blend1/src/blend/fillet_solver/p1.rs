@@ -90,7 +90,7 @@ pub fn as_sm_err(e: SolidError, op: &'static str) -> SolidError {
 /// `SmFilStatus` (`SmFilletGeom.h`) is unit `blend.fillet_geom_p1`'s
 /// [`FilStatus`] (one type per class): the
 /// processing status of a solver and of fillet geometries, vertices and edges.
-pub use crate::blend::fillet_geom::p1::FilStatus;
+pub(crate) use crate::blend::fillet_geom::p1::FilStatus;
 
 /// `SmFilletSurfaceGeneratorType`; the original kinds keep their upstream values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -1294,4 +1294,4 @@ pub fn trim_rail(k: &Kernel, b: &mut Brep, rail: EdgeId, trim_interval: &Extent1
         .trim(&tk, &mut trim, TrimMode::Notify)?;
     Ok(())
 }
-pub use crate::blend::ids::FilletSolverType;
+pub(crate) use crate::blend::ids::FilletSolverType;

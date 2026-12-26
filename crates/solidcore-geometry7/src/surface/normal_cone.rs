@@ -120,7 +120,7 @@
 //! a torus without a hole, a ball patch whose net is not certified on its sphere) have no
 //! cone here, and nothing is proved for their curves, except a linear
 //! sweep in the seam-strip proof. No recursion: the pieces wait on a stack bounded by [`MAX_PIECES`].
-pub use ::solidcore_geometry5::surface::normal_cone::*;
+pub(crate) use ::solidcore_geometry5::surface::normal_cone::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

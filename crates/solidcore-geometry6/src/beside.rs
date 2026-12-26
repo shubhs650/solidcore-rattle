@@ -12,7 +12,7 @@
 //! The workers are started once and kept for the process ([`pool`]): the items are often
 //! small (a trim piece is tens of microseconds), and starting threads for each call cost
 //! more than the work it shared out.
-pub use ::solidcore_base::beside::*;
+pub(crate) use ::solidcore_base::beside::*;
 
 use crate::kernel::{Counted, Kernel};
 

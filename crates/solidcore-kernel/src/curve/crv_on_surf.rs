@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::crv_on_surf` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::curve::crv_on_surf::*;
+pub use ::solidcore_geometry6::curve::crv_on_surf::*;
+pub use ::solidcore_geometry8::curve::crv_on_surf::*;
 pub use ::solidcore_geometry9::curve::crv_on_surf::*;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};

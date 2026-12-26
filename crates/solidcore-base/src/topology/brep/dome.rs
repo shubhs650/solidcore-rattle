@@ -2,7 +2,7 @@
 //! What `topology::brep::dome` has in this crate, besides all that the crates below have under this name.
 
 
-pub use crate::error::dome::{DomeRefusal, DomeShape};
+pub(crate) use crate::error::dome::{DomeRefusal, DomeShape};
 use crate::error::EntityRef;
 use crate::geom::geom_utility::p2::ContinuityType;
 use crate::nurbs::math::NOW;

@@ -43,9 +43,9 @@
 //! [`surface`]; a curve's line, circle and the point at a fraction of its length in [`curve`].
 //!
 //! Deviations: no upstream counterpart. No recursion.
-pub use ::solidcore_base::geom::datum::*;
+pub(crate) use ::solidcore_base::geom::datum::*;
 
-pub use crate::error::datum::DatumFailure;
+pub(crate) use crate::error::datum::DatumFailure;
 use crate::geom::tol::SmallTopoType;
 use crate::geom::vector3d::{Point3, Vec3};
 

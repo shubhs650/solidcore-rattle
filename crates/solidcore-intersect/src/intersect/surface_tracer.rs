@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_tracer` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry8::intersect::surface_tracer::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_tracer::*;
+pub(crate) use ::solidcore_geometry6::intersect::surface_tracer::*;
+pub(crate) use ::solidcore_geometry8::intersect::surface_tracer::*;
 
 use crate::curve::curve::p3::PointSolveOptions;
 use crate::curve::curve::p5::make_curve_cache;

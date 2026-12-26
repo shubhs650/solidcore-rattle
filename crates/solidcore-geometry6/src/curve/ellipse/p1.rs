@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::ellipse::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::curve::ellipse::p1::*;
+pub(crate) use ::solidcore_geometry4::curve::ellipse::p1::*;
 
 use crate::math::det;
 use core::ops::Div;

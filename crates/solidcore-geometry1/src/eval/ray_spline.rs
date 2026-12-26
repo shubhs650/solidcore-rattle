@@ -4,11 +4,11 @@
 // The record adapter assembles bounded grids. It shares these implementation
 // details through solidcore-ops without making them modelling operations.
 #![allow(missing_docs)]
-pub use ::solidcore_base::eval::ray_spline::*;
+pub(crate) use ::solidcore_base::eval::ray_spline::*;
 
 use super::ray_tensor::{Control, Interval as I, ProofError, MAX_DEGREE};
 
-pub use solidcore_nurbs::clamped::MAX_CONTROLS;
+pub(crate) use solidcore_nurbs::clamped::MAX_CONTROLS;
 use solidcore_nurbs::clamped::MAX_KNOTS;
 // The clamped-knot check's degree bound is this module's (and the ray tiles').
 const _: () = assert!(solidcore_nurbs::MAX_SPLINE_DEGREE == MAX_DEGREE);

@@ -60,7 +60,8 @@
 //! intersection edits the B-reps it classifies on (their faces' UV trim curves, gap caches
 //! and trimmed surface caches, a raised edge tolerance) and a caller that only reads a part,
 //! as a weld between two parts does, must find it as it was.
-pub use ::solidcore_geometry10::intersect::api_intersectors::*;
+pub(crate) use ::solidcore_geometry5::intersect::api_intersectors::*;
+pub(crate) use ::solidcore_geometry10::intersect::api_intersectors::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

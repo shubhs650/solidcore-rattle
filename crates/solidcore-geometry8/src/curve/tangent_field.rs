@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::tangent_field` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::curve::tangent_field::*;
+pub(crate) use ::solidcore_geometry4::curve::tangent_field::*;
+pub(crate) use ::solidcore_geometry6::curve::tangent_field::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

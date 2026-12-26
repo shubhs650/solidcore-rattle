@@ -66,7 +66,9 @@
 //!   weights across the net. Every patch point is written at weight one.
 //! - **Memory and contexts.** `SmContext`, `SmNLibStackHandler` and `NL_STACKS` are
 //!   dropped; the debug dumps and drawing (`SM_DEBUG_CODE`) are omitted.
-pub use ::solidcore_geometry6::surface::surface::approximate::*;
+pub(crate) use ::solidcore_geometry3::surface::surface::approximate::*;
+pub(crate) use ::solidcore_geometry5::surface::surface::approximate::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::approximate::*;
 use crate::methods::*;
 
 use std::borrow::Cow;

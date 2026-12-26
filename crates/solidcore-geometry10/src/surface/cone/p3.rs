@@ -61,7 +61,11 @@
 //! tolerance, they touch at the end circles' touching points instead of going to the general
 //! intersection, which traced the thin lens between the end circles' crossings.
 //! No input-driven recursion is introduced.
-pub use ::solidcore_geometry9::surface::cone::p3::*;
+pub(crate) use ::solidcore_geometry4::surface::cone::p3::*;
+pub(crate) use ::solidcore_geometry5::surface::cone::p3::*;
+pub(crate) use ::solidcore_geometry6::surface::cone::p3::*;
+pub(crate) use ::solidcore_geometry7::surface::cone::p3::*;
+pub(crate) use ::solidcore_geometry9::surface::cone::p3::*;
 use crate::methods::*;
 
 use super::{Cone, ConeStepInversion};

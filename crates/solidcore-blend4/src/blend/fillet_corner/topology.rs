@@ -37,7 +37,9 @@
 //! smlib#113 e4083c8). A tangent side that is a tangent seam is the rail's tangent end (a rail/edge
 //! crossing, the end face across the seam; WR-600, the fork's
 //! tangency-labs/smlib@856b54e). There is no recursion.
-pub use ::solidcore_blend3::blend::fillet_corner::topology::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_corner::topology::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -49,6 +51,10 @@ pub mod concave_4x2;
 pub mod concave_nxn;
 pub mod end_corners;
 pub mod end_face_mitre;
+pub(crate) mod end_smooth {
+    pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::end_smooth::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::end_smooth::*;
+}
 pub mod join;
 pub mod mixed;
 pub mod mixed_3x2;

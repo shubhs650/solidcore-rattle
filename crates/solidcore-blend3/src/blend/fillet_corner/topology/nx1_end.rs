@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_corner::topology::nx1_end` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend2::blend::fillet_corner::topology::nx1_end::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::nx1_end::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 pub mod reach;

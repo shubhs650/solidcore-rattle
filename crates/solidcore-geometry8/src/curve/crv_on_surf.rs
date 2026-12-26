@@ -128,7 +128,8 @@
 //!   geometry visitor before any recursive domain or copy operation. The children
 //!   are private and exposed only immutably, so infallible `Clone` and temporary
 //!   evaluation snapshots can safely copy this validated graph exactly.
-pub use ::solidcore_geometry6::curve::crv_on_surf::*;
+pub(crate) use ::solidcore_geometry4::curve::crv_on_surf::*;
+pub(crate) use ::solidcore_geometry6::curve::crv_on_surf::*;
 use crate::methods::*;
 
 use std::sync::{Mutex, MutexGuard, PoisonError};

@@ -62,7 +62,7 @@
 //! returns copies of the preview surfaces (upstream hands out the executive's own, which
 //! it never frees); like upstream it does not check the radius
 //! ([`is_radius_supported`]). No recursion.
-pub use ::solidcore_blend4::blend::fillet_executive::api::*;
+pub(crate) use ::solidcore_blend4::blend::fillet_executive::api::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

@@ -2,7 +2,7 @@
 //! What `prism` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_ops1::prism::*;
+pub(crate) use ::solidcore_ops1::prism::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -25,11 +25,11 @@ use solidcore_record::{
     BoundaryLoop, InputBoundary, Loop2, Plane, Region2, RegionWithHistory, Seg2, Vec2, Vec3,
 };
 
-pub use solidcore::error::fill::{FillFailure, FillSide};
-pub use solidcore::prism::fill::{Contour, FillNote, FillOptions};
-pub use solidcore::prism::measure::Interval;
-pub use solidcore::prism::placement::LoopPlacement;
-pub use solidcore::prism::profile::ProfileRefusal;
+pub(crate) use solidcore::error::fill::{FillFailure, FillSide};
+pub(crate) use solidcore::prism::fill::{Contour, FillNote, FillOptions};
+pub(crate) use solidcore::prism::measure::Interval;
+pub(crate) use solidcore::prism::placement::LoopPlacement;
+pub(crate) use solidcore::prism::profile::ProfileRefusal;
 
 use crate::body::Contract;
 use crate::body::{finish, Body, Expect};
@@ -54,7 +54,7 @@ pub struct PrismSection {
 
 impl Answer for PrismSection {}
 
-pub use solidcore_record::projection::{PlanarPiece, PlanarSpline};
+pub(crate) use solidcore_record::projection::{PlanarPiece, PlanarSpline};
 
 /// Edges read in a plane, with the tolerance they were read to.
 #[derive(Clone, Debug, PartialEq)]
