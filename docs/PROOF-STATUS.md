@@ -133,25 +133,26 @@ With all that, beside other work, and with the final code:
 
 | Crates | Time each | Memory |
 |---|--:|--:|
-| `solidcore-geometry2` to `7`, `9` and `10`, and `-intersect` | 2 to 7 min | 3 to 6 GB |
-| `solidcore-geometry8` | 10 min | 9.8 GB |
-| `solidcore-brep1` to `8` | 5 to 13 min | 6 to 10 GB |
-| `solidcore-kernel` | 1.5 min | 5.5 GB |
-| the nine above the kernel, from `-sweep` to `-threads` | 1 to 8 min | 6 to 11.5 GB |
-| `solidcore-blend1` to `5`, and `-blend` | 4.5 to 7 min | 9 to 12.5 GB |
-| `solidcore-blend6`, `7` and `8` | 54, 20 and 10 min | 12.5 GB |
-| `solidcore-offset1`, `2`, `3` and `-offset` | 22, 60, 10 and 4 min | 11.5 to 13 GB |
-| `solidcore`, `-ssi`, `-step-export` and `-convert` | 4 to 10 min | 10 GB |
-| `solidcore-tess` | 7 min | 12.4 GB |
-| `solidcore-ops1` to `6`, and `-ops` | 5 to 9.5 min | 9 to 12.6 GB |
-| `solidcore-step1`, `2`, `3` and `-step` | 5 to 10 min | up to 12 GB |
-| `step-mesh`, and its main file | 4.5 and 1.5 min | 10 and 1.2 GB |
+| `solidcore-geometry1` to `7`, `9` and `10`, and `-intersect` | 3 to 10 min | 4 to 8 GB |
+| `solidcore-geometry8` | 10 min | 9.9 GB |
+| `solidcore-brep1` to `8` | 4 to 11 min | 5 to 9.5 GB |
+| `solidcore-kernel` | 2.5 min | 7.9 GB |
+| `solidcore-sweep` | 8 min | 11.7 GB |
+| the other eight that stand on the kernel, from `-deform` to `-threads` | 1 to 3.5 min | 6 to 9.5 GB |
+| `solidcore-blend1` to `5`, `7`, `8` and `-blend` | 2.5 to 7 min | 9 to 12 GB |
+| `solidcore-blend6` | 18 min | 10.5 GB |
+| `solidcore-offset1`, `2`, `3` and `-offset` | 11, 20, 4 and 2 min | 9 to 12.7 GB |
+| `solidcore` | 4 min | 12.2 GB |
+| `solidcore-record`, `-convert`, `-ssi` and `-step-export` | 1.5 to 3.5 min | 3.4 to 11 GB |
+| `solidcore-ops1` to `6`, and `-ops` | 2 to 12.5 min | 10.5 to 12 GB |
+| `solidcore-step1`, `2`, `3` and `-step` | 2 to 5 min | 10 to 12 GB |
+| `solidcore-tess` | 12 min | 12 GB |
+| `step-mesh`, and its main file | 2.5 and 0.7 min | 10 and 1.2 GB |
 
-A run that holds more than this machine has goes on from its parts, so it takes longer and not more. All of the crates one after another take
-about 9 hours. Close other programs first: the largest leave no room for a build.
-
-The last part of `solidcore-offset2` was run by hand. The kernel had stopped the prover in it, which `in_parts.sh` didn't yet take as a reason to go on.
-The commands were Bazel's own, over the parts that its run had checked, and both ended without an error.
+A run that holds more than this machine has goes on from its parts, so it takes longer and not more. The contracts are written by the usual rule, with 12
+threads, and that of `solidcore` needs the 12.2 GB. All of the crates one after another take about 6 hours. Close other programs first: the largest leave no
+room for a build. Twice the session's own programs were stopped while `solidcore-offset2` held 12.5 GB, so from there on a proof was stopped at 11.8 GB while it had
+more than one thread, and went on from its parts. That costs `solidcore-tess` and `-ops5` about 5 minutes each.
 
 `tools/rk prove --trial CRATE` finds the open goals with no proof at its end: 8 s for `rayon`, and longer than the proof for a crate of the
 kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the unit tests.

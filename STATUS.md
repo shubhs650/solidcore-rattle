@@ -144,6 +144,6 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Next
 
-1. The joined proof of the STEP tool, `tools/rk prove --joined step-mesh`, on a machine with 32 GB or more. The first run proves all crates too, which takes about 8 hours.
+1. The joined proof of the STEP tool, `tools/rk prove --joined step-mesh`, on a machine with 32 GB or more. The first run proves all crates too, which took 6 hours here.
 2. If builds started afresh should be faster: let `step-mesh` stand on the 45 or so crates that it uses, not on 76. A program over the kernel alone takes 30 % less.
 3. Solidcore's own tests of `goldens` in both versions: `tools/parity/tests goldens`. Its build takes 7 GB.
