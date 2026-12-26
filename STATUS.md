@@ -133,7 +133,7 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 - 81 of 82 crates are proved as they stand, contracts included: all but `goldens`, the harness of the golden cases, which doesn't ship. `tools/rk proved`
   lists them, by `docs/proofs.json`.
 - **No verdict on a whole program.** A proof covers one crate and assumes the contracts of those below. Rattle joins the proofs of all crates in the
-  program's verdict, and some faults show only there. `step-mesh` has 76 crates, with proofs of 1 to 2.7 GB each. Until that has passed, no release is called safe.
+  program's verdict, and some faults show only there. Programs over 3, 9 and 15 crates have one, and `step-mesh` has 76 crates. Until that has passed, no release is called safe.
   [What a release needs](docs/PROOF-STATUS.md#what-a-release-needs)
 - The Rust version's own tests have been run for comparison in 27 crates, and pass and fail alike ([report](docs/parity/tests.md)).
   `threads::tests::hostile::catalogue` fails in both, through a time limit of its own, on a busy machine. Only those of `goldens` are still to be run.
@@ -143,6 +143,6 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Next
 
-1. A verdict on a program over part of the kernel, to measure what one on `step-mesh` would take in memory and disk.
-2. Then the verdict on `step-mesh` itself, on a larger machine if this one can't hold it.
+1. A verdict on `step-mesh`: smaller contracts for the parts of the cut crates, and slices, so that a verdict takes only what a program reaches.
+2. All proofs once more with that, and then the verdict itself.
 3. Solidcore's own tests of `goldens` in both versions: `tools/parity/tests goldens`. Its build takes 7 GB.

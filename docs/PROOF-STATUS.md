@@ -162,8 +162,16 @@ kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the uni
   `main.rs` is a crate too, which its rule proves only in the verdict. `prove --alone` takes it as a library of its own, `step_mesh_main` in
   `apps/step-mesh/BUILD.bazel`. That showed two faults of the program's rule, which the verdict would have met at its end.
 - A verdict on the program as a whole. It joins the theorems of all its crates, and Rattle's threat model names cases that only it rules out,
-  such as a library whose own bounds can't be met. `step-mesh` stands on 76 crates, counting its library, and the theorems of the large ones are 1 to 2.7 GB each. No verdict on it has been
-  made yet, and it may well need more memory than this machine has. A small program over `cad-mesh` has one.
+  such as a library whose own bounds can't be met. No program over the kernel has one yet. Three smaller ones have, measured beside other work:
+
+  | Program over | Crates | Theorems of ours that it reads | Time | Memory |
+  |---|--:|--:|--:|--:|
+  | `cad-mesh` | 3 | 0.3 GB | 18 s | 2.4 GB |
+  | `solidcore-nurbs` | 9 | 0.8 GB | 40 s | 4.0 GB |
+  | `solidcore-geom` | 15 | 1.7 GB | 76 s | 5.7 GB |
+
+  `step-mesh` stands on 76 crates, counting its library. A theorem holds its crate's contracts, and those of the large crates are 1 to 2.7 GB
+  each. So this way it would need far more memory than this machine has.
 
 `goldens` isn't among what ships. It is the harness that runs solidcore's golden cases, 557,000 lines, so it stays unproved (decision 48).
 
