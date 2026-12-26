@@ -144,7 +144,7 @@ Rattle can't start a process. Under `rustc` the names lead to `std`. In Rattle, 
 
 It can't read through a `Box` there. The names are in `tools/port`'s list, and no constant uses them.
 
-### 18. Four crates are cut into smaller ones: `solidcore-kernel`, `-blend`, `-offset` and `-ops`
+### 18. Five crates are cut into smaller ones: `solidcore-kernel`, `-blend`, `-offset`, `-ops` and `-step`
 
 The kernel is 680,000 lines in one crate, and its modules refer to each other in circles, so no module can move as a whole.
 `tools/port/cuts/solidcore-kernel.txt` lists the crates and says where each function, type, method and impl goes. Each crate uses only
@@ -156,9 +156,9 @@ those before it:
 - `-kernel`, which has what only tests use, and re-exports the rest. Users need to know of no other crate.
 
 `solidcore-blend`, with 172,000 lines, is cut in the same way into `-blend1` to `-blend8` and itself, `-offset` into `-offset1` to `-offset3`, and `-ops`
-into `-ops1` to `-ops6`. `solidcore::methods` has the traits of the first three. The parts of the blends from the fifth on are smaller than the others
+into `-ops1` to `-ops6`, and `-step` into `-step1` to `-step3`. `solidcore::methods` has the traits of the first three. The parts of the blends from the fifth on are smaller than the others
 (`SIZES` in `tools/cut/plan`), since the prover needs far more memory for the fillets' executive than for other code of that length. Those of `-ops`
-are smaller still: they stand on 60 other crates, whose contracts take most of the memory.
+and `-step` are smaller still: they stand on 60 other crates and more, whose contracts take most of the memory.
 
 No logic changes.
 

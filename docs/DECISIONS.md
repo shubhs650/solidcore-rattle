@@ -93,7 +93,7 @@ Technical choices, newest last, each with its reason. A later entry may replace 
     `-geometry` and `-brep` were ten times too large for it. The numbers have no meaning of their own, and no user needs to name one of these
     crates: `solidcore-kernel` re-exports all.
 41. **`solidcore-blend` is cut into eight crates** by the same tool, as its 235,000 lines are too many for one proof. Its own crate keeps its tests
-    and re-exports the rest, like the kernel's. So are `-offset`, into three, and `-ops`, into six: whole, neither's proof fits in 16 GB.
+    and re-exports the rest, like the kernel's. So are `-offset`, into three, `-ops`, into six, and `-step`, into three: whole, none of their proofs fits in 16 GB.
 42. **The topology's store is a file of its own,** `topology/arena.rs`, by a patch after the cut. A file with contracts can't have modules in files
     below it, and `topology.rs` has many. Its path in the crate's interface is the same as before.
 43. **`docs/proofs.json` remembers proofs.** Bazel knows what is proved only where its cache is, which is gigabytes and not in the repository.

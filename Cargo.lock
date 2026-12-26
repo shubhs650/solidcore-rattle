@@ -929,6 +929,9 @@ dependencies = [
  "solidcore-nurbs",
  "solidcore-ops",
  "solidcore-record",
+ "solidcore-step1",
+ "solidcore-step2",
+ "solidcore-step3",
 ]
 
 [[package]]
@@ -937,6 +940,39 @@ version = "0.0.0"
 dependencies = [
  "solidcore",
  "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-step1"
+version = "0.0.0"
+dependencies = [
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-nurbs",
+ "solidcore-ops",
+ "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-step2"
+version = "0.0.0"
+dependencies = [
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-ops",
+ "solidcore-record",
+ "solidcore-step1",
+]
+
+[[package]]
+name = "solidcore-step3"
+version = "0.0.0"
+dependencies = [
+ "solidcore",
+ "solidcore-ops",
+ "solidcore-record",
+ "solidcore-step1",
+ "solidcore-step2",
 ]
 
 [[package]]

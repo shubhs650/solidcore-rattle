@@ -95,7 +95,7 @@ struct Collapse {
 
 impl Assembly<'_> {
     /// Whether any face is a sliver ([`Self::sliver`]).
-    pub(crate) fn has_slivers(&self) -> R<bool> {
+    pub fn has_slivers(&self) -> R<bool> {
         for fi in 0..self.faces.len() {
             if self.sliver(fi)?.is_some() {
                 return Ok(true);
@@ -538,7 +538,7 @@ impl Assembly<'_> {
     /// settled rather than narrowed to `tol`, and within [`SHORT_EDGE_PIECES`] pieces: an edge
     /// far longer than the tolerance is proved more instead of being halved towards a width it
     /// can never reach, and a degenerate one is not proved short rather than halved to the cap.
-    pub(crate) fn edge_length_within(&self, e: u32, tol: f64) -> R<bool> {
+    pub fn edge_length_within(&self, e: u32, tol: f64) -> R<bool> {
         let edge = self.edges.get(e as usize).ok_or("edge reference")?;
         let [p, q] = edge.vertices;
         let (vp, vq) = (self.vertices.get(p as usize).ok_or("vertex reference")?, self.vertices.get(q as usize).ok_or("vertex reference")?);
@@ -552,7 +552,7 @@ impl Assembly<'_> {
     /// Whether the two long edges lie within `tol` of each other, both ways, and so how far
     /// apart they are at most: the kernel's whole-span enclosure ([`kernel::curves_within`]),
     /// never samples. `None` where it cannot prove that, and the face is not collapsed.
-    pub(crate) fn edges_together(&self, a: u32, b: u32, tol: f64) -> R<Option<f64>> {
+    pub fn edges_together(&self, a: u32, b: u32, tol: f64) -> R<Option<f64>> {
         let (x, y) = (self.edges.get(a as usize).ok_or("edge reference")?, self.edges.get(b as usize).ok_or("edge reference")?);
         Ok(match kernel::curves_within(&x.curve, x.interval, &y.curve, y.interval, tol)? {
             Some(true) => Some(tol),

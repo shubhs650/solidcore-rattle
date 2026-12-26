@@ -55,7 +55,7 @@ MOST_LINES = 45_000
 # How many lines each of a layer's crates may have, from the lowest, where that isn't enough: the last number is that of all
 # further ones. The fillets' executive has generic code whose proof takes three times the memory, and the operations stand on
 # so much that little of it is left for them.
-SIZES = {"blend": [45_000, 45_000, 45_000, 45_000, 24_000], "ops": [15_000]}
+SIZES = {"blend": [45_000, 45_000, 45_000, 45_000, 24_000], "ops": [15_000], "step": [14_000]}
 # Where layers.toml plans a crate that this port doesn't cut. `nurbs` is written in terms of `Curve` and `Surface`.
 PLANNED = {"solidcore-numerics": 0, "solidcore-base": 0, "solidcore-geom": 1, "solidcore-nurbs": 2, "solidcore-geometry": 2, "solidcore-intersect": 3, "solidcore-brep": 4}
 # What a method above its type costs, in lines of code moved.
@@ -268,10 +268,11 @@ class Plan:
         within, counts = {}, [1] * len(LAYERS)
         for layer, (name, _) in enumerate(LAYERS):
             units = [unit for unit in self.nodes if self.layer[unit] == layer]
-            if layer == TESTS or sum(size[unit] for unit in units) <= MOST_LINES:
+            sizes = SIZES.get(name, [MOST_LINES])
+            if layer == TESTS or sum(size[unit] for unit in units) <= sizes[0]:
                 continue
             self.keep_impls(units, size, uses)
-            found = Layer(units, size, uses, methods, {unit: self.together(unit) for unit in units}, components).split(SIZES.get(name, [MOST_LINES]))
+            found = Layer(units, size, uses, methods, {unit: self.together(unit) for unit in units}, components).split(sizes)
             within.update(found)
             counts[layer] = max(found.values()) + 1
             print(f"{name}: {counts[layer]} crates")

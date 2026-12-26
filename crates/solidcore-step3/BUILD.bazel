@@ -1,0 +1,22 @@
+# Written by tools/port.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "solidcore_step3",
+    const_eval = True,
+    crate_edition = "2024",
+    crate_env = {
+        "CARGO_MANIFEST_DIR": "crates/solidcore-step3",
+        "CARGO_PKG_NAME": "solidcore-step3",
+        "CARGO_PKG_VERSION": "0.0.0",
+    },
+    root = "src/lib.rs",
+    deps = [
+        "//crates/solidcore-step1:solidcore_step1",
+        "//crates/solidcore-step2:solidcore_step2",
+        "//crates/solidcore:solidcore",
+        "//crates/solidcore-ops:solidcore_ops",
+        "//crates/solidcore-record:solidcore_record",
+        "@rattle//library/std",
+    ],
+)

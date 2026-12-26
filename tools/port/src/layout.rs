@@ -237,7 +237,10 @@ fn cut_folders(plan: cut::Plan, whole: &Ported, lower: &mut [&mut Ported], folde
             }
             continue;
         };
-        let is_named = |dep: &&String| files.values().any(|text| text.contains(&format!("{}::", crate_name(dep))));
+        let is_named = |dep: &&String| {
+            let own = crate_name(dep);
+            files.values().any(|text| text.contains(&format!("{own}::")) || text.contains(&format!("use {own} as ")))
+        };
         let used = whole.deps.iter().filter(|dep| !names.contains(dep)).filter(is_named);
         it.deps.extend(used.cloned());
         write(&folder.join("Cargo.toml"), cargo_manifest(it))?;

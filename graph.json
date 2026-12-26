@@ -1457,7 +1457,10 @@
         "solidcore_convert",
         "solidcore_nurbs",
         "solidcore_ops",
-        "solidcore_record"
+        "solidcore_record",
+        "solidcore_step1",
+        "solidcore_step2",
+        "solidcore_step3"
       ],
       "dev_deps": [
         "caught"
@@ -1471,6 +1474,60 @@
         "panic_fuzz": "tests/panic_fuzz.rs",
         "write_signed_volume": "tests/write_signed_volume.rs"
       }
+    },
+    "solidcore_step1": {
+      "binaries": {},
+      "deps": [
+        "solidcore",
+        "solidcore_convert",
+        "solidcore_nurbs",
+        "solidcore_ops",
+        "solidcore_record"
+      ],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "crates/solidcore-step1",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_step2": {
+      "binaries": {},
+      "deps": [
+        "solidcore",
+        "solidcore_convert",
+        "solidcore_ops",
+        "solidcore_record",
+        "solidcore_step1"
+      ],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "crates/solidcore-step2",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
+    },
+    "solidcore_step3": {
+      "binaries": {},
+      "deps": [
+        "solidcore",
+        "solidcore_ops",
+        "solidcore_record",
+        "solidcore_step1",
+        "solidcore_step2"
+      ],
+      "dev_deps": [],
+      "edition": "2024",
+      "folder": "crates/solidcore-step3",
+      "root": "src/lib.rs",
+      "test_features": [
+        "test-support"
+      ],
+      "tests": {}
     },
     "solidcore_step_export": {
       "binaries": {},

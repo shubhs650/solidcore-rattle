@@ -589,7 +589,7 @@ pub fn brep_with_forms(g: &mut GeomWriter<'_>, b: &Brep, name: &str, use_form: f
 
 /// Write the supplied name on each record face used by a STEP shell, and as an EDGE_CURVE each
 /// record edge `keep_edge` says something in the file refers to, a whole sphere's seam too.
-pub(super) fn brep_with_face_names(
+pub fn brep_with_face_names(
     g: &mut GeomWriter<'_>,
     b: &Brep,
     name: &str,

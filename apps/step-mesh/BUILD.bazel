@@ -14,17 +14,36 @@ _DEPS = [
 
 rattle_library(
     name = "step_mesh",
+    const_eval = True,
     crate_edition = "2024",
     root = "src/lib.rs",
     deps = _DEPS,
 )
 
+_MAIN_DEPS = [
+    ":step_mesh",
+    "//support/serde_json:serde_json",
+    "@rattle//library/std",
+]
+
+# The rules give each crate of a package its specs/ and proofs/, but here they are the library's.
 rattle_binary(
     name = "step_mesh_program",
+    const_eval = True,
     crate_edition = "2024",
+    proofs = [],
     root = "src/main.rs",
-    deps = [
-        ":step_mesh",
-        "@rattle//library/std",
-    ],
+    specs = [],
+    deps = _MAIN_DEPS,
+)
+
+# Only a program's verdict proves its main file, with all that is below it. `tools/rk prove --alone` proves this instead.
+rattle_library(
+    name = "step_mesh_main",
+    const_eval = True,
+    crate_edition = "2024",
+    proofs = [],
+    root = "src/main.rs",
+    specs = [],
+    deps = _MAIN_DEPS,
 )

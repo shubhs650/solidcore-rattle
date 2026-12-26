@@ -4,7 +4,8 @@
 
 **Phases 0 to 4 are done and their gates passed** (24 December 2026): the premise, the foundations, the kernel's core, from STEP to a
 mesh, and the full modelling kernel. The first useful program is [`apps/step-mesh`](apps/step-mesh/README.md), and
-[`docs/USING.md`](docs/USING.md) says how a program of your own uses the kernel. Neither is proved memory-safe, so there is no release yet. Phase 5, proofs and run time, is under way. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
+[`docs/USING.md`](docs/USING.md) says how a program of your own uses the kernel. Phase 5, proofs and run time, is nearly done: each crate that ships is proved memory-safe by itself, and
+the run time is within its limit. What is missing for a release is a verdict on a whole program: see "Open". The plan is in [`docs/PLAN.md`](docs/PLAN.md).
 
 All of solidcore compiles under Rattle, except the three crates that decision 12 leaves out or that are chores (`cadmpeg-ir`,
 `solidcore-cadir`, `xtask`) and `diagnostics`, which draws pictures. Nothing in it is stubbed but what needs a child process: see "Not ported".
@@ -25,16 +26,16 @@ All of solidcore compiles under Rattle, except the three crates that decision 12
 | `solidcore-par` | 3 pass, 2 end by a panic | 3 of 4, 300 results, 0 differ | memory-safe |
 | `solidcore-nurbs` | 117 pass | 163 of 252, 14,250 results, 0 differ | memory-safe; the knot vector check, the span search and knot insertion functionally proved |
 | `solidcore-record` | 105 pass, 4 ignored upstream | 50 of 64, 29,125 results, 0 differ | memory-safe |
-| the kernel, in 21 crates: `solidcore-base`, `-geom`, `-geometry1` to `10`, `-intersect`, `-brep1` to `8`, and `-kernel` over them | 7,524 pass, 5 ignored upstream, 4 end by a panic | golden units | memory-safe but for `-geometry8` and `-kernel`, which are unproved yet; with contracts for exact expansions, side and orientation tests, certified bounds and lengths, de Boor's algorithm, Taylor models and the store of the topology |
-| above it: `-sweep`, `-deform`, `-faceted`, `-hlr`, `-develop`, `-threads`, `-local`, `-meshfit`, `-blend`, `-offset`, `-forms` | 3,245 pass, 11 ignored upstream, 2 end by a panic | golden units | memory-safe but for `-blend` and `-offset`, each cut into parts, which are unproved yet |
-| `solidcore` | 2,848 pass, 54 ignored upstream | golden units | unproved |
-| `solidcore-ops` | 3,124 pass, 18 ignored upstream, 9 end by a panic | golden units | unproved |
-| `goldens` | 1,204 pass, 55 ignored upstream, 2 fail, neither for a difference | golden units | unproved |
-| `solidcore-convert` | 45 pass | through `apps/step-mesh` | unproved |
-| `solidcore-tess` | 204 pass, 2 ignored upstream, 1 ends by a panic | through `apps/step-mesh` | unproved |
-| `solidcore-step` | 438 pass, 2 ignored upstream | through `apps/step-mesh` | unproved |
-| `apps/step-mesh` | 9 pass | 17 STEP files and 1,901 recorded bodies, 0 differ | unproved as a whole; the check that a mesh is closed has a contract |
-| `solidcore-ssi`, `solidcore-step-export` | 149 pass, 1 ignored upstream | golden units | unproved |
+| the kernel, in 21 crates: `solidcore-base`, `-geom`, `-geometry1` to `10`, `-intersect`, `-brep1` to `8`, and `-kernel` over them | 7,524 pass, 5 ignored upstream, 4 end by a panic | golden units | memory-safe; with contracts for exact expansions, side and orientation tests, certified bounds and lengths, de Boor's algorithm, Taylor models and the store of the topology |
+| above it: `-sweep`, `-deform`, `-faceted`, `-hlr`, `-develop`, `-threads`, `-local`, `-meshfit`, `-blend`, `-offset`, `-forms` | 3,245 pass, 11 ignored upstream, 2 end by a panic | golden units | memory-safe, with `-blend` in nine crates and `-offset` in four |
+| `solidcore` | 2,848 pass, 54 ignored upstream | golden units | memory-safe |
+| `solidcore-ops`, in seven crates | 3,124 pass, 18 ignored upstream, 9 end by a panic | golden units | memory-safe |
+| `goldens` | 1,204 pass, 55 ignored upstream, 2 fail, neither for a difference | golden units | unproved: a test harness, which doesn't ship |
+| `solidcore-convert` | 45 pass | through `apps/step-mesh` | memory-safe |
+| `solidcore-tess` | 204 pass, 2 ignored upstream, 1 ends by a panic | through `apps/step-mesh` | memory-safe |
+| `solidcore-step`, in four crates | 438 pass, 2 ignored upstream | through `apps/step-mesh` | memory-safe |
+| `apps/step-mesh` | 9 pass | 17 STEP files and 1,901 recorded bodies, 0 differ | memory-safe by itself, and functionally proved for its closed mesh and its nodes; no verdict on the whole program yet |
+| `solidcore-ssi`, `solidcore-step-export` | 149 pass, 1 ignored upstream | golden units | memory-safe |
 | `support/libm` | 23 pass | 3,000,000 inputs for each function, 0 differ | memory-safe |
 | `support/serde`, `support/serde_json` | 14 pass, and pass against the real crates | 72,000,000 numbers as text, 0 differ | memory-safe |
 | `support/spade`, `support/robust` | 213 pass, 2 ignored upstream | 40,000 random triangulations and predicate runs, 0 differ | memory-safe |
@@ -63,7 +64,7 @@ processes in its place.
 | Optimised run time within 1.5 times Rust's on a fixed set | reached: 1.14 times on average by medians, from 1.01 to 1.32, and 1.17 by the fastest runs, from 1.08 to 1.29. [Numbers](docs/BENCHMARKS.md) | `tools/bench/run` |
 | `docs/MAINTAINING.md`, with how to take upstream changes | written, and tried on a later commit of solidcore | |
 | Contracts where they matter most | done for intervals, exact predicates, knots, topology and evaluation error bounds. [What they say, and what has none](docs/PROOF-STATUS.md) | `tools/rk prove --alone CRATE` |
-| Every crate that ships is proved memory-safe | under way | `tools/rk proved` |
+| Every crate that ships is proved memory-safe | reached, crate by crate: 81 of 81. A joined verdict on a whole program is still open. [Details](docs/PROOF-STATUS.md) | `tools/rk proved` |
 
 ## Evidence for Phase 4's gate
 
@@ -129,11 +130,11 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Open
 
-- 55 of 75 crates are proved as they stand, contracts included: `tools/rk proved` lists them, by `docs/proofs.json`. The others have been
-  through trials at most, which report open goals and prove nothing. See [`docs/PROOF-STATUS.md`](docs/PROOF-STATUS.md).
-- What is left are the last part of the blends and all that stands on it, 17 crates. Those from the sixth part of the blends up are the
-  hard ones on this machine: a proof there reads contracts of 2.5 GB, and writing those takes over four times as much memory.
-  `tools/bazel/alone.bzl` writes them with one thread, in 11.5 GB.
+- 81 of 82 crates are proved as they stand, contracts included: all but `goldens`, the harness of the golden cases, which doesn't ship. `tools/rk proved`
+  lists them, by `docs/proofs.json`.
+- **No verdict on a whole program.** A proof covers one crate and assumes the contracts of those below. Rattle joins the proofs of all crates in the
+  program's verdict, and some faults show only there. `step-mesh` has 76 crates, with proofs of 1 to 2.7 GB each. Until that has passed, no release is called safe.
+  [What a release needs](docs/PROOF-STATUS.md#what-a-release-needs)
 - The Rust version's own tests have been run for comparison in 27 crates, and pass and fail alike ([report](docs/parity/tests.md)).
   `threads::tests::hostile::catalogue` fails in both, through a time limit of its own, on a busy machine. Only those of `goldens` are still to be run.
 - 31 places in the libraries catch a panic. None uses one as a way out of a calculation: 9 put state back and raise it again, and
@@ -142,7 +143,6 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Next
 
-1. Phase 5: the proofs of the crates from `solidcore-blend7` up, with `tools/rk prove --alone`: the rest of the blends, `-offset`, `solidcore`, `-ssi`,
-   `-step-export`, `-convert`, `-tess`, `-ops`, `-step`, `step-mesh` and `goldens`, and the cures for what the prover refuses.
-2. Phase 5: again the proofs that a change of a crate below has made out of date. `tools/rk proved` names them.
+1. A verdict on a program over part of the kernel, to measure what one on `step-mesh` would take in memory and disk.
+2. Then the verdict on `step-mesh` itself, on a larger machine if this one can't hold it.
 3. Solidcore's own tests of `goldens` in both versions: `tools/parity/tests goldens`. Its build takes 7 GB.

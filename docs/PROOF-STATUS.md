@@ -20,13 +20,15 @@ corrupt memory. Nothing is released as safe until its proved build passes.
 | `solidcore-geometry4` | memory-safe, and functionally proved for the store that holds the topology |
 | each crate in `support/`: `serde`, `serde_json`, `libm`, `unstable`, `flate2`, `caught`, `spade`, `robust`, `rayon`, `process` | memory-safe |
 | the kernel: `solidcore-geometry6`, `solidcore-geometry7`, `solidcore-geometry8`, `solidcore-geometry9`, `solidcore-geometry10`, `solidcore-intersect`, `solidcore-brep1`, `solidcore-brep2`, `solidcore-brep3`, `solidcore-brep4`, `solidcore-brep5`, `solidcore-brep6`, `solidcore-brep7`, `solidcore-brep8`, `solidcore-kernel` | memory-safe |
-| above it: `solidcore`, `solidcore-blend`, `solidcore-blend1`, `solidcore-blend2`, `solidcore-blend3`, `solidcore-blend4`, `solidcore-blend5`, `solidcore-blend6`, `solidcore-blend7`, `solidcore-blend8`, `solidcore-convert`, `solidcore-deform`, `solidcore-develop`, `solidcore-faceted`, `solidcore-forms`, `solidcore-hlr`, `solidcore-local`, `solidcore-meshfit`, `solidcore-offset`, `solidcore-offset1`, `solidcore-offset2`, `solidcore-offset3`, `solidcore-ops1`, `solidcore-ssi`, `solidcore-step-export`, `solidcore-sweep`, `solidcore-tess`, `solidcore-threads` | memory-safe |
-| `solidcore-ops2`, `solidcore-ops3`, `solidcore-ops4`, `solidcore-ops5`, `solidcore-ops6`, `solidcore-ops`, `solidcore-step`, `step-mesh` | unproved |
+| above it: `solidcore`, `solidcore-blend`, `solidcore-blend1`, `solidcore-blend2`, `solidcore-blend3`, `solidcore-blend4`, `solidcore-blend5`, `solidcore-blend6`, `solidcore-blend7`, `solidcore-blend8`, `solidcore-convert`, `solidcore-deform`, `solidcore-develop`, `solidcore-faceted`, `solidcore-forms`, `solidcore-hlr`, `solidcore-local`, `solidcore-meshfit`, `solidcore-offset`, `solidcore-offset1`, `solidcore-offset2`, `solidcore-offset3`, `solidcore-ops`, `solidcore-ops1`, `solidcore-ops2`, `solidcore-ops3`, `solidcore-ops4`, `solidcore-ops5`, `solidcore-ops6`, `solidcore-ssi`, `solidcore-step`, `solidcore-step1`, `solidcore-step2`, `solidcore-step3`, `solidcore-step-export`, `solidcore-sweep`, `solidcore-tess`, `solidcore-threads` | memory-safe |
+| `step-mesh` | memory-safe, and functionally proved for its closed mesh and its nodes: see "Contracts" |
 | `goldens`, a test harness that doesn't ship | unproved |
 
 For a memory-safe crate, `tools/rk prove --alone CRATE` ends without an error. With `--tests` it proves the crate's unit tests memory-safe
-too, which don't ship and take as long again. `tools/rk proved` says where that has been done. That tests pass is for `tools/rk test`. A program is safe only when all of its crates are: a proof covers one crate, and assumes the
-contracts of those below it.
+too, which don't ship and take as long again. `tools/rk proved` says where that has been done. That tests pass is for `tools/rk test`.
+
+A program is safe only when all of its crates are, and its verdict joins their proofs: a proof covers one crate, and assumes the contracts of
+those below it. No program over the kernel has a verdict yet: see "What a release needs".
 
 `docs/proofs.json` holds the files' hashes at each crate's last proof, and `tools/rk proved step_mesh`, for example, passes only when every
 crate of that program is proved as it stands. A release needs that.
@@ -91,11 +93,6 @@ in `contracts/cad-geom/specs/Lemmas`, since a crate can't use another's `proofs`
 | `solidcore_geometry1`: `eval::collapse::de_boor`, `DeBoorPlan::eval` | the whole of de Boor's algorithm for one point, in one statement: the control points are those that the caller's function gives from the span of `t` on, and for ascending knots the result is within its bound of the exact point, in the coordinates and in the weight |
 | `solidcore_geometry1`: `eval::collapse::Hom::euclid`, `divided` | a point of a rational spline, from a homogeneous one whose numbers are known to within bounds. For any exact numbers within them, the weight isn't 0, and the distance from the result to the exact point is at most the result's bound, but for 2^-48 of it and 2^-530 ([finding 8](UPSTREAM-FINDINGS.md)). It holds for weights up to 2^1000. After `de_boor`, this gives a point of a NURBS curve from its control points and knots on |
 | `solidcore_geometry4`: `Arena::insert`, `remove`, `get`, `get_mut`, `slot_count` | a new item gets an id that no slot had, and the rest stay as they are; a removed one is gone, and its slot is never used again; `get` finds just what is in the slot |
-
-These have passed a proof of their functions alone, and wait for the full proof of their crate:
-
-| Function | What it promises |
-|---|---|
 | `step_mesh`: `mesh` | if there is a mesh, each of its triangles has a face, which is one of the record's, and the six nodes of each triangle and the nodes along each edge are among the mesh's nodes |
 | `step_mesh`: `Mesh::is_closed`, through `closes` | if the answer is yes, the triangles' boundary is empty: each time that a triangle runs along a side, one runs along it the other way, with the same middle node |
 
@@ -123,7 +120,7 @@ Measured on 4 cores and 15 GB, beside other work, so the times are upper bounds:
 | the standard library, once | | 12 min | | |
 
 Memory grows with the crate and with those below it: the usual rule takes 9 GB for the 40,000 lines of `solidcore-geometry2`. That is why the
-kernel's two largest layers are cut into 18 crates, and `solidcore-blend` into nine (rule 18 of `docs/PORTING-RULES.md`).
+kernel's two largest layers are cut into 18 crates, `solidcore-blend` into nine, `-offset` into four, `-ops` into seven and `-step` into four, counting the crate itself (rule 18 of `docs/PORTING-RULES.md`).
 
 `prove --alone` takes less, in four ways (`tools/bazel/alone.bzl`). It gives the prover 3 threads and not 12. It has the C library give freed
 memory back, which halves what a crate of the kernel needs, in the same processor time. When the prover holds over 78% of the machine's
@@ -146,7 +143,9 @@ With all that, beside other work, and with the final code:
 | `solidcore-offset1`, `2`, `3` and `-offset` | 22, 60, 10 and 4 min | 11.5 to 13 GB |
 | `solidcore`, `-ssi`, `-step-export` and `-convert` | 4 to 10 min | 10 GB |
 | `solidcore-tess` | 7 min | 12.4 GB |
-@OPS@
+| `solidcore-ops1` to `6`, and `-ops` | 5 to 9.5 min | 9 to 12.6 GB |
+| `solidcore-step1`, `2`, `3` and `-step` | 5 to 10 min | up to 12 GB |
+| `step-mesh`, and its main file | 4.5 and 1.5 min | 10 and 1.2 GB |
 
 A run that holds more than this machine has goes on from its parts, so it takes longer and not more. All of the crates one after another take
 about 9 hours. Close other programs first: the largest leave no room for a build.
@@ -159,9 +158,11 @@ kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the uni
 
 ## What a release needs
 
-- `tools/rk proved step_mesh` passes, or the same for another program: each of its crates is proved as it stands.
+- `tools/rk proved step_mesh` passes, or the same for another program: each of its crates is proved as it stands. It does. A program's
+  `main.rs` is a crate too, which its rule proves only in the verdict. `prove --alone` takes it as a library of its own, `step_mesh_main` in
+  `apps/step-mesh/BUILD.bazel`. That showed two faults of the program's rule, which the verdict would have met at its end.
 - A verdict on the program as a whole. It joins the theorems of all its crates, and Rattle's threat model names cases that only it rules out,
-  such as a library whose own bounds can't be met. `step-mesh` stands on @BELOW@ crates, whose theorems are 1 to 2.7 GB each. No verdict on it has been
+  such as a library whose own bounds can't be met. `step-mesh` stands on 76 crates, counting its library, and the theorems of the large ones are 1 to 2.7 GB each. No verdict on it has been
   made yet, and it may well need more memory than this machine has. A small program over `cad-mesh` has one.
 
 `goldens` isn't among what ships. It is the harness that runs solidcore's golden cases, 557,000 lines, so it stays unproved (decision 48).

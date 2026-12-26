@@ -78,6 +78,9 @@ members = [
     "crates/solidcore-ops6",
     "crates/solidcore-ops",
     "crates/solidcore-tess",
+    "crates/solidcore-step1",
+    "crates/solidcore-step2",
+    "crates/solidcore-step3",
     "crates/solidcore-step",
     "crates/goldens",
     "apps/step-mesh",
@@ -161,5 +164,8 @@ solidcore-ops5 = { path = "crates/solidcore-ops5" }
 solidcore-ops6 = { path = "crates/solidcore-ops6" }
 solidcore-ops = { path = "crates/solidcore-ops" }
 solidcore-tess = { path = "crates/solidcore-tess" }
+solidcore-step1 = { path = "crates/solidcore-step1" }
+solidcore-step2 = { path = "crates/solidcore-step2" }
+solidcore-step3 = { path = "crates/solidcore-step3" }
 solidcore-step = { path = "crates/solidcore-step" }
 goldens = { path = "crates/goldens" }

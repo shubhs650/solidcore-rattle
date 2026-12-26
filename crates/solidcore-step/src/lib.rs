@@ -16,20 +16,33 @@
 //! module).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
+#![allow(unused_imports)]
 
+pub use ::solidcore_step3::*;
+
+#[cfg(any(test, feature = "test-support"))]
 pub mod assembly;
-mod eval;
-pub mod geom;
-mod kernel;
+#[cfg(any(test, feature = "test-support"))]
+pub mod kernel;
+#[cfg(any(test, feature = "test-support"))]
 pub mod material;
 pub use solidcore_record::step::p21;
-pub mod read;
+#[cfg(any(test, feature = "test-support"))]
 pub mod tessellated;
+#[cfg(any(test, feature = "test-support"))]
 pub mod topology;
+#[cfg(any(test, feature = "test-support"))]
 pub mod units;
+#[cfg(any(test, feature = "test-support"))]
 pub mod validation;
-mod vec;
+#[cfg(any(test, feature = "test-support"))]
 pub mod write;
 
+#[cfg(any(test, feature = "test-support"))]
 #[cfg(test)]
-mod geom_tests;
+pub mod geom_tests;
+
+/// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
+pub mod methods {
+    pub use ::solidcore_step3::methods::*;
+}

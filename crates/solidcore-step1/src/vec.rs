@@ -7,7 +7,7 @@ use solidcore_convert::{record_vec3, vec3};
 use solidcore_record::Vec3;
 
 /// Products, lengths and directions of a record [`Vec3`].
-pub(crate) trait Vec3Geom: Sized {
+pub trait Vec3Geom: Sized {
     fn dot(self, o: Self) -> f64;
     fn cross(self, o: Self) -> Self;
     fn len(self) -> f64;

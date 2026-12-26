@@ -9,9 +9,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Assembly, BCurve, Bound, Kind, P3, R, Solid, brep, index, plane_frame};
 
-type Facet = (u32, bool);
+pub type Facet = (u32, bool);
 type Triangle = [P3; 3];
-type TriangleKey = [[u64; 3]; 3];
+pub type TriangleKey = [[u64; 3]; 3];
 type EdgeKey = [[u64; 3]; 2];
 type KeyedFacet = (TriangleKey, Facet);
 
@@ -19,7 +19,7 @@ impl Assembly<'_> {
     /// Detect an outer shell and doubled triangular voids that cannot lie inside it. Require
     /// planar line-bounded triangles throughout, and keep the usual solid reading for other
     /// voids. The tolerances of both sides leave room for their endpoints to differ.
-    pub(crate) fn exterior_void_facets(&self, shells: &[Vec<Facet>]) -> Option<Vec<Facet>> {
+    pub fn exterior_void_facets(&self, shells: &[Vec<Facet>]) -> Option<Vec<Facet>> {
         let (outer, voids) = shells.split_first()?;
         if outer.is_empty() || voids.is_empty() {
             return None;
@@ -100,7 +100,7 @@ impl Assembly<'_> {
 
     /// Each triangle has its own edges and vertices. The file does not specify how to join the
     /// surviving triangles into a solid, and a shared edge may have more than two uses.
-    pub(crate) fn finish_exterior_facets(&self, item: u64, name: String, facets: Vec<Facet>) -> R<Solid> {
+    pub fn finish_exterior_facets(&self, item: u64, name: String, facets: Vec<Facet>) -> R<Solid> {
         let mut open = Self::new(self.tol, self.trims);
         open.stated = self.stated;
         open.source_bytes = self.source_bytes;

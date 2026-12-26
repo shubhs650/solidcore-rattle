@@ -23,16 +23,16 @@ use solidcore::math::det;
 use solidcore_record::brep::Surface as BSurface;
 
 /// The farthest a patch is continued past an end, as a share of that end's span.
-pub(crate) const MAX_EXTENSION: f64 = 0.1;
+pub const MAX_EXTENSION: f64 = 0.1;
 
 /// One direction's control lines: each line runs along that direction, one per index across.
-pub(super) type Lines = Vec<Vec<[f64; 4]>>;
+pub type Lines = Vec<Vec<[f64; 4]>>;
 
 /// `surface` continued along u and v to reach `need` (`[[u_lo, u_hi], [v_lo, v_hi]]`, the box of
 /// the face's pcurves), where that box runs past its knot range; `None` where it does not, where
 /// the surface is no spline, or where a continuation is refused (too long, a direction the patch
 /// closes in to within `tol`, a weight that would not be positive, or knots that do not fit).
-pub(crate) fn extended(surface: &BSurface, need: [[f64; 2]; 2], tol: f64) -> Option<BSurface> {
+pub fn extended(surface: &BSurface, need: [[f64; 2]; 2], tol: f64) -> Option<BSurface> {
     let (rational, u_knots, v_knots, grid) = grid(surface)?;
     let [need_u, need_v] = need;
     // Along u the lines are the grid's columns (one per v index); along v its rows.
@@ -50,7 +50,7 @@ pub(crate) fn extended(surface: &BSurface, need: [[f64; 2]; 2], tol: f64) -> Opt
 /// `surface` continued past each of its four ends as far as [`MAX_EXTENSION`] allows, where a
 /// face's edges that run off it are looked for; an end [`extended`] refuses stays. `None` where
 /// no end can be continued.
-pub(super) fn widest(surface: &BSurface, tol: f64) -> Option<BSurface> {
+pub fn widest(surface: &BSurface, tol: f64) -> Option<BSurface> {
     // Short of the limit by more than rounding, so the limit's own test takes it.
     let reach = MAX_EXTENSION * (1.0 - 1e-9);
     let mut wide: Option<BSurface> = None;

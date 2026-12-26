@@ -1,0 +1,488 @@
+# SPDX-License-Identifier: Apache-2.0
+# Written by tools/cut/plan: which crate each part of solidcore-step goes to.
+#
+#   crate NAME: ABOUT        a crate, solidcore-NAME. They are listed from the lowest
+#   module NAME CRATES...    the crates that have a part of this module; the first is where its parts go
+#   CRATE KEY                but for this one
+#   from CRATE KEY           a name that is imported only from this crate on
+#   pub KEY [: FIELD...]     it, or these fields, are used in another crate, so they have to be public
+#   above KEY                a method whose type is in a lower crate, so that it has to be a trait's
+#   through KEY              and which gets a new name, since a trait of its type has a method of the same name
+#   forward KEY : TRAIT METHOD...   the impl of that trait, and which of its methods pass on to such
+#   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate
+
+crate step1: STEP (ISO 10303) import and export: Part 42 geometry and topology read from the Part 21 exchange structure into B-rep records, and written back. Part 1 of 3, mostly `assembly` and `write`.
+crate step2: STEP (ISO 10303) import and export: Part 42 geometry and topology read from the Part 21 exchange structure into B-rep records, and written back. Part 2 of 3, mostly `assembly` and `topology`.
+crate step3: STEP (ISO 10303) import and export: Part 42 geometry and topology read from the Part 21 exchange structure into B-rep records, and written back. Part 3 of 3, mostly `topology` and `write`.
+crate step: The tests of solidcore-step, and all of the crates below.
+
+module crate step1 step2 step3 step
+module assembly step2 step1 step3 step
+step1 const MAX_SPLINE_POINTS
+pub const MAX_SPLINE_POINTS
+step1 const WOUND_PCURVE_PART
+pub const WOUND_PCURVE_PART
+step1 const MAX_SPLINE_DEGREE
+pub const MAX_SPLINE_DEGREE
+step1 const MAX_TOLERANCE
+pub const MAX_TOLERANCE
+step1 const VERTEX_GAP_MARGIN
+pub const VERTEX_GAP_MARGIN
+step1 const CHECKED_GAP_FACTOR
+pub const CHECKED_GAP_FACTOR
+step1 fn vertex_cover
+pub fn vertex_cover
+step1 const VERTEX_GROWTH_RATIO
+step1 fn cover_use_ends
+pub fn cover_use_ends
+step1 const EDGE_GAP_SAMPLES
+pub const EDGE_GAP_SAMPLES
+step1 const OPEN_DOMAIN_SPAN
+pub const OPEN_DOMAIN_SPAN
+step1 const MAX_NAMED_FAILURES
+pub const MAX_NAMED_FAILURES
+step1 const EDGE_GAP_MARGIN
+pub const EDGE_GAP_MARGIN
+step1 const PROVED_GAP_FACTOR
+pub const PROVED_GAP_FACTOR
+step1 const GAP_PROOF_FLOOR
+pub const GAP_PROOF_FLOOR
+step1 const EDGE_GROWTH_RATIO
+pub const EDGE_GROWTH_RATIO
+step1 const REFUSED_GAP_RATIO
+pub const REFUSED_GAP_RATIO
+step1 struct Solid
+pub struct Solid : brep edge_origin enclosing_shell_first face_origin item name notes product sheet turned
+step1 enum Kind
+pub enum Kind : outer voids
+step1 struct EdgeB
+pub struct EdgeB
+pub struct EdgeB : curve form interval origin pcurve_tolerance tolerance vertices
+step1 impl EdgeB::circle_ends_on_grid
+pub impl EdgeB::circle_ends_on_grid
+step1 enum Bound
+pub enum Bound : 0
+step1 struct FaceB
+pub struct FaceB
+pub struct FaceB : extent forward given loops origin outer sided surface
+step1 struct Given
+pub struct Given
+pub struct Given : loops pcurves surface
+step1 enum SweptSurface
+pub enum SweptSurface : axis direction frame half_angle origin profile radius
+pub struct Assembly : cone_simplification curves_rebuilt edges faces inner_loops_turned lines_between_vertices points_unfolded sense_mismatches source_bytes stated straight_splines_between_vertices tol vertices
+pub impl Assembly<'t>::whole_sphere
+pub impl Assembly<'t>::whole_spline
+step3 impl Assembly<'t>::add_edge_on
+above impl Assembly<'t>::add_edge_on
+pub impl Assembly<'t>::extent
+pub impl Assembly<'t>::point
+pub impl Assembly<'t>::raise_vertex
+pub impl Assembly<'t>::pcurve_tolerance
+step1 fn unsupported
+pub fn unsupported
+step1 fn index
+pub fn index
+step1 fn plane_frame
+pub fn plane_frame
+step1 fn v3
+pub fn v3
+step1 const LINE_MOVE_ROUNDINGS
+step1 const LINE_ANCHOR_SHARE
+step1 fn anchored_line
+pub fn anchored_line
+step1 fn anchoring_bound
+step1 fn uses_of
+pub fn uses_of
+step1 const SIDE_SAMPLES
+step1 fn side_reach
+pub fn side_reach
+step1 fn disagreement
+pub fn disagreement
+step1 fn pcurve_span
+pub fn pcurve_span
+step1 fn gap_samples
+pub fn gap_samples
+step1 fn natural_box
+pub fn natural_box
+step1 fn bounded_by
+pub fn bounded_by
+step1 struct SlitTwins
+pub struct SlitTwins
+pub struct SlitTwins : against at other x y
+step1 fn walked_twice
+pub fn walked_twice
+step1 fn seam_only
+pub fn seam_only
+step1 fn reverse
+pub fn reverse
+step1 const SEAM_SLIVER
+step1 fn pcurve_points
+step1 fn set_pcurve_coordinate
+step1 fn seating_shift
+pub fn seating_shift
+step1 fn seat_seam_trims
+pub fn seat_seam_trims
+step1 fn start_patches_off_faces
+pub fn start_patches_off_faces
+step1 fn face_with_trim_past_range
+pub fn face_with_trim_past_range
+step1 fn shift_pcurve
+pub fn shift_pcurve
+step1 fn seams_at
+step1 fn natural_periods
+pub fn natural_periods
+step1 fn loop_area
+pub fn loop_area
+step1 fn largest_loop
+pub fn largest_loop
+step1 fn loop_area_integrated
+pub fn loop_area_integrated
+step1 fn loop_area_pieces
+pub fn loop_area_pieces
+step1 const GREEN_DEPTH
+step1 const GREEN_EXACT_DEGREE
+step1 const GREEN_BUDGET
+step1 fn green_piece
+step1 fn green_adaptive
+step1 fn loop_area_sampled
+step1 fn form_reach
+step1 fn widen_linear_height_form
+pub fn widen_linear_height_form
+step1 fn onto_form
+pub fn onto_form
+step1 fn joint_groups
+pub fn joint_groups
+step1 fn onto_knots
+pub fn onto_knots
+step1 fn pcurve_box
+pub fn pcurve_box
+step1 fn onto_seam
+pub fn onto_seam
+step1 fn control_points
+step1 fn face_domain
+pub fn face_domain
+step1 fn periodic_edge
+step3 fn hyperbola_curve
+step1 fn spline_curve
+step1 fn spline_surface
+step1 fn clamped
+pub fn clamped
+step1 fn transposed
+pub fn transposed
+module assembly::extend step1
+pub const MAX_EXTENSION
+pub type Lines
+pub fn extended
+pub fn widest
+module assembly::exterior_voids step2
+pub type Facet
+pub type TriangleKey
+pub impl Assembly<'_>::exterior_void_facets
+pub impl Assembly<'_>::finish_exterior_facets
+module assembly::frames step2
+module assembly::reseam step1 step
+pub fn reseamed
+pub fn gap_middle_of
+pub fn reseam_direction
+module assembly::reseam::tests step
+module assembly::seams step2 step
+pub struct Turns
+pub impl Turns::new
+pub impl Turns::step
+pub impl Turns::close
+pub impl Turns::count
+pub struct Axis
+pub struct Axis : poles
+pub enum Kind
+pub fn spline_axis
+pub fn restarted
+pub impl Assembly<'_>::start_splines_clear_of_faces
+pub impl Assembly<'_>::add_seams
+pub impl Assembly<'_>::complete_slits
+pub impl Assembly<'_>::complete_outsides
+pub impl Assembly<'_>::torus_seams
+pub struct Perpendicular
+pub impl Perpendicular::about
+pub impl Perpendicular::pieces
+pub impl Perpendicular::span
+pub enum Meets
+pub enum Meets : 0 d
+pub fn meets
+pub struct Piece
+pub impl Piece::blocked
+pub fn angular_sign
+pub struct Blocked
+pub struct Blocked : arcs
+pub impl Blocked::clear
+pub impl Blocked::widest_clear
+module assembly::seams::tests step
+module assembly::slivers step2
+pub impl Assembly<'_>::has_slivers
+pub impl Assembly<'_>::edge_length_within
+pub impl Assembly<'_>::edges_together
+module assembly::touching step1 step
+pub struct Joins
+pub struct Joins : gone left walks
+pub fn join
+module assembly::touching::tests step
+module assembly::tracked step1 step
+pub fn use_end
+pub fn jumps
+pub fn install
+pub fn retrack
+module assembly::tracked::tests step
+module assembly::walls step2 step
+pub struct Planned
+pub impl Assembly<'_>::rebuild_missing_walls
+pub impl Assembly<'_>::plan_walls
+module assembly::walls::tests step
+module assembly::wound step1 step
+pub struct Axis
+pub struct Axis : origin radius x y z
+pub struct End
+pub struct End : d_theta du dv t theta u v
+pub fn pcurve
+pub fn piece_ends
+pub fn points_of
+pub enum Verdict
+pub enum Verdict : 0
+pub enum Source
+pub enum Source : direction start
+pub type Series
+pub fn lift_bound
+pub fn quarter_boundary
+pub fn unwind
+module assembly::wound::tests step
+module assembly_tests step
+methods step
+module eval step1
+module geom step1
+pub struct Placement : axis origin ref_direction
+pub struct Axis1 : direction origin
+pub struct BSplineCurve : closed degree form knot_spec knots multiplicities points self_intersect weights
+pub struct BSplineSurface : points u_degree u_knots u_multiplicities v_degree v_knots v_multiplicities weights
+pub enum Trim : 0
+pub struct Pcurve : curve surface
+pub enum Associated : 0
+pub enum Curve : 0 associated basis curve_3d direction distance focal_dist kind magnitude master origin parent position radius ref_direction self_intersect semi_axis semi_axis_1 semi_axis_2 semi_imag_axis sense transform trim_1 trim_2
+pub enum Surface : 0 axis basis direction distance magnitude major_radius minor_radius position profile radius select_outer semi_angle u2 u_sense v2 v_sense
+pub fn add
+pub fn sub
+pub fn scale
+pub fn dot
+pub fn cross
+pub fn norm
+module geom_tests step
+module kernel step1 step
+pub type Error
+pub fn radial_order
+pub fn curve_length_at_most
+pub fn curves_within
+pub fn curve_axis_range
+pub fn curves_apart
+pub struct CurveNearest
+pub impl CurveNearest::new
+pub impl CurveNearest::nearest
+pub struct CurveEval
+pub impl CurveEval::new
+pub impl CurveEval::point
+pub impl CurveEval::derivs
+pub fn angle_crossing
+pub fn square_frame
+pub fn restart_curve
+pub struct SurfaceEval
+pub impl SurfaceEval::new
+pub impl SurfaceEval::point
+pub impl SurfaceEval::derivs
+pub impl SurfaceEval::domain
+pub impl SurfaceEval::project
+pub impl SurfaceEval::project_with
+pub impl SurfaceEval::pole_within
+pub impl SurfaceEval::pole_if_certified
+pub impl SurfaceEval::iso_within
+pub impl SurfaceEval::iso_reach
+pub impl SurfaceEval::pcurve_onto_knots
+pub fn sign_cells_estimate
+pub fn intersection_between
+pub fn closed_conic_on_surfaces
+pub fn shell_volume_positive
+pub fn shell_volume_positive_within_budget
+from step counts::shell_signs_certified
+pub fn solid_faces_out
+pub fn shell_volume_positive_at_its_place
+pub fn shell_volume_estimate
+pub fn recognise_revolved_bspline
+module kernel::counts step1 step
+pub std::thread_local!
+pub fn count_shell_sign
+step fn shell_signs_certified
+module kernel::form step1
+pub fn winds
+pub fn wound_surface
+pub fn frame_of
+pub fn turned
+pub fn tube_turned
+pub fn turn_quarters
+pub fn tube_quarters
+pub fn surface_within
+pub fn curve
+pub fn on_frame
+pub fn tube_on_grid
+pub fn edge_on
+pub fn extent
+module material step3 step
+pub enum Target : definition items
+pub struct Stated : density name target
+module material_tests step
+module read step1
+pub struct Units : ang len
+module tessellated step3 step
+pub const MAX_TRIANGLES
+pub struct Tessellation : left_out positions triangles
+pub struct Reader
+module tessellated_tests step
+module topology step3 step1 step2 step
+from step2 crate::assembly::Assembly
+step2 const DEFAULT_TOLERANCE
+step2 const MIN_TOLERANCE
+step1 const MAX_NESTING
+pub const MAX_NESTING
+step2 const MAX_SAMPLES
+pub struct Failure : message
+pub struct Solids : failures solids
+pub struct IntersectionTrims
+pub type EdgePartners
+pub fn feature_tolerance
+pub fn fine_read_holds
+pub fn shortest_edge
+pub fn narrowest_strip
+pub fn read_with
+pub fn one_note_per_reason
+pub struct Builder
+pub struct Builder : asm edge_partner_probes
+pub impl Builder<'b, 'a>::new
+pub impl Builder<'b, 'a>::vertex
+pub impl Builder<'b, 'a>::edge
+pub impl Builder<'b, 'a>::find
+pub impl Builder<'b, 'a>::meet
+pub impl Builder<'b, 'a>::join_vertices
+pub impl Builder<'b, 'a>::bound
+step1 fn frame
+pub fn frame
+step2 fn full_knots
+pub fn full_knots
+step2 fn map_bspline_curve
+pub fn map_bspline_curve
+step2 const KNOT_RESOLUTION
+step2 const SHORTEST_EDGE
+step2 fn projection_resolution
+step2 fn resolvable
+pub fn resolvable
+step2 fn map_bspline_surface
+pub fn map_bspline_surface
+step2 fn closed_within
+pub fn closed_within
+step2 const TURNS_BACK_DEGREES
+step2 const ROUNDING
+step2 fn turns_back
+step2 fn step_turns_back_from
+step2 fn unfold_line
+step2 fn moved_points
+step2 fn unfolded_surface
+pub fn unfolded_surface
+step2 fn unfolded_curve
+pub fn unfolded_curve
+step2 fn poles_within
+pub fn poles_within
+step1 fn replicate
+pub fn replicate
+pub struct Mapped
+pub struct Mapped : curve interval sense_mismatch with_step
+pub fn map_edge
+step2 fn parabola_curve
+pub fn open_or_closed
+step2 fn project
+pub fn project
+module topology::swept step1 step2 step
+from step2 super::map_bspline_curve
+pub struct Extent
+pub struct Extent : curves points seam walks
+pub fn p3
+pub fn hyperbola_spline
+pub fn parabola_spline
+pub fn polyline_spline
+pub fn basis
+pub fn planar_param
+pub enum Span
+pub enum Span : inner outer start
+pub fn span
+step enum SpanForTests
+step fn span_for_tests
+pub fn bounded
+step2 fn whole
+pub fn trimmed_middle
+pub fn trimmed_range
+pub fn is_closed
+step2 fn revolution
+step2 fn revolution_of
+pub fn revolved
+step2 fn torus_revolved
+pub fn conic_side_arc
+pub fn clip_form
+pub fn crossing
+step2 fn extrusion
+pub fn extruded
+pub fn offset
+step2 fn map_surface
+pub fn map_surface
+step2 fn map_neutral
+pub fn placement
+pub fn step_profile
+pub fn spline_circle
+pub fn canonical
+step2 fn map_surface_in
+pub fn flat_cone
+pub fn round_cone
+pub fn open_conic_params
+module topology_tests step
+module units step1 step
+pub struct Context : uncertainty units
+pub fn factor
+module units::tests step
+module validation step3 step
+pub enum Quantity : 0
+pub struct Stated : definition property quantity
+pub struct Measured : area centroid closed shells volume
+pub struct PartItem : body item
+pub struct Part : assembly definition items name
+pub enum Totals
+module validation_tests step
+module vec step1
+pub trait Vec3Geom
+module write step1 step3 step
+pub const REAL_MAX
+pub fn real_text
+pub struct RealText
+pub fn text_hash
+pub struct Hashed
+pub struct Writer : shared
+pub struct GeomWriter : surfaces_written
+module write::product step3 step
+pub struct Colour : name opacity rgb
+pub struct ExportBody : color faces layer material name record
+pub struct Material : density name
+pub struct ExportProduct : bodies children name part_number revision
+pub struct Exported : edge_ids face_ids text vertex_ids
+pub struct Header : author description file_name organization originating_system part_number preprocessor_version revision time_stamp
+pub enum ExportError : face faces name
+pub type Result
+pub fn accuracy
+pub fn recursive
+pub fn walk_tree
+module write::product::tests step
+module write::real_tests step
+module write::topology step1
+pub struct Written : closed_sheets edges faces sheets solids vertices
+pub fn brep_with_face_names
+module write::writer_tests step
