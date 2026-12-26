@@ -34,7 +34,10 @@
 //! its calls elsewhere would not be seen: make it private, or list it as a
 //! [`Builder::Shared`] helper of the files that call it.
 
-use super::bare_scan::{crate_library_files, cut_crates, is_ident, library_code, match_close};
+use super::bare_scan::{
+    crate_library_files, cut_crates, is_ident, library_code, library_files_with_parts, match_close,
+};
+use std::collections::BTreeMap;
 use std::ops::Range;
 use std::path::Path;
 use std::sync::OnceLock;
@@ -935,8 +938,14 @@ fn crate_sources() -> &'static [(String, String)] {
             ("solidcore-ops", &*ops, 20),
             ("solidcore-sweep", &*sweep, 20),
         ] {
-            for (relative, text) in crate_library_files(dir, least) {
-                out.push((format!("{name}/src/{relative}"), library_code(&text)));
+            // The parts that tools/port cut from the crate count as one, under its own name.
+            let folder = dir.file_name().unwrap().to_string_lossy();
+            let mut files = BTreeMap::<String, String>::new();
+            for (relative, text) in library_files_with_parts(&folder, least) {
+                files.entry(relative).or_default().push_str(&library_code(&text));
+            }
+            for (relative, code) in files {
+                out.push((format!("{name}/src/{relative}"), code));
             }
         }
         out.sort_by(|a, b| a.0.cmp(&b.0));

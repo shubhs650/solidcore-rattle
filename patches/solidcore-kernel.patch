@@ -1,34 +1,49 @@
 diff -ruN a/crates/solidcore-kernel/src/error/bare_scan.rs b/crates/solidcore-kernel/src/error/bare_scan.rs
 --- a/crates/solidcore-kernel/src/error/bare_scan.rs
 +++ b/crates/solidcore-kernel/src/error/bare_scan.rs
-@@ -317,6 +317,7 @@
+@@ -317,12 +317,8 @@
  pub(in crate::error) fn library_files(area: &str, least: usize) -> Vec<(String, String)> {
      let kernel = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
      let mut roots = vec![kernel];
+-    roots.extend(LAYER_CRATES.iter().map(|c| {
+-        Path::new(env!("CARGO_MANIFEST_DIR"))
+-            .join("..")
+-            .join(c)
+-            .join("src")
+-    }));
 +    roots.extend(cut_crates().iter().map(|cut| cut.join("src")));
-     roots.extend(LAYER_CRATES.iter().map(|c| {
-         Path::new(env!("CARGO_MANIFEST_DIR"))
-             .join("..")
-@@ -345,6 +346,33 @@
++    roots.extend(LAYER_CRATES.iter().flat_map(|c| with_parts(c)).map(|c| c.join("src")));
+     let mut found = 0;
+     let mut files = Vec::new();
+     for root in roots {
+@@ -345,6 +341,41 @@
      files
  }
  
 +/// The folders of the crates that tools/port cuts from the kernel, sorted. They have its library
 +/// code. Each is named for its layer, and numbered where the layer has several.
 +pub(in crate::error) fn cut_crates() -> Vec<PathBuf> {
-+    let mut cuts = Vec::new();
-+    let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-+    for entry in std::fs::read_dir(crates).expect("read dir") {
-+        let path = entry.expect("entry").path();
-+        let name = path.file_name().unwrap().to_string_lossy().into_owned();
-+        let layer = name.trim_end_matches(|c: char| c.is_ascii_digit());
-+        if CUT_LAYERS.contains(&layer) {
-+            cuts.push(path);
-+        }
-+    }
++    let mut cuts: Vec<PathBuf> = CUT_LAYERS.iter().flat_map(|layer| with_parts(layer)).collect();
 +    cuts.sort();
 +    assert!(cuts.len() >= CUT_LAYERS.len(), "{cuts:?}");
 +    cuts
++}
++
++/// The folder of the crate `name`, if there is one, and of the parts that tools/port cut from it,
++/// which have its name and a number.
++pub(in crate::error) fn with_parts(name: &str) -> Vec<PathBuf> {
++    let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
++    let mut parts = Vec::new();
++    for entry in std::fs::read_dir(crates).expect("read dir") {
++        let path = entry.expect("entry").path();
++        let folder = path.file_name().unwrap().to_string_lossy().into_owned();
++        if folder.trim_end_matches(|c: char| c.is_ascii_digit()) == name {
++            parts.push(path);
++        }
++    }
++    parts.sort();
++    assert!(!parts.is_empty(), "no crate {name}");
++    parts
 +}
 +
 +/// The layers that tools/port cuts the kernel into.
@@ -43,6 +58,29 @@ diff -ruN a/crates/solidcore-kernel/src/error/bare_scan.rs b/crates/solidcore-ke
  /// The kernel's layer crates, which hold the areas cut out of `solidcore-kernel`.
  const LAYER_CRATES: [&str; 5] = [
      "solidcore-blend",
+@@ -368,6 +399,22 @@
+     library_files_at(&root, &paths, least)
+ }
+ 
++/// The same for the crate `name` with the parts that tools/port cut from it, which together have
++/// at least `least` files. A file that was cut in two comes once for each part.
++pub(in crate::error) fn library_files_with_parts(name: &str, least: usize) -> Vec<(String, String)> {
++    let mut found = 0;
++    let mut files = Vec::new();
++    for part in with_parts(name) {
++        let root = part.join("src");
++        let mut paths = Vec::new();
++        rust_files_under(&root, &mut paths);
++        found += paths.len();
++        files.extend(library_files_at(&root, &paths, 1));
++    }
++    assert!(found >= least, "{found} files of {name}, at least {least} expected");
++    files
++}
++
+ /// Every `.rs` file under `dir`, appended to `paths`.
+ fn rust_files_under(dir: &Path, paths: &mut Vec<PathBuf>) {
+     let mut dirs = vec![dir.to_path_buf()];
 diff -ruN a/crates/solidcore-kernel/src/error/blend.rs b/crates/solidcore-kernel/src/error/blend.rs
 --- a/crates/solidcore-kernel/src/error/blend.rs
 +++ b/crates/solidcore-kernel/src/error/blend.rs
@@ -118,16 +156,19 @@ diff -ruN a/crates/solidcore-kernel/src/error/blend.rs b/crates/solidcore-kernel
 diff -ruN a/crates/solidcore-kernel/src/error/site_scan.rs b/crates/solidcore-kernel/src/error/site_scan.rs
 --- a/crates/solidcore-kernel/src/error/site_scan.rs
 +++ b/crates/solidcore-kernel/src/error/site_scan.rs
-@@ -34,7 +34,7 @@
+@@ -34,7 +34,10 @@
  //! its calls elsewhere would not be seen: make it private, or list it as a
  //! [`Builder::Shared`] helper of the files that call it.
  
 -use super::bare_scan::{crate_library_files, is_ident, library_code, match_close};
-+use super::bare_scan::{crate_library_files, cut_crates, is_ident, library_code, match_close};
++use super::bare_scan::{
++    crate_library_files, cut_crates, is_ident, library_code, library_files_with_parts, match_close,
++};
++use std::collections::BTreeMap;
  use std::ops::Range;
  use std::path::Path;
  use std::sync::OnceLock;
-@@ -912,8 +912,16 @@
+@@ -912,8 +915,16 @@
          let local = solidcore.join("../solidcore-local");
          let meshfit = solidcore.join("../solidcore-meshfit");
          let mut out = Vec::new();
@@ -145,6 +186,23 @@ diff -ruN a/crates/solidcore-kernel/src/error/site_scan.rs b/crates/solidcore-ke
              ("solidcore-blend", &*blend, 100),
              ("solidcore-deform", &*deform, 3),
              ("solidcore-forms", &*forms, 10),
+@@ -927,8 +938,14 @@
+             ("solidcore-ops", &*ops, 20),
+             ("solidcore-sweep", &*sweep, 20),
+         ] {
+-            for (relative, text) in crate_library_files(dir, least) {
+-                out.push((format!("{name}/src/{relative}"), library_code(&text)));
++            // The parts that tools/port cut from the crate count as one, under its own name.
++            let folder = dir.file_name().unwrap().to_string_lossy();
++            let mut files = BTreeMap::<String, String>::new();
++            for (relative, text) in library_files_with_parts(&folder, least) {
++                files.entry(relative).or_default().push_str(&library_code(&text));
++            }
++            for (relative, code) in files {
++                out.push((format!("{name}/src/{relative}"), code));
+             }
+         }
+         out.sort_by(|a, b| a.0.cmp(&b.0));
 diff -ruN a/crates/solidcore-kernel/src/error.rs b/crates/solidcore-kernel/src/error.rs
 --- a/crates/solidcore-kernel/src/error.rs
 +++ b/crates/solidcore-kernel/src/error.rs
@@ -163,14 +221,13 @@ diff -ruN a/crates/solidcore-kernel/src/error.rs b/crates/solidcore-kernel/src/e
          assert!(files.len() > 400, "{} files under {root:?}", files.len());
          assert!(files.iter().any(|p| p.ends_with("nurbs/crv_common.rs")));
          for path in files {
-@@ -1197,20 +1200,20 @@
+@@ -1197,20 +1200,19 @@
      /// failure without keeping it (`nl_ser`).
      #[test]
      fn the_b_spline_methods_build_no_bare_statuses() {
 -        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
 -        // a file of an area cut into its layer crate is read there, under the same path
 -        let offset = src.join("../../solidcore-offset/src");
-+        let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
 +        // a file of an area cut into its layer crate is read there, under the same path; one
 +        // that tools/port cut into several crates is all of them together
          let library = |rel: &str| {
@@ -185,7 +242,7 @@ diff -ruN a/crates/solidcore-kernel/src/error.rs b/crates/solidcore-kernel/src/e
 -                .replace("\r\n", "\n");
 -            bare_scan::library_code(&text)
 +            let mut folders = bare_scan::cut_crates();
-+            folders.push(crates.join("solidcore-offset"));
++            folders.extend(bare_scan::with_parts("solidcore-offset"));
 +            let texts: Vec<String> = folders
 +                .iter()
 +                .map(|folder| folder.join("src").join(rel))

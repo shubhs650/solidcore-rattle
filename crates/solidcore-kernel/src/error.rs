@@ -1200,12 +1200,11 @@ pub mod tests {
     /// failure without keeping it (`nl_ser`).
     #[test]
     fn the_b_spline_methods_build_no_bare_statuses() {
-        let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         // a file of an area cut into its layer crate is read there, under the same path; one
         // that tools/port cut into several crates is all of them together
         let library = |rel: &str| {
             let mut folders = bare_scan::cut_crates();
-            folders.push(crates.join("solidcore-offset"));
+            folders.extend(bare_scan::with_parts("solidcore-offset"));
             let texts: Vec<String> = folders
                 .iter()
                 .map(|folder| folder.join("src").join(rel))

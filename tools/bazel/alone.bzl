@@ -62,7 +62,9 @@ def _alone_impl(target, ctx):
 
     # A verdict reads the theorems of all crates below the program, and its own.
     theorems = theorems | theorem | last
-    verdict = _again(ctx, steps["RattleVerdict"], None, contracts | theorems) if "RattleVerdict" in steps else {}
+    # Three threads finish a program over the kernel's geometry in half the time of one. But they take 12 GB where one takes 9, and
+    # get hardly anywhere when that isn't there, so a larger program needs one.
+    verdict = _again(ctx, steps["RattleVerdict"], ctx.file._in_parts, contracts | theorems, threads = "1") if "RattleVerdict" in steps else {}
     all_checked = depset(transitive = [checked] + [it.all_checked for it in others])
     return [
         AloneInfo(all_checked = all_checked, below = below, contracts = contracts, theorems = theorems),
