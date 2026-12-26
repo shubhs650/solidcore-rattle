@@ -16,9 +16,6 @@ use solidcore::sweep::section_blend::{section_blend_surface, EndOrder, SectionFr
 use solidcore::sweep::stations::RailFit as KernelRailFit;
 use solidcore::topology::brep::p3::new_brep;
 use solidcore::Vec3;
-
-use super::{making, parse, Curve};
-use crate::body::{finish_closed, Body, Expect};
 use crate::error::status;
 use crate::{Error, Result};
 pub use solidcore::sweep::loft_rails::Tolerance;

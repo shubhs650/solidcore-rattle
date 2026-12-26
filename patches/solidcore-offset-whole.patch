@@ -1,7 +1,7 @@
 diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs b/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs
 --- a/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs
 +++ b/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs
-@@ -96,7 +96,7 @@
+@@ -99,7 +99,7 @@
              continue;
          }
          let (pieces, edges) = piece(&splits(k, source, open)?, met.open);
@@ -10,7 +10,7 @@ diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs b
          if edges.is_empty() {
              continue;
          }
-@@ -285,7 +285,7 @@
+@@ -288,7 +288,7 @@
          let before = faces.len();
          for (_, pair) in splits {
              if pair.iter().any(|f| faces.contains(f)) {
@@ -22,7 +22,7 @@ diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/open_splits.rs b
 diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/p1.rs b/crates/solidcore-offset/src/offset/offset_executive/p1.rs
 --- a/crates/solidcore-offset/src/offset/offset_executive/p1.rs
 +++ b/crates/solidcore-offset/src/offset/offset_executive/p1.rs
-@@ -3093,10 +3093,12 @@
+@@ -3096,10 +3096,12 @@
          // objects (its glue merges and splits carry their attributes, as upstream's
          // objects' own do) through the caller's stores under the result identities;
          // without them, on call-local records.
@@ -39,7 +39,7 @@ diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/p1.rs b/crates/s
              if create_offset_solid {
                  // Tol: StitchIntoShell() adds in the tols of the topology objects,
                  // so the Brep's tolerance should be plenty.
-@@ -3110,7 +3112,7 @@
+@@ -3113,7 +3115,7 @@
                  let stitched = stitch::stitch_into_solid_with(kernel, result, edits, true)?;
                  Ok(stitched.produces_a_solid)
              }
@@ -48,7 +48,7 @@ diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/p1.rs b/crates/s
          let solid = match notifications.as_deref_mut() {
              Some(n) => {
                  let key_of = n.result_key_of;
-@@ -3127,10 +3129,10 @@
+@@ -3130,10 +3132,10 @@
                          env: &mut env,
                          curve_identity: CurveIdentity::Legacy(curve_ref),
                      };
@@ -61,3 +61,16 @@ diff -ruN a/crates/solidcore-offset/src/offset/offset_executive/p1.rs b/crates/s
          };
  
          let regions = bp1::regions(&result, None)?;
+diff -ruN a/crates/solidcore-offset/src/offset/offset_geometry_creation.rs b/crates/solidcore-offset/src/offset/offset_geometry_creation.rs
+--- a/crates/solidcore-offset/src/offset/offset_geometry_creation.rs
++++ b/crates/solidcore-offset/src/offset/offset_geometry_creation.rs
+@@ -2569,7 +2569,8 @@
+     /// `handles` in their caches; `faces` are the faces' own surfaces with the margins
+     /// of their analytic copies. `None` where a face's surface is not given.
+     #[allow(clippy::too_many_arguments)]
+-    pub fn work_out<O: SolutionObject + Copy + PartialEq>(
++    // `'static`: the prover asks how long `O` lives where the context is lent as a trait object.
++    pub fn work_out<O: SolutionObject + Copy + PartialEq + 'static>(
+         k: &Kernel,
+         handles: [Option<O>; 2],
+         surfaces: [Option<&Surface>; 2],

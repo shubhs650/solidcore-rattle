@@ -18,8 +18,6 @@ use solidcore::geom::attribute::{
     ObjectKey, Placement,
 };
 use solidcore::{Brep, EntityRef};
-
-use crate::body::Body;
 use crate::order::{self, Order};
 
 /// An application's provenance data and its rules for the kernel's edits. Each rule returns what
@@ -119,16 +117,68 @@ pub fn take<P: Provenance>() -> crate::Result<()> {
 }
 
 /// The data as the kernel's application attribute, its handlers the application's rules.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Carried<P: Provenance>(pub P);
+///
+/// Upstream's is generic in the data. This one boxes it, because Rattle's proofs follow a
+/// downcast only to a type without parameters.
+#[derive(Debug)]
+pub struct Carried(Box<dyn Data>);
+
+impl Carried {
+    pub fn new<P: Provenance>(data: P) -> Self {
+        Self(Box::new(data))
+    }
+
+    /// The data, if it is a `P`.
+    pub fn data<P: Provenance>(&self) -> Option<&P> {
+        self.0.as_any().downcast_ref::<P>()
+    }
+}
+
+impl Clone for Carried {
+    fn clone(&self) -> Self {
+        Self(self.0.clone_box())
+    }
+}
+
+impl PartialEq for Carried {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.eq_dyn(other.0.as_ref())
+    }
+}
+
+/// What [`Carried`] asks of its data: a [`Provenance`] with its type out of sight.
+trait Data: std::fmt::Debug + Send + Sync {
+    fn clone_box(&self) -> Box<dyn Data>;
+    fn as_any(&self) -> &dyn std::any::Any;
+    fn eq_dyn(&self, other: &dyn Data) -> bool;
+    /// [`AttributeHandlers::split`]
+    fn placed_by_split(
+        &self,
+        view: &AttributeView<'_>,
+        split: ObjectKey,
+        a: ObjectKey,
+        b: ObjectKey,
+    ) -> Vec<Placement>;
+    /// [`AttributeHandlers::merge`]
+    fn placed_by_merge(
+        &self,
+        view: &AttributeView<'_>,
+        a: ObjectKey,
+        b: ObjectKey,
+        result: ObjectKey,
+    ) -> Vec<Placement>;
+    /// [`AttributeHandlers::coincident`]
+    fn placed_by_coincidence(&self, view: &AttributeView<'_>, to: ObjectKey) -> Vec<Placement>;
+}
 
 fn on<P: Provenance>(
     view: &AttributeView<'_>,
     x: ObjectKey,
 ) -> Option<(solidcore::geom::attribute::AttributeHandle, P)> {
     let (h, a) = view.find_attribute(x, P::ID)?;
-    a.application_value::<Carried<P>>()
-        .map(|c| (h, c.0.clone()))
+    a.application_value::<Carried>()?
+        .data::<P>()
+        .map(|p| (h, p.clone()))
 }
 
 /// What `x` carries afterwards, as placements: `new` replacing what it carries.
@@ -137,42 +187,43 @@ fn place<P: Provenance>(view: &AttributeView<'_>, x: ObjectKey, new: Option<P>) 
     if let Some((handle, _)) = view.find_attribute(x, P::ID) {
         return vec![Placement::Edit {
             handle,
-            value: AttributeValue::Application(ApplicationValue::new(Carried(new))),
+            value: AttributeValue::Application(ApplicationValue::new(Carried::new(new))),
         }];
     }
     vec![Placement::Add {
         on: x,
-        attribute: Attribute::application(P::ID, Behavior::Copy, Carried(new)),
+        attribute: Attribute::application(P::ID, Behavior::Copy, Carried::new(new)),
     }]
 }
 
-impl<P: Provenance> ::solidcore::geom::attribute::AttributeHandlersBase for Carried<P> {
-    fn clone_box(&self) -> Box<dyn ::solidcore::geom::attribute::AttributeHandlers> {
+impl<P: Provenance> Data for P {
+    fn clone_box(&self) -> Box<dyn Data> {
         Box::new(self.clone())
     }
-    fn as_any(&self) -> &dyn ::std::any::Any {
+
+    fn as_any(&self) -> &dyn std::any::Any {
         self
     }
-    fn eq_dyn(&self, other: &dyn ::solidcore::geom::attribute::AttributeHandlers) -> bool {
-        other.as_any().downcast_ref::<Self>().is_some_and(|other| other == self)
+
+    fn eq_dyn(&self, other: &dyn Data) -> bool {
+        other.as_any().downcast_ref::<P>().is_some_and(|other| self == other)
     }
-}
-impl<P: Provenance> AttributeHandlers for Carried<P> {
-    fn split(
+
+    fn placed_by_split(
         &self,
         view: &AttributeView<'_>,
         split: ObjectKey,
         a: ObjectKey,
         b: ObjectKey,
-    ) -> solidcore::Result<Vec<Placement>> {
+    ) -> Vec<Placement> {
         let mut out = Vec::new();
         for x in [a, b] {
             if x != split {
                 let now = on::<P>(view, x).map(|(_, p)| p);
-                out.extend(place(view, x, self.0.split(now.as_ref())));
+                out.extend(place(view, x, self.split(now.as_ref())));
             }
         }
-        Ok(out)
+        out
     }
 
     /// The store runs one merge per attribute id over both sources (`MergeInBrep`'s
@@ -180,13 +231,13 @@ impl<P: Provenance> AttributeHandlers for Carried<P> {
     /// value: each source other than the survivor is read from the view and joined onto what
     /// the survivor carries, by the application's rule (as SolidCraft's history `Tag`
     /// unites both sources' origins).
-    fn merge(
+    fn placed_by_merge(
         &self,
         view: &AttributeView<'_>,
         a: ObjectKey,
         b: ObjectKey,
         result: ObjectKey,
-    ) -> solidcore::Result<Vec<Placement>> {
+    ) -> Vec<Placement> {
         let mut now = on::<P>(view, result).map(|(_, p)| p);
         let mut changed = false;
         for x in [a, b] {
@@ -201,11 +252,50 @@ impl<P: Provenance> AttributeHandlers for Carried<P> {
                 changed = true;
             }
         }
-        Ok(if changed {
+        if changed {
             place(view, result, now)
         } else {
             Vec::new()
-        })
+        }
+    }
+
+    fn placed_by_coincidence(&self, view: &AttributeView<'_>, to: ObjectKey) -> Vec<Placement> {
+        let now = on::<P>(view, to).map(|(_, p)| p);
+        place(view, to, self.coincident(now.as_ref()))
+    }
+}
+
+impl ::solidcore::geom::attribute::AttributeHandlersBase for Carried {
+    fn clone_box(&self) -> Box<dyn ::solidcore::geom::attribute::AttributeHandlers> {
+        Box::new(self.clone())
+    }
+    fn as_any(&self) -> &dyn ::std::any::Any {
+        self
+    }
+    fn eq_dyn(&self, other: &dyn ::solidcore::geom::attribute::AttributeHandlers) -> bool {
+        other.as_any().downcast_ref::<Self>().is_some_and(|other| other == self)
+    }
+}
+
+impl AttributeHandlers for Carried {
+    fn split(
+        &self,
+        view: &AttributeView<'_>,
+        split: ObjectKey,
+        a: ObjectKey,
+        b: ObjectKey,
+    ) -> solidcore::Result<Vec<Placement>> {
+        Ok(self.0.placed_by_split(view, split, a, b))
+    }
+
+    fn merge(
+        &self,
+        view: &AttributeView<'_>,
+        a: ObjectKey,
+        b: ObjectKey,
+        result: ObjectKey,
+    ) -> solidcore::Result<Vec<Placement>> {
+        Ok(self.0.placed_by_merge(view, a, b, result))
     }
 
     fn coincident(
@@ -214,8 +304,7 @@ impl<P: Provenance> AttributeHandlers for Carried<P> {
         _from: ObjectKey,
         to: ObjectKey,
     ) -> solidcore::Result<Vec<Placement>> {
-        let now = on::<P>(view, to).map(|(_, p)| p);
-        Ok(place(view, to, self.0.coincident(now.as_ref())))
+        Ok(self.0.placed_by_coincidence(view, to))
     }
 }
 
@@ -244,7 +333,7 @@ fn put<P: Provenance>(b: &mut Brep, e: EntityRef, data: P) -> crate::Result<()> 
     }
     b.add_attribute(
         e,
-        Attribute::application(P::ID, Behavior::Copy, Carried(data)),
+        Attribute::application(P::ID, Behavior::Copy, Carried::new(data)),
     )
     .map_err(crate::error::status)?;
     Ok(())
@@ -257,7 +346,7 @@ pub fn read<P: Provenance>(b: &Brep, e: EntityRef) -> Option<P> {
         .entity_attributes(e)
         .into_iter()
         .find(|(_, a)| a.attribute_id() == P::ID)?;
-    a.application_value::<Carried<P>>().map(|c| c.0.clone())
+    a.application_value::<Carried>()?.data::<P>().cloned()
 }
 
 /// A face or an edge of a body, by its index in an [`Order`].
@@ -277,71 +366,4 @@ pub struct CarriedBy<P> {
     pub faces: Vec<Option<P>>,
     /// Per record edge.
     pub edges: Vec<Option<P>>,
-}
-
-impl Body {
-    /// Attaches each of `data` to its face or edge (through `order`), replacing what of kind `P`
-    /// it carried; the kernel's edits of the body carry it on from then by `P`'s rules. `P` takes
-    /// its ID first: an ID below [`FIRST_ID`] does not compile, one another type took is refused.
-    /// The body is edited in place, with no copy kept: on an error, the entities before the one
-    /// refused carry their data.
-    ///
-    /// # Errors
-    /// [`Error::Argument`](crate::Error::Argument) for an ID another type took or an index past
-    /// the order's faces or edges; [`Error::Internal`](crate::Error::Internal) for a body a panic
-    /// left unfinished; the kernel's, for an entity the body does not have.
-    pub fn attach<P: Provenance>(
-        &self,
-        order: &Order,
-        data: Vec<(Carrier, P)>,
-    ) -> crate::Result<()> {
-        take::<P>()?;
-        let mut at = Vec::with_capacity(data.len());
-        for (c, p) in data {
-            let e = match c {
-                Carrier::Face(i) => EntityRef::Face(order::face(order, i)?),
-                Carrier::Edge(i) => EntityRef::Edge(order::edge(order, i)?),
-            };
-            at.push((e, p));
-        }
-        if self.is_poisoned() {
-            return Err(crate::Error::Internal(
-                "provenance::attach: the body was left unfinished by an earlier panic".to_owned(),
-            ));
-        }
-        let mut b = self.lock();
-        b.replace_attributes(
-            P::ID,
-            at.into_iter()
-                .map(|(e, p)| (e, Attribute::application(P::ID, Behavior::Copy, Carried(p)))),
-        )
-        .map_err(crate::error::status)?;
-        Ok(())
-    }
-
-    /// What of kind `P` each face and edge of `order` carries (`None` for none, or data of
-    /// another type under `P`'s ID). The body is only read.
-    ///
-    /// # Errors
-    /// [`Error::Internal`](crate::Error::Internal) for a body a panic left unfinished.
-    pub fn carried<P: Provenance>(&self, order: &Order) -> crate::Result<CarriedBy<P>> {
-        if self.is_poisoned() {
-            return Err(crate::Error::Internal(
-                "provenance::carried: the body was left unfinished by an earlier panic".to_owned(),
-            ));
-        }
-        let b = self.lock();
-        Ok(CarriedBy {
-            faces: order
-                .faces
-                .iter()
-                .map(|&f| read::<P>(&b, EntityRef::Face(f)))
-                .collect(),
-            edges: order
-                .edges
-                .iter()
-                .map(|&e| read::<P>(&b, EntityRef::Edge(e)))
-                .collect(),
-        })
-    }
 }

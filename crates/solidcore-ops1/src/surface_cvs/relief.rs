@@ -18,15 +18,6 @@ use solidcore::topology::brep::sheet::cylinder_patch;
 use solidcore::topology::FaceId;
 use solidcore::Vec3;
 use solidcore_record::brep::{Brep, Curve as Edge, Face, Loop, Surface};
-
-use super::{control_net, face_sheet, kernel_surface, splice, untrimmed, Edit};
-use crate::body::Body;
 use crate::error::status;
 use crate::order::Order;
-use crate::session::{read_body, run, with_body, Answer};
-use crate::surface::{record, sheet_starting};
-use crate::sweep::Curve;
 use crate::Error;
-
-/// What is not raised is an answer, told apart by [`raise`].
-impl Answer for Relief {}

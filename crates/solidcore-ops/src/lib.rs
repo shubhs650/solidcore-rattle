@@ -38,7 +38,7 @@
 #![cfg_attr(not(test), deny(clippy::float_arithmetic))]
 #![allow(unused_imports)]
 
-pub use ::solidcore_ops2::*;
+pub use ::solidcore_ops6::*;
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod affine;
@@ -345,5 +345,5 @@ pub mod tests;
 
 /// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
 pub mod methods {
-    pub use ::solidcore_ops2::methods::*;
+    pub use ::solidcore_ops6::methods::*;
 }

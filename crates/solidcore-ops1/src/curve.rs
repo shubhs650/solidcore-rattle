@@ -24,22 +24,12 @@ use solidcore::nurbs::math::{MatrixType, RealMatrix};
 use solidcore::query::continuity;
 use solidcore::{Point3, SolidError, Vec3};
 use solidcore_record::brep::{check_curve, check_interval, Budget, Curve, Invalid, Natural};
-
-use crate::body::REGULAR_RATIO;
-use crate::continuity::{tooth, CombTooth, MAX_COMB_TEETH, MIN_COMB_TEETH};
-use crate::curve_knots::{net_of, nurb_of, record_of};
-use crate::session::run;
-use crate::sweep::{coord_ok, CURVE_MAX_POINTS};
 use crate::{Error, Result};
 
 pub use solidcore_record::curve_query::{
     Crossing, CubicPiece, CubicStanding, CurvePoint, CurveRayPoint, EllipseClosest, EllipseTarget,
     PlanePart, PlaneSection,
 };
-
-impl crate::session::Answer for solidcore::curve::hermite_curve::CubicStanding {}
-
-impl crate::session::Answer for Vec<CubicPiece> {}
 
 /// Which end of a curve a blend meets, and how ([`blend_curve`]).
 pub use solidcore::curve::blend::{Contact, End};

@@ -8,15 +8,24 @@ publish = false
 autotests = false
 description = "STEP (ISO 10303) import and export: Part 42 geometry and topology read from the Part 21 exchange structure into B-rep records, and written back"
 
+[features]
+test-support = ["solidcore-step1/test-support", "solidcore-step2/test-support", "solidcore-step3/test-support"]
+
 [dependencies]
 solidcore = { workspace = true }
 solidcore-convert = { workspace = true }
 solidcore-nurbs = { workspace = true }
 solidcore-ops = { workspace = true }
 solidcore-record = { workspace = true }
+solidcore-step1 = { workspace = true }
+solidcore-step2 = { workspace = true }
+solidcore-step3 = { workspace = true }
 
 [dev-dependencies]
 caught = { workspace = true }
+solidcore-step1 = { workspace = true, features = ["test-support"] }
+solidcore-step2 = { workspace = true, features = ["test-support"] }
+solidcore-step3 = { workspace = true, features = ["test-support"] }
 
 [[test]]
 name = "knot_line_slab"

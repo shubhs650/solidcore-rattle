@@ -360,7 +360,9 @@ impl<const N: usize> TmN<N> {
     /// `sqrt(f)` where f's range over `[-1, 1]` is positive; otherwise the square roots of
     /// that range's non-negative part (as [`Ivl::sqrt`]), a constant.
     #[must_use]
-    pub fn sqrt_tm(self) -> Self {
+    pub fn sqrt_tm(self) -> Self
+        ensures { specs.RootsModel self.c self.rem result.c result.rem }
+    {
         let r = self.range();
         let plain = Self::constant(r.sqrt());
         if !r.is_positive() {

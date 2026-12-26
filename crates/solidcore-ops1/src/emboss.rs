@@ -10,10 +10,7 @@ use solidcore_record::brep::{Brep, Loop};
 use solidcore_record::Vec3;
 
 use solidcore::query::api_queries::face_internal_point;
-
-use crate::body::Body;
 use crate::error::{Error, Result};
 use crate::query::Query;
-use crate::session::with_body;
 
 pub use cad_geom::emboss_patch::{patch_outline, picked_pieces};

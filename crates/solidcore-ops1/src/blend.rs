@@ -72,46 +72,11 @@ use solidcore::topology::topology_traverser::Marks;
 use solidcore::topology::Snapshot;
 use solidcore::topology::{edge, vertex, EdgeId, FaceId, VertexId};
 use solidcore::{Brep, EntityRef, Kernel, SolidError, Vec3};
-
-use crate::body::{
-    finish, finish_under, judged_between_calls, Body, Contract, Expect, FinishJudge, Proof,
-};
 use crate::error::{reads_alike, status};
-use crate::session::{answer, measure_body, read_body, with_body};
-use crate::tangent::Chain;
 use crate::{Error, FitKind, Result, RoomReason, Unblendable};
 pub mod band_features;
 pub mod exact_round;
-pub mod room;
 pub use band_features::BandFeatureKind;
-pub use room::{band_room, BandRoom, EndRoom, Room};
 pub use solidcore::blend::fit_search::{
     fit_step, largest_that_fits, FitRefusal, FitSearch, FIT_CANDIDATES,
 };
-
-/// The parameter half way between `lo` and `hi`: the sample position ops chooses.
-#[allow(
-    clippy::float_arithmetic,
-    reason = "a sample parameter ops chooses, not a geometric quantity (docs/layers.md)"
-)]
-pub fn middle(lo: f64, hi: f64) -> f64 {
-    0.5 * (lo + hi)
-}
-
-/// A kernel error as ops' blend failure, for a caller that runs the kernel's blend itself: a
-/// failure the kernel states in words where it replaced a bare status (its `BlendFailure`), as
-/// [`Error::BlendFailed`] with its class, its status and the kernel's statement; a surface not
-/// certified within its tolerance in its certificate's work budget as
-/// [`Error::BlendNotCertified`], the refusal [`status`] gives it; `None` for any other error.
-#[must_use]
-pub fn failure(e: &SolidError) -> Option<Error> {
-    let b = e.blend_failure().filter(|b| b.replaces_upstream_status())?;
-    if let BlendFailure::NotCertified { halvings, stations } = *b {
-        return Some(Error::BlendNotCertified { halvings, stations });
-    }
-    Some(Error::BlendFailed {
-        class: b.class(),
-        status: e.sm_status().unwrap_or(solidcore::error::SM_ERR),
-        phrase: b.to_string(),
-    })
-}

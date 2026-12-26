@@ -43,7 +43,7 @@ Technical choices, newest last, each with its reason. A later entry may replace 
     changes no logic, so the same comparison then shows that the cut is right.
 20. **The crates above the kernel are compiled already in Phase 2,** because the golden harness links the facade `solidcore`. Their
     gates stay in their phases.
-21. **`rayon` is replaced by `support/rayon`,** a small pool on scoped threads without `unsafe`, and Rust's unstable sorts by
+21. **`rayon` is replaced by `support/rayon`,** a small pool without `unsafe` (see 47), and Rust's unstable sorts by
     `support/unstable`, a safe port of Rust 1.99.1's algorithms, wherever equal elements can be told apart.
 22. **One patch file for each crate.** Numbered patches had to apply in order, and a change to one broke the next.
 23. **`fixtures/` is in the repository** (131 MB, 6 MB compressed), since kernel tests and golden units read it. `upstream/`, NVIDIA's
@@ -92,8 +92,8 @@ Technical choices, newest last, each with its reason. A later entry may replace 
 40. **The kernel's largest layers are split by size, into crates with numbers.** The prover's memory grows with a crate, and
     `-geometry` and `-brep` were ten times too large for it. The numbers have no meaning of their own, and no user needs to name one of these
     crates: `solidcore-kernel` re-exports all.
-41. **`solidcore-blend` is cut into six crates** by the same tool, as its 235,000 lines are too many for one proof. Its own crate keeps its tests
-    and re-exports the rest, like the kernel's. So are `-offset`, into three, and `-ops`, into two: whole, neither's proof fits in 16 GB.
+41. **`solidcore-blend` is cut into eight crates** by the same tool, as its 235,000 lines are too many for one proof. Its own crate keeps its tests
+    and re-exports the rest, like the kernel's. So are `-offset`, into three, `-ops`, into six, and `-step`, into three: whole, none of their proofs fits in 16 GB.
 42. **The topology's store is a file of its own,** `topology/arena.rs`, by a patch after the cut. A file with contracts can't have modules in files
     below it, and `topology.rs` has many. Its path in the crate's interface is the same as before.
 43. **`docs/proofs.json` remembers proofs.** Bazel knows what is proved only where its cache is, which is gigabytes and not in the repository.
@@ -106,3 +106,13 @@ Technical choices, newest last, each with its reason. A later entry may replace 
 46. **A large proof runs in parts.** 16 GB of memory should do for each crate. So `prove --alone` runs the compiler's own steps with fewer threads,
     and starts them again from what they have written when they hold too much. Nothing is left out: the last run links all parts into the
     theorem. The rules of the toolchain stay as they are.
+47. **The thread pool keeps its threads.** It first started threads for each call. On a busy machine a new thread waits for its turn, and
+    a STEP import took five times as long as on one core. Rattle's `std::lang::rust::native::thread::Scope::defer` makes a closure that borrows
+    from the caller into one that any thread may run, and the scope waits for it, so a kept pool needs no `unsafe`. Whoever gives a task
+    takes it back if no thread has come for it, so calls within calls can't lock each other out. `rustc` gets the old one.
+48. **`goldens` stays unproved.** The plan asks for proofs of every crate that ships. `goldens` is the harness that compares the two versions, with
+    557,000 lines of test code. Nothing links it, and what it runs is proved crate by crate.
+49. **Data attached by an application is boxed once more.** Upstream's `Carried<P>` is generic, and Rattle's prover can't follow a downcast to such
+    a type. The type isn't public, `Provenance` is unchanged, and the box costs one allocation for each tagged face or edge.
+50. **A thread's memos are in a static.** Upstream keeps them in a thread-local. There a proof would have to show that dropping them ends without a
+    panic. Now a call drops the memos of threads that have ended. No result depends on them, only the time that a call takes.

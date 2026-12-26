@@ -2569,7 +2569,8 @@ impl MateSsiAhead {
     /// `handles` in their caches; `faces` are the faces' own surfaces with the margins
     /// of their analytic copies. `None` where a face's surface is not given.
     #[allow(clippy::too_many_arguments)]
-    pub fn work_out<O: SolutionObject + Copy + PartialEq>(
+    // `'static`: the prover asks how long `O` lives where the context is lent as a trait object.
+    pub fn work_out<O: SolutionObject + Copy + PartialEq + 'static>(
         k: &Kernel,
         handles: [Option<O>; 2],
         surfaces: [Option<&Surface>; 2],

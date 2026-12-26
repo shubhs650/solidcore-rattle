@@ -14,13 +14,10 @@ rattle_library(
     deps = [
         "//crates/solidcore-ops1:solidcore_ops1",
         "//crates/cad-geom:cad_geom",
-        "//support/serde:serde",
+        "//crates/cad-refusals:cad_refusals",
         "//crates/solidcore:solidcore",
         "//crates/solidcore-convert:solidcore_convert",
-        "//crates/solidcore-nurbs:solidcore_nurbs",
         "//crates/solidcore-record:solidcore_record",
-        "//crates/solidcore-weld-values:solidcore_weld_values",
-        "//support/unstable:unstable",
         "@rattle//library/std",
     ],
 )

@@ -3,6 +3,9 @@
 //! the picks' distances and normals.
 #![allow(clippy::unwrap_used)]
 #[allow(unused_imports)]
+use ::solidcore_ops::methods::*;
+
+#[allow(unused_imports)]
 use ::solidcore::methods::*;
 
 

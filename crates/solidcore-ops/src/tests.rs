@@ -846,7 +846,7 @@ fn provenance_goes_through_merges_and_coincidences() {
             .insert(Attribute::application(
                 Origin::ID,
                 Behavior::Copy,
-                Carried(o),
+                Carried::new(o),
             ))
             .unwrap();
         store.add_attribute(x, h).unwrap();
@@ -856,8 +856,9 @@ fn provenance_goes_through_merges_and_coincidences() {
         let h = store.find_attribute(x, Origin::ID)?;
         store
             .get(h)?
-            .application_value::<Carried<Origin>>()
-            .map(|c| c.0.clone())
+            .application_value::<Carried>()?
+            .data::<Origin>()
+            .cloned()
     };
     let ha = on(&mut store, a, Origin(vec![1]));
     on(&mut store, b, Origin(vec![2]));

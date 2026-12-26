@@ -801,6 +801,10 @@ dependencies = [
  "solidcore-nurbs",
  "solidcore-ops1",
  "solidcore-ops2",
+ "solidcore-ops3",
+ "solidcore-ops4",
+ "solidcore-ops5",
+ "solidcore-ops6",
  "solidcore-record",
  "solidcore-weld-values",
  "unstable",
@@ -825,14 +829,70 @@ name = "solidcore-ops2"
 version = "0.0.0"
 dependencies = [
  "cad-geom",
+ "cad-refusals",
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-ops1",
+ "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-ops3"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-failure",
+ "solidcore-ops1",
+ "solidcore-ops2",
+ "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-ops4"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-ops1",
+ "solidcore-ops2",
+ "solidcore-ops3",
+ "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-ops5"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-ops1",
+ "solidcore-ops2",
+ "solidcore-ops3",
+ "solidcore-ops4",
+ "solidcore-record",
+ "unstable",
+]
+
+[[package]]
+name = "solidcore-ops6"
+version = "0.0.0"
+dependencies = [
+ "cad-geom",
  "serde",
  "solidcore",
  "solidcore-convert",
  "solidcore-nurbs",
  "solidcore-ops1",
+ "solidcore-ops2",
+ "solidcore-ops3",
+ "solidcore-ops4",
+ "solidcore-ops5",
  "solidcore-record",
  "solidcore-weld-values",
- "unstable",
 ]
 
 [[package]]
@@ -869,6 +929,9 @@ dependencies = [
  "solidcore-nurbs",
  "solidcore-ops",
  "solidcore-record",
+ "solidcore-step1",
+ "solidcore-step2",
+ "solidcore-step3",
 ]
 
 [[package]]
@@ -877,6 +940,39 @@ version = "0.0.0"
 dependencies = [
  "solidcore",
  "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-step1"
+version = "0.0.0"
+dependencies = [
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-nurbs",
+ "solidcore-ops",
+ "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-step2"
+version = "0.0.0"
+dependencies = [
+ "solidcore",
+ "solidcore-convert",
+ "solidcore-ops",
+ "solidcore-record",
+ "solidcore-step1",
+]
+
+[[package]]
+name = "solidcore-step3"
+version = "0.0.0"
+dependencies = [
+ "solidcore",
+ "solidcore-ops",
+ "solidcore-record",
+ "solidcore-step1",
+ "solidcore-step2",
 ]
 
 [[package]]

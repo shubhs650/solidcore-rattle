@@ -11,6 +11,83 @@ diff -ruN a/crates/solidcore-ops/src/axial_section.rs b/crates/solidcore-ops/src
  
  
  pub use solidcore::geom::axial_section::AxisSpread;
+diff -ruN a/crates/solidcore-ops/src/cancel.rs b/crates/solidcore-ops/src/cancel.rs
+--- a/crates/solidcore-ops/src/cancel.rs
++++ b/crates/solidcore-ops/src/cancel.rs
+@@ -23,11 +23,18 @@
+ 
+ 
+ use std::cell::RefCell;
++use std::sync::{Arc, Weak};
+ 
+ pub use solidcore::kernel::CancelToken;
+ 
+ thread_local! {
+-    static CURRENT: RefCell<Option<CancelToken>> = const { RefCell::new(None) };
++    /// Weak, unlike upstream's: [`scoped`] keeps the token, so a thread that ends drops none.
++    static CURRENT: RefCell<Option<Weak<CancelToken>>> = const { RefCell::new(None) };
++}
++
++/// The token over this thread's ops calls, as [`scoped`] keeps it.
++fn over() -> Option<Arc<CancelToken>> {
++    CURRENT.with(|c| c.borrow().as_ref().and_then(Weak::upgrade))
+ }
+ 
+ /// Runs `f` with `token` over the ops calls it makes on this thread. Within another token
+@@ -43,27 +50,28 @@
+ /// The token over this thread's ops calls, to hand to the threads its work starts.
+ #[must_use]
+ pub fn current() -> Option<CancelToken> {
+-    CURRENT.with(|c| c.borrow().clone())
++    over().map(|c| CancelToken::clone(&c))
+ }
+ 
+ /// Whether the token over this thread's ops calls is cancelled (`false` with none).
+ #[must_use]
+ pub fn is_cancelled() -> bool {
+-    CURRENT.with(|c| c.borrow().as_ref().is_some_and(CancelToken::is_cancelled))
++    over().is_some_and(|c| c.is_cancelled())
+ }
+ 
+ /// Runs `f` with exactly `token` over this thread's ops calls (`None`: none), putting back the
+ /// one before after it, also on a panic.
+ fn scoped<R>(token: Option<CancelToken>, f: impl FnOnce() -> R) -> R {
+     /// The token before, put back on drop.
+-    struct Restore(Option<CancelToken>);
++    struct Restore(Option<Weak<CancelToken>>);
+     impl Drop for Restore {
+         fn drop(&mut self) {
+             let previous = self.0.take();
+             CURRENT.with(|c| *c.borrow_mut() = previous);
+         }
+     }
+-    let _restore = Restore(CURRENT.with(|c| c.replace(token)));
++    let token = token.map(Arc::new);
++    let _restore = Restore(CURRENT.with(|c| c.replace(token.as_ref().map(Arc::downgrade))));
+     f()
+ }
+ 
+diff -ruN a/crates/solidcore-ops/src/history.rs b/crates/solidcore-ops/src/history.rs
+--- a/crates/solidcore-ops/src/history.rs
++++ b/crates/solidcore-ops/src/history.rs
+@@ -206,7 +206,7 @@
+     for (i, e) in faces.chain(edges) {
+         b.add_attribute(
+             e,
+-            Attribute::application(ids::OPS_HISTORY, Behavior::Copy, Carried(Operand(vec![i]))),
++            Attribute::application(ids::OPS_HISTORY, Behavior::Copy, Carried::new(Operand(vec![i]))),
+         )
+         .map_err(status)?;
+     }
+@@ -226,7 +226,7 @@
+     for (i, e) in edges.into_iter().enumerate() {
+         b.add_attribute(
+             EntityRef::Edge(e),
+-            Attribute::application(ids::OPS_HISTORY, Behavior::Copy, Carried(Operand(vec![i]))),
++            Attribute::application(ids::OPS_HISTORY, Behavior::Copy, Carried::new(Operand(vec![i]))),
+         )
+         .map_err(status)?;
+     }
 diff -ruN a/crates/solidcore-ops/src/provenance.rs b/crates/solidcore-ops/src/provenance.rs
 --- a/crates/solidcore-ops/src/provenance.rs
 +++ b/crates/solidcore-ops/src/provenance.rs
@@ -52,10 +129,288 @@ diff -ruN a/crates/solidcore-ops/src/provenance.rs b/crates/solidcore-ops/src/pr
      P::ID
  }
  
+@@ -114,16 +119,68 @@
+ }
+ 
+ /// The data as the kernel's application attribute, its handlers the application's rules.
+-#[derive(Clone, Debug, PartialEq)]
+-pub(crate) struct Carried<P: Provenance>(pub(crate) P);
++///
++/// Upstream's is generic in the data. This one boxes it, because Rattle's proofs follow a
++/// downcast only to a type without parameters.
++#[derive(Debug)]
++pub(crate) struct Carried(Box<dyn Data>);
++
++impl Carried {
++    pub(crate) fn new<P: Provenance>(data: P) -> Self {
++        Self(Box::new(data))
++    }
++
++    /// The data, if it is a `P`.
++    pub(crate) fn data<P: Provenance>(&self) -> Option<&P> {
++        self.0.as_any().downcast_ref::<P>()
++    }
++}
++
++impl Clone for Carried {
++    fn clone(&self) -> Self {
++        Self(self.0.clone_box())
++    }
++}
++
++impl PartialEq for Carried {
++    fn eq(&self, other: &Self) -> bool {
++        self.0.eq_dyn(other.0.as_ref())
++    }
++}
++
++/// What [`Carried`] asks of its data: a [`Provenance`] with its type out of sight.
++trait Data: std::fmt::Debug + Send + Sync {
++    fn clone_box(&self) -> Box<dyn Data>;
++    fn as_any(&self) -> &dyn std::any::Any;
++    fn eq_dyn(&self, other: &dyn Data) -> bool;
++    /// [`AttributeHandlers::split`]
++    fn placed_by_split(
++        &self,
++        view: &AttributeView<'_>,
++        split: ObjectKey,
++        a: ObjectKey,
++        b: ObjectKey,
++    ) -> Vec<Placement>;
++    /// [`AttributeHandlers::merge`]
++    fn placed_by_merge(
++        &self,
++        view: &AttributeView<'_>,
++        a: ObjectKey,
++        b: ObjectKey,
++        result: ObjectKey,
++    ) -> Vec<Placement>;
++    /// [`AttributeHandlers::coincident`]
++    fn placed_by_coincidence(&self, view: &AttributeView<'_>, to: ObjectKey) -> Vec<Placement>;
++}
+ 
+ fn on<P: Provenance>(
+     view: &AttributeView<'_>,
+     x: ObjectKey,
+ ) -> Option<(solidcore::geom::attribute::AttributeHandle, P)> {
+     let (h, a) = view.find_attribute(x, P::ID)?;
+-    a.application_value::<Carried<P>>()
+-        .map(|c| (h, c.0.clone()))
++    a.application_value::<Carried>()?
++        .data::<P>()
++        .map(|p| (h, p.clone()))
+ }
+ 
+ /// What `x` carries afterwards, as placements: `new` replacing what it carries.
+@@ -132,42 +189,43 @@
+     if let Some((handle, _)) = view.find_attribute(x, P::ID) {
+         return vec![Placement::Edit {
+             handle,
+-            value: AttributeValue::Application(ApplicationValue::new(Carried(new))),
++            value: AttributeValue::Application(ApplicationValue::new(Carried::new(new))),
+         }];
+     }
+     vec![Placement::Add {
+         on: x,
+-        attribute: Attribute::application(P::ID, Behavior::Copy, Carried(new)),
++        attribute: Attribute::application(P::ID, Behavior::Copy, Carried::new(new)),
+     }]
+ }
+ 
+-impl<P: Provenance> ::solidcore::geom::attribute::AttributeHandlersBase for Carried<P> {
+-    fn clone_box(&self) -> Box<dyn ::solidcore::geom::attribute::AttributeHandlers> {
++impl<P: Provenance> Data for P {
++    fn clone_box(&self) -> Box<dyn Data> {
+         Box::new(self.clone())
+     }
+-    fn as_any(&self) -> &dyn ::std::any::Any {
++
++    fn as_any(&self) -> &dyn std::any::Any {
+         self
+     }
+-    fn eq_dyn(&self, other: &dyn ::solidcore::geom::attribute::AttributeHandlers) -> bool {
+-        other.as_any().downcast_ref::<Self>().is_some_and(|other| other == self)
++
++    fn eq_dyn(&self, other: &dyn Data) -> bool {
++        other.as_any().downcast_ref::<P>().is_some_and(|other| self == other)
+     }
+-}
+-impl<P: Provenance> AttributeHandlers for Carried<P> {
+-    fn split(
++
++    fn placed_by_split(
+         &self,
+         view: &AttributeView<'_>,
+         split: ObjectKey,
+         a: ObjectKey,
+         b: ObjectKey,
+-    ) -> solidcore::Result<Vec<Placement>> {
++    ) -> Vec<Placement> {
+         let mut out = Vec::new();
+         for x in [a, b] {
+             if x != split {
+                 let now = on::<P>(view, x).map(|(_, p)| p);
+-                out.extend(place(view, x, self.0.split(now.as_ref())));
++                out.extend(place(view, x, self.split(now.as_ref())));
+             }
+         }
+-        Ok(out)
++        out
+     }
+ 
+     /// The store runs one merge per attribute id over both sources (`MergeInBrep`'s
+@@ -175,13 +233,13 @@
+     /// value: each source other than the survivor is read from the view and joined onto what
+     /// the survivor carries, by the application's rule (as SolidCraft's history `Tag`
+     /// unites both sources' origins).
+-    fn merge(
++    fn placed_by_merge(
+         &self,
+         view: &AttributeView<'_>,
+         a: ObjectKey,
+         b: ObjectKey,
+         result: ObjectKey,
+-    ) -> solidcore::Result<Vec<Placement>> {
++    ) -> Vec<Placement> {
+         let mut now = on::<P>(view, result).map(|(_, p)| p);
+         let mut changed = false;
+         for x in [a, b] {
+@@ -196,11 +254,50 @@
+                 changed = true;
+             }
+         }
+-        Ok(if changed {
++        if changed {
+             place(view, result, now)
+         } else {
+             Vec::new()
+-        })
++        }
++    }
++
++    fn placed_by_coincidence(&self, view: &AttributeView<'_>, to: ObjectKey) -> Vec<Placement> {
++        let now = on::<P>(view, to).map(|(_, p)| p);
++        place(view, to, self.coincident(now.as_ref()))
++    }
++}
++
++impl ::solidcore::geom::attribute::AttributeHandlersBase for Carried {
++    fn clone_box(&self) -> Box<dyn ::solidcore::geom::attribute::AttributeHandlers> {
++        Box::new(self.clone())
++    }
++    fn as_any(&self) -> &dyn ::std::any::Any {
++        self
++    }
++    fn eq_dyn(&self, other: &dyn ::solidcore::geom::attribute::AttributeHandlers) -> bool {
++        other.as_any().downcast_ref::<Self>().is_some_and(|other| other == self)
++    }
++}
++
++impl AttributeHandlers for Carried {
++    fn split(
++        &self,
++        view: &AttributeView<'_>,
++        split: ObjectKey,
++        a: ObjectKey,
++        b: ObjectKey,
++    ) -> solidcore::Result<Vec<Placement>> {
++        Ok(self.0.placed_by_split(view, split, a, b))
++    }
++
++    fn merge(
++        &self,
++        view: &AttributeView<'_>,
++        a: ObjectKey,
++        b: ObjectKey,
++        result: ObjectKey,
++    ) -> solidcore::Result<Vec<Placement>> {
++        Ok(self.0.placed_by_merge(view, a, b, result))
+     }
+ 
+     fn coincident(
+@@ -209,8 +306,7 @@
+         _from: ObjectKey,
+         to: ObjectKey,
+     ) -> solidcore::Result<Vec<Placement>> {
+-        let now = on::<P>(view, to).map(|(_, p)| p);
+-        Ok(place(view, to, self.0.coincident(now.as_ref())))
++        Ok(self.0.placed_by_coincidence(view, to))
+     }
+ }
+ 
+@@ -239,7 +335,7 @@
+     }
+     b.add_attribute(
+         e,
+-        Attribute::application(P::ID, Behavior::Copy, Carried(data)),
++        Attribute::application(P::ID, Behavior::Copy, Carried::new(data)),
+     )
+     .map_err(crate::error::status)?;
+     Ok(())
+@@ -252,7 +348,7 @@
+         .entity_attributes(e)
+         .into_iter()
+         .find(|(_, a)| a.attribute_id() == P::ID)?;
+-    a.application_value::<Carried<P>>().map(|c| c.0.clone())
++    a.application_value::<Carried>()?.data::<P>().cloned()
+ }
+ 
+ /// A face or an edge of a body, by its index in an [`Order`].
+@@ -308,7 +404,7 @@
+         b.replace_attributes(
+             P::ID,
+             at.into_iter()
+-                .map(|(e, p)| (e, Attribute::application(P::ID, Behavior::Copy, Carried(p)))),
++                .map(|(e, p)| (e, Attribute::application(P::ID, Behavior::Copy, Carried::new(p)))),
+         )
+         .map_err(crate::error::status)?;
+         Ok(())
 diff -ruN a/crates/solidcore-ops/src/session.rs b/crates/solidcore-ops/src/session.rs
 --- a/crates/solidcore-ops/src/session.rs
 +++ b/crates/solidcore-ops/src/session.rs
-@@ -640,7 +640,8 @@
+@@ -49,7 +49,7 @@
+ use std::cell::Cell;
+ use std::num::NonZeroUsize;
+ use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
+-use std::sync::{Arc, Mutex, OnceLock, PoisonError};
++use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
+ 
+ use solidcore::blend::fillet_section::definition::StationMemo;
+ use solidcore::kernel::{
+@@ -464,12 +464,27 @@
+     if named {
+         return None;
+     }
+-    Some(THREAD_MEMOS.with(|m| {
+-        m.borrow_mut()
+-            .get_or_insert_with(SharedMemos::default)
++    let mine = THREAD_RUNS.with(|r| {
++        r.borrow_mut()
++            .get_or_insert_with(|| Arc::new(()))
+             .clone()
+-    }))
+-}
++    });
++    let mut all = THREAD_MEMOS.lock().unwrap_or_else(PoisonError::into_inner);
++    // a thread that has ended left only the mark here
++    all.retain(|(thread, _)| Arc::strong_count(thread) > 1);
++    if let Some((_, memos)) = all.iter().find(|(thread, _)| Arc::ptr_eq(thread, &mine)) {
++        return Some(memos.clone());
++    }
++    let memos = SharedMemos::default();
++    all.push((mine, memos.clone()));
++    Some(memos)
++}
++
++/// Each thread's memos ([`thread_memos`]) beside its mark ([`THREAD_RUNS`]). Not in the
++/// thread-local itself, as upstream has them: what a thread drops as it ends has to be proved
++/// free of panics, and the memos' drops aren't. The next thread to ask drops those of the
++/// threads that have ended.
++static THREAD_MEMOS: Mutex<Vec<(Arc<()>, SharedMemos)>> = Mutex::new(Vec::new());
+ 
+ /// A kernel for a call: the idle one given back last, or a fresh one when none is idle.
+ fn take() -> Kernel {
+@@ -640,7 +655,8 @@
                          #[cfg(not(test))]
                          let () = grew;
                      }
@@ -65,6 +420,97 @@ diff -ruN a/crates/solidcore-ops/src/session.rs b/crates/solidcore-ops/src/sessi
                  }
              }
          });
+@@ -687,8 +703,8 @@
+ struct Empty(Option<(u64, u64)>);
+ 
+ thread_local! {
+-    /// The memos this thread's calls share when the application names none ([`thread_memos`]).
+-    static THREAD_MEMOS: std::cell::RefCell<Option<SharedMemos>> =
++    /// This thread's mark in [`THREAD_MEMOS`], held twice for as long as the thread runs.
++    static THREAD_RUNS: std::cell::RefCell<Option<Arc<()>>> =
+         const { std::cell::RefCell::new(None) };
+     /// This thread's own fixes, when it named some ([`set_thread_fixes`]).
+     static THREAD_FIXES: Cell<Option<UpstreamFixes>> = const { Cell::new(None) };
+@@ -706,8 +722,10 @@
+     /// the two never leaves an edit in place under a `Cancelled` answer.
+     static STOPPED: Cell<Option<bool>> = const { Cell::new(None) };
+     /// The fuel tank of the call running on this thread ([`crate::fuel`]), for [`with_body`]
+-    /// to read whether it ran out when it keeps or puts back its body.
+-    static TANK: std::cell::RefCell<Option<CancelToken>> = const { std::cell::RefCell::new(None) };
++    /// to read whether it ran out when it keeps or puts back its body. Weak, unlike upstream's:
++    /// the call keeps it, so a thread that ends drops none.
++    static TANK: std::cell::RefCell<Option<Weak<CancelToken>>> =
++        const { std::cell::RefCell::new(None) };
+     /// Whether the call running on this thread ran out of fuel, and how far, as [`with_body`]
+     /// decided it when it kept or put back its body: [`run_with`] then answers the same.
+     static EMPTY: Cell<Option<Empty>> = const { Cell::new(None) };
+@@ -1140,16 +1158,16 @@
+     // The call's fuel: a tank the kernel's checks spend, joined with the application's token
+     // so that either stops it. Counting changes nothing the kernel computes.
+     let tank = match fuel_limit {
+-        Some(limit) => Some(CancelToken::with_fuel(limit)),
+-        None if counting_fuel => Some(CancelToken::after_polls(u64::MAX)),
++        Some(limit) => Some(Arc::new(CancelToken::with_fuel(limit))),
++        None if counting_fuel => Some(Arc::new(CancelToken::after_polls(u64::MAX))),
+         None => None,
+     };
+     k.cancel = match (&tank, &token) {
+         (Some(t), Some(c)) => Some(t.either(c)),
+-        (Some(t), None) => Some(t.clone()),
++        (Some(t), None) => Some(CancelToken::clone(t)),
+         (None, c) => c.clone(),
+     };
+-    TANK.with(|t| t.replace(tank.clone()));
++    TANK.with(|t| t.replace(tank.as_ref().map(Arc::downgrade)));
+     EMPTY.with(|d| d.set(None));
+     CURRENT.with(|c| c.set(Some(call)));
+     IN_CALL.with(|d| d.set(d.get() + 1));
+@@ -1199,9 +1217,9 @@
+         .unwrap_or_else(|| token.as_ref().is_some_and(CancelToken::is_cancelled));
+     let empty = EMPTY
+         .with(Cell::take)
+-        .map_or_else(|| tank.as_ref().and_then(CancelToken::out_of_fuel), |e| e.0);
++        .map_or_else(|| tank.as_ref().and_then(|t| t.out_of_fuel()), |e| e.0);
+     if counting_fuel {
+-        if let Some(spent) = tank.as_ref().and_then(CancelToken::polls) {
++        if let Some(spent) = tank.as_ref().and_then(|t| t.polls()) {
+             crate::fuel::add_spent(spent);
+         }
+     }
+@@ -1532,7 +1550,8 @@
+     let stopped = crate::cancel::is_cancelled();
+     STOPPED.with(|d| d.set(Some(stopped)));
+     // out of fuel part way: no result either, so the edit goes
+-    let empty = TANK.with(|t| t.borrow().as_ref().and_then(CancelToken::out_of_fuel));
++    let tank = TANK.with(|t| t.borrow().as_ref().and_then(Weak::upgrade));
++    let empty = tank.and_then(|t| t.out_of_fuel());
+     EMPTY.with(|d| d.set(Some(Empty(empty))));
+     !stopped && empty.is_none()
+ }
+diff -ruN a/crates/solidcore-ops/src/tests.rs b/crates/solidcore-ops/src/tests.rs
+--- a/crates/solidcore-ops/src/tests.rs
++++ b/crates/solidcore-ops/src/tests.rs
+@@ -846,7 +846,7 @@
+             .insert(Attribute::application(
+                 Origin::ID,
+                 Behavior::Copy,
+-                Carried(o),
++                Carried::new(o),
+             ))
+             .unwrap();
+         store.add_attribute(x, h).unwrap();
+@@ -856,8 +856,9 @@
+         let h = store.find_attribute(x, Origin::ID)?;
+         store
+             .get(h)?
+-            .application_value::<Carried<Origin>>()
+-            .map(|c| c.0.clone())
++            .application_value::<Carried>()?
++            .data::<Origin>()
++            .cloned()
+     };
+     let ha = on(&mut store, a, Origin(vec![1]));
+     on(&mut store, b, Origin(vec![2]));
 diff -ruN a/crates/solidcore-ops/tests/blend.rs b/crates/solidcore-ops/tests/blend.rs
 --- a/crates/solidcore-ops/tests/blend.rs
 +++ b/crates/solidcore-ops/tests/blend.rs

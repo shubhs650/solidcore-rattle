@@ -22,7 +22,7 @@ It needs x86-64 Linux with AVX2, BMI2 and FMA. [`docs/USING.md`](docs/USING.md) 
 | `contracts/` | what functions promise beyond memory safety, and the proofs of it; `tools/port` puts them into `crates/` |
 | `patches/` | the few changes that no rule covers |
 | `support/` | what replaces third-party crates, such as `serde`, `libm`, `spade` and `rayon` |
-| `tools/` | `port` writes the tree, `rk` builds and tests it, `parity` compares it with the Rust version, `probes` tries the compiler, `bench` times builds |
+| `tools/` | `port` writes the tree, `rk` builds and tests it, `parity` compares it with the Rust version, `probes` tries the compiler, `bench` times builds and programs |
 | `docs/` | the plan, the audit, the rules, the decisions and the measurements |
 
 Licence: Apache-2.0, as solidcore; see [`LICENSE`](LICENSE), [`NOTICE`](NOTICE) and [`ATTRIBUTION.md`](ATTRIBUTION.md).

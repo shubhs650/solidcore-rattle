@@ -23,11 +23,18 @@ use ::solidcore::methods::*;
 
 
 use std::cell::RefCell;
+use std::sync::{Arc, Weak};
 
 pub use solidcore::kernel::CancelToken;
 
 thread_local! {
-    static CURRENT: RefCell<Option<CancelToken>> = const { RefCell::new(None) };
+    /// Weak, unlike upstream's: [`scoped`] keeps the token, so a thread that ends drops none.
+    static CURRENT: RefCell<Option<Weak<CancelToken>>> = const { RefCell::new(None) };
+}
+
+/// The token over this thread's ops calls, as [`scoped`] keeps it.
+fn over() -> Option<Arc<CancelToken>> {
+    CURRENT.with(|c| c.borrow().as_ref().and_then(Weak::upgrade))
 }
 
 /// Runs `f` with `token` over the ops calls it makes on this thread. Within another token
@@ -43,26 +50,27 @@ pub fn within<R>(token: &CancelToken, f: impl FnOnce() -> R) -> R {
 /// The token over this thread's ops calls, to hand to the threads its work starts.
 #[must_use]
 pub fn current() -> Option<CancelToken> {
-    CURRENT.with(|c| c.borrow().clone())
+    over().map(|c| CancelToken::clone(&c))
 }
 
 /// Whether the token over this thread's ops calls is cancelled (`false` with none).
 #[must_use]
 pub fn is_cancelled() -> bool {
-    CURRENT.with(|c| c.borrow().as_ref().is_some_and(CancelToken::is_cancelled))
+    over().is_some_and(|c| c.is_cancelled())
 }
 
 /// Runs `f` with exactly `token` over this thread's ops calls (`None`: none), putting back the
 /// one before after it, also on a panic.
 fn scoped<R>(token: Option<CancelToken>, f: impl FnOnce() -> R) -> R {
     /// The token before, put back on drop.
-    struct Restore(Option<CancelToken>);
+    struct Restore(Option<Weak<CancelToken>>);
     impl Drop for Restore {
         fn drop(&mut self) {
             let previous = self.0.take();
             CURRENT.with(|c| *c.borrow_mut() = previous);
         }
     }
-    let _restore = Restore(CURRENT.with(|c| c.replace(token)));
+    let token = token.map(Arc::new);
+    let _restore = Restore(CURRENT.with(|c| c.replace(token.as_ref().map(Arc::downgrade))));
     f()
 }

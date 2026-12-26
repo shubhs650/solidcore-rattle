@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve_knots` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::curve_knots::*;
+pub use ::solidcore_ops3::curve_knots::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

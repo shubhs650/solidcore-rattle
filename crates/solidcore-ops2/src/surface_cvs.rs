@@ -47,17 +47,8 @@ use crate::body::Body;
 use crate::error::status;
 use crate::session::with_body;
 use crate::session::{read_body, run};
-use crate::surface::{record, sheet_starting};
 use crate::sweep::coord_ok;
 use crate::{Error, Result};
 use solidcore::surface::side::BoxSide;
-
-pub mod edit;
-pub mod field;
 pub mod relief;
-pub use edit::{
-    edit_faces, EdgeEdited, EdgeKind, EditLimits, EditRefusal, EditReport, FaceEdited, FaceRebuild,
-    NetShape, EDIT_MAX_SAMPLES,
-};
-pub use field::{field_face, field_of_moves, offset_field};
 pub use solidcore::nurbs::offset_field::{Lock as FieldLock, Locks as FieldLocks, OffsetField};

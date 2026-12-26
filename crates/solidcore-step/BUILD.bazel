@@ -17,6 +17,9 @@ rattle_library(
         "//crates/solidcore-nurbs:solidcore_nurbs",
         "//crates/solidcore-ops:solidcore_ops",
         "//crates/solidcore-record:solidcore_record",
+        "//crates/solidcore-step1:solidcore_step1",
+        "//crates/solidcore-step2:solidcore_step2",
+        "//crates/solidcore-step3:solidcore_step3",
         "@rattle//library/std",
     ],
     test_deps = [

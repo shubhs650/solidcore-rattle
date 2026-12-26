@@ -11,108 +11,198 @@
 #   forward KEY : TRAIT METHOD...   the impl of that trait, and which of its methods pass on to such
 #   methods CRATES...        its code there calls methods that a trait gives a type of a lower crate
 
-crate ops1: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 1 of 2, mostly `measure` and `sweep`.
-crate ops2: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 2 of 2, mostly `blend` and `swept_volume`.
+crate ops1: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 1 of 6, mostly `error` and `blend`.
+crate ops2: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 2 of 6, mostly `measure` and `body`.
+crate ops3: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 3 of 6, mostly `sweep` and `prism`.
+crate ops4: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 4 of 6, mostly `surface_cvs` and `curve`.
+crate ops5: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 5 of 6, mostly `blend` and `heal`.
+crate ops6: The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 6 of 6, mostly `swept_volume` and `bead`.
 crate ops: The tests of solidcore-ops, and all of the crates below.
 
-module crate ops1 ops2 ops
-from ops2 blend::blend
-from ops2 blend::blend_ordered
-from ops2 blend::blend_ordered_with_turns
-from ops2 blend::blend_with
-from ops2 blend::blend_with_turns
-from ops2 blend::carried_faces
-from ops2 blend::carried_faces_ordered
-from ops2 blend::carried_loop_ordered
-from ops2 blend::carry_on
-from ops2 blend::carry_on_loop
-from ops2 blend::chamfer_first_faces_ordered
-from ops2 blend::chamfer_sides
-from ops2 blend::chamfer_sides_facing
-from ops2 blend::chamfer_sides_facing_each
-from ops2 blend::chamfer_sides_facing_with
-from ops2 blend::chamfer_sides_ordered
-from ops2 blend::chamfer_sides_ordered_with
-from ops2 blend::chamfer_sides_with
-from ops2 blend::edge_faces_along
-from ops2 blend::edge_faces_along_ordered
-from ops2 blend::edges_kept
-from ops2 blend::edges_share_wedge
-from ops2 blend::fill_past_rim
-from ops2 blend::fill_past_rim_ordered
-from ops2 blend::fillet_variable
-from ops2 blend::fillet_variable_chain_from
-from ops2 blend::fillet_variable_chain_from_section
-from ops2 blend::fillet_variable_from
-from ops2 blend::fillet_variable_from_section
-from ops2 blend::fillet_variable_from_with
-from ops2 blend::fillet_variable_ordered
-from ops2 blend::fillet_variable_ordered_with
-from ops2 blend::fillet_variable_with
-from ops2 blend::plane_face_survives
-from ops2 blend::rolled_off_other_face
-from ops2 blend::tangent_chain
-from ops2 blend::tangent_chain_with
-from ops2 blend::with_estimated_sizes
-from ops2 blend::with_voids_kept
-from ops2 blend::Blend
-from ops2 blend::BlendOptions
-from ops2 blend::Blended
-from ops2 blend::Carried
-from ops2 blend::CarriedFace
-from ops2 blend::CarriedLoop
-from ops2 blend::CarryOnBool
-from ops2 blend::CarryOnOps
-from ops2 blend::ChamferCorner
-from ops2 blend::ChamferSecond
-from ops2 blend::Corners
-from ops2 blend::EdgeOverflow
-from ops2 blend::EdgeTurn
-from ops2 blend::FillPastRim
-from ops2 blend::Hole
-from ops2 blend::HoleEdge
-from ops2 blend::RimBound
-from ops2 blend::SetBack
-from ops2 blend::StepCause
-from ops2 blend::StepFailure
-from ops2 blend::Turn
-from ops2 blend::chamfers_as_before
-from ops2 blend::ChamfersAsBeforeScope
-from ops2 foot_blend::foot_blend_body
-from ops2 offset::offset_surface
-module affine ops1 ops
+module crate ops4 ops1 ops2 ops3 ops5 ops6 ops
+from ops3 blend::band_room
+from ops5 blend::blend
+from ops5 blend::blend_ordered
+from ops5 blend::blend_ordered_with_turns
+from ops5 blend::blend_with
+from ops5 blend::blend_with_turns
+from ops5 blend::carried_faces
+from ops5 blend::carried_faces_ordered
+from ops5 blend::carried_loop_ordered
+from ops6 blend::carry_on
+from ops6 blend::carry_on_loop
+from ops5 blend::chamfer_first_faces_ordered
+from ops5 blend::chamfer_sides
+from ops5 blend::chamfer_sides_facing
+from ops5 blend::chamfer_sides_facing_each
+from ops5 blend::chamfer_sides_facing_with
+from ops5 blend::chamfer_sides_ordered
+from ops5 blend::chamfer_sides_ordered_with
+from ops5 blend::chamfer_sides_with
+from ops5 blend::edge_faces_along
+from ops5 blend::edge_faces_along_ordered
+from ops5 blend::edges_kept
+from ops5 blend::edges_share_wedge
+from ops6 blend::fill_past_rim
+from ops5 blend::fill_past_rim_ordered
+from ops5 blend::fillet_variable
+from ops5 blend::fillet_variable_chain_from
+from ops5 blend::fillet_variable_chain_from_section
+from ops5 blend::fillet_variable_from
+from ops5 blend::fillet_variable_from_section
+from ops5 blend::fillet_variable_from_with
+from ops5 blend::fillet_variable_ordered
+from ops5 blend::fillet_variable_ordered_with
+from ops5 blend::fillet_variable_with
+from ops5 blend::plane_face_survives
+from ops5 blend::rolled_off_other_face
+from ops5 blend::tangent_chain
+from ops5 blend::tangent_chain_with
+from ops5 blend::with_estimated_sizes
+from ops5 blend::with_voids_kept
+from ops3 blend::BandRoom
+from ops5 blend::Blend
+from ops5 blend::BlendOptions
+from ops5 blend::Blended
+from ops6 blend::Carried
+from ops5 blend::CarriedFace
+from ops5 blend::CarriedLoop
+from ops6 blend::CarryOnBool
+from ops6 blend::CarryOnOps
+from ops5 blend::ChamferCorner
+from ops5 blend::ChamferSecond
+from ops5 blend::Corners
+from ops5 blend::EdgeOverflow
+from ops5 blend::EdgeTurn
+from ops3 blend::EndRoom
+from ops5 blend::FillPastRim
+from ops5 blend::Hole
+from ops5 blend::HoleEdge
+from ops5 blend::RimBound
+from ops3 blend::Room
+from ops5 blend::SetBack
+from ops6 blend::StepCause
+from ops6 blend::StepFailure
+from ops5 blend::Turn
+from ops5 blend::chamfers_as_before
+from ops5 blend::ChamfersAsBeforeScope
+from ops2 body::make_box
+from ops2 body::make_cone
+from ops2 body::make_cylinder
+from ops2 body::make_point
+from ops2 body::make_sphere
+from ops2 body::make_torus
+from ops2 body::make_wedge
+from ops3 body::make_wire
+from ops2 body::Body
+from ops2 body::Contract
+from ops2 body::TurnedOver
+from ops3 boolean::BooleanOp
+from ops2 check::CheckLevel
+from ops2 check::CheckReport
+from ops2 contact::bodies_touch_along_line
+from ops2 contact::flush_contact_points
+from ops2 contact::Gap
+from ops4 faceted::faceted_volume
+from ops4 foot_blend::foot_blend_body
+from ops2 measure::centroid_and_mean_radius
+from ops2 measure::distance_across_surface
+from ops2 measure::nearer_line_meeting
+from ops2 measure::point_along_line
+from ops2 measure::point_displacement
+from ops2 measure::point_distance
+from ops2 measure::points_meet
+from ops2 measure::unit_direction
+from ops2 measure::ClassifiedPoint
+from ops2 measure::Distance
+from ops2 measure::EdgeBox
+from ops2 measure::EdgeCurve
+from ops2 measure::EdgePoint
+from ops2 measure::EdgeRayPoint
+from ops2 measure::FaceCentroid
+from ops2 measure::FaceIn
+from ops2 measure::FaceRayHit
+from ops2 measure::GapSample
+from ops2 measure::MassPropertiesEstimate
+from ops2 measure::MaterialSides
+from ops2 measure::MembersClosest
+from ops2 measure::Normal
+from ops2 measure::PointClass
+from ops2 measure::PointLocation
+from ops2 measure::PointNormalFace
+from ops2 measure::PointSetSummary
+from ops2 measure::RayEntity
+from ops2 measure::RayHit
+from ops2 measure::RimCircle
+from ops2 measure::SquareFaceLevel
+from ops2 measure::EDGE_POINTS_MAX
+from ops4 offset::draft
+from ops4 offset::offset_faces
+from ops4 offset::offset_sheet
+from ops6 offset::offset_surface
+from ops4 offset::shell
+from ops4 offset::thicken
+from ops4 offset::thicken_closed
+from ops3 tangent::ChainAngles
+module affine ops3 ops2 ops
+ops2 fn distance_along
 module affine::tests ops
 module axial_section ops1 ops
 pub enum Revolved : axis normal origin point radius
 module axial_section::tests ops
 module ball_corner_tests ops
-module bead ops2 ops1 ops
-from ops2 crate::blend::sized_on
-from ops2 crate::blend::MAX_SIZE
+module bead ops6 ops1 ops
+from ops5 crate::blend::sized_on
+from ops5 crate::blend::MAX_SIZE
+from ops2 crate::body::finish_under
+from ops2 crate::body::Body
+from ops2 crate::body::Contract
+from ops2 crate::body::Expect
+from ops2 crate::session::measure_body
+from ops2 crate::session::run_on
+from ops2 crate::session::with_body
 pub fn refused
 module bead::tests ops
-module blend ops2 ops1 ops
-from ops2 carry_on::carry_on
-from ops2 carry_on::carry_on_loop
-from ops2 carry_on::fill_past_rim
-from ops2 carry_on::Carried
-from ops2 carry_on::CarryOnBool
-from ops2 carry_on::CarryOnOps
-from ops2 carry_on::StepCause
-from ops2 carry_on::StepFailure
-from ops2 past_voids::with_voids_kept
-from ops2 resize::remove_blends
-from ops2 resize::resize_blend
-from ops2 resize::NotABlendWhy
-from ops2 resize::RemovedBlends
-from ops2 resize::ResizeRefusal
-from ops2 resize::Resized
-from ops2 rim_cone::chamfer_end_by_cone
+module blend ops5 ops1 ops2 ops3 ops6 ops
+from ops2 crate::body::finish
+from ops2 crate::body::finish_under
+from ops2 crate::body::judged_between_calls
+from ops2 crate::body::Body
+from ops2 crate::body::Contract
+from ops2 crate::body::Expect
+from ops2 crate::body::FinishJudge
+from ops2 crate::body::Proof
+from ops2 crate::session::answer
+from ops2 crate::session::measure_body
+from ops2 crate::session::read_body
+from ops2 crate::session::with_body
+from ops3 crate::tangent::Chain
+from ops6 carry_on::carry_on
+from ops6 carry_on::carry_on_loop
+from ops6 carry_on::fill_past_rim
+from ops6 carry_on::Carried
+from ops6 carry_on::CarryOnBool
+from ops6 carry_on::CarryOnOps
+from ops6 carry_on::StepCause
+from ops6 carry_on::StepFailure
+from ops5 past_voids::with_voids_kept
+from ops6 resize::remove_blends
+from ops6 resize::resize_blend
+from ops6 resize::NotABlendWhy
+from ops6 resize::RemovedBlends
+from ops6 resize::ResizeRefusal
+from ops6 resize::Resized
+from ops5 rim_cone::chamfer_end_by_cone
+from ops3 room::band_room
+from ops3 room::BandRoom
+from ops3 room::EndRoom
+from ops3 room::Room
 pub struct EdgeEndTurns
 pub fn larger_fit
 pub struct BlendOptions : chamfer_corner contract edge_overflow input_checked judge paired_riser square_wall_runs turn
 pub struct SetBack : distance vertex
 pub struct Blended : made
+pub fn each_once
 pub enum Refused
 pub enum Section
 pub struct Overflow
@@ -121,7 +211,7 @@ pub struct Stopped : overflow
 pub fn room_reason
 pub struct Names
 pub fn edge_point
-ops1 fn middle
+ops2 fn middle
 pub fn middle
 pub struct Pass
 pub struct ConcaveTrim
@@ -136,7 +226,7 @@ pub thread_local!
 pub struct InputEdge
 pub struct Picked
 pub struct FirstPassFace
-ops1 fn failure
+ops3 fn failure
 pub fn noted_failure
 pub enum InTurn
 pub enum SplitEnds
@@ -150,20 +240,26 @@ pub struct EntryChecked
 pub impl EntryChecked::of
 pub fn done
 pub fn proved_as_given
+pub struct CarriedFace : across along depth face origin outline
+pub struct CarriedLoop : depth faces origin outline x y
+pub enum RimBound : axis base from height origin outline radius to x y
+pub struct FillPastRim : below bounds ends inside levels plane profile
 pub struct RunOutMade
 pub enum Along
 pub fn law_ok
 pub fn law_pinches
 pub enum VariableStart
-module blend::apex_cone ops2
-module blend::attempt_features ops2
-module blend::band_features ops2 ops1 ops
+module blend::apex_cone ops5
+module blend::attempt_features ops5
+module blend::band_features ops5 ops1 ops
+from ops2 crate::body::Body
+from ops2 crate::PointClass
 ops1 enum BandFeatureKind
 module blend::band_features::tests ops
-module blend::bore_cone ops2
-module blend::carry_on ops2
-module blend::consume ops2
-module blend::exact_round ops1 ops2 ops
+module blend::bore_cone ops5
+module blend::carry_on ops6
+module blend::consume ops5
+module blend::exact_round ops1 ops5 ops
 pub struct Rounded
 pub struct Rounded : bare edges faces made made_as record vertices
 pub enum Made
@@ -180,15 +276,15 @@ pub fn replane
 pub fn full_round_shorts_on
 pub fn round_on
 pub fn on_kernel
-module blend::exact_round::chain ops2 ops
+module blend::exact_round::chain ops5 ops
 pub fn try_chain
 module blend::exact_round::chain::tests ops
 module blend::exact_round::tests ops
 module blend::overflow_contract_tests ops
-module blend::past_opening ops2 ops
+module blend::past_opening ops5 ops
 pub struct PastMade
 module blend::past_opening::tests ops
-module blend::past_voids ops2 ops
+module blend::past_voids ops5 ops
 pub struct VoidMade
 pub struct VoidSolid
 pub struct VoidSolid : edges faces record
@@ -196,28 +292,35 @@ pub fn void_solids
 pub fn void_tool
 pub fn blend_past_voids
 module blend::past_voids::tests ops
-module blend::resize ops2
+module blend::resize ops6
 pub enum Removed
-module blend::rim_cone ops2 ops
+module blend::rim_cone ops5 ops
 pub fn chamfer_by_cone
 pub enum Within
 module blend::rim_cone::tests ops
-module blend::room ops1
+module blend::room ops3
 pub fn refusal
 pub fn runs_back
-module blend::round_into_wall ops2 ops
+module blend::round_into_wall ops5 ops
 pub struct IntoWallMade
 pub thread_local!
 module blend::round_into_wall::tests ops
-module blend::taken_whole ops2
+module blend::taken_whole ops5
 pub struct TakenWholeMade
 module blend::tests ops
 module blend::turned_corner_tests ops
-module blend::wall_carried_down ops2
-module blend_definition ops1
+module blend::wall_carried_down ops5
+module blend_definition ops2
 pub fn is_unchecked
-module blend_surface ops2
-module body ops1 ops
+module blend_surface ops6
+module body ops2 ops1 ops3 ops
+from ops2 crate::session::measure_body
+from ops2 crate::session::read_body
+from ops2 crate::session::read_held
+from ops2 crate::session::run
+from ops2 crate::session::with_body
+from ops2 crate::session::with_body_proof
+from ops2 crate::split::copies_of
 pub struct Held
 pub struct Held : trusted_record
 pub struct RayCache
@@ -229,6 +332,7 @@ pub impl RayState::of
 pub impl RayCache::kept_with_faces
 pub struct Proof
 pub struct Proof : outward primitive
+pub impl Proof::proved
 pub struct Settings
 pub fn prove_naming
 pub fn give_missing_trims
@@ -244,14 +348,18 @@ pub impl Body::take_from_unchanged
 pub impl Body::holds_proof
 pub impl Body::keeps_rays
 pub impl Body::kept_rays_fit
+pub impl Body::is_poisoned
 pub impl Body::into_inner
 pub impl Body::copy_counted
 pub impl Body::copy_counted_with_order
+pub struct TurnedOver : edges record
 pub fn refused
+pub impl Body::with_record
 pub impl Expect::of
 pub impl Expect::of_unless_held
 pub impl Expect::under
 pub impl Expect::of_under
+pub impl Expect::touching
 pub impl Expect::with_valid
 pub impl Expect::checked_valid
 pub impl Expect::valid_as
@@ -269,8 +377,9 @@ pub fn attribute_copies
 pub fn copy_attributes
 pub fn copy_attributes_within
 pub fn upward
+ops3 fn make_wire
 module body::tests ops
-module boolean ops1 ops
+module boolean ops3 ops4 ops
 pub enum Done
 pub enum Done : 0
 pub fn result
@@ -280,6 +389,11 @@ pub struct Witnesses
 pub impl Witnesses::of
 pub impl Witnesses::refute
 pub struct Held
+ops4 fn boolean2d
+ops4 fn as_one_where_touching
+ops4 fn united_faces
+ops4 fn united_groups
+pub fn boolean2d_as_given
 module boolean::tests ops
 module bspline ops1 ops
 module bspline::basis ops1
@@ -288,23 +402,27 @@ module bspline::uv ops1
 module bspline_tests ops
 module cancel ops1 ops
 module cancel::tests ops
-module cap ops1 ops
+module cap ops3 ops
 pub struct PlanarFace : normal origin
 pub struct PrismCut : cap_tolerance far normal origin section_tolerance start
 module cap::tests ops
-module check ops1
+module check ops2 ops1
+from ops2 crate::body::Body
+from ops2 crate::session::measure_body_mapped
+from ops2 crate::session::measure_body_taken
+from ops2 crate::session::read_body
 pub struct CheckReport : failures text
 pub enum Refusal
 pub struct EdgeOwners
-module cone_gap ops1
+module cone_gap ops3
 module cone_plug ops1
 module conic_projection ops1 ops
 pub fn record_projection
 module conic_projection::tests ops
 module constraint ops1
-module contact ops1 ops
+module contact ops2 ops
 module contact::tests ops
-module continuity ops1 ops
+module continuity ops2 ops
 pub struct ContinuityTolerances : angle_rad curvature_change_per_mm2 curvature_change_rate_per_mm3 curvature_per_mm gap_mm
 pub struct SeamStation : normal_angle_deg
 pub struct SeamReport : edge order_at_stations stations worst
@@ -315,59 +433,123 @@ pub fn report
 pub fn closed_seam_report
 pub struct Principal : k1 k2
 module continuity::tests ops
-module curve ops2 ops1 ops
-ops1 impl crate::session::Answer for solidcore::curve::hermite_curve::CubicStanding
-ops1 impl crate::session::Answer for Vec<CubicPiece>
+module curve ops4 ops1 ops2 ops
+from ops2 crate::body::REGULAR_RATIO
+from ops2 crate::continuity::tooth
+from ops2 crate::continuity::CombTooth
+from ops2 crate::continuity::MAX_COMB_TEETH
+from ops2 crate::continuity::MIN_COMB_TEETH
+from ops3 crate::curve_knots::net_of
+from ops3 crate::curve_knots::nurb_of
+from ops3 crate::curve_knots::record_of
+from ops2 crate::session::run
+from ops2 crate::sweep::coord_ok
+from ops3 crate::sweep::CURVE_MAX_POINTS
+ops2 impl crate::session::Answer for solidcore::curve::hermite_curve::CubicStanding
+ops2 impl crate::session::Answer for Vec<CubicPiece>
 pub struct CurveSample : point
 module curve::tests ops
-module curve_fit ops2 ops1 ops
-ops1 impl Answer for FitSplineBounds
+module curve_fit ops4 ops1 ops2 ops
+from ops2 crate::body::Body
+from ops3 crate::curve_knots::nurb_of
+from ops3 crate::curve_knots::record_of
+from ops2 crate::session::read_body
+from ops2 crate::session::run
+from ops2 crate::session::Answer
+from ops2 crate::sweep::coord_ok
+from ops3 crate::sweep::CURVE_MAX_POINTS
+ops2 impl Answer for FitSplineBounds
 module curve_fit::tests ops
-module curve_gap ops1
-module curve_knots ops1 ops
+module curve_gap ops3
+above impl Body::curve_face_gap_bound
+module curve_knots ops3 ops
 pub fn long_nurb_of
 pub fn nurb_of
 pub fn net_of
 pub fn record_of
 pub fn multiplicity
 module curve_knots::tests ops
-module curve_plane ops1 ops
+module curve_plane ops2 ops
 pub struct CurvePlane : normal origin
 module curve_plane::tests ops
 module curve_sweep ops1
 module cylinder_circle ops1
 module cylinder_wall ops1 ops
 module cylinder_wall::tests ops
-module datum ops1 ops
+module datum ops2 ops1 ops
+from ops2 crate::face_surface::Exact
+from ops2 crate::face_surface::FaceSurface
+from ops2 crate::session::run
+from ops2 crate::session::Answer
 pub struct Line : direction origin
 pub struct Plane : normal origin x
 pub struct Circle : axis centre radius
 pub enum Analytic : axis centre normal origin point radius
 pub struct Along : bound point tangent
+ops1 trait DatumRefusalExt
+ops1 impl DatumRefusalExt for DatumRefusal
 module datum::tests ops
-module develop ops1 ops
+module develop ops3 ops1 ops2 ops4 ops
+from ops2 crate::session::run
+from ops2 crate::session::Answer
+from ops4 crate::stitch::Sewn
+from ops2 crate::Body
+ops1 struct DevelopRefusal
 pub struct DevelopRefusal : face why
+ops1 impl std::fmt::Display for DevelopRefusal
+ops2 struct Placement
+pub struct Placement : 0
+ops2 impl Placement::IDENTITY
+ops2 impl Placement::turn
+ops2 impl Placement::shifted
+ops2 impl Placement::then
+ops2 impl Placement::inverse
+ops2 impl Placement::angle
+ops2 impl Placement::cos
+ops2 impl Placement::sin
+ops2 impl Placement::shift
+ops2 impl Placement::point
+ops2 impl Placement::kernel
+pub impl Placement::kernel
+ops2 struct Development
+pub struct Development : depth mirrored placement surface
+ops2 struct FlatSpan
+pub struct FlatSpan : bound seg t
+ops2 enum FlatEdge
+pub enum FlatEdge : bound curve ends seg spans
+ops2 struct Flat
+pub struct Flat : bound development loops
+ops2 impl Answer for Flat
+pub fn at_face
 pub fn canonical
+ops4 fn fold_sew
 module develop::tests ops
-module dome ops2 ops1
+module dome ops6 ops1
+from ops2 crate::body::Body
+from ops2 crate::history::recorded_into
+from ops2 crate::history::History
+from ops2 crate::history::Made
+from ops2 crate::session::with_body
+from ops4 crate::stitch::sew
+from ops4 crate::trim::remove_faces
 module dome_tests ops
-module dxf ops1 ops2
-module dxf::export ops1 ops2
-from ops2 bounds::axis_nonzero
-from ops2 bounds::bulged_bounds
-from ops2 bounds::ellipse_bounds
-from ops2 bounds::point_bounds
-from ops2 bounds::scaled_axis
-from ops2 bounds::supporting_circle
-from ops2 bounds::transform_anchor
-from ops2 bounds::transformed_point
-from ops2 bounds::union_bounds
-from ops2 bounds::Bounds
+module dxf ops1 ops6
+module dxf::export ops1 ops6
+from ops6 bounds::axis_nonzero
+from ops6 bounds::bulged_bounds
+from ops6 bounds::ellipse_bounds
+from ops6 bounds::point_bounds
+from ops6 bounds::scaled_axis
+from ops6 bounds::supporting_circle
+from ops6 bounds::transform_anchor
+from ops6 bounds::transformed_point
+from ops6 bounds::union_bounds
+from ops6 bounds::Bounds
 pub type Result
-module dxf::export::bounds ops2
+module dxf::export::bounds ops6
 pub type Result
 module dxf::import ops1
-module edge_contacts ops1 ops
+module edge_contacts ops2 ops
 pub struct SideEdges : index list
 pub struct EdgeOnFace : air edge face gap rising run
 pub struct FlushEdges : air edges flush gap run
@@ -375,15 +557,19 @@ pub struct OpenStretch : gap run t
 pub struct RunArc : axis centre radius sweep
 pub struct Contact : air arc edge faces gap kind run
 module edge_contacts_tests ops
-module emboss ops2 ops1
+module emboss ops5 ops1
+from ops2 crate::body::Body
+from ops2 crate::session::with_body
 module endpoint_incidence ops1
-module error ops1 ops
+module error ops1 ops3 ops
 pub enum Error : 0 angle asked at below bound builds cause check class continues_into corner count curve deepest defect depth edge eps exact face face_a face_b first fit found gap halvings in_other join kind largest lean least least_radius limit lower needs op operation other phrase piece problem radius rails_cross reach reached reason region room side_edge size smallest spent stations status this tolerance turn u unproved upper v vertex wall walls_gap why wires words worst
 pub enum OpenLoop : limit needed
 pub enum OffsetRefusal : at below cause class clear crossing defect distance edge ends face largest limit phrase radius refusal resolution rims side stage tolerance unextended unextended_operation vertex what
 pub enum Unsoundness : bound entity failures first tolerance
+pub enum RecordEntity : 0
 pub struct Length
 pub fn reads_alike
+ops3 fn passed_status
 module error::chamfer_angle_message_tests ops
 module error::datum_tests ops
 module error::length_tests ops
@@ -395,37 +581,52 @@ module error::wall_room_tests ops
 module eval_curve ops1
 module eval_surface ops1 ops
 module eval_surface::tests ops
-module extend ops2 ops1 ops
+module extend ops4 ops1 ops
+from ops2 crate::body::copy_attributes
+from ops2 crate::body::finish
+from ops2 crate::body::upward
+from ops2 crate::body::Body
+from ops2 crate::body::Expect
+from ops2 crate::session::read_body
+from ops2 crate::session::with_body
 pub fn edge_distance
 module extend::tests ops
 module extended_levels ops1
-module face_pair ops1 ops
+module face_pair ops2 ops
 pub struct OutwardPlane : outward point
 pub struct FacingPlanes : mid_point thickness toward_first
 pub struct DraftedPlanes : draft_degrees
 pub struct CylinderFace : axis axis_point material_toward_axis radius
 pub struct FacingCylinders : mid_radius thickness
 module face_pair::tests ops
-module face_surface ops1
+module face_surface ops2 ops1
+from ops2 crate::session::run
+from ops2 crate::session::Answer
 pub enum Exact : axis bound centre major minor
-module faceted ops1 ops
+module faceted ops4 ops
 module faceted::tests ops
 module faceted_exchange ops1 ops
 module faceted_exchange::tests ops
 module facing_trough ops1
-module file ops1
-module fit_projection ops1
-module foot_blend ops2 ops
+module file ops2
+module fit_projection ops3
+module foot_blend ops4 ops
 module foot_blend::tests ops
 module footprint ops1
 module form_cage ops1
 pub fn record_cage
 module form_cage::pull ops1
-module form_clearance ops1 ops
+module form_clearance ops2 ops1 ops
+from ops2 crate::body::Body
+from ops2 crate::contact::copy_of
+from ops2 crate::contact::poisoned
+from ops2 crate::session::run_on
+from ops2 crate::session::Answer as Outcome
 pub struct FormCage : edges faces placement points vertices
 pub struct Clearance : answer least
 module form_clearance::tests ops
-module form_curves ops2 ops1
+module form_curves ops6 ops1
+from ops3 crate::affine::Matrix
 module form_fill ops1
 module form_fill::linkage ops1
 module form_fill::quad_cap ops1
@@ -433,13 +634,13 @@ module form_fill::rechart ops1
 module form_fill::regularity ops1
 module form_guide_curves ops1
 module form_match ops1
-module form_pipe ops2 ops1 ops
+module form_pipe ops6 ops1 ops
 module form_pipe::tests ops
 module form_subdivision ops1
 module form_surface_replace ops1
 module form_transform ops1
-module forms_view_queries ops1 ops2 ops
-module forms_view_queries::native_face ops2 ops1 ops
+module forms_view_queries ops1 ops6 ops
+module forms_view_queries::native_face ops6 ops1 ops
 pub type Result
 pub const MAX_CONTROLS
 pub fn preflight_surface
@@ -451,11 +652,20 @@ pub fn add_spent
 pub fn limit
 module fuel::tests ops
 module gap_wedge ops1
-module heal ops2 ops
-pub struct HealedBody : body record
+module heal ops6 ops5 ops
+ops5 struct HealedBody
+pub struct HealedBody : body face_source record
 pub struct HealReport : kept squeezed_edges why_not
+ops5 fn classes
+pub fn classes
+ops5 fn count_grown_tolerances
+pub fn count_grown_tolerances
+ops5 struct CurveCuspReport
+ops5 fn cusp_refusal_text
+ops5 fn summarise_curve_cusps
+ops5 fn heal_curve_cusps
 module heal::tests ops
-module history ops1
+module history ops2
 pub struct Operand
 pub enum Made : moved
 pub enum FaceOrigin : 0
@@ -465,7 +675,7 @@ pub fn recorded_if_changed
 pub fn tag_edges
 pub fn untagged_edges
 pub fn clear
-module hlr ops2 ops1 ops
+module hlr ops6 ops1 ops
 pub struct Placement : body rotation translation
 pub struct Piece : accuracy covered geometry visibility
 pub struct Line : pieces source
@@ -476,11 +686,11 @@ module hlr::tests ops
 module included ops
 module included::support ops
 module included::support::solidcraft_fixes ops
-module joint_offset ops2 ops
+module joint_offset ops4 ops
 module joint_offset::tests ops
-module joint_turn ops2
+module joint_turn ops4
 module label ops1
-module like_features ops1 ops
+module like_features ops4 ops
 pub struct RoundFeature : faces inward length origin radius rims
 module like_features::tests ops
 module line_split ops1
@@ -488,7 +698,22 @@ module lines ops1
 module lump ops1 ops
 pub enum Bound : a n
 module lump::tests ops
-module measure ops1 ops
+module measure ops2 ops1 ops
+from ops2 crate::blend::middle
+from ops2 crate::body::Body
+from ops2 crate::body::RayCache
+from ops2 crate::session::answer
+from ops2 crate::session::measure_body
+from ops2 crate::session::note
+from ops2 crate::session::note_back
+from ops2 crate::session::read_body
+from ops2 crate::session::read_else_edit
+from ops2 crate::session::run_on
+from ops2 crate::session::with_body
+from ops2 crate::session::with_body_rays
+from ops2 crate::session::Answer
+from ops2 crate::session::Note
+from ops2 crate::split::copies_of
 pub struct RimCircle : axis center
 pub struct SquareFaceLevel : level tolerance
 pub struct FaceSurfaceSample : jacobian normal point
@@ -513,45 +738,75 @@ pub struct Adjacency : edge_faces edge_vertices face_edges vertex_points
 pub fn outer_faceuse
 pub struct GridRead
 module measure::tests ops
-module mesh_edit ops2 ops1
-module mesh_fit ops1 ops
+module mesh_edit ops6 ops1
+module mesh_fit ops3 ops1 ops
+from ops2 crate::body::Body
+from ops2 crate::session::run
 pub struct MeshReconstruction : body kind
 module mesh_fit::tests ops
-module mid_joint ops1 ops
-pub struct Ellipse : centre
+module mid_joint ops3 ops1 ops2 ops
+from ops3 crate::boolean::BooleanOp
+from ops2 crate::face_pair::OutwardPlane
+from ops3 crate::mid_sheet::Frame
+from ops3 crate::prism::planar_regions_boolean
+from ops2 crate::session::run
+from ops2 crate::session::Answer
+ops2 struct Ellipse
+pub struct Ellipse : centre major minor
+ops2 enum PlaneCylinder
 pub enum PlaneCylinder : 0 ellipse square tilted
-pub struct Conic : a
+ops2 impl Answer for PlaneCylinder
+ops2 struct Conic
+pub struct Conic : a apex b w
+ops2 impl Answer for [Conic; 4]
+ops2 struct Line
 pub struct Line : direction point
+ops2 enum EdgeMove
 pub enum EdgeMove : 0 side
+ops2 impl Answer for EdgeMove
 pub struct SheetOnPlane : corners plane
 pub struct Meeting : line sheets
+ops2 struct JointLine
 pub struct JointLine : ends meet sheets
-pub struct PlanesAngle : square
+ops2 impl Answer for Vec<JointLine>
+ops2 struct PlanesAngle
+pub struct PlanesAngle : angle parallel square
+ops2 impl Answer for PlanesAngle
 pub struct JointCircle : centre inner outer radius
 pub struct CircleJoints : filled_over joined partial shared
 module mid_joint::tests ops
-module mid_sheet ops1 ops
+module mid_sheet ops3 ops2 ops
+from ops3 crate::boolean::BooleanOp
+from ops3 crate::prism::planar_regions_boolean
+ops2 impl Answer for [f64; 2]
 pub enum Wall : axis axis_point face inner outer thickness
 pub struct Frame : origin x y
 pub struct Copies
 module mid_sheet::tests ops
-module morph ops2
-module net_sheet ops2 ops
+module morph ops4
+module net_sheet ops6 ops
 pub struct Crease : direction multiplicity value
 pub struct SheetFacts : closed creases edges kink_findings poles vertices
 pub struct NetSheet : clamped_input facts knots rational
 pub enum Built
 module net_sheet_tests ops
-module network ops2 ops1 ops
+module network ops4 ops1 ops
+from ops2 crate::session::run
+from ops3 crate::surface::record
+from ops3 crate::surface::sheet
+from ops3 crate::surface::splines
+from ops3 crate::surface::Out
 pub struct Beside : along domain surface
 pub struct EdgePiece : beside curve interval
 pub enum BoundaryCurve : continuity pieces strength
 module network::tests ops
 module noisy_round_tests ops
-module offset ops1 ops2 ops
+module offset ops4 ops2 ops6 ops
 pub const MAX_DISTANCE
 pub fn ring_failed
 pub fn status
+ops2 impl Body::outline_touch
+ops2 fn outline_touch
 pub struct Diagnostic : detail refusal
 pub fn by_kind
 pub fn unnamed
@@ -567,53 +822,101 @@ pub enum EventKind : edge face
 pub enum Unclassified : degree
 pub fn mark_moved
 pub fn moved_faces
-from ops2 surface::offset_surface
-module offset::surface ops2
+from ops6 surface::offset_surface
+module offset::surface ops6
 module offset::tests ops
 module offset::tests::drafts ops
 module offset::tests::near_parallel ops
 module offset::tests::tube_pinch ops
-module offset_wall ops1
+module offset_wall ops2 ops3
+ops3 fn mid_surface
 module order ops1
 pub fn edge
+pub fn vertex
 module ordered_solve ops1
 module outline ops1
 module parameter_line ops1
 module path_plane ops1
-module pcurve ops1
+module pcurve ops1 ops2
 pub type Result
 pub fn snap_trim_ends
 pub fn import_check_failure
 pub struct EdgeUse : curve edge forward given interval tolerance
+pub struct TrimUse : edge forward pcurve
+pub struct TrimFace : loops
+ops2 struct KernelTrims
+ops2 impl Trims for KernelTrims
+pub fn trim_sheet
+ops2 fn monotone_breaks
+ops2 fn loop_is_clockwise
 pub struct Use
 pub struct Converted
-module pick ops1 ops
+module pick ops3 ops2 ops
+ops2 enum Miss
 pub enum Miss : 0
+ops2 type Picked
+ops2 impl Answer for Picked
+pub fn checked
 pub fn nearest
+pub fn edges_of
+ops2 impl Answer for Vec<FaceId>
+ops2 impl Body::face_at
+ops2 impl Body::faces_on_one_surface
 pub fn stored_tolerance
+ops2 enum EdgeEnd
+ops2 impl Answer for EdgeEnd
 module pick::tests ops
-module point_identity ops2
-module prism ops1 ops
+module point_identity ops4
+module prism ops3 ops1 ops2 ops
+from ops2 crate::body::Contract
+from ops2 crate::body::finish
+from ops2 crate::body::Body
+from ops2 crate::body::Expect
+from ops3 crate::boolean::union_all_with
+from ops3 crate::boolean::BooleanOp
+from ops2 crate::session::read_body
+from ops2 crate::session::run
+from ops2 crate::session::run_on
+from ops2 crate::session::Answer
 pub struct Out
 pub fn extrude_in_frame
+ops2 struct PrismSection
+pub struct PrismSection : hi lo region tolerance volume
+ops2 impl Answer for PrismSection
+ops2 struct PlanarEdges
+pub struct PlanarEdges : pieces tolerance
+ops2 impl Answer for PlanarEdges
 pub struct Filling
 pub struct Margin
 pub struct Bridging
+ops2 struct PlanarFaceOn
+pub struct PlanarFaceOn : face outward regions
+ops2 impl Answer for Vec<PlanarFaceOn>
+ops2 impl Answer for Vec<Region2>
 pub fn groups_of_meeting
 module prism::grouping_tests ops
-module probe ops1
+module probe ops2
 pub struct ProbeHit : distance face point
 module profile ops1 ops
 module profile::tests ops
-module provenance ops1
+module provenance ops1 ops2
+from ops2 crate::body::Body
 pub struct ApplicationId
 pub fn take
 pub struct Carried
-pub struct Carried : 0
+pub impl Carried::new
+pub impl Carried::data
 pub fn attach
 pub fn read
+pub enum Carrier : 0
 pub struct CarriedBy : edges faces
-module pull_side ops1
+ops2 impl Body::attach
+ops2 impl Body::carried
+module pull_side ops2 ops1
+from ops2 crate::body::Body
+from ops2 crate::face_surface::Analytic
+from ops2 crate::session::with_body
+from ops2 crate::session::Answer
 module query ops1 ops
 pub struct OutlineStretch : edge ends range whole
 module query::tests ops
@@ -622,16 +925,17 @@ pub enum SplineError : 0
 module rational_rim::tests ops
 module record_check ops1
 module revolve_plane ops1
-module round_end ops1
+module round_end ops4
 module ruled_strip ops1 ops
 pub enum Refused : largest
 module ruled_strip::tests ops
-module seam_ends ops2 ops
+module seam_ends ops6 ops
 pub struct RunsOn : face square
 module seam_ends::tests ops
-module section_corners ops1
-module section_nearest ops2
-module session ops1 ops
+module section_corners ops4
+module section_nearest ops6
+module session ops2 ops1 ops
+from ops2 crate::body::Body
 pub static IDLE
 pub static FIXES
 pub struct Failure : call inputs why
@@ -639,6 +943,12 @@ pub type Inputs
 pub type Counter
 ops fn counted
 pub fn map_parallel
+pub fn run_parallel
+ops1 struct Empty
+pub struct Empty
+pub struct Empty : 0
+ops1 thread_local!
+pub thread_local!
 pub fn keep_words
 pub fn noted
 pub type Note
@@ -649,8 +959,10 @@ pub fn note_back
 pub type Failed
 pub fn failed_so_far
 pub fn failure_back
+ops1 fn noted_as
 pub fn noted_as
 pub thread_local!#2
+ops1 fn in_call
 pub struct Declining
 pub fn run_taking
 pub fn answer
@@ -664,12 +976,14 @@ pub fn measure_body_mapped
 module session::tests ops
 module sketch_arc ops1 ops
 module sketch_arc::tests ops
-module spline ops1 ops
+module spline ops3 ops
 module spline::tests ops
-module spline_projection ops2 ops1 ops
+module spline_projection ops4 ops1 ops
 module spline_projection::tests ops
 module spline_space ops1
-module split ops1 ops
+module split ops2 ops1 ops
+from ops2 crate::body::Body
+from ops2 crate::session::run_on
 pub struct Tool : domain surface
 pub fn copies_of
 pub fn curve_ref
@@ -679,7 +993,7 @@ pub struct PlacedBody : entity transform
 pub struct Walk
 module step_assembly::tests ops
 module step_assembly::tests::fixtures ops
-module stitch ops1 ops
+module stitch ops4 ops
 pub struct Sewn : body closed
 pub fn faces_between_material
 pub fn material_sides
@@ -688,7 +1002,7 @@ pub fn spine_edges
 pub enum KeptEdges : edges order points tolerance
 pub struct MergeOptions : contract grow_tolerances
 module stitch::tests ops
-module stop ops2 ops
+module stop ops6 ops
 pub const ON_PAST
 pub struct Piece
 pub struct Stopped : from record
@@ -699,27 +1013,34 @@ pub struct Next : from hit inside record
 pub enum ToNext : 0 body face near
 pub struct Kept
 module stop::tests ops
-module surface ops1 ops
+module surface ops3 ops
 pub type Out
 pub fn splines
 pub fn sheet
 pub fn sheet_starting
 pub fn record
 module surface::tests ops
-module surface_cvs ops1 ops2 ops
-from ops2 edit::edit_faces
-from ops2 edit::EdgeEdited
-from ops2 edit::EdgeKind
-from ops2 edit::EditLimits
-from ops2 edit::EditRefusal
-from ops2 edit::EditReport
-from ops2 edit::FaceEdited
-from ops2 edit::FaceRebuild
-from ops2 edit::NetShape
-from ops2 edit::EDIT_MAX_SAMPLES
-from ops2 field::field_face
-from ops2 field::field_of_moves
-from ops2 field::offset_field
+module surface_cvs ops4 ops1 ops2 ops6 ops
+from ops2 crate::body::Body
+from ops2 crate::session::with_body
+from ops2 crate::session::read_body
+from ops2 crate::session::run
+from ops3 crate::surface::record
+from ops3 crate::surface::sheet_starting
+from ops2 crate::sweep::coord_ok
+from ops6 edit::edit_faces
+from ops6 edit::EdgeEdited
+from ops6 edit::EdgeKind
+from ops6 edit::EditLimits
+from ops6 edit::EditRefusal
+from ops6 edit::EditReport
+from ops6 edit::FaceEdited
+from ops6 edit::FaceRebuild
+from ops6 edit::NetShape
+from ops6 edit::EDIT_MAX_SAMPLES
+from ops6 field::field_face
+from ops6 field::field_of_moves
+from ops6 field::offset_field
 pub struct Net : clamped cols degree domain knots periodic points rows ties weights
 pub fn editable
 pub fn first_side
@@ -736,7 +1057,6 @@ pub struct NetFace
 pub fn edge_sides
 pub struct Edit
 pub struct Edit : changed corners dims face in_order moved
-pub impl Edit::in_loop_order
 pub fn follow_and_splice
 pub fn splice
 pub fn splice_judged
@@ -749,20 +1069,48 @@ pub impl RecordNet<'_>::rows
 pub impl RecordNet<'_>::cols
 pub fn kernel_surface
 pub fn untrimmed
-module surface_cvs::edit ops2
+module surface_cvs::edit ops6
 pub struct Picked
 pub enum Meets
 pub type Shared
-module surface_cvs::field ops2
-module surface_cvs::relief ops2 ops1
-from ops2 crate::trim::split_face_by_curves
-ops1 impl Answer for Relief
+module surface_cvs::field ops6
+module surface_cvs::relief ops4 ops1 ops2
+from ops4 super::control_net
+from ops4 super::face_sheet
+from ops4 super::kernel_surface
+from ops4 super::splice
+from ops4 super::untrimmed
+from ops4 super::Edit
+from ops2 crate::body::Body
+from ops2 crate::session::read_body
+from ops2 crate::session::run
+from ops2 crate::session::with_body
+from ops2 crate::session::Answer
+from ops3 crate::surface::record
+from ops3 crate::surface::sheet_starting
+from ops3 crate::sweep::Curve
+from ops4 crate::trim::split_face_by_curves
+ops2 impl Answer for Relief
 module surface_cvs::tests ops
-module surface_intersection ops1
-module sweep ops1 ops2 ops
+module surface_intersection ops2 ops1
+from ops2 crate::session::run
+from ops2 crate::session::Answer
+module sweep ops3 ops1 ops2 ops4 ops6 ops
+from ops2 crate::body::finish_closed
+from ops2 crate::body::finish_proved
+from ops2 crate::body::finish_under
+from ops2 crate::body::Body
+from ops2 crate::body::Contract
+from ops2 crate::body::Expect
+from ops2 crate::body::Outward
+from ops2 crate::session::read_body
+from ops2 crate::session::run
+from ops2 crate::session::with_body
 pub type Out
+ops2 const MAX_COORD
 pub enum Curve : axis center degree end knots points radius reference start
 pub struct Affine : m t
+ops2 fn coord_ok
 pub fn coord_ok
 pub fn argument_or_status
 pub struct Made
@@ -771,51 +1119,66 @@ pub impl Made::refs
 pub fn parse
 pub fn kernel_curves
 pub fn making
+ops2 fn zone_tolerance
 pub fn ends_clear
 pub struct ScrewSweepOptions : law tolerance walls
 pub fn tolerance_ok
 pub fn dropped_on
 pub struct RecordedCurve : curve interval nurbs
-module sweep::birail ops2
-module sweep::centerline ops2
-module sweep::controlled ops1
+module sweep::birail ops6
+module sweep::centerline ops6
+module sweep::controlled ops3
 pub enum Piece : a angle axis b centre degree knots points rise start
 pub fn v3
 pub fn p3
 pub fn kernel_piece
 pub struct Faces
-module sweep::railed ops2 ops1
-module sweep::record ops1 ops
+module sweep::railed ops4 ops1
+from ops3 super::making
+from ops3 super::parse
+from ops3 super::Curve
+from ops2 crate::body::finish_closed
+from ops2 crate::body::Body
+from ops2 crate::body::Expect
+pub struct RailSection : curves normal origin
+pub fn refused
+module sweep::record ops3 ops
 module sweep::record::tests ops
 module sweep::tests ops
-module sweep_definition ops2
-module swept_volume ops2 ops1
-module symmetry ops2
-module tangent ops1 ops
+module sweep_definition ops4
+module swept_volume ops6 ops1
+from ops2 crate::body::Body
+from ops2 crate::face_surface::Exact
+from ops2 crate::face_surface::FaceSurface
+from ops2 crate::split::split_faces
+from ops2 crate::split::Tool
+module symmetry ops6
+module tangent ops3 ops1 ops
+from ops2 crate::session::with_body
+from ops2 crate::Body
 pub struct Chain : members undecided
 pub struct Smooth
 pub fn edge_walk
 pub fn turned_over
 module tangent::tests ops ops1
+from ops3 super::tangent_face_chain_ordered
+from ops3 crate::sweep::extrude
+from ops3 crate::sweep::Curve
+from ops3 crate::sweep::DraftCorner
 ops1 thread_local!
 pub thread_local!
 module test_corpus ops
 module tests ops
 module threads ops1 ops
 module threads::tests ops
-module trim ops2 ops1
-ops1 fn face_copies
-pub fn face_copies
-ops1 fn remove_faces
-ops1 fn validate_face_indices
-pub fn validate_face_indices
+module trim ops4
 pub fn remove_selected_ring
-module untrim ops2 ops
+module untrim ops4 ops
 pub fn grown_or_refused
 module untrim::tests ops
 module vertex_chamfer ops1
 module vertex_meet ops1
-module wall_scan ops2
+module wall_scan ops6
 pub struct WallQuery : faces front lines origin points reach section_axis x y
 pub struct WallRun : from verdict
 pub struct WallScan : exits lines points taper thickness tube

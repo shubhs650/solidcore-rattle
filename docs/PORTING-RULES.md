@@ -126,7 +126,9 @@ Rattle has none. The tool does what the script does, and writes the file that it
 
 ### 14. `rayon` is `support/rayon`
 
-The same names over scoped threads, without `unsafe`. Only what solidcore uses is there. Results keep their order.
+The same names, without `unsafe`. Only what solidcore uses is there. Results keep their order. In Rattle a pool keeps its threads, by the
+standard library's `Deferred`: a closure that borrows as a scoped thread's does, and that any thread may run. Rust's library has nothing
+like it, so under `rustc` the pool starts scoped threads for each call. `support/rayon/tests` runs the same tests on both.
 
 ### 15. `impl AttributeHandlers for T` gets an impl of its base trait beside it
 
@@ -142,7 +144,7 @@ Rattle can't start a process. Under `rustc` the names lead to `std`. In Rattle, 
 
 It can't read through a `Box` there. The names are in `tools/port`'s list, and no constant uses them.
 
-### 18. Four crates are cut into smaller ones: `solidcore-kernel`, `-blend`, `-offset` and `-ops`
+### 18. Five crates are cut into smaller ones: `solidcore-kernel`, `-blend`, `-offset`, `-ops` and `-step`
 
 The kernel is 680,000 lines in one crate, and its modules refer to each other in circles, so no module can move as a whole.
 `tools/port/cuts/solidcore-kernel.txt` lists the crates and says where each function, type, method and impl goes. Each crate uses only
@@ -154,8 +156,9 @@ those before it:
 - `-kernel`, which has what only tests use, and re-exports the rest. Users need to know of no other crate.
 
 `solidcore-blend`, with 172,000 lines, is cut in the same way into `-blend1` to `-blend8` and itself, `-offset` into `-offset1` to `-offset3`, and `-ops`
-into `-ops1` and `-ops2`. `solidcore::methods` has the traits of the first three. The parts of the blends from the fifth on are smaller than the others
-(`SIZES` in `tools/cut/plan`), since the prover needs far more memory for the fillets' executive than for other code of that length.
+into `-ops1` to `-ops6`, and `-step` into `-step1` to `-step3`. `solidcore::methods` has the traits of the first three. The parts of the blends from the fifth on are smaller than the others
+(`SIZES` in `tools/cut/plan`), since the prover needs far more memory for the fillets' executive than for other code of that length. Those of `-ops`
+and `-step` are smaller still: they stand on 60 other crates and more, whose contracts take most of the memory.
 
 No logic changes.
 
@@ -329,6 +332,9 @@ makes methods into a trait's, and in those the prover knows nothing of how long 
 which the function's trait doesn't have". To write `'static` once, on the trait `ClassObject` itself, made it worse: each call then has
 to show it, and the prover doesn't look for it there.
 
+The same is needed where `&mut X` becomes a `&mut dyn T<O>` and a method of `T` lends a trait object of `O`, as `fn queries(&self) ->
+Option<&dyn Q<O>>` does: `O: Copy + 'static` on the function that makes it, in a closure or not. Without that method no bound is needed.
+
 ## For quick test builds: `port test-view`
 
 `tools/rk quick` builds the tests of several crates as one program. `port test-view` writes the list of tests that it needs, with
@@ -370,6 +376,9 @@ What the patches do, by the refusal that they answer:
 | A type that inference leaves open, though rustc finds it | the type, written out |
 | Only in proofs: "a call that needs a bound between lifetimes which the function's trait doesn't have". rustc infers bounds such as `'c: 'b` from a signature's types, but a trait's method, an impl or a closure has only those that are written, and the cut makes many methods a trait's | the bound: `&'c mut (dyn X<O> + 'c)` with `O: 'c`, `&'g (impl X + 'g)`, or `'s: 'a` and `T: 'a` on the impl. In a closure, `match &mut it { Some(it) => .. }` in place of `it.as_deref_mut()` |
 | Only in proofs: a pointer to a function that is generic over a type which may borrow | a call by name in each branch |
+| Only in proofs: `[const { OnceCell::new() }; N]`, a repeated constant whose type may own something | `std::array::from_fn(\|_\| OnceCell::new())` |
+| Only in proofs: goal `drop_at_exit`, for a `thread_local!` whose value's drop isn't proved to end without a panic, such as that of a type that holds itself | a `Weak` in the thread-local while the scope that set it keeps the `Arc`, or a mark in it and the values in a static |
+| Only in proofs: "`Any` for a type that its `TypeId` doesn't determine in the logic", which is a downcast to a type with parameters | a type without parameters around a `Box<dyn …>` |
 | `Box::leak`, `BinaryHeap::try_reserve_exact`, `Cell::as_slice_of_cells`, `{:p}` of a `dyn`, `env::set_var` | what gives the same result |
 
 ## Adding a rule

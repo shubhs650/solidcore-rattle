@@ -15,17 +15,20 @@ corrupt memory. Nothing is released as safe until its proved build passes.
 | `cad-values` | memory-safe, and functionally proved for the validation of B-rep records |
 | `solidcore-nurbs` | memory-safe, and functionally proved for the knot vector check, the span search, the basis functions' sign and knot insertion |
 | `cad-mesh`, `cad-refusals`, `solidcore-failure`, `solidcore-weld-values`, `solidcore-par`, `solidcore-record` | memory-safe |
-| `solidcore-geometry1` | memory-safe, and functionally proved for its Taylor models but for the root, de Boor's algorithm and rational points |
+| `solidcore-geometry1` | memory-safe, and functionally proved for its Taylor models, de Boor's algorithm and rational points |
 | `solidcore-geometry2`, `solidcore-geometry3`, `solidcore-geometry5` | memory-safe |
 | `solidcore-geometry4` | memory-safe, and functionally proved for the store that holds the topology |
 | each crate in `support/`: `serde`, `serde_json`, `libm`, `unstable`, `flate2`, `caught`, `spade`, `robust`, `rayon`, `process` | memory-safe |
-| the kernel, `solidcore-geometry6`, `solidcore-geometry7`, `solidcore-geometry9`, `solidcore-geometry10`, `solidcore-intersect`, `solidcore-brep1`, `solidcore-brep2`, `solidcore-brep3`, `solidcore-brep4`, `solidcore-brep5`, `solidcore-brep6`, `solidcore-brep7`, `solidcore-brep8` | memory-safe |
-| above it: `solidcore-blend1`, `solidcore-deform`, `solidcore-develop`, `solidcore-faceted`, `solidcore-forms`, `solidcore-hlr`, `solidcore-local`, `solidcore-meshfit`, `solidcore-sweep`, `solidcore-threads` | memory-safe |
-| `solidcore-geometry8`, `goldens`, `solidcore`, `solidcore-blend`, `solidcore-blend2`, `solidcore-blend3`, `solidcore-blend4`, `solidcore-blend5`, `solidcore-blend6`, `solidcore-blend7`, `solidcore-blend8`, `solidcore-convert`, `solidcore-kernel`, `solidcore-offset`, `solidcore-offset1`, `solidcore-offset2`, `solidcore-offset3`, `solidcore-ops`, `solidcore-ops1`, `solidcore-ops2`, `solidcore-ssi`, `solidcore-step`, `solidcore-step-export`, `solidcore-tess`, `step-mesh` | unproved |
+| the kernel: `solidcore-geometry6`, `solidcore-geometry7`, `solidcore-geometry8`, `solidcore-geometry9`, `solidcore-geometry10`, `solidcore-intersect`, `solidcore-brep1`, `solidcore-brep2`, `solidcore-brep3`, `solidcore-brep4`, `solidcore-brep5`, `solidcore-brep6`, `solidcore-brep7`, `solidcore-brep8`, `solidcore-kernel` | memory-safe |
+| above it: `solidcore`, `solidcore-blend`, `solidcore-blend1`, `solidcore-blend2`, `solidcore-blend3`, `solidcore-blend4`, `solidcore-blend5`, `solidcore-blend6`, `solidcore-blend7`, `solidcore-blend8`, `solidcore-convert`, `solidcore-deform`, `solidcore-develop`, `solidcore-faceted`, `solidcore-forms`, `solidcore-hlr`, `solidcore-local`, `solidcore-meshfit`, `solidcore-offset`, `solidcore-offset1`, `solidcore-offset2`, `solidcore-offset3`, `solidcore-ops`, `solidcore-ops1`, `solidcore-ops2`, `solidcore-ops3`, `solidcore-ops4`, `solidcore-ops5`, `solidcore-ops6`, `solidcore-ssi`, `solidcore-step`, `solidcore-step1`, `solidcore-step2`, `solidcore-step3`, `solidcore-step-export`, `solidcore-sweep`, `solidcore-tess`, `solidcore-threads` | memory-safe |
+| `step-mesh` | memory-safe, and functionally proved for its closed mesh and its nodes: see "Contracts" |
+| `goldens`, a test harness that doesn't ship | unproved |
 
 For a memory-safe crate, `tools/rk prove --alone CRATE` ends without an error. With `--tests` it proves the crate's unit tests memory-safe
-too, which don't ship and take as long again. `tools/rk proved` says where that has been done. That tests pass is for `tools/rk test`. A program is safe only when all of its crates are: a proof covers one crate, and assumes the
-contracts of those below it.
+too, which don't ship and take as long again. `tools/rk proved` says where that has been done. That tests pass is for `tools/rk test`.
+
+A program is safe only when all of its crates are, and its verdict joins their proofs: a proof covers one crate, and assumes the contracts of
+those below it. No program over the kernel has a verdict yet: see "What a release needs".
 
 `docs/proofs.json` holds the files' hashes at each crate's last proof, and `tools/rk proved step_mesh`, for example, passes only when every
 crate of that program is proved as it stands. A release needs that.
@@ -85,15 +88,11 @@ in `contracts/cad-geom/specs/Lemmas`, since a crate can't use another's `proofs`
 | `solidcore_geometry1`: `TmN::poly_range`, `range`, `at` | for any polynomial with coefficients in the model's intervals, its values from -1 to 1, or its value at the given point, lie in the result, and with the remainder those of any function that the model stands for |
 | `solidcore_geometry1`: `TmN::constant`, `whole`, `with_rem`, `scale`, `add_ivl`, and `+`, `-`, `*` of two models | if the operands stand for two functions from -1 to 1, the result stands for their sum, difference or product. The product's terms of too high a degree go into the remainder |
 | `solidcore_geometry1`: `TmN::recip` | for each function that the model stands for, the result stands for its reciprocal, at each point from -1 to 1 where that is a fraction, unless a coefficient has overflowed |
+| `solidcore_geometry1`: `TmN::sqrt_tm` | for each function that the model stands for, the result stands for its root, at each point from -1 to 1 where that is a fraction, with the same exception |
 | `solidcore_geometry1`: `eval::collapse::DeBoorPlan::new`, `combine`, and `eval::spline::onto_knots` | a point of a spline by de Boor's algorithm. For knots that ascend, the plan has the right knot span and weights, each within 4u of the exact one, with u = 2^-53. Each number of the computed point is as near as the point's bound says to what the algorithm gives without rounding, also when the control points are off by up to their own bounds. That holds for sizes from 2^-1000 to 2^1000, and if no bound is larger than the largest number (docs/UPSTREAM-FINDINGS.md, 7, has what can happen otherwise). `proofs/DeBoor/Combined.antt` has both contracts as one statement, `evaluated` |
 | `solidcore_geometry1`: `eval::collapse::de_boor`, `DeBoorPlan::eval` | the whole of de Boor's algorithm for one point, in one statement: the control points are those that the caller's function gives from the span of `t` on, and for ascending knots the result is within its bound of the exact point, in the coordinates and in the weight |
 | `solidcore_geometry1`: `eval::collapse::Hom::euclid`, `divided` | a point of a rational spline, from a homogeneous one whose numbers are known to within bounds. For any exact numbers within them, the weight isn't 0, and the distance from the result to the exact point is at most the result's bound, but for 2^-48 of it and 2^-530 ([finding 8](UPSTREAM-FINDINGS.md)). It holds for weights up to 2^1000. After `de_boor`, this gives a point of a NURBS curve from its control points and knots on |
 | `solidcore_geometry4`: `Arena::insert`, `remove`, `get`, `get_mut`, `slot_count` | a new item gets an id that no slot had, and the rest stay as they are; a removed one is gone, and its slot is never used again; `get` finds just what is in the slot |
-
-These have passed a proof of their functions alone, and wait for the full proof of their crate:
-
-| Function | What it promises |
-|---|---|
 | `step_mesh`: `mesh` | if there is a mesh, each of its triangles has a face, which is one of the record's, and the six nodes of each triangle and the nodes along each edge are among the mesh's nodes |
 | `step_mesh`: `Mesh::is_closed`, through `closes` | if the answer is yes, the triangles' boundary is empty: each time that a triangle runs along a side, one runs along it the other way, with the same middle node |
 
@@ -101,8 +100,8 @@ An *expansion* is a list of finite floats, least first, the digits of each below
 Two things are not promised: that there is a result (there is none when something overflows), and anything about `grow_into`, `add`, `sub` and
 `to_f64`, which don't look for overflow or round.
 
-An interval's end that is a NaN promises nothing: the interval is then the whole line. These have no contract yet: a model's
-root, `certified::unit_error_of`, and the sine and its like.
+An interval's end that is a NaN promises nothing: the interval is then the whole line. These have no contract yet:
+`certified::unit_error_of`, and the sine and its like.
 
 ## What memory-safe means here
 
@@ -121,25 +120,60 @@ Measured on 4 cores and 15 GB, beside other work, so the times are upper bounds:
 | the standard library, once | | 12 min | | |
 
 Memory grows with the crate and with those below it: the usual rule takes 9 GB for the 40,000 lines of `solidcore-geometry2`. That is why the
-kernel's two largest layers are cut into 18 crates, and `solidcore-blend` into nine (rule 18 of `docs/PORTING-RULES.md`).
+kernel's two largest layers are cut into 18 crates, `solidcore-blend` into nine, `-offset` into four, `-ops` into seven and `-step` into four, counting the crate itself (rule 18 of `docs/PORTING-RULES.md`).
 
-`prove --alone` takes less, in four ways (`tools/bazel/alone.bzl`). It gives the prover 2 threads and not 12. It has the C library give freed
-memory back, which halves what a crate of the kernel needs, in the same processor time. When the prover holds over 70% of the machine's
-memory, it is stopped and started again: it keeps each part that it has checked in a folder of its own, and goes on from there. (For
+`prove --alone` takes less, in four ways (`tools/bazel/alone.bzl`). It gives the prover 3 threads and not 12. It has the C library give freed
+memory back, which halves what a crate of the kernel needs, in the same processor time. When the prover holds over 78% of the machine's
+memory, it is stopped and started again: it keeps each part that it has checked in a folder of its own, and goes on from there. If that
+brings it no further, it goes on with one thread: the last part joins all others, and needs the most at once. It goes on too if the kernel stops the prover. (For
 `solidcore-geometry4`, with 38,000 lines, a run that was stopped once and one that found everything in the folder gave the same theorem as
 each other, byte for byte.) And from the sixth part of the blends up, where a crate's contracts are 2.5 GB, it writes them with one thread.
 
-With all that, beside other work:
+With all that, beside other work, and with the final code:
 
 | Crates | Time each | Memory |
 |---|--:|--:|
-| `solidcore-geometry6`, `7`, `9` and `10`, and `-intersect` | 3 to 7 min | 3 to 6 GB |
-| `solidcore-brep1` to `5` | 6 to 8 min | 6.4 to 7.7 GB |
-| the nine above the kernel, from `-sweep` to `-threads` | 2 to 7 min | 3 to 6 GB |
+| `solidcore-geometry2` to `7`, `9` and `10`, and `-intersect` | 2 to 7 min | 3 to 6 GB |
+| `solidcore-geometry8` | 10 min | 9.8 GB |
+| `solidcore-brep1` to `8` | 5 to 13 min | 6 to 10 GB |
+| `solidcore-kernel` | 1.5 min | 5.5 GB |
+| the nine above the kernel, from `-sweep` to `-threads` | 1 to 8 min | 6 to 11.5 GB |
+| `solidcore-blend1` to `5`, and `-blend` | 4.5 to 7 min | 9 to 12.5 GB |
+| `solidcore-blend6`, `7` and `8` | 54, 20 and 10 min | 12.5 GB |
+| `solidcore-offset1`, `2`, `3` and `-offset` | 22, 60, 10 and 4 min | 11.5 to 13 GB |
+| `solidcore`, `-ssi`, `-step-export` and `-convert` | 4 to 10 min | 10 GB |
+| `solidcore-tess` | 7 min | 12.4 GB |
+| `solidcore-ops1` to `6`, and `-ops` | 5 to 9.5 min | 9 to 12.6 GB |
+| `solidcore-step1`, `2`, `3` and `-step` | 5 to 10 min | up to 12 GB |
+| `step-mesh`, and its main file | 4.5 and 1.5 min | 10 and 1.2 GB |
+
+A run that holds more than this machine has goes on from its parts, so it takes longer and not more. All of the crates one after another take
+about 9 hours. Close other programs first: the largest leave no room for a build.
+
+The last part of `solidcore-offset2` was run by hand. The kernel had stopped the prover in it, which `in_parts.sh` didn't yet take as a reason to go on.
+The commands were Bazel's own, over the parts that its run had checked, and both ended without an error.
 
 `tools/rk prove --trial CRATE` finds the open goals with no proof at its end: 8 s for `rayon`, and longer than the proof for a crate of the
-kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the unit tests. Of the crates that aren't proved yet, the trials of
-`solidcore-geometry8` and of `-blend3` to `5` left nothing open.
+kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the unit tests.
+
+## What a release needs
+
+- `tools/rk proved step_mesh` passes, or the same for another program: each of its crates is proved as it stands. It does. A program's
+  `main.rs` is a crate too, which its rule proves only in the verdict. `prove --alone` takes it as a library of its own, `step_mesh_main` in
+  `apps/step-mesh/BUILD.bazel`. That showed two faults of the program's rule, which the verdict would have met at its end.
+- A verdict on the program as a whole. It joins the theorems of all its crates, and Rattle's threat model names cases that only it rules out,
+  such as a library whose own bounds can't be met. No program over the kernel has one yet. Three smaller ones have, measured beside other work:
+
+  | Program over | Crates | Theorems of ours that it reads | Time | Memory |
+  |---|--:|--:|--:|--:|
+  | `cad-mesh` | 3 | 0.3 GB | 18 s | 2.4 GB |
+  | `solidcore-nurbs` | 9 | 0.8 GB | 40 s | 4.0 GB |
+  | `solidcore-geom` | 15 | 1.7 GB | 76 s | 5.7 GB |
+
+  `step-mesh` stands on 76 crates, counting its library. A theorem holds its crate's contracts, and those of the large crates are 1 to 2.7 GB
+  each. So this way it would need far more memory than this machine has.
+
+`goldens` isn't among what ships. It is the harness that runs solidcore's golden cases, 557,000 lines, so it stays unproved (decision 48).
 
 ## What was in the way
 
@@ -148,7 +182,12 @@ kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the uni
 - *"The codegen interfaces don't describe …"*, where a constant calls another crate's `const fn`. Each Bazel rule now has
   `const_eval = True`.
 - *"The build gives no variable of this name"*, for `env!("CARGO_MANIFEST_DIR")` in tests. Each rule now has a `crate_env`.
-- A thread-local whose drop can't be shown to end (`rayon`): decision 36.
+- A thread-local whose drop can't be shown to end (`rayon`): decision 36. In `solidcore-ops1`, one that held a stop token, which can hold another,
+  now holds a `Weak` to it, and the call that set it keeps the token. The memos that each thread's calls share are in a static, beside a
+  mark of their thread, and go once that thread has ended.
+- A downcast to a type with parameters, `Carried<P>` (`solidcore-ops1`): a proof knows a `TypeId` only of a type without. `Carried` now boxes
+  its data, and the second downcast is to `P`, whose bound says that it is `Any`.
+- A repeated constant whose type may own something, `[const { OnceCell::new() }; N]` (`solidcore-tess`): `std::array::from_fn`.
 - An iterator's own `nth` and `nth_back`, a trait's default method that a closure calls, and `and_then` with a closure that borrows
   (`spade`): each is written another way, listed in `support/spade/README.md`.
 - Lifetimes that rustc infers (`solidcore-geometry8`): in a proof, a trait's method, an impl or a closure knows only the bounds that are written.

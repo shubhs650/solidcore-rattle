@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `edge_contacts` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::edge_contacts::*;
+pub use ::solidcore_ops2::edge_contacts::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

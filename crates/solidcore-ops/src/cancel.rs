@@ -7,6 +7,7 @@ use ::solidcore::methods::*;
 
 
 use std::cell::RefCell;
+use std::sync::{Arc, Weak};
 
 pub use solidcore::kernel::CancelToken;
 

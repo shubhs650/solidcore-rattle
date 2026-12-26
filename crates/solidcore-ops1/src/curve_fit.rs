@@ -20,14 +20,7 @@ use solidcore::nurbs::knots::{clamped_uniform, periodic_uniform, KnotVector, Sid
 use solidcore::topology::edge::create_trimmed_nurbs_curve;
 use solidcore::{SolidError, Vec3};
 use solidcore_record::brep::{check_curve, Budget, Curve, Invalid, Natural, MAX_SPLINE_DEGREE};
-
-use crate::body::Body;
-use crate::curve_knots::{nurb_of, record_of};
 use crate::order::{self, Order};
-use crate::session::{read_body, run, Answer};
-use crate::sweep::{coord_ok, CURVE_MAX_POINTS};
 use crate::{Error, Result};
 
 pub use solidcore_record::curve_query::FitSplineBounds;
-
-impl Answer for FitSplineBounds {}

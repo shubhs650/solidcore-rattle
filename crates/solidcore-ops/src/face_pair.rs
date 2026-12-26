@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `face_pair` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::face_pair::*;
+pub use ::solidcore_ops2::face_pair::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

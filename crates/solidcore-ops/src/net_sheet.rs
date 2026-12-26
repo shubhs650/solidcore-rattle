@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `net_sheet` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops2::net_sheet::*;
+pub use ::solidcore_ops6::net_sheet::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

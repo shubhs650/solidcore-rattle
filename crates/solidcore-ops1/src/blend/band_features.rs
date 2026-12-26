@@ -8,9 +8,9 @@ use ::solidcore::methods::*;
 use solidcore::blend::band_islands::{chord_radius, holds_more, islands_in_band};
 use solidcore::query::api_queries::face_get_boundary_loops;
 use solidcore::topology::{edge, EdgeId};
-
-use crate::body::Body;
-use crate::{Error, Order, PointClass, Result};
+use crate::Error;
+use crate::Order;
+use crate::Result;
 
 /// What a feature inside a round's band is ([`Error::BandFeatureLost`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

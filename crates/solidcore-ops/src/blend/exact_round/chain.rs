@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::exact_round::chain` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops2::blend::exact_round::chain::*;
+pub use ::solidcore_ops5::blend::exact_round::chain::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

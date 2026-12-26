@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve_plane` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::curve_plane::*;
+pub use ::solidcore_ops2::curve_plane::*;
 
 use solidcore::curve::plane_of::plane_of as kernel_plane_of;
 use solidcore::geom::tol::{context_zone_tol_3d, SmallTopoType};

@@ -19,6 +19,6 @@ pub fn edge(order: &Order, i: usize) -> Result<EdgeId> {
 }
 
 /// Record vertex `i`'s kernel vertex; [`Error::Argument`] for an index past the vertices.
-pub(crate) fn vertex(order: &Order, i: usize) -> Result<VertexId> {
+pub fn vertex(order: &Order, i: usize) -> Result<VertexId> {
     order.vertices.get(i).copied().ok_or(Error::Argument)
 }

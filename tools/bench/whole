@@ -2,12 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Times edits of the whole of solidcore: how long Cargo and Rattle take until apps/step-mesh runs with the edit.
 
-    tools/bench/whole [--runs N] [--json FILE]
+    tools/bench/whole [EDIT]... [--runs N] [--json FILE] [--again]
 
 As tools/bench/compile, whose parts it uses, but on all that the program links: the kernel and the crates above it,
 1.5 million lines. Cargo builds the pinned crates as solidcore is laid out, with its kernel in one crate, and Rattle
 the ported ones, where it is cut into 21. Each builds the same source of the program, in a debug build. It takes
-about half an hour, 10 GB of disk and a quiet machine.
+about half an hour, 15 GB of disk and a quiet machine. If a run stops halfway, `--again` goes on with what it built, for
+the edits that are named, and puts its numbers beside those in FILE.
 """
 
 import argparse
@@ -49,7 +50,7 @@ EDITS = {
     "body, solidcore-tess": (
         "solidcore-tess", "src/mesher/size.rs",
         "{ extent * MAX_LEN_FRACTION }",
-        "{ extent * MAX_LEN_FRACTION * 0.5 }",
+        "{ extent * MAX_LEN_FRACTION * 0.05 }",
         True,
     ),
     "body, step-mesh": (
@@ -64,6 +65,8 @@ EDITS = {
 class Cargo(base.Cargo):
     def __init__(self):
         self.folder = BENCH / "cargo"
+        if self.folder.exists():
+            return
         crates = [path.name for path in (SOURCE / "crates").iterdir() if path.name not in ("goldens", "diagnostics", "xtask")]
         for crate in crates:
             shutil.copytree(SOURCE / "crates" / crate, self.folder / "crates" / crate)
@@ -100,6 +103,8 @@ class Cargo(base.Cargo):
 class Rattle(base.Rattle):
     def __init__(self):
         self.folder = BENCH / "rattle"
+        if self.folder.exists():
+            return
         for path in ("crates", "support", "apps"):
             shutil.copytree(ROOT / path, self.folder / path)
         shutil.copytree(ROOT / "tools", self.folder / "tools", ignore=shutil.ignore_patterns("target"))
@@ -149,10 +154,14 @@ def edited(system, name, to_new):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("names", nargs="*", help="edits by their names, such as 'body, kernel'; all without one")
+    parser.add_argument("--again", action="store_true", help="go on with the builds that an earlier run left")
     parser.add_argument("--runs", type=int, default=3, help="edits of each kind, made and taken back by turns")
     parser.add_argument("--json", type=Path)
     options = parser.parse_args()
-    shutil.rmtree(BENCH, ignore_errors=True)
+    names = options.names or list(EDITS)
+    if not options.again:
+        shutil.rmtree(BENCH, ignore_errors=True)
     cargo, rattle = Cargo(), Rattle()
     watching = Watching(rattle)
     times, memory = {}, {}
@@ -162,14 +171,16 @@ def main():
         print(f"{what:24} {who:22} {seconds:9.3f} s", flush=True)
 
     for system in (cargo, rattle):
-        note("cold", system.name, system.build())
+        seconds = system.build()
+        if not options.again:
+            note("cold", system.name, seconds)
     plain = output_of(cargo)
     if output_of(rattle) != plain:
         sys.exit(f"the programs differ:\n{plain}\n{output_of(rattle)}")
 
     # The compiler that is kept running holds memory, so Cargo has the machine to itself first.
     printed = {}
-    for name in EDITS:
+    for name in names:
         for number in range(options.runs):
             edited(cargo, name, number % 2 == 0)
             note(name, cargo.name, cargo.build())
@@ -178,7 +189,7 @@ def main():
             edited(cargo, name, False)
             cargo.build()
     cargo.check()
-    for name in EDITS:
+    for name in names:
         for number in range(options.runs):
             edited(cargo, name, number % 2 == 0)
             note(name, "cargo check", cargo.check())
@@ -191,7 +202,7 @@ def main():
         memory["body, kernel"][cargo.name] = cargo.build(memory=True)
 
     watching.start()
-    for name in EDITS:
+    for name in names:
         for number in range(2 * options.runs):
             edited(rattle, name, number % 2 == 0)
             note(name, rattle.name, rattle.build())
@@ -215,6 +226,9 @@ def main():
         for who, size in row.items():
             print(f"{what:24} {who:22} {size:9.0f}")
     if options.json:
+        if options.again and options.json.exists():
+            before = json.loads(options.json.read_text())
+            times, memory = before["seconds"] | times, before["megabytes"] | memory
         options.json.write_text(json.dumps({"seconds": times, "megabytes": memory}, indent=1) + "\n")
     shutil.rmtree(BENCH)
 

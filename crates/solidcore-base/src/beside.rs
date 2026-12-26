@@ -136,9 +136,9 @@ impl Drop for PoolHeld {
 
 /// How much work a helper has to save to be started (the port's, not solidcore's).
 ///
-/// rayon's pool keeps its threads, and wakes one in a few microseconds. The port's starts a thread for each helper,
-/// which takes about 60, and most calls end sooner than that. The answers don't depend on who works them out.
-pub const WORTH_A_START: std::time::Duration = std::time::Duration::from_micros(200);
+/// A helper wakes some 10 to 30 microseconds after it is asked for, and many calls end sooner than that. The answers
+/// don't depend on who works them out.
+pub const WORTH_A_START: std::time::Duration = std::time::Duration::from_micros(50);
 
 /// The calling thread marked as one of [`work_beside`]'s workers while it takes items, and
 /// put back as it was (`.0`) when dropped, also by a panic.

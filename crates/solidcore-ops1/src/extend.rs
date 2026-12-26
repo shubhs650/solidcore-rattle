@@ -25,8 +25,5 @@ use solidcore::topology::face::{p1 as face_p1, p2 as face_p2, p4 as face_p4};
 use solidcore::topology::{Brep, EdgeId, FaceId};
 use solidcore::{EntityRef, SolidError};
 use solidcore_convert::brep::Order;
-
-use crate::body::{copy_attributes, finish, upward, Body, Expect};
 use crate::error::status;
-use crate::session::{read_body, with_body};
 use crate::{Error, Result};

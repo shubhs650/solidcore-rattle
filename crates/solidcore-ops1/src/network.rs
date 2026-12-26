@@ -16,7 +16,4 @@ use solidcore::nurbs::network::{self as net, sources};
 use solidcore::surface::face_surface::spline_record;
 use solidcore_convert::record_surface;
 use solidcore_record::brep::{Brep as Record, Curve, Surface};
-
-use crate::session::run;
-use crate::surface::{record, sheet, splines, Out};
 use crate::{Error, Result};
