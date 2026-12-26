@@ -122,3 +122,6 @@ Technical choices, newest last, each with its reason. A later entry may replace 
 52. **Every crate is proved in slices** (`sliced = True` in the generated build files). A program's verdict then reads only the parts of each
     proof that the program reaches. For a program over 15 crates that took 1.9 GB and 12 s, not 5.7 GB and 76 s. The price is a proof
     file about half as large again. A sliced crate can only stand on sliced ones, so all of them are, those in `support/` too.
+53. **The joined proof of `step-mesh` is left to a machine with more memory.** One step of it needs over 12.5 GB already for a program that unites a box and a
+    ball, and this machine allows 13.3 GB in all. Neither parts, slices, one thread nor smaller contracts help with that step (`docs/PROOF-STATUS.md`, "What a release
+    needs"). Swap would go around the limit that the machine sets, so it isn't used. Until that proof is there, nothing here is called a safe release.

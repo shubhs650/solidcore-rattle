@@ -132,9 +132,10 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 - 81 of 82 crates are proved as they stand, contracts included: all but `goldens`, the harness of the golden cases, which doesn't ship. `tools/rk proved`
   lists them, by `docs/proofs.json`.
-- **No verdict on a whole program.** A proof covers one crate and assumes the contracts of those below. Rattle joins the proofs of all crates in the
-  program's verdict, and some faults show only there. Programs over 3, 9 and 15 crates have one, and `step-mesh` has 76 crates. Until that has passed, no release is called safe.
-  [What a release needs](docs/PROOF-STATUS.md#what-a-release-needs)
+- **No joined proof of a whole program over the kernel.** A proof covers one crate and assumes the contracts of those below. Rattle joins the proofs of all crates in the
+  program's verdict, and some faults show only there. Programs over 3, 9, 15 and 23 crates have one. The next larger, over 37 crates, needs more than the 13.3 GB that
+  this port's machine allows, and `step-mesh` has 76. Until that has passed, no release is called safe. It takes one command on a machine with more memory:
+  32 GB by estimate, 64 GB to be safe. [What a release needs](docs/PROOF-STATUS.md#what-a-release-needs)
 - The Rust version's own tests have been run for comparison in 27 crates, and pass and fail alike ([report](docs/parity/tests.md)).
   `threads::tests::hostile::catalogue` fails in both, through a time limit of its own, on a busy machine. Only those of `goldens` are still to be run.
 - 31 places in the libraries catch a panic. None uses one as a way out of a calculation: 9 put state back and raise it again, and
@@ -143,6 +144,6 @@ halfway between two decimals, an `f32` that is out of range or rounded twice, an
 
 ## Next
 
-1. A verdict on `step-mesh`: smaller contracts for the parts of the cut crates, and slices, so that a verdict takes only what a program reaches.
-2. All proofs once more with that, and then the verdict itself.
+1. The joined proof of the STEP tool, `tools/rk prove --joined step-mesh`, on a machine with 32 GB or more. The first run proves all crates too, which takes about 8 hours.
+2. If builds started afresh should be faster: let `step-mesh` stand on the 45 or so crates that it uses, not on 76. A program over the kernel alone takes 30 % less.
 3. Solidcore's own tests of `goldens` in both versions: `tools/parity/tests goldens`. Its build takes 7 GB.
