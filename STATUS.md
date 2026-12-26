@@ -60,7 +60,7 @@ processes in its place.
 
 | Goal | Result | Command |
 |---|---|---|
-| A fast loop on the whole kernel | an edit in the kernel is in the STEP tool after 1.1 s with Rattle kept running, and after 12 s started afresh. Cargo takes 68 s. [Numbers](docs/BENCHMARKS.md) | `tools/bench/whole` |
+| A fast loop on the whole kernel | with Rattle kept running, an edit in the body of a kernel function is in the STEP tool after 0.03 s, and one in a signature after 1.2 s. Started afresh, it takes 15 s. Cargo takes 68 to 71 s. [Numbers](docs/BENCHMARKS.md) | `tools/bench/whole` |
 | Optimised run time within 1.5 times Rust's on a fixed set | reached: 1.14 times on average by medians, from 1.01 to 1.32, and 1.17 by the fastest runs, from 1.08 to 1.29. [Numbers](docs/BENCHMARKS.md) | `tools/bench/run` |
 | `docs/MAINTAINING.md`, with how to take upstream changes | written, and tried on a later commit of solidcore | |
 | Contracts where they matter most | done for intervals, exact predicates, knots, topology and evaluation error bounds. [What they say, and what has none](docs/PROOF-STATUS.md) | `tools/rk prove --alone CRATE` |

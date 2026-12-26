@@ -2,13 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Times edits of the whole of solidcore: how long Cargo and Rattle take until apps/step-mesh runs with the edit.
 
-    tools/bench/whole [EDIT]... [--runs N] [--json FILE] [--again]
+    tools/bench/whole [EDIT]... [--runs N] [--json FILE] [--again] [--rattle]
 
 As tools/bench/compile, whose parts it uses, but on all that the program links: the kernel and the crates above it,
 1.5 million lines. Cargo builds the pinned crates as solidcore is laid out, with its kernel in one crate, and Rattle
 the ported ones, where it is cut into 21. Each builds the same source of the program, in a debug build. It takes
 about half an hour, 15 GB of disk and a quiet machine. If a run stops halfway, `--again` goes on with what it built, for
-the edits that are named, and puts its numbers beside those in FILE.
+the edits that are named, and puts its numbers beside those in FILE. `--rattle` times Rattle alone, which takes 9 minutes
+and 2 GB, and leaves Cargo's numbers in FILE as they are.
 """
 
 import argparse
@@ -156,13 +157,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("names", nargs="*", help="edits by their names, such as 'body, kernel'; all without one")
     parser.add_argument("--again", action="store_true", help="go on with the builds that an earlier run left")
+    parser.add_argument("--rattle", action="store_true", help="time Rattle alone, and keep the numbers of Cargo that FILE has")
     parser.add_argument("--runs", type=int, default=3, help="edits of each kind, made and taken back by turns")
     parser.add_argument("--json", type=Path)
     options = parser.parse_args()
     names = options.names or list(EDITS)
     if not options.again:
         shutil.rmtree(BENCH, ignore_errors=True)
-    cargo, rattle = Cargo(), Rattle()
+    cargo, rattle = None if options.rattle else Cargo(), Rattle()
     watching = Watching(rattle)
     times, memory = {}, {}
 
@@ -170,49 +172,56 @@ def main():
         times.setdefault(what, {}).setdefault(who, []).append(seconds)
         print(f"{what:24} {who:22} {seconds:9.3f} s", flush=True)
 
-    for system in (cargo, rattle):
+    systems = [system for system in (cargo, rattle) if system]
+    for system in systems:
         seconds = system.build()
         if not options.again:
             note("cold", system.name, seconds)
-    plain = output_of(cargo)
-    if output_of(rattle) != plain:
-        sys.exit(f"the programs differ:\n{plain}\n{output_of(rattle)}")
+    plain = output_of(rattle)
+    if any(output_of(system) != plain for system in systems):
+        sys.exit("the programs differ:\n" + "\n".join(output_of(system) for system in systems))
+
+    # What a program prints with each edit and without it. Both versions must agree.
+    printed = {}
+
+    def look(system, name, new):
+        output = output_of(system)
+        if printed.setdefault((name, new), output) != output or (output != plain) != (EDITS[name][4] and new):
+            sys.exit(f"after `{name}` {system.name} makes a program that prints:\n{output}\nand not:\n{printed[name, new]}")
 
     # The compiler that is kept running holds memory, so Cargo has the machine to itself first.
-    printed = {}
-    for name in names:
-        for number in range(options.runs):
-            edited(cargo, name, number % 2 == 0)
-            note(name, cargo.name, cargo.build())
-            printed[name, number % 2] = output_of(cargo)
-        if number % 2 == 0:
-            edited(cargo, name, False)
-            cargo.build()
-    cargo.check()
-    for name in names:
-        for number in range(options.runs):
-            edited(cargo, name, number % 2 == 0)
-            note(name, "cargo check", cargo.check())
-        if number % 2 == 0:
-            edited(cargo, name, False)
-            cargo.check()
     memory["body, kernel"] = {}
-    for to_new in (True, False):
-        edited(cargo, "body, kernel", to_new)
-        memory["body, kernel"][cargo.name] = cargo.build(memory=True)
+    if cargo:
+        for name in names:
+            for number in range(options.runs):
+                edited(cargo, name, number % 2 == 0)
+                note(name, cargo.name, cargo.build())
+                look(cargo, name, number % 2 == 0)
+            if number % 2 == 0:
+                edited(cargo, name, False)
+                cargo.build()
+        cargo.check()
+        for name in names:
+            for number in range(options.runs):
+                edited(cargo, name, number % 2 == 0)
+                note(name, "cargo check", cargo.check())
+            if number % 2 == 0:
+                edited(cargo, name, False)
+                cargo.check()
+        for to_new in (True, False):
+            edited(cargo, "body, kernel", to_new)
+            memory["body, kernel"][cargo.name] = cargo.build(memory=True)
 
-    watching.start()
-    for name in names:
-        for number in range(2 * options.runs):
-            edited(rattle, name, number % 2 == 0)
-            note(name, rattle.name, rattle.build())
-            results = [printed[name, number % 2], output_of(rattle)]
-            # So that the executable is known to come from this build
-            rattle.program().unlink()
-            note(name, watching.name, watching.build())
-            results.append(output_of(watching))
-            if len(set(results)) != 1 or (results[0] != plain) != (EDITS[name][4] and number % 2 == 0):
-                sys.exit(f"after `{name}` the programs print:\n" + "\n".join(results))
+    for system in (rattle, watching):
+        # Kept running, the compiler changes the executable that it wrote before, as it does in daily work. So nothing else may
+        # write that one in between.
+        if system is watching:
+            watching.start()
+        for name in names:
+            for number in range(2 * options.runs):
+                edited(system, name, number % 2 == 0)
+                note(name, system.name, system.build())
+                look(system, name, number % 2 == 0)
     memory["body, kernel"][watching.name] = watching.memory()
     watching.stop()
     memory["body, kernel"][rattle.name] = rattle.build(memory=True)
@@ -226,9 +235,10 @@ def main():
         for who, size in row.items():
             print(f"{what:24} {who:22} {size:9.0f}")
     if options.json:
-        if options.again and options.json.exists():
+        if (options.again or options.rattle) and options.json.exists():
             before = json.loads(options.json.read_text())
-            times, memory = before["seconds"] | times, before["megabytes"] | memory
+            times, memory = ({what: old.get(what, {}) | new.get(what, {}) for what in old | new}
+                             for old, new in ((before["seconds"], times), (before["megabytes"], memory)))
         options.json.write_text(json.dumps({"seconds": times, "megabytes": memory}, indent=1) + "\n")
     shutil.rmtree(BENCH)
 
