@@ -110,6 +110,14 @@ class Graph:
             raise Failure(f"graph.json has no crate {name}")
         return name, binary
 
+    def program(self, package, binary):
+        """The crate of a binary: its name, its root file, the crates that it uses, and its options."""
+        info = self.crates[package]
+        # A binary may have its library's name, but two crates of one program can't share theirs.
+        crate = f"{binary}_main" if binary == package and info["root"] else binary
+        deps = info["deps"] + ([package] if info["root"] else [])
+        return crate, ROOT / info["folder"] / info["binaries"][binary], deps, self.options(package, crate, for_tests=False)
+
     def binaries(self, names):
         return [(name, binary) for name in names for binary in self.crates[name]["binaries"]]
 
@@ -238,6 +246,11 @@ class Steps:
             return_exceptions=False,
         )
 
+    async def checked_binary(self, package, binary, bodies):
+        crate, root, deps, options = self.graph.program(package, binary)
+        await asyncio.gather(*[self.checked_interface(dep, bodies) for dep in deps])
+        await asyncio.gather(*self.halves(f"{package}.bin.{binary}", crate, root, deps, options, self.sources(package), False))
+
     async def refused(self, package, path):
         """Whether the compiler refuses an example that must not compile."""
         info = self.graph.crates[package]
@@ -284,14 +297,9 @@ class Steps:
     async def binary(self, package, binary):
         """Links a binary from the objects of its crates. An edit then costs the optimiser that crate again, and
         those that take code from it, where `rattle build -O3` optimises every crate each time, all in one process."""
-        info = self.graph.crates[package]
-        # A binary may have its library's name, but two crates of one program can't share theirs.
-        crate = f"{binary}_main" if binary == package and info["root"] else binary
-        deps = info["deps"] + ([package] if info["root"] else [])
+        crate, root, deps, options = self.graph.program(package, binary)
         below = self.graph.closure(deps)
         output = f"{package}.bin.{binary}"
-        root = ROOT / info["folder"] / info["binaries"][binary]
-        options = self.graph.options(package, crate, for_tests=False)
         await self.compiled(output, crate, root, deps, options, self.sources(package), False)
         await asyncio.gather(self.object(output, crate, LIBRARY + below), *[self.library_object(name) for name in below])
         objects = [self.object_file(name) for name in [*LIBRARY, *below, output]]
@@ -533,6 +541,7 @@ async def check(graph, options):
     start = time.monotonic()
     bodies = []
     wanted = [steps.checked_interface(name, bodies) for name in names if graph.crates[name]["root"]]
+    wanted += [steps.checked_binary(name, binary, bodies) for name, binary in graph.binaries(names)]
     if options.tests:
         wanted += [steps.checked_tests(name, None, bodies) for name in names if graph.crates[name]["root"]]
         wanted += [steps.checked_tests(name, test, bodies) for name in names for test in graph.crates[name]["tests"]]
@@ -749,18 +758,14 @@ def build_command(graph, name, binary, options):
     if options.optimize:
         words += ["-O3"]
     words += [f"{it}={HOME}/bazel-bin/library/{it}/{it}.rti" for it in LIBRARY]
-    # A binary may have its library's name, but two crates of one program can't share theirs.
-    crate = f"{binary}_main" if binary == name and info["root"] else binary
+    crate, root, deps, own = graph.program(name, binary)
     if not info["root"]:
         libraries = libraries[:-1]
     for it in libraries:
         crates = graph.crates[it]
         words += [",".join([f"{it}={ROOT / crates['folder'] / crates['root']}", "core", "std", *crates["deps"]])]
         words += graph.options(it, for_tests=False)
-    root = ROOT / info["folder"] / info["binaries"][binary]
-    deps = info["deps"] + ([name] if info["root"] else [])
-    words += [",".join([f"{crate}={root}", "core", "std", *deps])]
-    words += graph.options(name, crate, for_tests=False)
+    words += [",".join([f"{crate}={root}", "core", "std", *deps]), *own]
     output = built_binary(binary, options.optimize)
     return output, words + ["--crate-name", crate, "--output", output]
 
