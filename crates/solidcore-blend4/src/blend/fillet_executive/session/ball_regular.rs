@@ -40,7 +40,8 @@
 
 // the fork's NaN-safe tests (`!(a > b)`) are kept as written
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
-pub use ::solidcore_blend3::blend::fillet_executive::session::ball_regular::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::ball_regular::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::ball_regular::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

@@ -9,7 +9,7 @@ use ::solidcore::methods::*;
 
 
 use solidcore::eval::query as k;
-pub use solidcore::eval::query::AxialExtent;
+pub(crate) use solidcore::eval::query::AxialExtent;
 use solidcore_convert::{record_vec3, vec3};
 use solidcore_record::brep::{Brep, Loop, Shell};
 use solidcore_record::Vec3;

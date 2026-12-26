@@ -57,7 +57,7 @@
 //!   `ComputePointValues` calls itself only without a previous point, which does not
 //!   recurse again (depth at most 1); the Brent loop of `LocalPointSolve` stops after
 //!   101 iterations as upstream.
-pub use ::solidcore_geometry4::intersect::surface_silhouette::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_silhouette::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::CurvePropertyType;

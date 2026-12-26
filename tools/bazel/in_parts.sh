@@ -36,7 +36,11 @@ while :; do
   wait $step
   code=$?
   # 137 without a limit of ours passed is the kernel's doing: other programs took what was left.
-  [ -n "$stopped" ] || ((code == 137)) || exit $code
+  if [ -z "$stopped" ] && ((code != 137)); then
+    # Nothing reads the parts once the theorem is done, and they take more room than it does.
+    ((code == 0)) && find "$folder" -mindepth 1 -delete
+    exit $code
+  fi
   parts=$(ls "$folder" | wc -l)
   if ((parts <= before)); then
     [ -n "$stopped" ] || [ "${!threads}" != 1 ] || exit $code

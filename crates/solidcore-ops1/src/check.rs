@@ -16,7 +16,7 @@ use solidcore::topology::brep::validation::{
 };
 
 /// What a check holds the tolerance pass to: [`ValidityScope::Stitched`] for a body a stitch produced.
-pub use solidcore::topology::brep::validation::ValidityScope;
+pub(crate) use solidcore::topology::brep::validation::ValidityScope;
 use solidcore::topology::edgeuse::p1::blend_gap_samples;
 use solidcore::topology::proto_topology::p1::CopyBrepMap;
 use solidcore::topology::Brep;

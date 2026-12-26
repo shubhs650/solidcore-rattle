@@ -24,7 +24,8 @@
 //! degrees.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry7::surface::from_parameters::*;
+pub(crate) use ::solidcore_geometry5::surface::from_parameters::*;
+pub(crate) use ::solidcore_geometry7::surface::from_parameters::*;
 use crate::methods::*;
 
 use crate::error::surface::SurfaceFailure;

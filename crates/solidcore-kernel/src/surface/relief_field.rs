@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::relief_field` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::surface::relief_field::*;
 pub use ::solidcore_geometry7::surface::relief_field::*;
 
 use crate::error::{Result, SolidError};

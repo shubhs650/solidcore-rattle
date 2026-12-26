@@ -26,7 +26,7 @@
 //!
 //! Each changes the body it is given, as the kernel does; a refused or failed one leaves it as
 //! it came in ([`crate::session`]'s edit wrapper).
-pub use ::solidcore_ops2::offset::*;
+pub(crate) use ::solidcore_ops2::offset::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

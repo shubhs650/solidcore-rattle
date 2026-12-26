@@ -30,3 +30,10 @@ use ::solidcore::methods::*;
 
 #[cfg(test)]
 pub(crate) use counts::{count_shell_sign, shell_signs_certified};
+
+pub mod form {
+    pub use ::solidcore_step1::kernel::form::*;
+    pub(crate) use solidcore::eval::form::MAX_WOUND_QUARTERS;
+    pub(crate) use solidcore::eval::form::angle;
+    pub(crate) use solidcore::eval::form::param;
+}

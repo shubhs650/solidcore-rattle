@@ -1,6 +1,13 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::brep` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::query::brep::*;
+pub use ::solidcore_geometry4::query::brep::*;
+pub use ::solidcore_geometry6::query::brep::*;
+pub use ::solidcore_brep1::query::brep::*;
+pub use ::solidcore_brep2::query::brep::*;
+pub use ::solidcore_brep3::query::brep::*;
+pub use ::solidcore_brep5::query::brep::*;
 pub use ::solidcore_brep6::query::brep::*;
 
 pub mod ray;

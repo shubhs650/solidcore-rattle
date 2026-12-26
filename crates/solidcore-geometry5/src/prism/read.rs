@@ -28,7 +28,7 @@
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)]pub use ::solidcore_geometry4::prism::read::*;
+#![allow(clippy::neg_cmp_op_on_partial_ord)]pub(crate) use ::solidcore_geometry4::prism::read::*;
  // NaN-refusing tests, kept as written
 
 use crate::math::det;

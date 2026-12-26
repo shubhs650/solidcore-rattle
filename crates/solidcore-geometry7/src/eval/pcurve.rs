@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::pcurve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry3::eval::pcurve::*;
+pub(crate) use ::solidcore_base::eval::pcurve::*;
+pub(crate) use ::solidcore_geom::eval::pcurve::*;
+pub(crate) use ::solidcore_geometry3::eval::pcurve::*;
 use super::boundary_reparam::reparametrised;
 use super::spline::{EvalSurface, Nurbs};
 use super::uv::{self, Domain};
@@ -78,11 +80,11 @@ pub fn loop_is_clockwise(
 use solidcore_nurbs::knot_cut::MAX_KNOTS;
 
 /// The knot span of a parameter (moved to the neutral `solidcore-nurbs`, re-exported here).
-pub use solidcore_nurbs::find_span;
+pub(crate) use solidcore_nurbs::find_span;
 
 /// Boehm insertion and the exact cut (moved to the neutral `solidcore-nurbs`, re-exported here).
-pub use solidcore_nurbs::knot_cut::insert_guide_knot;
+pub(crate) use solidcore_nurbs::knot_cut::insert_guide_knot;
 #[cfg(feature = "test-support")]
 use solidcore_nurbs::knot_cut::insert_knot;
-pub use solidcore_nurbs::knot_cut::{drop_unsupported_knots, segment};
+pub(crate) use solidcore_nurbs::knot_cut::{drop_unsupported_knots, segment};
 use solidcore_nurbs::knot_cut::{segment_data, SegmentError};

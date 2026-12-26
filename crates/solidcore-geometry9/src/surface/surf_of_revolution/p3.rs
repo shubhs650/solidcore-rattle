@@ -76,7 +76,10 @@
 //!   (its closed interval's two ends being one point), so a torus touching a coaxial
 //!   cylinder along its outer equator gives one tangent circle there in either order, not
 //!   two on top of each other.
-pub use ::solidcore_geometry8::surface::surf_of_revolution::p3::*;
+pub(crate) use ::solidcore_geometry4::surface::surf_of_revolution::p3::*;
+pub(crate) use ::solidcore_geometry6::surface::surf_of_revolution::p3::*;
+pub(crate) use ::solidcore_geometry7::surface::surf_of_revolution::p3::*;
+pub(crate) use ::solidcore_geometry8::surface::surf_of_revolution::p3::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;

@@ -1,6 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::curve_surface_gap` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::query::curve_surface_gap::*;
+pub use ::solidcore_geometry5::query::curve_surface_gap::*;
+pub use ::solidcore_geometry6::query::curve_surface_gap::*;
+pub use ::solidcore_geometry7::query::curve_surface_gap::*;
+pub use ::solidcore_geometry8::query::curve_surface_gap::*;
+pub use ::solidcore_brep1::query::curve_surface_gap::*;
 pub use ::solidcore_brep2::query::curve_surface_gap::*;
 
 use crate::math::det;

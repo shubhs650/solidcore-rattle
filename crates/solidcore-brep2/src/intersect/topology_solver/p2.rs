@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::topology_solver::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep1::intersect::topology_solver::p2::*;
+pub(crate) use ::solidcore_brep1::intersect::topology_solver::p2::*;
 
 use super::p1::TopologyObjects;
 use super::p1;

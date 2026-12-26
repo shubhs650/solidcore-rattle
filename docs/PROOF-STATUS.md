@@ -122,36 +122,37 @@ Measured on 4 cores and 15 GB, beside other work, so the times are upper bounds:
 Memory grows with the crate and with those below it: the usual rule takes 9 GB for the 40,000 lines of `solidcore-geometry2`. That is why the
 kernel's two largest layers are cut into 18 crates, `solidcore-blend` into nine, `-offset` into four, `-ops` into seven and `-step` into four, counting the crate itself (rule 18 of `docs/PORTING-RULES.md`).
 
-`prove --alone` takes less, in four ways (`tools/bazel/alone.bzl`). It gives the prover 3 threads and not 12. It has the C library give freed
+`prove --alone` takes less, in three ways (`tools/bazel/alone.bzl`). It gives the prover 3 threads and not 12. It has the C library give freed
 memory back, which halves what a crate of the kernel needs, in the same processor time. When the prover holds over 78% of the machine's
 memory, it is stopped and started again: it keeps each part that it has checked in a folder of its own, and goes on from there. If that
 brings it no further, it goes on with one thread: the last part joins all others, and needs the most at once. It goes on too if the kernel stops the prover. (For
 `solidcore-geometry4`, with 38,000 lines, a run that was stopped once and one that found everything in the folder gave the same theorem as
-each other, byte for byte.) And from the sixth part of the blends up, where a crate's contracts are 2.5 GB, it writes them with one thread.
+each other, byte for byte.)
 
 With all that, beside other work, and with the final code:
 
 | Crates | Time each | Memory |
 |---|--:|--:|
-| `solidcore-geometry2` to `7`, `9` and `10`, and `-intersect` | 2 to 7 min | 3 to 6 GB |
-| `solidcore-geometry8` | 10 min | 9.8 GB |
-| `solidcore-brep1` to `8` | 5 to 13 min | 6 to 10 GB |
-| `solidcore-kernel` | 1.5 min | 5.5 GB |
-| the nine above the kernel, from `-sweep` to `-threads` | 1 to 8 min | 6 to 11.5 GB |
-| `solidcore-blend1` to `5`, and `-blend` | 4.5 to 7 min | 9 to 12.5 GB |
-| `solidcore-blend6`, `7` and `8` | 54, 20 and 10 min | 12.5 GB |
-| `solidcore-offset1`, `2`, `3` and `-offset` | 22, 60, 10 and 4 min | 11.5 to 13 GB |
-| `solidcore`, `-ssi`, `-step-export` and `-convert` | 4 to 10 min | 10 GB |
-| `solidcore-tess` | 7 min | 12.4 GB |
-| `solidcore-ops1` to `6`, and `-ops` | 5 to 9.5 min | 9 to 12.6 GB |
-| `solidcore-step1`, `2`, `3` and `-step` | 5 to 10 min | up to 12 GB |
-| `step-mesh`, and its main file | 4.5 and 1.5 min | 10 and 1.2 GB |
+| `solidcore-geometry1` to `7`, `9` and `10`, and `-intersect` | 3 to 10 min | 4 to 8 GB |
+| `solidcore-geometry8` | 10 min | 9.9 GB |
+| `solidcore-brep1` to `8` | 4 to 11 min | 5 to 9.5 GB |
+| `solidcore-kernel` | 2.5 min | 7.9 GB |
+| `solidcore-sweep` | 8 min | 11.7 GB |
+| the other eight that stand on the kernel, from `-deform` to `-threads` | 1 to 3.5 min | 6 to 9.5 GB |
+| `solidcore-blend1` to `5`, `7`, `8` and `-blend` | 2.5 to 7 min | 9 to 12 GB |
+| `solidcore-blend6` | 18 min | 10.5 GB |
+| `solidcore-offset1`, `2`, `3` and `-offset` | 11, 20, 4 and 2 min | 9 to 12.7 GB |
+| `solidcore` | 4 min | 12.2 GB |
+| `solidcore-record`, `-convert`, `-ssi` and `-step-export` | 1.5 to 3.5 min | 3.4 to 11 GB |
+| `solidcore-ops1` to `6`, and `-ops` | 2 to 12.5 min | 10.5 to 12 GB |
+| `solidcore-step1`, `2`, `3` and `-step` | 2 to 5 min | 10 to 12 GB |
+| `solidcore-tess` | 12 min | 12 GB |
+| `step-mesh`, and its main file | 2.5 and 0.7 min | 10 and 1.2 GB |
 
-A run that holds more than this machine has goes on from its parts, so it takes longer and not more. All of the crates one after another take
-about 9 hours. Close other programs first: the largest leave no room for a build.
-
-The last part of `solidcore-offset2` was run by hand. The kernel had stopped the prover in it, which `in_parts.sh` didn't yet take as a reason to go on.
-The commands were Bazel's own, over the parts that its run had checked, and both ended without an error.
+A run that holds more than this machine has goes on from its parts, so it takes longer and not more. The contracts are written by the usual rule, with 12
+threads, and that of `solidcore` needs the 12.2 GB. All of the crates one after another take about 6 hours. Close other programs first: the largest leave no
+room for a build. Twice the session's own programs were stopped while `solidcore-offset2` held 12.5 GB, so from there on a proof was stopped at 11.8 GB while it had
+more than one thread, and went on from its parts. That costs `solidcore-tess` and `-ops5` about 5 minutes each.
 
 `tools/rk prove --trial CRATE` finds the open goals with no proof at its end: 8 s for `rayon`, and longer than the proof for a crate of the
 kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the unit tests.
@@ -161,17 +162,31 @@ kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the uni
 - `tools/rk proved step_mesh` passes, or the same for another program: each of its crates is proved as it stands. It does. A program's
   `main.rs` is a crate too, which its rule proves only in the verdict. `prove --alone` takes it as a library of its own, `step_mesh_main` in
   `apps/step-mesh/BUILD.bazel`. That showed two faults of the program's rule, which the verdict would have met at its end.
-- A verdict on the program as a whole. It joins the theorems of all its crates, and Rattle's threat model names cases that only it rules out,
-  such as a library whose own bounds can't be met. No program over the kernel has one yet. Three smaller ones have, measured beside other work:
+- A verdict on the program as a whole: `tools/rk prove --joined step-mesh`. It joins the theorems of all its crates, and Rattle's threat model names cases
+  that only it rules out, such as a library whose own bounds can't be met. `docs/proofs.json` notes it, and `tools/rk proved` fails without it.
+  **No program over the whole kernel has one yet, because 13.3 GB, what the machine of this port allows, isn't enough.**
 
-  | Program over | Crates | Theorems of ours that it reads | Time | Memory |
+  Two things keep a verdict small. Every crate is proved in slices (`sliced = True`), so a verdict reads only the items that the program reaches. And the
+  parts of a cut crate show only what is their own (rule 18), so a theorem no longer holds the contracts of all that is below it. Measured beside other work:
+
+  | Program over | Crates | Time | Memory | The same without slices |
   |---|--:|--:|--:|--:|
-  | `cad-mesh` | 3 | 0.3 GB | 18 s | 2.4 GB |
-  | `solidcore-nurbs` | 9 | 0.8 GB | 40 s | 4.0 GB |
-  | `solidcore-geom` | 15 | 1.7 GB | 76 s | 5.7 GB |
+  | `cad-mesh` | 3 | 10 s | 1.0 GB | 18 s, 2.4 GB |
+  | `solidcore-nurbs` | 9 | 12 s | 1.2 GB | 40 s, 4.0 GB |
+  | `solidcore-geom` | 15 | 12 s | 1.6 GB | 76 s, 5.7 GB |
+  | `solidcore-geometry8`: the nearest point on a surface, which reaches most of the geometry | 23 | 4.6 min | 12.2 GB | |
+  | `solidcore-kernel`: a box and a ball united | 37 | | over 12.5 GB | |
 
-  `step-mesh` stands on 76 crates, counting its library. A theorem holds its crate's contracts, and those of the large crates are 1 to 2.7 GB
-  each. So this way it would need far more memory than this machine has.
+  The third takes about 10 min and 11.2 GB with one thread. `prove --joined` uses one thread, and starts the step again from the parts that it has checked when it
+  holds too much. That doesn't help the last one, because a single part needs more than that: the join of `solidcore-brep1`. The join of a crate looks through all that
+  the program reaches in the crates below it, so those of the seven crates above need more still.
+
+  Two steps say what `step-mesh` will take, with its 76 crates. Reading the theorems takes 14 times the size of their code, which is 9.2 GB for the 37 crates, and
+  would be about 20 GB for the 76. For the largest join there is no such rule yet. So 32 GB may do and 64 GB is the safer choice, but neither has been tried. On such a machine,
+  `tools/rk prove --joined step-mesh` does it all: it proves the crates that its cache doesn't have, and then joins them.
+
+  What else was looked at: without slices a verdict holds the whole code of all crates three times over. More threads need more memory. And the STEP tool uses nothing of about
+  30 of its 76 crates, the blends and sweeps among them, which `solidcore` and `solidcore-ops` bring in. Leaving them out would lower what the reading takes, not the joins.
 
 `goldens` isn't among what ships. It is the harness that runs solidcore's golden cases, 557,000 lines, so it stays unproved (decision 48).
 

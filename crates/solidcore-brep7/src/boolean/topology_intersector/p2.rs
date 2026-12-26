@@ -139,7 +139,10 @@
 //!   is combined into the first (`combine_images_of_one_vertex`). Upstream's `Relate` failed
 //!   there and its status was dropped, leaving the second image without a mate.
 //! - **Recursion.** None.
-pub use ::solidcore_brep6::boolean::topology_intersector::p2::*;
+pub(crate) use ::solidcore_brep3::boolean::topology_intersector::p2::*;
+pub(crate) use ::solidcore_brep4::boolean::topology_intersector::p2::*;
+pub(crate) use ::solidcore_brep5::boolean::topology_intersector::p2::*;
+pub(crate) use ::solidcore_brep6::boolean::topology_intersector::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{Curve, CurveKind};

@@ -2,6 +2,10 @@
 //! What `sweep` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::nonminimal_bool)]
 
+pub use ::solidcore_ops1::sweep::*;
+pub use ::solidcore_ops2::sweep::*;
+pub use ::solidcore_ops3::sweep::*;
+pub use ::solidcore_ops4::sweep::*;
 pub use ::solidcore_ops6::sweep::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
@@ -82,6 +86,11 @@ use crate::error::status;
 use crate::order::{self, Order};
 use crate::session::{read_body, run, with_body};
 use crate::{Error, Result};
+pub mod railed {
+    pub use ::solidcore_ops1::sweep::railed::*;
+    pub use ::solidcore_ops4::sweep::railed::*;
+    pub use solidcore::sweep::loft_rails::Tolerance;
+}
 pub mod record;
 
 /// A point of a loft section as given: its piece (a [`LoftSection::segs`] index) and the

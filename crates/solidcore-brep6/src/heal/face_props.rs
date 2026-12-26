@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::face_props` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep3::heal::face_props::*;
+pub(crate) use ::solidcore_base::heal::face_props::*;
+pub(crate) use ::solidcore_brep1::heal::face_props::*;
+pub(crate) use ::solidcore_brep3::heal::face_props::*;
 use crate::methods::*;
 
 use crate::error::heal::HealFailure;
@@ -31,7 +33,7 @@ use crate::topology::{
 
 /// `SM_ERR_NOTYET_HEAL_FACE` (`SmMessages.h`): a face with a problem the healer does
 /// not support yet.
-pub use crate::error::SM_ERR_NOTYET_HEAL_FACE;
+pub(crate) use crate::error::SM_ERR_NOTYET_HEAL_FACE;
 
 /// `m_pFace->HasSeamProblem(*m_pCrvClassU, *m_pCrvClassV, crossed, missing, nearMiss,
 /// FALSE, &m_bClosedU, &m_bClosedV, this)` for the callers of

@@ -6,7 +6,7 @@
 //! Deviations: the status and the solution are one return value ([`QpOutcome`]); the fork's
 //! `*pbProven` is its field. `std::partial_sort` of the violated rows is a full sort of the
 //! pairs `(slack, row)`, a total order on distinct rows, so the rows taken are the same.
-pub use ::solidcore_geometry4::blend::blend_setback::qp::*;
+pub(crate) use ::solidcore_geometry4::blend::blend_setback::qp::*;
 
 use super::{el, el_mut, past_table, smax, smin};
 use crate::error::Result;

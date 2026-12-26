@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve_cache` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::curve::curve_cache::*;
+pub(crate) use ::solidcore_geom::curve::curve_cache::*;
+pub(crate) use ::solidcore_geometry4::curve::curve_cache::*;
 
 use crate::curve::curve::knots_ignoring_status;
 use crate::curve::curve::p2::at;

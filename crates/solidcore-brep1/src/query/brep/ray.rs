@@ -18,7 +18,8 @@
 //! current trims, or the classification is `SolidError::FaceTrimsUnavailable`
 //! (upstream skips the trims then; WR-732); so is one meeting a face whose loops are
 //! open mid-edit.
-pub use ::solidcore_geometry6::query::brep::ray::*;
+pub(crate) use ::solidcore_geometry4::query::brep::ray::*;
+pub(crate) use ::solidcore_geometry6::query::brep::ray::*;
 use crate::methods::*;
 
 

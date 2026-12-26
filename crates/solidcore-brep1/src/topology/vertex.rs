@@ -105,7 +105,10 @@
 //!   `IsComplexCornerMember`, `RefineGeometry`, `FindAndRemoveVertexuseByEdge`,
 //!   `GetMemoryUsed`, `AssertValid`, the graphics and the `Dump`s are not part of this
 //!   unit.
-pub use ::solidcore_geometry8::topology::vertex::*;
+pub(crate) use ::solidcore_geometry3::topology::vertex::*;
+pub(crate) use ::solidcore_geometry4::topology::vertex::*;
+pub(crate) use ::solidcore_geometry6::topology::vertex::*;
+pub(crate) use ::solidcore_geometry8::topology::vertex::*;
 use crate::methods::*;
 
 pub mod corner;

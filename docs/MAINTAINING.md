@@ -40,6 +40,7 @@ may need another place, which `port generate` or `tools/rk check` shows: make th
 | STEP, meshing, `apps/step-mesh` | `tools/parity/steps`; before a release also `tools/parity/exports` |
 | `support/spade`, `support/unstable`, `support/libm` | `tools/parity/triangulations`, `tools/parity/sorts`, their tests |
 | a crate that is listed as memory-safe | `tools/rk prove --alone CRATE`, and update `docs/PROOF-STATUS.md`. If its contracts or public types changed, each crate above it too |
+| anything that ships, before a release | `tools/rk prove --joined step-mesh`, which proves what has changed and joins all into the program's verdict. It needs a machine with 32 GB or more: [what a release needs](PROOF-STATUS.md#what-a-release-needs) |
 | what builds cost | `tools/bench/compile`, `tools/bench/whole`, on a quiet machine |
 | what programs cost, against Rust | `tools/bench/run`, on a quiet machine |
 
@@ -71,7 +72,7 @@ If upstream changes such a function, its goals change too, and the trial shows w
    README in the toolchain lists what it refuses and the way round it.
 5. Run the tests and all comparisons. The Rust version is built from the same new commit, so it stays the reference. Upstream's
    golden numbers may have changed, which is fine as long as both versions agree.
-6. Prove the changed crates again.
+6. Prove the changed crates again, and join them: `tools/rk prove --joined step-mesh`.
 7. Update the counts in `STATUS.md`.
 
 ### What one move cost in a rehearsal

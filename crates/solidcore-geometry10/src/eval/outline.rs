@@ -33,7 +33,7 @@
 
 // A comparison that is not true takes the refusing branch, so a NaN is refused too.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
-pub use ::solidcore_geometry2::eval::outline::*;
+pub(crate) use ::solidcore_geometry2::eval::outline::*;
 
 
 use super::query::Query;

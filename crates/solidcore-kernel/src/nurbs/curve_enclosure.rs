@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::curve_enclosure` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::nurbs::curve_enclosure::*;
+pub use ::solidcore_geometry2::nurbs::curve_enclosure::*;
 pub use ::solidcore_geometry3::nurbs::curve_enclosure::*;
 
 use crate::blend::fillet_section::interval::{cmax, cmin, Ivl};

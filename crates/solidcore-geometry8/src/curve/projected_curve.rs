@@ -74,7 +74,8 @@
 //!   and `Dump` are not part of this unit.
 //! - Upstream behaviour kept:
 //!   `ReadFromDB` does not call `MakeOrthoNormal`.
-pub use ::solidcore_geometry6::curve::projected_curve::*;
+pub(crate) use ::solidcore_geometry4::curve::projected_curve::*;
+pub(crate) use ::solidcore_geometry6::curve::projected_curve::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{self as curve_base, Curve, PROJECTED_CURVE_TYPE};

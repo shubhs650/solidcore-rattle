@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::composite_curve::p1` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::curve::composite_curve::p1::*;
+pub use ::solidcore_geometry6::curve::composite_curve::p1::*;
+pub use ::solidcore_geometry8::curve::composite_curve::p1::*;
 pub use ::solidcore_geometry9::curve::composite_curve::p1::*;
 
 use crate::curve::curve::p1::ApproximateCurveOptions;

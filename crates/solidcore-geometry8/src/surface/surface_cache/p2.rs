@@ -56,7 +56,8 @@
 //! - **Destructor.** `~SmSurfaceCache` deletes the tree, the continuity arrays, the
 //!   iso boundary curves, the alternate caches and the subdivision surfaces: all owned
 //!   by [`SurfaceCache`], dropped with it.
-pub use ::solidcore_geometry6::surface::surface_cache::p2::*;
+pub(crate) use ::solidcore_geometry4::surface::surface_cache::p2::*;
+pub(crate) use ::solidcore_geometry6::surface::surface_cache::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

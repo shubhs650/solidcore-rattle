@@ -113,7 +113,8 @@
 //!   `sCylinderOrigin` and the debug drawing are dropped.
 //! - **Recursion:** none here; the next-map compounding recurses through
 //!   [`Volume::map`] as in `surface::volume::p1`.
-pub use ::solidcore_geometry4::surface::bend_volume::*;
+pub(crate) use ::solidcore_geom::surface::bend_volume::*;
+pub(crate) use ::solidcore_geometry4::surface::bend_volume::*;
 
 use crate::curve::ellipse::EllipseOptions;
 use crate::curve::line::Line;
@@ -144,7 +145,7 @@ use crate::surface::volume::p1::{
 use crate::surface::volume::p2::ignore_read;
 use crate::topology::database_io::{DatabaseReader, DatabaseWriter, FileType};
 
-pub use crate::surface::volume::p1::BEND_VOLUME_TYPE;
+pub(crate) use crate::surface::volume::p1::BEND_VOLUME_TYPE;
 
 /// The members of `SmBendVolume`; its orient map (the bend frame) and any next maps
 /// live in the [`Volume`] holding it.

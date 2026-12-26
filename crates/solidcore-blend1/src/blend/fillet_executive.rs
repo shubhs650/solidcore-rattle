@@ -11,5 +11,5 @@ pub mod session;
 pub use solidcore_kernel::blend::fillet_executive::supported;
 
 // Supported public paths; numbered modules are implementation partitions.
-pub use p1::{FilletLaw, FilletLawKind};
-pub use p3::{FitKind, FitSize, NoRoomReason};
+pub(crate) use p1::{FilletLaw, FilletLawKind};
+pub(crate) use p3::{FitKind, FitSize, NoRoomReason};

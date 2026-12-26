@@ -80,7 +80,7 @@
 //! - **Recursion.** Composite curves of databases up to version 32 nest through
 //!   [`read_curve_from_db`]; the depth is bounded by
 //!   [`DatabaseReader::enter_nested`] ([`crate::topology::database_io::MAX_READ_NESTING`]).
-pub use ::solidcore_base::topology::brep_data::*;
+pub(crate) use ::solidcore_base::topology::brep_data::*;
 use crate::methods::*;
 
 use crate::curve::composite_curve::CompositeCurve;
@@ -109,7 +109,7 @@ pub const NO_OBJECT: u64 = 9_999_999;
 pub const UNDEF_ULONG: u64 = 123_456_789;
 
 /// `UNSURE`: the "not set" value of an `SmBoolean`.
-pub use crate::error::SM_UNSURE as UNSURE;
+pub(crate) use crate::error::SM_UNSURE as UNSURE;
 
 /// `SM_ZONE_TOL_3D`.
 pub const ZONE_TOL_3D: f64 = 1.0e-5;

@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::assert_valid` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::surface::assert_valid::*;
+pub(crate) use ::solidcore_geometry2::surface::surface::assert_valid::*;
+pub(crate) use ::solidcore_geometry5::surface::surface::assert_valid::*;
 
 use crate::math::det;
 use std::borrow::Cow;

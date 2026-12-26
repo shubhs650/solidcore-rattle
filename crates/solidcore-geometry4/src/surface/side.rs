@@ -10,7 +10,7 @@
 //! the enclosure with its tolerance.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry3::surface::side::*;
+pub(crate) use ::solidcore_geometry3::surface::side::*;
 
 use std::borrow::Cow;
 

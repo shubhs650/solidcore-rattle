@@ -127,7 +127,8 @@
 //! - **Normal past the domain.** Not upstream: where the base extends as itself, and at a
 //!   clamped base pole where the #13610 limit applies, `EvaluateNormal` answers with the
 //!   base's (or its extension's) normal instead of differentiating the offset.
-pub use ::solidcore_geometry6::surface::offset_surface::*;
+pub(crate) use ::solidcore_geometry4::surface::offset_surface::*;
+pub(crate) use ::solidcore_geometry6::surface::offset_surface::*;
 use crate::methods::*;
 
 use crate::math::det;

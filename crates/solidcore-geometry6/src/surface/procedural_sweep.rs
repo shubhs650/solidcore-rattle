@@ -2,7 +2,10 @@
 //! What `surface::procedural_sweep` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_geometry5::surface::procedural_sweep::*;
+pub(crate) use ::solidcore_geometry1::surface::procedural_sweep::*;
+pub(crate) use ::solidcore_geometry3::surface::procedural_sweep::*;
+pub(crate) use ::solidcore_geometry4::surface::procedural_sweep::*;
+pub(crate) use ::solidcore_geometry5::surface::procedural_sweep::*;
 use crate::methods::*;
 
 use crate::math::det;
@@ -22,8 +25,12 @@ use crate::nurbs::math::gamma;
 use crate::nurbs::srf_adv::p6::SweepTrace;
 use crate::surface::procedural_blend::{BlendRef, NetScope};
 pub mod refined_net;
+pub(crate) mod section_order {
+    pub(crate) use ::solidcore_geometry1::surface::procedural_sweep::section_order::*;
+    pub(crate) use ::solidcore_geometry5::surface::procedural_sweep::section_order::*;
+}
 
-pub use path::PathMotion;
+pub(crate) use path::PathMotion;
 use screw_offset::ScrewOffsetSection;
 
 /// Methods of [`ProceduralSweep`] that need more than its own crate has.

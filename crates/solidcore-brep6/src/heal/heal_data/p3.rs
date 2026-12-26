@@ -52,7 +52,7 @@
 //! squeezes an open edge by the certified `heal::tolerance_defects::collapse_short_edge`
 //! (not upstream's `SqueezeEdge`): the survivor moves to the midpoint of the two vertices
 //! and the neighbouring edges are re-ended there.
-pub use ::solidcore_brep5::heal::heal_data::p3::*;
+pub(crate) use ::solidcore_brep5::heal::heal_data::p3::*;
 use crate::methods::*;
 
 use crate::error::heal::HealFailure;

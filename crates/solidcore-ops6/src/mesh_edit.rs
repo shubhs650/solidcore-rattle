@@ -1,12 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Kernel point operations for mesh editing, with portable record vectors.
-pub use ::solidcore_ops1::mesh_edit::*;
+pub(crate) use ::solidcore_ops1::mesh_edit::*;
 
 use solidcore::{geom::mesh_edit, Transform};
 use solidcore_convert::{record_vec3, vec3};
 use solidcore_record::Vec3;
 
-pub use mesh_edit::{crossing, mirror, snap_to_plane};
+pub(crate) use mesh_edit::{crossing, mirror, snap_to_plane};
 
 /// Accumulate a weighted displacement from a reference point to a shape point.
 pub fn deform(point: Vec3, shape: Vec3, reference: Vec3, weight: f64) -> Option<Vec3> {

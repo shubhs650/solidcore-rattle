@@ -90,7 +90,7 @@
     clippy::if_not_else,
     clippy::single_match_else
 )]
-pub use ::solidcore_geometry3::mass::enclosure::*;
+pub(crate) use ::solidcore_geometry3::mass::enclosure::*;
 use crate::methods::*;
 
 use std::cmp::Reverse;

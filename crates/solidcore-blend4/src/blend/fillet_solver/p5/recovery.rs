@@ -21,7 +21,7 @@
 //! count times (target edge-use count + 1), plus 8); a broken callee cannot
 //! leave a corner walk looping forever.
 //! No recursion.
-pub use ::solidcore_blend2::blend::fillet_solver::p5::recovery::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_solver::p5::recovery::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -29,7 +29,7 @@ use ::solidcore_kernel::methods::*;
 
 pub mod planned;
 
-pub use super::super::p1::rails::SupportIntersection;
+pub(crate) use super::super::p1::rails::SupportIntersection;
 use super::{
     edge, eu, ignored, p2, Brep, CurveClassification, EdgeId, EdgeuseId, EntityRef, FilletBrep,
     FilletCornerId, FilletCornerType, FilletGeomId, FilletGeomType, Kernel, PointClassType, Result,

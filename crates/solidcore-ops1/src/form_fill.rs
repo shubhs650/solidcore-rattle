@@ -14,7 +14,7 @@ pub use solidcore_nurbs::form_fill::basis::TensorBasis;
 #[doc = "moved to solidcore-nurbs"]
 pub use solidcore_nurbs::form_fill::{coons, guide_regularization, CoonsNet};
 
-pub use kernel::rechart::Tensor;
+pub(crate) use kernel::rechart::Tensor;
 
 /// Exact Duffy composition, preserving the directed rational boundary.
 pub fn duffy_triangle(

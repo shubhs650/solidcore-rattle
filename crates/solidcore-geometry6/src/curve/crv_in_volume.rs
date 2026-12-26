@@ -123,7 +123,8 @@
 //! - **Break-continuity indexing (`WR-33`).** `GenerateMults` indexes `m_sConts` by the
 //!   matched break index `bi`; upstream indexes it by the query knot index `ii`
 //!   (`SmCrvInVolume.cpp:968`).
-pub use ::solidcore_geometry5::curve::crv_in_volume::*;
+pub(crate) use ::solidcore_geometry4::curve::crv_in_volume::*;
+pub(crate) use ::solidcore_geometry5::curve::crv_in_volume::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::at;

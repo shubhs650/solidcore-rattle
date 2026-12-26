@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::tolerance_defects` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep3::heal::tolerance_defects::*;
+pub(crate) use ::solidcore_brep3::heal::tolerance_defects::*;
 use crate::methods::*;
 
 use std::collections::{BTreeMap, BTreeSet};

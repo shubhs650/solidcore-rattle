@@ -143,7 +143,8 @@
 //!   (`surface.surface_cache_p3`, [`crate::surface::surface_cache::p3`]),
 //!   `GetBoundingPlane`, `GetBrep`, `GetMemoryUsed`, `AssertValid`, the `Dump` and
 //!   `Draw` functions (other units or debug output).
-pub use ::solidcore_geometry5::surface::surface_cache::p1::*;
+pub(crate) use ::solidcore_geometry4::surface::surface_cache::p1::*;
+pub(crate) use ::solidcore_geometry5::surface::surface_cache::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{Curve, CurveKind};

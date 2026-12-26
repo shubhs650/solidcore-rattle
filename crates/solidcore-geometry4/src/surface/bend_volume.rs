@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::bend_volume` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::surface::bend_volume::*;
+pub(crate) use ::solidcore_geom::surface::bend_volume::*;
 
 use crate::curve::ellipse::EllipseOptions;
 use crate::curve::line::Line;
@@ -39,7 +39,7 @@ pub const SMP_SIZE: u32 = 5;
 /// `CRV_SMP_SIZE + 1` points.
 pub const CRV_SMP_SIZE: u32 = 11;
 
-pub use crate::surface::volume::p1::BEND_VOLUME_TYPE;
+pub(crate) use crate::surface::volume::p1::BEND_VOLUME_TYPE;
 
 pub const OP_EVAL: &str = "surface::bend_volume::BendVolume::evaluate";
 pub const OP_EVAL_SIMPLE: &str = "surface::bend_volume::BendVolume::evaluate_simple";

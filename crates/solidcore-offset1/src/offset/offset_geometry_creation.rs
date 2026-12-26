@@ -325,7 +325,7 @@ use solidcore_kernel::Beside;
 
 #[cfg(feature = "test-support")]
 use crate::curve::joint_copies::joint_knot_tolerance;
-pub use crate::curve::joint_copies::remove_joint_copies;
+pub(crate) use crate::curve::joint_copies::remove_joint_copies;
 
 const OP_LOCAL: &str =
     "offset::offset_geometry_creation::LocalOperationGeometryCreation::faceuse_offset";

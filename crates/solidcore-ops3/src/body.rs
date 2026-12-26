@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `body` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops2::body::*;
+pub(crate) use ::solidcore_ops1::body::*;
+pub(crate) use ::solidcore_ops2::body::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -37,7 +38,7 @@ use solidcore::{Brep, EntityRef, SolidError, Vec3};
 
 /// The faces a record's open shells use backward, which a body built from its data turns over
 /// ([`Body::turn_over_listed`]).
-pub use solidcore_convert::brep::backward_sheet_faces;
+pub(crate) use solidcore_convert::brep::backward_sheet_faces;
 use solidcore_convert::brep::{
     to_kernel_unchecked, to_record, turn_to_record_side, Order, Unsupported,
 };

@@ -184,7 +184,10 @@
 //!   then `GetOtherMate` again, so wiring `RemoveRelationship` needs a mutable mate
 //!   interface.
 //! - **Recursion.** None.
-pub use ::solidcore_brep6::boolean::topology_intersector::p1::*;
+pub(crate) use ::solidcore_brep2::boolean::topology_intersector::p1::*;
+pub(crate) use ::solidcore_brep3::boolean::topology_intersector::p1::*;
+pub(crate) use ::solidcore_brep4::boolean::topology_intersector::p1::*;
+pub(crate) use ::solidcore_brep6::boolean::topology_intersector::p1::*;
 use crate::methods::*;
 
 use core::cell::RefCell;

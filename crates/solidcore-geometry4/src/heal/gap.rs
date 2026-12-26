@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::gap` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry1::heal::gap::*;
+pub(crate) use ::solidcore_geometry1::heal::gap::*;
 
 use crate::curve::curve::p2::BSPLINE_CURVE_TYPE;
 use crate::curve::curve::p6::DroppedPoint;

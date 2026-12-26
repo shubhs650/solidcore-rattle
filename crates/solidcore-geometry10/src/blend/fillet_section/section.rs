@@ -21,7 +21,8 @@
 //! stations). A traced round's rails and uv curves hold a station's knot twice where they are
 //! C1 there ([`c1_at`], #30754), the net's rows the same curves to rounding; the fork's
 //! `sm_HermiteKnots` holds every inner one three times, as the net and the seeds still do.
-pub use ::solidcore_geometry7::blend::fillet_section::section::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_section::section::*;
+pub(crate) use ::solidcore_geometry7::blend::fillet_section::section::*;
 use crate::methods::*;
 
 use super::certificate::{

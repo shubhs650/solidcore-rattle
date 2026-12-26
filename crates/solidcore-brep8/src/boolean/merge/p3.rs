@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::merge::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep7::boolean::merge::p3::*;
+pub(crate) use ::solidcore_brep5::boolean::merge::p3::*;
+pub(crate) use ::solidcore_brep7::boolean::merge::p3::*;
 use crate::methods::*;
 
 use super::p1::{MergeOptions, MergeState};

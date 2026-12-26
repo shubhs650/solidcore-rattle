@@ -11,7 +11,7 @@
 //! new body and stitched, so each seam is one edge again.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_brep5::topology::brep::side_extend::*;
+pub(crate) use ::solidcore_brep5::topology::brep::side_extend::*;
 use crate::methods::*;
 
 use crate::error::{Result, SolidError};

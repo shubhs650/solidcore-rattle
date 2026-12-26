@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `mid_joint` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_ops1::mid_joint::*;
+pub use ::solidcore_ops2::mid_joint::*;
 pub use ::solidcore_ops3::mid_joint::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;

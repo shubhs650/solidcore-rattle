@@ -21,7 +21,8 @@
 //! Deviations: none of upstream's; there is no recursion (the walk makes at most one step for
 //! each edge of the faces it visits, [`trig_roots`] keeps its intervals on a stack bounded by
 //! `TRIG_INTERVALS`).
-pub use ::solidcore_blend3::blend::fillet_executive::session::support_plan::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::support_plan::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::support_plan::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

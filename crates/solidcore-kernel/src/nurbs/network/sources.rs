@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::network::sources` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry5::nurbs::network::sources::*;
+pub use ::solidcore_geometry7::nurbs::network::sources::*;
 pub use ::solidcore_geometry10::nurbs::network::sources::*;
 
 use crate::curve::curve::{Curve as KCurve, CurveKind};

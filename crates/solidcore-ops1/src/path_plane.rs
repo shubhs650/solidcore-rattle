@@ -4,7 +4,7 @@
 //! ([`solidcore::query::path_plane::path_plane_normal`]); ops only passes the application's
 //! plain numbers through.
 
-pub use solidcore::query::path_plane::{PathPlanePiece, PieceFit};
+pub(crate) use solidcore::query::path_plane::{PathPlanePiece, PieceFit};
 
 /// The unit normal of a plane every piece of the path lies in, within `tol` radians: the axis of
 /// its first arc, or else the turn between its first two directions of travel that are not

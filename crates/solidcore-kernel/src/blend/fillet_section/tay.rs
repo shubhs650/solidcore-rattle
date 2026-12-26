@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::tay` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::blend::fillet_section::tay::*;
+pub use ::solidcore_geometry2::blend::fillet_section::tay::*;
 pub use ::solidcore_geometry6::blend::fillet_section::tay::*;
 
 use crate::math::det;

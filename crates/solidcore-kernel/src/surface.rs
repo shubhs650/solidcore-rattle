@@ -1,10 +1,35 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::surface::*;
+pub use ::solidcore_geom::surface::*;
+pub use ::solidcore_geometry1::surface::*;
+pub use ::solidcore_geometry2::surface::*;
+pub use ::solidcore_geometry3::surface::*;
+pub use ::solidcore_geometry4::surface::*;
+pub use ::solidcore_geometry5::surface::*;
+pub use ::solidcore_geometry6::surface::*;
+pub use ::solidcore_geometry7::surface::*;
+pub use ::solidcore_geometry8::surface::*;
+pub use ::solidcore_geometry9::surface::*;
+pub use ::solidcore_geometry10::surface::*;
+pub use ::solidcore_intersect::surface::*;
+pub use ::solidcore_brep1::surface::*;
+pub use ::solidcore_brep2::surface::*;
+pub use ::solidcore_brep3::surface::*;
+pub use ::solidcore_brep4::surface::*;
+pub use ::solidcore_brep5::surface::*;
+pub use ::solidcore_brep6::surface::*;
 pub use ::solidcore_brep7::surface::*;
 
 pub mod b_spline_volume;
 pub mod b_spline_volume_n_lib;
+pub mod ball_patch {
+    pub use ::solidcore_geometry4::surface::ball_patch::*;
+    pub use ::solidcore_geometry5::surface::ball_patch::*;
+    pub use ::solidcore_geometry8::surface::ball_patch::*;
+    pub use ::solidcore_geometry9::surface::ball_patch::*;
+}
 pub mod bend_volume;
 pub mod bspline_coincide;
 pub mod cone;
@@ -30,6 +55,12 @@ pub mod plane;
 pub mod procedural_blend;
 pub mod procedural_sweep;
 pub mod reach;
+pub mod recognise {
+    pub use ::solidcore_geometry5::surface::recognise::*;
+    pub use ::solidcore_geometry7::surface::recognise::*;
+    pub use ::solidcore_geometry9::surface::recognise::*;
+    pub use ::solidcore_geometry10::surface::recognise::*;
+}
 pub mod relief_field;
 pub mod ruled_strip;
 pub mod side;

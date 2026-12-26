@@ -1,6 +1,14 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::certificate` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::blend::fillet_section::certificate::*;
+pub use ::solidcore_geometry2::blend::fillet_section::certificate::*;
+pub use ::solidcore_geometry3::blend::fillet_section::certificate::*;
+pub use ::solidcore_geometry4::blend::fillet_section::certificate::*;
+pub use ::solidcore_geometry6::blend::fillet_section::certificate::*;
+pub use ::solidcore_geometry7::blend::fillet_section::certificate::*;
+pub use ::solidcore_geometry8::blend::fillet_section::certificate::*;
+pub use ::solidcore_geometry9::blend::fillet_section::certificate::*;
 pub use ::solidcore_geometry10::blend::fillet_section::certificate::*;
 
 use super::definition_box::{definition_partials_over_box, GnDefFace, GnDefs};

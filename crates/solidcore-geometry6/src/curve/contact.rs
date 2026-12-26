@@ -10,7 +10,7 @@
 //! Positive-weight B-splines lie in their Euclidean control hulls. A direction only
 //! chooses a witness: outward-rounded projections must separate the entire hulls.
 //! Deviations: no upstream counterpart. No recursion.
-pub use ::solidcore_geometry4::curve::contact::*;
+pub(crate) use ::solidcore_geometry4::curve::contact::*;
 
 use crate::blend::fillet_section::interval::Ivl;
 use crate::curve::curve::{Curve, CurveKind};

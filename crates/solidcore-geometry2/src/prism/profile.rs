@@ -17,7 +17,7 @@
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)]pub use ::solidcore_base::prism::profile::*;
+#![allow(clippy::neg_cmp_op_on_partial_ord)]pub(crate) use ::solidcore_base::prism::profile::*;
  // NaN-refusing tests, kept as written
 
 pub mod line_family;
@@ -420,7 +420,7 @@ fn span_max_along(span: Vec<H2>, d: Vec2, eps: f64) -> Option<f64> {
 pub type H2 = [f64; 3];
 
 /// `gamma_k = k u / (1 - k u)` (Higham §3.1): the kernel's one copy.
-pub use crate::nurbs::math::gamma;
+pub(crate) use crate::nurbs::math::gamma;
 
 /// The cross product of two plane vectors: `a.x b.y - a.y b.x`.
 pub fn cross2(a: Vec2, b: Vec2) -> f64 {

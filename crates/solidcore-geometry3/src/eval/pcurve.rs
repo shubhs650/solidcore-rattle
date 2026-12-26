@@ -31,7 +31,8 @@
 //!
 //! Deviations: the B-spline cut and the knot span search are kept here ([`segment`],
 //! [`find_span`]) as the routine had them.
-pub use ::solidcore_geom::eval::pcurve::*;
+pub(crate) use ::solidcore_base::eval::pcurve::*;
+pub(crate) use ::solidcore_geom::eval::pcurve::*;
 use super::boundary_reparam::reparametrised;
 use super::spline::{EvalSurface, Nurbs};
 use super::uv::{self, Domain};
@@ -2311,13 +2312,13 @@ pub fn basis(knots: &[f64], p: usize, span: usize, t: f64) -> Option<Vec<f64>> {
 use solidcore_nurbs::knot_cut::MAX_KNOTS;
 
 /// The knot span of a parameter (moved to the neutral `solidcore-nurbs`, re-exported here).
-pub use solidcore_nurbs::find_span;
+pub(crate) use solidcore_nurbs::find_span;
 
 /// Boehm insertion and the exact cut (moved to the neutral `solidcore-nurbs`, re-exported here).
-pub use solidcore_nurbs::knot_cut::insert_guide_knot;
+pub(crate) use solidcore_nurbs::knot_cut::insert_guide_knot;
 #[cfg(feature = "test-support")]
 use solidcore_nurbs::knot_cut::insert_knot;
-pub use solidcore_nurbs::knot_cut::{drop_unsupported_knots, segment};
+pub(crate) use solidcore_nurbs::knot_cut::{drop_unsupported_knots, segment};
 use solidcore_nurbs::knot_cut::{segment_data, SegmentError};
 
 /// Start a closed spline or polyline at `start` inside its natural domain `[a, b]`.

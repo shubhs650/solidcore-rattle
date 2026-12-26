@@ -59,7 +59,9 @@
 //! - **Loops.** Both walk loops keep upstream's bounds (1000 steps per edge use and
 //!   1000 re-evaluations per step, then `SM_POC_UNKNOWN`); the `goto Got_dThisParam`
 //!   re-evaluations are an inner loop. No recursion.
-pub use ::solidcore_geometry6::query::r#loop::*;
+pub(crate) use ::solidcore_geometry4::query::r#loop::*;
+pub(crate) use ::solidcore_geometry5::query::r#loop::*;
+pub(crate) use ::solidcore_geometry6::query::r#loop::*;
 use crate::methods::*;
 
 use crate::curve::curve::p3::PointSolveOptions;

@@ -11,8 +11,8 @@ use solidcore_record::{
     Vec3,
 };
 
-pub use solidcore::eval::normal_section::SectionJet;
-pub use solidcore::eval::{
+pub(crate) use solidcore::eval::normal_section::SectionJet;
+pub(crate) use solidcore::eval::{
     Domain, EvalError, MatchSide, MatchSideError, Starts, MAX_PARTIAL_ORDER,
 };
 pub use solidcore_convert::Table as Partials;

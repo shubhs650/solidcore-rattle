@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::extend::analytic` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::extend::analytic::*;
+pub(crate) use ::solidcore_geometry5::surface::extend::analytic::*;
 
 use super::ball::{knot_box, reach, source_iso, Built, Probe};
 use super::sides::{round_the_axis, AxisRun, ExtendedSides, SideExtension};

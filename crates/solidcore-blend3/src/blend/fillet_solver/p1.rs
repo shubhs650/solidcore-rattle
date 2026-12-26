@@ -115,7 +115,8 @@
 //! (66b02de; #483, #2009). The statuses
 //! tangency-labs/smlib 66b02de passes on (`SER`) are returned (WR-661); upstream drops them.
 //!
-pub use ::solidcore_blend2::blend::fillet_solver::p1::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::p1::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_solver::p1::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -175,7 +176,7 @@ use crate::topology::{vertex, VertexuseId};
 /// `SmFilStatus` (`SmFilletGeom.h`) is unit `blend.fillet_geom_p1`'s
 /// [`FilStatus`] (one type per class): the
 /// processing status of a solver and of fillet geometries, vertices and edges.
-pub use crate::blend::fillet_geom::p1::FilStatus;
+pub(crate) use crate::blend::fillet_geom::p1::FilStatus;
 
 /// The fillet solver base (`SmFilletSolver`).
 #[derive(Debug, Clone)]
@@ -2921,7 +2922,7 @@ pub fn tol_ang_tol_rad(solver: Option<&FilletSolver>) -> f64 {
         FilletSolver::this_ang_tol_rad,
     )
 }
-pub use crate::blend::ids::FilletSolverType;
-pub use rails::{
+pub(crate) use crate::blend::ids::FilletSolverType;
+pub(crate) use rails::{
     compute_support_edge, split_rail, split_rail_along, RailOwnership, RetainedRailOwnership,
 };

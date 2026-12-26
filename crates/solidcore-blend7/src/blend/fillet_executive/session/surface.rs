@@ -35,7 +35,8 @@
 //! selected faces as target faces. As upstream, the topology
 //! insertion leaves the intersector's primary and other B-reps unset and inserts only
 //! geometries with a fillet surface. No recursion.
-pub use ::solidcore_blend6::blend::fillet_executive::session::surface::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::surface::*;
+pub(crate) use ::solidcore_blend6::blend::fillet_executive::session::surface::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

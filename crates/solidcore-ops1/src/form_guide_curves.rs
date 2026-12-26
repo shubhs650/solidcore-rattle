@@ -4,7 +4,7 @@
 use solidcore::eval::form_guide_curves as kernel;
 use solidcore_record::brep::Curve;
 
-pub use kernel::{bezier_pieces, BezierPiece, MAX_CONTROLS};
+pub(crate) use kernel::{bezier_pieces, BezierPiece, MAX_CONTROLS};
 
 /// Extract a record curve on its original parameter interval.
 pub fn source_curve(

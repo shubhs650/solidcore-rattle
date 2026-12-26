@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `offset::offset_executive::cancel` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_offset1::offset::offset_executive::cancel::*;
+pub use ::solidcore_offset2::offset::offset_executive::cancel::*;
 pub use ::solidcore_offset3::offset::offset_executive::cancel::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

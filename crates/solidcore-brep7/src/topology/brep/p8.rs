@@ -71,7 +71,8 @@
 //! - **Bounds.** No recursion here (`sm_MarkLoopsToDelete` bounds its own); every loop
 //!   runs over input arrays, B-rep lists or the solutions of a finite intersection, whose
 //!   splits are bounded by the solutions found.
-pub use ::solidcore_brep5::topology::brep::p8::*;
+pub(crate) use ::solidcore_brep4::topology::brep::p8::*;
+pub(crate) use ::solidcore_brep5::topology::brep::p8::*;
 use crate::methods::*;
 
 use crate::curve::curve::p8::CurveIntersectOptions;

@@ -156,7 +156,9 @@
 //!   its edge use binormals (`SmEdgeuse::EvaluateBinormal`) nor its classifications of
 //!   coincident proto edges are made.
 //! - **Recursion.** None.
-pub use ::solidcore_brep5::topology::proto_topology::p2::*;
+pub(crate) use ::solidcore_brep3::topology::proto_topology::p2::*;
+pub(crate) use ::solidcore_brep4::topology::proto_topology::p2::*;
+pub(crate) use ::solidcore_brep5::topology::proto_topology::p2::*;
 use crate::methods::*;
 
 use cad_geom::interval::{box3, Ivl};

@@ -25,7 +25,7 @@ use ::solidcore::methods::*;
 use std::cell::RefCell;
 use std::sync::{Arc, Weak};
 
-pub use solidcore::kernel::CancelToken;
+pub(crate) use solidcore::kernel::CancelToken;
 
 thread_local! {
     /// Weak, unlike upstream's: [`scoped`] keeps the token, so a thread that ends drops none.

@@ -294,11 +294,11 @@ pub const OP_TRIM: &str = "blend::fillet_geom::p1::FilletBrep::trim_geom";
 pub const OP_OFFSET: &str = "blend::fillet_geom::p1::FilletGeom::offset_surface";
 const OP_SET_OFFSET: &str = "blend::fillet_geom::p1::FilletGeom::set_offset_surface";
 
-pub use crate::blend::ids::{
+pub(crate) use crate::blend::ids::{
     FilStatus, FilletCornerType, FilletErrorType, FilletGeomId, FilletVertexType,
 };
 /// `SM_ERR_BAD_INTERSECTIONS`.
-pub use crate::error::SM_ERR_BAD_INTERSECTIONS;
+pub(crate) use crate::error::SM_ERR_BAD_INTERSECTIONS;
 
 /// `SM_DEG2RAD`.
 fn deg2rad(deg: f64) -> f64 {

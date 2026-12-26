@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_solver::p5` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend2::blend::fillet_solver::p5::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::p5::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_solver::p5::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -28,8 +29,8 @@ use crate::topology::{edge, edgeuse::p1 as eu, edgeuse::p2, Brep, EdgeId, Edgeus
 #[path = "p5/rails_fit.rs"]
 pub mod rails_fit;
 #[cfg(feature = "test-support")]
-pub use rails_fit::PassedCrossing;
-pub use rails_fit::{
+pub(crate) use rails_fit::PassedCrossing;
+pub(crate) use rails_fit::{
     edge_bounds_material, edge_bounds_material_linked, inside_material, is_concave_edge,
     is_knife_edge, RailsFit,
 };
@@ -227,4 +228,4 @@ impl<T: RolloverObjects> RailClassificationContext for LegacyRolloverContext<'_,
     }
 }
 
-pub use super::p1::RailOwnership as RolloverOwnership;
+pub(crate) use super::p1::RailOwnership as RolloverOwnership;

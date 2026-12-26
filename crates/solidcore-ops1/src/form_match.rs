@@ -8,7 +8,7 @@ use solidcore::form_match as kernel;
 use solidcore_convert::{record_list, vec3};
 use solidcore_record::Vec3;
 
-pub use kernel::{MirrorColumns, Station};
+pub(crate) use kernel::{MirrorColumns, Station};
 
 /// Evaluated source or support derivatives in portable coordinates.
 #[derive(Clone, Copy)]

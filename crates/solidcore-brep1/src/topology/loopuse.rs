@@ -101,7 +101,10 @@
 //!   `SmLoop::GetMaxSameDimGap3d`, `IsLamina`, `IsManifold`,
 //!   `IsEmbedded`, `ContainsUVPoint`, `RebuildFromEdgeCurves`, `AssertValid`, `Draw`
 //!   and `Dump` are not part of this unit.
-pub use ::solidcore_geometry8::topology::loopuse::*;
+pub(crate) use ::solidcore_geometry4::topology::loopuse::*;
+pub(crate) use ::solidcore_geometry6::topology::loopuse::*;
+pub(crate) use ::solidcore_geometry7::topology::loopuse::*;
+pub(crate) use ::solidcore_geometry8::topology::loopuse::*;
 use crate::methods::*;
 
 use std::collections::BTreeSet;

@@ -66,7 +66,7 @@
 //!   line (`WR-10`), so collinear point sets return [`PointSetType::Linear`] with the line
 //!   tangent; pinned v1.0.1's skewed line made them fall through to
 //!   [`PointSetType::Planar`].
-pub use ::solidcore_base::geom::geom_utility::p2::*;
+pub(crate) use ::solidcore_base::geom::geom_utility::p2::*;
 
 use crate::error::geom::GeomFailure;
 use crate::error::{ignore_status, Result, SolidError};

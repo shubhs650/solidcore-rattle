@@ -6,7 +6,7 @@
 //! Deviations: compact chord-knot controls are accepted only after a whole-Bézier coefficient
 //! certificate; ill-conditioned joins retain the defining Bézier spans. Extent subdivision has
 //! an explicit depth bound of 48 and a caller work budget; no input-dependent recursion.
-pub use ::solidcore_base::curve::fit_projection::*;
+pub(crate) use ::solidcore_base::curve::fit_projection::*;
 
 use crate::math::det;
 use crate::math::Vec2;
@@ -634,7 +634,7 @@ pub fn bezier_scalar_range(
 
 /// Reverse explicit spline metadata by reflecting the knot domain about zero (the neutral
 /// `solidcore-nurbs`', moved there unchanged).
-pub use solidcore_nurbs::reversed_metadata;
+pub(crate) use solidcore_nurbs::reversed_metadata;
 
 /// Maximum number of active control points per planar B-spline span (`MAX_DEGREE + 1`).
 pub const MAX_BSPLINE_COLS: usize = MAX_DEGREE + 1;

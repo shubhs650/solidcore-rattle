@@ -104,7 +104,8 @@
 //!   projected minimum or maximum on a tangent field curve, and on a projected, offset,
 //!   in-volume or on-surface curve built on one, with [`SolidError::Unsupported`]. The
 //!   search found no stationary point there and reported an empty success.
-pub use ::solidcore_geometry6::curve::curve::p1::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p1::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::knots_ignoring_status;

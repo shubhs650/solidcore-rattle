@@ -87,7 +87,9 @@
 //!   control net proves a crossing inside both requested domains. Return an explicit
 //!   failure when that crossing cannot be resolved at zero tolerance.
 //! - **Debug code.** The `SM_DEBUG_CODE` drawing and dumps are omitted.
-pub use ::solidcore_geometry9::surface::surf_of_extrusion::p2::*;
+pub(crate) use ::solidcore_geometry4::surface::surf_of_extrusion::p2::*;
+pub(crate) use ::solidcore_geometry6::surface::surf_of_extrusion::p2::*;
+pub(crate) use ::solidcore_geometry9::surface::surf_of_extrusion::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::p7::PropertyAnalysisOptions;

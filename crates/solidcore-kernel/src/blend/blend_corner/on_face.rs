@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner::on_face` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry5::blend::blend_corner::on_face::*;
+pub use ::solidcore_geometry7::blend::blend_corner::on_face::*;
 pub use ::solidcore_geometry10::blend::blend_corner::on_face::*;
 
 use std::borrow::Cow;

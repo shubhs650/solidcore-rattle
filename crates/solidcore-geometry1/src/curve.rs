@@ -16,7 +16,8 @@
 //!   [`curve::Curve::evaluate`] dispatcher) calls [`check_eval_derivs`] before allocating and
 //!   returns [`SolidError::InvalidInput`] above the bound; below it results are
 //!   unchanged.
-pub use ::solidcore_geom::curve::*;
+pub(crate) use ::solidcore_base::curve::*;
+pub(crate) use ::solidcore_geom::curve::*;
 
 pub mod conic;
 #[allow(clippy::module_inception)]

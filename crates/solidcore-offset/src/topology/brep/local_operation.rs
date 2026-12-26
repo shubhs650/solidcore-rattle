@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::local_operation` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_offset2::topology::brep::local_operation::*;
 pub use ::solidcore_offset3::topology::brep::local_operation::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

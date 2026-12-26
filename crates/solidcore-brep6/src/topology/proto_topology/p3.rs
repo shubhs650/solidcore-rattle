@@ -147,7 +147,8 @@
 //!   Across the difftest cases of the boolean, merge, topology intersector, proto
 //!   topology, offset and fillet intersector units, four calls replace a group, one
 //!   each.
-pub use ::solidcore_brep5::topology::proto_topology::p3::*;
+pub(crate) use ::solidcore_brep4::topology::proto_topology::p3::*;
+pub(crate) use ::solidcore_brep5::topology::proto_topology::p3::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::Curve;

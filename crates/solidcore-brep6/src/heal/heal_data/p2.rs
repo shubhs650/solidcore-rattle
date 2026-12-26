@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::heal_data::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep5::heal::heal_data::p2::*;
+pub(crate) use ::solidcore_brep4::heal::heal_data::p2::*;
+pub(crate) use ::solidcore_brep5::heal::heal_data::p2::*;
 use crate::methods::*;
 
 use crate::error::heal::HealFailure;

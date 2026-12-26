@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::geometry_write` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::topology::geometry_write::*;
+pub(crate) use ::solidcore_geometry4::topology::geometry_write::*;
 
 use crate::error::topology::TopologyFailure;
 use crate::error::{ignore_status, Result, SolidError};

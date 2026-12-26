@@ -1,14 +1,18 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend5::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend2::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend3::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend4::blend::blend_corner::*;
+pub(crate) use ::solidcore_blend5::blend::blend_corner::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
 
-pub use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
+pub(crate) use crate::blend::blend_corner::event::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
 use crate::blend::blend_corner::patch::OP_EXACT;
-pub use crate::blend::blend_corner::patch::{
+pub(crate) use crate::blend::blend_corner::patch::{
     bernstein_product_21, foot_on_surface, foot_step, missing_defect, rational_span,
 };
 use crate::blend::fillet_corner::p1::{
@@ -36,11 +40,70 @@ use crate::surface::surface::p4::NoObject;
 use crate::topology::edgeuse::p1 as eu1;
 use crate::topology::face::p2 as face2;
 use crate::topology::{edge, Brep, EdgeId, EdgeuseId, FaceId, VertexId};
+
+pub(crate) mod ball {
+    pub(crate) use ::solidcore_blend1::blend::blend_corner::ball::*;
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::ball::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::ball::*;
+}
+pub(crate) mod chamfer {
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::chamfer::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::chamfer::*;
+    pub(crate) use ::solidcore_blend4::blend::blend_corner::chamfer::*;
+}
 pub mod crossing_ends;
-pub use solidcore_kernel::blend::blend_corner::event;
+pub(crate) mod end {
+    pub(crate) use ::solidcore_blend1::blend::blend_corner::end::*;
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::end::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::end::*;
+    pub(crate) use ::solidcore_blend4::blend::blend_corner::end::*;
+}
+pub(crate) mod end_face_mitre {
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::end_face_mitre::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::end_face_mitre::*;
+    pub(crate) use ::solidcore_blend4::blend::blend_corner::end_face_mitre::*;
+}
+pub(crate) use solidcore_kernel::blend::blend_corner::event;
+pub(crate) mod mixed {
+    pub(crate) use ::solidcore_blend1::blend::blend_corner::mixed::*;
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::mixed::*;
+    pub(crate) use ::solidcore_blend4::blend::blend_corner::mixed::*;
+}
 pub mod mixed_saddle;
-pub use solidcore_kernel::blend::blend_corner::on_face;
-pub use solidcore_kernel::blend::blend_corner::patch;
-pub use solidcore_kernel::blend::blend_corner::proved_trim;
+pub(crate) use solidcore_kernel::blend::blend_corner::on_face;
+pub(crate) use solidcore_kernel::blend::blend_corner::patch;
+pub(crate) use solidcore_kernel::blend::blend_corner::proved_trim;
+pub(crate) mod rollover {
+    pub(crate) use ::solidcore_blend1::blend::blend_corner::rollover::*;
+    pub(crate) use ::solidcore_blend4::blend::blend_corner::rollover::*;
+}
+pub(crate) mod section_mitre {
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::section_mitre::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::section_mitre::*;
+}
+pub(crate) mod separate_ends {
+    pub(crate) use ::solidcore_blend1::blend::blend_corner::separate_ends::*;
+    pub(crate) use ::solidcore_blend5::blend::blend_corner::separate_ends::*;
+}
+pub(crate) mod setback {
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::setback::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::setback::*;
+    pub(crate) use ::solidcore_blend4::blend::blend_corner::setback::*;
+}
 pub mod step_ends;
-pub use solidcore_kernel::blend::blend_corner::tight_spec;
+pub(crate) mod support_ball {
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::support_ball::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::support_ball::*;
+    pub(crate) use ::solidcore_blend4::blend::blend_corner::support_ball::*;
+}
+pub(crate) mod swept {
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::swept::*;
+    pub(crate) use ::solidcore_blend3::blend::blend_corner::swept::*;
+}
+pub(crate) mod tight_corner {
+    pub(crate) use ::solidcore_blend1::blend::blend_corner::tight_corner::*;
+    pub(crate) use ::solidcore_blend2::blend::blend_corner::tight_corner::*;
+    pub(crate) use ::solidcore_blend4::blend::blend_corner::tight_corner::*;
+    pub(crate) use crate::blend::blend_corner::tight_spec::TightCornerSpec;
+}
+pub(crate) use solidcore_kernel::blend::blend_corner::tight_spec;

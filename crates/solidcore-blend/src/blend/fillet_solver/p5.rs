@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_solver::p5` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_blend1::blend::fillet_solver::p5::*;
+pub use ::solidcore_blend2::blend::fillet_solver::p5::*;
+pub use ::solidcore_blend3::blend::fillet_solver::p5::*;
 pub use ::solidcore_blend4::blend::fillet_solver::p5::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -28,6 +31,12 @@ use crate::topology::{edge, edgeuse::p1 as eu, edgeuse::p2, Brep, EdgeId, Edgeus
 #[path = "p5/recovery.rs"]
 pub mod recovery;
 pub use end_sections_fit::MixedEndRun;
+
+pub mod rails_fit {
+    pub use ::solidcore_blend1::blend::fillet_solver::p5::rails_fit::*;
+    pub use ::solidcore_blend2::blend::fillet_solver::p5::rails_fit::*;
+    pub use ::solidcore_blend3::blend::fillet_solver::p5::rails_fit::*;
+}
 #[cfg(test)]
 pub(crate) use rails_fit::PassedCrossing;
 pub use rails_fit::{

@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::arc` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::curve::arc::*;
+pub use ::solidcore_geometry9::curve::arc::*;
 pub use ::solidcore_geometry10::curve::arc::*;
 
 use crate::math::det;

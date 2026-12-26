@@ -20,7 +20,7 @@
 //!
 //! Deviations: none (no upstream counterpart). No recursion: the patches wait on a heap,
 //! at most [`MAX_PATCHES`] of them.
-pub use ::solidcore_geometry4::surface::distance_bound::*;
+pub(crate) use ::solidcore_geometry4::surface::distance_bound::*;
 
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;

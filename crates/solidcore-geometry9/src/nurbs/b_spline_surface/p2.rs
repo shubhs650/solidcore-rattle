@@ -94,7 +94,11 @@
 //!   `surface::surface::p7`). `IsDegeneratePoint` over another domain runs the
 //!   `SmSurface` base body on a copy of the B-spline wrapped as a `Surface` (without
 //!   owner).
-pub use ::solidcore_geometry8::nurbs::b_spline_surface::p2::*;
+pub(crate) use ::solidcore_geometry3::nurbs::b_spline_surface::p2::*;
+pub(crate) use ::solidcore_geometry4::nurbs::b_spline_surface::p2::*;
+pub(crate) use ::solidcore_geometry5::nurbs::b_spline_surface::p2::*;
+pub(crate) use ::solidcore_geometry6::nurbs::b_spline_surface::p2::*;
+pub(crate) use ::solidcore_geometry8::nurbs::b_spline_surface::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::CRV_ON_SURF_TYPE;

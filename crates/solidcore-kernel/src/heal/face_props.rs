@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::face_props` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::heal::face_props::*;
+pub use ::solidcore_brep1::heal::face_props::*;
+pub use ::solidcore_brep3::heal::face_props::*;
 pub use ::solidcore_brep6::heal::face_props::*;
 
 use crate::error::heal::HealFailure;

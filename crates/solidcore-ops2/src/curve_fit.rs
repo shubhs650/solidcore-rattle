@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve_fit` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::curve_fit::*;
+pub(crate) use ::solidcore_ops1::curve_fit::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -28,6 +28,6 @@ use crate::session::{read_body, run, Answer};
 use crate::sweep::coord_ok;
 use crate::{Error, Result};
 
-pub use solidcore_record::curve_query::FitSplineBounds;
+pub(crate) use solidcore_record::curve_query::FitSplineBounds;
 
 impl Answer for FitSplineBounds {}

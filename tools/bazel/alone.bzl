@@ -10,13 +10,9 @@ _THREADS = "3"
 # threads, but takes up to 4 GB more for a crate of the kernel. This gives freed memory back, in the same processor time.
 _THRIFT = {"GLIBC_TUNABLES": "glibc.malloc.top_pad=1048576:glibc.malloc.trim_threshold=16777216:glibc.malloc.mmap_threshold=1048576:glibc.malloc.tcache_count=100"}
 
-# A crate's contracts hold most of those below it, and to write them takes over four times their size. The usual rule needs
-# 12.6 GB for a crate above this many others of ours. With one thread, and thrift, that is 11.5 GB.
-_MANY = 43
-
 AloneInfo = provider(fields = {
-    "below": "A depset of the labels of all our crates below it.",
-    "contracts": "What is written thriftily of it and of the crates below it: each File by the path of the usual one.",
+    "all_checked": "A depset of what shows that it and each of the crates below it is proved.",
+    "theorems": "The theorems of it and of the crates below it: each File by the path that the usual rule gives it.",
 })
 
 def _again(ctx, action, script, renamed, threads = _THREADS):
@@ -41,23 +37,29 @@ def _again(ctx, action, script, renamed, threads = _THREADS):
     return outputs
 
 def _alone_impl(target, ctx):
-    if ProofInfo not in target or ctx.label.repo_name:
-        return [AloneInfo(below = depset(), contracts = {})]
     steps = {action.mnemonic: action for action in target.actions}
+    if "RattleTheorem" not in steps or ctx.label.repo_name:
+        return [AloneInfo(all_checked = depset(), theorems = {})]
     others = [dep[AloneInfo] for dep in ctx.rule.attr.deps if AloneInfo in dep]
-    ours = [dep.label for dep in ctx.rule.attr.deps if not dep.label.repo_name]
-    below = depset(ours, transitive = [it.below for it in others])
-    contracts = {path: file for it in others for path, file in it.contracts.items()}
-    if len(below.to_list()) >= _MANY and "RattleContracts" in steps:
-        contracts = contracts | _again(ctx, steps["RattleContracts"], None, contracts, threads = "1")
-
-    theorem = _again(ctx, steps["RattleTheorem"], ctx.file._in_parts, contracts)
-    last = _again(ctx, steps["RattleTyping"], None, contracts | theorem) if "RattleTyping" in steps else theorem
+    theorems = {path: file for it in others for path, file in it.theorems.items()}
+    theorem = _again(ctx, steps["RattleTheorem"], ctx.file._in_parts, {})
+    last = _again(ctx, steps["RattleTyping"], None, theorem) if "RattleTyping" in steps else theorem
     tests = getattr(ctx.rule.attr, "with_tests", None)
+
+    checked = depset([file for file in last.values() if not file.is_directory])
+
+    # A verdict reads the theorems of all crates below the program, and its own.
+    theorems = theorems | theorem | last
+    # Three threads finish a program over the kernel's geometry in half the time of one. But they take 12 GB where one takes 9, and
+    # get hardly anywhere when that isn't there, so a larger program needs one.
+    verdict = _again(ctx, steps["RattleVerdict"], ctx.file._in_parts, theorems, threads = "1") if "RattleVerdict" in steps else {}
+    all_checked = depset(transitive = [checked] + [it.all_checked for it in others])
     return [
-        AloneInfo(below = below, contracts = contracts),
+        AloneInfo(all_checked = all_checked, theorems = theorems),
         OutputGroupInfo(
-            alone = depset([file for file in last.values() if not file.is_directory]),
+            alone = checked,
+            # Of a crate in slices, a verdict takes and checks only what the program reaches. So the crates' own checks come with it.
+            verdict = depset([file for file in verdict.values() if not file.is_directory], transitive = [all_checked]),
             alone_tests = depset([tests[ProofInfo].theorem] if tests else []),
         ),
     ]

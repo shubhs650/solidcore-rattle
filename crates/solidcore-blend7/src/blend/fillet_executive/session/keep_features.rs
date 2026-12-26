@@ -88,7 +88,7 @@
 //!   port's takes the face, whose surface no other face of these bodies shares.
 //! - **Ordering.** The fork's `std::set` and `std::map` of faces are ordered by address; here
 //!   by id, used for membership and per-face lists only.
-pub use ::solidcore_blend5::blend::fillet_executive::session::keep_features::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::keep_features::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_intersector::p1` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::intersect::surface_intersector::p1::*;
+pub use ::solidcore_geometry6::intersect::surface_intersector::p1::*;
 pub use ::solidcore_intersect::intersect::surface_intersector::p1::*;
 
 use crate::blend::fillet_law::FilletLaw;

@@ -53,7 +53,7 @@
 //!   `MakeFaceWithCurves`; the fork's `sm_Loop` deletion on failure is the drop.
 //! - **Connector line.** The fork's `new SmLine( sV, sP, 3, &m_crContext )` is the
 //!   two-point line `SmLine(StartPoint, EndPoint, lDim, cpContext)` ([`Line::from_points`]).
-pub use ::solidcore_brep4::blend::fillet_cliff_overflow::*;
+pub(crate) use ::solidcore_brep4::blend::fillet_cliff_overflow::*;
 use crate::methods::*;
 
 use std::collections::BTreeSet;

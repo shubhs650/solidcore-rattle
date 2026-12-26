@@ -1,20 +1,20 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `error` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::error::*;
+pub(crate) use ::solidcore_ops1::error::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
 
 use solidcore::error::blend::BlendFailure;
-pub use solidcore::error::dome::{DomeRefusal, DomeShape};
+pub(crate) use solidcore::error::dome::{DomeRefusal, DomeShape};
 use solidcore::surface::extend::ExtendRefusal;
 use solidcore::SolidError;
 use std::borrow::Cow;
 
-pub use solidcore::error::{ErrorClass, FailureCode};
-pub use solidcore::topology::brep::SolidTest;
-pub use solidcore_failure::{Bound, FitMeasure};
+pub(crate) use solidcore::error::{ErrorClass, FailureCode};
+pub(crate) use solidcore::topology::brep::SolidTest;
+pub(crate) use solidcore_failure::{Bound, FitMeasure};
 
 /// The status a caller whose own error still has a status variant passes on for the kernel
 /// error `e`, or `None` when it types `e` itself. This is the mapping SolidCraft's

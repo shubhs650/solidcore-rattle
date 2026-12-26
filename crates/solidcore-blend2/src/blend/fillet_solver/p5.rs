@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_solver::p5` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend1::blend::fillet_solver::p5::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::p5::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 use crate::blend::fillet_classification::{FilletClassObject, LegacyClassificationObjects};
@@ -30,10 +30,12 @@ pub mod recovery;
 pub mod rails_fit;
 #[cfg(feature = "test-support")]
 pub use rails_fit::PassedCrossing;
-pub use rails_fit::{
-    edge_bounds_material, edge_bounds_material_linked, inside_material, is_concave_edge,
-    is_knife_edge, RailsFit,
-};
+pub use rails_fit::edge_bounds_material;
+pub use rails_fit::edge_bounds_material_linked;
+pub use rails_fit::inside_material;
+pub(crate) use rails_fit::is_concave_edge;
+pub use rails_fit::is_knife_edge;
+pub use rails_fit::RailsFit;
 
 /// Resolve handles used by `TestRollOver`, without assuming the two B-reps' arena
 /// indices identify the same objects. Curves returned here must be resolvable by

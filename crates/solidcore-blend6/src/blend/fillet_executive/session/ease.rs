@@ -32,7 +32,7 @@
 //! Out-params are return values. No recursion.
 
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
-pub use ::solidcore_blend2::blend::fillet_executive::session::ease::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::ease::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
  // the fork's NaN-safe tests

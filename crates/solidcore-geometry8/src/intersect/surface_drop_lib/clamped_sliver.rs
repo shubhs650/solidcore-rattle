@@ -99,7 +99,9 @@
 //! Deviations: not upstream (above). The centred enclosure bisects with an explicit
 //! queue (no recursion) and gives up past [`MAX_ENCLOSURE_PIECES`] pieces, keeping the
 //! sliver.
-pub use ::solidcore_geometry6::intersect::surface_drop_lib::clamped_sliver::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_drop_lib::clamped_sliver::*;
+pub(crate) use ::solidcore_geometry5::intersect::surface_drop_lib::clamped_sliver::*;
+pub(crate) use ::solidcore_geometry6::intersect::surface_drop_lib::clamped_sliver::*;
 use crate::methods::*;
 
 use core::cmp::Ordering;

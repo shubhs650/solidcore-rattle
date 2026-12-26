@@ -6,7 +6,8 @@
 //! denominator. Its closed-form lift bound survives the increasing reparameterization.
 //! Every stored homogeneous coefficient is enclosed, including at the shared endpoints.
 //! Allocation is bounded by the ordinary screw builder's station and control-net limits.
-pub use ::solidcore_geometry4::surface::procedural_sweep::refined_net::*;
+pub(crate) use ::solidcore_geometry3::surface::procedural_sweep::refined_net::*;
+pub(crate) use ::solidcore_geometry4::surface::procedural_sweep::refined_net::*;
 
 use super::{atan_ivl, lift_error_bound, ProceduralSweep, ScrewAxialLift};
 use crate::blend::fillet_section::interval::box3::{

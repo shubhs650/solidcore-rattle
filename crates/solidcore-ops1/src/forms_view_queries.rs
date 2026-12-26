@@ -11,12 +11,12 @@ use solidcore::eval::forms_view_queries as kernel;
 use solidcore_convert::{record_vec3, vec3};
 use solidcore_record::Vec3;
 
-pub use kernel::{Projection, MAX_CURVES};
+pub(crate) use kernel::{Projection, MAX_CURVES};
 
-pub use kernel::{pixel_component, pixel_distance, pixel_segment_distance};
+pub(crate) use kernel::{pixel_component, pixel_distance, pixel_segment_distance};
 
 /// Native UV Bernstein restrictions retaining the source coefficient enclosures.
-pub use kernel::native_face::TrimPiece;
+pub(crate) use kernel::native_face::TrimPiece;
 
 /// Restrict the original UV trim over its stored edge interval for native selection.
 pub fn pcurve_pieces(

@@ -71,7 +71,9 @@
 //! - The upstream debug drawing (`SM_GFX_CODE`) is omitted.
 //! - Calls into units that are not ported return [`SolidError::Unported`] through the
 //!   adapter defaults of [`ExecutiveAccess`].
-pub use ::solidcore_blend5::blend::fillet_executive::p2::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::p2::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::p2::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::p2::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

@@ -1,10 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `offset::construction::sheets::revolution` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::offset::construction::sheets::revolution::*;
+pub(crate) use ::solidcore_geometry2::offset::construction::sheets::revolution::*;
+pub(crate) use ::solidcore_geometry5::offset::construction::sheets::revolution::*;
 
 
-pub use joint::MAX_ORDER;
+pub(crate) use joint::MAX_ORDER;
 
 use super::{
     breakpoints, greville_of, interpolate_1d_held, invalid, joint_meets, judge_patches,

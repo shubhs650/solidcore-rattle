@@ -19,7 +19,8 @@
 //! degenerate corner's `GlobalPointSolve` runs on the solver's base surface, which has
 //! no trim test, as upstream with `m_bPointTestEnabled` turned off. There is no
 //! recursion.
-pub use ::solidcore_blend3::blend::fillet_corner::topology::end_corners::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::end_corners::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::end_corners::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

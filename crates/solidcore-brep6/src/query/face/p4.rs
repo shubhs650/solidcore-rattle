@@ -71,7 +71,8 @@
 //!   an empty seam classification read at its first or last interval, a loop without
 //!   loop use.
 //! - No recursion ([`Looptree::find_item`] bounds its own).
-pub use ::solidcore_brep3::query::face::p4::*;
+pub(crate) use ::solidcore_brep1::query::face::p4::*;
+pub(crate) use ::solidcore_brep3::query::face::p4::*;
 use crate::methods::*;
 
 use std::collections::BTreeSet;

@@ -2,6 +2,12 @@
 //! What `surface::procedural_sweep` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub use ::solidcore_geometry1::surface::procedural_sweep::*;
+pub use ::solidcore_geometry3::surface::procedural_sweep::*;
+pub use ::solidcore_geometry4::surface::procedural_sweep::*;
+pub use ::solidcore_geometry5::surface::procedural_sweep::*;
+pub use ::solidcore_geometry6::surface::procedural_sweep::*;
+pub use ::solidcore_geometry7::surface::procedural_sweep::*;
 pub use ::solidcore_geometry10::surface::procedural_sweep::*;
 
 use crate::math::det;
@@ -22,6 +28,14 @@ use crate::nurbs::srf_adv::p6::SweepTrace;
 use crate::surface::procedural_blend::{BlendRef, NetScope};
 
 pub mod cylinder_section;
+pub mod meridian_separator {
+    pub use ::solidcore_geometry5::surface::procedural_sweep::meridian_separator::*;
+    pub use ::solidcore_geometry7::surface::procedural_sweep::meridian_separator::*;
+}
+pub mod record {
+    pub use ::solidcore_geometry5::surface::procedural_sweep::record::*;
+    pub use ::solidcore_geometry10::surface::procedural_sweep::record::*;
+}
 pub mod refined_net;
 pub mod screw_offset;
 pub mod section_order;

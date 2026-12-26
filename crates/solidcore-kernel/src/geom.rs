@@ -1,6 +1,21 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::geom::*;
+pub use ::solidcore_geom::geom::*;
+pub use ::solidcore_geometry1::geom::*;
+pub use ::solidcore_geometry2::geom::*;
+pub use ::solidcore_geometry3::geom::*;
+pub use ::solidcore_geometry4::geom::*;
+pub use ::solidcore_geometry5::geom::*;
+pub use ::solidcore_geometry6::geom::*;
+pub use ::solidcore_geometry7::geom::*;
+pub use ::solidcore_geometry8::geom::*;
+pub use ::solidcore_geometry9::geom::*;
+pub use ::solidcore_geometry10::geom::*;
+pub use ::solidcore_brep1::geom::*;
+pub use ::solidcore_brep2::geom::*;
+pub use ::solidcore_brep5::geom::*;
 pub use ::solidcore_brep6::geom::*;
 
 pub mod a_object;
@@ -40,6 +55,10 @@ pub mod matrix;
 pub mod mesh_edit;
 pub mod nurbs_enclosure;
 pub mod object;
+pub mod ordered_solve {
+    pub use ::solidcore_base::geom::ordered_solve::*;
+    pub use ::solidcore_geom::geom::ordered_solve::*;
+}
 pub mod parameter_line;
 pub mod periodic_extent1d;
 pub mod plane_height;

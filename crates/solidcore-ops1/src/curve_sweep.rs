@@ -8,7 +8,7 @@ use ::solidcore::methods::*;
 use solidcore::geom::curve_sweep as k;
 use solidcore::geom::vector3d::Vec3;
 
-pub use k::{SweepRefusal, ALONG_FACE};
+pub(crate) use k::{SweepRefusal, ALONG_FACE};
 
 fn vec([x, y, z]: [f64; 3]) -> Vec3 {
     Vec3::new(x, y, z)

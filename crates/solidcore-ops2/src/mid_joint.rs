@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `mid_joint` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::mid_joint::*;
+pub(crate) use ::solidcore_ops1::mid_joint::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -121,7 +121,7 @@ pub enum EdgeMove {
 impl Answer for EdgeMove {}
 
 /// How the walls on a joint line meet ([`solidcore::surface::mid_joint::WallsMeet`]).
-pub use solidcore::surface::mid_joint::WallsMeet;
+pub(crate) use solidcore::surface::mid_joint::WallsMeet;
 
 /// Sheets that meet on one joint line ([`joint_lines`]).
 #[derive(Clone, Debug, PartialEq)]

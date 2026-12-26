@@ -66,7 +66,7 @@
 //! [`PrimitiveCreation::create_box`] returns each face's and the stitch's status and skips
 //! sides of zero extent, as the fork's `AddBoxFace` does; upstream drops them and returns
 //! success with whatever faces were made.
-pub use ::solidcore_brep5::primitive::primitive_creation::p1::primitives::*;
+pub(crate) use ::solidcore_brep5::primitive::primitive_creation::p1::primitives::*;
 use crate::methods::*;
 
 use super::PrimitiveCreation;

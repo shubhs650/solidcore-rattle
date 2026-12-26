@@ -2,9 +2,9 @@
 //! Reading DXF: a source's unit scale and the checks a read entity must pass, through the
 //! kernel's `prism::{transform, arc_conversion}`. Numeric operations live in the kernel.
 use solidcore::prism::arc_conversion::ellipse_support as kernel_ellipse_support;
-pub use solidcore::prism::arc_conversion::{finite_degrees, EllipseSupport};
+pub(crate) use solidcore::prism::arc_conversion::{finite_degrees, EllipseSupport};
 use solidcore::prism::transform as kernel;
-pub use solidcore::prism::transform::scale_value;
+pub(crate) use solidcore::prism::transform::scale_value;
 use solidcore_convert as convert;
 use solidcore_record::Vec2;
 /// Scale coordinates with the reader's original ordinary multiplication.

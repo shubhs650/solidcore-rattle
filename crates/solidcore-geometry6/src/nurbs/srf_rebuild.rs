@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::srf_rebuild` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry2::nurbs::srf_rebuild::*;
+pub(crate) use ::solidcore_geometry2::nurbs::srf_rebuild::*;
 
 use crate::error::{Result, SolidError};
 use crate::kernel::Kernel;

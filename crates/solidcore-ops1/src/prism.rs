@@ -24,11 +24,11 @@ use solidcore_record::{
     BoundaryLoop, InputBoundary, Loop2, Plane, Region2, RegionWithHistory, Seg2, Vec2, Vec3,
 };
 
-pub use solidcore::error::fill::{FillFailure, FillSide};
-pub use solidcore::prism::fill::{Contour, FillNote, FillOptions};
-pub use solidcore::prism::measure::Interval;
-pub use solidcore::prism::placement::LoopPlacement;
-pub use solidcore::prism::profile::ProfileRefusal;
+pub(crate) use solidcore::error::fill::{FillFailure, FillSide};
+pub(crate) use solidcore::prism::fill::{Contour, FillNote, FillOptions};
+pub(crate) use solidcore::prism::measure::Interval;
+pub(crate) use solidcore::prism::placement::LoopPlacement;
+pub(crate) use solidcore::prism::profile::ProfileRefusal;
 use crate::order::{self, Order};
 use crate::{Error, Result};
 

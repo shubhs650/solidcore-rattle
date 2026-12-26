@@ -9,7 +9,7 @@
 //! `solidcore-convert` copies these fields to and from `solidcore_record::brep::sweep`.
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry5::surface::procedural_sweep::record::*;
+pub(crate) use ::solidcore_geometry5::surface::procedural_sweep::record::*;
 use crate::methods::*;
 
 use super::{Motion, NormalOffsetSource, ProceduralSweep, RadialLaw, ScrewMotion, SweepMap};

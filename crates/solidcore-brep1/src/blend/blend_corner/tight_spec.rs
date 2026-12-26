@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! A tight corner's specification: the base, the corner cylinder, the walls and the round's
 //! radius, and the exact patch they make. The corner surface's definition keeps it.
-pub use ::solidcore_geometry3::blend::blend_corner::tight_spec::*;
+pub(crate) use ::solidcore_geometry3::blend::blend_corner::tight_spec::*;
 use crate::methods::*;
 
 use crate::blend::blend_corner::patch::{bernstein_product_21, foot_on_surface, rational_span};

@@ -9,12 +9,12 @@
 pub mod offset;
 pub mod topology;
 
-pub use solidcore_blend::blend;
-pub use solidcore_kernel::{
+pub(crate) use solidcore_blend::blend;
+pub(crate) use solidcore_kernel::{
     boolean, curve, error, geom, heal, intersect, kernel, mass, math, nurbs, primitive, profile,
     query, surface, Result, SolidError,
 };
-pub use solidcore_sweep::sweep;
+pub(crate) use solidcore_sweep::sweep;
 
 /// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
 pub mod methods {

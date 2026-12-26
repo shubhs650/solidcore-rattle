@@ -1,24 +1,30 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::proto_topology::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep3::topology::proto_topology::p1::*;
+pub(crate) use ::solidcore_geometry1::topology::proto_topology::p1::*;
+pub(crate) use ::solidcore_brep1::topology::proto_topology::p1::*;
+pub(crate) use ::solidcore_brep3::topology::proto_topology::p1::*;
 
 pub mod api_transform;
 pub mod assembly;
+pub(crate) mod owning_topology {
+    pub(crate) use ::solidcore_geometry1::topology::proto_topology::p1::owning_topology::*;
+    pub(crate) use ::solidcore_brep1::topology::proto_topology::p1::owning_topology::*;
+}
 pub mod proto;
 
 pub use assembly::{Assembly, AssemblyInstance};
-pub use copy_brep_map::CopyBrepMap;
-pub use owning_topology::{destroy_topology, OwningRecords, OwningTopology};
-pub use proto::DeclaredContact;
-pub use proto::EdgeDefId;
-pub use proto::ProtoEdge;
-pub use proto::ProtoEdgeId;
-pub use proto::ProtoFace;
-pub use proto::ProtoFaceId;
+pub(crate) use copy_brep_map::CopyBrepMap;
+pub(crate) use owning_topology::{destroy_topology, OwningRecords, OwningTopology};
+pub(crate) use proto::DeclaredContact;
+pub(crate) use proto::EdgeDefId;
+pub(crate) use proto::ProtoEdge;
+pub(crate) use proto::ProtoEdgeId;
+pub(crate) use proto::ProtoFace;
+pub(crate) use proto::ProtoFaceId;
 pub use proto::ProtoTopology;
-pub use proto::ProtoVertex;
-pub use proto::ProtoVertexId;
-pub use proto::SeamStraddle;
-pub use proto::VertexDefId;
-pub use proto::VertexDefinition;
+pub(crate) use proto::ProtoVertex;
+pub(crate) use proto::ProtoVertexId;
+pub(crate) use proto::SeamStraddle;
+pub(crate) use proto::VertexDefId;
+pub(crate) use proto::VertexDefinition;

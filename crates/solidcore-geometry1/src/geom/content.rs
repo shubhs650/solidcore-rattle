@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::content` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::geom::content::*;
+pub(crate) use ::solidcore_geom::geom::content::*;
 
 use std::hash::{Hash, Hasher};
 

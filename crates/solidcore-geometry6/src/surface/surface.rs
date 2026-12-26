@@ -1,9 +1,18 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::surface::*;
+pub(crate) use ::solidcore_base::surface::surface::*;
+pub(crate) use ::solidcore_geom::surface::surface::*;
+pub(crate) use ::solidcore_geometry2::surface::surface::*;
+pub(crate) use ::solidcore_geometry3::surface::surface::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::*;
+pub(crate) use ::solidcore_geometry5::surface::surface::*;
 
 pub mod approximate;
+pub(crate) mod assert_valid {
+    pub(crate) use ::solidcore_geometry2::surface::surface::assert_valid::*;
+    pub(crate) use ::solidcore_geometry5::surface::surface::assert_valid::*;
+}
 pub mod certified_line;
 pub mod exact_pieces;
 pub mod fold_certificate;
@@ -21,5 +30,9 @@ pub mod p9;
 pub mod trim_row_gap;
 
 pub use p1::StepSurface;
-pub use p2::{Surface, SurfaceIntersection, SurfaceKind, TrimCacheSlot, TsectCurveType};
-pub use p6::SurfaceContinuities;
+pub use p2::Surface;
+pub use p2::SurfaceIntersection;
+pub use p2::SurfaceKind;
+pub use p2::TrimCacheSlot;
+pub(crate) use p2::TsectCurveType;
+pub(crate) use p6::SurfaceContinuities;

@@ -2,7 +2,7 @@
 //! Exact native-curve projection and spline control-budget workflows.
 //!
 //! Geometry is computed only in the kernel; records cross through solidcore-convert.
-pub use ::solidcore_ops1::spline_projection::*;
+pub(crate) use ::solidcore_ops1::spline_projection::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -14,7 +14,7 @@ use solidcore_record::{Plane, Vec3};
 
 use crate::{Error, Result};
 
-pub use crate::prism::{PlanarPiece, PlanarSpline};
+pub(crate) use crate::prism::{PlanarPiece, PlanarSpline};
 
 /// The certificate work an edge's exact projection may take before it is not read.
 const EDGE_WORK: usize = 262_144;

@@ -15,6 +15,7 @@ _DEPS = [
 rattle_library(
     name = "step_mesh",
     const_eval = True,
+    sliced = True,
     crate_edition = "2024",
     root = "src/lib.rs",
     deps = _DEPS,

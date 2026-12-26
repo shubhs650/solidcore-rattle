@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::extend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::surface::extend::*;
+pub(crate) use ::solidcore_base::surface::extend::*;
+pub(crate) use ::solidcore_geometry3::surface::extend::*;
+pub(crate) use ::solidcore_geometry4::surface::extend::*;
 
 use crate::math::det;
 use std::cell::Cell;
@@ -27,6 +29,10 @@ use crate::surface::side::{Across, BoxSide};
 pub mod analytic;
 pub mod ball;
 pub mod blend;
+pub(crate) mod measure {
+    pub(crate) use ::solidcore_geometry3::surface::extend::measure::*;
+    pub(crate) use ::solidcore_geometry4::surface::extend::measure::*;
+}
 pub mod sides;
 pub use sides::AxisRun;
 pub use sides::SideExtension;

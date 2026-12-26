@@ -78,7 +78,7 @@
 //!   `sm_ProjectCoonsSideRows` moves a point next to a face side and a blend side into
 //!   the face side's plane, not onto the two planes' mean, as the Coons corner twist
 //!   there is the blend side's (`create_coons_srf`'s face sides).
-pub use ::solidcore_geometry3::nurbs::b_spline_surface_n_lib::p2::*;
+pub(crate) use ::solidcore_geometry3::nurbs::b_spline_surface_n_lib::p2::*;
 
 use crate::curve::curve::p1::{SpanAccuracy, MAX_APPROX_SPANS};
 use crate::curve::curve::p2::add_to_curve;

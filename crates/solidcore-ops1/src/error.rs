@@ -6,13 +6,13 @@ use ::solidcore::methods::*;
 
 
 use solidcore::error::blend::BlendFailure;
-pub use solidcore::error::dome::{DomeRefusal, DomeShape};
+pub(crate) use solidcore::error::dome::{DomeRefusal, DomeShape};
 use solidcore::surface::extend::ExtendRefusal;
 use solidcore::SolidError;
 use std::borrow::Cow;
 
-pub use solidcore::error::{ErrorClass, FailureCode};
-pub use solidcore::topology::brep::SolidTest;
+pub(crate) use solidcore::error::{ErrorClass, FailureCode};
+pub(crate) use solidcore::topology::brep::SolidTest;
 pub use solidcore_failure::{Bound, FitMeasure};
 
 /// What to do about a failure ([`Error::remedy`]), naming an edge by the index the error names

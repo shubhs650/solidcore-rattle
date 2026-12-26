@@ -86,7 +86,10 @@
 //!   `SmSurface::GlobalSurfaceIntersect` runs `SmSurfaceIntersector::DoIntersection`
 //!   (`intersect.surface_intersector_p5`), which returns its unported callees'
 //!   [`SolidError::Unported`].
-pub use ::solidcore_geometry8::surface::plane::p2::*;
+pub(crate) use ::solidcore_geometry4::surface::plane::p2::*;
+pub(crate) use ::solidcore_geometry5::surface::plane::p2::*;
+pub(crate) use ::solidcore_geometry6::surface::plane::p2::*;
+pub(crate) use ::solidcore_geometry8::surface::plane::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::p8::CurveIntersectOptions;

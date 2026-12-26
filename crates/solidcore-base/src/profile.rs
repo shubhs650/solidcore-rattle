@@ -79,8 +79,8 @@ macro_rules! profile_count {
     ($k:expr, $counter:ident, $n:expr) => {};
 }
 
-pub use crate::profile_count;
-pub use crate::profile_scope;
+pub(crate) use crate::profile_count;
+pub(crate) use crate::profile_scope;
 
 #[cfg(feature = "profile")]
 pub mod enabled {

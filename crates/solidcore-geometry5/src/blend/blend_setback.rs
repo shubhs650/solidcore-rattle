@@ -2,7 +2,7 @@
 //! What `blend::blend_setback` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_geometry4::blend::blend_setback::*;
+pub(crate) use ::solidcore_geometry4::blend::blend_setback::*;
  // the fork's NaN-safe tests
 
 use crate::error::blend::{BlendFailure, CornerInput, CornerStep, EaseStop};

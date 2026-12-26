@@ -118,7 +118,8 @@
 //! - **Not ported here.** `SmTsectPnt::Dump` / `Draw` (debug output) and the
 //!   `SM_DEBUG_CODE` blocks (graphics and jump statistics).
 //!
-pub use ::solidcore_geometry6::intersect::surface_intersector::p1::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_intersector::p1::*;
+pub(crate) use ::solidcore_geometry6::intersect::surface_intersector::p1::*;
 use crate::methods::*;
 
 use crate::blend::fillet_law::FilletLaw;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::offset_wall` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::offset_wall::*;
+pub(crate) use ::solidcore_geometry5::surface::offset_wall::*;
 
 use crate::error::{Result, SolidError};
 use crate::geom::extent2d::Extent2d;

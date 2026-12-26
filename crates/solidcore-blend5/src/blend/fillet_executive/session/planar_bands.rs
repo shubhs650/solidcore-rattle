@@ -18,7 +18,7 @@
 //! The width event itself is compared exactly but read through the rounding of the feet's
 //! own coordinates (`gamma(32)` of their size): bands that meet to that rounding do not
 //! overlap, and a gap proved under the widths by more than it does.
-pub use ::solidcore_blend1::blend::fillet_executive::session::planar_bands::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::planar_bands::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

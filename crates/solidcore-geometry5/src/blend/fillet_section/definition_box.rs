@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::definition_box` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::blend::fillet_section::definition_box::*;
+pub(crate) use ::solidcore_geometry4::blend::fillet_section::definition_box::*;
 
 use super::certificate::every_crossing_face_held;
 use super::certificate::feet_cross_a_knot;

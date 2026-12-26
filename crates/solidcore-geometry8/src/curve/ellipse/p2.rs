@@ -141,7 +141,8 @@
 //!   unit `curve.curve_p5`). `ConvertToNURBSParameter` always reports an exact
 //!   conversion when it succeeds, so `DropPointFast`'s refinement call is never
 //!   reached.
-pub use ::solidcore_geometry6::curve::ellipse::p2::*;
+pub(crate) use ::solidcore_geometry4::curve::ellipse::p2::*;
+pub(crate) use ::solidcore_geometry6::curve::ellipse::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;

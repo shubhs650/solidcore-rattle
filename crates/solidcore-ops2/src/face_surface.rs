@@ -6,7 +6,7 @@
 //! record and its net certified again; the nearest point is a bounded Newton iteration, refused
 //! when it does not settle. The kernel computes every value (`surface::face_evaluation`); this
 //! module reads the record and converts.
-pub use ::solidcore_ops1::face_surface::*;
+pub(crate) use ::solidcore_ops1::face_surface::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -526,7 +526,7 @@ pub fn found_cone_on_form(
 }
 
 /// A sphere, cone, torus, cylinder or plane given by its numbers, as a reader's label names it.
-pub use solidcore::surface::implicit::AnalyticSupport;
+pub(crate) use solidcore::surface::implicit::AnalyticSupport;
 
 /// The surface of a reader's own numbers `label` on `form`, the face's NURBS as written, where
 /// the reader needs it: the kernel's `AnalyticSupport::build_unless_found_stands`. `found` is the
@@ -603,7 +603,7 @@ pub fn walls_draft_to(
     walls_draft(&wall(&f.surface), &beside)
 }
 
-pub use solidcore::query::walls_square::Draft;
+pub(crate) use solidcore::query::walls_square::Draft;
 
 /// A record surface as the kernel's [`walls_square`](solidcore::query::walls_square::walls_square)
 /// takes it.

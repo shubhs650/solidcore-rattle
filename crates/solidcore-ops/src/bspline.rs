@@ -35,6 +35,37 @@ pub use solidcore::eval::plan::span_of;
 /// Book eq. 2.7); `ders[0][j]` is `N_{span−p+j}`, `ders[1][j]` its derivative.
 pub use solidcore::eval::plan::basis_ders;
 
+pub mod basis {
+    pub use ::solidcore_ops1::bspline::basis::*;
+    pub use solidcore::eval::plan::basis::Side;
+    pub use solidcore::eval::plan::basis::local_basis;
+    pub use solidcore::eval::plan::basis::local_basis_array;
+    pub use solidcore::eval::plan::basis::basis_derivatives;
+    pub use solidcore::eval::plan::basis::binomial;
+}
+
+pub mod partials {
+    pub use ::solidcore_ops1::bspline::partials::*;
+    pub use solidcore::eval::plan::partials::MAX_PARTIAL_ORDER;
+    pub use solidcore::eval::plan::partials::Partials;
+    pub use solidcore::eval::plan::partials::orders;
+    pub use solidcore::eval::plan::partials::tabulate;
+    pub use solidcore::eval::plan::partials::trig_derivative;
+}
+
+pub mod uv {
+    pub use ::solidcore_ops1::bspline::uv::*;
+    pub use solidcore::eval::plan::uv::Domain;
+    pub use solidcore::eval::plan::uv::domain;
+    pub use solidcore::eval::plan::uv::closed;
+    pub use solidcore::eval::plan::uv::closed_curve;
+    pub use solidcore::eval::plan::uv::Starts;
+    pub use solidcore::eval::plan::uv::project;
+    pub use solidcore::eval::plan::uv::project_with;
+    pub use solidcore::eval::plan::uv::unwrap;
+    pub use solidcore::eval::plan::uv::collapsed;
+}
+
 #[cfg(test)]
 #[path = "bspline_tests.rs"]
 pub mod tests;

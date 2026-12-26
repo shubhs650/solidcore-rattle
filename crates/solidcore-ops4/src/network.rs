@@ -6,10 +6,10 @@
 //! ([`Curve`]); a boundary curve may also be a curve through 3D points, a chain of a body's edges
 //! with the faces beside them, or a point. Ops checks the counts, converts, hands the kernel its
 //! tolerances and passes on its refusals.
-pub use ::solidcore_ops1::network::*;
+pub(crate) use ::solidcore_ops1::network::*;
 
-pub use solidcore::nurbs::network::sources::SourceRefusal;
-pub use solidcore::nurbs::network::{
+pub(crate) use solidcore::nurbs::network::sources::SourceRefusal;
+pub(crate) use solidcore::nurbs::network::{
     Continuity, CurveId, Family, Fitted, NetworkSides, NetworkSurfaceRefusal, MAX_STRENGTH,
     MIN_STRENGTH,
 };

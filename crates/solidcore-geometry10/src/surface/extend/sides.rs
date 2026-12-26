@@ -49,7 +49,8 @@
 //!   (`ball`).
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry7::surface::extend::sides::*;
+pub(crate) use ::solidcore_geometry5::surface::extend::sides::*;
+pub(crate) use ::solidcore_geometry7::surface::extend::sides::*;
 use crate::methods::*;
 
 use super::{Continuity, ExtendRefusal, Turn};

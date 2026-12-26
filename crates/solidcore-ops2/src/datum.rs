@@ -14,7 +14,7 @@
 //!
 //! Deviations: no upstream counterpart. Every refusal is decided from the model's tolerances in
 //! the kernel; no call recurses.
-pub use ::solidcore_ops1::datum::*;
+pub(crate) use ::solidcore_ops1::datum::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -127,7 +127,7 @@ pub struct Along {
     pub bound: f64,
 }
 
-pub use cad_refusals::DatumRefusal;
+pub(crate) use cad_refusals::DatumRefusal;
 
 // ---- conversions and checks (ops' part: no arithmetic here) ----
 

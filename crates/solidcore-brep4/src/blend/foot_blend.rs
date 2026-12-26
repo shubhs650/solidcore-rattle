@@ -56,11 +56,15 @@
 //! fit is **sampled** (at the midpoints between stations), not proved.
 //!
 //! Not upstream (solidcore's). No recursion.
-pub use ::solidcore_brep3::blend::foot_blend::*;
+pub(crate) use ::solidcore_geometry1::blend::foot_blend::*;
+pub(crate) use ::solidcore_geometry4::blend::foot_blend::*;
+pub(crate) use ::solidcore_geometry6::blend::foot_blend::*;
+pub(crate) use ::solidcore_brep2::blend::foot_blend::*;
+pub(crate) use ::solidcore_brep3::blend::foot_blend::*;
 use crate::methods::*;
 
 pub mod bead_end;
-pub use bead_end::{
+pub(crate) use bead_end::{
     bead_pair, face_holds, face_holds_except, face_holds_over_holes, hole_loops, read_edge_use,
     BeadEnd,
 };

@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::form_fill::regularity` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::geom::form_fill::regularity::*;
 pub use ::solidcore_geometry3::geom::form_fill::regularity::*;
 
 use crate::eval::ray_spline::{reserved, Axis, Grid, MAX_CONTROLS};

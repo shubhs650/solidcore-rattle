@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::merge::p4::kernel_adapter` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep3::boolean::merge::p4::kernel_adapter::*;
+pub(crate) use ::solidcore_brep3::boolean::merge::p4::kernel_adapter::*;
 
 use super::arena_pair;
 use super::arena_pair::H;

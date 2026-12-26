@@ -1,7 +1,13 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry10::surface::surface::p2::*;
+pub(crate) use ::solidcore_base::surface::surface::p2::*;
+pub(crate) use ::solidcore_geometry3::surface::surface::p2::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p2::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p2::*;
+pub(crate) use ::solidcore_geometry8::surface::surface::p2::*;
+pub(crate) use ::solidcore_geometry9::surface::surface::p2::*;
+pub(crate) use ::solidcore_geometry10::surface::surface::p2::*;
 use crate::methods::*;
 
 use std::borrow::Cow;
@@ -789,7 +795,7 @@ pub fn base_global_surface_intersect_into<O: SolutionObject + Copy + PartialEq>(
 // ---- SmDropCurveFail ----------------------------------------------------------------------
 
 /// `UNSURE` (`SmTypes.h`): the third value of an `SmBoolean`.
-pub use crate::error::SM_UNSURE as UNSURE;
+pub(crate) use crate::error::SM_UNSURE as UNSURE;
 
 /// `SM_ERR_UNKNOWN` (`SmMessages.h`): the status of an unused failure record.
-pub use crate::error::SM_ERR_UNKNOWN;
+pub(crate) use crate::error::SM_ERR_UNKNOWN;

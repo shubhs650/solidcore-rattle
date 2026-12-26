@@ -33,7 +33,7 @@
 //! assert!(!found.curves.is_empty());
 //! # Ok::<(), solidcore_ops::Error>(())
 //! ```
-pub use ::solidcore_ops1::surface_intersection::*;
+pub(crate) use ::solidcore_ops1::surface_intersection::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -46,7 +46,7 @@ use crate::error::INVALID_INPUT;
 use crate::session::{run, Answer};
 use crate::{Error, Result};
 
-pub use solidcore::intersect::patch::{Method, PatchSpec, TouchPoint};
+pub(crate) use solidcore::intersect::patch::{Method, PatchSpec, TouchPoint};
 
 /// The reason of the [`Error::Refused`] [`Patch::point`] gives for a point that is not finite.
 pub const POINT_NOT_FINITE: &str = "not a finite point";

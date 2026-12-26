@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::trimming_tools` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep6::topology::trimming_tools::*;
+pub(crate) use ::solidcore_brep1::topology::trimming_tools::*;
+pub(crate) use ::solidcore_brep2::topology::trimming_tools::*;
+pub(crate) use ::solidcore_brep6::topology::trimming_tools::*;
 
 
 use crate::math::det;

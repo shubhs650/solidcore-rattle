@@ -45,7 +45,9 @@
 //! without failing ([`AssertReport::is_warning`], `SmBrep` test 21), as the capi does,
 //! and omits the owner tag of a report without owner type; the report lists keep
 //! them. [`check_brep`] refuses a B-rep of [`NamingScheme::Unknown`] (#2013).
-pub use ::solidcore_brep2::topology::brep::validation::assert_valid::*;
+pub(crate) use ::solidcore_geom::topology::brep::validation::assert_valid::*;
+pub(crate) use ::solidcore_brep1::topology::brep::validation::assert_valid::*;
+pub(crate) use ::solidcore_brep2::topology::brep::validation::assert_valid::*;
 
 pub mod brep;
 pub mod edge;
@@ -54,7 +56,7 @@ pub mod seams;
 pub mod shell;
 pub mod vertex;
 
-pub use edge::edge_ends;
+pub(crate) use edge::edge_ends;
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};

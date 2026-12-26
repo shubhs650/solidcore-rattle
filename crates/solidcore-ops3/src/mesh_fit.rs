@@ -4,7 +4,7 @@
 //! mesh repaired toward a closed one ([`crate::faceted_exchange::repair`]). This module converts
 //! positions on the way in and the solid on the way out; the fitting and certification are the
 //! kernel's.
-pub use ::solidcore_ops1::mesh_fit::*;
+pub(crate) use ::solidcore_ops1::mesh_fit::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -12,13 +12,13 @@ use ::solidcore::methods::*;
 use solidcore::mesh_reconstruction::{
     reconstruct_with_diagnostics, ReconstructionError, MAX_TRIANGLES,
 };
-pub use solidcore::mesh_reconstruction::{ReconstructionKind, FACE_ORDER_VERSION};
+pub(crate) use solidcore::mesh_reconstruction::{ReconstructionKind, FACE_ORDER_VERSION};
 use solidcore::SolidError;
 use solidcore_convert::vec3;
 use solidcore_record::{brep::Brep, Vec3};
 
 use crate::body::Body;
-pub use crate::faceted_exchange::repair::RepairReport;
+pub(crate) use crate::faceted_exchange::repair::RepairReport;
 use crate::faceted_exchange::repair::{self, RepairError};
 use crate::session::run;
 use crate::{Error, Result};

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::fold_certificate` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::surface::surface::fold_certificate::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::fold_certificate::*;
 
 use crate::error::Result;
 use crate::geom::certified::above;

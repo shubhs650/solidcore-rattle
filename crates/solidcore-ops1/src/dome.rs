@@ -5,7 +5,7 @@
 use ::solidcore::methods::*;
 
 
-pub use solidcore::error::dome::{DomeRefusal, DomeShape};
+pub(crate) use solidcore::error::dome::{DomeRefusal, DomeShape};
 
 use solidcore::topology::Brep;
 use crate::error::status;

@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::point_class` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::intersect::point_class::*;
+pub(crate) use ::solidcore_base::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry3::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry4::intersect::point_class::*;
 
 use crate::error::intersect::IntersectFailure;
 use crate::error::{EntityRef, Failure, Result, SolidError, SM_ERR_NULL_POINTER};

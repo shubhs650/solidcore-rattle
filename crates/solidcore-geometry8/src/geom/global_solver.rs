@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::global_solver` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::geom::global_solver::*;
+pub(crate) use ::solidcore_geom::geom::global_solver::*;
+pub(crate) use ::solidcore_geometry6::geom::global_solver::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_drop_lib::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::intersect::surface_drop_lib::p3::*;
+pub(crate) use ::solidcore_base::intersect::surface_drop_lib::p3::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_drop_lib::p3::*;
 
 use crate::error::intersect::IntersectFailure;
 use crate::error::topology::DropStop;
@@ -36,14 +37,14 @@ use super::p2::PointOutcome;
 use super::p2::SS_NONE;
 
 /// `SM_ERR_NOT_CONVERGING` (`SmMessages.h`).
-pub use crate::error::SM_ERR_NOT_CONVERGING;
+pub(crate) use crate::error::SM_ERR_NOT_CONVERGING;
 
 /// `SM_ERR_DEGENERATE_SURFACE` (`SmMessages.h`): the drop domain is degenerate.
-pub use crate::error::SM_ERR_DEGENERATE_SURFACE;
+pub(crate) use crate::error::SM_ERR_DEGENERATE_SURFACE;
 
 /// `SM_ERR_BAD_FIND_DEGEN_PARAM` (`SmMessages.h`): `FindDegenParamForDirection` failed
 /// for a start point on a pole (recorded only).
-pub use crate::error::SM_ERR_BAD_FIND_DEGEN_PARAM;
+pub(crate) use crate::error::SM_ERR_BAD_FIND_DEGEN_PARAM;
 
 /// Not upstream (#29195): whether the piece of the dropped curve a knot-line crossing at
 /// `crossing` would split off at a span end is no longer than the pole tolerance of

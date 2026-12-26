@@ -38,7 +38,7 @@
 //! intermediate body (moved here from the caller, as upstream deletes it inside
 //! `DoPiecewiseMerge`), and released on every return. A null region attribute
 //! (a native null dereference) is an input error. No recursion.
-pub use ::solidcore_blend5::blend::fillet_executive::session::piecewise::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::piecewise::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

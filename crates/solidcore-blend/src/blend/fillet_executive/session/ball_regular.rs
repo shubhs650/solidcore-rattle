@@ -2,6 +2,8 @@
 //! What `blend::fillet_executive::session::ball_regular` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub use ::solidcore_blend2::blend::fillet_executive::session::ball_regular::*;
+pub use ::solidcore_blend3::blend::fillet_executive::session::ball_regular::*;
 pub use ::solidcore_blend4::blend::fillet_executive::session::ball_regular::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

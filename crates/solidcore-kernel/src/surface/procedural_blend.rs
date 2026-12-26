@@ -1,11 +1,42 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::procedural_blend` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::surface::procedural_blend::*;
+pub use ::solidcore_geometry1::surface::procedural_blend::*;
+pub use ::solidcore_geometry2::surface::procedural_blend::*;
+pub use ::solidcore_geometry4::surface::procedural_blend::*;
+pub use ::solidcore_geometry5::surface::procedural_blend::*;
+pub use ::solidcore_geometry6::surface::procedural_blend::*;
+pub use ::solidcore_geometry7::surface::procedural_blend::*;
+pub use ::solidcore_geometry8::surface::procedural_blend::*;
+pub use ::solidcore_geometry9::surface::procedural_blend::*;
+pub use ::solidcore_geometry10::surface::procedural_blend::*;
+pub use ::solidcore_brep1::surface::procedural_blend::*;
+pub use ::solidcore_brep4::surface::procedural_blend::*;
+pub use ::solidcore_brep6::surface::procedural_blend::*;
 pub use ::solidcore_brep7::surface::procedural_blend::*;
 
+pub mod bead {
+    pub use ::solidcore_base::surface::procedural_blend::bead::*;
+    pub use ::solidcore_geometry2::surface::procedural_blend::bead::*;
+}
 pub mod chamfer;
 pub mod convert;
+pub mod corner {
+    pub use ::solidcore_geometry4::surface::procedural_blend::corner::*;
+    pub use ::solidcore_geometry6::surface::procedural_blend::corner::*;
+    pub use ::solidcore_geometry8::surface::procedural_blend::corner::*;
+    pub use ::solidcore_geometry9::surface::procedural_blend::corner::*;
+    pub use ::solidcore_geometry10::surface::procedural_blend::corner::*;
+    pub use ::solidcore_brep1::surface::procedural_blend::corner::*;
+}
 pub mod exact;
+pub mod offset {
+    pub use ::solidcore_geometry5::surface::procedural_blend::offset::*;
+    pub use ::solidcore_geometry7::surface::procedural_blend::offset::*;
+    pub use ::solidcore_geometry10::surface::procedural_blend::offset::*;
+    pub use ::solidcore_brep7::surface::procedural_blend::offset::*;
+}
 
 use crate::math::det;
 use std::cell::Cell;

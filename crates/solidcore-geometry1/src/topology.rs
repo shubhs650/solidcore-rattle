@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::topology::*;
+pub(crate) use ::solidcore_base::topology::*;
+pub(crate) use ::solidcore_geom::topology::*;
 
 pub mod brep;
 pub mod face;
@@ -10,7 +11,7 @@ pub mod stamped;
 #[allow(clippy::module_inception)]
 pub mod topology;
 
-pub use ids::{
+pub(crate) use ids::{
     ArenaId, BrepId, EdgeId, EdgeuseId, FaceId, FaceuseId, LoopId, LoopuseId, RegionId, ShellId,
     VertexId, VertexuseId,
 };

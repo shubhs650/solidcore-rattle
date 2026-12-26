@@ -1,6 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `offset::construction::sheets` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry2::offset::construction::sheets::*;
+pub use ::solidcore_geometry3::offset::construction::sheets::*;
+pub use ::solidcore_geometry5::offset::construction::sheets::*;
+pub use ::solidcore_geometry6::offset::construction::sheets::*;
 pub use ::solidcore_geometry7::offset::construction::sheets::*;
 
 use crate::blend::fillet_section::certificate::nurbs_partials_over_box;

@@ -1,14 +1,18 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `primitive::primitive_creation::p1` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep5::primitive::primitive_creation::p1::*;
+pub(crate) use ::solidcore_brep4::primitive::primitive_creation::p1::*;
+pub(crate) use ::solidcore_brep5::primitive::primitive_creation::p1::*;
 
 pub mod boolean;
 pub mod offset_profile;
 pub mod primitives;
 
 pub use offset_profile::offset_profile;
-pub use primitives::{analytic_rotational_sweep, create_circle, create_rectangle, Boolean2d};
+pub use primitives::analytic_rotational_sweep;
+pub use primitives::create_circle;
+pub use primitives::create_rectangle;
+pub(crate) use primitives::Boolean2d;
 
 use std::collections::BTreeMap;
 

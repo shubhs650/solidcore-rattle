@@ -5,7 +5,7 @@
 use solidcore::eval::constraint as k;
 use solidcore_record::Plane;
 
-pub use k::{
+pub(crate) use k::{
     circumcenter, circumradius, plane_angle, plane_angle_residual, plane_distance, plane_reversed,
     size, unit, weight, Dual, NoCorner, Num, N, V,
 };

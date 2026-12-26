@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::curve_surface_gap::polynomial_pieces` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::query::curve_surface_gap::polynomial_pieces::*;
+pub(crate) use ::solidcore_geometry4::query::curve_surface_gap::polynomial_pieces::*;
 use crate::methods::*;
 
 use super::{NetSurface, CLOSE_ABSOLUTE, CLOSE_RELATIVE, MAX_DEPTH, MAX_PIECES, OP};

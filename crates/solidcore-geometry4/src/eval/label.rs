@@ -7,7 +7,7 @@
 //! Origin: SolidCraft's `crates/geom/src/brep/label.rs` (MIT OR Apache-2.0), moved here with its
 //! history (RFC 0003). It takes the kernel's evaluation types; the record's edges and faces are
 //! read by `solidcore-ops`' `label`, which converts them.
-pub use ::solidcore_geometry3::eval::label::*;
+pub(crate) use ::solidcore_geometry3::eval::label::*;
 use super::vec::{v3, VecExt};
 use super::{Curve, CurveEval, Frame, Surface, SurfaceEval};
 use crate::math::det;

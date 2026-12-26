@@ -10,7 +10,7 @@ pub mod assembly;
 pub mod eval;
 pub mod geom;
 pub mod kernel;
-pub use solidcore_record::step::p21;
+pub(crate) use solidcore_record::step::p21;
 pub mod read;
 pub mod topology;
 pub mod units;

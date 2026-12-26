@@ -1,7 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::extend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry7::surface::extend::*;
+pub(crate) use ::solidcore_base::surface::extend::*;
+pub(crate) use ::solidcore_geometry3::surface::extend::*;
+pub(crate) use ::solidcore_geometry4::surface::extend::*;
+pub(crate) use ::solidcore_geometry5::surface::extend::*;
+pub(crate) use ::solidcore_geometry6::surface::extend::*;
+pub(crate) use ::solidcore_geometry7::surface::extend::*;
 use crate::methods::*;
 
 use crate::math::det;
@@ -48,5 +53,22 @@ impl SurfaceInGeometry8Part3 for Surface {
             && n.max().y == dom.max().y)
     }
 }
-pub use sides::round_the_axis;
-pub use sides::{AxisRun, ExtendedSides, SideExtension};
+
+pub(crate) mod analytic {
+    pub(crate) use ::solidcore_geometry5::surface::extend::analytic::*;
+    pub(crate) use ::solidcore_geometry7::surface::extend::analytic::*;
+}
+pub(crate) mod blend {
+    pub(crate) use ::solidcore_geometry5::surface::extend::blend::*;
+    pub(crate) use ::solidcore_geometry7::surface::extend::blend::*;
+}
+pub(crate) mod measure {
+    pub(crate) use ::solidcore_geometry3::surface::extend::measure::*;
+    pub(crate) use ::solidcore_geometry4::surface::extend::measure::*;
+}
+pub(crate) mod sides {
+    pub(crate) use ::solidcore_geometry5::surface::extend::sides::*;
+    pub(crate) use ::solidcore_geometry7::surface::extend::sides::*;
+}
+pub(crate) use sides::round_the_axis;
+pub(crate) use sides::{AxisRun, ExtendedSides, SideExtension};

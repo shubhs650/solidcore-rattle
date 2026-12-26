@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::p8` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_brep4::topology::brep::p8::*;
+pub use ::solidcore_brep5::topology::brep::p8::*;
 pub use ::solidcore_brep7::topology::brep::p8::*;
 
 use crate::curve::curve::p8::CurveIntersectOptions;

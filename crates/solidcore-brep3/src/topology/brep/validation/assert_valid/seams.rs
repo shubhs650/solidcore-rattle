@@ -29,7 +29,7 @@
 //!
 //! Signatures are the contract with the packages porting the callees: keep them, and
 //! replace a body with the call into the ported function.
-pub use ::solidcore_brep2::topology::brep::validation::assert_valid::seams::*;
+pub(crate) use ::solidcore_brep2::topology::brep::validation::assert_valid::seams::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

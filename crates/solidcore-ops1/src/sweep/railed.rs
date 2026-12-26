@@ -18,4 +18,4 @@ use solidcore::topology::brep::p3::new_brep;
 use solidcore::Vec3;
 use crate::error::status;
 use crate::{Error, Result};
-pub use solidcore::sweep::loft_rails::Tolerance;
+pub(crate) use solidcore::sweep::loft_rails::Tolerance;

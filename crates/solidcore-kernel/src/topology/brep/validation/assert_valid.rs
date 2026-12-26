@@ -1,9 +1,20 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::validation::assert_valid` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geom::topology::brep::validation::assert_valid::*;
+pub use ::solidcore_brep1::topology::brep::validation::assert_valid::*;
+pub use ::solidcore_brep2::topology::brep::validation::assert_valid::*;
+pub use ::solidcore_brep3::topology::brep::validation::assert_valid::*;
+pub use ::solidcore_brep4::topology::brep::validation::assert_valid::*;
+pub use ::solidcore_brep6::topology::brep::validation::assert_valid::*;
 pub use ::solidcore_brep7::topology::brep::validation::assert_valid::*;
 
 pub mod base;
+pub mod brep {
+    pub use ::solidcore_brep3::topology::brep::validation::assert_valid::brep::*;
+    pub use ::solidcore_brep4::topology::brep::validation::assert_valid::brep::*;
+    pub use ::solidcore_brep7::topology::brep::validation::assert_valid::brep::*;
+}
 pub mod edge;
 pub mod face;
 pub mod seams;

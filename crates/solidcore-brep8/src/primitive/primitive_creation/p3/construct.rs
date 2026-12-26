@@ -61,7 +61,7 @@
 //! unchanged, and a skin whose net does not turn back is built as before.
 //! **Statuses pass on** (WR-662; SolidCraft change, tangency-labs/smlib c8f6a31): the
 //! statuses upstream drops here are returned (`SER`).
-pub use ::solidcore_brep5::primitive::primitive_creation::p3::construct::*;
+pub(crate) use ::solidcore_brep5::primitive::primitive_creation::p3::construct::*;
 use crate::methods::*;
 
 use super::{

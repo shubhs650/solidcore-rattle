@@ -71,7 +71,10 @@
 //!   coincidence.
 //! - **Loops.** The step-off loops of both classifications keep upstream's bound (20
 //!   rounds of growing step-offs). No recursion.
-pub use ::solidcore_brep1::query::edge::*;
+pub(crate) use ::solidcore_geometry4::query::edge::*;
+pub(crate) use ::solidcore_geometry6::query::edge::*;
+pub(crate) use ::solidcore_geometry8::query::edge::*;
+pub(crate) use ::solidcore_brep1::query::edge::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;
@@ -171,7 +174,7 @@ pub fn closest_point(
     }))
 }
 
-pub use super::curve::RayClosestPoint;
+pub(crate) use super::curve::RayClosestPoint;
 
 /// (Not upstream) The point of the edge nearest the ray from `origin` along `direction` (a
 /// pick through the view, which [`closest_point`] to a point on the ray answers only where the

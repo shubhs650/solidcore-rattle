@@ -83,7 +83,9 @@
 //! kept to what starts before the one solution it keeps; nothing reads it yet.
 //! Unported callees return [`SolidError::Unported`], also where upstream ignores the
 //! status. Recursion: none.
-pub use ::solidcore_geometry6::surface::surface::p8::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p8::*;
+pub(crate) use ::solidcore_geometry5::surface::surface::p8::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p8::*;
 use crate::methods::*;
 
 use super::p1::{

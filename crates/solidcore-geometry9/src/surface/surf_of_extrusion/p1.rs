@@ -120,7 +120,9 @@
 //!   has size 0 and unset offsets compare unequal. A certified isolated
 //!   tangent endpoint of the projected generators gives a single tangent
 //!   ruling over the sweeps’ overlap (#32311).
-pub use ::solidcore_geometry8::surface::surf_of_extrusion::p1::*;
+pub(crate) use ::solidcore_geometry4::surface::surf_of_extrusion::p1::*;
+pub(crate) use ::solidcore_geometry6::surface::surf_of_extrusion::p1::*;
+pub(crate) use ::solidcore_geometry8::surface::surf_of_extrusion::p1::*;
 use crate::methods::*;
 
 use std::borrow::Cow;

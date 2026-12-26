@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `boolean::merge::p4` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep3::boolean::merge::p4::*;
+pub(crate) use ::solidcore_brep3::boolean::merge::p4::*;
 
 use crate::math::det;
 use std::collections::{BTreeMap, BTreeSet, HashSet, VecDeque};
@@ -31,5 +31,5 @@ use crate::topology::{edge, vertex, Brep, EdgeId, FaceId, FaceuseId, RegionId, V
 use crate::EntityRef;
 pub mod kernel_adapter;
 pub use kernel_adapter::entity_of_notification_key;
-pub use kernel_adapter::notification_key;
-pub use notification_keys::ManifoldNotificationKeys;
+pub(crate) use kernel_adapter::notification_key;
+pub(crate) use notification_keys::ManifoldNotificationKeys;

@@ -109,7 +109,8 @@
 //!   `FindParameterAtArcLength`, `LocalPointSolve`'s found point, the tangent-intersection
 //!   evaluators and the projected `LocalCurveSolve`'s check; `CrvsFixGaps` leaves a gap
 //!   that cannot be measured or closed open (not counted).
-pub use ::solidcore_geometry6::curve::curve::p3::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p3::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::p3::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{

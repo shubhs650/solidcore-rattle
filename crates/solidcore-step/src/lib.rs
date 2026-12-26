@@ -18,12 +18,34 @@
 #![forbid(unsafe_code)]
 #![allow(unused_imports)]
 
+pub use ::solidcore_step1::*;
+pub use ::solidcore_step2::*;
 pub use ::solidcore_step3::*;
 
 #[cfg(any(test, feature = "test-support"))]
 pub mod assembly;
+#[cfg(not(any(test, feature = "test-support")))]
+pub mod assembly {
+    pub use ::solidcore_step1::assembly::*;
+    pub use ::solidcore_step2::assembly::*;
+    pub use ::solidcore_step3::assembly::*;
+}
 #[cfg(any(test, feature = "test-support"))]
 pub mod kernel;
+#[cfg(not(any(test, feature = "test-support")))]
+pub mod kernel {
+    pub use ::solidcore_step1::kernel::*;
+    pub(crate) use solidcore::eval::uv::Starts;
+    pub(crate) use solidcore::eval::uv::unwrap;
+    #[cfg(test)]
+    pub(crate) use counts::shell_signs_certified;
+    pub mod form {
+        pub use ::solidcore_step1::kernel::form::*;
+        pub(crate) use solidcore::eval::form::MAX_WOUND_QUARTERS;
+        pub(crate) use solidcore::eval::form::angle;
+        pub(crate) use solidcore::eval::form::param;
+    }
+}
 #[cfg(any(test, feature = "test-support"))]
 pub mod material;
 pub use solidcore_record::step::p21;
@@ -31,12 +53,27 @@ pub use solidcore_record::step::p21;
 pub mod tessellated;
 #[cfg(any(test, feature = "test-support"))]
 pub mod topology;
+#[cfg(not(any(test, feature = "test-support")))]
+pub mod topology {
+    pub use ::solidcore_step1::topology::*;
+    pub use ::solidcore_step2::topology::*;
+    pub use ::solidcore_step3::topology::*;
+    pub mod swept {
+        pub use ::solidcore_step1::topology::swept::*;
+        pub use ::solidcore_step2::topology::swept::*;
+    }
+}
 #[cfg(any(test, feature = "test-support"))]
 pub mod units;
 #[cfg(any(test, feature = "test-support"))]
 pub mod validation;
 #[cfg(any(test, feature = "test-support"))]
 pub mod write;
+#[cfg(not(any(test, feature = "test-support")))]
+pub mod write {
+    pub use ::solidcore_step1::write::*;
+    pub use ::solidcore_step3::write::*;
+}
 
 #[cfg(any(test, feature = "test-support"))]
 #[cfg(test)]
@@ -44,5 +81,7 @@ pub mod geom_tests;
 
 /// The traits that give a type of a lower crate its further methods. A user of those needs `use methods::*`.
 pub mod methods {
+    pub use ::solidcore_step1::methods::*;
+    pub use ::solidcore_step2::methods::*;
     pub use ::solidcore_step3::methods::*;
 }

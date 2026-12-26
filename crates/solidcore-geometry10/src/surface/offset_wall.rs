@@ -42,7 +42,8 @@
 //! is within `e / 2` of the mid-surface. That is the bound a mid-sheet built that way carries.
 //!
 //! Not upstream: no counterpart in SMLib. Deviations: none. No recursion.
-pub use ::solidcore_geometry7::surface::offset_wall::*;
+pub(crate) use ::solidcore_geometry5::surface::offset_wall::*;
+pub(crate) use ::solidcore_geometry7::surface::offset_wall::*;
 use crate::methods::*;
 
 use crate::blend::fillet_section::station::as_b_spline;

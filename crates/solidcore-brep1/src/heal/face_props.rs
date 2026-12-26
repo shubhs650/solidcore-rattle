@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::face_props` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_base::heal::face_props::*;
+pub(crate) use ::solidcore_base::heal::face_props::*;
 
 use crate::error::heal::HealFailure;
 use crate::error::{ignored, EntityRef, Result, SolidError};
@@ -29,7 +29,7 @@ use crate::topology::{
 
 /// `SM_ERR_NOTYET_HEAL_FACE` (`SmMessages.h`): a face with a problem the healer does
 /// not support yet.
-pub use crate::error::SM_ERR_NOTYET_HEAL_FACE;
+pub(crate) use crate::error::SM_ERR_NOTYET_HEAL_FACE;
 
 /// An object handle that can name a loop (what `SmLoopProps::SetProps` hands
 /// `GetConnectedTouches` as `(SmTopology*) cpLoop`).

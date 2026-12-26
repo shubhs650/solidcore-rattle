@@ -12,4 +12,4 @@ use solidcore_record::brep::{Curve, Curve2};
 use crate::error::INVALID_INPUT;
 use crate::{Error, Result};
 
-pub use solidcore::intersect::patch::{Method, PatchSpec, TouchPoint};
+pub(crate) use solidcore::intersect::patch::{Method, PatchSpec, TouchPoint};

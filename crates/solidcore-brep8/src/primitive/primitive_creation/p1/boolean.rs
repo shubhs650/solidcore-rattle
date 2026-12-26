@@ -16,7 +16,7 @@
 //! one B-rep), a split edge's new curve under its edge's identity with the curve's type
 //! code. The closing `StitchFaces` runs on the caller's notification state, as
 //! upstream's glues notify A's own objects. No recursion.
-pub use ::solidcore_brep5::primitive::primitive_creation::p1::boolean::*;
+pub(crate) use ::solidcore_brep5::primitive::primitive_creation::p1::boolean::*;
 use crate::methods::*;
 
 use super::primitives::{detailed_face_with_owners, Boolean2d};

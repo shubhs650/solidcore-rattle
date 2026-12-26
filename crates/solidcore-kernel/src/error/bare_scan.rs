@@ -318,12 +318,7 @@ pub(in crate::error) fn library_files(area: &str, least: usize) -> Vec<(String, 
     let kernel = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut roots = vec![kernel];
     roots.extend(cut_crates().iter().map(|cut| cut.join("src")));
-    roots.extend(LAYER_CRATES.iter().map(|c| {
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("..")
-            .join(c)
-            .join("src")
-    }));
+    roots.extend(LAYER_CRATES.iter().flat_map(|c| with_parts(c)).map(|c| c.join("src")));
     let mut found = 0;
     let mut files = Vec::new();
     for root in roots {
@@ -349,19 +344,27 @@ pub(in crate::error) fn library_files(area: &str, least: usize) -> Vec<(String, 
 /// The folders of the crates that tools/port cuts from the kernel, sorted. They have its library
 /// code. Each is named for its layer, and numbered where the layer has several.
 pub(in crate::error) fn cut_crates() -> Vec<PathBuf> {
-    let mut cuts = Vec::new();
-    let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    for entry in std::fs::read_dir(crates).expect("read dir") {
-        let path = entry.expect("entry").path();
-        let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        let layer = name.trim_end_matches(|c: char| c.is_ascii_digit());
-        if CUT_LAYERS.contains(&layer) {
-            cuts.push(path);
-        }
-    }
+    let mut cuts: Vec<PathBuf> = CUT_LAYERS.iter().flat_map(|layer| with_parts(layer)).collect();
     cuts.sort();
     assert!(cuts.len() >= CUT_LAYERS.len(), "{cuts:?}");
     cuts
+}
+
+/// The folder of the crate `name`, if there is one, and of the parts that tools/port cut from it,
+/// which have its name and a number.
+pub(in crate::error) fn with_parts(name: &str) -> Vec<PathBuf> {
+    let crates = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let mut parts = Vec::new();
+    for entry in std::fs::read_dir(crates).expect("read dir") {
+        let path = entry.expect("entry").path();
+        let folder = path.file_name().unwrap().to_string_lossy().into_owned();
+        if folder.trim_end_matches(|c: char| c.is_ascii_digit()) == name {
+            parts.push(path);
+        }
+    }
+    parts.sort();
+    assert!(!parts.is_empty(), "no crate {name}");
+    parts
 }
 
 /// The layers that tools/port cuts the kernel into.
@@ -394,6 +397,22 @@ pub(in crate::error) fn crate_library_files(
     let mut paths = Vec::new();
     rust_files_under(&root, &mut paths);
     library_files_at(&root, &paths, least)
+}
+
+/// The same for the crate `name` with the parts that tools/port cut from it, which together have
+/// at least `least` files. A file that was cut in two comes once for each part.
+pub(in crate::error) fn library_files_with_parts(name: &str, least: usize) -> Vec<(String, String)> {
+    let mut found = 0;
+    let mut files = Vec::new();
+    for part in with_parts(name) {
+        let root = part.join("src");
+        let mut paths = Vec::new();
+        rust_files_under(&root, &mut paths);
+        found += paths.len();
+        files.extend(library_files_at(&root, &paths, 1));
+    }
+    assert!(found >= least, "{found} files of {name}, at least {least} expected");
+    files
 }
 
 /// Every `.rs` file under `dir`, appended to `paths`.

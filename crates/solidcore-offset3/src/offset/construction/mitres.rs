@@ -30,7 +30,8 @@
 //! Deviations: not upstream. Pure data shapes and functions with no executive state, no
 //! global or thread-local state, deterministic `BTreeMap`/`Vec` ordering, and cancellation
 //! polled inside loops.
-pub use ::solidcore_offset2::offset::construction::mitres::*;
+pub(crate) use ::solidcore_offset1::offset::construction::mitres::*;
+pub(crate) use ::solidcore_offset2::offset::construction::mitres::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -73,7 +74,7 @@ use self::edges::{
 use self::sheets::{build_offset_sheets, PreparedSheet, SheetPlan};
 use self::vertices::solve_vertex_mitre;
 
-pub use self::verify::{ClosednessDefect, ClosednessReport};
+pub(crate) use self::verify::{ClosednessDefect, ClosednessReport};
 
 /// Builds the closed, oriented Stage S2 raw offset surface `Σ` for `brep` under `spec`, and
 /// certifies closedness (`∂Σ = 0` and geometric curve-on-surface incidence) via

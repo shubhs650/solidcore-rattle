@@ -102,7 +102,8 @@
 //!   Here `SolverOperation::Rayfire` ends its arm with `dist_sq = param * param`
 //!   and `sign = 1.0`, matching `SmTLSPointCurve::SolveIt` and
 //!   `SmTLSPointFace::SolveIt`.
-pub use ::solidcore_brep3::intersect::topology_solver::p1::*;
+pub(crate) use ::solidcore_brep2::intersect::topology_solver::p1::*;
+pub(crate) use ::solidcore_brep3::intersect::topology_solver::p1::*;
 use crate::methods::*;
 
 use crate::blend::fillet_section::interval::Ivl;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_executive::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend1::blend::fillet_executive::p3::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::p3::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -16,7 +16,7 @@ use crate::blend::fillet_solver::p1::FilletSurfaceGenerator;
 use crate::blend::fillet_solver::p5::RailsFit;
 use crate::boolean::topology_intersector::p1::TopologyIntersector;
 use crate::error::blend::{BlendFailure, SolverFailure};
-pub use crate::error::blend::{FitKind, FitSize, NoRoomReason};
+pub(crate) use crate::error::blend::{FitKind, FitSize, NoRoomReason};
 use crate::error::{Failure, Result, SolidError, SM_ERR, SM_ERR_NULL_POINTER};
 use crate::geom::assert_array::c_general;
 use crate::geom::object::NotifyOperation;

@@ -11,7 +11,8 @@
 //!
 //! Deviations: none (no upstream counterpart). Recursion: nested supports are walked at
 //! most [`BLEND_MAX_DEPTH`] deep, with an explicit depth refused past it.
-pub use ::solidcore_geometry7::surface::procedural_blend::convert::*;
+pub(crate) use ::solidcore_geometry5::surface::procedural_blend::convert::*;
+pub(crate) use ::solidcore_geometry7::surface::procedural_blend::convert::*;
 use crate::methods::*;
 
 use super::bead::BeadFace;

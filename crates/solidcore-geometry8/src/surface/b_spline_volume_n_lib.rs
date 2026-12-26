@@ -43,7 +43,7 @@
 //! - **Curve callees.** `SmCurve::CalculateTightBoundingBox` (status ignored) and
 //!   `SmCurve::IsOnPositiveSideOfPlanes` are `curve.curve_p9`'s
 //!   ([`Curve::calculate_tight_bounding_box`], [`Curve::is_on_positive_side_of_planes`]).
-pub use ::solidcore_geometry4::surface::b_spline_volume_n_lib::*;
+pub(crate) use ::solidcore_geometry4::surface::b_spline_volume_n_lib::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{Curve, CurveKind};

@@ -108,7 +108,9 @@
 //!   (status ignored), its polar-converter rebuild given the torus's iso circles as
 //!   upstream's virtual call does; `ReadFromDB` reads the parent record with
 //!   [`SurfOfRevolution::read_from_db`] into the torus's base.
-pub use ::solidcore_geometry8::surface::torus::*;
+pub(crate) use ::solidcore_geometry4::surface::torus::*;
+pub(crate) use ::solidcore_geometry6::surface::torus::*;
+pub(crate) use ::solidcore_geometry8::surface::torus::*;
 use crate::methods::*;
 
 use crate::math::det;

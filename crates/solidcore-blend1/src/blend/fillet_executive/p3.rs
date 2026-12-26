@@ -10,7 +10,7 @@ use crate::blend::fillet_geom::p1::{FilStatus, FilletCornerType, FilletEdgeType,
 use crate::blend::fillet_solver::p1::FilletSurfaceGenerator;
 use crate::boolean::topology_intersector::p1::TopologyIntersector;
 use crate::error::blend::{BlendFailure, SolverFailure};
-pub use crate::error::blend::{FitKind, FitSize, NoRoomReason};
+pub(crate) use crate::error::blend::{FitKind, FitSize, NoRoomReason};
 use crate::error::{Failure, Result, SolidError, SM_ERR, SM_ERR_NULL_POINTER};
 use crate::geom::assert_array::c_general;
 use crate::geom::object::NotifyOperation;

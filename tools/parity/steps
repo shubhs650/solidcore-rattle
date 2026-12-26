@@ -71,21 +71,28 @@ def rust_programs(other):
     return folder / "step-mesh", folder / other
 
 
+def rattle_files(options, other):
+    built = ROOT / ".rk" / ("release" if options.optimize else "debug")
+    return built / "step_mesh", built / other
+
+
 def rattle_programs(options, other):
-    words = [ROOT / "tools/rk", "build", "step_mesh:step_mesh", "-j", "2"] + (["-O"] if options.optimize else [])
-    subprocess.run(words, check=True, stdout=subprocess.DEVNULL)
-    folder = WORK / f"rattle-programs/{other}"
+    """Both programs crate by crate, since a build of all crates at once takes up to 13 GB with -O."""
+    folder = WORK / "rattle-programs"
     folder.mkdir(parents=True, exist_ok=True)
-    program, _ = parity.ported(parity.Fixed("step-mesh", f"{other}.rs"), folder, ["-O3"] if options.optimize else [])
-    return ROOT / f".rk/{'release' if options.optimize else 'debug'}/step_mesh", program
+    crate = {"folder": str(HERE), "binaries": {other: f"{other}.rs"}, "deps": rk.Graph().closure(["step_mesh"])}
+    (folder / "graph.json").write_text(json.dumps({"crates": {other: crate}}))
+    for named in ("step_mesh:step_mesh", f"{other}:{other}"):
+        words = [ROOT / "tools/rk", "--also", folder, "build", named, "-j", "2"] + (["-O"] if options.optimize else [])
+        subprocess.run(words, check=True, stdout=subprocess.DEVNULL)
+    return rattle_files(options, other)
 
 
 def programs(options, other):
     """Those of both versions, built unless the last run's are asked for."""
     if options.no_build:
         folder = WORK / "rust-programs"
-        rattle = ROOT / f".rk/{'release' if options.optimize else 'debug'}/step_mesh"
-        return (folder / "step-mesh", folder / other), (rattle, WORK / f"rattle-programs/{other}/driver")
+        return (folder / "step-mesh", folder / other), rattle_files(options, other)
     return rust_programs(other), rattle_programs(options, other)
 
 

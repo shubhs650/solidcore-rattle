@@ -23,10 +23,10 @@
 //! circle (outward the rim of a hole, inward a circle past the axis, the part of the offset that
 //! crosses it and is trimmed by its user). Its certificate is the pole patch's
 //! ([`super::ErrorForms`], divided once by the vanishing parameter), regular at a sharp pole.
-pub use ::solidcore_geometry2::offset::construction::sheets::revolution::*;
+pub(crate) use ::solidcore_geometry2::offset::construction::sheets::revolution::*;
 
 
-pub use joint::MAX_ORDER;
+pub(crate) use joint::MAX_ORDER;
 
 use super::breakpoints;
 use super::greville_of;

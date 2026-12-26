@@ -4,13 +4,13 @@
 //! stay the kernel's: each [`Refusal`] becomes the [`NurbsFailure`] of the same name under
 //! operation `geom::spline_space`, as before. `Debug` prints the moved type, so it reads as it
 //! did. Points ([`Vec3`]) are carried here.
-pub use ::solidcore_base::geom::spline_space::*;
+pub(crate) use ::solidcore_base::geom::spline_space::*;
 use crate::error::nurbs::NurbsFailure;
 use crate::math::Vec3;
 use crate::{Result, SolidError};
 use solidcore_nurbs::spline_space as moved;
 
-pub use solidcore_nurbs::spline_space::{
+pub(crate) use solidcore_nurbs::spline_space::{
     contract, Cond, Linear, Refusal, MAX_END_FACTOR, MAX_SPACE_DIMENSION,
 };
 

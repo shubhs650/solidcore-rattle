@@ -19,7 +19,8 @@
 //! input-driven recursion. Local indices cache list membership and spatial
 //! candidates; results retain native traversal order. Release builds ignore test
 //! requests and run tests whose level is at most the requested level, as upstream.
-pub use ::solidcore_geometry1::topology::brep::validation::*;
+pub(crate) use ::solidcore_geom::topology::brep::validation::*;
+pub(crate) use ::solidcore_geometry1::topology::brep::validation::*;
 
 pub mod assert_valid;
 pub mod pointers;

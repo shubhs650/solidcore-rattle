@@ -37,7 +37,8 @@
 //!
 //! Not upstream: no counterpart in SMLib. Deviations: none. No recursion: the pieces are
 //! cut on work lists bounded by [`MAX_DEPTH`].
-pub use ::solidcore_geometry7::surface::reach::*;
+pub(crate) use ::solidcore_geometry5::surface::reach::*;
+pub(crate) use ::solidcore_geometry7::surface::reach::*;
 use crate::methods::*;
 
 use crate::blend::fillet_section::station::{as_b_spline, Nurbs};

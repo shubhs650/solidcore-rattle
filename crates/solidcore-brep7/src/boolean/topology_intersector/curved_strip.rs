@@ -120,7 +120,7 @@
 //! Deviations: not upstream at all; always on. B is a plane or a cone (a cylinder
 //! included), A a B-spline face (with or without a kept definition) or a procedural
 //! blend; every other pair is intersected as upstream does. No recursion.
-pub use ::solidcore_brep5::boolean::topology_intersector::curved_strip::*;
+pub(crate) use ::solidcore_brep5::boolean::topology_intersector::curved_strip::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::Curve;

@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_executive::session::classification` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_blend1::blend::fillet_executive::session::classification::*;
 pub use ::solidcore_blend3::blend::fillet_executive::session::classification::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

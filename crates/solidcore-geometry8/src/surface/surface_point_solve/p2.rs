@@ -69,7 +69,9 @@
 //!   on a surface wound tighter than its net (a thread) lies on the next turn.
 //! - The stepper's `IsLocalMin` / `IsLocalMax` are not used upstream and are not
 //!   ported. Debug-only drawing and `SM_ASSERT`s are omitted.
-pub use ::solidcore_geometry7::surface::surface_point_solve::p2::*;
+pub(crate) use ::solidcore_geometry4::surface::surface_point_solve::p2::*;
+pub(crate) use ::solidcore_geometry6::surface::surface_point_solve::p2::*;
+pub(crate) use ::solidcore_geometry7::surface::surface_point_solve::p2::*;
 use crate::methods::*;
 
 use crate::error::surface::SurfaceFailure;

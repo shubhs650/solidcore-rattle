@@ -1,6 +1,19 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::topology::brep::*;
+pub use ::solidcore_geom::topology::brep::*;
+pub use ::solidcore_geometry1::topology::brep::*;
+pub use ::solidcore_geometry4::topology::brep::*;
+pub use ::solidcore_geometry6::topology::brep::*;
+pub use ::solidcore_geometry10::topology::brep::*;
+pub use ::solidcore_brep1::topology::brep::*;
+pub use ::solidcore_brep2::topology::brep::*;
+pub use ::solidcore_brep3::topology::brep::*;
+pub use ::solidcore_brep4::topology::brep::*;
+pub use ::solidcore_brep5::topology::brep::*;
+pub use ::solidcore_brep6::topology::brep::*;
+pub use ::solidcore_brep7::topology::brep::*;
 pub use ::solidcore_brep8::topology::brep::*;
 
 pub mod cutting;
@@ -22,6 +35,10 @@ pub mod planar_section;
 pub mod primitive_outward;
 pub mod seam_turn;
 pub mod sheet;
+pub mod side_extend {
+    pub use ::solidcore_brep5::topology::brep::side_extend::*;
+    pub use ::solidcore_brep7::topology::brep::side_extend::*;
+}
 pub mod trim_extend;
 pub mod validation;
 

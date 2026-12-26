@@ -105,7 +105,8 @@
 //!   a `GetTree` that builds a deferred tree returns the same status.
 //! - **Not ported here.** `GetMemoryUsed` (the base class sum) and `Dump` (debug
 //!   output).
-pub use ::solidcore_geometry6::surface::trim_srf_cache::*;
+pub(crate) use ::solidcore_geometry4::surface::trim_srf_cache::*;
+pub(crate) use ::solidcore_geometry6::surface::trim_srf_cache::*;
 use crate::methods::*;
 
 use std::sync::Arc;

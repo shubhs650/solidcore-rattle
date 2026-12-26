@@ -9,7 +9,7 @@
 //! | `FilletSession::end_round_on_outline` | none     |
 //!
 //! Deviations: none of upstream's; there is no recursion.
-pub use ::solidcore_blend5::blend::fillet_executive::session::outline_rims::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::outline_rims::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

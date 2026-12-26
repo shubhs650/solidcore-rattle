@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `develop` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::develop::*;
+pub(crate) use ::solidcore_ops1::develop::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -13,8 +13,8 @@ use solidcore::develop::fold as kfold;
 use solidcore::develop::hermite as kh;
 use solidcore::develop::rigid::{Rigid2, Uncertainty};
 use solidcore::develop::tangent as ktan;
-pub use solidcore::develop::tangent::AxisSide;
-pub use solidcore::develop::DevelopFailure;
+pub(crate) use solidcore::develop::tangent::AxisSide;
+pub(crate) use solidcore::develop::DevelopFailure;
 use solidcore::eval::form;
 use solidcore::math::Vec2;
 use solidcore_record::brep::{

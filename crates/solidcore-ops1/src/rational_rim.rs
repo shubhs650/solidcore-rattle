@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Continuous bounds on paired, already-resolved rational rim geometry.
-pub use kernel::Curve;
+pub(crate) use kernel::Curve;
 use solidcore::geom::rim_coincidence as kernel;
 
 /// Portable failure of a rational-rim proof, independent of kernel error types.

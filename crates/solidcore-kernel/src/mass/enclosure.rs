@@ -9,6 +9,7 @@
     clippy::single_match_else
 )]
 
+pub use ::solidcore_geometry3::mass::enclosure::*;
 pub use ::solidcore_brep3::mass::enclosure::*;
 
 use std::cmp::Reverse;

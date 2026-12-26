@@ -91,7 +91,9 @@
 //!   here (table above) and recorded as CO-PORTED in the port's unit plan.
 //!   [`loopuse_edgeuses`] (no attribute or connection filter; callers here pass none)
 //!   and [`loopuse_shell`] call unit `topology.loopuse`.
-pub use ::solidcore_geometry8::topology::edgeuse::p1::*;
+pub(crate) use ::solidcore_geometry4::topology::edgeuse::p1::*;
+pub(crate) use ::solidcore_geometry6::topology::edgeuse::p1::*;
+pub(crate) use ::solidcore_geometry8::topology::edgeuse::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

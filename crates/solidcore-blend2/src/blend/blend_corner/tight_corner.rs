@@ -1,14 +1,14 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner::tight_corner` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend1::blend::blend_corner::tight_corner::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::tight_corner::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
-pub use crate::blend::blend_corner::tight_spec::TightCornerSpec;
+pub(crate) use crate::blend::blend_corner::tight_spec::TightCornerSpec;
 use crate::blend::blend_corner::tight_spec::ORTHO_TOL;
 use crate::blend::blend_corner::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
 use crate::blend::fillet_exact::{BlendQuadric, QuadricKind};

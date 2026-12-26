@@ -95,7 +95,7 @@
 //! skeleton for polygons", J. UCS 1(12) (1995) 752–761; G. Barequet, D. Eppstein,
 //! M. T. Goodrich, A. Vaxman, "Straight skeletons of three-dimensional polyhedra",
 //! Proc. ESA 2008, LNCS 5193, 148–160.
-pub use ::solidcore_offset1::offset::offset_executive::eliminated_strip::*;
+pub(crate) use ::solidcore_offset1::offset::offset_executive::eliminated_strip::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

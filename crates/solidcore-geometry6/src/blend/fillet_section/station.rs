@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::station` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry3::blend::fillet_section::station::*;
+pub(crate) use ::solidcore_geom::blend::fillet_section::station::*;
+pub(crate) use ::solidcore_geometry2::blend::fillet_section::station::*;
+pub(crate) use ::solidcore_geometry3::blend::fillet_section::station::*;
 use crate::methods::*;
 
 use std::borrow::Cow;
@@ -18,8 +20,8 @@ use crate::nurbs::b_spline_curve::BSplineCurve;
 use crate::nurbs::b_spline_surface::p1::{NurbCell, SurfParamType};
 use crate::nurbs::b_spline_surface::BSplineSurface;
 use crate::nurbs::b_spline_surface_n_lib::p2::EvaluateFlags;
-pub use crate::nurbs::curve_enclosure::{ders_basis_flat, knot, span, Mat};
-pub use crate::nurbs::curve_enclosure::{ders_basis_into, MAX_STACK_DEG};
+pub(crate) use crate::nurbs::curve_enclosure::{ders_basis_flat, knot, span, Mat};
+pub(crate) use crate::nurbs::curve_enclosure::{ders_basis_into, MAX_STACK_DEG};
 use crate::nurbs::knots::Side;
 use crate::nurbs::math::NOW;
 use crate::nurbs::nurbs_crv::MAX_DERIV;

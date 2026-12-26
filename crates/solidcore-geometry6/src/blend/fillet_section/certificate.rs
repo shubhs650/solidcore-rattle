@@ -1,7 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::certificate` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::blend::fillet_section::certificate::*;
+pub(crate) use ::solidcore_geom::blend::fillet_section::certificate::*;
+pub(crate) use ::solidcore_geometry2::blend::fillet_section::certificate::*;
+pub(crate) use ::solidcore_geometry3::blend::fillet_section::certificate::*;
+pub(crate) use ::solidcore_geometry4::blend::fillet_section::certificate::*;
 
 use super::definition_box::GnDefFace;
 use super::definition_box::GnDefs;
@@ -30,16 +33,16 @@ use super::taylor_model::{Tm, TmN};
 use crate::error::blend::{BlendFailure, SectionLimit, SectionProof};
 use crate::error::{Result, SolidError};
 use crate::geom::krawczyk::{contraction_in, k_operator, radii_in};
-pub use crate::geom::nurbs_enclosure::{
+pub(crate) use crate::geom::nurbs_enclosure::{
     at1, below_continuity, knot_cuts, partials_hull, partials_over_piece, pw_at, Shift, IZ,
 };
-pub use crate::geom::nurbs_enclosure::{
+pub(crate) use crate::geom::nurbs_enclosure::{
     nurbs_partials_over_box, nurbs_partials_over_box_about, nurbs_partials_over_box_centred,
     nurbs_partials_over_piece, nurbs_partials_over_piece_about,
 };
 use crate::kernel::Kernel;
 use crate::nurbs::b_spline_curve::BSplineCurve;
-pub use crate::nurbs::curve_enclosure::{
+pub(crate) use crate::nurbs::curve_enclosure::{
     curve_derivs_over, curve_derivs_over_about, curve_derivs_over_centred, NurbsCurve,
 };
 use crate::surface::surface::Surface;

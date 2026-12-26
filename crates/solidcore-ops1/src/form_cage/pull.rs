@@ -10,7 +10,7 @@ use solidcore::form_cage::pull as kernel;
 use solidcore_convert::{record_vec3, vec3};
 use solidcore_record::Vec3;
 
-pub use kernel::{Side, MAX_OFFSET};
+pub(crate) use kernel::{Side, MAX_OFFSET};
 
 /// What the caller measured at a point against the target's exact geometry.
 #[derive(Clone, Copy, Debug, PartialEq)]

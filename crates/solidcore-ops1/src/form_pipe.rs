@@ -10,4 +10,4 @@ use solidcore::form_pipe as kernel;
 use solidcore_convert::{record_vec3, vec3};
 use solidcore_record::Vec3;
 
-pub use kernel::{JOIN_TOLERANCE, MAX_PATHS, MAX_PATH_SAMPLES};
+pub(crate) use kernel::{JOIN_TOLERANCE, MAX_PATHS, MAX_PATH_SAMPLES};

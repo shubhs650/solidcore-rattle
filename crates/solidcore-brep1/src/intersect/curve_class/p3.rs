@@ -116,7 +116,11 @@
 //!   `SmTol::IsDegenerate(const SmCurve*, SmExtent1d, SmXSectTol3d*)` (unit `geom.tol`,
 //!   whose stub still names `curve.curve_p2`) is [`curve_is_degenerate`] here for the one
 //!   case this file needs (an explicit tolerance).
-pub use ::solidcore_geometry9::intersect::curve_class::p3::*;
+pub(crate) use ::solidcore_geometry4::intersect::curve_class::p3::*;
+pub(crate) use ::solidcore_geometry6::intersect::curve_class::p3::*;
+pub(crate) use ::solidcore_geometry7::intersect::curve_class::p3::*;
+pub(crate) use ::solidcore_geometry8::intersect::curve_class::p3::*;
+pub(crate) use ::solidcore_geometry9::intersect::curve_class::p3::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{Curve, CurveKind};

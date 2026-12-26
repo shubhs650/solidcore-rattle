@@ -6,4 +6,4 @@ use solidcore::{form_curves as kernel, Transform};
 use solidcore_convert::{record_list, record_vec3, vec3};
 use solidcore_record::{Plane, Vec3};
 
-pub use kernel::RimPhase;
+pub(crate) use kernel::RimPhase;

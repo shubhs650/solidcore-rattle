@@ -45,7 +45,9 @@
 //! first and ignores `SetAll`'s status). No recursion: the enclosure of an edge's gap to a
 //! plane (`edge_parts`, not upstream) halves Bézier pieces on an explicit stack, at most 40
 //! times each and 1024 times per edge, then leaves the gap unproved.
-pub use ::solidcore_geometry8::query::face::p1::*;
+pub(crate) use ::solidcore_geometry4::query::face::p1::*;
+pub(crate) use ::solidcore_geometry6::query::face::p1::*;
+pub(crate) use ::solidcore_geometry8::query::face::p1::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

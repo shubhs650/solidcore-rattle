@@ -7,14 +7,14 @@ use solidcore_record::Vec3;
 
 pub mod pull;
 
-pub use kernel::extrusion::{Selection as ExtrusionSelection, Wall as ExtrusionWall};
-pub use kernel::projection::Projection;
-pub use kernel::smooth::{SmoothLevel, Smoothing};
-pub use kernel::{Primitive, MAX_FACES, MAX_POINTS};
-pub use solidcore::geom::regularized_fit::solve as fit_displacements;
+pub(crate) use kernel::extrusion::{Selection as ExtrusionSelection, Wall as ExtrusionWall};
+pub(crate) use kernel::projection::Projection;
+pub(crate) use kernel::smooth::{SmoothLevel, Smoothing};
+pub(crate) use kernel::{Primitive, MAX_FACES, MAX_POINTS};
+pub(crate) use solidcore::geom::regularized_fit::solve as fit_displacements;
 use solidcore::geom::spline_interpolation;
-pub use solidcore::geom::spline_interpolation::closed_curve as interpolate_closed_curve;
-pub use solidcore::geom::spline_interpolation::curve as interpolate_curve;
+pub(crate) use solidcore::geom::spline_interpolation::closed_curve as interpolate_closed_curve;
+pub(crate) use solidcore::geom::spline_interpolation::curve as interpolate_curve;
 
 /// Coordinates and oriented quad faces of a generated control cage.
 pub struct CageGeometry {

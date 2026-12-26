@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p9` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep1::intersect::curve_class::p9::*;
+pub(crate) use ::solidcore_geometry8::intersect::curve_class::p9::*;
+pub(crate) use ::solidcore_brep1::intersect::curve_class::p9::*;
 use crate::methods::*;
 
 use super::p1::{cull_or_refine_cci_in_3d, in_reach_region, src_zone_tol_3d_of, SourceReach};

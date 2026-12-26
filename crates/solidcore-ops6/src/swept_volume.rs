@@ -16,7 +16,7 @@
 //!    instead with each front face's prism, put together the same way.
 //!
 //! Ops sequences the kernel's calls and puts the record together; it computes nothing.
-pub use ::solidcore_ops1::swept_volume::*;
+pub(crate) use ::solidcore_ops1::swept_volume::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -36,8 +36,8 @@ use crate::face_surface::{Exact, FaceSurface};
 use crate::split::{split_faces, Tool};
 use crate::{Error, Result};
 
-pub use solidcore::sweep::swept_volume::moves::Moves;
-pub use solidcore::sweep::swept_volume::Motion;
+pub(crate) use solidcore::sweep::swept_volume::moves::Moves;
+pub(crate) use solidcore::sweep::swept_volume::Motion;
 
 /// The most tools the cut takes in turn before it is refused.
 const MAX_CUTS: usize = 256;

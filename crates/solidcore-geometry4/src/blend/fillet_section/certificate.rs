@@ -173,7 +173,9 @@
 //!   the plain row sums are below 1 nothing changes, bit for bit.
 //! - **Indices.** Knots and nets are read by checked indices (a knot or a coordinate
 //!   outside reads NaN, which shows in the result); the fork's indices stay inside.
-pub use ::solidcore_geometry3::blend::fillet_section::certificate::*;
+pub(crate) use ::solidcore_geom::blend::fillet_section::certificate::*;
+pub(crate) use ::solidcore_geometry2::blend::fillet_section::certificate::*;
+pub(crate) use ::solidcore_geometry3::blend::fillet_section::certificate::*;
 use crate::methods::*;
 
 use super::form::{binom, gn_form_normalized, GnSectionFormT};
@@ -207,15 +209,15 @@ use super::taylor_model::{Tm, TmN};
 use crate::error::blend::{BlendFailure, SectionLimit, SectionProof};
 use crate::error::{Result, SolidError};
 use crate::geom::krawczyk::{contraction_in, k_operator, radii_in};
-pub use crate::geom::nurbs_enclosure::{
+pub(crate) use crate::geom::nurbs_enclosure::{
     at1, below_continuity, knot_cuts, partials_hull, partials_over_piece, pw_at, Shift, IZ,
 };
-pub use crate::geom::nurbs_enclosure::{
+pub(crate) use crate::geom::nurbs_enclosure::{
     nurbs_partials_over_box, nurbs_partials_over_box_about, nurbs_partials_over_box_centred,
     nurbs_partials_over_piece, nurbs_partials_over_piece_about,
 };
 use crate::nurbs::b_spline_curve::BSplineCurve;
-pub use crate::nurbs::curve_enclosure::{
+pub(crate) use crate::nurbs::curve_enclosure::{
     curve_derivs_over, curve_derivs_over_about, curve_derivs_over_centred, NurbsCurve,
 };
 

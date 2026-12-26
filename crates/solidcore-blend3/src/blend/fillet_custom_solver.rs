@@ -76,7 +76,7 @@
 //!   [`ConstantRadiusAssistedFs::guess_point_on_plane_solve`]. Offset
 //!   evaluations use the real offset port; point solvers and default singularity
 //!   construction propagate the errors of their surface dispatchers.
-pub use ::solidcore_blend1::blend::fillet_custom_solver::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_custom_solver::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

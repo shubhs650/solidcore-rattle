@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::validation::pointers` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep1::topology::brep::validation::pointers::*;
+pub(crate) use ::solidcore_brep1::topology::brep::validation::pointers::*;
 use crate::methods::*;
 use super::spatial::SpatialIndex;
 use super::{invalid, required, Object, Reports};

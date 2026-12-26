@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_executive::session` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend3::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -58,11 +60,19 @@ use crate::surface::surface::Surface;
 use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, VertexId};
 
 pub mod ball_regular;
+pub(crate) mod classification {
+    pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::classification::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::classification::*;
+}
+pub(crate) mod cliff_overflow {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::cliff_overflow::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::cliff_overflow::*;
+}
 pub mod support_plan;
 pub mod tangent_rollover;
 pub mod trace_reach;
-pub use trim_at_creases::straight_seam;
-pub use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
+pub(crate) use trim_at_creases::straight_seam;
+pub(crate) use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
 
-pub use crate::blend::fillet_classification::FilletBody;
+pub(crate) use crate::blend::fillet_classification::FilletBody;
 use crate::error::{TargetEdge, TargetFace, TargetVertex};

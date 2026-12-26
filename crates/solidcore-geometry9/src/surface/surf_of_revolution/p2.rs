@@ -48,7 +48,8 @@
 //!   exist; until then a sphere or cone `other` cannot be given.
 //! - **Statuses.** Calls whose status upstream ignores keep upstream's values, except
 //!   that [`SolidError::Unported`] always propagates.
-pub use ::solidcore_geometry6::surface::surf_of_revolution::p2::*;
+pub(crate) use ::solidcore_geometry5::surface::surf_of_revolution::p2::*;
+pub(crate) use ::solidcore_geometry6::surface::surf_of_revolution::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::p8::CurveIntersectOptions;

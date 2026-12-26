@@ -58,7 +58,8 @@
 //! [`gn_certify_span`]: crate::blend::fillet_section::certificate::gn_certify_span
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry7::surface::extend::blend::*;
+pub(crate) use ::solidcore_geometry5::surface::extend::blend::*;
+pub(crate) use ::solidcore_geometry7::surface::extend::blend::*;
 use crate::methods::*;
 
 use super::{keeps, op_err, solve, Continuity, Extended, Local, Made, H, OP, REL};

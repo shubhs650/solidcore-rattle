@@ -92,7 +92,7 @@
 //!   end). The curve trims there notify nothing beyond the curve itself (the edge
 //!   owning it is not told). The UV trim curves the merge makes are bound to their edge
 //!   uses afterwards, as in [`project_and_trim`].
-pub use ::solidcore_brep2::topology::brep::p10::*;
+pub(crate) use ::solidcore_brep2::topology::brep::p10::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{BSPLINE_CURVE_TYPE, LINE_TYPE};

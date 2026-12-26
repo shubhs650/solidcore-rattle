@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::certificate` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::nurbs::certificate::*;
+pub(crate) use ::solidcore_geometry4::nurbs::certificate::*;
 
 use std::collections::btree_map::Entry;
 use std::collections::BTreeMap;

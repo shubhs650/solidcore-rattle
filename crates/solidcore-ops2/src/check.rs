@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! The kernel's validity check: `SmBrep::ValidatePointers`, then `AssertValid` over the whole
 //! topology graph, reported a line per failed test.
-pub use ::solidcore_ops1::check::*;
+pub(crate) use ::solidcore_ops1::check::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -17,7 +17,7 @@ use solidcore::topology::brep::validation::{
 };
 
 /// What a check holds the tolerance pass to: [`ValidityScope::Stitched`] for a body a stitch produced.
-pub use solidcore::topology::brep::validation::ValidityScope;
+pub(crate) use solidcore::topology::brep::validation::ValidityScope;
 use solidcore::topology::edgeuse::p1::blend_gap_samples;
 use solidcore::topology::proto_topology::p1::CopyBrepMap;
 use solidcore::topology::Brep;

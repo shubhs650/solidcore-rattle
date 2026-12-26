@@ -3,7 +3,7 @@
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
-pub use kernel::MAX_SHARED_UNKNOWNS;
+pub(crate) use kernel::MAX_SHARED_UNKNOWNS;
 use solidcore::geom::ordered_solve as kernel;
 /// Portable numerical-stage refusal.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

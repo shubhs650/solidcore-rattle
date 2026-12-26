@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::torus` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::surface::torus::*;
+pub(crate) use ::solidcore_geometry4::surface::torus::*;
 use crate::methods::*;
 
 use crate::math::det;

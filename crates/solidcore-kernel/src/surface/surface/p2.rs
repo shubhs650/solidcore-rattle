@@ -1,6 +1,15 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::p2` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::surface::surface::p2::*;
+pub use ::solidcore_geometry3::surface::surface::p2::*;
+pub use ::solidcore_geometry4::surface::surface::p2::*;
+pub use ::solidcore_geometry6::surface::surface::p2::*;
+pub use ::solidcore_geometry8::surface::surface::p2::*;
+pub use ::solidcore_geometry9::surface::surface::p2::*;
+pub use ::solidcore_geometry10::surface::surface::p2::*;
+pub use ::solidcore_intersect::surface::surface::p2::*;
+pub use ::solidcore_brep3::surface::surface::p2::*;
 pub use ::solidcore_brep4::surface::surface::p2::*;
 
 use std::borrow::Cow;

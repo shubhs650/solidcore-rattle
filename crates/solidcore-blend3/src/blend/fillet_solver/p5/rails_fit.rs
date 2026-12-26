@@ -40,7 +40,8 @@
 //! `SmFilletCorner::Create`. The
 //! nearest-edge search of `sm_InsideMaterial` keeps the first of equally near edges, in
 //! the face's edge order, as the fork's strict `<` does. There is no recursion.
-pub use ::solidcore_blend2::blend::fillet_solver::p5::rails_fit::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::p5::rails_fit::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_solver::p5::rails_fit::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

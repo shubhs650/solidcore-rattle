@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::curve_class::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::intersect::curve_class::p3::*;
+pub(crate) use ::solidcore_geometry4::intersect::curve_class::p3::*;
+pub(crate) use ::solidcore_geometry6::intersect::curve_class::p3::*;
 
 use crate::curve::curve::p2::{Curve, CurveKind};
 use crate::error::{ignore_status, EntityRef, Result, SolidError};

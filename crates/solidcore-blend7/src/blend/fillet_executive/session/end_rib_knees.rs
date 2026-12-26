@@ -28,7 +28,7 @@
 //! | Rust | Upstream |
 //! |------|----------|
 //! | `FilletSession::cut_end_ribs_at_knees` (crate) | none |
-pub use ::solidcore_blend5::blend::fillet_executive::session::end_rib_knees::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::end_rib_knees::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

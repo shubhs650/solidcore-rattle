@@ -7,7 +7,10 @@
 //! Deviations: a selected structural class replaces the incomplete search; at most
 //! 4096 cells, depth 48 and 64 interval-Newton contractions. Endpoint/multiple-root ambiguity
 //! refuses. Closed seams and distinct ellipse pairs remain outside this class.
-pub use ::solidcore_geometry7::curve::curve::projected_pair_ellipse::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::projected_pair_ellipse::*;
+pub(crate) use ::solidcore_geometry5::curve::curve::projected_pair_ellipse::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::projected_pair_ellipse::*;
+pub(crate) use ::solidcore_geometry7::curve::curve::projected_pair_ellipse::*;
 use crate::methods::*;
 
 use super::projected_pair::{

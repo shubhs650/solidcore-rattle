@@ -57,7 +57,7 @@
 //! - **`ReadFromDB`** takes no stream (it reads nothing) and returns `SM_ERR`.
 //!   Contexts and notifications are dropped (`sm_LoadNLibTransform` notifies only in
 //!   the `USE_VOLUMES` branch).
-pub use ::solidcore_geometry4::surface::b_spline_volume::*;
+pub(crate) use ::solidcore_geometry4::surface::b_spline_volume::*;
 
 use crate::error::surface::SurfaceFailure;
 use crate::error::{ignore_status, Result, SolidError};

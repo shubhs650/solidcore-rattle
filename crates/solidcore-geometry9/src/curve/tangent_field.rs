@@ -67,7 +67,9 @@
 //!   status of that base read; a read error of the members themselves is returned as
 //!   upstream (`SER`). The empty constructor (`SmTangentField()`, for I/O) has no
 //!   counterpart.
-pub use ::solidcore_geometry8::curve::tangent_field::*;
+pub(crate) use ::solidcore_geometry4::curve::tangent_field::*;
+pub(crate) use ::solidcore_geometry6::curve::tangent_field::*;
+pub(crate) use ::solidcore_geometry8::curve::tangent_field::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

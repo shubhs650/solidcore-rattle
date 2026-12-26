@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::p5` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geom::curve::curve::p5::*;
+pub(crate) use ::solidcore_geom::curve::curve::p5::*;
 
 use crate::curve::curve::p2::BSPLINE_CURVE_TYPE;
 use crate::error::curve::{CurveFailure, FunctionGap, PropertyOption};

@@ -7,7 +7,8 @@
 //! ([`sides_along`]). Ops converts the arrays; the kernel computes. [`join_on_circles`] is the
 //! construction of a flat sheet's circle joints: the kernel's regions about each circle and its
 //! coverage test, sequenced with the exact planar booleans.
-pub use ::solidcore_ops2::mid_joint::*;
+pub(crate) use ::solidcore_ops1::mid_joint::*;
+pub(crate) use ::solidcore_ops2::mid_joint::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -176,7 +177,7 @@ pub struct Meeting {
 }
 
 /// How the walls on a joint line meet ([`solidcore::surface::mid_joint::WallsMeet`]).
-pub use solidcore::surface::mid_joint::WallsMeet;
+pub(crate) use solidcore::surface::mid_joint::WallsMeet;
 
 /// The angle between planes `a` and `b`, from 0 (parallel) to a right angle, and whether they
 /// are square to each other within the kernel's angular tolerance

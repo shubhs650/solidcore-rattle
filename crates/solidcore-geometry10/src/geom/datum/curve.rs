@@ -12,7 +12,8 @@
 //! | [`point_at_fraction_of_chain`]   | (none)   |
 //!
 //! Deviations: no upstream counterpart. No recursion.
-pub use ::solidcore_geometry5::geom::datum::curve::*;
+pub(crate) use ::solidcore_geom::geom::datum::curve::*;
+pub(crate) use ::solidcore_geometry5::geom::datum::curve::*;
 use crate::methods::*;
 
 use super::{unit_or_no_direction, Circle, DatumFailure, Line, Tolerances};

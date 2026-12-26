@@ -1,14 +1,14 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `math` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_base::math::*;
+pub(crate) use ::solidcore_base::math::*;
 
 /// The transcendental functions, called through one module: cad-geom's, so a kernel and an
 /// application without one get the same bits.
-pub use cad_geom::det;
+pub(crate) use cad_geom::det;
 
-pub use crate::geom::vector2d::{Point2, Vec2};
-pub use crate::geom::vector3d::{Point3, Vec3};
+pub(crate) use crate::geom::vector2d::{Point2, Vec2};
+pub(crate) use crate::geom::vector3d::{Point3, Vec3};
 
 /// Methods of [`Transform`] that need more than its own crate has.
 pub trait TransformInGeom: Sized {

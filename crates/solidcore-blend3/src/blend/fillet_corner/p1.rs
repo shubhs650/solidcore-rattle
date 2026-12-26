@@ -138,7 +138,8 @@
 //!   `blend.fillet_geom_p4`.
 //!
 //! No loops depend on input size beyond the given arrays; there is no recursion.
-pub use ::solidcore_blend2::blend::fillet_corner::p1::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_corner::p1::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::p1::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -212,9 +213,9 @@ use crate::topology::{
 };
 
 use crate::blend::fillet_corner::g1::ignored;
-pub use crate::blend::fillet_corner::g1::test_g1_continuity;
-pub use crate::blend::fillet_corner::g1::NULL_DEREF;
-pub use crate::blend::fillet_geom::p1::{check_seam_out, set_surface_closure};
+pub(crate) use crate::blend::fillet_corner::g1::test_g1_continuity;
+pub(crate) use crate::blend::fillet_corner::g1::NULL_DEREF;
+pub(crate) use crate::blend::fillet_geom::p1::{check_seam_out, set_surface_closure};
 
 impl FilletCorner {
     /// `GetThisApproxTol3d` (its `SM_ASSERT_TOL` is debug-only). Also the

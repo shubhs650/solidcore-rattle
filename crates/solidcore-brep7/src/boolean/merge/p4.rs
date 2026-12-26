@@ -73,7 +73,10 @@
 //! with merge data (no face of the other body was copied into them, as when a union fills a
 //! void exactly), takes the class a deleted face has on both sides ([`deleted_face_sides`]);
 //! upstream leaves it the flag it had, so the filled void stayed void.
-pub use ::solidcore_brep6::boolean::merge::p4::*;
+pub(crate) use ::solidcore_brep3::boolean::merge::p4::*;
+pub(crate) use ::solidcore_brep4::boolean::merge::p4::*;
+pub(crate) use ::solidcore_brep5::boolean::merge::p4::*;
+pub(crate) use ::solidcore_brep6::boolean::merge::p4::*;
 use crate::methods::*;
 
 use crate::math::det;
@@ -104,10 +107,16 @@ use crate::topology::face::p2 as face;
 use crate::topology::topology_traverser::{self as traverser, Entity, Marks};
 use crate::topology::{edge, vertex, Brep, EdgeId, FaceId, FaceuseId, RegionId, VertexId};
 use crate::EntityRef;
+
+pub(crate) mod arena_pair {
+    pub(crate) use ::solidcore_brep3::boolean::merge::p4::arena_pair::*;
+    pub(crate) use ::solidcore_brep5::boolean::merge::p4::arena_pair::*;
+    pub(crate) use ::solidcore_brep6::boolean::merge::p4::arena_pair::*;
+}
 pub mod kernel_adapter;
-pub use kernel_adapter::{adopt_namespace_owners, entity_of_notification_key, notification_key};
+pub(crate) use kernel_adapter::{adopt_namespace_owners, entity_of_notification_key, notification_key};
 pub use kernel_adapter::{KernelManifoldIntersector, ManifoldKernelAdapter};
-pub use notification_keys::ManifoldNotificationKeys;
+pub(crate) use notification_keys::ManifoldNotificationKeys;
 
 /// Not upstream (#21822): the edges of `b` other than `e` that run between `e`'s two vertices
 /// and lie along it within the sum of the two edges' tolerances, proved over both edges' whole

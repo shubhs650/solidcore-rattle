@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `math` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::math::*;
 pub use ::solidcore_geom::math::*;
 
 /// The transcendental functions, called through one module: cad-geom's, so a kernel and an

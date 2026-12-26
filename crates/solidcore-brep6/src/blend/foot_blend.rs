@@ -1,10 +1,20 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::foot_blend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep4::blend::foot_blend::*;
+pub(crate) use ::solidcore_geometry1::blend::foot_blend::*;
+pub(crate) use ::solidcore_geometry4::blend::foot_blend::*;
+pub(crate) use ::solidcore_geometry6::blend::foot_blend::*;
+pub(crate) use ::solidcore_brep2::blend::foot_blend::*;
+pub(crate) use ::solidcore_brep3::blend::foot_blend::*;
+pub(crate) use ::solidcore_brep4::blend::foot_blend::*;
 use crate::methods::*;
 
-pub use bead_end::{
+pub(crate) mod bead_end {
+    pub(crate) use ::solidcore_geometry1::blend::foot_blend::bead_end::*;
+    pub(crate) use ::solidcore_brep3::blend::foot_blend::bead_end::*;
+    pub(crate) use ::solidcore_brep4::blend::foot_blend::bead_end::*;
+}
+pub(crate) use bead_end::{
     bead_pair, face_holds, face_holds_except, face_holds_over_holes, hole_loops, read_edge_use,
     BeadEnd,
 };

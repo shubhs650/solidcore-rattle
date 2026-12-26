@@ -4,7 +4,7 @@
 //!
 //! Operations take a body and change it, as the kernel does; an application that keeps its
 //! input calls [`Body::copy`] first.
-pub use ::solidcore_ops1::body::*;
+pub(crate) use ::solidcore_ops1::body::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -40,7 +40,7 @@ use solidcore::{Brep, EntityRef, SolidError, Vec3};
 
 /// The faces a record's open shells use backward, which a body built from its data turns over
 /// ([`Body::turn_over_listed`]).
-pub use solidcore_convert::brep::backward_sheet_faces;
+pub(crate) use solidcore_convert::brep::backward_sheet_faces;
 use solidcore_convert::brep::{
     to_kernel_unchecked, to_record, turn_to_record_side, Order, Unsupported,
 };

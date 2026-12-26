@@ -1,7 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::surface_drop_lib::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry8::intersect::surface_drop_lib::p2::*;
+pub(crate) use ::solidcore_base::intersect::surface_drop_lib::p2::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_drop_lib::p2::*;
+pub(crate) use ::solidcore_geometry6::intersect::surface_drop_lib::p2::*;
+pub(crate) use ::solidcore_geometry8::intersect::surface_drop_lib::p2::*;
 
 use crate::curve::curve::Curve;
 use crate::error::intersect::IntersectFailure;
@@ -37,18 +40,18 @@ use super::knot_lines::KnotLines;
 use super::p1::{fix_boundary_curves, DropPt, SM_ERR_OUTSIDE_OF_DOMAIN, SM_SUCCESS};
 
 /// `SM_ERR_INVALID_INPUT` (`SmMessages.h`).
-pub use crate::error::SM_ERR_INVALID_INPUT;
+pub(crate) use crate::error::SM_ERR_INVALID_INPUT;
 
 /// `SM_ERR_NOT_WITHIN_TOLERANCE` (`SmMessages.h`): the curve point is not on the
 /// surface normal line at its drop point.
-pub use crate::error::SM_ERR_NOT_WITHIN_TOLERANCE;
+pub(crate) use crate::error::SM_ERR_NOT_WITHIN_TOLERANCE;
 
 /// `SM_ERR_BAD_SURFACE_POINT` (`SmMessages.h`): the span start is outside the domain.
-pub use crate::error::SM_ERR_BAD_SURFACE_POINT;
+pub(crate) use crate::error::SM_ERR_BAD_SURFACE_POINT;
 
 /// `SM_ERR_BAD_TANGENT_DROP` (`SmMessages.h`): the curve tangent dropped to a surface
 /// tangent that is not parallel to it.
-pub use crate::error::SM_ERR_BAD_TANGENT_DROP;
+pub(crate) use crate::error::SM_ERR_BAD_TANGENT_DROP;
 /// `SM_SS_UNKNOWN`: singularities not yet tested.
 pub const SS_UNKNOWN: u32 = 16;
 

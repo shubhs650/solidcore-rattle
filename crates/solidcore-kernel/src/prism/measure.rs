@@ -2,6 +2,7 @@
 //! What `prism::measure` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+pub use ::solidcore_brep5::prism::measure::*;
 pub use ::solidcore_brep7::prism::measure::*;
  // NaN-refusing tests, kept as written
 

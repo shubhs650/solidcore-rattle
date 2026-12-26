@@ -21,7 +21,8 @@
 //! The table runs past the edge's ends along the curve's own continuation (its end spans'
 //! polynomials), as the round's run-on reads the law there; past the table `s` continues
 //! linearly with its end slope.
-pub use ::solidcore_geometry7::blend::fillet_law::arc_length::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_law::arc_length::*;
+pub(crate) use ::solidcore_geometry7::blend::fillet_law::arc_length::*;
 use crate::methods::*;
 
 use super::{FilletLaw, FilletLawKind};

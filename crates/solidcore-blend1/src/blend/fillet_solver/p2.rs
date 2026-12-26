@@ -7,7 +7,7 @@ use ::solidcore_kernel::methods::*;
 
 use crate::blend::fillet_custom_solver::OffsetSurface;
 use crate::blend::fillet_exact::class::curves_cross;
-pub use crate::blend::fillet_exact::rational::FilletGeomParts;
+pub(crate) use crate::blend::fillet_exact::rational::FilletGeomParts;
 use crate::blend::fillet_exact::BlendQuadric;
 use crate::blend::fillet_exact::ExactBlend;
 use crate::blend::fillet_exact::QuadricKind;

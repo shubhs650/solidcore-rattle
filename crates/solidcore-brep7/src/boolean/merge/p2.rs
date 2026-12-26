@@ -103,7 +103,8 @@
 //! - The `SM_DEBUG_CODE` / `SM_VALIDATE_TOPOLOGY` blocks are compiled out upstream
 //!   and not ported. `SM_USE_OLDTOL` is the reference build's setting.
 //! - **Recursion.** None.
-pub use ::solidcore_brep5::boolean::merge::p2::*;
+pub(crate) use ::solidcore_brep4::boolean::merge::p2::*;
+pub(crate) use ::solidcore_brep5::boolean::merge::p2::*;
 use crate::methods::*;
 
 use std::collections::{BTreeMap, BTreeSet};

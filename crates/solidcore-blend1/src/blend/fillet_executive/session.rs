@@ -38,5 +38,5 @@ use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, VertexId};
 pub mod classification;
 pub mod planar_bands;
 
-pub use crate::blend::fillet_classification::FilletBody;
+pub(crate) use crate::blend::fillet_classification::FilletBody;
 use crate::error::{TargetEdge, TargetFace, TargetVertex};

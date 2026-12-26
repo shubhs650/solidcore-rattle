@@ -45,7 +45,10 @@
 //!   more and is not proved there (T-4812, a support's tangent extension seam): that part
 //!   takes the face's piece at the net's piece's middle station, continued, the fork's
 //!   reading, on the station invariant (`on_the_held_pieces`).
-pub use ::solidcore_geometry7::blend::fillet_section::definition_box::*;
+pub(crate) use ::solidcore_geometry4::blend::fillet_section::definition_box::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_section::definition_box::*;
+pub(crate) use ::solidcore_geometry6::blend::fillet_section::definition_box::*;
+pub(crate) use ::solidcore_geometry7::blend::fillet_section::definition_box::*;
 use crate::methods::*;
 
 use super::certificate::{
@@ -826,4 +829,9 @@ fn centred_on_with(
         v_mid,
     });
     Ok((out, extra))
+}
+
+pub(crate) mod rows {
+    pub(crate) use ::solidcore_geometry5::blend::fillet_section::definition_box::rows::*;
+    pub(crate) use ::solidcore_geometry7::blend::fillet_section::definition_box::rows::*;
 }

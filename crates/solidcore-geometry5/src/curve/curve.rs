@@ -1,8 +1,18 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::curve::curve::*;
+pub(crate) use ::solidcore_geom::curve::curve::*;
+pub(crate) use ::solidcore_geometry1::curve::curve::*;
+pub(crate) use ::solidcore_geometry2::curve::curve::*;
+pub(crate) use ::solidcore_geometry3::curve::curve::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::*;
 
+pub(crate) mod p2 {
+    pub(crate) use ::solidcore_geometry1::curve::curve::p2::*;
+    pub(crate) use ::solidcore_geometry2::curve::curve::p2::*;
+    pub(crate) use ::solidcore_geometry3::curve::curve::p2::*;
+    pub(crate) use ::solidcore_geometry4::curve::curve::p2::*;
+}
 pub mod p5;
 pub mod p8;
 pub mod projected_pair;
@@ -10,14 +20,14 @@ pub mod projected_pair_all;
 pub mod projected_pair_ellipse;
 pub mod projected_pair_monotone;
 
-pub use p2::knots_ignoring_status;
-pub use p2::CurvePropertyType;
-pub use p2::KnotsWithStatus;
-pub use p2::LineIntersection;
-pub use p2::OwnerChange;
-pub use p2::StepOff;
-pub use p2::TessStepResult;
+pub(crate) use p2::knots_ignoring_status;
+pub(crate) use p2::CurvePropertyType;
+pub(crate) use p2::KnotsWithStatus;
+pub(crate) use p2::LineIntersection;
+pub(crate) use p2::OwnerChange;
+pub(crate) use p2::StepOff;
+pub(crate) use p2::TessStepResult;
 
 // Supported public paths; numbered modules are implementation partitions.
-pub use p1::ApproximateCurveOptions;
-pub use p3::ArcLengthParameter;
+pub(crate) use p1::ApproximateCurveOptions;
+pub(crate) use p3::ArcLengthParameter;

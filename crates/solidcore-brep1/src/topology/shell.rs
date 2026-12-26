@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::shell` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry6::topology::shell::*;
+pub(crate) use ::solidcore_base::topology::shell::*;
+pub(crate) use ::solidcore_geometry4::topology::shell::*;
+pub(crate) use ::solidcore_geometry6::topology::shell::*;
 
 use crate::error::topology::TopologyFailure;
 use crate::error::{Failure, Result, SolidError, SM_ERR_NULL_POINTER};
@@ -122,8 +124,8 @@ pub fn refresh_faceuse_sibling_links(brep: &mut Brep, owner: ShellId) -> Result<
 // ---- SmShell::IsInnerShellOf ------------------------------------------------------------
 
 /// `FALSE` of an `SmBoolean`.
-pub use crate::error::SM_FALSE;
+pub(crate) use crate::error::SM_FALSE;
 /// `TRUE` of an `SmBoolean`.
-pub use crate::error::SM_TRUE;
+pub(crate) use crate::error::SM_TRUE;
 /// `UNSURE` (`2`) of an `SmBoolean`.
-pub use crate::error::SM_UNSURE;
+pub(crate) use crate::error::SM_UNSURE;

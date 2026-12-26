@@ -78,7 +78,8 @@
 //!   deleted children leave both the search and the later classification bookkeeping.
 //! - **Recursion.** None: `MergeCoincidentSurfaces` calls `MergeCurveOnSurfaces`,
 //!   which calls `MergeCurveClasses`; none calls back.
-pub use ::solidcore_brep6::boolean::topology_intersector::p3::*;
+pub(crate) use ::solidcore_brep3::boolean::topology_intersector::p3::*;
+pub(crate) use ::solidcore_brep6::boolean::topology_intersector::p3::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{Curve, CurveKind};

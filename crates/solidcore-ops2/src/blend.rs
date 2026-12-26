@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::blend::*;
+pub(crate) use ::solidcore_ops1::blend::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -41,7 +41,7 @@ use solidcore::blend::fillet_executive::session::{
 };
 use solidcore::blend::fillet_executive::FilletLaw;
 use solidcore::blend::fillet_geom::p1::{FilletCornerType, FilletErrorType};
-pub use solidcore::blend::fillet_law::RoundSection;
+pub(crate) use solidcore::blend::fillet_law::RoundSection;
 use solidcore::blend::fillet_section::section::GN_THUMBWEIGHT_EQUAL_AREA;
 use solidcore::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
 use solidcore::blend::fillet_solver::p5::is_concave_edge;
@@ -80,8 +80,8 @@ use crate::body::{
 use crate::error::{reads_alike, status};
 use crate::session::{answer, measure_body, read_body, with_body};
 use crate::{Error, FitKind, Result, RoomReason, Unblendable};
-pub use band_features::BandFeatureKind;
-pub use solidcore::blend::fit_search::{
+pub(crate) use band_features::BandFeatureKind;
+pub(crate) use solidcore::blend::fit_search::{
     fit_step, largest_that_fits, FitRefusal, FitSearch, FIT_CANDIDATES,
 };
 

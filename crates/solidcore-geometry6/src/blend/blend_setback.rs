@@ -2,7 +2,8 @@
 //! What `blend::blend_setback` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
-pub use ::solidcore_geometry5::blend::blend_setback::*;
+pub(crate) use ::solidcore_geometry4::blend::blend_setback::*;
+pub(crate) use ::solidcore_geometry5::blend::blend_setback::*;
  // the fork's NaN-safe tests
 
 use crate::error::blend::{BlendFailure, CornerInput, CornerStep, EaseStop};
@@ -19,6 +20,10 @@ use crate::nurbs::b_spline_surface::{
 };
 use crate::surface::surface::assert_valid::grid_has_non_monotonic_points_to_rounding;
 use crate::surface::surface::{Surface, SurfaceKind};
+pub(crate) mod qp {
+    pub(crate) use ::solidcore_geometry4::blend::blend_setback::qp::*;
+    pub(crate) use ::solidcore_geometry5::blend::blend_setback::qp::*;
+}
 
 /// `SmBlendSetback::Round`: a round at the corner, ending at its setback. The round must
 /// meet its faces to the fill's order at the faces at its end section (a G1 round eased first

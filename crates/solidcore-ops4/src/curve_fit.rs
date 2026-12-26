@@ -9,7 +9,8 @@
 //! checks the inputs and converts; every fit comes with the kernel's certified bound of how far
 //! it is from what it fits. A fit made elsewhere, as cubic pieces through its points, gets the
 //! same bounds ([`fit_spline_bounds`]).
-pub use ::solidcore_ops2::curve_fit::*;
+pub(crate) use ::solidcore_ops1::curve_fit::*;
+pub(crate) use ::solidcore_ops2::curve_fit::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -538,7 +539,7 @@ pub fn rebuild_within(
     })?
 }
 
-pub use solidcore_record::curve_query::FitSplineBounds;
+pub(crate) use solidcore_record::curve_query::FitSplineBounds;
 
 /// The kernel's bounds for a cubic spline fitted elsewhere through points (a sketch's fit
 /// point spline): `pieces` are its spans in order, each as four Bezier control points, the last

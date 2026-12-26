@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::extend::blend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::extend::blend::*;
+pub(crate) use ::solidcore_geometry5::surface::extend::blend::*;
 
 use super::{keeps, op_err, solve, Continuity, Extended, Local, Made, H, OP, REL};
 use crate::blend::fillet_section::continuation::{

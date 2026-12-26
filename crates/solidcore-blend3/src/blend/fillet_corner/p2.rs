@@ -83,7 +83,7 @@
 //!   [`FilletCorner::make_constant_radius_fillet`].
 //!
 //! Every loop runs over a given list once; there is no recursion.
-pub use ::solidcore_blend2::blend::fillet_corner::p2::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::p2::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

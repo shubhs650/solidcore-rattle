@@ -45,7 +45,9 @@
 //!
 //! Deviations: no recursion; the base's own nesting is bounded by the surface's geometry
 //! nesting check.
-pub use ::solidcore_geometry8::surface::offset_definition::*;
+pub(crate) use ::solidcore_geometry4::surface::offset_definition::*;
+pub(crate) use ::solidcore_geometry6::surface::offset_definition::*;
+pub(crate) use ::solidcore_geometry8::surface::offset_definition::*;
 use crate::methods::*;
 
 use crate::blend::fillet_section::interval::{round_up, Ivl};

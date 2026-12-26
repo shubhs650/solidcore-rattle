@@ -107,7 +107,11 @@
 //!   `IsArc`, `IsPeriodic` and the seam test are `FALSE`, `IsDomainBoundary`
 //!   `SM_SP_NEITHER`, and `CrvsCleanup` / `RemoveDuplicateCurves` keep a curve, when a
 //!   value cannot be evaluated (or framed).
-pub use ::solidcore_geometry6::curve::curve::p5::*;
+pub(crate) use ::solidcore_geom::curve::curve::p5::*;
+pub(crate) use ::solidcore_geometry3::curve::curve::p5::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p5::*;
+pub(crate) use ::solidcore_geometry5::curve::curve::p5::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::p5::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{

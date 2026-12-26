@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::bad_gaps` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep5::heal::bad_gaps::*;
+pub(crate) use ::solidcore_brep5::heal::bad_gaps::*;
 
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::projected_pair_monotone` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::curve::curve::projected_pair_monotone::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::projected_pair_monotone::*;
 
 use super::projected_pair::project;
 use super::projected_pair::Definition;

@@ -3,12 +3,12 @@
 //! cap of height `height` whose outline is the face's own edges. The cap is built by the kernel
 //! ([`crate::dome`]); here the face goes and the cap is sewn onto the edges
 //! it leaves open, so the body stays closed.
-pub use ::solidcore_ops1::dome::*;
+pub(crate) use ::solidcore_ops1::dome::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
 
-pub use solidcore::error::dome::{DomeRefusal, DomeShape};
+pub(crate) use solidcore::error::dome::{DomeRefusal, DomeShape};
 
 use solidcore::topology::Brep;
 

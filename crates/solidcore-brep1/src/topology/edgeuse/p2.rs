@@ -73,7 +73,9 @@
 //!   neither when midway). Upstream keeps both, and its direction test then holds every
 //!   edge of a domain narrower than twice the band (a sliver triangle's plane, fitted to
 //!   the face) to U-min or V-min, failing a correctly turned edge along the other side.
-pub use ::solidcore_geometry8::topology::edgeuse::p2::*;
+pub(crate) use ::solidcore_geometry4::topology::edgeuse::p2::*;
+pub(crate) use ::solidcore_geometry6::topology::edgeuse::p2::*;
+pub(crate) use ::solidcore_geometry8::topology::edgeuse::p2::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

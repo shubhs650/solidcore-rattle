@@ -2,7 +2,7 @@
 //! A loft guided by rails and a blend through ordered cross-sections (#3140): the kernel's
 //! [`solidcore::sweep::loft_rails`] and [`solidcore::sweep::section_blend`] behind ops. Ops
 //! converts and checks shapes and maps the kernel's refusals; it computes no geometry.
-pub use ::solidcore_ops1::sweep::railed::*;
+pub(crate) use ::solidcore_ops1::sweep::railed::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -23,7 +23,7 @@ use super::{making, parse, Curve};
 use crate::body::{finish_closed, Body, Expect};
 use crate::error::status;
 use crate::{Error, Result};
-pub use solidcore::sweep::loft_rails::Tolerance;
+pub(crate) use solidcore::sweep::loft_rails::Tolerance;
 
 /// How guide rails size a station (the kernel's [`KernelRailFit`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

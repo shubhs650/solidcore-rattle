@@ -99,7 +99,8 @@
 //! **Blends.** A procedural blend is extended by its definition, not its net (`blend`).
 //!
 //! Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_geometry3::surface::extend::*;
+pub(crate) use ::solidcore_base::surface::extend::*;
+pub(crate) use ::solidcore_geometry3::surface::extend::*;
 
 use crate::math::det;
 use std::cell::Cell;

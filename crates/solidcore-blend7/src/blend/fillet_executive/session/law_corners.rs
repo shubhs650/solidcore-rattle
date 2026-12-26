@@ -49,7 +49,7 @@
 //! cannot take. Not the fork's
 //! (#22021): a dip's zone is made through its circles' points taken onto the corner ball's
 //! sphere, so that it lies on the sphere its definition names. No recursion.
-pub use ::solidcore_blend5::blend::fillet_executive::session::law_corners::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::law_corners::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

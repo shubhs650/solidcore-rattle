@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `intersect::api_intersectors` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep4::intersect::api_intersectors::*;
+pub(crate) use ::solidcore_geometry5::intersect::api_intersectors::*;
+pub(crate) use ::solidcore_geometry10::intersect::api_intersectors::*;
+pub(crate) use ::solidcore_brep4::intersect::api_intersectors::*;
 
 use crate::curve::curve::Curve;
 use crate::error::intersect::IntersectFailure;

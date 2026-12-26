@@ -56,7 +56,7 @@
 //!
 //! The crate-private `global_property_analysis_into` retains solutions when a later
 //! solve fails, for callers that ignore the upstream status and inspect its outputs.
-pub use ::solidcore_geometry4::curve::curve::p7::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p7::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{

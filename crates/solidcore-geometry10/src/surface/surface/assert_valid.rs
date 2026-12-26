@@ -114,7 +114,9 @@
 //!   are not face-owned and run without it.
 //! - **Recursion.** A surface in a volume also recurses (into its base surface), after
 //!   checking its owned geometry nests at most `MAX_GEOMETRY_NESTING` (32) deep.
-pub use ::solidcore_geometry7::surface::surface::assert_valid::*;
+pub(crate) use ::solidcore_geometry2::surface::surface::assert_valid::*;
+pub(crate) use ::solidcore_geometry5::surface::surface::assert_valid::*;
+pub(crate) use ::solidcore_geometry7::surface::surface::assert_valid::*;
 use crate::methods::*;
 
 use crate::math::det;

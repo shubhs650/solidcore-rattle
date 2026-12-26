@@ -36,7 +36,7 @@
 //! native checked-drop guess aliases its output and is reset to zero before solving;
 //! the Rust call explicitly uses that zero guess. A 3D trim-boundary source returns
 //! `InvalidInput` instead of upstream's debug-only assertion.
-pub use ::solidcore_geometry8::intersect::curve_class::p9::*;
+pub(crate) use ::solidcore_geometry8::intersect::curve_class::p9::*;
 use crate::methods::*;
 
 use super::p1::{cull_or_refine_cci_in_3d, in_reach_region, src_zone_tol_3d_of, SourceReach};

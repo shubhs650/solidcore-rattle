@@ -13,11 +13,11 @@ use solidcore::prism::arc_conversion as kernel;
 use solidcore::prism::profile::Loop2 as KernelLoop;
 use solidcore_convert as convert;
 use solidcore_record::{Seg2, Vec2};
-pub use kernel::{
+pub(crate) use kernel::{
     arc_fields_finite, distinct_degrees, finite_degrees, finite_span, PathRefusal, PathShape,
     PathStyle, ScalarEncoding, Vertex, MAX_PATH_ITEMS,
 };
-pub use solidcore::prism::transform::scaled_positive;
+pub(crate) use solidcore::prism::transform::scaled_positive;
 /// Export geometry expressed in application record coordinates.
 pub type Shape = PathShape<Vec2>;
 /// One record-space vertex and its departing bulge.

@@ -37,7 +37,7 @@
 //! when `Signed3dDirectedMaximize` sits on a singular pole (e.g. a tilted sphere's pole)
 //! that is not optimal, [`SurfPtSolveStepper::leave_singular_pole`] steps strictly uphill
 //! off the pole along the steepest inward meridian so Newton iteration can proceed.
-pub use ::solidcore_geometry4::surface::surface_point_solve::p3::*;
+pub(crate) use ::solidcore_geometry4::surface::surface_point_solve::p3::*;
 use crate::methods::*;
 
 use super::p1::ErrorNormType;

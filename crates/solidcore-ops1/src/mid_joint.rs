@@ -28,4 +28,4 @@ use crate::error::status;
 use crate::Result;
 
 /// How the walls on a joint line meet ([`solidcore::surface::mid_joint::WallsMeet`]).
-pub use solidcore::surface::mid_joint::WallsMeet;
+pub(crate) use solidcore::surface::mid_joint::WallsMeet;

@@ -1,7 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::extend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::extend::*;
+pub(crate) use ::solidcore_base::surface::extend::*;
+pub(crate) use ::solidcore_geometry3::surface::extend::*;
+pub(crate) use ::solidcore_geometry4::surface::extend::*;
+pub(crate) use ::solidcore_geometry5::surface::extend::*;
 
 use crate::math::det;
 use std::cell::Cell;
@@ -408,5 +411,9 @@ pub type Asked = (f64, Made, Option<Across>);
 /// An extension made: its surface (none when its net overflowed) and the bound on its part
 /// past the side.
 pub type Made = (Option<Surface>, f64);
-pub use sides::AxisRun;
-pub use sides::SideExtension;
+pub(crate) mod measure {
+    pub(crate) use ::solidcore_geometry3::surface::extend::measure::*;
+    pub(crate) use ::solidcore_geometry4::surface::extend::measure::*;
+}
+pub(crate) use sides::AxisRun;
+pub(crate) use sides::SideExtension;

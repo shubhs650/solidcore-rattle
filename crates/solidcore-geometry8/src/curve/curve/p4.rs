@@ -82,7 +82,8 @@
 //!   unitizations; `FixChainCurvesList` links nothing to a curve that cannot be evaluated
 //!   and ends a chain at one that cannot be reversed; `HasPlaneCrossings` is `TRUE` when
 //!   the intersection fails.
-pub use ::solidcore_geometry6::curve::curve::p4::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::p4::*;
+pub(crate) use ::solidcore_geometry6::curve::curve::p4::*;
 use crate::methods::*;
 
 #[cfg(doc)]

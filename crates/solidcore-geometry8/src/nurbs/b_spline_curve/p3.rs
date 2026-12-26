@@ -130,7 +130,10 @@
 //!   a curve without edge: `IsDegenerate` at twice the system zone tolerance, so
 //!   `AssertValid` takes the [`Kernel`]; `SmCurve::IsAnalytic` / `IsBounded` are the
 //!   base `FALSE` / `TRUE`.
-pub use ::solidcore_geometry6::nurbs::b_spline_curve::p3::*;
+pub(crate) use ::solidcore_geometry2::nurbs::b_spline_curve::p3::*;
+pub(crate) use ::solidcore_geometry3::nurbs::b_spline_curve::p3::*;
+pub(crate) use ::solidcore_geometry4::nurbs::b_spline_curve::p3::*;
+pub(crate) use ::solidcore_geometry6::nurbs::b_spline_curve::p3::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{Curve, CurvePropertyType};

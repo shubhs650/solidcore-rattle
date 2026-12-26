@@ -98,7 +98,7 @@
 //!   gap to absorb). From that limit up it grows only where the check's clearance proof of
 //!   Test #82 shows the ball reaching no topology the vertex does not bound.
 //! - No recursion; no allocation from caller counts beyond the target lists given.
-pub use ::solidcore_brep4::heal::heal_data::p2::*;
+pub(crate) use ::solidcore_brep4::heal::heal_data::p2::*;
 use crate::methods::*;
 
 use crate::error::heal::HealFailure;

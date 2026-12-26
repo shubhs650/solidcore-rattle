@@ -23,7 +23,7 @@
 //! `SM_ASSERT(m_vFilletGeoms.GetSize() == 1)` (debug only) is not checked; the first
 //! geometry is used. A rail, edge use, curve or original face upstream dereferences
 //! unchecked is [`SolidError::InvalidInput`]. No recursion.
-pub use ::solidcore_blend1::blend::fillet_standard_solver::surface_surface::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_standard_solver::surface_surface::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

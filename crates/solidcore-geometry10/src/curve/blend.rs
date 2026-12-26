@@ -27,7 +27,8 @@
 //!
 //! Deviations: none (not a port). Bounded: at most degree 5, six control points, no loop.
 
-#![allow(clippy::neg_cmp_op_on_partial_ord)]pub use ::solidcore_geometry7::curve::blend::*;
+#![allow(clippy::neg_cmp_op_on_partial_ord)]pub(crate) use ::solidcore_geometry5::curve::blend::*;
+pub(crate) use ::solidcore_geometry7::curve::blend::*;
 use crate::methods::*;
  // NaN-refusing tests
 

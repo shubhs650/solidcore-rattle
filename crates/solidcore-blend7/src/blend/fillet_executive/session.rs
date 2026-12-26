@@ -1,7 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_executive::session` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend6::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend6::blend::fillet_executive::session::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -53,9 +58,23 @@ use crate::intersect::point_class::{ClassObject, ClassObjectKind};
 use crate::kernel::Kernel;
 use crate::surface::surface::Surface;
 use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, VertexId};
+
+pub(crate) mod ball_regular {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::ball_regular::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::ball_regular::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::ball_regular::*;
+}
 pub mod blend_face_log;
+pub(crate) mod classification {
+    pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::classification::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::classification::*;
+}
 pub mod cliff_overflow;
 pub mod corner_marks;
+pub(crate) mod ease {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::ease::*;
+    pub(crate) use ::solidcore_blend6::blend::fillet_executive::session::ease::*;
+}
 pub mod edge_refusals;
 pub mod end_rib_knees;
 pub mod finish;
@@ -66,15 +85,27 @@ pub mod original_trim;
 pub mod outline_rims;
 pub mod overflow_first;
 pub mod piecewise;
+pub(crate) mod planar_bands {
+    pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::planar_bands::*;
+    pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::planar_bands::*;
+}
 pub mod support_plan;
 pub mod surface;
 pub mod tangent_rollover;
+pub(crate) mod touching_rails {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::touching_rails::*;
+    pub(crate) use ::solidcore_blend6::blend::fillet_executive::session::touching_rails::*;
+}
+pub(crate) mod trace_reach {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::trace_reach::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::trace_reach::*;
+}
 pub mod trim_at_creases;
-pub use trim_at_creases::straight_seam;
+pub(crate) use trim_at_creases::straight_seam;
 pub mod two_offsets;
-pub use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
+pub(crate) use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
 
-pub use crate::blend::fillet_classification::FilletBody;
+pub(crate) use crate::blend::fillet_classification::FilletBody;
 use crate::error::{TargetEdge, TargetFace, TargetVertex};
 
 /// One actual executive and its live target, pseudo-B-rep, solvers and corners.

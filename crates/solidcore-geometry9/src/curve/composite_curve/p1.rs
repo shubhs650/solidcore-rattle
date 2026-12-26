@@ -114,7 +114,9 @@
 //!   segment's `natural_interval().min()` and maps each intersected sub-interval back
 //!   onto the segment's natural interval (reversing within `[min, max]` when
 //!   `!same_sense`); segment box construction and unioning are otherwise unchanged.
-pub use ::solidcore_geometry8::curve::composite_curve::p1::*;
+pub(crate) use ::solidcore_geometry4::curve::composite_curve::p1::*;
+pub(crate) use ::solidcore_geometry6::curve::composite_curve::p1::*;
+pub(crate) use ::solidcore_geometry8::curve::composite_curve::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::ApproximateCurveOptions;

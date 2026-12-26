@@ -14,7 +14,7 @@
 //! [`BrepCacheFace`] implementation of [`CacheFace`]; it does not duplicate topology
 //! construction. Both mappings are explicit and checked in both directions; object
 //! keys are never decoded as arena ids. No topology is retained by a cache.
-pub use ::solidcore_geometry6::surface::surface_cache::face_context::*;
+pub(crate) use ::solidcore_geometry6::surface::surface_cache::face_context::*;
 use crate::methods::*;
 
 use core::fmt::{self, Debug};

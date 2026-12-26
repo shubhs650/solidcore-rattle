@@ -1,12 +1,13 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::dome` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep5::topology::brep::dome::*;
+pub(crate) use ::solidcore_base::topology::brep::dome::*;
+pub(crate) use ::solidcore_brep5::topology::brep::dome::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::evaluate_continuity;
 use crate::curve::curve::{Curve, CurveKind};
-pub use crate::error::dome::{DomeRefusal, DomeShape};
+pub(crate) use crate::error::dome::{DomeRefusal, DomeShape};
 use crate::error::EntityRef;
 use crate::geom::extent1d::Extent1d;
 use crate::geom::geom_utility::p2::ContinuityType;

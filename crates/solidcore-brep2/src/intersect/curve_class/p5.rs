@@ -56,7 +56,10 @@
 //! runs along the edge there ([`run_reaches_ends`]; SolidCraft #17345's lobes).
 //! `p5_closed` errors on an unresolved curve, where upstream returns FALSE.
 //! The differential runner's face zone tolerance of zero is not compared against C++.
-pub use ::solidcore_brep1::intersect::curve_class::p5::*;
+pub(crate) use ::solidcore_geometry4::intersect::curve_class::p5::*;
+pub(crate) use ::solidcore_geometry6::intersect::curve_class::p5::*;
+pub(crate) use ::solidcore_geometry8::intersect::curve_class::p5::*;
+pub(crate) use ::solidcore_brep1::intersect::curve_class::p5::*;
 use crate::methods::*;
 
 use super::p1::{

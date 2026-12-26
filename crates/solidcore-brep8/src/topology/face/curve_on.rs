@@ -10,7 +10,7 @@
 //! by the kernel's classification of each part of the interval against the face's boundary
 //! (`classify_interval_on_face`): each part is in the face or on
 //! an edge of it, none outside.
-pub use ::solidcore_brep5::topology::face::curve_on::*;
+pub(crate) use ::solidcore_brep5::topology::face::curve_on::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;

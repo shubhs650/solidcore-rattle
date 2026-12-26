@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::section` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::blend::fillet_section::section::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_section::section::*;
 
 use super::certificate::arc_rows;
 use super::certificate::law_series;

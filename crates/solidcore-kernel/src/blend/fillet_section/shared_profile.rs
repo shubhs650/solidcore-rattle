@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::shared_profile` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry2::blend::fillet_section::shared_profile::*;
 pub use ::solidcore_geometry8::blend::fillet_section::shared_profile::*;
 
 use super::series::{GnScalar, Ser, Trunc};

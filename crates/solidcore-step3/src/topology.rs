@@ -40,7 +40,8 @@
 //!
 //! Input is hostile: every reference is checked, nesting and counts are capped, and the work of
 //! a whole file is bounded (shared shells count each time a solid uses them).
-pub use ::solidcore_step2::topology::*;
+pub(crate) use ::solidcore_step1::topology::*;
+pub(crate) use ::solidcore_step2::topology::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -50,7 +51,7 @@ use std::cell::OnceCell;
 use std::collections::{HashMap, HashSet};
 use std::f64::consts::TAU;
 
-pub use crate::assembly::Solid;
+pub(crate) use crate::assembly::Solid;
 use crate::assembly::{
     Assembly, Bound, EdgeB, Kind, MAX_SPLINE_DEGREE, MAX_SPLINE_POINTS, MAX_TOLERANCE, VERTEX_GAP_MARGIN, index, reverse, spline_curve,
     spline_surface, transposed, unsupported, v3,
@@ -65,6 +66,11 @@ use crate::p21::{Entity, Exchange, Param};
 use crate::read::{R, Reader};
 use crate::units;
 use solidcore::math::det;
+
+pub(crate) mod swept {
+    pub(crate) use ::solidcore_step1::topology::swept::*;
+    pub(crate) use ::solidcore_step2::topology::swept::*;
+}
 /// The loosest tolerance (mm) a face's pcurves are fitted at before the solid is refused.
 pub const MAX_FIT_TOLERANCE: f64 = 1.0;
 /// Most faces in one solid.

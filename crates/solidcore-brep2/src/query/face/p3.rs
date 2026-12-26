@@ -157,7 +157,9 @@
 //!   interval, and stops after [`MAX_UV_STEP_OFF_ROUNDS`] rounds when the curve
 //!   derivative vanishes and the step-off never clamps). The bisector tries at most 6
 //!   angles per edge use. No recursion.
-pub use ::solidcore_geometry8::query::face::p3::*;
+pub(crate) use ::solidcore_geometry4::query::face::p3::*;
+pub(crate) use ::solidcore_geometry6::query::face::p3::*;
+pub(crate) use ::solidcore_geometry8::query::face::p3::*;
 use crate::methods::*;
 
 use crate::math::det;
@@ -2850,4 +2852,4 @@ pub fn find_element_in_masked_array(arr: &[Point3], p: Point3, mask: u64) -> boo
 
 // ---- SmFace::SectorClassifyCurveOn ----------------------------------------------------------
 
-pub use crate::query::face::p1::ClassifyProblem;
+pub(crate) use crate::query::face::p1::ClassifyProblem;

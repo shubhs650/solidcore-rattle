@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::face::p4` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep1::query::face::p4::*;
+pub(crate) use ::solidcore_brep1::query::face::p4::*;
 
 use std::collections::BTreeSet;
 

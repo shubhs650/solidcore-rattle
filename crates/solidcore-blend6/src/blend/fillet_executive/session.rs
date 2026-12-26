@@ -49,7 +49,11 @@
 //! body the lists of its live objects back. While the session lives the bodies' own
 //! stores are empty. `take_fillet_brep` gives the fillet B-rep its objects' attributes
 //! less `m_pAttributeE`.
-pub use ::solidcore_blend5::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -101,19 +105,42 @@ use crate::intersect::point_class::{ClassObject, ClassObjectKind};
 use crate::kernel::Kernel;
 use crate::surface::surface::Surface;
 use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, VertexId};
+
+pub(crate) mod ball_regular {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::ball_regular::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::ball_regular::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::ball_regular::*;
+}
+pub(crate) mod classification {
+    pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::classification::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::classification::*;
+}
 pub mod cliff_overflow;
 pub mod concave_nxn;
 pub mod ease;
 pub mod original_trim;
+pub(crate) mod planar_bands {
+    pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::planar_bands::*;
+    pub(crate) use ::solidcore_blend5::blend::fillet_executive::session::planar_bands::*;
+}
 pub mod planned_end;
+pub(crate) mod support_plan {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::support_plan::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::support_plan::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::support_plan::*;
+}
 pub mod surface;
 pub mod tangent_rollover;
 pub mod touching_rails;
+pub(crate) mod trace_reach {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::trace_reach::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::trace_reach::*;
+}
 pub mod trim_at_creases;
-pub use trim_at_creases::straight_seam;
-pub use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
+pub(crate) use trim_at_creases::straight_seam;
+pub(crate) use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
 
-pub use crate::blend::fillet_classification::FilletBody;
+pub(crate) use crate::blend::fillet_classification::FilletBody;
 use crate::error::{TargetEdge, TargetFace, TargetVertex};
 
 /// Owned objects and the target borrowed by the executive.

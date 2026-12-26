@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `nurbs::b_spline_curve::p2` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry8::nurbs::b_spline_curve::p2::*;
+pub(crate) use ::solidcore_geometry3::nurbs::b_spline_curve::p2::*;
+pub(crate) use ::solidcore_geometry6::nurbs::b_spline_curve::p2::*;
+pub(crate) use ::solidcore_geometry8::nurbs::b_spline_curve::p2::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::surface::fold_certificate` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::surface::surface::fold_certificate::*;
+pub use ::solidcore_geometry5::surface::surface::fold_certificate::*;
+pub use ::solidcore_geometry6::surface::surface::fold_certificate::*;
 pub use ::solidcore_geometry7::surface::surface::fold_certificate::*;
 
 use crate::curve::curve::{Curve, CurveKind};
@@ -17,6 +20,11 @@ use crate::nurbs::srf_basic::Surface as NlSurface;
 use crate::nurbs::srf_tool::p1::decompose_to_bez;
 use crate::offset::construction::bernstein::{Bernstein2, Binomials, MAX_DEGREE};
 use crate::surface::surface::{Surface, SurfaceKind};
+
+pub mod analytic {
+    pub use ::solidcore_geometry5::surface::surface::fold_certificate::analytic::*;
+    pub use ::solidcore_geometry7::surface::surface::fold_certificate::analytic::*;
+}
 
 #[cfg(test)]
 pub mod tests {

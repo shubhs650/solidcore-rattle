@@ -7,6 +7,7 @@
            calls on other threads never mix into it. Without the feature none of this exists."
 )]
 
+pub use ::solidcore_ops1::session::*;
 pub use ::solidcore_ops2::session::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;

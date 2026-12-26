@@ -131,7 +131,9 @@
 //!   `top_radius` as the semi-angle in degrees, as upstream (`SmCone.cpp:392-400`, the
 //!   header's "0 = make infinite cone").
 //! - **Debug code.** The `SM_DEBUG_CODE` checks and drawing are omitted.
-pub use ::solidcore_geometry8::surface::cone::p1::*;
+pub(crate) use ::solidcore_geometry4::surface::cone::p1::*;
+pub(crate) use ::solidcore_geometry6::surface::cone::p1::*;
+pub(crate) use ::solidcore_geometry8::surface::cone::p1::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::{CIRCLE_TYPE, LINE_TYPE};

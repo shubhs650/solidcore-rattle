@@ -1,7 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::feet_tm` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::blend::fillet_section::feet_tm::*;
+pub(crate) use ::solidcore_geometry4::blend::fillet_section::feet_tm::*;
+pub(crate) use ::solidcore_geometry5::blend::fillet_section::feet_tm::*;
 
 use super::certificate::{inverse4, Enclosure, GnLaw, NurbsCurve, SpanAt};
 use super::definition_box::{definition_partials_tm, GnDefFace};

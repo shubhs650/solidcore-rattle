@@ -1,13 +1,16 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry3::topology::*;
+pub(crate) use ::solidcore_base::topology::*;
+pub(crate) use ::solidcore_geom::topology::*;
+pub(crate) use ::solidcore_geometry1::topology::*;
+pub(crate) use ::solidcore_geometry3::topology::*;
 
-#[cfg_attr(target_feature = "sse2", path = "topology/arena.rustc.rs")]
-pub mod arena;
 pub mod brep;
 pub mod edge;
 pub mod edgeuse;
+#[cfg_attr(target_feature = "sse2", path = "topology/arena.rustc.rs")]
+pub mod arena;
 pub mod face;
 pub mod geometry_write;
 pub mod loopuse;
@@ -15,12 +18,12 @@ pub mod shell;
 pub mod vertex;
 pub mod vertexuse;
 
-pub use arena::{Arena, ArenaIter};
-pub use ids::{
+pub(crate) use ids::{
     ArenaId, BrepId, EdgeId, EdgeuseId, FaceId, FaceuseId, LoopId, LoopuseId, RegionId, ShellId,
     VertexId, VertexuseId,
 };
 
+pub use arena::{Arena, ArenaIter};
 use stamped::{Origin, Stamp, Stamped, WriteLog};
 use std::sync::Arc;
 use crate::error::{EntityRef, Result, SolidError};

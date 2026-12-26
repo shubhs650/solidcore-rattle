@@ -2,7 +2,7 @@
 //! Whether a Form keeps an offset from a body over its whole evaluated surface, and the smallest
 //! raises that bring it there: the kernel's proof and search
 //! ([`solidcore::form_clearance`]) on a copy of the body, so a cancelled call changes nothing.
-pub use ::solidcore_ops1::form_clearance::*;
+pub(crate) use ::solidcore_ops1::form_clearance::*;
 
 use std::collections::BTreeMap;
 
@@ -16,7 +16,7 @@ use crate::contact::{copy_of, poisoned};
 use crate::session::{run_on, Answer as Outcome};
 use crate::Result;
 
-pub use kernel::{raise::Raises, Answer, Want, Why, MAX_LOOKS};
+pub(crate) use kernel::{raise::Raises, Answer, Want, Why, MAX_LOOKS};
 
 /// The routine a cage is refused for before the kernel sees it.
 const OP: &str = "form_clearance::cage";

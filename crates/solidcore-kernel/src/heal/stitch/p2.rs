@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `heal::stitch::p2` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_brep4::heal::stitch::p2::*;
+pub use ::solidcore_brep5::heal::stitch::p2::*;
 pub use ::solidcore_brep6::heal::stitch::p2::*;
 
 use super::p1::{sort_by_param, AdvancedStitch, DefaultStitchCallback, SplitReason, Stitch};

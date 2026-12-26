@@ -2,7 +2,9 @@
 //! What `sweep` has in this crate, besides all that the crates below have under this name.
 #![allow(clippy::neg_cmp_op_on_partial_ord, clippy::nonminimal_bool)]
 
-pub use ::solidcore_ops3::sweep::*;
+pub(crate) use ::solidcore_ops1::sweep::*;
+pub(crate) use ::solidcore_ops2::sweep::*;
+pub(crate) use ::solidcore_ops3::sweep::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -66,16 +68,16 @@ use solidcore::topology::{Brep, FaceId};
 use solidcore::SolidError;
 use solidcore_convert as convert;
 
-pub use solidcore::curve::arc::{Join, OnOneCircle};
+pub(crate) use solidcore::curve::arc::{Join, OnOneCircle};
 /// Which comparison of a path the kernel left undecided ([`Error::PathUndecided`]).
-pub use solidcore::curve::path::PathCheck;
-pub use solidcore::geom::certified::Verdict;
+pub(crate) use solidcore::curve::path::PathCheck;
+pub(crate) use solidcore::geom::certified::Verdict;
 /// Why [`DraftCorner::Curvature`] could not close a corner ([`Error::DraftCornerRefused`]): the
 /// kernel's own reasons.
-pub use solidcore::sweep::api_brep::TaperCornerRefusal as CornerRefusal;
+pub(crate) use solidcore::sweep::api_brep::TaperCornerRefusal as CornerRefusal;
 /// A station map of [`skin_with_round_walls`]: a point `p` goes to `columns[0] p.x +
 /// columns[1] p.y + columns[2] p.z + translation`.
-pub use solidcore::sweep::skin_round_walls::StationMap;
+pub(crate) use solidcore::sweep::skin_round_walls::StationMap;
 
 use crate::body::{finish_closed, finish_proved, finish_under, Body, Contract, Expect, Outward};
 use crate::error::status;
@@ -88,27 +90,27 @@ pub mod railed;
 /// fraction of that piece's own parameter in [0, 1]; and a connector the match shows, with its
 /// vertex in the matched sections and its point on each section as given (the kernel's
 /// `sweep::loft_sections`).
-pub use solidcore::sweep::loft_sections::{
+pub(crate) use solidcore::sweep::loft_sections::{
     SectionPoint as LoftSectionPoint, ShownConnector as LoftShownConnector,
 };
 
 /// An open loft section in space for [`match_open_space_loft_sections`] (its pieces, end to
 /// end), and such sections as matched (the kernel's `sweep::loft_sections::open`).
-pub use solidcore::sweep::loft_sections::open::{
+pub(crate) use solidcore::sweep::loft_sections::open::{
     SpaceLoftMatch as LoftSpaceMatch, SpaceMatchedSection as LoftSpaceMatchedSection,
     SpaceSection as LoftSpaceSection,
 };
 
 /// What a loft end's arrows are drawn from, and the directions they stand in (the kernel's
 /// `sweep::loft_sections::handles`).
-pub use solidcore::sweep::loft_sections::handles::{
+pub(crate) use solidcore::sweep::loft_sections::handles::{
     EndArrows as LoftEndArrows, EndArrowsGiven as LoftEndArrowsGiven,
 };
 
 /// An exact curve of a loft section (degree, clamped knots, homogeneous control points), a
 /// section as its pieces with which come from one drawn curve, and a run of a section as the
 /// skin takes it: the kernel's `sweep::loft_sections::runs`.
-pub use solidcore::sweep::loft_sections::runs::{
+pub(crate) use solidcore::sweep::loft_sections::runs::{
     RunSection as LoftRunSection, SectionCurve as LoftCurve, SectionRun as LoftRun,
 };
 
@@ -117,4 +119,4 @@ pub use solidcore::sweep::loft_sections::runs::{
 /// 85 degrees either way, positive from the section plane's normal towards the section's
 /// outward normal; only on a section in a plane) and scaled by `strength` (above 0, below 3).
 /// The default, `(0, 1)`, is the loft as without it (the kernel's `sweep::skin_ends::Leave`).
-pub use solidcore::sweep::skin_ends::Leave as LoftLeave;
+pub(crate) use solidcore::sweep::skin_ends::Leave as LoftLeave;

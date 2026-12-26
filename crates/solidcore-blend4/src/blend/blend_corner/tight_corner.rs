@@ -50,7 +50,8 @@
 //! bridge.
 //!
 //! Not upstream. No recursion.
-pub use ::solidcore_blend2::blend::blend_corner::tight_corner::*;
+pub(crate) use ::solidcore_blend1::blend::blend_corner::tight_corner::*;
+pub(crate) use ::solidcore_blend2::blend::blend_corner::tight_corner::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -59,7 +60,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use crate::blend::blend_corner::ball::BallSolvers;
-pub use crate::blend::blend_corner::tight_spec::TightCornerSpec;
+pub(crate) use crate::blend::blend_corner::tight_spec::TightCornerSpec;
 use crate::blend::blend_corner::tight_spec::ORTHO_TOL;
 use crate::blend::blend_corner::{BlendCorner, BlendCornerEvent, BlendEnd, BlendTurn};
 use crate::blend::fillet_corner::p3::FilletCorner;

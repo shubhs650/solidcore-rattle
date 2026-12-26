@@ -1,6 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_executive::session` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_blend1::blend::fillet_executive::session::*;
+pub use ::solidcore_blend2::blend::fillet_executive::session::*;
+pub use ::solidcore_blend3::blend::fillet_executive::session::*;
+pub use ::solidcore_blend4::blend::fillet_executive::session::*;
+pub use ::solidcore_blend5::blend::fillet_executive::session::*;
+pub use ::solidcore_blend6::blend::fillet_executive::session::*;
 pub use ::solidcore_blend7::blend::fillet_executive::session::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -56,15 +62,46 @@ use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, VertexId};
 pub mod ball_regular;
 pub mod band_cuts;
 pub mod classification;
+pub mod cliff_overflow {
+    pub use ::solidcore_blend2::blend::fillet_executive::session::cliff_overflow::*;
+    pub use ::solidcore_blend3::blend::fillet_executive::session::cliff_overflow::*;
+    pub use ::solidcore_blend6::blend::fillet_executive::session::cliff_overflow::*;
+    pub use ::solidcore_blend7::blend::fillet_executive::session::cliff_overflow::*;
+}
+pub mod corner_marks {
+    pub use ::solidcore_blend5::blend::fillet_executive::session::corner_marks::*;
+    pub use ::solidcore_blend7::blend::fillet_executive::session::corner_marks::*;
+}
 pub mod ease;
+pub mod edge_refusals {
+    pub use ::solidcore_blend5::blend::fillet_executive::session::edge_refusals::*;
+    pub use ::solidcore_blend7::blend::fillet_executive::session::edge_refusals::*;
+}
+pub mod end_rib_knees {
+    pub use ::solidcore_blend5::blend::fillet_executive::session::end_rib_knees::*;
+    pub use ::solidcore_blend7::blend::fillet_executive::session::end_rib_knees::*;
+}
 pub mod finish;
 pub mod fit_size;
 pub mod keep_features;
+pub mod law_corners {
+    pub use ::solidcore_blend5::blend::fillet_executive::session::law_corners::*;
+    pub use ::solidcore_blend7::blend::fillet_executive::session::law_corners::*;
+}
 pub mod original_merge;
 pub mod original_trim;
+pub mod outline_rims {
+    pub use ::solidcore_blend5::blend::fillet_executive::session::outline_rims::*;
+    pub use ::solidcore_blend7::blend::fillet_executive::session::outline_rims::*;
+}
 pub mod piecewise;
 pub mod planar_bands;
 pub mod support_plan;
+pub mod surface {
+    pub use ::solidcore_blend5::blend::fillet_executive::session::surface::*;
+    pub use ::solidcore_blend6::blend::fillet_executive::session::surface::*;
+    pub use ::solidcore_blend7::blend::fillet_executive::session::surface::*;
+}
 pub mod tangent_rollover;
 pub mod touching_rails;
 pub mod trace_reach;

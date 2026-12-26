@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `geom::form_fill::basis` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::geom::form_fill::basis::*;
 pub use ::solidcore_geom::geom::form_fill::basis::*;
 use super::error;
 use crate::{Result, Vec3};

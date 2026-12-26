@@ -194,7 +194,10 @@
 //!   `operator==`, `AssertValid`, `Dump`, `Draw` and the RTTI of
 //!   `SmPointClassification` are unreachable from the in-scope entry points
 //!   (the port's call graph) and not ported.
-pub use ::solidcore_geometry5::intersect::point_class::*;
+pub(crate) use ::solidcore_base::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry3::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry4::intersect::point_class::*;
+pub(crate) use ::solidcore_geometry5::intersect::point_class::*;
 
 use crate::curve::curve::p2::Curve;
 use crate::error::intersect::IntersectFailure;

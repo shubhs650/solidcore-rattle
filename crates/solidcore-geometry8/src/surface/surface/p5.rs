@@ -70,7 +70,9 @@
 //!   `SmFace::GetTolerance` (for a surface whose B-rep has not cached its face's
 //!   tolerance on it, [`Surface::owner_zone_tol_3d`]), `LocalPointSolve_1`, `sm_GetSurfaceToEvaluate`, the STEP
 //!   domain conversions and the surface cache.
-pub use ::solidcore_geometry7::surface::surface::p5::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p5::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p5::*;
+pub(crate) use ::solidcore_geometry7::surface::surface::p5::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::ApproximateCurveOptions;

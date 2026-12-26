@@ -1,10 +1,32 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_executive::session` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend4::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+
+pub(crate) mod insertion {
+    pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::insertion::*;
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::insertion::*;
+    pub(crate) mod corner {
+        pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::corner::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::insertion::corner::*;
+    }
+    pub(crate) mod geometry {
+        pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::insertion::geometry::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::geometry::*;
+    }
+    pub(crate) mod live {
+        pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::live::*;
+        pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::insertion::live::*;
+    }
+}
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -54,7 +76,21 @@ use crate::intersect::point_class::{ClassObject, ClassObjectKind};
 use crate::kernel::Kernel;
 use crate::surface::surface::Surface;
 use crate::topology::{Brep, EdgeId, EdgeuseId, FaceId, VertexId};
+
+pub(crate) mod ball_regular {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::ball_regular::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::ball_regular::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::ball_regular::*;
+}
 pub mod band_cuts;
+pub(crate) mod classification {
+    pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::classification::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::classification::*;
+}
+pub(crate) mod cliff_overflow {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::cliff_overflow::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::cliff_overflow::*;
+}
 pub mod corner_marks;
 pub mod edge_refusals;
 pub mod end_rib_knees;
@@ -66,12 +102,25 @@ pub mod original_merge;
 pub mod outline_rims;
 pub mod piecewise;
 pub mod planar_bands;
+pub(crate) mod support_plan {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::support_plan::*;
+    pub(crate) use ::solidcore_blend3::blend::fillet_executive::session::support_plan::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::support_plan::*;
+}
 pub mod surface;
-pub use trim_at_creases::straight_seam;
+pub(crate) mod tangent_rollover {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::tangent_rollover::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::tangent_rollover::*;
+}
+pub(crate) mod trace_reach {
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::trace_reach::*;
+    pub(crate) use ::solidcore_blend4::blend::fillet_executive::session::trace_reach::*;
+}
+pub(crate) use trim_at_creases::straight_seam;
 pub mod two_offsets;
-pub use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
+pub(crate) use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
 
-pub use crate::blend::fillet_classification::FilletBody;
+pub(crate) use crate::blend::fillet_classification::FilletBody;
 use crate::error::{TargetEdge, TargetFace, TargetVertex};
 
 /// The retained virtual operations of a concrete solver.

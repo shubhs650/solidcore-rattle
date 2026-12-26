@@ -60,7 +60,7 @@
 //! their tangent as upstream's.
 //!
 //! Deviations: not upstream. No recursion.
-pub use ::solidcore_geometry4::intersect::surface_drop_lib::knot_lines::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_drop_lib::knot_lines::*;
 
 use crate::error::{ignored, Result};
 use crate::geom::extent2d::Extent2d;

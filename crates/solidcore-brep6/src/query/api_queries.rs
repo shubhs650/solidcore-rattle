@@ -1,7 +1,12 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `query::api_queries` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep5::query::api_queries::*;
+pub(crate) use ::solidcore_geometry3::query::api_queries::*;
+pub(crate) use ::solidcore_geometry8::query::api_queries::*;
+pub(crate) use ::solidcore_brep1::query::api_queries::*;
+pub(crate) use ::solidcore_brep3::query::api_queries::*;
+pub(crate) use ::solidcore_brep4::query::api_queries::*;
+pub(crate) use ::solidcore_brep5::query::api_queries::*;
 use crate::methods::*;
 
 use crate::curve::curve::p1::GlobalPointSolveOptions;

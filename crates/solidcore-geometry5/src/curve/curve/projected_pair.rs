@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve::curve::projected_pair` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry4::curve::curve::projected_pair::*;
+pub(crate) use ::solidcore_geometry4::curve::curve::projected_pair::*;
 
 use crate::blend::fillet_section::certificate::{curve_derivs_over, NurbsCurve};
 use crate::blend::fillet_section::interval::Ivl;

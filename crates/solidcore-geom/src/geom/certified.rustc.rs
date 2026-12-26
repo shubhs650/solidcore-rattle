@@ -12,12 +12,12 @@
 //! platform; IEEE does not round them correctly), counted as two roundings each.
 //!
 //! Not upstream. Deviations: none (no upstream counterpart). No recursion.
-pub use ::solidcore_base::geom::certified::*;
+pub(crate) use ::solidcore_base::geom::certified::*;
 
 use crate::geom::vector3d::{Point3, Vec3};
 
 /// `gamma_k = k u / (1 - k u)`: the kernel's one copy, [`crate::nurbs::math::gamma`].
-pub use crate::nurbs::math::gamma;
+pub(crate) use crate::nurbs::math::gamma;
 
 /// `a > b`, false for a NaN: a refusal written `!above(..)` refuses NaN too.
 #[must_use]
@@ -26,7 +26,7 @@ pub fn above(a: f64, b: f64) -> bool {
 }
 
 /// The next double above and below `x`, shared with the applications: `solidcore-nurbs`.
-pub use solidcore_nurbs::{next_down, next_up};
+pub(crate) use solidcore_nurbs::{next_down, next_up};
 
 /// Directed enclosure of a rounded operation with finite inputs. If the
 /// operation overflowed, retain infinity on its exterior side and the

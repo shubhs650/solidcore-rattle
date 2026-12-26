@@ -1,7 +1,10 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::brep::p5` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep4::topology::brep::p5::*;
+pub(crate) use ::solidcore_geometry4::topology::brep::p5::*;
+pub(crate) use ::solidcore_brep2::topology::brep::p5::*;
+pub(crate) use ::solidcore_brep3::topology::brep::p5::*;
+pub(crate) use ::solidcore_brep4::topology::brep::p5::*;
 use crate::methods::*;
 
 use crate::curve::curve::Curve;
@@ -43,7 +46,7 @@ pub fn combine_coincident_vertices(
 
 /// The existing topology notification environment: real records, attributes,
 /// context and entity-to-object mapping, shared with edge editing.
-pub use crate::topology::edge::NotifyEnv as EditNotifyEnv;
+pub(crate) use crate::topology::edge::NotifyEnv as EditNotifyEnv;
 
 /// `CombineCoincidentVertices` with the actual notification environment needed
 /// by `SmVertex::SetPoint`. The arena-only entry defers when it reaches this

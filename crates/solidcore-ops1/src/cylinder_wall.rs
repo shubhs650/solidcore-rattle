@@ -2,7 +2,7 @@
 //! Where a plane touches a cylindrical wall, outside or a bore, and the frame a profile wraps
 //! onto it in ([`solidcore::surface::cylinder_wall`]).
 
-pub use solidcore::surface::cylinder_wall::WallFrame;
+pub(crate) use solidcore::surface::cylinder_wall::WallFrame;
 
 /// The frame of the plane with unit `normal`, through the point `w` from a point of the axis
 /// (unit direction `axis`), on the wall of radius `radius` ([`solidcore::surface::cylinder_wall::wall_frame`]);

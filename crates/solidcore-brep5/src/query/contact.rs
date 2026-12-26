@@ -33,7 +33,7 @@
 //! bore). Otherwise return [`Verdict::Undecided`] with the bracket.
 //!
 //! Deviations: none (no upstream counterpart). No recursion: the pairs wait on a heap.
-pub use ::solidcore_brep2::query::contact::*;
+pub(crate) use ::solidcore_brep2::query::contact::*;
 use crate::methods::*;
 
 use crate::blend::fillet_section::interval::Ivl;

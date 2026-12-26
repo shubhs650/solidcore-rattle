@@ -95,7 +95,7 @@
 //!   B-reps' own attributes, so each attribute reaches the copies as its behaviour says
 //!   (`SM_NO_COPY`), as upstream's live on the objects.
 //! - No recursion.
-pub use ::solidcore_blend1::blend::feature_executive::*;
+pub(crate) use ::solidcore_blend1::blend::feature_executive::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

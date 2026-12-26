@@ -48,7 +48,10 @@
 //! `insert_point_class_mut`) make the move on the arena a [`MergeIntervalBrep`] hands
 //! out for the vertex, at the moment upstream makes it; the read-only entry points defer
 //! there (`Unported(topology.vertex)`).
-pub use ::solidcore_geometry9::intersect::curve_class::p6::*;
+pub(crate) use ::solidcore_geometry4::intersect::curve_class::p6::*;
+pub(crate) use ::solidcore_geometry6::intersect::curve_class::p6::*;
+pub(crate) use ::solidcore_geometry8::intersect::curve_class::p6::*;
+pub(crate) use ::solidcore_geometry9::intersect::curve_class::p6::*;
 use crate::methods::*;
 
 use super::p1::compute_face_point_class;

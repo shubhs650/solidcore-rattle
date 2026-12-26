@@ -1,16 +1,114 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep2::topology::*;
+pub(crate) use ::solidcore_base::topology::*;
+pub(crate) use ::solidcore_geom::topology::*;
+pub(crate) use ::solidcore_geometry1::topology::*;
+pub(crate) use ::solidcore_geometry3::topology::*;
+pub(crate) use ::solidcore_geometry4::topology::*;
+pub(crate) use ::solidcore_geometry5::topology::*;
+pub(crate) use ::solidcore_geometry6::topology::*;
+pub(crate) use ::solidcore_geometry7::topology::*;
+pub(crate) use ::solidcore_geometry8::topology::*;
+pub(crate) use ::solidcore_geometry10::topology::*;
+pub(crate) use ::solidcore_brep1::topology::*;
+pub(crate) use ::solidcore_brep2::topology::*;
 
 pub mod brep;
+pub(crate) mod brep_cache {
+    pub(crate) use ::solidcore_geometry3::topology::brep_cache::*;
+    pub(crate) use ::solidcore_brep2::topology::brep_cache::*;
+}
+pub(crate) mod brep_constructor {
+    pub(crate) use ::solidcore_geometry5::topology::brep_constructor::*;
+    pub(crate) use ::solidcore_geometry10::topology::brep_constructor::*;
+}
+pub(crate) mod brep_data {
+    pub(crate) use ::solidcore_base::topology::brep_data::*;
+    pub(crate) use ::solidcore_brep2::topology::brep_data::*;
+}
+pub(crate) mod edge {
+    pub(crate) use ::solidcore_base::topology::edge::*;
+    pub(crate) use ::solidcore_geometry3::topology::edge::*;
+    pub(crate) use ::solidcore_geometry4::topology::edge::*;
+    pub(crate) use ::solidcore_geometry6::topology::edge::*;
+    pub(crate) use ::solidcore_brep1::topology::edge::*;
+    pub(crate) use ::solidcore_brep2::topology::edge::*;
+}
+pub(crate) mod edgeuse {
+    pub(crate) use ::solidcore_geometry4::topology::edgeuse::*;
+    pub(crate) use ::solidcore_geometry6::topology::edgeuse::*;
+    pub(crate) use ::solidcore_geometry7::topology::edgeuse::*;
+    pub(crate) use ::solidcore_geometry8::topology::edgeuse::*;
+    pub(crate) use ::solidcore_brep1::topology::edgeuse::*;
+    pub(crate) use ::solidcore_brep2::topology::edgeuse::*;
+    pub(crate) mod p1 {
+        pub(crate) use ::solidcore_geometry4::topology::edgeuse::p1::*;
+        pub(crate) use ::solidcore_geometry6::topology::edgeuse::p1::*;
+        pub(crate) use ::solidcore_geometry8::topology::edgeuse::p1::*;
+        pub(crate) use ::solidcore_brep1::topology::edgeuse::p1::*;
+    }
+    pub(crate) mod p2 {
+        pub(crate) use ::solidcore_geometry4::topology::edgeuse::p2::*;
+        pub(crate) use ::solidcore_geometry6::topology::edgeuse::p2::*;
+        pub(crate) use ::solidcore_geometry8::topology::edgeuse::p2::*;
+        pub(crate) use ::solidcore_brep1::topology::edgeuse::p2::*;
+    }
+    pub(crate) mod p3 {
+        pub(crate) use ::solidcore_geometry4::topology::edgeuse::p3::*;
+        pub(crate) use ::solidcore_geometry6::topology::edgeuse::p3::*;
+        pub(crate) use ::solidcore_geometry7::topology::edgeuse::p3::*;
+        pub(crate) use ::solidcore_geometry8::topology::edgeuse::p3::*;
+        pub(crate) use ::solidcore_brep1::topology::edgeuse::p3::*;
+        pub(crate) use ::solidcore_brep2::topology::edgeuse::p3::*;
+    }
+}
 pub mod face;
+pub(crate) mod geometry_write {
+    pub(crate) use ::solidcore_geometry4::topology::geometry_write::*;
+    pub(crate) use ::solidcore_geometry5::topology::geometry_write::*;
+    pub(crate) use ::solidcore_geometry6::topology::geometry_write::*;
+    pub(crate) use ::solidcore_brep1::topology::geometry_write::*;
+}
+pub(crate) mod integrity {
+    pub(crate) use ::solidcore_geometry6::topology::integrity::*;
+    pub(crate) use ::solidcore_brep1::topology::integrity::*;
+}
+pub(crate) mod loopuse {
+    pub(crate) use ::solidcore_geometry4::topology::loopuse::*;
+    pub(crate) use ::solidcore_geometry6::topology::loopuse::*;
+    pub(crate) use ::solidcore_geometry7::topology::loopuse::*;
+    pub(crate) use ::solidcore_geometry8::topology::loopuse::*;
+    pub(crate) use ::solidcore_brep1::topology::loopuse::*;
+}
 pub mod part_file;
 pub mod proto_topology;
 pub mod shell;
+pub(crate) mod topology {
+    pub(crate) use ::solidcore_geometry1::topology::topology::*;
+    pub(crate) use ::solidcore_brep1::topology::topology::*;
+}
 pub mod topology_traverser;
+pub(crate) mod trimming_tools {
+    pub(crate) use ::solidcore_brep1::topology::trimming_tools::*;
+    pub(crate) use ::solidcore_brep2::topology::trimming_tools::*;
+}
+pub(crate) mod vertex {
+    pub(crate) use ::solidcore_geometry3::topology::vertex::*;
+    pub(crate) use ::solidcore_geometry4::topology::vertex::*;
+    pub(crate) use ::solidcore_geometry6::topology::vertex::*;
+    pub(crate) use ::solidcore_geometry8::topology::vertex::*;
+    pub(crate) use ::solidcore_brep1::topology::vertex::*;
+    pub(crate) use ::solidcore_brep2::topology::vertex::*;
+}
+pub(crate) mod vertexuse {
+    pub(crate) use ::solidcore_geometry4::topology::vertexuse::*;
+    pub(crate) use ::solidcore_geometry6::topology::vertexuse::*;
+    pub(crate) use ::solidcore_geometry8::topology::vertexuse::*;
+    pub(crate) use ::solidcore_brep1::topology::vertexuse::*;
+}
 
-pub use ids::{
+pub(crate) use ids::{
     ArenaId, BrepId, EdgeId, EdgeuseId, FaceId, FaceuseId, LoopId, LoopuseId, RegionId, ShellId,
     VertexId, VertexuseId,
 };

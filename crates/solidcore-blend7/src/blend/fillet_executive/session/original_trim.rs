@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Original-face selection using the session's actual topology marks.
-pub use ::solidcore_blend6::blend::fillet_executive::session::original_trim::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::original_trim::*;
+pub(crate) use ::solidcore_blend6::blend::fillet_executive::session::original_trim::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

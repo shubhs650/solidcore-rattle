@@ -1,11 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_base::topology::*;
+pub(crate) use ::solidcore_base::topology::*;
 
 pub mod brep;
 
-pub use ids::{
+pub(crate) use ids::{
     ArenaId, BrepId, EdgeId, EdgeuseId, FaceId, FaceuseId, LoopId, LoopuseId, RegionId, ShellId,
     VertexId, VertexuseId,
 };

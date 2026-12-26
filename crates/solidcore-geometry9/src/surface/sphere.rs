@@ -136,7 +136,9 @@
 //!   ignored), its polar-converter rebuild given the sphere's iso circles as upstream's
 //!   virtual call does; `ReadFromDB` reads the parent record with
 //!   [`SurfOfRevolution::read_from_db`] into the sphere's base.
-pub use ::solidcore_geometry8::surface::sphere::*;
+pub(crate) use ::solidcore_geometry4::surface::sphere::*;
+pub(crate) use ::solidcore_geometry6::surface::sphere::*;
+pub(crate) use ::solidcore_geometry8::surface::sphere::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

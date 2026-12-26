@@ -115,7 +115,7 @@
 
 // Branches keep upstream's `if( x NEQ NL_NOZ ) ... else ...` order for traceability.
 #![allow(clippy::if_not_else)]
-pub use ::solidcore_base::nurbs::math::*;
+pub(crate) use ::solidcore_base::nurbs::math::*;
 
 use crate::error::{nurbs::NurbsFailure, Result, SolidError};
 use crate::math::Vec3;

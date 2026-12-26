@@ -149,7 +149,8 @@
 //!   `FindDegenParamForDirection`, `sm_CheckSeamDrop`, `sm_LoadGuesses`), as in the
 //!   other `surface::surface` files
 //!   (`WR-663`).
-pub use ::solidcore_geometry6::surface::surface::p7::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p7::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p7::*;
 use crate::methods::*;
 
 use crate::curve::curve::{Curve, CurveKind};

@@ -61,7 +61,7 @@
 //!   (upstream reads an uninitialised `SM_TYPE`) is [`SolidError::InvalidInput`].
 //! - `Dump` (print only) and `GetMemoryUsed` are not ported; `WriteToDB` belongs to
 //!   another unit.
-pub use ::solidcore_geometry4::curve::iso_curve::*;
+pub(crate) use ::solidcore_geometry4::curve::iso_curve::*;
 
 use crate::curve::curve::p2::{self as curve_base, ISO_CURVE_TYPE};
 use crate::curve::curve::Curve;

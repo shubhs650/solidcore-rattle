@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::procedural_blend::offset` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::procedural_blend::offset::*;
+pub(crate) use ::solidcore_geometry5::surface::procedural_blend::offset::*;
 
 use super::exact::ExactRound;
 use super::{BlendDefinitionInput, ProceduralBlend};

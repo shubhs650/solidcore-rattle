@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::extend::sides` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::extend::sides::*;
+pub(crate) use ::solidcore_geometry5::surface::extend::sides::*;
 
 use super::{Continuity, ExtendRefusal, Turn};
 use crate::error::surface::SurfaceFailure;

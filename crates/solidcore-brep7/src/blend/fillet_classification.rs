@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Body-qualified identities retained by fillet rail classifications.
-pub use ::solidcore_brep5::blend::fillet_classification::*;
+pub(crate) use ::solidcore_brep5::blend::fillet_classification::*;
 
 use crate::curve::curve::Curve;
 use crate::error::{EntityRef, Result, SolidError};

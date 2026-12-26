@@ -1,6 +1,8 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `eval::ray_tensor` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_base::eval::ray_tensor::*;
+pub use ::solidcore_geom::eval::ray_tensor::*;
 pub use ::solidcore_geometry1::eval::ray_tensor::*;
 
 use crate::geom::certified::next_up;

@@ -52,7 +52,8 @@
 //!   kernel context's callbacks; `GlueVertices`, `GlueEdgesGeneral` and
 //!   `MakeVertexSplitEdge` (through [`super::p1::test_and_split_edge`]) defer only where their own
 //!   units still do.
-pub use ::solidcore_brep5::heal::stitch::p2::*;
+pub(crate) use ::solidcore_brep4::heal::stitch::p2::*;
+pub(crate) use ::solidcore_brep5::heal::stitch::p2::*;
 use crate::methods::*;
 
 use super::p1::{sort_by_param, AdvancedStitch, DefaultStitchCallback, SplitReason, Stitch};

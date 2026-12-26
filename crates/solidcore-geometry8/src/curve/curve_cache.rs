@@ -92,7 +92,9 @@
 //! - **Not ported.** `GetTessellation`, `GetStart`, `GetEnd`, `GetDegree`,
 //!   `GetBrep`, `GetBSplineCurve`, `GetMemoryUsed`, `SetComputeAuxTreeData`, `Dump`
 //!   and `Draw` belong to other units or are debug output.
-pub use ::solidcore_geometry6::curve::curve_cache::*;
+pub(crate) use ::solidcore_geom::curve::curve_cache::*;
+pub(crate) use ::solidcore_geometry4::curve::curve_cache::*;
+pub(crate) use ::solidcore_geometry6::curve::curve_cache::*;
 use crate::methods::*;
 
 use crate::curve::curve::knots_ignoring_status;

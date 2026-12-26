@@ -122,7 +122,8 @@
 //!   `SM_ERR_NULL_POINTER` only at that use (upstream dereferences `NULL`).
 //! - **Arguments.** Out-params become return values; `iDebugLevel` and debug drawing
 //!   are dropped.
-pub use ::solidcore_blend2::blend::fillet_geom::p4::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_geom::p4::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_geom::p4::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

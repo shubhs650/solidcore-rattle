@@ -89,9 +89,9 @@ Cargo's numbers for 50 copies are straight lines through those for 1, 5 and 10, 
 - Copies of one crate say nothing about code that is harder to compile. `solidcore-kernel` has more generic code, and is one
   crate of 679,000 lines until Phase 2 cuts it. The estimate has to be measured again there.
 
-## The whole kernel, 25 December 2026
+## The whole kernel, 25 and 26 December 2026
 
-`tools/bench/whole` times the real thing: `apps/step-mesh`, which links the kernel and all that stands on it, 69 crates. Cargo builds
+`tools/bench/whole` times the real thing: `apps/step-mesh`, which links the kernel and all that stands on it, 76 crates. Cargo builds
 solidcore as it is laid out, with its kernel in one crate, and Rattle the ported crates, where it is cut into 21. Both are debug
 builds on the machine above with nothing else running. Each edit changes one line, and the program that results is run to see
 the change. Medians of 3 edits in Cargo and 6 in Rattle, in seconds; one build from nothing. Raw numbers:
@@ -99,17 +99,24 @@ the change. Medians of 3 edits in Cargo and 6 in Rattle, in seconds; one build f
 
 | | `cargo build` | Rattle, started afresh | Rattle, kept running | Cargo against Rattle | `cargo check` |
 |---|--:|--:|--:|--:|--:|
-| All from nothing | 346.3 | 13.4 |  | 26 times |  |
-| Body edit in the kernel | 67.5 | 12.6 | 1.1 | 5 and 60 times | 34.5 |
-| Signature edit in the kernel | 71.0 | 12.0 | 2.5 | 6 and 28 times | 35.7 |
-| Body edit in `solidcore-tess` | 8.5 | 14.1 | 1.2 | 0.6 and 7 times | 0.8 |
-| Body edit in the program | 5.9 | 14.2 | 1.3 | 0.4 and 5 times | 0.2 |
-| Peak memory, body edit in the kernel | 6.5 GB | 1.7 GB | 5.8 GB | | |
+| All from nothing | 346.3 | 16.9 |  | 21 times |  |
+| Body edit in the kernel | 67.5 | 15.3 | 0.03 | 4.4 and 2,600 times | 34.5 |
+| Signature edit in the kernel | 71.0 | 15.0 | 1.17 | 4.7 and 61 times | 35.7 |
+| Body edit in `solidcore-tess` | 8.5 | 14.6 | 0.02 | 0.6 and 380 times | 0.8 |
+| Body edit in the program | 5.9 | 14.8 | 0.01 | 0.4 and 440 times | 0.2 |
+| Peak memory, body edit in the kernel | 6.5 GB | 1.8 GB | 5.8 GB | | |
 
-- Kept running, Rattle takes 1 to 3 s wherever the edit is. `rk watch` and `rk quick --watch` work that way.
-- Started afresh, it reads all of the code each time, in 12 to 14 s. That is slower than Cargo for an edit near the top.
+- **Kept running, Rattle has the program ready 0.01 to 0.03 s after an edit in a function's body, wherever that is,** and in 1.2 s after
+  one in a signature. `rk watch` and `rk quick --watch` work that way.
+- Started afresh, it reads all of the code each time, in about 15 s. That is slower than Cargo for an edit near the top.
+- Rattle's numbers are of 26 December, on the crates whose parts show only what is their own (rule 18). Cargo's are of the day before. By turns with the
+  new crates, the ones before take 16.8 s where the new ones take 17.1 s.
+- Until then this table said 1.1 to 1.3 s for body edits with Rattle kept running. The benchmark deleted the program before each build, to know that it
+  was new, so Rattle had to write all of it again. In daily work it changes the program where it is. What the program prints shows that it is new.
+  `tools/bench/compile`, for the four crates above, still deletes it.
 - The edits in the kernel were chosen before anything was timed. The one in `solidcore-tess` first halved a limit that has no effect on the
-  mesh of the file that is read, so nothing showed that the program was new. It now divides the limit by 20, on the same line.
+  mesh of the file that is read, so nothing showed that the program was new. It now divides the limit by 20, on the same line. The one in a signature
+  doesn't change what the program does, so there only Rattle's own answer says that it was built.
 
 # Run times
 

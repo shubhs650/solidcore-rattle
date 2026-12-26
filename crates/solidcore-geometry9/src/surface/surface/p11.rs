@@ -74,7 +74,8 @@
 //!   no cache: the lift is the same under every history, and makes no cache tree or UV
 //!   trim curves of a face during a Boolean operation.
 //! - Debug-only work (`SM_ASSERT`, `SM_DEBUG_CODE` drawing) is not ported.
-pub use ::solidcore_geometry6::surface::surface::p11::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::p11::*;
+pub(crate) use ::solidcore_geometry6::surface::surface::p11::*;
 use crate::methods::*;
 
 use crate::curve::composite_curve::CompositeCurve;

@@ -12,7 +12,8 @@
 //!
 //! Gated on [`Kernel::memoize_curve_caches`], shared across kernels via [`crate::kernel::SharedMemos`],
 //! and never changes a result (only speed).
-pub use ::solidcore_geometry6::query::face::bounds_memo::*;
+pub(crate) use ::solidcore_geometry4::query::face::bounds_memo::*;
+pub(crate) use ::solidcore_geometry6::query::face::bounds_memo::*;
 use crate::methods::*;
 
 use std::collections::HashMap;

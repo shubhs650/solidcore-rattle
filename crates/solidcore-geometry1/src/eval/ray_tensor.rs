@@ -3,7 +3,8 @@
 //!
 //! The supplied coefficient intervals enclose the authoritative tile. No
 //! inference from sampled positions or display geometry enters an answer.
-pub use ::solidcore_geom::eval::ray_tensor::*;
+pub(crate) use ::solidcore_base::eval::ray_tensor::*;
+pub(crate) use ::solidcore_geom::eval::ray_tensor::*;
 
 use crate::geom::certified::next_up;
 
@@ -60,7 +61,7 @@ pub type Result<T> = std::result::Result<T, ProofError>;
 
 /// An outward enclosure of a scalar quantity (moved to `cad-geom`, which keeps its arithmetic
 /// and outward rounding unchanged; the tests below pin the two bit for bit).
-pub use cad_geom::interval::Interval;
+pub(crate) use cad_geom::interval::Interval;
 type Matrix = [[Interval; 2]; 2];
 
 pub type I = Interval;
@@ -164,7 +165,7 @@ impl ClipDepth {
 }
 
 /// The ray-box test and the triangle-bounds test on it (moved to `cad-geom`, unchanged).
-pub use cad_geom::interval::{ray_bounds, ray_meets_triangle_bounds};
+pub(crate) use cad_geom::interval::{ray_bounds, ray_meets_triangle_bounds};
 
 /// Charge work to the remaining shared budget.
 pub fn spend(work: &mut usize, cost: usize) -> Result<()> {

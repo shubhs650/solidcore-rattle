@@ -105,7 +105,8 @@
 //!   propagates. The debug drawing is dropped.
 //! - **Recursion:** none here; the next-map compounding recurses through
 //!   [`Volume::map`] as in `surface::volume::p1`.
-pub use ::solidcore_geometry4::surface::unbend_volume::*;
+pub(crate) use ::solidcore_geom::surface::unbend_volume::*;
+pub(crate) use ::solidcore_geometry4::surface::unbend_volume::*;
 
 use crate::curve::line::Line;
 use crate::error::surface::SurfaceFailure;
@@ -138,7 +139,7 @@ use crate::surface::volume::p1::{
 use crate::surface::volume::p2::ignore_read;
 use crate::topology::database_io::{DatabaseReader, DatabaseWriter, FileType};
 
-pub use crate::surface::volume::p1::UNBEND_VOLUME_TYPE;
+pub(crate) use crate::surface::volume::p1::UNBEND_VOLUME_TYPE;
 
 /// The members of `SmUnbendVolume`; its orient map (the unbend frame) and any next
 /// maps live in the [`Volume`] holding it.

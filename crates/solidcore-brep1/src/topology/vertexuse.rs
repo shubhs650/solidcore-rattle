@@ -91,7 +91,9 @@
 //!   `GetVertexFaceTrimCurveGap`, `RefreshGaps`, `IsOnSeam`,
 //!   `IsSectorGapFreeAndOriented`, `AssertValid`, `Draw*` and the `Dump`s are not
 //!   part of this unit.
-pub use ::solidcore_geometry8::topology::vertexuse::*;
+pub(crate) use ::solidcore_geometry4::topology::vertexuse::*;
+pub(crate) use ::solidcore_geometry6::topology::vertexuse::*;
+pub(crate) use ::solidcore_geometry8::topology::vertexuse::*;
 use crate::methods::*;
 
 use crate::error::topology::TopologyFailure;

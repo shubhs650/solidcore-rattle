@@ -16,7 +16,7 @@
 //! scope releases its temporary bodies; traversal caches follow body identities.
 //! The merge constructor's context may differ from the primary body's context;
 //! subsequent modeling services use the actual operand contexts.
-pub use ::solidcore_brep5::sweep::topology_sweep::store::merge::*;
+pub(crate) use ::solidcore_brep5::sweep::topology_sweep::store::merge::*;
 
 use super::super::access::{BTreeEdgeMap, SweepAccess, SweepMergeId};
 use super::{

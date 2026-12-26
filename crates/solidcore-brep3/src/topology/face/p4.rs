@@ -1,7 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::face::p4` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep1::topology::face::p4::*;
+pub(crate) use ::solidcore_geometry4::topology::face::p4::*;
+pub(crate) use ::solidcore_geometry6::topology::face::p4::*;
+pub(crate) use ::solidcore_brep1::topology::face::p4::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;
@@ -188,7 +190,7 @@ impl<O: SolutionObject> FaceSolveCache<O> for FaceLineCache<'_, O> {
 // ---- vertex sector ---------------------------------------------------------------------
 
 /// `SmClassifyProblem` (`SmCurveClass.h`), co-ported by `query.face_p1`.
-pub use crate::query::face::p1::ClassifyProblem;
+pub(crate) use crate::query::face::p1::ClassifyProblem;
 
 /// The inputs of [`find_vertex_sector`] (`FindVertexSector`'s arguments).
 #[derive(Debug, Clone, Copy)]

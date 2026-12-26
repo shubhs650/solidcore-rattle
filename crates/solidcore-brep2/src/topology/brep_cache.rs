@@ -26,7 +26,7 @@
 //! as upstream. No new recursion; spatial-tree traversal uses geom.tree's bounds.
 //! Face queries (`topology.face_p4`) remain explicit back-edges; the B-rep box calls
 //! `query::brep`, face boxes `query::face::p1`; the polygon path is ported.
-pub use ::solidcore_geometry3::topology::brep_cache::*;
+pub(crate) use ::solidcore_geometry3::topology::brep_cache::*;
 use crate::methods::*;
 
 use crate::error::topology::TopologyFailure;

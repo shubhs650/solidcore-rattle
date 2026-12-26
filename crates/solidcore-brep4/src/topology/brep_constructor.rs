@@ -74,7 +74,8 @@
 //!   (as [`super::brep::p10`]), and [`crate::topology::Edge::vertices`] follow the vertex
 //!   uses of the primary edge use and its mate once known (vertex id 0 until then).
 //! - **No recursion**; every loop is bounded by the B-rep's records.
-pub use ::solidcore_geometry10::topology::brep_constructor::*;
+pub(crate) use ::solidcore_geometry5::topology::brep_constructor::*;
+pub(crate) use ::solidcore_geometry10::topology::brep_constructor::*;
 use crate::methods::*;
 
 use crate::curve::curve::p2::BSPLINE_CURVE_TYPE;

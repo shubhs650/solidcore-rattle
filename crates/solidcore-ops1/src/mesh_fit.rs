@@ -8,7 +8,7 @@ use ::solidcore::methods::*;
 use solidcore::mesh_reconstruction::{
     reconstruct_with_diagnostics, ReconstructionError, MAX_TRIANGLES,
 };
-pub use solidcore::mesh_reconstruction::{ReconstructionKind, FACE_ORDER_VERSION};
+pub(crate) use solidcore::mesh_reconstruction::{ReconstructionKind, FACE_ORDER_VERSION};
 use solidcore::SolidError;
 use solidcore_convert::vec3;
 use solidcore_record::{brep::Brep, Vec3};

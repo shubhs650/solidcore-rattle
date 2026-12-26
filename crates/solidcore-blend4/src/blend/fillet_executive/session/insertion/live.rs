@@ -1,6 +1,6 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Production insertion context borrowing the executive's actual retained stores.
-pub use ::solidcore_blend2::blend::fillet_executive::session::insertion::live::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::live::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

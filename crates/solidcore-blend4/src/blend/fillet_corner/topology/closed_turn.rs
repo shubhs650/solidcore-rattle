@@ -26,7 +26,8 @@
 //! errors. There is no recursion.
 //!
 //! [`BlendCorner::is_closed_turn`]: crate::blend::blend_corner::BlendCorner::is_closed_turn
-pub use ::solidcore_blend3::blend::fillet_corner::topology::closed_turn::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_corner::topology::closed_turn::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_corner::topology::closed_turn::*;
 use crate::methods::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;

@@ -26,7 +26,7 @@
 //! vertex tolerance, so `other` is mutable.
 //! Missing/dangling mates are rejected only when added to the keep list:
 //! typed ids cannot represent the null pointer upstream can append there.
-pub use ::solidcore_brep5::boolean::merge::p5::*;
+pub(crate) use ::solidcore_brep5::boolean::merge::p5::*;
 
 use crate::boolean::merge::p1::{self, VertexCopy};
 use crate::boolean::merge::p2::{self, MergeContext, TopologyCopy};

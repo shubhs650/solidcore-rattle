@@ -23,7 +23,7 @@ use crate::blend::fillet_geom::p1::FilletSolverId;
 use crate::blend::fillet_geom::p1::FilletVertex;
 use crate::blend::fillet_geom::p1::FilletVertexType;
 use crate::blend::fillet_solver::p1::FilletSurfaceGeneratorType;
-pub use crate::blend::ids::FilletCornerKind;
+pub(crate) use crate::blend::ids::FilletCornerKind;
 use crate::curve::curve::{Curve, CurveKind};
 use crate::error::blend::{BlendFailure, CornerInput, CornerPatchMiss, CornerShape, FilletSetUp};
 use crate::error::{ignored, EntityRef, Failure, Result, SolidError, SM_ERR, SM_ERR_NULL_POINTER};

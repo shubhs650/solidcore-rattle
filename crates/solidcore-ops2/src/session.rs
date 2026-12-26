@@ -42,7 +42,7 @@
            ops call made inside it, one per call, each taken from the call's own kernel so that \
            calls on other threads never mix into it. Without the feature none of this exists."
 )]
-pub use ::solidcore_ops1::session::*;
+pub(crate) use ::solidcore_ops1::session::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -80,7 +80,7 @@ pub static FIXES: Mutex<Option<UpstreamFixes>> = Mutex::new(None);
 /// kernels then each keep their own, as before.
 /// Their type, at the seam: the application's wrapper names it through this crate, not
 /// through solidcore's internals (`cargo xtask layers`).
-pub use solidcore::kernel::SharedMemos;
+pub(crate) use solidcore::kernel::SharedMemos;
 
 static SHARED_MEMOS: Mutex<Option<SharedMemos>> = Mutex::new(None);
 

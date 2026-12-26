@@ -1,9 +1,20 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_executive::session` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_blend2::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
+
+
+pub(crate) mod insertion {
+    pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::insertion::*;
+    pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::*;
+    pub(crate) mod geometry {
+        pub(crate) use ::solidcore_blend1::blend::fillet_executive::session::insertion::geometry::*;
+        pub(crate) use ::solidcore_blend2::blend::fillet_executive::session::insertion::geometry::*;
+    }
+}
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -61,10 +72,10 @@ pub mod ball_regular;
 pub mod classification;
 pub mod cliff_overflow;
 pub mod support_plan;
-pub use trim_at_creases::straight_seam;
-pub use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
+pub(crate) use trim_at_creases::straight_seam;
+pub(crate) use original_trim::{OriginalSurfaceDeletion, OriginalSurfaceSelection};
 
-pub use crate::blend::fillet_classification::FilletBody;
+pub(crate) use crate::blend::fillet_classification::FilletBody;
 use crate::error::{TargetEdge, TargetFace, TargetVertex};
 
 /// An owned concrete solver, including its one authoritative mutable base.

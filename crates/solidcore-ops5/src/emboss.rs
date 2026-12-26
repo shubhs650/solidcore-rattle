@@ -2,7 +2,7 @@
 //! Where an emboss on a freeform face offsets it (#21347): the pieces of the face a box cut
 //! leaves under the profiles, and whether one of them reaches a pole of its surface, where the
 //! kernel never certifies an offset.
-pub use ::solidcore_ops1::emboss::*;
+pub(crate) use ::solidcore_ops1::emboss::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 
@@ -18,7 +18,7 @@ use crate::error::{Error, Result};
 use crate::query::Query;
 use crate::session::with_body;
 
-pub use cad_geom::emboss_patch::{patch_outline, picked_pieces};
+pub(crate) use cad_geom::emboss_patch::{patch_outline, picked_pieces};
 
 /// The faces of `cut`, a cut of `body`, that are pieces of `body`'s face `face`: those of its
 /// kind of surface with a point inside them on it, within the two bodies' tolerance, each with

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::proto_topology::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_brep4::topology::proto_topology::p3::*;
+pub(crate) use ::solidcore_brep4::topology::proto_topology::p3::*;
 
 use crate::curve::curve::p2::Curve;
 use crate::curve::curve::p6::is_measurable_box;

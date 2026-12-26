@@ -1,6 +1,9 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::volume::p2` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry4::surface::volume::p2::*;
+pub use ::solidcore_geometry5::surface::volume::p2::*;
+pub use ::solidcore_geometry8::surface::volume::p2::*;
 pub use ::solidcore_geometry9::surface::volume::p2::*;
 
 use crate::error::surface::SurfaceFailure;

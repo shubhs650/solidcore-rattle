@@ -17,7 +17,7 @@
 //! debugging, not for hot paths.
 //!
 //! Deviations: not an upstream port (see above).
-pub use ::solidcore_geometry6::topology::integrity::*;
+pub(crate) use ::solidcore_geometry6::topology::integrity::*;
 
 use std::collections::BTreeSet;
 

@@ -1,6 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::fillet_section::setback_station` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_geometry5::blend::fillet_section::setback_station::*;
 pub use ::solidcore_geometry10::blend::fillet_section::setback_station::*;
 
 use super::station::{surface_partials, vec3, STATION_STEP};

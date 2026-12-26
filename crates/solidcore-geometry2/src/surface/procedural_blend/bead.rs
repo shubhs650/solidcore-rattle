@@ -34,7 +34,7 @@
 //! pieces, as an intermittent weld is.
 //!
 //! Not upstream (solidcore's, #15129). Deviations: none. No recursion.
-pub use ::solidcore_base::surface::procedural_blend::bead::*;
+pub(crate) use ::solidcore_base::surface::procedural_blend::bead::*;
 
 use crate::error::blend::BlendFailure;
 use crate::error::blend::NoRoomReason;
@@ -212,7 +212,7 @@ fn concave_reach(chord: f64, sagitta: f64, p: f64, height: f64) -> Option<f64> {
 
 /// A bead's face between the feet: `solidcore-weld-values`' plain value, so an application's
 /// kernel interface names it without naming solidcore.
-pub use solidcore_weld_values::BeadFace;
+pub(crate) use solidcore_weld_values::BeadFace;
 
 /// What solidcore reads of a bead's face ([`BeadFace`], `solidcore-weld-values`' plain value):
 /// the face scaled, and its check.

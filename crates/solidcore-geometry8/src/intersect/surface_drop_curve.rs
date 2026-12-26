@@ -84,7 +84,9 @@
 //!   always had a candidate. An empty drop not proved so stays the error.
 //! - The `SM_DEBUG_CODE` drawing blocks and `Dump` are not ported. No recursion
 //!   depends on input; the seam search loop is bounded (19 steps) as upstream.
-pub use ::solidcore_geometry7::intersect::surface_drop_curve::*;
+pub(crate) use ::solidcore_geometry4::intersect::surface_drop_curve::*;
+pub(crate) use ::solidcore_geometry6::intersect::surface_drop_curve::*;
+pub(crate) use ::solidcore_geometry7::intersect::surface_drop_curve::*;
 use crate::methods::*;
 
 use crate::curve::crv_on_surf::CrvOnSurf;

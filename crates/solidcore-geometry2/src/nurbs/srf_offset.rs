@@ -41,7 +41,7 @@
 //!   refined for at most 24 iterations, still within the 10000-point grid budget;
 //!   exhausting either bound returns an error instead of an unchecked surface.
 //! - Cancellation: `offset_cancellable` (crate-private) passes a cancel token (#2136, #2372) to its profile offsets; `offset` and `offset_with` pass none.
-pub use ::solidcore_geometry1::nurbs::srf_offset::*;
+pub(crate) use ::solidcore_geometry1::nurbs::srf_offset::*;
 use crate::methods::*;
 
 use crate::error::{nurbs::NurbsFailure, Result, SolidError};

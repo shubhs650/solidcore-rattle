@@ -3,9 +3,9 @@
 //! constraint residuals written over them are cad-geom's (`cad_geom::constraint`), re-exported
 //! here under their old paths: one implementation, which a sketch solver without a kernel runs
 //! too. The helpers on solidcore's plane [`Frame`](super::Frame) stay here.
-pub use ::solidcore_base::eval::constraint::*;
+pub(crate) use ::solidcore_base::eval::constraint::*;
 
-pub use cad_geom::constraint::*;
+pub(crate) use cad_geom::constraint::*;
 
 /// Three points on a planar arc's circle, starting at the arc's first point.
 pub fn arc_circle_points(c: [f64; 2], start: [f64; 2], frame: &super::Frame) -> [[f64; 3]; 3] {

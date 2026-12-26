@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! Same-parameter distance bounds for trims along rows of a B-spline net.
 //! Surface intersections and B-rep trim queries use the same geometric proof.
-pub use ::solidcore_geometry4::surface::surface::trim_row_gap::*;
+pub(crate) use ::solidcore_geometry4::surface::surface::trim_row_gap::*;
 
 use crate::blend::fillet_section::certificate::NurbsCurve;
 use crate::blend::fillet_section::interval::Ivl;

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `topology::face::p3` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry1::topology::face::p3::*;
+pub(crate) use ::solidcore_geometry1::topology::face::p3::*;
 
 use crate::blend::fillet_section::certificate::NurbsCurve;
 use crate::curve::curve::p2::CRV_ON_SURF_TYPE;

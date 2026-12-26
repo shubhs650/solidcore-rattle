@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface::from_parameters` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_geometry5::surface::from_parameters::*;
+pub(crate) use ::solidcore_geometry5::surface::from_parameters::*;
 
 use crate::error::surface::SurfaceFailure;
 use crate::error::{Result, SolidError};

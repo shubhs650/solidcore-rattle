@@ -30,7 +30,7 @@
 //! the middle of the domain's middle lines); as in the fork, the last of the two that
 //! matches wins. A failed evaluation gives the factor's extension, as the fork's does,
 //! except that [`SolidError::Unported`](crate::error::SolidError::Unported) propagates. There is no recursion.
-pub use ::solidcore_blend1::blend::fillet_solver::trace_reach::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_solver::trace_reach::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

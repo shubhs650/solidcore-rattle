@@ -42,7 +42,7 @@
 //! An application that runs features on one pool of kernels and checks their bodies on
 //! another (each body on whichever kernel is free) shares it, or each check meets only the
 //! digests its own kernel happened to see.
-pub use ::solidcore_geom::geom::check_memo::*;
+pub(crate) use ::solidcore_geom::geom::check_memo::*;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};

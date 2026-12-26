@@ -9,7 +9,7 @@
 //! axis, 4,096 cells, and depth 64. Higher degrees explicitly refuse. Native
 //! candidate construction uses at most 4096 UV seeds, each refined with at most
 //! 48 active-set Newton steps. Seeds are proposals, never a completeness proof.
-pub use ::solidcore_brep1::intersect::topology_solver::projected_bound::*;
+pub(crate) use ::solidcore_brep1::intersect::topology_solver::projected_bound::*;
 use crate::methods::*;
 
 use crate::blend::fillet_section::certificate::{knot_cuts, nurbs_partials_over_piece};
@@ -775,4 +775,4 @@ pub fn rectangle_segment_ends(
 }
 
 /// The whole-domain proof is independent of the returned point's arithmetic.
-pub use super::projected_residual::maximum_is_bounded;
+pub(crate) use super::projected_residual::maximum_is_bounded;

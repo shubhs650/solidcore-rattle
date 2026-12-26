@@ -105,7 +105,7 @@
 //!   the other base is the edge use's own UV point. Upstream reads an existing curve only and
 //!   otherwise solves globally on the base, which finds a point on a closed surface's seam
 //!   once at each end of the period and refuses the two answers.
-pub use ::solidcore_blend1::blend::fillet_standard_solver::p2::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_standard_solver::p2::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 

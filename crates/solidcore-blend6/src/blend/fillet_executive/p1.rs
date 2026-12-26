@@ -119,7 +119,9 @@
 //!   notification: an owner whose attributes (the fillet-edges attribute the topo
 //!   edges are users of) must follow the deletions keeps them itself.
 //! - No recursion.
-pub use ::solidcore_blend3::blend::fillet_executive::p1::*;
+pub(crate) use ::solidcore_blend1::blend::fillet_executive::p1::*;
+pub(crate) use ::solidcore_blend2::blend::fillet_executive::p1::*;
+pub(crate) use ::solidcore_blend3::blend::fillet_executive::p1::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
 
@@ -129,14 +131,14 @@ use std::collections::BTreeMap;
 use crate::blend::fillet_executive::p3::{
     ErrorInfo, ExecutionOptions, ExecutiveAccess, FilletExecutive,
 };
-pub use crate::blend::fillet_executive::supported::is_radius_supported;
-pub use crate::blend::fillet_executive::supported::SUPPORTED_TOLERANCES;
+pub(crate) use crate::blend::fillet_executive::supported::is_radius_supported;
+pub(crate) use crate::blend::fillet_executive::supported::SUPPORTED_TOLERANCES;
 use crate::blend::fillet_geom::p1::{FilStatus, FilletCornerType, FilletEdgeType, FilletErrorType};
 use crate::blend::fillet_law::null_defect;
-pub use crate::blend::fillet_law::{
+pub(crate) use crate::blend::fillet_law::{
     BSPLINE_FILLET_LAW_TYPE, FILLET_LAW_TYPE, LINEAR_FILLET_LAW_TYPE,
 };
-pub use crate::blend::fillet_standard_solver::p1::{FilletLaw, FilletLawKind};
+pub(crate) use crate::blend::fillet_standard_solver::p1::{FilletLaw, FilletLawKind};
 #[cfg(feature = "test-support")]
 use crate::blend::round_room::RoundRefusal;
 use crate::boolean::topology_intersector::p1::TopologyIntersector;

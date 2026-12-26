@@ -1,6 +1,11 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `blend::blend_corner` has in this crate, besides all that the crates below have under this name.
 
+pub use ::solidcore_blend1::blend::blend_corner::*;
+pub use ::solidcore_blend2::blend::blend_corner::*;
+pub use ::solidcore_blend3::blend::blend_corner::*;
+pub use ::solidcore_blend4::blend::blend_corner::*;
+pub use ::solidcore_blend5::blend::blend_corner::*;
 pub use ::solidcore_blend7::blend::blend_corner::*;
 #[allow(unused_imports)]
 use ::solidcore_kernel::methods::*;
@@ -50,6 +55,10 @@ pub use solidcore_kernel::blend::blend_corner::patch;
 pub mod piece;
 pub(crate) use solidcore_kernel::blend::blend_corner::proved_trim;
 pub mod rollover;
+pub mod section_mitre {
+    pub use ::solidcore_blend2::blend::blend_corner::section_mitre::*;
+    pub use ::solidcore_blend3::blend::blend_corner::section_mitre::*;
+}
 pub mod separate_ends;
 pub mod setback;
 pub mod support_ball;

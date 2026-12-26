@@ -38,7 +38,7 @@ use crate::{Error, ErrorClass, FailureCode, Result};
 /// kernels then each keep their own, as before.
 /// Their type, at the seam: the application's wrapper names it through this crate, not
 /// through solidcore's internals (`cargo xtask layers`).
-pub use solidcore::kernel::SharedMemos;
+pub(crate) use solidcore::kernel::SharedMemos;
 
 /// A call's fuel as [`with_body`] found it: `(spent, limit)` when the tank was empty.
 #[derive(Clone, Copy)]
