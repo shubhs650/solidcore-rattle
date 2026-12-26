@@ -122,12 +122,12 @@ Measured on 4 cores and 15 GB, beside other work, so the times are upper bounds:
 Memory grows with the crate and with those below it: the usual rule takes 9 GB for the 40,000 lines of `solidcore-geometry2`. That is why the
 kernel's two largest layers are cut into 18 crates, `solidcore-blend` into nine, `-offset` into four, `-ops` into seven and `-step` into four, counting the crate itself (rule 18 of `docs/PORTING-RULES.md`).
 
-`prove --alone` takes less, in four ways (`tools/bazel/alone.bzl`). It gives the prover 3 threads and not 12. It has the C library give freed
+`prove --alone` takes less, in three ways (`tools/bazel/alone.bzl`). It gives the prover 3 threads and not 12. It has the C library give freed
 memory back, which halves what a crate of the kernel needs, in the same processor time. When the prover holds over 78% of the machine's
 memory, it is stopped and started again: it keeps each part that it has checked in a folder of its own, and goes on from there. If that
 brings it no further, it goes on with one thread: the last part joins all others, and needs the most at once. It goes on too if the kernel stops the prover. (For
 `solidcore-geometry4`, with 38,000 lines, a run that was stopped once and one that found everything in the folder gave the same theorem as
-each other, byte for byte.) And from the sixth part of the blends up, where a crate's contracts are 2.5 GB, it writes them with one thread.
+each other, byte for byte.)
 
 With all that, beside other work, and with the final code:
 
