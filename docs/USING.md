@@ -56,6 +56,8 @@ tools/rk --also ../mesher prove --joined mesher    # all proofs joined: bazel-bi
 ```
 
 The last proves everything below your program first, if that isn't in Bazel's cache, which takes most of a day for the whole kernel.
+**For a program over the whole kernel, the joining needs more than the 13 GB that this port had: a machine with 32 GB by estimate, 64 GB to be safe**
+([what is known](PROOF-STATUS.md#what-a-release-needs)). Each crate's own proof takes up to 13 GB.
 After that an edit of yours costs only your own crates' proofs. The program that it writes is linked from proved code only, and checked once more as a
 whole. An older one stays there when a build fails, so go by the command's exit status. Bazel works on a copy of your folder's `src`, so your
 sources have to be there. A `.rt` file that starts with `#![dialect(Rust)]` can have contracts too, as `rattle/docs/GUIDE.md` in the toolchain says.

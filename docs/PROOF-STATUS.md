@@ -170,8 +170,8 @@ kernel. `--only PREFIX` narrows it to some functions, and `--tests` adds the uni
 
   | Program over | Crates | Time | Memory | The same without slices |
   |---|--:|--:|--:|--:|
-  | `cad-mesh` | 3 | @MESH@ | 18 s, 2.4 GB |
-  | `solidcore-nurbs` | 9 | @NURBS@ | 40 s, 4.0 GB |
+  | `cad-mesh` | 3 | 10 s | 1.0 GB | 18 s, 2.4 GB |
+  | `solidcore-nurbs` | 9 | 12 s | 1.2 GB | 40 s, 4.0 GB |
   | `solidcore-geom` | 15 | 12 s | 1.6 GB | 76 s, 5.7 GB |
   | `solidcore-geometry8`: the nearest point on a surface, which reaches most of the geometry | 23 | 4.6 min | 12.2 GB | |
   | `solidcore-kernel`: a box and a ball united | 37 | | over 12.5 GB | |
