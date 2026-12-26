@@ -50,7 +50,7 @@ use ::solidcore::methods::*;
 use std::cell::Cell;
 use std::num::NonZeroUsize;
 use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
-use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
 use solidcore::blend::fillet_section::definition::StationMemo;
 use solidcore::kernel::{
@@ -454,12 +454,27 @@ fn thread_memos() -> Option<SharedMemos> {
     if named {
         return None;
     }
-    Some(THREAD_MEMOS.with(|m| {
-        m.borrow_mut()
-            .get_or_insert_with(SharedMemos::default)
+    let mine = THREAD_RUNS.with(|r| {
+        r.borrow_mut()
+            .get_or_insert_with(|| Arc::new(()))
             .clone()
-    }))
+    });
+    let mut all = THREAD_MEMOS.lock().unwrap_or_else(PoisonError::into_inner);
+    // a thread that has ended left only the mark here
+    all.retain(|(thread, _)| Arc::strong_count(thread) > 1);
+    if let Some((_, memos)) = all.iter().find(|(thread, _)| Arc::ptr_eq(thread, &mine)) {
+        return Some(memos.clone());
+    }
+    let memos = SharedMemos::default();
+    all.push((mine, memos.clone()));
+    Some(memos)
 }
+
+/// Each thread's memos ([`thread_memos`]) beside its mark ([`THREAD_RUNS`]). Not in the
+/// thread-local itself, as upstream has them: what a thread drops as it ends has to be proved
+/// free of panics, and the memos' drops aren't. The next thread to ask drops those of the
+/// threads that have ended.
+static THREAD_MEMOS: Mutex<Vec<(Arc<()>, SharedMemos)>> = Mutex::new(Vec::new());
 
 /// A kernel for a call: the idle one given back last, or a fresh one when none is idle.
 fn take() -> Kernel {
@@ -1070,16 +1085,16 @@ fn run_work(
     // The call's fuel: a tank the kernel's checks spend, joined with the application's token
     // so that either stops it. Counting changes nothing the kernel computes.
     let tank = match fuel_limit {
-        Some(limit) => Some(CancelToken::with_fuel(limit)),
-        None if counting_fuel => Some(CancelToken::after_polls(u64::MAX)),
+        Some(limit) => Some(Arc::new(CancelToken::with_fuel(limit))),
+        None if counting_fuel => Some(Arc::new(CancelToken::after_polls(u64::MAX))),
         None => None,
     };
     k.cancel = match (&tank, &token) {
         (Some(t), Some(c)) => Some(t.either(c)),
-        (Some(t), None) => Some(t.clone()),
+        (Some(t), None) => Some(CancelToken::clone(t)),
         (None, c) => c.clone(),
     };
-    TANK.with(|t| t.replace(tank.clone()));
+    TANK.with(|t| t.replace(tank.as_ref().map(Arc::downgrade)));
     EMPTY.with(|d| d.set(None));
     CURRENT.with(|c| c.set(Some(call)));
     IN_CALL.with(|d| d.set(d.get() + 1));
@@ -1129,9 +1144,9 @@ fn run_work(
         .unwrap_or_else(|| token.as_ref().is_some_and(CancelToken::is_cancelled));
     let empty = EMPTY
         .with(Cell::take)
-        .map_or_else(|| tank.as_ref().and_then(CancelToken::out_of_fuel), |e| e.0);
+        .map_or_else(|| tank.as_ref().and_then(|t| t.out_of_fuel()), |e| e.0);
     if counting_fuel {
-        if let Some(spent) = tank.as_ref().and_then(CancelToken::polls) {
+        if let Some(spent) = tank.as_ref().and_then(|t| t.polls()) {
             crate::fuel::add_spent(spent);
         }
     }
@@ -1462,7 +1477,8 @@ fn finished() -> bool {
     let stopped = crate::cancel::is_cancelled();
     STOPPED.with(|d| d.set(Some(stopped)));
     // out of fuel part way: no result either, so the edit goes
-    let empty = TANK.with(|t| t.borrow().as_ref().and_then(CancelToken::out_of_fuel));
+    let tank = TANK.with(|t| t.borrow().as_ref().and_then(Weak::upgrade));
+    let empty = tank.and_then(|t| t.out_of_fuel());
     EMPTY.with(|d| d.set(Some(Empty(empty))));
     !stopped && empty.is_none()
 }

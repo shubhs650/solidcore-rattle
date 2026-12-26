@@ -377,6 +377,8 @@ What the patches do, by the refusal that they answer:
 | Only in proofs: "a call that needs a bound between lifetimes which the function's trait doesn't have". rustc infers bounds such as `'c: 'b` from a signature's types, but a trait's method, an impl or a closure has only those that are written, and the cut makes many methods a trait's | the bound: `&'c mut (dyn X<O> + 'c)` with `O: 'c`, `&'g (impl X + 'g)`, or `'s: 'a` and `T: 'a` on the impl. In a closure, `match &mut it { Some(it) => .. }` in place of `it.as_deref_mut()` |
 | Only in proofs: a pointer to a function that is generic over a type which may borrow | a call by name in each branch |
 | Only in proofs: `[const { OnceCell::new() }; N]`, a repeated constant whose type may own something | `std::array::from_fn(\|_\| OnceCell::new())` |
+| Only in proofs: goal `drop_at_exit`, for a `thread_local!` whose value's drop isn't proved to end without a panic, such as that of a type that holds itself | a `Weak` in the thread-local while the scope that set it keeps the `Arc`, or a mark in it and the values in a static |
+| Only in proofs: "`Any` for a type that its `TypeId` doesn't determine in the logic", which is a downcast to a type with parameters | a type without parameters around a `Box<dyn …>` |
 | `Box::leak`, `BinaryHeap::try_reserve_exact`, `Cell::as_slice_of_cells`, `{:p}` of a `dyn`, `env::set_var` | what gives the same result |
 
 ## Adding a rule

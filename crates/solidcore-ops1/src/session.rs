@@ -14,7 +14,7 @@ use ::solidcore::methods::*;
 use std::cell::Cell;
 use std::num::NonZeroUsize;
 use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
-use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
 use solidcore::blend::fillet_section::definition::StationMemo;
 use solidcore::kernel::{
@@ -45,8 +45,8 @@ pub use solidcore::kernel::SharedMemos;
 pub struct Empty(pub Option<(u64, u64)>);
 
 thread_local! {
-    /// The memos this thread's calls share when the application names none ([`thread_memos`]).
-    pub static THREAD_MEMOS: std::cell::RefCell<Option<SharedMemos>> =
+    /// This thread's mark in [`THREAD_MEMOS`], held twice for as long as the thread runs.
+    pub static THREAD_RUNS: std::cell::RefCell<Option<Arc<()>>> =
         const { std::cell::RefCell::new(None) };
     /// This thread's own fixes, when it named some ([`set_thread_fixes`]).
     pub static THREAD_FIXES: Cell<Option<UpstreamFixes>> = const { Cell::new(None) };
@@ -64,8 +64,10 @@ thread_local! {
     /// the two never leaves an edit in place under a `Cancelled` answer.
     pub static STOPPED: Cell<Option<bool>> = const { Cell::new(None) };
     /// The fuel tank of the call running on this thread ([`crate::fuel`]), for [`with_body`]
-    /// to read whether it ran out when it keeps or puts back its body.
-    pub static TANK: std::cell::RefCell<Option<CancelToken>> = const { std::cell::RefCell::new(None) };
+    /// to read whether it ran out when it keeps or puts back its body. Weak, unlike upstream's:
+    /// the call keeps it, so a thread that ends drops none.
+    pub static TANK: std::cell::RefCell<Option<Weak<CancelToken>>> =
+        const { std::cell::RefCell::new(None) };
     /// Whether the call running on this thread ran out of fuel, and how far, as [`with_body`]
     /// decided it when it kept or put back its body: [`run_with`] then answers the same.
     pub static EMPTY: Cell<Option<Empty>> = const { Cell::new(None) };

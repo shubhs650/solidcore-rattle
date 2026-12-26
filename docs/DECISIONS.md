@@ -110,3 +110,9 @@ Technical choices, newest last, each with its reason. A later entry may replace 
     a STEP import took five times as long as on one core. Rattle's `std::lang::rust::native::thread::Scope::defer` makes a closure that borrows
     from the caller into one that any thread may run, and the scope waits for it, so a kept pool needs no `unsafe`. Whoever gives a task
     takes it back if no thread has come for it, so calls within calls can't lock each other out. `rustc` gets the old one.
+48. **`goldens` stays unproved.** The plan asks for proofs of every crate that ships. `goldens` is the harness that compares the two versions, with
+    557,000 lines of test code. Nothing links it, and what it runs is proved crate by crate.
+49. **Data attached by an application is boxed once more.** Upstream's `Carried<P>` is generic, and Rattle's prover can't follow a downcast to such
+    a type. The type isn't public, `Provenance` is unchanged, and the box costs one allocation for each tagged face or edge.
+50. **A thread's memos are in a static.** Upstream keeps them in a thread-local. There a proof would have to show that dropping them ends without a
+    panic. Now a call drops the memos of threads that have ended. No result depends on them, only the time that a call takes.

@@ -15,7 +15,7 @@ use ::solidcore::methods::*;
 use std::cell::Cell;
 use std::num::NonZeroUsize;
 use std::panic::{catch_unwind, resume_unwind, AssertUnwindSafe};
-use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
 use solidcore::blend::fillet_section::definition::StationMemo;
 use solidcore::kernel::{

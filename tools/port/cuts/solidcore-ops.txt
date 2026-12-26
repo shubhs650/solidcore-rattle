@@ -904,7 +904,8 @@ from ops2 crate::body::Body
 pub struct ApplicationId
 pub fn take
 pub struct Carried
-pub struct Carried : 0
+pub impl Carried::new
+pub impl Carried::data
 pub fn attach
 pub fn read
 pub enum Carrier : 0

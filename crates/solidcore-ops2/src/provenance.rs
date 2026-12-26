@@ -49,7 +49,7 @@ impl Body {
         b.replace_attributes(
             P::ID,
             at.into_iter()
-                .map(|(e, p)| (e, Attribute::application(P::ID, Behavior::Copy, Carried(p)))),
+                .map(|(e, p)| (e, Attribute::application(P::ID, Behavior::Copy, Carried::new(p)))),
         )
         .map_err(crate::error::status)?;
         Ok(())

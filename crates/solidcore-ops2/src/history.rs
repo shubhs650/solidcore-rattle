@@ -206,7 +206,7 @@ fn tag(body: &Body, order: &Order) -> Result<()> {
     for (i, e) in faces.chain(edges) {
         b.add_attribute(
             e,
-            Attribute::application(ids::OPS_HISTORY, Behavior::Copy, Carried(Operand(vec![i]))),
+            Attribute::application(ids::OPS_HISTORY, Behavior::Copy, Carried::new(Operand(vec![i]))),
         )
         .map_err(status)?;
     }
@@ -226,7 +226,7 @@ pub fn tag_edges(b: &mut Brep) -> Result<()> {
     for (i, e) in edges.into_iter().enumerate() {
         b.add_attribute(
             EntityRef::Edge(e),
-            Attribute::application(ids::OPS_HISTORY, Behavior::Copy, Carried(Operand(vec![i]))),
+            Attribute::application(ids::OPS_HISTORY, Behavior::Copy, Carried::new(Operand(vec![i]))),
         )
         .map_err(status)?;
     }
