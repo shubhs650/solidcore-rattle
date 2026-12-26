@@ -36,8 +36,6 @@ pub use solidcore_weld_values::{
     AngleRange, Between, CutShort, End, HoleUnder, JointRead, Meet, MeetRead, Placed, PlacedStop,
     Run, Size,
 };
-use crate::body::{finish_under, Body, Contract, Expect};
-use crate::session::{measure_body, run_on, with_body};
 use crate::{Error, FitKind, Order, Result};
 
 /// Joints meeting end to end as one path and the points along it (#24180 W10): cad-geom's

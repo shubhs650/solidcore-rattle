@@ -83,9 +83,25 @@ use crate::order::{self, Order};
 use crate::session::{read_body, run, with_body};
 use crate::{Error, Result};
 
-pub mod birail;
-pub mod centerline;
-pub mod railed;
+/// A coordinate no larger than this (mm, 1000 km), so that the kernel's tolerances stay
+/// meaningful.
+pub const MAX_COORD: f64 = 1e9;
+
+/// Every coordinate finite and within [`MAX_COORD`].
+pub fn coord_ok(p: &[f64]) -> bool {
+    p.iter().all(|x| x.is_finite() && x.abs() <= MAX_COORD)
+}
+
+/// The model's zone tolerance, within which consecutive profile curves meet: the tolerance
+/// the arcs of a straight extrusion's profile are compared with.
+///
+/// # Errors
+/// Those of the session.
+pub fn zone_tolerance() -> Result<f64> {
+    run("zone_tolerance", |k| {
+        Ok(context_zone_tol_3d(k, None, SmallTopoType::NormalSize))
+    })
+}
 
 /// A point of a loft section as given: its piece (a [`LoftSection::segs`] index) and the
 /// fraction of that piece's own parameter in [0, 1]; and a connector the match shows, with its

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `untrim` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops2::untrim::*;
+pub use ::solidcore_ops4::untrim::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

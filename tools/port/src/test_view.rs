@@ -32,7 +32,7 @@ struct View {
 /// Writes the copy of one file.
 pub fn write(from: &Path, to: &Path, is_root: bool) -> Outcome<()> {
     let source = std::fs::read_to_string(from).map_err(|error| format!("{}: {error}", from.display()))?;
-    let (text, missing) = view(&source, is_root).map_err(|error| format!("{}: {error}", from.display()))?;
+    let (text, missing) = view(&source, is_root, from).map_err(|error| format!("{}: {error}", from.display()))?;
     if missing > 0 {
         eprintln!("note: macros write {missing} tests in {}, which only `tools/rk test` runs", from.display());
     }
@@ -43,13 +43,13 @@ pub fn write(from: &Path, to: &Path, is_root: bool) -> Outcome<()> {
 }
 
 /// The copy's text, and how many tests it doesn't list.
-fn view(source: &str, is_root: bool) -> Outcome<(String, usize)> {
+fn view(source: &str, is_root: bool, path: &Path) -> Outcome<(String, usize)> {
     let file = syn::parse_file(source).map_err(|error| format!("line {}: {error}", error.span().start().line))?;
     let tokens = TokenStream::from_str(source).map_err(|error| error.to_string())?;
     let mut view = View { edits: Edits::new(), listed: 0 };
     let mut written = 0;
     view.conditions(tokens, &mut written);
-    let list = view.module(&file.items)?;
+    let list = view.module(&file.items, &|module| conditions_within(module, path, is_root))?;
     let root = if is_root { ROOT } else { "" };
     let visible = if is_root { "pub" } else { "pub(crate)" };
     view.edits.insert(source.len(), format!("\n{root}{}", listing(visible, &list)));
@@ -62,6 +62,20 @@ fn listing(visible: &str, list: &str) -> String {
 
 fn is(attr: &Attribute, name: &str) -> bool {
     attr.path().is_ident(name)
+}
+
+/// The conditions that the file of `module` begins with: where one doesn't hold, there is no such module. `path` names it.
+fn conditions_within(module: &syn::ItemMod, path: &Path, is_root: bool) -> String {
+    let Some(folder) = path.parent().filter(|_| module.content.is_none()) else { return String::new() };
+    let named = module.attrs.iter().find_map(|attr| match &attr.meta {
+        Meta::NameValue(it) if is(attr, "path") => Some(folder.join(literal(&it.value))),
+        _ => None,
+    });
+    let own = if is_root || path.ends_with("mod.rs") { folder.to_owned() } else { path.with_extension("") };
+    let name = module.ident.to_string();
+    let places = named.map_or_else(|| vec![own.join(format!("{name}.rs")), own.join(&name).join("mod.rs")], |at| vec![at]);
+    let source = places.iter().find_map(|at| std::fs::read_to_string(at).ok());
+    source.and_then(|text| syn::parse_file(&text).ok()).map_or_else(String::new, |file| conditions_of(&file.attrs))
 }
 
 /// The text of a condition that an item has too, in which `test` holds.
@@ -126,7 +140,8 @@ impl View {
     }
 
     /// Takes the attributes off a module's tests, and gives the statements that list them.
-    fn module(&mut self, items: &[Item]) -> Outcome<String> {
+    /// `within` gives the conditions that the file of a module begins with.
+    fn module(&mut self, items: &[Item], within: &dyn Fn(&syn::ItemMod) -> String) -> Outcome<String> {
         let mut list = String::new();
         for item in items {
             match item {
@@ -153,11 +168,12 @@ impl View {
                 }
                 Item::Mod(module) => {
                     if let Some((brace, items)) = &module.content {
-                        let inner = self.module(items)?;
+                        let inner = self.module(items, &|_| String::new())?;
                         let end = brace.span.close().byte_range().start;
                         self.edits.insert(end, format!(" {}", listing("pub(crate)", &inner).trim_end()));
                     }
-                    let _ = write!(list, "{}let _ = {}::rk_tests(all); ", conditions_of(&module.attrs), module.ident);
+                    let conditions = conditions_of(&module.attrs) + &within(module);
+                    let _ = write!(list, "{conditions}let _ = {}::rk_tests(all); ", module.ident);
                 }
                 _ => {}
             }

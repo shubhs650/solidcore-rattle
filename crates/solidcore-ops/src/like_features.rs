@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `like_features` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::like_features::*;
+pub use ::solidcore_ops4::like_features::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

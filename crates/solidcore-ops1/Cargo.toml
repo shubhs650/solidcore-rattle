@@ -6,7 +6,7 @@ edition = "2021"
 license = "Apache-2.0"
 publish = false
 autotests = false
-description = "The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 1 of 2, mostly `measure` and `sweep`."
+description = "The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own. Part 1 of 6, mostly `error` and `blend`."
 
 [features]
 all-fixes = []

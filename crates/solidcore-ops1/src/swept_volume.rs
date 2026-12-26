@@ -14,10 +14,6 @@ use solidcore_record::brep::{
     Brep as Record, Curve2, Edge, Face, Frame, Loop, OrientedEdge, OrientedFace, Region, Shell,
     Surface,
 };
-
-use crate::body::Body;
-use crate::face_surface::{Exact, FaceSurface};
-use crate::split::{split_faces, Tool};
 use crate::{Error, Result};
 
 pub use solidcore::sweep::swept_volume::moves::Moves;

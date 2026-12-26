@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `surface_cvs` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops2::surface_cvs::*;
+pub use ::solidcore_ops6::surface_cvs::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

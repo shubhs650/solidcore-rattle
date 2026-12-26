@@ -156,8 +156,9 @@ those before it:
 - `-kernel`, which has what only tests use, and re-exports the rest. Users need to know of no other crate.
 
 `solidcore-blend`, with 172,000 lines, is cut in the same way into `-blend1` to `-blend8` and itself, `-offset` into `-offset1` to `-offset3`, and `-ops`
-into `-ops1` and `-ops2`. `solidcore::methods` has the traits of the first three. The parts of the blends from the fifth on are smaller than the others
-(`SIZES` in `tools/cut/plan`), since the prover needs far more memory for the fillets' executive than for other code of that length.
+into `-ops1` to `-ops6`. `solidcore::methods` has the traits of the first three. The parts of the blends from the fifth on are smaller than the others
+(`SIZES` in `tools/cut/plan`), since the prover needs far more memory for the fillets' executive than for other code of that length. Those of `-ops`
+are smaller still: they stand on 60 other crates, whose contracts take most of the memory.
 
 No logic changes.
 

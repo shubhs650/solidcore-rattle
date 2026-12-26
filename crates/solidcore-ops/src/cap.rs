@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `cap` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::cap::*;
+pub use ::solidcore_ops3::cap::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

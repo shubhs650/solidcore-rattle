@@ -628,6 +628,7 @@ class Quick:
         words = []
         kept = set()
         linked = False
+        tool = PORT.stat().st_mtime_ns
         for name in self.names:
             folder = self.graph.crates[name]["folder"]
             for path in (ROOT / folder).rglob("*"):
@@ -642,7 +643,7 @@ class Quick:
                         copy.parent.mkdir(parents=True, exist_ok=True)
                         copy.symlink_to(path)
                         linked = True
-                elif not copy.exists() or copy.stat().st_mtime_ns < path.stat().st_mtime_ns:
+                elif not copy.exists() or copy.stat().st_mtime_ns < max(tool, path.stat().st_mtime_ns):
                     words += ["ROOT" if copy in roots else "MODULE", path, copy]
             for copy in self.copied(name).rglob("*"):
                 if not copy.is_dir() and copy not in kept:

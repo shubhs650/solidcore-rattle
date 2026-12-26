@@ -2,7 +2,7 @@
 //! What `measure` has in this crate, besides all that the crates below have under this name.
 #![allow(deprecated)]
 
-pub use ::solidcore_ops1::measure::*;
+pub use ::solidcore_ops2::measure::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

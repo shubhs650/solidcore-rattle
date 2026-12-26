@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `curve_fit` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops2::curve_fit::*;
+pub use ::solidcore_ops4::curve_fit::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

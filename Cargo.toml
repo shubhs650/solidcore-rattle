@@ -72,6 +72,10 @@ members = [
     "crates/solidcore-step-export",
     "crates/solidcore-ops1",
     "crates/solidcore-ops2",
+    "crates/solidcore-ops3",
+    "crates/solidcore-ops4",
+    "crates/solidcore-ops5",
+    "crates/solidcore-ops6",
     "crates/solidcore-ops",
     "crates/solidcore-tess",
     "crates/solidcore-step",
@@ -151,6 +155,10 @@ solidcore-ssi = { path = "crates/solidcore-ssi" }
 solidcore-step-export = { path = "crates/solidcore-step-export" }
 solidcore-ops1 = { path = "crates/solidcore-ops1" }
 solidcore-ops2 = { path = "crates/solidcore-ops2" }
+solidcore-ops3 = { path = "crates/solidcore-ops3" }
+solidcore-ops4 = { path = "crates/solidcore-ops4" }
+solidcore-ops5 = { path = "crates/solidcore-ops5" }
+solidcore-ops6 = { path = "crates/solidcore-ops6" }
 solidcore-ops = { path = "crates/solidcore-ops" }
 solidcore-tess = { path = "crates/solidcore-tess" }
 solidcore-step = { path = "crates/solidcore-step" }

@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `faceted` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops1::faceted::*;
+pub use ::solidcore_ops4::faceted::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

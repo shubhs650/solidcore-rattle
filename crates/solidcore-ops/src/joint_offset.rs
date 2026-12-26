@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `joint_offset` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops2::joint_offset::*;
+pub use ::solidcore_ops4::joint_offset::*;
 
 use solidcore::Vec3;
 

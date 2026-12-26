@@ -1,7 +1,7 @@
 // Modified from solidcore (Apache-2.0) by tools/port. See NOTICE and docs/PORTING-RULES.md.
 //! What `foot_blend` has in this crate, besides all that the crates below have under this name.
 
-pub use ::solidcore_ops2::foot_blend::*;
+pub use ::solidcore_ops4::foot_blend::*;
 #[allow(unused_imports)]
 use ::solidcore::methods::*;
 

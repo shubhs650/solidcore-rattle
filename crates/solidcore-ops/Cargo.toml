@@ -9,10 +9,10 @@ autotests = false
 description = "The modelling operations applications built on solidcore call: each a sequence of kernel calls, converting through solidcore-convert, computing no geometry of its own"
 
 [features]
-all-fixes = ["solidcore-ops1/all-fixes", "solidcore-ops2/all-fixes"]
-attempts = ["solidcore-ops1/attempts", "solidcore-ops2/attempts", "solidcore/attempts"]
-profile = ["solidcore-ops1/profile", "solidcore-ops2/profile", "solidcore/profile"]
-test-support = ["solidcore-ops1/test-support", "solidcore-ops2/test-support"]
+all-fixes = ["solidcore-ops1/all-fixes", "solidcore-ops2/all-fixes", "solidcore-ops3/all-fixes", "solidcore-ops4/all-fixes", "solidcore-ops5/all-fixes", "solidcore-ops6/all-fixes"]
+attempts = ["solidcore-ops1/attempts", "solidcore-ops2/attempts", "solidcore-ops3/attempts", "solidcore-ops4/attempts", "solidcore-ops5/attempts", "solidcore-ops6/attempts", "solidcore/attempts"]
+profile = ["solidcore-ops1/profile", "solidcore-ops2/profile", "solidcore-ops3/profile", "solidcore-ops4/profile", "solidcore-ops5/profile", "solidcore-ops6/profile", "solidcore/profile"]
+test-support = ["solidcore-ops1/test-support", "solidcore-ops2/test-support", "solidcore-ops3/test-support", "solidcore-ops4/test-support", "solidcore-ops5/test-support", "solidcore-ops6/test-support"]
 
 [dependencies]
 cad-geom = { workspace = true }
@@ -24,6 +24,10 @@ solidcore-failure = { workspace = true }
 solidcore-nurbs = { workspace = true }
 solidcore-ops1 = { workspace = true }
 solidcore-ops2 = { workspace = true }
+solidcore-ops3 = { workspace = true }
+solidcore-ops4 = { workspace = true }
+solidcore-ops5 = { workspace = true }
+solidcore-ops6 = { workspace = true }
 solidcore-record = { workspace = true }
 solidcore-weld-values = { workspace = true }
 unstable = { workspace = true }
@@ -35,6 +39,10 @@ process = { workspace = true }
 serde_json = { workspace = true }
 solidcore-ops1 = { workspace = true, features = ["test-support"] }
 solidcore-ops2 = { workspace = true, features = ["test-support"] }
+solidcore-ops3 = { workspace = true, features = ["test-support"] }
+solidcore-ops4 = { workspace = true, features = ["test-support"] }
+solidcore-ops5 = { workspace = true, features = ["test-support"] }
+solidcore-ops6 = { workspace = true, features = ["test-support"] }
 
 [[test]]
 name = "boolean"
